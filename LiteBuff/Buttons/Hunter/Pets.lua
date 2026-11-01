@@ -10,7 +10,6 @@ if select(2, UnitClass("player")) ~= "HUNTER" then return end
 
 
 
--- 12.1 统一走 C_ 命名空间(旧全局API兜底)
 local GetSpellTexture = (C_Spell and C_Spell.GetSpellTexture) or GetSpellTexture
 
 local InCombatLockdown = InCombatLockdown
@@ -22,27 +21,27 @@ local GetPetIcon = GetPetIcon
 local _, addon = ...
 local L = addon.L
 
--- WoW 12.0+ 安全值比较
--- 在 taint 环境下，API 返回的 secret string/number 无法通过 tostring/..""/format 清洗
--- 所有操作结果都会继承 secret 状态。只能使用 issecretvalue 检测或 pcall 保护比较。
+-- 安全值比较
+-- taint环境下API返回的secret string/number不能tostring/..""/format清洗,
+-- 结果也继承secret状态, 只能用issecretvalue检测或pcall保护比较.
 local function SafeEqual(a, b)
-	-- 优先使用 WoW 12.0 原生 API issecretvalue
+	-- 有issecretvalue就用它
 	if issecretvalue then
 		if issecretvalue(a) or issecretvalue(b) then
-			return false  -- secret 值视为不相等，触发更新
+			return false  -- secret值视为不相等, 触发更新
 		end
 		return a == b
 	end
-	-- 旧版本兜底：pcall 保护
+	-- 没有issecretvalue时用pcall兜底
 	local ok, result = pcall(function() return a == b end)
 	return ok and result or false
 end
 
--- 安全判断非空字符串（避免 secret string 与 "" 直接比较报错）
+-- 判断非空字符串, 避免secret string和""直接比较报错
 local function SafeNotEmpty(s)
 	if not s then return false end
 	if issecretvalue and issecretvalue(s) then
-		return true  -- secret string 视为非空
+		return true  -- secret string视为非空
 	end
 	return type(s) == "string" and s ~= ""
 end
@@ -106,7 +105,7 @@ function button:PET_STABLE_UPDATE()
 			icon = GetSpellTexture(spellID)
 			local petIndex, petName = GetCallPetSpellInfo(spellID);
 			if petIndex and petName then
-				-- 修复：避免 secret string 与 "" 比较崩溃
+				-- 避免secret string和""比较崩溃
 				if SafeNotEmpty(petName) then
 					name = petName
 				end
@@ -163,7 +162,7 @@ function button:OnUpdateTimer()
 		-- 宠物存在但死亡：红色
 		return "R"
 	else
-		-- 宠物活着：亮暗由 UpdatePetIconDarkness 控制
+		-- 宠物活着: 亮暗由UpdatePetIconDarkness控制
 		return "NONE"
 	end
 end
@@ -176,12 +175,12 @@ function button:UpdateStatus(...)
 end
 
 function button:OnTick()
-	-- 12.1状态驱动petstate可能不更新，直接实时判断宠物状态
+	-- 状态驱动的petstate可能不更新, 每次tick直接看宠物
 	local petExists = UnitExists("pet")
 	UpdatePetIconDarkness()
 	local name = UnitName("pet")
 	local icon = GetPetIcon()
-	-- 修复：所有来自API的返回值都可能是secret，使用SafeEqual比较
+	-- API返回值都可能是secret, 用SafeEqual比较
 	if not SafeEqual(petName, name) or not SafeEqual(petIcon, icon) then
 		petName, petIcon = name, icon
 		self:UpdateTimer()

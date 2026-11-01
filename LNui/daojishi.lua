@@ -149,7 +149,6 @@ local function UpdateFrame(self, elapsed)
         end
     end
 
-    -- 无活跃倒计时时摘除 OnUpdate，避免每帧空转
     if not proposalActive and not pvpProposalActive then
         self:SetScript("OnUpdate", nil)
     end

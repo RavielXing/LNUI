@@ -19,7 +19,6 @@ BINDING_NAME_LITEBUFF_MOUNT_MAIL = "Mail Mount";
 
 addon.L = {
 	["lock frames"] = "Lock frames",
-	["simple tooltip"] = "Use simple tooltip",
 	["scale"] = "Frame scale",
 	["button spacing"] = "Button spacing",
 	["all have"] = "All have",
@@ -58,6 +57,6 @@ addon.L = {
 	["mana gem"] = "Mana gem",
 	["shouts"] = "Shout",
 	["general options"] = "General Options",
-	["disable buttons"] = "Disable Buttons",
+	["enable buttons"] = "Enable Buttons",
     ["Lightning-Forged Augment Rune"] = "Lightning-Forged Augment Rune",
 }

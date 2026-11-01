@@ -12,6 +12,7 @@ Cell.vars.playerFaction = UnitFactionGroup("player")
 -- game version
 -------------------------------------------------
 Cell.isAsian = LOCALE_zhCN or LOCALE_zhTW or LOCALE_koKR
+
 Cell.isRetail = true
 Cell.isVanilla = false
 Cell.isTBC = false
@@ -1237,9 +1238,29 @@ function F.GetHealthBarColor(percent, isDeadOrGhost, r, g, b)
     return barR, barG, barB, lossR, lossG, lossB
 end
 
+-- fix from MiliUI: 12.x 受限單位（副本／M+／團隊／PvP）的血量百分比是秘密值，插件端讀不到,
+-- UnitButton 那邊只好把 states.healthPercent 釘成 0 —— 於是 F.GetHealthBarColor 的每一條
+-- 閾值分支都永遠落在同一段, 顏色不會變。解法是不要自己挑段：把整組設定翻成一條 ColorCurve,
+-- 交給 calc:EvaluateCurrentHealthPercent() 在引擎端求值, 回來的顏色直接餵給貼圖。
+--
+-- 參數：
+--   curve      既有的 ColorCurve 物件（會先 ClearPoints 再重填）
+--   mode       barColor[1] / lossColor[1]。threshold1/2/3 走三段, 其餘一律整條同色
+--   c          colorThresholds / colorThresholdsLoss：{c1, c2, c3, lowBound, highBound, gradient}
+--              （第 6 欄 true ＝漸層。F.ColorThreshold 的參數名 useThresholdColor 語意是反的）
+--   cr,cg,cb   threshold 模式下是該單位的職業色（明文）；其餘模式下就是整條的顏色
+--   isLoss     損失血量那條。threshold2/3 的職業色在 loss 是落在低段, 在 bar 是落在高段
+--   fullColor  滿血顏色 {r,g,b}, 只有 bar 會傳
+--
+-- 段的語意跟上面 F.GetHealthBarColor 的明文邏輯逐條對齊（設定頁的預覽還走那條路）。
+--
+-- ⚠ 曲線的 x 軸是 0~1 的血量比例, 不是 0~100。
 local CURVE_EPS = 0.0005
 local curveXs, curveCs, curveN = {}, {}, 0
 
+-- 點的 x 必須嚴格遞增。同一個 x 上「後來的點」才是對的（明文邏輯是由上往下第一個命中的分支
+-- 決勝, 疊到曲線上就是後寫的蓋前面的）, 所以推新點之前先把 x 不小於它的舊點退掉；
+-- 退掉的 x 比較大時連 x 一起沿用, 免得 lowBound == highBound 那種退化情形把換段點挪回去。
 local function CurvePush(x, color)
     if x < 0 then x = 0 elseif x > 1 then x = 1 end
     while curveN > 0 and curveXs[curveN] >= x do
@@ -1641,6 +1662,10 @@ function F.GetFontItems()
             tinsert(items, {
                 ["text"] = name,
                 ["font"] = fonts[name],
+                -- ["onClick"] = function()
+                --     CellDB["appearance"]["font"] = name
+                --     Cell.Fire("UpdateAppearance", "font")
+                -- end,
             })
         end
     return items, fonts, defaultFontName, defaultFont
@@ -1986,8 +2011,9 @@ function F.FindAuraByName(unit, type, name)
     if not (C_UnitAuras and C_UnitAuras.GetAuraDataBySpellName) then return nil end
     local ok, aura = pcall(C_UnitAuras.GetAuraDataBySpellName, unit,
         name, type == "BUFF" and "HELPFUL" or "HARMFUL")
-    if ok then return aura end
-    return nil
+    if not ok or aura == nil then return nil end
+    if F.IsSecretTable(aura) or not F.IsAuraNonSecret(aura) then return nil end
+    return aura
 end
 
 function F.FindAuraById(unit, type, spellId)
@@ -2319,6 +2345,10 @@ function F.IsInRange(unit, check)
                 or (F.IsValueNonSecret(samePhase) and not samePhase) then
                 return false
             end
+
+            -- fix from MiliUI: UnitInSpellRange answers nil when it cannot tell (secret, or the
+            -- Evoker spell that never answers -- see friendSpells). Returning that nil made the
+            -- caller treat the unit as in range; fall through to UnitInRange instead.
             local spellRange
             if UnitIsDead(unit) then
                 if spell_dead then
@@ -2460,17 +2490,15 @@ function F.HasAnySecretValues(...)
 end
 
 function F.IsAuraRestricted()
-    if GetRestrictedActionStatus and Enum and Enum.RestrictedActionType then
-        local isRestricted = GetRestrictedActionStatus(Enum.RestrictedActionType.SecretAuras)
-        return isRestricted == true
+    if C_Secrets and C_Secrets.ShouldAurasBeSecret then
+        return C_Secrets.ShouldAurasBeSecret() == true
     end
     return false
 end
 
 function F.IsCooldownRestricted()
-    if GetRestrictedActionStatus and Enum and Enum.RestrictedActionType then
-        local isRestricted = GetRestrictedActionStatus(Enum.RestrictedActionType.SecretCooldowns)
-        return isRestricted == true
+    if C_Secrets and C_Secrets.ShouldCooldownsBeSecret then
+        return C_Secrets.ShouldCooldownsBeSecret() == true
     end
     return false
 end

@@ -2,10 +2,9 @@
 
 local type = type
 local InCombatLockdown = InCombatLockdown
--- 12.1 统一走 C_ 命名空间(旧全局API兜底)
 local GetItemInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo
 local pairs = pairs
-local next = next  -- 12.1 优化: 使用 next 检查空表更高效
+local next = next
 
 local VERSION = 1.02  -- 版本号更新
 local LIBNAME = "LibItemQuery"
@@ -82,7 +81,7 @@ frame:SetScript("OnEvent", function(self, event)
                 list[func] = nil
             end
         end
-        -- 12.1 优化: 清理空表，防止 dataList 无限增长导致内存泄漏
+        -- 清掉空表, 别让dataList一直涨
         if next(list) == nil then
             dataList[itemId] = nil
         end

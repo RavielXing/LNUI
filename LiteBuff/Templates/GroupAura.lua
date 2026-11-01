@@ -1,9 +1,5 @@
 ------------------------------------------------------------
--- GroupAura.lua  (Optimized for WoW 12.1)
---
--- Changes:
--- 1. Store unit IDs instead of formatted colored names in missings table
---    (names are formatted only when rendering tooltip, reducing string alloc)
+-- GroupAura.lua
 ------------------------------------------------------------
 
 local UnitExists = UnitExists

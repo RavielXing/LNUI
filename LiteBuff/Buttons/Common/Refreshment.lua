@@ -3,7 +3,6 @@
 -- 通用恢复按钮
 -- 左键：使用魔法汉堡
 -- 右键：使用复原
--- 12.1 优化版: 减少不必要的属性设置
 ------------------------------------------------------------
 
 local _, addon = ...
@@ -32,7 +31,7 @@ button:SetAttribute("spell2", RESTORE_SPELL_ID)
 
 button:SetFlyProtect("type", "item", "type2", "spell")
 
--- 12.1 优化: 缓存 tooltip 文本，避免每次创建新字符串
+-- tooltip文本只建一次, 不每次拼
 local tooltipLines = {
     "左键：吃面包",
     "右键：使用复原",

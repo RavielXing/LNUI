@@ -1,5 +1,5 @@
 -- 国服服务器名 → 英雄榜网址里的英文slug，只给英雄榜链接用（Logic/CharacterLink.lua）。
--- 由官方服务器状态接口生成（server_status?server_type=wow_mainline），数据来自 server_status_20261027.json，共360个。
+-- 由官方服务器状态接口生成（server_status?server_type=wow_mainline），数据来自server_status_20261027.json，共360个。
 -- 键是服务器名去掉空格和间隔号，跟CharacterLink一致。新开服或改名时用协作目录里的gen_realm_slugs.py重新生成整份替换；
 -- 查不到的服务器只禁用英雄榜那一项，WCL不受影响。
 BuildEnv(...)

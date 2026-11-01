@@ -1,8 +1,6 @@
 --------------------------
 -- 錢幣圖標和修理裝備提示
 --------------------------
--- 预编译 pattern（模块级常量）：CHAT_MSG_SYSTEM 消息过滤会被高频调用，
--- 避免每次消息都重复执行 gsub 提取 pattern
 local GOLD_PATTERN = gsub(GOLD_AMOUNT, "%%d*%s*", "")
 local SILVER_PATTERN = gsub(SILVER_AMOUNT, "%%d*%s*", "")
 local COPPER_PATTERN = gsub(COPPER_AMOUNT, "%%d*%s*", "")
@@ -47,7 +45,7 @@ frame:SetScript("OnEvent", function(self)
         local cur, max = getDurability(id) 
         if cur and max and cur/max <= 0.1 then --這裏修改需要提醒的百分比 
             frame:Show() 
-            return -- 只要有一件，不做多余檢查，否則你的代碼只有第一件裝備需要修理時才會顯示 
+            return
         end 
     end 
     frame:Hide() 

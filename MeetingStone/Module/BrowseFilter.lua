@@ -4,19 +4,6 @@
 BuildEnv(...)
 
 local function Run()
-    -- 各职业没选专精时客户端给的占位专精（Initial），名字是本地化的（简中“初始”），不能写死，
-    -- 所以按职业取一次GetSpecializationInfoForClassID的第5项。职业列表会话内不变，提前取好，别逐条问GetClassInfo。
-    local CLASS_ID_BY_FILE = {}
-    local INITIAL_SPEC_NAME = {}
-    for classID = 1, GetNumClasses() do
-        local _, classFile = GetClassInfo(classID)
-        CLASS_ID_BY_FILE[classFile] = classID
-        local initialName = select(2, GetSpecializationInfoForClassID(classID, 5))
-        if initialName and initialName ~= '' then
-            INITIAL_SPEC_NAME[classID] = initialName
-        end
-    end
-
     -- 这里一次装好赛季和职业面板、职责过滤、大秘境按钮，中途任何一步抛错后面就全装不上，
     -- 界面上还看不出断在哪，改的时候留意顺序。
     local BrowsePanel = Addon:GetModule('BrowsePanel')
@@ -46,14 +33,22 @@ local function Run()
     -- takeover是新面板上开着人数区间的职责（GroupFilter.GetRoleTakeover）：那几项主面板的开关不参与，
     -- 人数由新面板判，同一个量只在一处下结论。“多选-或”只在剩下的旧开关之间起作用。
     local NO_TAKEOVER = {}
+    -- 自己的职业和职责一轮之内不会变，按过滤轮次记一份（BrowsePanel:RoundValue），同职过滤开着时每轮只读一次。
+    local function ComputeMyClass()
+        local _, myclass = UnitClass("player")
+        return myclass
+    end
+    local function ComputeMyRole()
+        -- 全局GetSpecialization在12.1只由兼容层（CVar loadDeprecationFallbacks）补上，走C_SpecializationInfo。
+        local spec = C_SpecializationInfo.GetSpecialization()
+        local roleFn = GetSpecializationRole or (C_SpecializationInfo and C_SpecializationInfo.GetSpecializationRole)
+        return spec and roleFn and roleFn(spec)
+    end
     local function CheckJobsFilter(data, tcount, hcount, dcount, ignore_same_job, activity, takeover)
         takeover = takeover or NO_TAKEOVER
         if ignore_same_job and MEETINGSTONE_UI_DB.FILTER_JOB then
-            local _, myclass = UnitClass("player")
-            -- 全局GetSpecialization在12.1只由兼容层（CVar loadDeprecationFallbacks）补上，走C_SpecializationInfo。
-            local spec = C_SpecializationInfo.GetSpecialization()
-            local roleFn = GetSpecializationRole or (C_SpecializationInfo and C_SpecializationInfo.GetSpecializationRole)
-            local myrole = spec and roleFn and roleFn(spec)
+            local myclass = BrowsePanel:RoundValue('myClass', ComputeMyClass)
+            local myrole = BrowsePanel:RoundValue('myRole', ComputeMyRole)
             local roles = activity:GetMemberRoles()
             for i = 1, activity:GetNumMembers() do
                 local entry = roles[i]
@@ -107,6 +102,10 @@ local function Run()
     -- 过滤器是单槽位（Filter.lua的RegisterFilter直接self.filter = method），直接注册会把核心那个（阵营判断+activity:Match）整个顶掉。
     -- 核心在面板初始化时就注册好了，这里取一次原函数存着就够。
     local origActivityFilter = BrowsePanel.ActivityList.filter
+    -- 下拉框选中项一轮之内不变，按过滤轮次记一份（BrowsePanel:RoundValue）。
+    local function GetActivityItem()
+        return BrowsePanel.ActivityDropdown:GetItem()
+    end
     BrowsePanel.ActivityList:RegisterFilter(function(activity, ...)
         local leader = activity:GetLeader()
         if leader == nil then
@@ -140,7 +139,7 @@ local function Run()
             return false
         end
         -- 活动类型这道门谁都不能绕：选地下城就不该冒出团本。
-        local activityItem = BrowsePanel.ActivityDropdown:GetItem()
+        local activityItem = BrowsePanel:RoundValue('activityItem', GetActivityItem)
         local categoryId = activityItem and activityItem.categoryId
         if categoryId and categoryId ~= activity:GetCategoryID() then
             return false
@@ -155,6 +154,10 @@ local function Run()
         end
         -- 队长大秘境评分只管地下城。不靠成员计数，放在下面那段外头，计数读不到时照样判。
         if categoryId == 2 and not GroupFilter.ScorePasses(activity, GroupFilter.GetConfig(GroupFilter.DUNGEON)) then
+            return false
+        end
+        -- 过滤有逃兵队伍也只管地下城（大秘境面板那一行），读的是成员不是计数，同样放在外头。
+        if categoryId == 2 and not GroupFilter.LeaverPasses(activity, GroupFilter.GetConfig(GroupFilter.DUNGEON)) then
             return false
         end
         -- 队长PVP评分同理，只管竞技场和评级战场。
@@ -225,7 +228,8 @@ local function Run()
                     end
                 end
             else
-                for i, v in ipairs(GetCurrentSeasonDungeons()) do
+                -- 名单没就绪时GetCurrentSeasonDungeons每调一次就向服务器要一次、可能还扫一遍活动表；一轮只取一次（结果一样）。
+                for i, v in ipairs(BrowsePanel:RoundValue('seasonDungeons', GetCurrentSeasonDungeons)) do
                     if groupId == v then
                         if not CheckJobsFilter(data, 1, 1, 3, true, activity) then
                             return false
@@ -254,15 +258,9 @@ local function Run()
             end
         end
 
-        local roles = activity:GetMemberRoles()
-        for i = 1, activity:GetNumMembers() do
-            local entry = roles[i]
-            local class = entry and entry.class
-            -- 专精名等于本职业的初始占位专精（还没选专精）时，跳过这条活动。
-            local initialSpec = class and INITIAL_SPEC_NAME[CLASS_ID_BY_FILE[class]]
-            if entry and initialSpec and entry.specLocalized == initialSpec then
-                return false
-            end
+        -- 队里有人还没选专精（“初始”）就藏，开关是通用过滤面板上的HIDE_INITIAL_SPEC，怎么认见GroupFilter.IsInitialSpecMember。
+        if GroupFilter.IsInitialSpecHidden(activity) then
+            return false
         end
 
         -- 职业过滤在团队副本面板上不显示，团本也就不按它判，不然存档里选着的专精会变成看不见的过滤。
@@ -275,7 +273,7 @@ local function Run()
     end)
 
     -- 赛季和职业面板
-    -- 左边一列是副本，勾掉哪个就不显示哪个；右边一列是人数、嗜血、队长评分；下面是职业过滤（需要、不要，每个职业一行）。
+    -- 左边一列是副本，勾掉哪个就不显示哪个；右边一列是人数、嗜血、逃兵、队长评分；下面是职业过滤（需要、不要，每个职业一行）。
     -- 活动类型是团队副本时整块换成团队副本面板（见UpdateSeasonFilterMode）：上面团本格，中间BOSS过滤，下面人数，
     -- 职业过滤不显示，团本也不按它判。竞技场、评级战场换成PVP面板：上面人数和队长PVP评分占满一行，下面还是同一块职业过滤。
     -- 尺寸：Inset比面板左右共窄10、上下各让出26（SimplePanelTemplate），内容离Inset边10。
@@ -415,11 +413,14 @@ local function Run()
                     checked[box.dungeonName] = true
                 end
             end
+            -- 玩家正开着这块面板时真名单到了：重建以后照样开着（新面板建出来是关的）。
+            local wasShown = self.SeasonFilterPanel:IsShown()
             self.SeasonFilterPanel:Hide()
             self.SeasonFilterPanel = nil
             self.FilterChecks = {}
             self.SeasonFilter = nil
             self:CreateSeasonFilterPanel()
+            self.SeasonFilterPanel:SetShown(wasShown)
             for i, box in ipairs(self.FilterChecks) do
                 if checked[box.dungeonName] then
                     box.Check:SetChecked(true)
@@ -719,7 +720,7 @@ local function Run()
         self.raidSectionHeight = height
     end
 
-    -- 三个面板上的新过滤行。人数三行都有；嗜血、队长大秘境评分只在大秘境，队长PVP评分只在PVP。团本的BOSS过滤不是这种行，见BuildRaidBossBlock。
+    -- 三个面板上的新过滤行。人数三行都有；嗜血、逃兵、队长大秘境评分只在大秘境，队长PVP评分只在PVP。团本的BOSS过滤不是这种行，见BuildRaidBossBlock。
     -- “过滤已拒绝队伍”在通用过滤面板上（BrowsePanel.lua），这两个面板没有。
     -- 跟着面板一起建（大秘境名单到了整个面板重建时也重建），值都从存档读，重建不丢。
     -- 这些行不进FilterChecks：团队副本模式下FilterChecks整个藏掉，这些行由各自的extra框管显隐。
@@ -883,6 +884,10 @@ local function Run()
         extra.LustRow = AddCheckRow(self, extra, L['过滤无嗜血/英勇队伍'], config.lustOn, function(checked)
             GroupFilter.GetConfig(GroupFilter.DUNGEON).lustOn = checked
         end, L['按成员职业判断（萨满、法师、猎人、唤魔师），不代表一定开得出。成员读不到时不隐藏。'])
+        -- 逃兵这行没有职业互斥，不需要嗜血那种标红。
+        extra.LeaverRow = AddCheckRow(self, extra, L['过滤有逃兵队伍'], config.leaverOn, function(checked)
+            GroupFilter.GetConfig(GroupFilter.DUNGEON).leaverOn = checked
+        end, L['队里有人带逃兵标记（暴雪的逃跑者）就不显示，跟“特殊”列那个图标同一个判断。只管地下城；成员读不到时不隐藏。'])
         FinishExtra(extra)
         AddScoreBox(self, extra, GroupFilter.DUNGEON, L['队长大秘境评分'])
         self.DungeonExtra = extra
@@ -1042,31 +1047,36 @@ local function Run()
         if extra.LustRow then
             extra.LustRow.Check:SetChecked(config.lustOn)
         end
+        if extra.LeaverRow then
+            extra.LeaverRow.Check:SetChecked(config.leaverOn)
+        end
         if extra.ScoreBox then
             FillScoreBox(extra.ScoreBox, config)
         end
     end
 
-    -- 嗜血那行：只在“职业过滤不要四个嗜血职业的全部专精＋过滤无嗜血”这个组合下标红、换说明（见GroupFilter.IsLustContradiction）。
+    -- 一行标红、换说明，或者恢复。只在真变了时动（row.warning记着上次的）。
     -- 换字体对象而不是SetTextColor：按钮换状态时会按字体对象重设颜色，直接改色一悬停就没了。
+    local function SetRowWarning(row, warn, title, warnText, normalText)
+        if row.warning == warn then
+            return
+        end
+        row.warning = warn
+        local check = row.Check
+        check:SetNormalFontObject(warn and 'GameFontRedSmall' or 'GameFontHighlightSmall')
+        check:SetHighlightFontObject(warn and 'GameFontRedSmall' or 'GameFontNormalSmall')
+        check:SetTooltip(title, warn and warnText or normalText)
+    end
+
+    -- 嗜血那行：只在“职业过滤不要四个嗜血职业的全部专精＋过滤无嗜血”这个组合下标红、换说明（见GroupFilter.IsLustContradiction）。
     function BrowsePanel:UpdateLustWarning()
         local row = self.DungeonExtra and self.DungeonExtra.LustRow
         if not row then
             return
         end
-        local warn = GroupFilter.IsLustContradiction()
-        if row.lustWarning == warn then
-            return
-        end
-        row.lustWarning = warn
-        local check = row.Check
-        check:SetNormalFontObject(warn and 'GameFontRedSmall' or 'GameFontHighlightSmall')
-        check:SetHighlightFontObject(warn and 'GameFontRedSmall' or 'GameFontNormalSmall')
-        if warn then
-            check:SetTooltip(L['过滤无嗜血/英勇队伍'], L['你同时在职业过滤里选了不要萨满、法师、猎人、唤魔师的全部专精，再过滤无嗜血就一个队伍都不剩。'])
-        else
-            check:SetTooltip(L['过滤无嗜血/英勇队伍'], L['按成员职业判断（萨满、法师、猎人、唤魔师），不代表一定开得出。成员读不到时不隐藏。'])
-        end
+        SetRowWarning(row, GroupFilter.IsLustContradiction(), L['过滤无嗜血/英勇队伍'],
+            L['你同时在职业过滤里选了不要萨满、法师、猎人、唤魔师的全部专精，再过滤无嗜血就一个队伍都不剩。'],
+            L['按成员职业判断（萨满、法师、猎人、唤魔师），不代表一定开得出。成员读不到时不隐藏。'])
     end
 
     -- 主面板“坦克”“治疗”“输出”三个开关：当前分类的新面板上开着同一职责的人数区间时置灰，

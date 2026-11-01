@@ -7,7 +7,11 @@
 -- 主体: 按钮模板(创建/属性/事件/状态更新), 通用渲染与提示
 ------------------------------------------------------------
 
-local ICON_SIZE = 45
+local _, addon = ...
+-- 数值在Core.lua的addon.TUNING
+local ICON_SIZE = addon.TUNING.iconSize
+local TEXT_REFRESH = addon.TUNING.textRefresh
+local AURA_SCAN_MAX = addon.TUNING.auraScanMax
 local floor = floor
 local GetTime = GetTime
 local type = type
@@ -21,7 +25,6 @@ local InCombatLockdown = InCombatLockdown
 local tinsert = tinsert
 local C_UnitAuras = C_UnitAuras
 
-local _, addon = ...
 local L = addon.L
 local templates = {}
 addon.templates = templates
@@ -98,13 +101,11 @@ local function Button_UpdateTooltip(self)
 	Button_Call(self, "OnTooltipTitle", GameTooltip, spell1, spell2)
 	Button_Call(self, "OnTooltipText", GameTooltip, spell1, spell2)
 
-	if not addon:GetSetting("simpletip") then
-		Button_Call(self, "OnTooltipLeftText", GameTooltip, spell1, spell2)
-		if self:HasFlag("DUAL") then
-			Button_Call(self, "OnTooltipRightText", GameTooltip, spell1, spell2)
-		end
-		Button_Call(self, "OnTooltipScrollText", GameTooltip, spell1, spell2)
+	Button_Call(self, "OnTooltipLeftText", GameTooltip, spell1, spell2)
+	if self:HasFlag("DUAL") then
+		Button_Call(self, "OnTooltipRightText", GameTooltip, spell1, spell2)
 	end
+	Button_Call(self, "OnTooltipScrollText", GameTooltip, spell1, spell2)
 
 	Button_Call(self, "OnTooltipBottomText", GameTooltip, spell1, spell2)
 	GameTooltip:Show()
@@ -171,7 +172,7 @@ end
 
 local function Button_OnUpdate(self, elapsed)
 	self.updateElapsed = (self.updateElapsed or 0) + elapsed
-	if self.updateElapsed > 0.5 then
+	if self.updateElapsed > TEXT_REFRESH then
 		self.updateElapsed = 0
 		Button_UpdateText(self)
 		Button_Call(self, "OnTick")
@@ -228,8 +229,7 @@ local function Button_CompareAura(self, aura)
 	return aura and (aura == self.auraName or aura == self.spell or Button_IsConflict(self, aura))
 end
 
--- MEMORY OPTIMIZED: 玩家走 GetPlayerAuraBySpellID 单查; 其他单位单次循环
--- 同时匹配主buff与冲突buff, 避免旧版"先扫一遍找主buff, 没找到再扫一遍找冲突"的双倍开销
+-- 玩家单查GetPlayerAuraBySpellID, 其他单位一次循环; 同时匹配主buff和冲突buff, 不扫两遍
 local function SafeNum(v, default)
 	if issecretvalue and issecretvalue(v) then
 		return default
@@ -253,7 +253,7 @@ local function Button_FindAura(self, unit, mine)
 		end
 		if not conflictsById then return end
 		-- 主buff没查到, 只扫冲突buff
-		for i = 1, 40 do
+		for i = 1, AURA_SCAN_MAX do
 			local auraData = C_UnitAuras.GetAuraDataByIndex("player", i, "HELPFUL")
 			if not auraData then break end
 			local auraSpellId = auraData.spellId
@@ -274,7 +274,7 @@ local function Button_FindAura(self, unit, mine)
 		return
 	end
 
-	for i = 1, 40 do
+	for i = 1, AURA_SCAN_MAX do
 		local auraData = C_UnitAuras.GetAuraDataByIndex(unit, i, "HELPFUL")
 		if not auraData then break end
 		local auraSpellId = auraData.spellId
@@ -298,11 +298,19 @@ local function Button_FindAura(self, unit, mine)
 end
 
 local function Button_OnEnable(self)
+	-- 禁用期间NotifyButtons会整条跳过这个按钮, 那段刷新得在这里补:
+	-- 不补的话图标、滚轮序号和左键绑的技能要重载才回来
+	local wasDisabled = self:GetAttribute("disabled")
 	self:SetAttribute("disabled", nil)
 	if type(self.OnValidate) ~= "function" or self:OnValidate() then
 		self:Show()
 	end
 	Button_InvokeMethod(self, "OnEnable", InCombatLockdown())
+	if wasDisabled and not InCombatLockdown() then
+		-- 先重建可滚轮列表(会把序号拨回1), 再把存档里的序号装回去
+		Button_InvokeMethod(self, "OnSpellUpdate", false)
+		Button_InvokeMethod(self, "OnTalentSwitch")
+	end
 end
 
 local function Button_OnDisable(self)

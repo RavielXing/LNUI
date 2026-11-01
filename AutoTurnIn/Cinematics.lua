@@ -31,17 +31,9 @@ function AutoTurnIn:PLAY_MOVIE(...)
     end
 end
 
-
--- https://legacy.curseforge.com/wow/addons/autoturnin?comment=855
--- Elvui authors guessed that AU may incorrectly cancel the videos. 
--- my guess is that reporter has DBM, which uses a bit different approach to stop movies
--- interestingly, folks had to resort to another approach https://github.com/fubaWoW/fuba_CinematicSkip/issues/1
 function AutoTurnIn:DEPRECATED_CinematickHooks()
     self:Print("CinematickHooks HOOKED")
-   
-	--[[ 
-    	CINEMATICS OF ALL KINDS
-    --]]
+
     CinematicFrame:HookScript("OnShow", function()
         if ((AutoTurnIn.db.profile.skip_cinematics == 2 and IsInInstance()) or AutoTurnIn.db.profile.skip_cinematics == 3)
         	and CinematicFrame:IsShown()
@@ -74,9 +66,6 @@ function AutoTurnIn:DEPRECATED_CinematickHooks()
         end
     end)
 
-    --[[ 
-    	MOVIES OF ALL KINDS
-    --]]
     MovieFrame:HookScript("OnShow", function()
         if ((AutoTurnIn.db.profile.skip_movies == 2 and IsInInstance()) or AutoTurnIn.db.profile.skip_movies == 3)
         	and MovieFrame:IsShown()

@@ -1242,7 +1242,23 @@ function U1LoadAddOn(name, bundleSim)
     return result, reason, duration
 end
 function U1LoadAddOnBackend(name)
-    if C_AddOns.IsAddOnLoaded(name) then return 1 end
+    if C_AddOns.IsAddOnLoaded(name) then
+        -- lnui: 兜底 —— 插件已被(暴雪等)直接加载时,若注册了 frames 则补执行位置注册/恢复,
+        --       防止 LATER 插件因任何原因被暴雪直载后,位置保存/恢复机制(位置钩子)失效
+        --       (例如共享启停启动期重新 EnableAddOn 导致暴雪直载的情况)。
+        --       U1FramePosReg/Restore 幂等:重复调用不会重复保存或破坏已有位置。
+        local info = U1GetAddonInfo(name)
+        if info and info.frames then
+            for j=1,#info.frames do
+                local fn = info.frames[j]
+                if _G[fn] then
+                    U1FramePosReg(fn)
+                    U1FramePosRestore(fn)
+                end
+            end
+        end
+        return 1
+    end
     local ii = U1GetAddonInfo(name);
     if not ii then return false, "MISSING" end
 

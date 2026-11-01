@@ -522,6 +522,46 @@ local function RebuildBlockMaps(self)
     end
 end
 
+local followReconciled = false
+
+-- 按存档名单把两张按人的表重建一遍（见上）。建完顺手对一次关注名单（每次会话一次）：
+-- 降级到不认关注名单的老版本时屏蔽过的人，回来会两张名单都在，按屏蔽优先清掉关注那边（FollowList.Reconcile）。
+-- 放在这儿是因为登录时它一定跑、跑的时候本服名已经有了，裸名老条目也认得出。
+local function RebuildBlockMapsAndReconcile(self)
+    RebuildBlockMaps(self)
+    if not followReconciled then
+        followReconciled = true
+        FollowList.Reconcile()
+    end
+end
+
+-- 名单里存的、跟这个人对得上的名字：{ 存的名字 = true }，一个都没有返回nil。
+-- 新条目存“名字-服务器”，老条目可能是本服裸名，原始名也可能被当过键，三个都看（跟addBlock查重同一套）。
+-- 关注名单靠它认“这个人在不在黑名单里”、要删就删这几条。
+local function BlockedNames(self, name)
+    local key = BlockKey(name)
+    local map = self.blockMap
+    if not key or not map then
+        return nil
+    end
+    local set
+    local function take(n)
+        if map[n] then
+            set = set or {}
+            set[n] = true
+        end
+    end
+    take(key)
+    if name ~= key then
+        take(name)
+    end
+    local base, realm = key:match('^([^-]+)%-(.+)$')
+    if base and realm == GetNormalizedRealmName() then
+        take(base)
+    end
+    return set
+end
+
 local function GetBlockMaps(self)
     return ignoreWithTitle, ignoreWithLeader, ignoreLeaderOnly
 end
@@ -531,6 +571,9 @@ end
 -- what给了就按LogBlockResult提示一行（“队长”“玩家”）；标题传染由过滤器自己提示，不传。
 -- 点名屏蔽发MEETINGSTONE_BLOCK_CHANGED，BrowsePanel收到刷列表。标题传染不发：它就发生在过滤途中，那条队伍这一轮已经藏了。
 -- 名字读不到（nil、空串）什么都不做。
+-- 黑/白名单互斥：点名屏蔽一个关注着的人，先取消关注（关注的备注带到黑名单，黑名单那边没写过才带）；
+-- 标题传染不碰关注的人：它是过滤途中自动发生的，不能一次自动屏蔽就把玩家手动关注的人挪走。
+-- 那条队伍这一轮照旧被标题藏掉（过滤器先判标题），只是不进名单，这个人换了标题的队伍还看得见。
 local function Block(self, name, kind, what)
     local key = BlockKey(name)
     if not key then
@@ -539,8 +582,15 @@ local function Block(self, name, kind, what)
     if kind ~= BLOCK_TITLE and kind ~= BLOCK_RECENT then
         kind = BLOCK_LEADER
     end
+    if kind == BLOCK_TITLE and FollowList.IsFollowed(name) then
+        return false
+    end
     if not blockMapsBuilt then
-        RebuildBlockMaps(self)
+        RebuildBlockMapsAndReconcile(self)
+    end
+    local followNote
+    if kind ~= BLOCK_TITLE then
+        followNote = FollowList.YieldToBlock(name)
     end
     if kind == BLOCK_TITLE then
         ignoreWithLeader[key] = true
@@ -548,6 +598,14 @@ local function Block(self, name, kind, what)
         ignoreLeaderOnly[key] = true
     end
     local isNew = addBlock(self, name, kind)
+    if type(followNote) == 'string' and followNote ~= '' then
+        for stored in pairs(BlockedNames(self, name) or {}) do
+            if GetBlockNote(self, stored) == '' then
+                SetBlockNote(self, stored, followNote)
+            end
+            break
+        end
+    end
     if what then
         LogBlockResult(self, isNew, what, name)
     end
@@ -608,7 +666,8 @@ Profile.AddBlockLeader = AddBlockLeader
 Profile.AddBlockRecent = AddBlockRecent
 Profile.LogBlockResult = LogBlockResult
 Profile.DelBlocks = DelBlocks
-Profile.RebuildBlockMaps = RebuildBlockMaps
+Profile.RebuildBlockMaps = RebuildBlockMapsAndReconcile
+Profile.BlockedNames = BlockedNames
 Profile.GetBlockMaps = GetBlockMaps
 Profile.Block = Block
 Profile.Unblock = Unblock
@@ -618,3 +677,7 @@ Profile.HasBlockTitles = HasBlockTitles
 Profile.GetBlockNote = GetBlockNote
 Profile.SetBlockNote = SetBlockNote
 Profile.BLOCK_NOTE_MAX_BYTES = NOTE_MAX_BYTES
+-- 关注名单（FollowList.lua）的备注按同一个办法截。
+Profile.TruncateNote = function(text, maxBytes)
+    return TruncateUtf8(text, maxBytes)
+end

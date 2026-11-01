@@ -20,7 +20,6 @@ BINDING_NAME_LITEBUFF_MOUNT_MAIL = "郵箱坐騎";
 local _, addon = ...
 addon.L = {
 	["lock frames"] = "鎖定框體",
-	["simple tooltip"] = "使用簡短提示標籤",
 	["scale"] = "框體縮放",
 	["button spacing"] = "按鈕間距",
 	["all have"] = "全有",
@@ -59,6 +58,6 @@ addon.L = {
 	["mana gem"] = "法力寶石",
 	["shouts"] = "怒吼",
 	["general options"] = "一般選項",
-	["disable buttons"] = "禁用按鈕",
+	["enable buttons"] = "啟用按鈕",
     ["Lightning-Forged Augment Rune"] = "符文道具"
 }

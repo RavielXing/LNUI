@@ -8,9 +8,9 @@ local addonName = ...
 -- 配置
 -- ==========================================
 local CL_Config = {
-    OlderEntryCount     = 300,   -- 【内存优化】较早视图的日志条目数（500 → 300）
-    RecentEntryCount    = 100,    -- 【内存优化】最近视图的日志条目数（150 → 100）
-    MaxTotalEntries     = 400,   -- 【内存优化】单窗口硬性总上限（650 → 400，约省 40% 日志内存）
+    OlderEntryCount     = 300,   -- 较早视图的日志条目数（500 → 300）
+    RecentEntryCount    = 100,    -- 最近视图的日志条目数（150 → 100）
+    MaxTotalEntries     = 400,   -- 单窗口硬性总上限（650 → 400）
 
     EditBoxMinHeight    = 100, 
 
@@ -34,15 +34,12 @@ local CL_Config = {
 -- 第一部分：登陆初始化与会话分割
 -- ==========================================
 
--- 【12.1防护】主处理帧挂全局复用：读条重复执行插件代码时不会新建第二个
--- 事件帧（旧帧已持有 ownCharDB 等会话状态，新建帧将丢失全部日志写入）
 local frame = _G.LNuiChat_BDCLFrame
 if not frame then
     frame = CreateFrame("Frame")
     _G.LNuiChat_BDCLFrame = frame
 end
 local preLoginMessages = {}
--- sessionStarted 已迁移为 frame.sessionStarted（跨读条执行存活）
 
 -- ── 分割线与登陆前消息缓冲 ──────────────────────────────
 local function CL_AddSessionSeparator()
@@ -91,7 +88,6 @@ end
 -- ── PLAYER_LOGIN 事件处理 ──────────────────────────────
 local CL_SaveDeferredQueue
 local CL_RestoreDeferredQueue
--- 【12.1防护】事件注册与 OnEvent 脚本仅执行一次，复用既有帧
 if not frame.lnuiRegistered then
     frame.lnuiRegistered = true
 frame:RegisterEvent("PLAYER_LOGIN")
@@ -128,7 +124,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
 
         CL_RestoreDeferredQueue()  
 
-        -- 【内存优化】压缩既有存档（延迟到文件全部加载完，经全局入口调用）
         if _G.LNuiChat_CL_CompactAllLogs then
             C_Timer.After(0.5, _G.LNuiChat_CL_CompactAllLogs)
         end
@@ -136,7 +131,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
     elseif event == "PLAYER_LOGOUT" then   
         CL_SaveDeferredQueue()
 
-        -- 【内存优化】登出时清理所有空日志表，释放无用键
         if self.ownCharDB then
             for k, v in pairs(self.ownCharDB) do
                 if type(v) == "table" and #v == 0 and not k:match("^_") then
@@ -169,7 +163,6 @@ local function CL_ResolveBNDisplayName(bnID)
 end
 
 -- ── 写入战网昵称缓存 ─────────────────────────────
--- 【内存优化】使用弱值表，允许GC自动清理不常用条目
 local BNNameCache = setmetatable({}, { __mode = "v" })
 local function CL_SetBNNameCache(bnID, name)
     local count = 0
@@ -248,13 +241,11 @@ local function CL_InlineIconToText(tag)
     return ""
 end
 
--- 【12.1.5】受保护消息占位符：secret string 无法读取内容，存档时以该文本占位
 local CL_SECRET_PLACEHOLDER = "[受保护消息]"
 -- 占位符显示颜色（灰色醒目，与时间戳/分割线同款灰色，便于一眼识别）
 local CL_PLACEHOLDER_COLOR = 0xA0A0A0
 
 -- ── 净化消息文本 ─────────────────────────────
--- 【内存优化】合并处理步骤，减少中间字符串副本
 local function CL_SanitizeMessage(text)
     if not text then return nil end
 
@@ -314,7 +305,6 @@ local function CL_SanitizeMessage(text)
 end
 
 -- ── 裁剪日志数量 ─────────────────────────────
--- 【内存优化】使用硬性总上限，更积极地丢弃旧数据
 local function CL_TrimLogData(logData)
     local maxEntries = CL_Config.MaxTotalEntries
     if #logData > maxEntries + 50 then
@@ -328,8 +318,6 @@ local function CL_TrimLogData(logData)
     end
 end
 
--- 【内存优化】登录时一次性把全部窗口既有存档压缩到新上限：
--- 旧版本按 650 条上限保存的存档不会自动缩小，需在登录后立即裁剪释放内存
 _G.LNuiChat_CL_CompactAllLogs = function()
     if not frame.ownCharDB then return end
     for tabName, logData in pairs(frame.ownCharDB) do
@@ -348,7 +336,6 @@ _G.LNuiChat_CL_CompactAllLogs = function()
     end
 end
 
--- 返回指定日志视图在日志数组中的起止索引，空视图返回 1, 0。
 local function CL_GetLogViewRange(totalEntries, view)    totalEntries = tonumber(totalEntries) or 0
     if totalEntries <= 0 then return 1, 0 end
 
@@ -395,8 +382,6 @@ local function CL_RefreshOpenLogViewAfterAppend(tabName)
     mainFrame.RenderLog(tabName, isNearBottom and "bottom" or "preserve")
 end
 
--- 【优化】主日志视图合并刷新：多条新消息在 0.25s 内只触发一次整表重绘，
--- 读条刷屏/团队战况等消息密集场景下避免每条消息都重建 300+ 行显示文本
 local logRefreshTimer = nil
 local logRefreshTab = nil
 local function CL_ScheduleLogRefresh(tabName)
@@ -419,7 +404,6 @@ end
 -- ── 剥离消息开头的时间戳 ─────────────────────
 local function CL_StripTimestamp(text)
     if not text then return text end
-    -- 【12.1.5修复】secret string 内容不可读，返回空串避免索引报错
     if type(issecretvalue) == "function" then
         local ok, secret = pcall(issecretvalue, text)
         if not ok or secret then return "" end
@@ -432,13 +416,11 @@ end
 -- ── 移除文本颜色码 ──────────────────────────
 local function CL_ColorlessText(text)
     text = tostring(text or "")
-    -- 【12.1.5修复】secret string 内容不可读，返回空串避免索引报错
     if type(issecretvalue) == "function" then
         local ok, secret = pcall(issecretvalue, text)
         if not ok or secret then return "" end
     end
     if not text:find("|", 1, true) then return text end
-    -- （超链接）关键词过滤/搜索只按链接显示文字匹配，不按 |H 控制结构匹配
     text = text:gsub("|H.-|h(.-)|h", "%1")
     text = text:gsub("|H[^|]+", "")
     text = text:gsub("|K.-|k", "")
@@ -482,7 +464,6 @@ local function CL_GetKeywordFilterSaveText()
 end
 
 -- ── 关键词缓存 ─────────────────────────────
--- 【内存优化】缓存同时保留小写副本，命中查询不再逐消息 word:lower()
 local CL_filterCache = { save = { raw = nil, list = {}, lower = {} } }
 local function CL_GetFilterListsCached(slot, rawText)
     local c = CL_filterCache[slot]
@@ -499,9 +480,6 @@ local function CL_GetFilterListsCached(slot, rawText)
     end
     return c.list, c.lower
 end
-local function CL_GetFilterListCached(slot, rawText)
-    return (CL_GetFilterListsCached(slot, rawText))
-end
 
 -- ── 保存关键词过滤文本 ─────────────────────────
 local function CL_SaveKeywordFilterText(key, raw)
@@ -511,10 +489,8 @@ local function CL_SaveKeywordFilterText(key, raw)
     return normalized
 end
 
--- 【内存优化】抑制器状态：限制每个窗口保留的键数量，防止长文本键无限累积
 local suppressMsgState = {}
 local suppressStatePool = {}
--- 【优化】抑制表清扫时间记录：按窗口记录上次全表清扫时刻，避免逐消息遍历
 local suppressSweepAt = {}
 local CL_lockdownLastSeenAt
 local CL_lockdownNoticeNeedsNormal
@@ -536,8 +512,6 @@ local function CL_IsHLinkClickRestricted()
 end
 
 -- ── 正常聊天消息捕获与写入 ──────────────────────
--- 【12.1防护】AddMessage 钩子按聊天框体对象幂等：读条重复执行插件代码时
--- 不会给同一框体挂第二份处理（否则每条消息被处理两遍，读条刷屏呈倍数放大）
 for i = 1, NUM_CHAT_WINDOWS do
     local chatFrame = _G["ChatFrame" .. i]
     if chatFrame and not chatFrame.lnuiBDCLHooked then
@@ -547,11 +521,6 @@ for i = 1, NUM_CHAT_WINDOWS do
             local inLockdown = CL_IsChatMessagingLocked()
             local isIgnored = (tabDisplayName and CL_Config.IgnoredTabs[tabDisplayName]) or CL_IsCombatLogFrame(self)
 
-            -- 【12.1.5修复】secret string 内容不可读，不在此处丢弃，交由下游流程处理：
-            -- CL_StripTimestamp 对 secret 返回空串、CL_SanitizeMessage 将其替换为
-            -- CL_SECRET_PLACEHOLDER 占位写入日志，并复用现有抑制机制防刷屏。
-            -- （DBM 等战斗/受保护消息不在 InChatMessagingLockdown 时也会以 secret
-            --   string 传入；原实现只在锁定期检查且检测到 secret 后直接 return，导致崩溃）
             if inLockdown and not isIgnored then
                 if CL_RecordLockdownNotice then
                     CL_RecordLockdownNotice()
@@ -567,16 +536,12 @@ for i = 1, NUM_CHAT_WINDOWS do
                 CL_ResetLockdownNoticeIfReady()
             end
 
-            -- 【优化】先剥时间戳并做抑制判定：被抑制的重复消息不再走完整净化链
-            --（时间戳每条消息都不同，必须先剔除，否则抑制永不命中）
             local tabName  = "ChatFrame" .. i
             local now = GetTime()
             local suppressWindow = 10
             suppressMsgState[tabName] = suppressMsgState[tabName] or {}
             local tabState = suppressMsgState[tabName]
 
-            -- 【优化】抑制表清扫改为时间驱动：最多每秒一次全表遍历，
-            -- 读条刷屏时不再随消息量线性放大开销
             local lastSweep = suppressSweepAt[tabName]
             if not lastSweep or now - lastSweep >= 1 then
                 suppressSweepAt[tabName] = now
@@ -630,7 +595,6 @@ for i = 1, NUM_CHAT_WINDOWS do
             end
 
             if state.count > 4 then
-                -- 重复消息：直接丢弃，不做净化/过滤/存档
                 return
             end
 
@@ -638,14 +602,12 @@ for i = 1, NUM_CHAT_WINDOWS do
             text = CL_SanitizeMessage(text)
             if not text or text == "" then return end
             text = CL_StripTimestamp(text)
-            -- 【12.1.5】受保护消息占位符：标记后用灰色醒目显示，便于与普通消息区分
             local isProtectedPlaceholder = (text == CL_SECRET_PLACEHOLDER)
             if state.count == 4 then
                 text = "|cff19CCF9[老农聊天条]|r：|cffffff00检测到短时间内多条相同信息，已自动抑制后续重复|r" .. text ..
                 "|cffffff00，防止存档刷屏。|r"
             end
 
-            -- 【优化】过滤列表为空直接跳过（不再生成小写副本），命中查询复用预小写词表
             local filterList, filterLower = CL_GetFilterListsCached("save", CL_GetKeywordFilterSaveText())
             if #filterList > 0 then
                 local plainLower = plainText:lower()
@@ -666,7 +628,6 @@ for i = 1, NUM_CHAT_WINDOWS do
             }
 
             if not frame.sessionStarted then
-                -- 【内存优化】登录前缓冲硬上限：每窗口最多 100 条，超出丢最旧
                 preLoginMessages[tabName] = preLoginMessages[tabName] or {}
                 local pre = preLoginMessages[tabName]
                 if #pre >= 100 then table.remove(pre, 1) end
@@ -690,7 +651,6 @@ end
 
 local CL_deferQueue, CL_deferHead, CL_deferTail = {}, 1, 0   -- 待处理的延迟消息队列
 local CL_deferPollActive = false
--- 【内存优化】延迟队列硬性上限，防止锁定期间无限堆积
 local CL_DEFER_MAX_QUEUE = 100
 
 local function CL_DeferQueueIsEmpty()
@@ -698,7 +658,6 @@ local function CL_DeferQueueIsEmpty()
 end
 
 local function CL_DeferQueuePush(item)
-    -- 超出上限时丢弃最旧的消息
     while CL_deferTail - CL_deferHead >= CL_DEFER_MAX_QUEUE do
         CL_deferQueue[CL_deferHead] = nil
         CL_deferHead = CL_deferHead + 1
@@ -841,7 +800,6 @@ end
 -- ── 为发送者名称附加职业颜色 ─────────────────────────────
 local function CL_ClassColorNameByLineID(name, lineID)
     if type(name) ~= "string" or name == "" then return name end
-    -- 优先 lineID → GUID → GetPlayerInfoByGUID，失败时按队伍 unit 名字匹配
     local classFile
     local guid = CL_GetChatLineSenderGUID(lineID)
     if guid then
@@ -886,7 +844,6 @@ end
 -- ── 恢复 BN 密语真实发送者昵称 ─────────────────────────────
 local function CL_ResolveDeferredBNName(lineID, text)
     local sender = CL_GetChatLineSenderName(lineID)
-    -- 依次尝试：文本内 BNplayer 链接 → sender 名反查 → 缓存 → 实时查询
     local bnID = CL_ExtractBNIDFromText(text)
     if not bnID and sender then
         bnID = CL_ResolveBnetAccountIdFromSender(sender)
@@ -970,7 +927,6 @@ local function CL_FlushDeferredItem(item)
     local text = CL_SanitizeMessage(rawText)
     if not text or text == "" then return end
 
-    -- 解析发送者：BN 密语走昵称恢复，其余走 lineID 反查并染职业色
     local sender
     if event == "CHAT_MSG_BN_WHISPER" or event == "CHAT_MSG_BN_WHISPER_INFORM" then
         sender = CL_ResolveDeferredBNName(item.lineID, rawText)
@@ -986,7 +942,6 @@ local function CL_FlushDeferredItem(item)
 
     local finalText = prefix .. prefixColor .. text .. "|r"
 
-    -- tabNames 由入队时已确定；兜底取 item.tabName 或默认帧
     local tabNames = item.tabNames
     if type(tabNames) ~= "table" or #tabNames == 0 then
         tabNames = { item.tabName or "ChatFrame1" }
@@ -1028,7 +983,6 @@ local function CL_DeferPump()
         end
         return
     end
-    -- lockdown 已解除：处理队首一条，剩余在下一帧继续
     CL_deferPollActive = false
     local item = CL_DeferQueuePop()
     if item then CL_FlushDeferredItem(item) end
@@ -1042,7 +996,7 @@ CL_SaveDeferredQueue = function()
         LNuiChatDB.pendingDeferred = nil
         return
     end
-    -- 【内存优化】保存前只保留最近的50条，避免存档过大
+
     local pending = {}
     local startIdx = math.max(CL_deferHead, CL_deferTail - 49)
     for i = startIdx, CL_deferTail do
@@ -1083,7 +1037,6 @@ CL_RestoreDeferredQueue = function()
 end
 
 -- ── 受限聊天事件入口 ─────────────────────────────
--- 【12.1防护】延迟帧挂全局复用，事件仅注册一次
 local CL_deferFrame = _G.LNuiChat_BDCLDeferFrame or CreateFrame("Frame")
 _G.LNuiChat_BDCLDeferFrame = CL_deferFrame
 local CL_DeferredEvents = {
@@ -1103,7 +1056,6 @@ end
 
 CL_deferFrame:SetScript("OnEvent", function(self, event, ...)
     if not frame.sessionStarted then return end
-    -- 只在聊天锁定期间接管；不扫描事件参数，避免污染系统发送链路
     if not CL_IsChatMessagingLocked() then return end
     local tabNames = CL_TabNamesForEvent(event)
     CL_RecordLockdownNotice()
@@ -1135,7 +1087,6 @@ end
 -- ── 判断玩家移动状态 ─────────────────────────────
 local function CL_CheckMoving()
     if IsPlayerMoving() then return true end
-    --if IsFalling() then return true end       --原地跳跃？
     if IsFlying() or IsSwimming() then
         local keys = { GetBindingKey("JUMP") }
         for _, k in ipairs(keys) do
@@ -1287,7 +1238,6 @@ end
 local function CL_WasHLinkDragged(self)
     local sx, sy = self.CL_LinkMouseX, self.CL_LinkMouseY
     if not sx or not sy then return false end
-    -- 旧鼠标坐标超过 1 秒后失效，避免误挡下一次左键点击
     if self.CL_LinkMouseDownTime and GetTime() - self.CL_LinkMouseDownTime > 1 then return false end
     local x, y = GetCursorPosition()
     local dx, dy = x - sx, y - sy
@@ -1322,8 +1272,6 @@ local function CL_ShowHLinkTooltip(self, link, text)
     local linkType = CL_GetHLinkType(link)
     if not CL_IsAllowedLogHLinkType(link) then return end
     local hintText = linkType and CL_TextHintHLinks[linkType]
-    -- 测试超链接实际类型
-    -- print("BDCL hover linkType =", tostring(linkType), "text =", tostring(text), "link =", tostring(link))
     if hintText then
         CL_ShowHLinkHint(self, hintText)
         return
@@ -1338,7 +1286,6 @@ local function CL_ShowHLinkTooltip(self, link, text)
         self.CL_HLinkTooltip = nil
         return
     end
-    --GameTooltip:Show()    -- 超链接提示暂时放弃主动要求Show，可能存在风险
     CL_PositionHLinkTooltip(self)
     self:SetScript("OnUpdate", CL_PositionHLinkTooltip)
 end
@@ -1657,7 +1604,6 @@ local function CL_EnsureMainFrame()
             end)
             row:Show()
         end
-        -- 隐藏多余的旧行
         for idx = #chars + 1, #charMenu.rows do
             charMenu.rows[idx]:Hide()
         end
@@ -1721,7 +1667,6 @@ local function CL_EnsureMainFrame()
     MainFrame.ClearSearchState = ClearSearchState
 
     -- ── 渲染搜索结果 ─────────────────────────────
-    -- 【内存优化】限制单次搜索结果数量，避免EditBox文本爆炸
     local MAX_SEARCH_RESULTS = 400
     local function RenderSearchResults()
         local sr = MainFrame.searchResults
@@ -1760,7 +1705,6 @@ local function CL_EnsureMainFrame()
     end
 
     -- ── 执行日志搜索 ─────────────────────────────
-    -- 【内存优化】复用保护表，减少搜索时的临时表分配
     local searchParts = {}
     local function DoSearch(keyword)
         if not keyword or keyword == "" then
@@ -1817,7 +1761,6 @@ local function CL_EnsureMainFrame()
                     logIndex = logIndex,
                     ref      = msgData,
                 })
-                -- 【内存优化】达到上限后停止搜索，避免极端情况内存爆炸
                 if #matched >= MAX_SEARCH_RESULTS then
                     break
                 end
@@ -1874,7 +1817,6 @@ local function CL_EnsureMainFrame()
         DoSearch(keyword)
     end
 
-    -- OnTextChanged：实时防抖搜索
     searchBox:HookScript("OnTextChanged", function(self)
         local text = self:GetText()
         if searchDebounce then
@@ -2193,7 +2135,6 @@ local function CL_EnsureMainFrame()
     MainFrame.KeywordFilterSaveBox = saveKeywordBox
 
     -- ── 渲染聊天日志视图 ─────────────────────────────
-    -- 【内存优化】限制单次渲染到EditBox的最大行数，避免超长日志导致双倍内存占用
     local MAX_RENDER_LINES = 600
     MainFrame.RenderLog = function(tabName, scrollMode)
         local oldTab = MainFrame.currentTab
@@ -2300,7 +2241,6 @@ end
 -- 第七部分：备忘笔记面板
 -- ==========================================
 local BDCL_MemoPopup = _G.BDCL_MemoPopup
--- 【内存优化】单页备忘录上限减半，降低长期运行内存占用
 local CL_MEMO_MAX_LETTERS = 18000
 local CL_MEMO_WARN_LETTERS = 16000
 local CL_MemoTabs = {
@@ -2340,7 +2280,6 @@ local function CL_InsertMemoFocusedLink(link)
     editBox:Insert(link)
 end
 
--- 【12.1防护】InsertLink 钩子仅挂一次，避免读条重复执行时同一链接插入两遍
 if hooksecurefunc and ChatFrameUtil and ChatFrameUtil.InsertLink and not ChatFrameUtil.lnuiInsertLinkHooked then
     ChatFrameUtil.lnuiInsertLinkHooked = true
     hooksecurefunc(ChatFrameUtil, "InsertLink", CL_InsertMemoFocusedLink)
@@ -2660,7 +2599,6 @@ local function CL_ToggleMemo()
 end
 
 -- ── 插入日志行到备忘笔记 ─────────────────────────────
--- 【内存优化】按行裁剪而非逐字符，减少字符串操作开销
 CL_InsertIntoMemo = function(line)
     if not line or line == "" then return end
 

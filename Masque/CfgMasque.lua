@@ -1,4 +1,5 @@
-﻿U1RegisterAddon("Masque", {
+﻿local IsAddOnLoaded = IsAddOnLoaded or C_AddOns.IsAddOnLoaded
+U1RegisterAddon("Masque", {
     title = "按钮美化",
     defaultEnable = 0,
     minimap = "LibDBIcon10_Masque",

@@ -1,3 +1,5 @@
+local IsAddOnLoaded = IsAddOnLoaded or C_AddOns.IsAddOnLoaded
+local LoadAddOn = LoadAddOn or C_AddOns.LoadAddOn
 local BtWQuests = BtWQuests;
 local L = BtWQuests.L;
 local OUTDATED_LEVEL = 110;

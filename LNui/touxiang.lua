@@ -967,7 +967,7 @@ local function IsPortraitClassIconEnabled(cvar)
         local ok, v = pcall(C_CVar.GetCVarBool, cvar)
         if ok and type(v) == "boolean" then return v end
     end
-    local ok2, s = pcall(GetCVar, cvar)
+    local ok2, s = pcall(C_CVar.GetCVar, cvar)
     return ok2 and (s == "1" or s == "true")
 end
 
@@ -1549,7 +1549,7 @@ local function FormatCurrentValue(current)
 end
 
 local function GetDisplayMode()
-    return GetCVar("statusTextDisplay") or "NUMERIC"
+    return C_CVar.GetCVar("statusTextDisplay") or "NUMERIC"
 end
 
 local function GetHealthValues(unit)

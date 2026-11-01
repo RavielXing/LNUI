@@ -77,7 +77,7 @@ local f = CreateFrame("Frame")
 f:RegisterEvent("BAG_UPDATE")
 f:RegisterEvent("BAG_UPDATE_COOLDOWN")
 f:SetScript("OnEvent", function()
-    -- BAG_UPDATE 来过说明背包数据已开始下发, 登录兜底ticker可以退了
+    -- BAG_UPDATE来过说明背包数据已开始下发, 登录兜底ticker可以退了
     bagsReady = true
     scanner:RequestScan()
 end)

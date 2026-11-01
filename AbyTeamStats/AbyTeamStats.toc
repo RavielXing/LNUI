@@ -12,7 +12,7 @@
 ## Author: warbaby(爱不易)
 ## SavedVariables: TeamStatsDB
 ## SavedVariablesPerCharacter: TeamStatsPCDB
-## Version: 20260907
+## Version: 20261101
 
 Libs\LibInspectLess-1.0.lua
 

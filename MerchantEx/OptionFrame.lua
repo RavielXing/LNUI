@@ -1,6 +1,6 @@
 local pairs = pairs
 local ipairs = ipairs
-local GetItemInfo = GetItemInfo
+local GetItemInfo = GetItemInfo or C_Item.GetItemInfo
 local GetMerchantItemLink = GetMerchantItemLink
 local ClearCursor = ClearCursor
 local ChatEdit_GetActiveWindow = ChatEdit_GetActiveWindow or ChatFrameUtil.GetActiveWindow

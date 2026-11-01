@@ -18,9 +18,9 @@ MainPanel = Addon:NewModule(GUI:GetClass('Panel'):New(UIParent), 'MainPanel', 'A
 function MainPanel:OnInitialize()
     GUI:Embed(self, 'Refresh')
 
-    -- 高564：浏览页列表正好13个整行（每行32加间距1），最底下不露半行。宽1002：浏览页列宽合计993（见BrowsePanel的表头）。
-    -- 所有页签共用这个尺寸，改了要一起看管理活动、最近玩友、屏蔽名单三页的列宽。
-    self:SetSize(1002, 564)
+    -- 高597：浏览页列表正好14个整行（每行32加间距1），最底下不露半行。宽1042：浏览页列宽合计1034（见BrowsePanel的表头）。
+    -- 所有页签共用这个尺寸，改了要一起看管理活动、最近玩友、屏蔽名单三页的列宽：每页最后一列在行里会拉到行右边，表头要跟着补齐。
+    self:SetSize(1042, 597)
     self:SetText(format(L['集合石 - Foehn %s'], ADDON_VERSION))
 
     -- 照着游戏自带的寻求组队按钮做的，眼睛是暴雪那套循环动画图集。

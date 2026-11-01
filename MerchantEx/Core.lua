@@ -1,9 +1,10 @@
+local GetAddOnMetadata = GetAddOnMetadata or C_AddOns.GetAddOnMetadata
 local min = math.min
 local type = type
 local strfind = strfind
 local tonumber = tonumber
 local tostring = tostring
-local GetItemInfo = GetItemInfo
+local GetItemInfo = GetItemInfo or C_Item.GetItemInfo
 local floor = floor
 local format = format
 

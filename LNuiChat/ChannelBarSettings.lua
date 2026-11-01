@@ -50,7 +50,7 @@ local function GetChannelBar()
 end
 
 -- ==========================================
--- 初始化聊天条所有设置（只做数据重置）
+-- 初始化聊天条所有设置
 -- ==========================================
 local function ResetAllChatBarSettings()
     local db = _G.LNuiChatDB
@@ -59,7 +59,7 @@ local function ResetAllChatBarSettings()
     -- 全局设置
     db.global = {}
 
-    -- 聊天条本体的设置（角色相关）
+    -- 聊天条本体的设置
     db.pos               = nil
     db.hasMoved          = false
     db.visible           = {}
@@ -71,13 +71,11 @@ local function ResetAllChatBarSettings()
     db.buttonOrder       = nil
     db.altArrowMode      = true
     db.worldBlockEnabled = false
-
-    -- 旧字段清理
     db.inputAttachTo     = nil
 end
 
 -- ==========================================
--- 自定义确认框（完全绕开 StaticPopup）
+-- 自定义确认框
 -- ==========================================
 local initConfirmFrame
 
@@ -262,6 +260,12 @@ function _G.LNuiChatSettings_Update()
         local smartDefaultEnabled = globalDB.smartDefaultEnabled
         if smartDefaultEnabled == nil then smartDefaultEnabled = true end
         panel.smartDefaultCheck:SetChecked(smartDefaultEnabled)
+    end
+
+    if panel.communityCheck then
+        local communityEnabled = globalDB.communityButtonsEnabled
+        if communityEnabled == nil then communityEnabled = true end
+        panel.communityCheck:SetChecked(communityEnabled)
     end
 end
 
@@ -860,11 +864,44 @@ local function CreatePanel()
         glowHint:SetPoint("TOPLEFT", 20, y)
         glowHint:SetText("提示：回车进入的默认频道按钮会以金色流光高亮，关闭后将不再显示")
 
+        -- ==================== 社区频道快捷按钮 ====================
+        y = y - 30
+        local communityTitle = content:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+        communityTitle:SetPoint("TOPLEFT", 16, y)
+        communityTitle:SetText("|cffffd70013、社区频道快捷按钮|r")
+        y = y - 25
+
+        if GetGlobalDB().communityButtonsEnabled == nil then GetGlobalDB().communityButtonsEnabled = true end
+
+        local communityCheck = CreateFrame("CheckButton", "LNCommunityButtons", content, "InterfaceOptionsCheckButtonTemplate")
+        communityCheck:SetPoint("TOPLEFT", 20, y)
+        communityCheck:SetSize(24, 24)
+        f.communityCheck = communityCheck
+
+        local communityLbl = content:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+        communityLbl:SetPoint("LEFT", communityCheck, "RIGHT", 5, 0)
+        communityLbl:SetText("启用社区频道快捷按钮（默认开启）")
+
+        communityCheck:SetChecked(GetGlobalDB().communityButtonsEnabled)
+
+        communityCheck:SetScript("OnClick", function(self)
+            local enabled = self:GetChecked()
+            GetGlobalDB().communityButtonsEnabled = enabled
+            local bar = GetChannelBar()
+            if bar and bar.Rebuild then bar:Rebuild() end
+            Print("社区频道快捷按钮" .. (enabled and "已|cff00ff00开启|r！" or "已|cffff0000关闭|r！"))
+        end)
+
+        y = y - 20
+        local communityHint = content:CreateFontString(nil, "OVERLAY", "GameFontGreenSmall")
+        communityHint:SetPoint("TOPLEFT", 20, y)
+        communityHint:SetText("提示：开启后，聊天条将显示已加入社区频道的快捷按钮")
+
         -- ==================== 自动切换频道设置 ====================
         y = y - 30
         local smartDefaultTitle = content:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
         smartDefaultTitle:SetPoint("TOPLEFT", 16, y)
-        smartDefaultTitle:SetText("|cffffd70013、自动切换频道|r")
+        smartDefaultTitle:SetText("|cffffd70014、自动切换频道|r")
         y = y - 25
 
         if GetGlobalDB().smartDefaultEnabled == nil then GetGlobalDB().smartDefaultEnabled = true end
@@ -898,7 +935,7 @@ local function CreatePanel()
         y = y - 30
         local resetOrderTitle = content:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
         resetOrderTitle:SetPoint("TOPLEFT", 16, y)
-        resetOrderTitle:SetText("|cffffd70014、重置按钮顺序|r")
+        resetOrderTitle:SetText("|cffffd70015、重置按钮顺序|r")
         y = y - 25
 
         local resetOrderBtn = CreateFrame("Button", nil, content, "UIPanelButtonTemplate")
@@ -926,7 +963,7 @@ local function CreatePanel()
         y = y - 30
         local initTitle = content:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
         initTitle:SetPoint("TOPLEFT", 16, y)
-        initTitle:SetText("|cffffd70015、初始化聊天条|r")
+        initTitle:SetText("|cffffd70016、初始化聊天条|r")
         y = y - 25
 
         local initBtn = CreateFrame("Button", nil, content, "UIPanelButtonTemplate")
@@ -934,12 +971,9 @@ local function CreatePanel()
         initBtn:SetPoint("TOPLEFT", 20, y)
         initBtn:SetText("初始化聊天条")
 
-        -- 参照 ChannelBar 里的"重"按钮做法：直接在按钮 OnClick 里同步调用 ReloadUI
         initBtn:SetScript("OnClick", function()
             ShowInitConfirm(function()
-                -- 1) 重置所有设置数据
                 ResetAllChatBarSettings()
-                -- 2) 同步重载界面（与 ChannelBar"重"按钮的 ReloadUI() 完全一致）
                 ReloadUI()
             end)
         end)
@@ -1034,8 +1068,6 @@ local function CreateMinimapButton()
 end
 
 local function Init()
-    -- 【12.1防护】初始化仅执行一次；读条重复执行插件代码时不重建设置面板
-    --（否则第二套同名面板会泄漏并重复注册设置分类）
     if _G.LNuiChat_SettingsDone then return end
     _G.LNuiChat_SettingsDone = true
 
@@ -1091,7 +1123,6 @@ local function Init()
     end
 end
 
--- 【12.1防护】初始化帧挂全局复用，PLAYER_LOGIN 仅处理一次
 local initFrame = _G.LNuiChat_SettingsInitFrame or CreateFrame("Frame")
 _G.LNuiChat_SettingsInitFrame = initFrame
 if not initFrame.lnuiRegistered then

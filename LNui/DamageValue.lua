@@ -108,13 +108,6 @@ hooksecurefunc(DamageMeterEntryMixin, "Init", function(self)
 	end)
 end)
 
---============ 伤害统计窗口拖动 + 位置保存 ============
---拖动时移动伤害统计的容器框架(DamageMeterFrame),窗口作为子框架刚性跟随,
---编辑模式的蓝色选框锚定在容器上,因此始终与窗口重合,可同步移动/缩放。
---位置保存在官方角色存档表 DamageMeterPerCharacterSettings 内。
---编辑模式:打开时不移动窗口(蓝框自然跟过来),期间只记录官方操作不干预,
---退出时若改过则以官方配置为准收养,没改过则恢复插件保存的拖动位置。
-
 local METER_KEY = "meter"
 
 local function IsEditModeOpen()
@@ -129,7 +122,6 @@ local function GetSaveTable()
 	return db.U1WindowPosV2
 end
 
---读取框架的完整锚点+尺寸(尺寸可能由两个对角锚点撑出,必须全部记录)
 local function BuildPos(frame)
 	local pos = { points = {}, w = select(1, frame:GetSize()), h = select(2, frame:GetSize()) }
 	for i = 1, frame:GetNumPoints() do
@@ -156,7 +148,6 @@ local function SetPos(frame, pos)
 	frame.U1ApplyingPos = false
 end
 
---取伤害统计的容器框架(编辑模式选框锚定的对象);取不到则退回窗口本身
 local function GetContainer(window)
 	if window.U1MeterContainer then return window.U1MeterContainer end
 	local c = _G.DamageMeterFrame or _G.DamageMeter
@@ -199,7 +190,6 @@ local function FindTitleBar(window)
 	return nil
 end
 
---把标题行上的按钮抬到指定层级之上,防止被拖动条挡住点击
 local function RaiseAbove(frame, level)
 	for _, child in ipairs({ frame:GetChildren() }) do
 		if child.GetObjectType and child:GetObjectType() == "Button" and child.SetFrameLevel then
@@ -209,7 +199,6 @@ local function RaiseAbove(frame, level)
 	end
 end
 
---比较框架当前配置和给定配置是否一致(尺寸+首锚点)
 local function IsSameConfig(frame, pos)
 	if not pos or not pos.points then return true end
 	local w, h = frame:GetSize()
@@ -227,10 +216,9 @@ local foundWindows = {}
 
 local function AttachDrag(dragFrame, window, container)
 	dragFrame:RegisterForDrag("LeftButton")
-	--拖动开始时记录容器完整锚点结构(StartMoving会把多锚点塌缩成单锚点)
 	dragFrame:HookScript("OnDragStart", function()
 		if IsEditModeOpen() then return end
-		if container.SetMovable then container:SetMovable(true) end	--编辑模式退出后官方会重置可移动标志
+		if container.SetMovable then container:SetMovable(true) end
 		local info = { points = BuildPos(container).points }
 		info.w, info.h = container:GetSize()
 		info.left, info.top = container:GetLeft() or 0, container:GetTop() or 0
@@ -244,7 +232,6 @@ local function AttachDrag(dragFrame, window, container)
 		local save = GetSaveTable()
 		if not save then return end
 		if info and #info.points > 1 then
-			--多锚点:按位移刚性还原全部锚点,保持原生结构
 			local dx = (container:GetLeft() or 0) - info.left
 			local dy = (container:GetTop() or 0) - info.top
 			local pos = { points = {}, w = info.w, h = info.h }
@@ -261,23 +248,16 @@ local function AttachDrag(dragFrame, window, container)
 	end)
 end
 
---============ 常驻缩放手柄 ============
---复用编辑模式游戏自带的缩放标志(同款贴图/尺寸/位置),平时完全隐藏,
---鼠标悬停在窗口右下角区域时才显示;按住即可拖改大小,无需进编辑模式。
---松手后把最终锚点+尺寸写入官方角色存档,与拖动走同一条存档路径。
-
 local function CreateResizeHandle(window, container)
 	if window.U1ResizeHandle then return window.U1ResizeHandle end
 	local base = window:GetFrameLevel()
 
-	--热区:平时完全透明,鼠标进入窗口右下角这块区域才亮出手柄
 	local zone = CreateFrame("Frame", nil, window)
 	zone:SetSize(60, 60)
 	zone:SetPoint("BOTTOMRIGHT", window, "BOTTOMRIGHT", 10, -10)
 	zone:SetFrameLevel(base + 40)
 	zone:EnableMouse(true)
 
-	--手柄本体:与编辑模式EditModeResizeButton同款(60x60,同款atlas,同款偏移)
 	local handle = CreateFrame("Button", nil, window)
 	handle:SetSize(60, 60)
 	handle:SetPoint("BOTTOMRIGHT", window, "BOTTOMRIGHT", 10, -10)
@@ -289,7 +269,7 @@ local function CreateResizeHandle(window, container)
 
 	local hideTimer
 	local function RefreshHandleVisibility()
-		if window.U1Resizing then return end	--拖动过程中不隐藏
+		if window.U1Resizing then return end
 		if hideTimer then hideTimer:Cancel() end
 		hideTimer = C_Timer.NewTimer(0.15, function()
 			hideTimer = nil
@@ -310,11 +290,10 @@ local function CreateResizeHandle(window, container)
 	end)
 	handle:SetScript("OnLeave", RefreshHandleVisibility)
 
-	--与官方EditModeResizeButton同一套交互:按下StartSizing,松手结算存档
 	handle:SetScript("OnMouseDown", function(_, btn)
 		if btn ~= "LeftButton" or IsEditModeOpen() then return end
-		if container.SetResizable then container:SetResizable(true) end	--编辑模式退出后官方会重置可缩放标志
-		container.U1ApplyingPos = true	--缩放期间逐帧的SetPoint/SetSize不写存档
+		if container.SetResizable then container:SetResizable(true) end
+		container.U1ApplyingPos = true
 		window.U1Resizing = true
 		handle:GetHighlightTexture():Hide()
 		container:StartSizing("BOTTOMRIGHT")
@@ -326,7 +305,6 @@ local function CreateResizeHandle(window, container)
 		container.U1ApplyingPos = false
 		container:SetUserPlaced(false)
 		handle:GetHighlightTexture():Show()
-		--StartSizing会把多锚点塌缩成单锚点,直接以塌缩后的锚点+新尺寸存档
 		local save = GetSaveTable()
 		if save then save[METER_KEY] = BuildPos(container) end
 		container.U1NativePos = BuildPos(container)
@@ -338,7 +316,6 @@ local function CreateResizeHandle(window, container)
 	return handle
 end
 
---容器的挂钩只安装一次(多个窗口共享一个容器)
 local function SetupContainer(container)
 	if container.U1MeterHooked then return end
 	container.U1MeterHooked = true
@@ -347,10 +324,6 @@ local function SetupContainer(container)
 	if container.SetResizable then container:SetResizable(true) end
 	container.U1NativePos = BuildPos(container)
 
-	--官方给容器重新设锚点时:
-	--常规:记录官方新锚点,再把插件保存的位置盖回去(防拉回)
-	--编辑模式:只记录官方操作(pending),第一次(进入时的布局应用)后不再干预,
-	--          让选框自由编辑,退出时统一结算
 	pcall(hooksecurefunc, container, "SetPoint", function()
 		if container.U1ApplyingPos then return end
 		if IsEditModeOpen() then
@@ -368,12 +341,6 @@ local function SetupContainer(container)
 		SetPos(container, save[METER_KEY])
 	end)
 
-	--官方改尺寸时:
-	--编辑模式:只记录不干涉(退出时由pending机制统一结算)
-	--非编辑模式且插件已有存档:以插件尺寸为准——官方在登录/切换布局时会重新
-	--          应用它自己存的宽高(SetSize),若此时收养就会把插件存的尺寸覆盖掉
-	--          (重载后缩放回退的根因),所以要把尺寸拉回插件保存的值
-	--没有插件存档:记录官方尺寸
 	local function AdoptSize(w, h)
 		if container.U1ApplyingPos then return end
 		local save = GetSaveTable()
@@ -409,10 +376,6 @@ local function SetupContainer(container)
 	end)
 end
 
---只有主窗口锚定在伤害统计容器上(位置/尺寸由编辑模式控制,由本插件代理拖动和缩放);
---新建的副窗口直接锚定在UIParent上,原生就支持自己拖动/缩放(悬停窗口时右下角
---会出现原生缩放按钮)。副窗口若也挂拖动条/缩放手柄,操作会被拦截转发到共享容器上,
---结果变成第一个窗口在动、副窗口动不了
 local function IsPrimaryWindow(window)
 	local owner = window.GetDamageMeterOwner and window:GetDamageMeterOwner()
 	if owner and owner.GetPrimarySessionWindow then
@@ -430,18 +393,14 @@ local function SetupWindow(window, index)
 	local container = GetContainer(window)
 	SetupContainer(container)
 
-	--副窗口:完全不干预,交给暴雪原生拖动/缩放(若被下拉菜单设成了"锁定"则原生也不允许动)
 	if not IsPrimaryWindow(window) then
 		return
 	end
 
-	--拖动条/标题栏挂在窗口上,拖动时移动容器,窗口刚性跟随
 	local titleBar = FindTitleBar(window)
 	if titleBar then
 		AttachDrag(titleBar, window, container)
 	else
-		--自建隐形拖动条,覆盖窗口顶部约26像素
-		--层级:窗口 < 原生子元素 < 拖动条 < 按钮,保证能接到鼠标又不挡按钮
 		local base = window:GetFrameLevel()
 		local strip = CreateFrame("Frame", nil, window)
 		strip:SetPoint("TOPLEFT", window, "TOPLEFT", 0, 0)
@@ -454,7 +413,6 @@ local function SetupWindow(window, index)
 		AttachDrag(strip, window, container)
 	end
 
-	--常驻右下角缩放手柄(免编辑模式直接缩放)
 	CreateResizeHandle(window, container)
 
 	window:HookScript("OnShow", function()
@@ -481,8 +439,6 @@ local function CollectWindows()
 	return foundWindows
 end
 
---编辑模式:打开时禁用拖动条、重置编辑状态(不移动窗口,蓝框跟过来);
---退出时:改过则收养官方配置,没改过则恢复插件保存的拖动位置
 local editModeHooked = false
 local function HookEditMode()
 	if editModeHooked then return end
@@ -493,7 +449,7 @@ local function HookEditMode()
 		for w in pairs(foundWindows) do
 			if w.U1DragStrip then w.U1DragStrip:EnableMouse(false) end
 			if w.U1ResizeHandle then w.U1ResizeHandle:Hide() end
-			if w.U1ResizeZone then w.U1ResizeZone:Hide() end	--热区藏起来,不挡官方手柄
+			if w.U1ResizeZone then w.U1ResizeZone:Hide() end
 			local c = w.U1MeterContainer
 			if c then
 				c.U1EditPendingPos = nil
@@ -505,7 +461,6 @@ local function HookEditMode()
 		for w, i in pairs(foundWindows) do
 			if w.U1DragStrip then w.U1DragStrip:EnableMouse(true) end
 			if w.U1ResizeZone then w.U1ResizeZone:Show() end
-			--手柄平时保持隐藏,只有鼠标正悬停在右下角热区上才亮出
 			if w.U1ResizeHandle and w.U1ResizeZone and w.U1ResizeZone:IsMouseOver() then
 				w.U1ResizeHandle:Show()
 			end
@@ -516,12 +471,10 @@ local function HookEditMode()
 				c.U1EditHandled = false
 				local save = GetSaveTable()
 				if pending and save and not IsSameConfig(c, c.U1NativePos) then
-					--用户在编辑模式里改过:以官方配置为准
 					save[METER_KEY] = pending
 					c.U1NativePos = pending
 					SetPos(c, pending)
 				elseif save and save[METER_KEY] then
-					--没动过:恢复插件保存的拖动位置
 					SetPos(c, save[METER_KEY])
 				end
 			end

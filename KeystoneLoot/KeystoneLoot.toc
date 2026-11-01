@@ -12,7 +12,7 @@
 ## Notes-ruRU: Отображает уровни предметов из подземелий М+
 ## Author: Selina Ruesch
 ## X-Email: selina.ruesch@gmail.com
-## Version: 2.19.0
+## Version: 2.19.1
 ## OptionalDeps: LibStub, EllesmereUI
 ## SavedVariables: KeystoneLootDB
 ## SavedVariablesPerCharacter: KeystoneLootCharDB

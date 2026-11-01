@@ -206,10 +206,9 @@ function ManagerPanel:SetApplicantListBlocker(text)
     end
 end
 
--- 过滤开着时按钮字变绿，这样计数藏起来（这次一个都没筛掉）时也看得出过滤是开着的。
+-- 按钮字一直用正常黄色，过滤开没开靠计数和面板看，不染绿。
 function ManagerPanel:UpdateFilterButton()
-    local active = ApplicantFilter.IsActive()
-    self.FilterButton:SetNormalFontObject(active and 'GameFontGreen' or 'GameFontNormal')
+    self.FilterButton:SetNormalFontObject('GameFontNormal')
 end
 
 -- 申请人列表刷新时报被藏掉的人数。0就整个藏起来，不显示“已过滤0人”。

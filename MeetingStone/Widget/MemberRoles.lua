@@ -38,8 +38,8 @@ local function ResolveDisplayType(activity, activityID)
     end
 end
 
-local function LFGListGroupDataDisplay_Update(self, activityID, displayData, disabled, activity)
-    local displayType, info = ResolveDisplayType(activity, activityID)
+-- 显示类型由调用方先算好传进来（MemberDisplay:SetActivity要靠它决定读不读成员表）。
+local function LFGListGroupDataDisplay_Update(self, displayType, info, displayData, disabled)
     if not displayType then
         self.RoleCount:Hide()
         self.Enumerate:Hide()
@@ -96,8 +96,12 @@ function MemberDisplay:SetActivity(activity)
     -- 给ReplaceGroupRoles备一份整队成员缓存，省得每次重画现读5个成员（每个都要过一次C接口建表）。
     -- 钩子从收到的帧往上找带activity的祖先，DataDisplay和它的父帧（就是这一格，见Constructor）各挂一份：
     -- 父子层级是暴雪模板定的，猜错一级就静默失效。
+    -- 只有逐个成员画（RoleEnumerate、ClassEnumerate）才会走到那个钩子；团本这种按职责计数画的用不到成员表，不读，
+    -- 格子上照样挂上nil（格子会被别的队伍复用，别留着上一支队的成员）。
+    local displayType, info = ResolveDisplayType(activity, activity:GetActivityID())
     local memberRows
-    if type(activity.GetMemberRoles) == 'function' then
+    if (displayType == Enum.LFGListDisplayType.RoleEnumerate or displayType == Enum.LFGListDisplayType.ClassEnumerate)
+        and type(activity.GetMemberRoles) == 'function' then
         memberRows = activity:GetMemberRoles()
     end
     if self.DataDisplay then
@@ -106,7 +110,7 @@ function MemberDisplay:SetActivity(activity)
     end
     self.activity = activity
     self.memberRows = memberRows
-    LFGListGroupDataDisplay_Update(self.DataDisplay, activity:GetActivityID(), displayData, disabled, activity)
+    LFGListGroupDataDisplay_Update(self.DataDisplay, displayType, info, displayData, disabled)
     self.DataDisplay:Show()
 end
 
@@ -454,15 +458,23 @@ local function ReplaceGroupRoles(self, numPlayers, _, disabled)
                 icon.leader:SetPoint("TOP", icon.role, 4, 8)
             end
 
+            -- 专精图标查不到（“初始”专精：专精接口给不出它的名字和图标，表里没有；还有表里没收的阴阳性称呼）就退到下面画职业图标，
+            -- 别SetTexture(nil)留一个空格。只改画法，认不认“初始”还是GroupFilter.IsInitialSpecMember的事，这里不判。
+            local specTexture
             if roleInfo[4] and flagCheckShowSpecIcon then
                 local specKey = roleInfo[2] .. roleInfo[4]
                 local spec_id = classNameToSpecId[specKey]
                 local specPath = spec_id and ("Interface/AddOns/MeetingStone/Media/SpellIcon/circular_" .. spec_id)
                 if specPath and MediaFileExists(specPath) then
-                    icon.role:SetTexture(specPath)
+                    specTexture = specPath
                 else
-                    icon.role:SetTexture((classNameToSpecIcon or {})[specKey])
+                    specTexture = classNameToSpecIcon[specKey]
                 end
+            end
+            if specTexture then
+                icon.role:SetTexture(specTexture)
+                -- 这个槽可能刚画过职业徽章（整张职业图取一块），坐标得清掉，不然专精图标只露一角。
+                icon.role:SetTexCoord(0, 1, 0, 1)
             else
                 local classPath = "Interface/AddOns/MeetingStone/Media/ClassIcon/" .. string.lower(roleInfo[2]) .. "_flatborder2"
                 if MediaFileExists(classPath) then

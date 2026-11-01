@@ -1,3 +1,4 @@
+local IsAddOnLoaded = IsAddOnLoaded or C_AddOns.IsAddOnLoaded
 local MAJOR_VERSION = "LibGetFrame-1.0"
 local MINOR_VERSION = 57
 if not LibStub then

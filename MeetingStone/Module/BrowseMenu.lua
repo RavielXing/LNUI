@@ -1,6 +1,6 @@
 BuildEnv(...)
 
--- 浏览页列表行的右键菜单：申请、密语队长、举报（含一键举报广告）、屏蔽队长或同标题、复制队长名字和英雄榜/WCL链接。
+-- 浏览页列表行的右键菜单：申请、密语队长、举报（含一键举报广告）、屏蔽队长或同标题、关注/取消关注队长、复制队长名字和英雄榜/WCL链接。
 -- 写法跟BrowseSearchBox.lua一样，作为BrowsePanel的方法挂上，行右键（BrowsePanel的OnItemMenu）调它。
 -- Profile、CharacterLink都是共享命名空间里的名字，直接用。
 
@@ -69,6 +69,19 @@ function BrowsePanel:ToggleActivityMenu(anchor, activity)
             func = function()
                 Profile:Block(activity:GetLeader(), Profile.BLOCK_LEADER, L['队长'])
             end,
+        },
+        {
+            -- 关注队长（白名单，FollowList.lua）：只加标记，不改排序、不影响过滤。已经关注着就是取消关注。
+            text = FollowList.IsFollowed(activity:GetLeader()) and L['移出白名单'] or L['加入白名单'],
+            func = function()
+                local leader = activity:GetLeader()
+                if FollowList.IsFollowed(leader) then
+                    FollowList.UnfollowName(leader)
+                else
+                    FollowList.Follow(leader)
+                end
+            end,
+            disabled = not activity:GetLeader(),
         },
         {
             text = L['屏蔽同标题玩家'],

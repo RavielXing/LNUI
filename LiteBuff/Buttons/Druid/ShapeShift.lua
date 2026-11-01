@@ -25,9 +25,9 @@ local button = addon:CreateActionButton("DruidShapeShift", L["shapeshift"], nil,
 button:SetAttribute("type", "spell")
 button:SetSpell2(783)
 button:SetAttribute("spell2", button.spell2) --use spell will not work
-button:SetScrollable(spellList)
-
+--列表得先备好: SetScrollable会立刻按第1项设图标和项数, 挂空表上去图标就一直是空的
 RegisterShapeByList()
+button:SetScrollable(spellList)
 
 function button:OnSpellUpdate()
 	RegisterShapeByList()

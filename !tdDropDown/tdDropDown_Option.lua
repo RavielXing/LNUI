@@ -1,3 +1,4 @@
+local IsAddOnLoaded = IsAddOnLoaded or C_AddOns.IsAddOnLoaded
 local O = tdDropDown_Option
 
 O.Menu = false		-- 列表边框设置				(true:圆角  nil:默认)

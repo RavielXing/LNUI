@@ -1,3 +1,4 @@
+local IsAddOnLoaded = IsAddOnLoaded or C_AddOns.IsAddOnLoaded
 U1RegisterAddon("AutoTurnIn", {
 	title = "自动交接任务",
     defaultEnable = 1,

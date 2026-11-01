@@ -1,7 +1,7 @@
 ------------------------------------------------------------
 -- Talents.lua
--- 12.1 内存优化版: 修复重复局部化，避免重复初始化
--- Abin 2011/11/13 / 2026 修订
+-- 天赋切换按钮: 专精列表, 滚轮选
+-- Abin 2011/11/13
 ------------------------------------------------------------
 
 local InCombatLockdown = InCombatLockdown
@@ -14,9 +14,9 @@ local _, addon = ...
 local L = addon.L
 
 local talentList = {}
-local initialized = false  -- 12.1 优化: 防止重复初始化
+local initialized = false
 
-function InitSpecializationList()
+local function InitSpecializationList()
     if initialized then return end  -- 已初始化则跳过
 
     local talentNum = GetNumSpecializations()
@@ -65,7 +65,6 @@ function button:OnTalentUpdate(combat)
 end
 
 function button:OnTooltipText(tooltip)
-	-- 12.1 优化: 仅在未初始化时调用
 	-- 战斗中SetScrollable会推迟, deferredScroll还在时也要重试
 	if not initialized or button.deferredScroll then
 		InitSpecializationList()

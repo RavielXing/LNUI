@@ -1,3 +1,4 @@
+local GetItemInfo = GetItemInfo or C_Item.GetItemInfo
 local _, SELFAQ = ...
 
 local L = SELFAQ.L

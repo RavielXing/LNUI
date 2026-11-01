@@ -1,3 +1,5 @@
+local IsAddOnLoaded = IsAddOnLoaded or C_AddOns.IsAddOnLoaded
+local LoadAddOn = LoadAddOn or C_AddOns.LoadAddOn
 local addonName = ...
 
 ChallengesGuildBestMixin = {};

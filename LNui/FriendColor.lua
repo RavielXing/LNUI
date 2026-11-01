@@ -1,9 +1,7 @@
 local _,_,_,mygame = GetBuildInfo()
 local _,ns = ...
 
--- 12.0/12.1 兼容：FriendsFrame_UpdateFriendButton 不存在时跳过，避免 hooksecurefunc 报错
 if FriendsFrame_UpdateFriendButton then
-    -- 本地职业名 -> 英文职业token 反向表（一次性构建，避免每次刷新循环查找）
     local classTokens = {}
     for token, loc in pairs(LOCALIZED_CLASS_NAMES_MALE) do classTokens[loc] = token end
     for token, loc in pairs(LOCALIZED_CLASS_NAMES_FEMALE) do classTokens[loc] = token end
@@ -11,7 +9,6 @@ if FriendsFrame_UpdateFriendButton then
     hooksecurefunc("FriendsFrame_UpdateFriendButton", function(friendbutton)
         if not friendbutton.id then return end
         if friendbutton.buttonType == 3 then return end
-        -- 只查询一次账户信息，避免每个字段各调一次 GetFriendAccountInfo
         local accountInfo = C_BattleNet.GetFriendAccountInfo(friendbutton.id)
         if not accountInfo then return end
         local gameInfo = accountInfo.gameAccountInfo

@@ -488,6 +488,16 @@ function SettingPanel:OnInitialize()
                                 get = function() return Profile:GetExtra('IGNORE_TIPS_LOG') end,
                                 set = function(_, v) Profile:SetExtra('IGNORE_TIPS_LOG', v) end,
                             },
+                            -- 进组提示（JoinedNotice.lua）：每次进组现读开关，改了立即生效；不影响列表，不用进LIST_EXTRA。
+                            joinedNotice = {
+                                type = 'toggle',
+                                name = L['进组提示'],
+                                desc = L['进组后在本机聊天框显示活动名、队长和标题；只自己看得到，不发聊天消息。'],
+                                width = 'full',
+                                order = order(),
+                                get = function() return Profile:GetExtra('JOINED_NOTICE') end,
+                                set = function(_, v) Profile:SetExtra('JOINED_NOTICE', v and true or false) end,
+                            },
                         },
                     },
                     -- 存档根上的键，默认值由Profile:OnInitialize补齐；读照旧走LoginInviteGuard.IsEnabled（它在ADDON_LOADED就要读，那时可能还没补）。
@@ -501,7 +511,7 @@ function SettingPanel:OnInitialize()
                             autoDeclineLoginInvite = {
                                 type = 'toggle',
                                 dialogControl = TWO_LINE_TOGGLE,
-                                name = L['自动拒绝进入游戏10秒内的所有\n非集合石组队邀请'],
+                                name = L['自动拒绝进入游戏10秒内的所有\n非集合石组队邀请（防广告脚本）'],
                                 desc = L['登录或换角色进入游戏后的10秒内生效，/reload和普通换地图不算。好友、公会的邀请也会拒掉。只拒普通组队邀请，集合石的申请和邀请不受影响。'],
                                 width = 'full',
                                 order = order(),
@@ -573,7 +583,7 @@ function SettingPanel:OnInitialize()
     resetAllButton:SetText(L['恢复全部默认设置'])
     resetAllButton:SetSize(math.max(200, math.ceil(resetAllButton:GetFontString():GetStringWidth()) + 40), 22)
     resetAllButton:SetScript('OnClick', function()
-        GUI:CallMessageDialog(L['所有设置恢复默认，最近搜索、最近创建和面板位置一起清掉，屏蔽名单和最近玩友保留。点确定后界面会重载，不能撤销。'],
+        GUI:CallMessageDialog(L['所有设置恢复默认，最近搜索、最近创建和面板位置一起清掉，黑/白名单和最近玩友保留。点确定后界面会重载，不能撤销。'],
             function(accepted)
                 if accepted then
                     Profile:ResetAllAndReload()

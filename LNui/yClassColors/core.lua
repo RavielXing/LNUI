@@ -1,3 +1,4 @@
+local GetAddOnEnableState = GetAddOnEnableState or function(character, name) return C_AddOns.GetAddOnEnableState(name, character) end
 
 local _, ns = ...
 

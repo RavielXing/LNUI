@@ -1,6 +1,3 @@
---[[
-	Adds player's coordinates to the WorldMap and Minimap
-]] --
 local updater = CreateFrame("Frame", "AutoTurnIn_CoordOverlay_Updater", UIParent)
 
 local coordOverlay = CreateFrame("Frame", "AutoTurnIn_CoordOverlay", WorldMapFrame)

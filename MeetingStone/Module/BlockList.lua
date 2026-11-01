@@ -1,4 +1,5 @@
--- 屏蔽名单：名单面板（查看、移除），加上列表行的修饰键屏蔽快捷键。
+-- 黑/白名单页：左上角下拉切换黑名单（屏蔽列表）和白名单（白名单队长，FollowList.lua），各自查看、勾选移除、写备注；
+-- 加上列表行的修饰键屏蔽快捷键。
 BuildEnv(...)
 
 local MainPanel = Addon:GetModule('MainPanel')
@@ -12,6 +13,14 @@ local BlockList = Addon:NewModule(CreateFrame('Frame', nil, MainPanel), 'BlockLi
 -- 皮肤文件按IgnoreListPanel这个名字找面板，别删这个别名。
 IgnoreListPanel = BlockList
 
+-- 两张名单的备注各走各的存取（黑名单Profile:Get/SetBlockNote，白名单FollowList.GetNote/SetNote），行上的follow分开。
+local function GetRowNote(row)
+    if row.follow then
+        return FollowList.GetNote(row.leader)
+    end
+    return Profile:GetBlockNote(row.leader)
+end
+
 -- 用户备注那一格：点了弹输入框改备注，指着显示完整备注。整格自己接鼠标，不转给行：
 -- 默认的格子点一下会先点行（DataGridViewGridItem:OnClick → 行选中），这一格不该动行的选中和勾选。
 -- 高亮照默认格子的做法（指着时行亮），行上的“这是哪个人”从grid.blockRow取，每次画行时记上（formatHandler）。
@@ -21,16 +30,22 @@ local function NoteGridOnClick(grid, button)
         return
     end
     local leader = row.leader
+    local maxBytes = row.follow and FollowList.NOTE_MAX_BYTES or Profile.BLOCK_NOTE_MAX_BYTES
     GUI:CallInputDialog(L['修改备注'] .. '\n' .. leader, function(result, text)
         if not result then
             return
         end
-        local ok, truncated = Profile:SetBlockNote(leader, text or '')
-        if ok and truncated then
-            System:Log(format(L['备注太长，只保存了前%d字节'], Profile.BLOCK_NOTE_MAX_BYTES))
+        local ok, truncated
+        if row.follow then
+            ok, truncated = FollowList.SetNote(leader, text or '')
+        else
+            ok, truncated = Profile:SetBlockNote(leader, text or '')
         end
-        BlockList.list:Refresh()
-    end, 'BlockNote', Profile:GetBlockNote(leader), Profile.BLOCK_NOTE_MAX_BYTES, 260)
+        if ok and truncated then
+            System:Log(format(L['备注太长，只保存了前%d字节'], maxBytes))
+        end
+        BlockList:GetCurrentList():Refresh()
+    end, 'BlockNote', GetRowNote(row), maxBytes, 260)
 end
 
 local function NoteGridOnEnter(grid)
@@ -42,7 +57,7 @@ local function NoteGridOnEnter(grid)
     if not row then
         return
     end
-    local note = Profile:GetBlockNote(row.leader)
+    local note = GetRowNote(row)
     GameTooltip:SetOwner(grid, 'ANCHOR_RIGHT')
     if note ~= '' then
         GameTooltip:SetText(L['用户备注'])
@@ -58,13 +73,11 @@ local function NoteGridOnLeave(grid)
     GameTooltip:Hide()
 end
 
-function BlockList:OnInitialize()
-    GUI:Embed(self, 'Tab')
-    MainPanel:RegisterPanel(L['屏蔽玩家列表'], self, {after = L['设置']})
+-- 两张名单共用的列表设置（行高、选择方式、内胆），表头各自给。
+local function NewList(parent)
+    local list = GUI:GetClass('DataGridView'):New(parent)
 
-    local list = GUI:GetClass('DataGridView'):New(self)
-
-    list:SetAllPoints(self)
+    list:SetAllPoints(parent)
     list:SetItemHighlightWithoutChecked(true)
     list:SetItemHeight(32)
     list:SetItemSpacing(1)
@@ -72,9 +85,50 @@ function BlockList:OnInitialize()
     list:SetSelectMode('RADIO')
     list:SetScrollStep(9)
     list:SetEngine('scrollbox')
+    list:SetCallback('OnGridCreated', function(_, grid, key)
+        if key == 'Note' then
+            grid:SetScript('OnClick', NoteGridOnClick)
+            grid:SetScript('OnEnter', NoteGridOnEnter)
+            grid:SetScript('OnLeave', NoteGridOnLeave)
+        end
+    end)
+    return list
+end
+
+-- 勾选那一列的画法，两张名单一样：勾选记在行上（行是临时的，不进存档）。
+local function CheckFormat(grid, activity)
+    grid:SetHeight(30)
+    grid.Check:SetSize(32, 32)
+    grid.Check:SetPoint('CENTER')
+    grid.Check:SetChecked(activity.selected)
+    grid:SetCallback('OnChanged', function ( data )
+        if activity then
+            activity.selected = data.Check:GetChecked()
+        end
+    end)
+end
+
+-- 用户备注那一列，两张名单一样（点了改、指着看，见上面三个格子脚本）。列宽各写各的，表头表里照旧是字面数。
+local function NoteShow(activity)
+    return GetRowNote(activity)
+end
+
+local function NoteFormat(grid, activity)
+    grid.blockRow = activity
+end
+
+-- 左上角那个下拉的两项。只在这次会话里记着选的是哪张，每次登录从黑名单开始。
+local MODE_BLACK, MODE_WHITE = 'black', 'white'
+
+function BlockList:OnInitialize()
+    GUI:Embed(self, 'Tab')
+    MainPanel:RegisterPanel(L['黑/白名单'], self, {after = L['设置']})
+
+    -- 黑名单（原屏蔽名单），皮肤文件按IgnoreListPanel.list找它，别改名。
+    local list = NewList(self)
     -- 第二个参数：表头字一律居中，数据格各列还按自己的style。
-    -- 列宽：列表宽972（主面板1002 − Inset左右10 − 页签padding10×2），表头每列往左叠1、整体左移2，
-    -- 五列合计980正好铺满。行里最后一列拉到行右边：有滚动条时行宽954，用户备注实宽954−666=288。
+    -- 列宽：列表宽1012（主面板1042 − Inset左右10 − 页签padding10×2），表头每列往左叠1、整体左移2，
+    -- 五列合计1020正好铺满。行里最后一列拉到行右边：有滚动条时行宽994，用户备注实宽994−666=328。
     list:InitHeader({
         {
             key = '@',
@@ -82,17 +136,7 @@ function BlockList:OnInitialize()
             width = 30,
             enableMouse = true,
             class = Addon:GetClass('CheckBox'),
-            formatHandler = function(grid, activity)
-                grid:SetHeight(30)
-                grid.Check:SetSize(32, 32)
-                grid.Check:SetPoint('CENTER')
-                grid.Check:SetChecked(activity.selected)
-                grid:SetCallback('OnChanged', function ( data )
-                    if activity then
-                        activity.selected = data.Check:GetChecked()
-                    end
-                end)
-            end,
+            formatHandler = CheckFormat,
         }, {
             key = 'Leader',
             text = L['屏蔽的队长'],
@@ -123,30 +167,93 @@ function BlockList:OnInitialize()
             key = 'Note',
             text = L['用户备注'],
             style = 'LEFT',
-            width = 310,
+            width = 350,
             enableMouse = true,
-            showHandler = function(activity)
-                return Profile:GetBlockNote(activity.leader)
-            end,
-            formatHandler = function(grid, activity)
-                grid.blockRow = activity
-            end,
+            showHandler = NoteShow,
+            formatHandler = NoteFormat,
         },
     }, 'CENTER')
     list:SetHeaderPoint('BOTTOMLEFT', list, 'TOPLEFT', -2, 2)
-    list:SetCallback('OnGridCreated', function(_, grid, key)
-        if key == 'Note' then
-            grid:SetScript('OnClick', NoteGridOnClick)
-            grid:SetScript('OnEnter', NoteGridOnEnter)
-            grid:SetScript('OnLeave', NoteGridOnLeave)
-        end
-    end)
     self.list = list
 
-    -- 行是临时的，勾选状态不进存档。
+    -- 白名单：队长名、服务器分两列，再是加入白名单时间、用户备注。宽度照黑名单那套算法：五列合计1020正好铺满，
+    -- 最后一列在行里拉到行右边。
+    local followList = NewList(self)
+    followList:InitHeader({
+        {
+            key = '@',
+            text = '@',
+            width = 30,
+            enableMouse = true,
+            class = Addon:GetClass('CheckBox'),
+            formatHandler = CheckFormat,
+        }, {
+            key = 'Name',
+            text = L['白名单队长'],
+            style = 'LEFT',
+            width = 220,
+            showHandler = function(row)
+                return row.name, NORMAL_FONT_COLOR.r, NORMAL_FONT_COLOR.g, NORMAL_FONT_COLOR.b
+            end,
+        }, {
+            key = 'Realm',
+            text = L['服务器'],
+            width = 180,
+            showHandler = function(row)
+                return row.realm
+            end,
+        }, {
+            key = 'Time',
+            text = L['加入白名单时间'],
+            width = 150,
+            showHandler = function(row)
+                return row.time
+            end,
+        },
+        {
+            key = 'Note',
+            text = L['用户备注'],
+            style = 'LEFT',
+            width = 440,
+            enableMouse = true,
+            showHandler = NoteShow,
+            formatHandler = NoteFormat,
+        },
+    }, 'CENTER')
+    followList:SetHeaderPoint('BOTTOMLEFT', followList, 'TOPLEFT', -2, 2)
+    followList:Hide()
+    self.followList = followList
+
+    -- 行是临时的，勾选状态不进存档。两张名单各一套。
     self.rows = {}
     self.rowByName = {}
     self.revision = -1
+    self.followRows = {}
+    self.followRowByName = {}
+    self.followRevision = -1
+
+    -- 左上角：切黑名单/白名单。“名单”和下拉排一行（字在左、下拉跟在右边，竖直居中），别照别的页那样下拉放在字下面：
+    -- 这一页注册时没给顶栏高度，用主面板默认的80（别的页是100），列表表头顶边在主面板顶下69，
+    -- 下拉放字下面底边到75，会压住表头。现在这一行中线在顶下49，下拉占36~62，离表头还有7。列表位置不动。
+    local ModeLabel = self:CreateFontString(nil, 'ARTWORK', 'GameFontHighlight')
+    ModeLabel:SetPoint('LEFT', MainPanel, 'TOPLEFT', 70, -49)
+    ModeLabel:SetText(L['名单'])
+    local ModeDropdown = GUI:GetClass('Dropdown'):New(self)
+    ModeDropdown:SetPoint('LEFT', ModeLabel, 'RIGHT', 8, 0)
+    ModeDropdown:SetSize(180, 26)
+    local function checked(item, owner)
+        return owner:GetValue() == item.value
+    end
+    ModeDropdown:SetMenuTable({
+        { text = L['黑名单（屏蔽列表）'], value = MODE_BLACK, checkable = true, checked = checked },
+        { text = L['白名单（关注的队长）'], value = MODE_WHITE, checkable = true, checked = checked },
+    })
+    ModeDropdown:SetValue(MODE_BLACK)
+    ModeDropdown:SetCallback('OnSelectChanged', function(_, data)
+        self:SetListMode(data and data.value)
+    end)
+    self.ModeDropdown = ModeDropdown
+    self.mode = MODE_BLACK
 
     local RemoveIgnore = CreateFrame('Button', nil, self, 'UIPanelButtonTemplate')
     do
@@ -154,9 +261,10 @@ function BlockList:OnInitialize()
         RemoveIgnore:SetPoint('BOTTOM', MainPanel, 'BOTTOM', 0, 4)
         RemoveIgnore:SetText(L['移除勾选玩家'])
         RemoveIgnore:SetScript('OnClick', function()
+            local rows = self:GetCurrentRows()
             local del = {}
-            for i = 1, #self.rows do
-                local row = self.rows[i]
+            for i = 1, #rows do
+                local row = rows[i]
                 if row.selected then
                     del[row.leader] = true
                 end
@@ -165,6 +273,12 @@ function BlockList:OnInitialize()
                 return
             end
 
+            if self.mode == MODE_WHITE then
+                -- 取消关注：名单变了FollowList发消息，浏览列表的标记和这一页各自刷。
+                FollowList.Unfollow(del)
+                self:UpdateFollowRows()
+                return
+            end
             -- 存档和过滤器读的内存表一起删（不同步内存表的话，解除的人要/reload才会重新出现），浏览列表收到消息自己刷。
             Profile:Unblock(del)
             self:UpdateRows()
@@ -181,17 +295,18 @@ function BlockList:OnInitialize()
         ClearIgnore:RegisterForClicks('anyUp')
         -- 别做成逐行反选：先勾了几个再点，会变成除了那几个全勾上，接着点移除就删错一大片，名单没法撤销。
         ClearIgnore:SetScript('OnClick', function()
+            local rows = self:GetCurrentRows()
             local allSelected = true
-            for i = 1, #self.rows do
-                if not self.rows[i].selected then
+            for i = 1, #rows do
+                if not rows[i].selected then
                     allSelected = false
                     break
                 end
             end
-            for i = 1, #self.rows do
-                self.rows[i].selected = not allSelected
+            for i = 1, #rows do
+                rows[i].selected = not allSelected
             end
-            self.list:Refresh()
+            self:GetCurrentList():Refresh()
         end)
     end
 
@@ -200,7 +315,9 @@ function BlockList:OnInitialize()
         ClearTitle:SetNormalFontObject('GameFontNormalSmall')
         ClearTitle:SetHighlightFontObject('GameFontHighlightSmall')
         ClearTitle:SetSize(90, 22)
-        ClearTitle:SetPoint('BOTTOMLEFT', MainPanel, 104, 3)
+        -- 接在“全选/取消全选”后面：英文那句比70宽，按钮跟着字变宽，这个跟着往右挪，不叠字（中文还是70宽、x=104）。
+        ClearIgnore:SetWidth(math.max(70, math.ceil(ClearIgnore:GetTextWidth()) + 4))
+        ClearTitle:SetPoint('LEFT', ClearIgnore, 'RIGHT', 4, 0)
         ClearTitle:SetText(L['清空标题屏蔽'])
         ClearTitle:Hide()
         ClearTitle:SetScript('OnClick', function()
@@ -210,15 +327,46 @@ function BlockList:OnInitialize()
     end
     self.ClearTitleButton = ClearTitle
 
+    -- 关注名单在别处改了（浏览页右键关注/取消关注），这一页开着就跟着刷；关着的话下次打开（OnShow）再刷。
+    self:RegisterMessage('MEETINGSTONE_FOLLOW_CHANGED', function()
+        if self:IsVisible() then
+            self:UpdateFollowRows()
+        end
+    end)
+
     self:SetScript('OnShow', self.OnShow)
     self:UpdateRows()
+end
+
+-- 换名单：两张列表只显示一张；“清空标题屏蔽”只属于黑名单。
+function BlockList:SetListMode(mode)
+    if mode ~= MODE_WHITE then
+        mode = MODE_BLACK
+    end
+    self.mode = mode
+    self.list:SetShown(mode == MODE_BLACK)
+    self.followList:SetShown(mode == MODE_WHITE)
+    if mode == MODE_WHITE then
+        self:UpdateFollowRows()
+    else
+        self:UpdateRows()
+    end
+    self:UpdateTitleClearButton()
+end
+
+function BlockList:GetCurrentList()
+    return self.mode == MODE_WHITE and self.followList or self.list
+end
+
+function BlockList:GetCurrentRows()
+    return self.mode == MODE_WHITE and self.followRows or self.rows
 end
 
 function BlockList:UpdateTitleClearButton()
     if not self.ClearTitleButton then
         return
     end
-    self.ClearTitleButton:SetShown(Profile:HasBlockTitles())
+    self.ClearTitleButton:SetShown(self.mode ~= MODE_WHITE and Profile:HasBlockTitles())
 end
 
 -- 名单没变就别重造行，勾选还能留着。
@@ -257,8 +405,35 @@ function BlockList:UpdateRows()
     self:UpdateTitleClearButton()
 end
 
+-- 白名单的行：名单没变就别重造，勾选还能留着（跟黑名单一样）。
+function BlockList:UpdateFollowRows()
+    local revision = FollowList.GetRevision()
+    if self.followRevision == revision then
+        return
+    end
+    self.followRevision = revision
+
+    local old = self.followRowByName
+    local rows, rowByName = {}, {}
+    for i = 1, FollowList.GetNum() do
+        local leader, timeText = FollowList.GetEntry(i)
+        if type(leader) == 'string' and leader ~= '' and not rowByName[leader] then
+            local row = old[leader] or { leader = leader, follow = true }
+            row.name, row.realm = FollowList.SplitName(leader)
+            row.time = timeText
+            rows[#rows + 1] = row
+            rowByName[leader] = row
+        end
+    end
+
+    self.followRows = rows
+    self.followRowByName = rowByName
+    self.followList:SetItemList(rows)
+end
+
 function BlockList:OnShow()
     self:UpdateRows()
+    self:UpdateFollowRows()
 end
 
 --------------------------------------------------------------------------------

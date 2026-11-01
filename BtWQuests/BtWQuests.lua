@@ -1,3 +1,9 @@
+local GetNumAddOns = GetNumAddOns or C_AddOns.GetNumAddOns
+local GetAddOnMetadata = GetAddOnMetadata or C_AddOns.GetAddOnMetadata
+local GetAddOnInfo = GetAddOnInfo or C_AddOns.GetAddOnInfo
+local LoadAddOn = LoadAddOn or C_AddOns.LoadAddOn
+local IsAddOnLoadOnDemand = IsAddOnLoadOnDemand or C_AddOns.IsAddOnLoadOnDemand
+local GetAddOnEnableState = GetAddOnEnableState or function(character, name) return C_AddOns.GetAddOnEnableState(name, character) end
 local addonName = ...
 
 local BtWQuestsDatabase = BtWQuestsDatabase

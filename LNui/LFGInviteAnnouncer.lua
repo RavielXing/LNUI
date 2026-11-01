@@ -1,6 +1,6 @@
 U1PLUG["LFGInviteAnnouncer"] = function()
 
-local defaults = { x = 0, y = 330 }
+local defaults = { x = 0, y = 340 }
 local function GetDB()
     if not LFGInviteAnnouncerDB then
         LFGInviteAnnouncerDB = {}

@@ -79,8 +79,10 @@ end
 
 -- GameTooltip是全局共用的：名单变动、换分类、关开关都会走到这里，那时它可能正挂在背包、头像这些别处，
 -- 只收自己挂出来的那次。
+-- 上次点击失败的那句红字只陪这一次悬停：移开就清，过几分钟再悬停不再挂着旧原因。
 function PartyKeystoneFrame:HideTooltip()
     self.hovering = false
+    self.status = nil
     if GameTooltip:GetOwner() == self.Button then
         GameTooltip:Hide()
     end

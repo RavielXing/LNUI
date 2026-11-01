@@ -35,7 +35,28 @@ Applicant:InitAttr{
     'BestDungeonScore',
     'FactionIndex',
     'SpecID',
+    'IsLeaver',
 }
+
+-- 逃跑者标记只在挂的是地下城（categoryID 2，含大秘境/普通/英雄）时显示，团本、PvP、地下堡、野外都不标。
+-- 分类按申请人记着的活动编号现查；挂牌期间整张列表是同一个编号，上一次查到的留一份，别每画一行建一张活动表。
+-- 读不到（没编号、secret、接口没给）就当不是地下城，不标，别误标；没读到的不留，下次再查。
+local leaverActivityID, leaverActivityIsDungeon
+local function IsDungeonActivity(activityID)
+    if issecretvalue(activityID) or type(activityID) ~= 'number' then
+        return false
+    end
+    if activityID ~= leaverActivityID then
+        local info = C_LFGList.GetActivityInfoTable(activityID)
+        if type(info) ~= 'table' or issecrettable(info) then
+            return false
+        end
+        local category = info.categoryID
+        leaverActivityID = activityID
+        leaverActivityIsDungeon = not issecretvalue(category) and category == 2
+    end
+    return leaverActivityIsDungeon
+end
 
 local APPLICANT_HAD_RESULT = {
     failed = true,
@@ -73,7 +94,8 @@ function Applicant:Constructor(id, index, activityId, isMythicPlusActivity, info
         self.rawStatus, self.rawPending, self.rawNumMembers = status, pendingStatus, numMembers
         self.rawIsNew, self.rawOrderID, self.rawComment = isNew, orderID, comment
     end
-	local name, class, localizedClass, level, itemLevel, honorLevel, tank, healer, damage, assignedRole, relationship, dungeonScore, pvpItemLevel, factionGroup, raceID, specId = C_LFGList.GetApplicantMemberInfo(id, index)
+	-- 第17个是逃跑者标记（暴雪申请人行那个图标，LFGList.lua的LFGListApplicationViewer_UpdateApplicantMember）。
+	local name, class, localizedClass, level, itemLevel, honorLevel, tank, healer, damage, assignedRole, relationship, dungeonScore, pvpItemLevel, factionGroup, raceID, specId, isLeaver = C_LFGList.GetApplicantMemberInfo(id, index)
 	local userFactionIndex  = factionGroup
     -- 装等读没读到另记一笔（下面secret会清成0，列表照旧显示0）：申请人过滤只认读到的装等，0不是真装等，
     -- 拿它去比下限会把受限场景里的人全藏掉。0也当没读到：满级角色不会是0。
@@ -92,6 +114,7 @@ function Applicant:Constructor(id, index, activityId, isMythicPlusActivity, info
     if issecretvalue(assignedRole) then assignedRole = nil end
     if issecretvalue(dungeonScore) then dungeonScore = nil end
     if issecretvalue(name) then name = nil end
+    if issecretvalue(isLeaver) then isLeaver = nil end
     -- 等级和荣誉等级出了构造函数才读（申请人tooltip），会拼进string.format('%d')，secret在那一步就报错，也清成0。
     if issecretvalue(level) then level = 0 end
     if issecretvalue(honorLevel) then honorLevel = 0 end
@@ -138,6 +161,8 @@ function Applicant:Constructor(id, index, activityId, isMythicPlusActivity, info
     self:SetBestDungeonScore(bestDungeonScoreForEntry)
     self:SetFactionIndex(userFactionIndex)
     self:SetSpecID(specId)
+    -- 只记真假：对象按(id, 成员位)复用，读不到要清掉，不然挂着上一个人的标记。
+    self:SetIsLeaver(isLeaver == true)
     -- 这个rating受限场景里也会是secret，确实是数字才写进去：在写入这层判，比让每个读取方各自判可靠。
     -- 读不到就清成nil：对象按(id, 成员位)复用，申请编号还会跨挂牌重复用，不清的话分数列显示上一个人的分。
     local pvpRatingRaw = pvpRatingInfo and pvpRatingInfo.rating
@@ -152,6 +177,16 @@ function Applicant:Constructor(id, index, activityId, isMythicPlusActivity, info
     self:SetResult(pendingStatus or not APPLICANT_HAD_RESULT[status])
     self:SetTouchy(not APPLICANT_ALREADY_TOUGHT[status])
     self:SetRoleID(tank and '1' or healer and '2' or damage and '3' or assignedRole and '4')
+end
+
+-- 列表名字前的图标、申请人提示框那行都看这个：是逃跑者，且挂的是地下城。
+function Applicant:IsLeaverShown()
+    return self:IsLeaver() == true and IsDungeonActivity(self:GetActivityID())
+end
+
+-- 申请的是不是地下城挂牌（跟上面同一个判断）。申请人过滤“本副本最高限时层数”只在地下城判。
+function Applicant:IsDungeonListing()
+    return IsDungeonActivity(self:GetActivityID())
 end
 
 -- 申请者对象按(id, index)复用，刷新申请者列表时别每次都重建。

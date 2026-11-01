@@ -1,3 +1,4 @@
+local IsAddOnLoaded = IsAddOnLoaded or C_AddOns.IsAddOnLoaded
 local AddonName, Addon = ...
 
 local Frame = Addon.Frame --Frame

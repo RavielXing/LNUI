@@ -1,3 +1,4 @@
+local IsAddOnLoaded = IsAddOnLoaded or C_AddOns.IsAddOnLoaded
 -- Handynotes Worldmap Button by fuba
 
 local AddOnName, AddOn = ...

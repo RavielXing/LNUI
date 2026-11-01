@@ -5,14 +5,14 @@ CVar:SetScript("OnEvent", function(_, event, isInitialLogin, isReloadingUi)
     -- PLAYER_ENTERING_WORLD（此时两个参数均为 false），重复 SetCVar
     -- 会触发 CVAR_UPDATE 事件链并产生额外开销
     if not (isInitialLogin or isReloadingUi) then return end
-    LNuiCompat.SetCVar("displayFreeBagSlots",0)                              --背包剩余空间    1:开启      0:关闭
-    LNuiCompat.SetCVar("xpBarText",1)                                        --经验条数值显示    1:开启      0:关闭
+    C_CVar.SetCVar("displayFreeBagSlots",0)                              --背包剩余空间    1:开启      0:关闭
+    C_CVar.SetCVar("xpBarText",1)                                        --经验条数值显示    1:开启      0:关闭
     -- SetCVar("statusText",1)                                       --显示状态数值（上载具后载具两边的血量+蓝量 数值），0：只在鼠标移到上方时显示状态数字      1：永远显示 (注：7.0开始载具蓝量不能显示，是游戏的问题)
-    LNuiCompat.SetCVar("screenshotQuality",10)                               --截图品质(10最高) 
-    LNuiCompat.SetCVar("screenshotFormat", "jpg")                             --截图格式，tga或jpg 
+    C_CVar.SetCVar("screenshotQuality",10)                               --截图品质(10最高) 
+    C_CVar.SetCVar("screenshotFormat", "jpg")                             --截图格式，tga或jpg 
     -- SetCVar("weatherDensity",3)                                   --天气效果 1-3表示效果，0是关闭 
-    LNuiCompat.SetCVar("cameraTerrainTilt",0)                                --镜头跟随地形，爬坡时往上，下坡时往下     1:开启      0:关闭
-    LNuiCompat.SetCVar("minimapTrackingShowAll",1) --追踪任务目标数据
+    C_CVar.SetCVar("cameraTerrainTilt",0)                                --镜头跟随地形，爬坡时往上，下坡时往下     1:开启      0:关闭
+    C_CVar.SetCVar("minimapTrackingShowAll",1) --追踪任务目标数据
     -- SetCVar("UberTooltips", 1)     -- 鼠标提示显示技能说明					启用：1		禁用：0
     -- SetCVar("GxAllowCachelessShaderMode", 0)    -- 修复 WoW 10.0 卡顿
 end)
@@ -51,29 +51,6 @@ hooksecurefunc('PaperDollFrame_SetItemLevel', function(self, unit)
    self.tooltip =  "|cffffffff".. STAT_AVERAGE_ITEM_LEVEL .. ' ' .. ilvl 
 end)
 end
-
---给装备面板增加移动速度http://bbs.ngacn.cc/read.php?&tid=9727518
--- table.insert(PAPERDOLL_STATCATEGORIES[1].stats,{ stat = "MOVESPEED" }) 
-
---关于移动速度代码(不然会出现错乱) 
--- local tempstatFrame 
-   -- hooksecurefunc("PaperDollFrame_SetMovementSpeed",function(statFrame, unit) 
-      -- if(tempstatFrame and tempstatFrame~=statFrame)then 
-        -- tempstatFrame:SetScript("OnUpdate",nil); 
-      -- end 
-      -- statFrame:SetScript("OnUpdate", MovementSpeed_OnUpdate); 
-      -- tempstatFrame = statFrame; 
-      -- statFrame:Show(); 
--- end) 
-
---始终显示额外能量条的数值，临时去掉
--- hooksecurefunc("UnitPowerBarAlt_SetUp", function(self)
-	-- local statusFrame = self.statusFrame
-	-- if statusFrame.enabled then
-		-- statusFrame:Show()
-		-- statusFrame.Hide = statusFrame.Show
-	-- end
--- end)
 
 -- 输入坐标标记位置
 local WayPointPositionButton = CreateFrame("Button", "WayPointPositionButton",
@@ -226,7 +203,6 @@ local function OnCoordEnterPressed(editBox)
         local yText = WayPointContainer.CoordY:GetText()
 
         if xText:len() ~= 0 and yText:len() ~= 0 then
-            -- 使用tonumber将文本转换为数字，支持小数
             local x = tonumber(xText)
             local y = tonumber(yText)
             if x and y then
@@ -254,7 +230,6 @@ WayPointContainer.CoordY:SetScript("OnTabPressed", OnCoordTabPressed)
 WayPointContainer.CoordY:SetScript("OnEnterPressed", OnCoordEnterPressed)
 
 -- 限制只能输入数字和小数点
--- 优化：简化坐标输入验证，减少每次按键的字符串操作和循环
 local function SanitizeCoordInput(self)
     local text = self:GetText()
     -- 仅保留数字和最多一个小数点

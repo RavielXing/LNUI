@@ -37,6 +37,9 @@ local function _PartySortHandler(applicant)
     return numMembers > 1 and format('%08x', applicant:GetID()) or nil
 end
 
+-- 逃跑者（暴雪叫“钥石逃亡者”）的图标，挂在名字列文字前面（不占@列），一个汉字大小（14×14）。
+local LEAVER_MARK = '|A:groupfinder-icon-leaver:14:14|a '
+
 local APPLICANT_LIST_HEADER = {
     {
         key = 'Icon',
@@ -70,7 +73,13 @@ local APPLICANT_LIST_HEADER = {
             local class = applicant:GetClass()
             if issecretvalue(class) then class = "WARRIOR" end
             local color = result and RAID_CLASS_COLORS[class] or GRAY_FONT_COLOR
-            return applicant:GetShortName(), color.r, color.g, color.b
+            local name = applicant:GetShortName()
+            -- 逃跑者在名字前面挂暴雪那个图标（暴雪申请人行也是图标在名字左边），只在挂的是地下城时挂（Applicant:IsLeaverShown）。
+            -- 名字还没读到时不挂，免得一行只有个图标；名字颜色不变。
+            if name and applicant:IsLeaverShown() then
+                name = LEAVER_MARK .. name
+            end
+            return name, color.r, color.g, color.b
         end
     },
     {
@@ -218,7 +227,7 @@ local APPLICANT_LIST_HEADER = {
     {
         key = 'Msg',
         text = L['描述'],
-        width = 219,
+        width = 259,
         style = 'LEFT',
         showHandler = function(applicant)
             local result = applicant:GetResult()
@@ -534,7 +543,16 @@ local function _SortApplicants(applicant1, applicant2)
     local order2 = applicant2:GetOrderID()
     if issecretvalue(order1) then order1 = 0 end
     if issecretvalue(order2) then order2 = 0 end
-    return order1 < order2
+    if order1 ~= order2 then
+        return order1 < order2
+    end
+    -- 平局（同一条申请的几个人orderID一样；受限时全清成0）：按申请编号、再按成员位排，
+    -- 不然table.sort不保证先后，一组人会被拆开、组内谁在第一行（邀请/拒绝按钮那行）每次重排都可能变。
+    local id1, id2 = applicant1:GetID(), applicant2:GetID()
+    if id1 ~= id2 then
+        return id1 < id2
+    end
+    return applicant1:GetIndex() < applicant2:GetIndex()
 end
   
 -- secret值不能比较或拼接，读到就换成普通值。

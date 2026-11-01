@@ -1,3 +1,4 @@
+local GetAddOnMetadata = GetAddOnMetadata or C_AddOns.GetAddOnMetadata
 local addonName, ptable = ...
 local L = ptable.L
 local O = addonName .. "OptionsPanel"
@@ -19,7 +20,7 @@ local subText = OptionsPanel:CreateFontString(nil, "ARTWORK", "GameFontHighlight
 subText:SetText(notes)
 
 -- Reset button
-local ResetButton = CreateFrame("Button", nil, OptionsPanel, dragonflight and "UIPanelButtonTemplate" or "OptionsButtonTemplate")
+local ResetButton = CreateFrame("Button", nil, OptionsPanel, dragonflight and "UIPanelButtonTemplate" or "UIPanelButtonTemplate")
 ResetButton:SetText(L["resetbutton"])
 ResetButton:SetScript("OnClick", function()
 	ptable.TempConfig = CopyTable(AutoTurnIn.defaults)

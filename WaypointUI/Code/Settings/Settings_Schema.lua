@@ -1,3 +1,4 @@
+local IsAddOnLoaded = IsAddOnLoaded or C_AddOns.IsAddOnLoaded
 --[[
     widgetName:                         string
     widgetDecsription:                  Settings_Define.Descriptor

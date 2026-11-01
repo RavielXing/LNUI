@@ -1,3 +1,4 @@
+local IsAddOnLoaded = IsAddOnLoaded or C_AddOns.IsAddOnLoaded
 if U1IsAddonEnabled and U1IsAddonEnabled("Battle Pet Current Stats") then return end
 --[[------------------------------------------------------------
 ## Title: Battle Pet Current Stats

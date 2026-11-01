@@ -111,18 +111,15 @@ function GroupFilter.CountsPass(counts, config)
     return true
 end
 
--- 过滤无嗜血：成员里有LUST_CLASSES之一就留下。成员没读全（受限场景里是一排false）又没找到的，不藏。
-function GroupFilter.LustPasses(activity, config)
-    if not config.lustOn then
-        return true
-    end
+-- 队里有没有这几个职业之一：有就留下。成员没读全（受限场景里是一排false）又没找到的，不藏。
+local function HasAnyClass(activity, classSet)
     local members = activity:GetMemberRoles()
     local numMembers = activity:GetNumMembers()
     local complete = type(numMembers) == 'number' and not issecretvalue(numMembers) and numMembers > 0
     for i = 1, complete and numMembers or #members do
         local entry = members[i]
         if type(entry) == 'table' then
-            if LUST_CLASS[entry.class] then
+            if classSet[entry.class] then
                 return true
             end
         else
@@ -130,6 +127,24 @@ function GroupFilter.LustPasses(activity, config)
         end
     end
     return not complete
+end
+
+-- 过滤无嗜血：成员里有LUST_CLASSES之一就留下。
+function GroupFilter.LustPasses(activity, config)
+    if not config.lustOn then
+        return true
+    end
+    return HasAnyClass(activity, LUST_CLASS)
+end
+
+-- 过滤有逃兵队伍（大秘境面板，只在地下城分类判）：队里有人带暴雪的逃跑者标记就藏。
+-- 判定照“特殊”列那个图标（Activity:HasLeaver，按rosterVersion缓存）：成员读不到、标记是secret的都不算逃兵，不藏。
+-- 开关关着时连成员表都不读。
+function GroupFilter.LeaverPasses(activity, config)
+    if not config.leaverOn then
+        return true
+    end
+    return not activity:HasLeaver()
 end
 
 -- 被拒过的队伍要不要藏。只认对方拒绝（declined）；满员、撤牌被拒和邀请后自己拒、超时、取消都不算。
@@ -161,21 +176,109 @@ function GroupFilter.IsDescribedHidden(activity)
     return comment ~= ''
 end
 
--- 职业过滤选了不要、四个嗜血职业的专精全选上，再开过滤无嗜血，就一个队伍都不剩。
--- 只认这一种组合，面板上把那一行标红提醒，不替玩家改设置。
-function GroupFilter.IsLustContradiction()
+-- 各职业真专精的名字（classFile → { 专精名 = true }），给下面认“初始”专精用。按接口现取，不写死。
+-- 有的语言专精名分阴阳性（俄语、西语等），成员表里给的是哪种说不准，两种都收（UnitSex：2男、3女）。
+-- 哪个职业有一个名字取不到（接口没准备好、给了空串），这个职业就不进表、不判，整张表也不缓存，下次再取：
+-- 少一个名字会把用那个专精的人全认成“初始”，宁可这一轮不藏。
+local realSpecNames
+local SEXES = { 2, 3 }
+
+local function GetRealSpecNames()
+    if realSpecNames then
+        return realSpecNames
+    end
+    local t, complete = {}, true
+    for classIndex = 1, GetNumClasses() do
+        local _, classFile, classID = GetClassInfo(classIndex)
+        local numSpecs = classID and C_SpecializationInfo.GetNumSpecializationsForClassID(classID) or 0
+        if classFile and numSpecs > 0 then
+            local names = {}
+            for i = 1, numSpecs do
+                local _, name = GetSpecializationInfoForClassID(classID, i)
+                if type(name) ~= 'string' or name == '' then
+                    names = nil
+                    break
+                end
+                names[name] = true
+                for _, sex in ipairs(SEXES) do
+                    local _, sexName = GetSpecializationInfoForClassID(classID, i, sex)
+                    if type(sexName) == 'string' and sexName ~= '' then
+                        names[sexName] = true
+                    end
+                end
+            end
+            if names then
+                t[classFile] = names
+            else
+                complete = false
+            end
+        end
+    end
+    if complete and next(t) then
+        realSpecNames = t
+    end
+    return t
+end
+
+-- 这个成员是不是还没选专精（客户端给的占位专精Initial，简中显示“初始”）。
+-- 占位专精的名字从专精接口拿不到：GetSpecializationInfoForClassID(职业, 5)给的名字是空串，GetSpecializationNameForSpecID也不给，
+-- 成员表里的specName却是本地化的“初始”。拿接口给的名字去比永远对不上，原来的写法就是这样一直没生效。
+-- 所以反过来认：专精名不是本职业任何一个真专精的名字，就是占位专精。两边都是客户端当前语言，换语言照样成立。
+-- 读不到的成员（false占位、专精名nil或空串、职业不在表里）一律不算。
+function GroupFilter.IsInitialSpecMember(entry)
+    if type(entry) ~= 'table' or type(entry.class) ~= 'string' then
+        return false
+    end
+    local spec = entry.specLocalized
+    if type(spec) ~= 'string' or issecretvalue(spec) or spec == '' then
+        return false
+    end
+    local names = GetRealSpecNames()[entry.class]
+    return names ~= nil and not names[spec]
+end
+
+-- 队里有没选专精的人就藏（通用过滤面板“过滤所有包含初始职业的队伍”，全账号一个，默认开）。所有分类都判，团本也判。
+-- 成员读不到（受限场景一排false、空表）判不出来，不藏。
+function GroupFilter.IsInitialSpecHidden(activity)
+    if MEETINGSTONE_UI_DB.HIDE_INITIAL_SPEC ~= true then
+        return false
+    end
+    local members = activity:GetMemberRoles()
+    local numMembers = activity:GetNumMembers()
+    if issecretvalue(numMembers) or type(numMembers) ~= 'number' then
+        numMembers = #members
+    end
+    for i = 1, numMembers do
+        if GroupFilter.IsInitialSpecMember(members[i]) then
+            return true
+        end
+    end
+    return false
+end
+
+-- 职业过滤选了不要、这几个职业的专精全选上，再开要它们的那一行（嗜血），就一个队伍都不剩。
+local function AvoidsAllOf(classList)
     local config = GroupFilter.GetConfig(GroupFilter.SPEC)
-    if not GroupFilter.GetConfig(GroupFilter.DUNGEON).lustOn or config.mode ~= 'avoid' then
+    if config.mode ~= 'avoid' then
         return false
     end
     local t = ApplicantFilter.GetSpecTable()
-    for _, classFile in ipairs(GroupFilter.LUST_CLASSES) do
+    for _, classFile in ipairs(classList) do
         local class = t.classByFile[classFile]
         if not class or not ApplicantFilter.AllSelected(config.specs, class.specs) then
             return false
         end
     end
     return true
+end
+
+-- 职业过滤选了不要、四个嗜血职业的专精全选上，再开过滤无嗜血，就一个队伍都不剩。
+-- 只认这一种组合，面板上把那一行标红提醒，不替玩家改设置。
+function GroupFilter.IsLustContradiction()
+    if not GroupFilter.GetConfig(GroupFilter.DUNGEON).lustOn then
+        return false
+    end
+    return AvoidsAllOf(GroupFilter.LUST_CLASSES)
 end
 
 -- 一个成员对专精集合：true命中，false不命中，nil判不了。成员表里只有本地化的专精名，按“职业＋专精名”换成specID。

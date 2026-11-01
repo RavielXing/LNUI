@@ -1,4 +1,5 @@
-﻿U1PLUG["GuildRosterButtons"] = function()
+﻿local IsAddOnLoaded = IsAddOnLoaded or C_AddOns.IsAddOnLoaded
+U1PLUG["GuildRosterButtons"] = function()
 
 --[[------------------------------------------------------------
 把工会玩家状态的下拉列表变成按钮，方便选择
@@ -18,8 +19,8 @@ CoreDependCall("Blizzard_GuildUI", function()
 
     GuildRosterViewDropdown:Hide()
 
-    if not tContains(VIEWS, LNuiCompat.GetCVar("guildRosterView")) then
-        LNuiCompat.SetCVar("guildRosterView", "playerStatus")
+    if not tContains(VIEWS, C_CVar.GetCVar("guildRosterView")) then
+        C_CVar.SetCVar("guildRosterView", "playerStatus")
     end
 
     local recent
@@ -63,10 +64,10 @@ CoreDependCall("Blizzard_GuildUI", function()
     end
 
     local function OnLoad()
-        if not tContains(VIEWS, LNuiCompat.GetCVar("guildRosterView")) then
-            LNuiCompat.SetCVar("guildRosterView", "playerStatus")
+        if not tContains(VIEWS, C_CVar.GetCVar("guildRosterView")) then
+            C_CVar.SetCVar("guildRosterView", "playerStatus")
         end
-        recent = _G["GRB_"..LNuiCompat.GetCVar("guildRosterView")]
+        recent = _G["GRB_"..C_CVar.GetCVar("guildRosterView")]
         if recent then
             recent:LockHighlight()
         end

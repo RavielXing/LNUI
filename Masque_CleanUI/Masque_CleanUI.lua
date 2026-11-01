@@ -1,3 +1,4 @@
+local GetAddOnMetadata = GetAddOnMetadata or C_AddOns.GetAddOnMetadata
 local MASQUE = LibStub("Masque", true)
 if not MASQUE then
     return

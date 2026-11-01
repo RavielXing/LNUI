@@ -1,3 +1,4 @@
+local GetItemInfo = GetItemInfo or C_Item.GetItemInfo
 local GlobalAddonName, ExRT = ...
 
 local GetTime, RAID_CLASS_COLORS, GetInstanceInfo, GetSpellCharges, SecondsToTime, IsInJailersTower = GetTime, RAID_CLASS_COLORS, GetInstanceInfo, ExRT.F.GetSpellCharges or GetSpellCharges, SecondsToTime, IsInJailersTower

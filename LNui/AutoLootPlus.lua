@@ -2,14 +2,10 @@ U1PLUG["AutoLootPlus"] = function()
 
 local addon = CreateFrame("Frame")
 
--- NOTE The event fires twice upon opening a lootable container
 addon:RegisterEvent("LOOT_READY")
 
--- TODO Write description
 addon:SetScript("OnEvent", function ()
-	-- Check if auto loot is enabled xor its activation key is pressed
-	if LNuiCompat.GetCVarBool("autoLootDefault") ~= IsModifiedClick("AUTOLOOTTOGGLE") then
-		-- Work backwards toward the built-in auto loot iterator
+	if C_CVar.GetCVarBool("autoLootDefault") ~= IsModifiedClick("AUTOLOOTTOGGLE") then
 		for i = GetNumLootItems(), 1, -1 do
 			LootSlot(i)
 		end

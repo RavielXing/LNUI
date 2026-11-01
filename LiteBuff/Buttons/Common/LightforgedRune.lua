@@ -1,7 +1,6 @@
 ------------------------------------------------------------
 -- copy from CrystalOfInsanity.lua by 163ui 2017/10
 -- modified for 8.3 by abyui 2020/03
--- 12.1 内存优化版: 替换废弃 API，减少高频背包扫描
 ------------------------------------------------------------
 
 
@@ -29,16 +28,15 @@ local RUNE_SPELLS = {
 -- 跟踪当前使用的物品ID
 local currentItemId = RUNE_ITEMS.TIDAL
 
--- 12.1 优化: 使用 C_Item.GetItemCount 替代旧版 GetItemCount
 local GetItemCount = (C_Item and C_Item.GetItemCount) or GetItemCount
 
--- 12.1 优化: 缓存背包扫描结果，限制扫描频率
+-- 缓存背包扫描结果, 限制扫描频率
 local lastBagScan = 0
 local cachedPreferredRune = nil
 
 -- 选择要使用的符文物品ID（优先级：潮誓 > 虚触）
 local function GetPreferredRuneItem()
-    -- 限制扫描频率到每 3 秒一次，大幅减少内存和 CPU 占用
+    -- 最多每3秒扫一次
     local now = GetTime()
     if now - lastBagScan < 3 and cachedPreferredRune then
         return cachedPreferredRune
@@ -103,7 +101,7 @@ function button:OnTooltipLeftText(tooltip)
     end
 end
 
--- 12.1 优化: 缓存物品数量，避免每次 OnUpdateTimer 都查询
+-- 缓存物品数量, 别每次都查
 local cachedItemCount = 0
 local lastCountUpdate = 0
 
@@ -124,7 +122,7 @@ local function UpdateCountText(frame, count)
 end
 
 function button:OnUpdateTimer(spell)
-    -- 每次更新时检查是否有更优先的符文可用（受 3 秒缓存限制）
+    -- 每次更新检查有没有更优先的符文(受3秒缓存限制)
     local preferredItem = GetPreferredRuneItem()
 
     if currentItemId ~= preferredItem then
@@ -132,7 +130,7 @@ function button:OnUpdateTimer(spell)
     end
 
     -- 手动更新物品数量（PLAYER_AURA模式下不会自动更新）
-    -- 12.1 优化: 限制数量查询频率
+    -- 数量最多每秒查一次
     local now = GetTime()
     if now - lastCountUpdate >= 1 then
         cachedItemCount = GetItemCount(currentItemId)

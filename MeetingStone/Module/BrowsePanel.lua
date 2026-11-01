@@ -40,6 +40,14 @@ local function ShortenActivityName(activeName, groupID)
     return result
 end
 
+-- 战争模式的图标（暴雪PvP天赋页战争模式开关上那对剑），挂在“活动类型”列名字前面，提示框那行也是它（Tooltips.lua）。
+-- 名字后面带一个空格，跟名字隔开。
+local WAR_MODE_MARK = '|A:pvptalents-warmode-swords:14:14|a '
+
+-- 逃跑者（暴雪叫“钥石逃亡者”）的图标，“特殊”列用，跟提示框成员行、申请人列表同一个图集。
+-- 12×12放大到16×16，列宽40放得下。
+local LEAVER_MARK = '|A:groupfinder-icon-leaver:16:16|a'
+
 --------------------------------------------------------------------------------
 -- 状态图标列
 --------------------------------------------------------------------------------
@@ -91,13 +99,15 @@ end
 -- 置顶悬浮申请队伍（设置页开关，默认开）
 --------------------------------------------------------------------------------
 -- 已申请的队伍（等待回复、待处理、已邀请未接受）按GetSortPin==0钉在列表最上面一块，下拉时不滚出视野。
--- 判定和插件自身的排序置顶档同源（Cache\Activity.lua的UpdateSortValue），开关关掉时恢复普通列表。
+-- 判定和插件自身的排序置顶档同源（Cache\Activity.lua的UpdateSortValue）。开关关掉时不冻结，但仍然排在最上面，
+-- 靠滚动分割线跟后面的队伍分开。
 local function IsPinnedActivity(activity)
     return type(activity) == 'table' and activity.GetSortPin and activity:GetSortPin() == 0
 end
 
 -- 按设置页开关（MEETINGSTONE_UI_DB.PIN_APPLIED_GROUP）切冻结判定。SetFrozenItemPredicate传同一个函数引用时
 -- 不会触发重复刷新；开关真变了它自己会Refresh，所以这里不用再刷列表。
+-- 关掉时改走滚动分割线：已申请块跟列表一起滚，末尾画一条跟冻结条一样的金色线。
 function BrowsePanel:ApplyFrozenPin()
     local list = self.ActivityList
     if not list or not list.SetFrozenItemPredicate then
@@ -105,9 +115,49 @@ function BrowsePanel:ApplyFrozenPin()
     end
     if Profile:GetExtra('PIN_APPLIED_GROUP') then
         list:SetFrozenItemPredicate(IsPinnedActivity)
+        if list.SetScrollDividerPredicate then
+            list:SetScrollDividerPredicate(nil)
+        end
     else
         list:SetFrozenItemPredicate(nil)
+        if list.SetScrollDividerPredicate then
+            list:SetScrollDividerPredicate(IsPinnedActivity)
+        end
     end
+end
+
+--------------------------------------------------------------------------------
+-- 过滤轮次
+--------------------------------------------------------------------------------
+-- 列表每跑一轮UpdateFilter换一个号（只增不复用），跑完清成nil。过滤器对每支队伍都要读、一轮之内又不会变的输入
+-- （阵营开关和自己阵营、下拉框选中项、同职过滤要的自己职业和职责）按号记一份，一轮只取一次（RoundValue）。
+-- 下一轮号一定不同，开关改了下一轮就按新值判；轮外（号为nil）调过滤器就现取、不记。
+-- 取值函数只传文件里定义好的那几个，别每次现写一个闭包：那样每支队伍都要新建一个函数，省下的C调用又赔回去了。
+local filterRound = 0
+local roundValues = {}
+
+function BrowsePanel:RoundValue(key, compute)
+    local round = self.filterRound
+    if not round then
+        return compute()
+    end
+    local slot = roundValues[key]
+    if not slot then
+        slot = {}
+        roundValues[key] = slot
+    end
+    if slot.round ~= round then
+        slot.round, slot.value = round, compute()
+    end
+    return slot.value
+end
+
+-- 只看本阵营队伍开着时是自己阵营（联盟1、部落0，跟队长阵营同一套数），关着是false。
+local function ComputeOwnFaction()
+    if not Profile:GetSetting('ONLY_SHOW_SELF_GROUP') then
+        return false
+    end
+    return UnitFactionGroup('player') == 'Alliance' and 1 or 0
 end
 
 --------------------------------------------------------------------------------
@@ -142,12 +192,20 @@ function BrowsePanel:OnInitialize()
         end)
         ActivityList:RegisterFilter(function(activity, ...)
             local isFilteFaction = true
-            if Profile:GetSetting("ONLY_SHOW_SELF_GROUP") then
-                local PLAYER_FACTION = UnitFactionGroup("player") == 'Alliance' and 1 or 0
-                isFilteFaction = PLAYER_FACTION == activity:GetLeaderFactionGroup()
+            local ownFaction = self:RoundValue('ownFaction', ComputeOwnFaction)
+            if ownFaction then
+                isFilteFaction = ownFaction == activity:GetLeaderFactionGroup()
             end
             return isFilteFaction and activity:Match(...)
         end)
+        -- 过滤器只在UpdateFilter里跑：包一层，每轮开头换号、跑完清掉（见上面“过滤轮次”）。
+        local baseUpdateFilter = ActivityList.UpdateFilter
+        ActivityList.UpdateFilter = function(list, ...)
+            filterRound = filterRound + 1
+            self.filterRound = filterRound
+            baseUpdateFilter(list, ...)
+            self.filterRound = nil
+        end
         -- 第二个参数：表头字一律居中，数据格各列还按自己的style。
         ActivityList:InitHeader({
             {
@@ -180,6 +238,11 @@ function BrowsePanel:OnInitialize()
             width = 190,
             showHandler = function(activity)
                 local activeName = ShortenActivityName(activity:GetName(), activity:GetGroupID())
+                -- 战争模式队伍在名字前挂一对剑（跟提示框那行同一个图标）：暴雪的完整活动名对战争模式也是另给一个名字。
+                -- 地下堡/地下城/团本不挂（Activity:ShowsWarMode，跟提示框同一个判断）。
+                if activeName and activity:ShowsWarMode() then
+                    activeName = WAR_MODE_MARK .. activeName
+                end
                 if activity:IsUnusable() then
                     return activeName, GRAY_FONT_COLOR.r, GRAY_FONT_COLOR.g, GRAY_FONT_COLOR.b
                 elseif activity:IsAnyFriend() then
@@ -277,6 +340,10 @@ function BrowsePanel:OnInitialize()
                         rstColor = RAID_CLASS_COLORS[class]
                     end
                 end
+                -- 关注的队长名字前挂个星（FollowList.MARK，名单在黑/白名单页的白名单里），不进“特殊”列。
+                if text and FollowList.IsFollowed(activity:GetLeader()) then
+                    text = FollowList.MARK .. text
+                end
 
                 return text, rstColor.r, rstColor.g, rstColor.b
             end,
@@ -319,9 +386,27 @@ function BrowsePanel:OnInitialize()
                 end
             end,
         }, {
+            -- “特殊”列：地下城队里有逃跑者挂暴雪那个图标；否则即时加入（暴雪提示框叫“自动接受”）写“邀请”；两样都有图标优先，都没有空着。
+            -- 逃跑者只认地下城分类（categoryID 2，含大秘境/普通/英雄），即时加入不分分类。只标记，不排序、不过滤。
+            -- 宽度按两个汉字，再放得下英文表头Special；主面板为这一列加宽了40，“说明”列不再让宽度。
+            key = 'Special',
+            text = L['特殊'],
+            width = 40,
+            textHandler = function(activity)
+                if activity:GetCategoryID() == 2 and activity:HasLeaver() then
+                    return LEAVER_MARK
+                elseif activity:IsAutoAccept() then
+                    local unusable = activity:IsUnusable()
+                    if issecretvalue(unusable) then unusable = false end
+                    local color = unusable and GRAY_FONT_COLOR or LIGHTBLUE_FONT_COLOR
+                    return L['自动'], color.r, color.g, color.b
+                end
+                return ''
+            end,
+        }, {
             key = 'Summary',
             text = L['说明'],
-            width = 223,
+            width = 224,
             class = Addon:GetClass('SummaryGrid'),
             formatHandler = function(grid, activity)
                 grid:SetActivity(activity)
@@ -384,16 +469,21 @@ function BrowsePanel:OnInitialize()
         end)
         ActivityList:SetCallback('OnRefresh', function(ActivityList)
             local shownCount = ActivityList:GetShownCount()
+            local frozenCount = ActivityList.GetFrozenItemCount and ActivityList:GetFrozenItemCount() or 0
             if shownCount > 0 then
                 self.NoResultBlocker:SetPoint('TOP', ActivityList:GetButton(shownCount), 'BOTTOM')
+            elseif frozenCount > 0 and ActivityList.GetFrozenItemButton then
+                -- 全被冻结行占满、没有滚动行时，遮罩挂在最后一条冻结行下面。
+                self.NoResultBlocker:SetPoint('TOP', ActivityList:GetFrozenItemButton(frozenCount), 'BOTTOM')
             else
                 self.NoResultBlocker:SetPoint('TOP')
             end
             self:UpdateActivityTotals()
             self:UpdateFilteredHint()
         end)
-        ActivityList:SetCallback('OnItemEnter', function(_, _, activity)
-            MainPanel:OpenActivityTooltip(activity)
+        -- 不当场建提示框：先等一小会儿，快速扫过的行不建（见Tooltips.lua的QueueActivityTooltip）。
+        ActivityList:SetCallback('OnItemEnter', function(_, button, activity)
+            MainPanel:QueueActivityTooltip(button, activity)
         end)
         ActivityList:SetCallback('OnItemLeave', function()
             MainPanel:CloseTooltip()
@@ -550,9 +640,11 @@ function BrowsePanel:OnInitialize()
     local AdvFilterPanel = CreateFrame('Frame', nil, self, 'SimplePanelTemplate')
     do
         GUI:Embed(AdvFilterPanel, 'Refresh')
-        -- 高度376=标题26+首个过滤框上边距10+过滤框4*60+“过滤已拒绝队伍”“过滤所有写了说明的队伍”“仅展示本阵营队伍”三行各24+底部按钮带26+2。
-        -- 宽度240：中文那行11个字，“过滤所有写了说明的队伍”按一字15~16像素算在200宽下会被截断。
-        AdvFilterPanel:SetSize(240, 376)
+        -- 高度400=标题26+首个过滤框上边距10+过滤框4*60+“过滤已拒绝队伍”“过滤所有写了说明的队伍”“过滤所有包含初始职业的队伍”
+        -- “仅展示本阵营队伍”四行各24+底部按钮带26+2。
+        -- 宽度260：最长那行“过滤所有包含初始职业的队伍”13个字，按一字15~16像素是195~208，字从勾选框右边24处起，
+        -- 前面还有Inset比面板窄的10、框离Inset左边的10，240宽会截字。右边锚点不用动，过滤框跟着Inset变宽。
+        AdvFilterPanel:SetSize(260, 400)
         AdvFilterPanel:SetPoint('TOPLEFT', MainPanel, 'TOPRIGHT', -2, -30)
         AdvFilterPanel:SetFrameLevel(ActivityList:GetFrameLevel() + 5)
         AdvFilterPanel:EnableMouse(true)
@@ -644,11 +736,30 @@ function BrowsePanel:OnInitialize()
         end)
     end
 
-    -- 仅展示本阵营队伍：接在“过滤所有写了说明的队伍”底下，左边对齐，跟着高级过滤面板一起显示隐藏。
+    -- 过滤所有包含初始职业的队伍：接在“过滤所有写了说明的队伍”底下。同样全账号一个（MEETINGSTONE_UI_DB.HIDE_INITIAL_SPEC，默认开）、
+    -- 所有活动类型都生效，团本也判；判定在GroupFilter.IsInitialSpecHidden，勾没勾每次面板显示时再对一遍。
+    local initialSpecCheckBox = GUI:GetClass('CheckBox'):New(AdvFilterPanel.Inset)
+    do
+        initialSpecCheckBox:SetSize(24, 24)
+        initialSpecCheckBox:SetPoint('TOPLEFT', describedCheckBox, 'BOTTOMLEFT')
+        initialSpecCheckBox:SetText(L['过滤所有包含初始职业的队伍'])
+        GUI:Embed(initialSpecCheckBox, 'Tooltip')
+        initialSpecCheckBox:SetTooltip(L['过滤所有包含初始职业的队伍'],
+            L['队伍里只要有人还没选专精（客户端显示“初始”）就隐藏这支队伍，所有活动类型都生效。'])
+        initialSpecCheckBox:SetTooltipAnchor('ANCHOR_RIGHT')
+        initialSpecCheckBox:SetScript('OnClick', function()
+            Profile:SetExtra('HIDE_INITIAL_SPEC', initialSpecCheckBox:GetChecked() and true or false)
+        end)
+        AdvFilterPanel:HookScript('OnShow', function()
+            initialSpecCheckBox:SetChecked(Profile:GetExtra('HIDE_INITIAL_SPEC') == true)
+        end)
+    end
+
+    -- 仅展示本阵营队伍：接在“过滤所有包含初始职业的队伍”底下，左边对齐，跟着高级过滤面板一起显示隐藏。
     local showGroupCheckBox = GUI:GetClass('CheckBox'):New(AdvFilterPanel.Inset)
     do
         showGroupCheckBox:SetSize(24, 24)
-        showGroupCheckBox:SetPoint('TOPLEFT', describedCheckBox, 'BOTTOMLEFT')
+        showGroupCheckBox:SetPoint('TOPLEFT', initialSpecCheckBox, 'BOTTOMLEFT')
         showGroupCheckBox:SetText(L['仅展示本阵营队伍'])
         showGroupCheckBox:SetChecked(not not Profile:GetSetting("ONLY_SHOW_SELF_GROUP"))
         showGroupCheckBox:SetScript("OnClick", function()
@@ -658,7 +769,8 @@ function BrowsePanel:OnInitialize()
     end
 
     -- 底栏只剩重置，居中，跟大秘境面板的重置一样宽。刷新用浏览页顶上那个。
-    -- 重置只清上面几个按活动类型存的框；“过滤已拒绝队伍”“过滤所有写了说明的队伍”“仅展示本阵营队伍”是全账号、全角色的开关，不归它管。
+    -- 重置只清上面几个按活动类型存的框；“过滤已拒绝队伍”“过滤所有写了说明的队伍”“过滤所有包含初始职业的队伍”“仅展示本阵营队伍”
+    -- 是全账号、全角色的开关，不归它管。
     local ResetFilterButton = CreateFrame('Button', nil, AdvFilterPanel, 'UIPanelButtonTemplate')
     do
         ResetFilterButton:SetSize(160, 22)
@@ -833,6 +945,10 @@ function BrowsePanel:OnInitialize()
 
     self:RegisterMessage('MEETINGSTONE_OPEN')
 
+    -- 关注名单改了（FollowList发的）：只是队长列的星变了，跟屏蔽名单一样走Refresh()重画。
+    self:RegisterMessage('MEETINGSTONE_FOLLOW_CHANGED', function()
+        self.ActivityList:Refresh()
+    end)
     -- 屏蔽名单、标题屏蔽改了（Profile:Block等发的）：过滤器读的内存表已经改好，刷一下列表就行。
     -- 只能走Refresh()：屏蔽名单不算在列表版本号里，直接UpdateFilter()加Update()会被挡住。
     self:RegisterMessage('MEETINGSTONE_BLOCK_CHANGED', function()
@@ -842,7 +958,7 @@ function BrowsePanel:OnInitialize()
     -- 存档根上影响列表的开关改了（Profile:SetExtra发的）也一样刷。屏蔽提示、快捷键、登录拒邀请这几个不影响列表，不刷。
     local LIST_EXTRA = {
         FILTER_TANK = true, FILTER_HEALTH = true, FILTER_DAMAGE = true, FILTER_JOB = true, FILTER_MULTY = true,
-        SCORE = true, HIDE_DECLINED = true, HIDE_DESCRIBED = true,
+        SCORE = true, HIDE_DECLINED = true, HIDE_DESCRIBED = true, HIDE_INITIAL_SPEC = true,
     }
     self:RegisterMessage('MEETINGSTONE_EXTRA_CHANGED', function(_, key)
         if key == 'PIN_APPLIED_GROUP' then
@@ -1117,10 +1233,20 @@ function BrowsePanel:UpdateSignUpButton(activity)
     self.SignUpButton:SetTooltip(reason)
 end
 
+-- 暴雪的LFGListApplicationDialog_Show一上来就拿GetSearchResultInfo(id).activityIDs[1]去比较：
+-- 表没了（队伍撤了）或受限场景里是secret，由插件调起的这段执行就报错、申请框打不开。先自己读一遍，读不到就提示，不调它。
 function BrowsePanel:SignUp(activity)
-    if activity then
-        LFGListApplicationDialog_Show(LFGListApplicationDialog, activity:GetID())
+    if not activity then
+        return
     end
+    local id = activity:GetID()
+    local info = C_LFGList.GetSearchResultInfo(id)
+    local ids = info and not issecrettable(info) and info.activityIDs
+    if type(ids) ~= 'table' or issecrettable(ids) or issecretvalue(ids[1]) then
+        Restriction:NotifyBlocked(L['读不到这支队伍的信息，刷新一下再试'])
+        return
+    end
+    LFGListApplicationDialog_Show(LFGListApplicationDialog, id)
 end
 
 --------------------------------------------------------------------------------

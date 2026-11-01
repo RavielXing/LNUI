@@ -9,7 +9,7 @@ AutoTurnIn.RewardPanel.parent = addonName
 local RewardPanel = AutoTurnIn.RewardPanel
 
 local function CreateCheckbox(name, parent, marginx, marginy, text)
-	local cb = CreateFrame("CheckButton", "$parent"..name,  parent, dragonflight and "UICheckButtonTemplate" or "OptionsCheckButtonTemplate")
+	local cb = CreateFrame("CheckButton", "$parent"..name,  parent, dragonflight and "UICheckButtonTemplate" or "UICheckButtonTemplate")
 	cb:SetPoint("TOPLEFT", parent, marginx, marginy)
 	_G[cb:GetName().."Text"]:SetText(text and text or name)
 	cb:SetScript("OnClick", function(self)
@@ -122,7 +122,7 @@ CreateCheckbox('ITEM_MOD_SPIRIT_SHORT', SecStatPanel, 206, -72, ITEM_MOD_SPIRIT_
 
 
 -- 'Greed' CheckBox
-local GreedAfterNeed = CreateFrame("CheckButton", O.."Enable", RewardPanel, dragonflight and "UICheckButtonTemplate" or "OptionsCheckButtonTemplate")
+local GreedAfterNeed = CreateFrame("CheckButton", O.."Enable", RewardPanel, dragonflight and "UICheckButtonTemplate" or "UICheckButtonTemplate")
 _G[GreedAfterNeed:GetName().."Text"]:SetText(L["greedifnothing"])
 GreedAfterNeed:SetScript("OnClick", function(self)
 	ptable.TempConfig.greedifnothingfound = self:GetChecked()

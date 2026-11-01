@@ -1,3 +1,4 @@
+local LoadAddOn = LoadAddOn or C_AddOns.LoadAddOn
 --[[
 Name: RangeDisplay
 Author(s): mitch0

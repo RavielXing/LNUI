@@ -1,3 +1,4 @@
+local GetAddOnMetadata = GetAddOnMetadata or C_AddOns.GetAddOnMetadata
 local ADDON = ...
 
 local MSQ = LibStub and LibStub("Masque", true)

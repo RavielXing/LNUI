@@ -65,7 +65,11 @@ function ApplicantAuto:SettleAutoInvite(applicants)
             pending[id] = nil
         else
             local info = C_LFGList.GetApplicantInfo(id)
-            local status = info and info.applicationStatus
+            -- 受限场景里整张表可能是secret（同文件CheckCanInvite一样先挡），按读不到算：等超时。
+            local status
+            if info and not issecrettable(info) then
+                status = info.applicationStatus
+            end
             if issecretvalue(status) then
                 status = nil
             end

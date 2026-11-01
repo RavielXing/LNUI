@@ -232,10 +232,12 @@ function PartyKeystone:AnnounceOwnKey(withChat, force)
         return false, 'lockdown'
     end
     local now = GetTime()
-    if not force and now - self.lastAnnounce < ACTION_GAP then
-        return false, 'cooldown'
+    if not force then
+        if now - self.lastAnnounce < ACTION_GAP then
+            return false, 'cooldown'
+        end
+        self.lastAnnounce = now
     end
-    self.lastAnnounce = now
 
     local mapID, level = OwnKeystone()
     local ok = true
@@ -271,10 +273,12 @@ function PartyKeystone:Request(force)
         return false, 'lockdown'
     end
     local now = GetTime()
-    if not force and now - self.lastRequest < ACTION_GAP then
-        return false, 'cooldown'
+    if not force then
+        if now - self.lastRequest < ACTION_GAP then
+            return false, 'cooldown'
+        end
+        self.lastRequest = now
     end
-    self.lastRequest = now
 
     local ok = true
     for _, prefix in ipairs(PREFIXES) do

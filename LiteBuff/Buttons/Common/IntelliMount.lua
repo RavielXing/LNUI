@@ -59,7 +59,6 @@ RegisterStateDriver(button, 'combatstate', '[combat] 1; 0')
 
 ----------------------------------------------------------------
 -- Code from IntelliMount/UtilityMounts.lua  by Abin 2014/10/21
--- 12.1 内存优化版: 修复 mountsData 泄漏、循环bug、全局污染
 ----------------------------------------------------------------
 local utilityMounts = {
     { id =  30174, underwater = 1 }, --乌龟
@@ -117,14 +116,13 @@ for _, v in ipairs(utilityMounts) do
     end
 end
 
--- 运行时动态数据，每次更新前会清空，防止内存泄漏
--- 键是坐骑ID: 召唤要传给SummonByID的就是它, 而且不随收藏日志的排序/筛选变
+-- 运行时数据, 更新前清空; 键是坐骑ID, 召唤和收藏顺序都靠它
 -- 装的是所有已收藏的坐骑, favorite字段标出哪些在偏好里
 local dynamicMountsData = {}
 local maw = {}
 local chosen = {}
 
--- 12.1 优化: 缓存飞行模式检测结果，减少 C_UnitAuras 调用
+-- 缓存飞行模式检测, 少查C_UnitAuras
 local flyingModeOpenCache = nil
 local flyingModeOpenCacheTime = 0
 
@@ -183,14 +181,14 @@ local function UpdateMountsData()
 
             if mountID == 1304 or mountID == 1442 or mountID == 1441 then
                 table.insert(maw, (isFavorite and -1 or 1) * mountID)
-            end --渊誓猎魂犬 1304 --回廊潜行猎犬 1442 --被缚的影犬 1441
+            end -- 渊誓猎魂犬1304, 回廊潜行猎犬1442, 被缚的影犬1441
         end
     end
 
     -- tricky if any < 0, remove x>0 and revert x<0, else all > 0, no proc
     for i, v in ipairs(maw) do
         if v < 0 then
-            -- 12.1 修复: 原代码缺少 step 参数 -1，导致死循环/逻辑错误
+            -- 倒着删, 正序会跳过元素
             for j = #maw, 1, -1 do
                 if maw[j] < 0 then
                     maw[j] = -maw[j]

@@ -1,3 +1,4 @@
+local GetAddOnInfo = GetAddOnInfo or C_AddOns.GetAddOnInfo
 --Add a search box to the AddonList
 
 local _, addon = ...

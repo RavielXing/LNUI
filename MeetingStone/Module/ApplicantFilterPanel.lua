@@ -1,6 +1,7 @@
 BuildEnv(...)
 
--- 管理活动页的申请人过滤面板：需要/不要、职责、职业和专精、装等、分数、自动拒绝。用圆点不用勾，空心没选、实心选中。
+-- 管理活动页的申请人过滤面板：需要/不要、职责、职业和专精、装等、分数、本副本最高限时层数、自动拒绝。用圆点不用勾，空心没选、实心选中。
+-- 限时层数那行的圆点没有自己的存档键，亮不亮按门槛算（≥2亮）。
 -- 面板只改配置，改完调ApplicantFilter.Changed()；判定在Logic\ApplicantFilter.lua。
 -- 圆点的亮暗每次都按配置重算（RefreshChecks），不信CheckButton自己点出来的状态：职责圈、职业圈是推出来的，
 -- 点一个专精会连带别的圈变。
@@ -77,6 +78,28 @@ local function CreateScoreBox(parent)
     end)
     return box
 end
+
+-- 本副本最高限时层数那一行只在挂地下城（含大秘境）时有用，挂团本、PvP等别的分类时藏起来。
+-- 还没挂牌、挂牌读不到（secret）时照样显示：先填好门槛再挂牌也行，判定那边自己按申请人的活动再认一次（Applicant:IsDungeonListing）。
+local function ListingShowsTimedLevel()
+    local entry = C_LFGList.GetActiveEntryInfo()
+    if type(entry) ~= 'table' or issecrettable(entry) or type(entry.activityIDs) ~= 'table' then
+        return true
+    end
+    local activityID = entry.activityIDs[1]
+    if issecretvalue(activityID) or type(activityID) ~= 'number' then
+        return true
+    end
+    local info = C_LFGList.GetActivityInfoTable(activityID)
+    if type(info) ~= 'table' or issecrettable(info) or issecretvalue(info.categoryID) then
+        return true
+    end
+    return info.categoryID == 2
+end
+ApplicantFilterPanel.ListingShowsTimedLevel = ListingShowsTimedLevel
+
+-- 限时层数的框：两位数够用（层数到不了三位）。
+local TIMED_LEVEL_BOX_WIDTH = 30
 
 function ApplicantFilterPanel:Create()
     local t = ApplicantFilter.GetSpecTable()
@@ -221,10 +244,61 @@ function ApplicantFilterPanel:Create()
     local itemLevelRadio, itemLevelMinBox, itemLevelMaxBox = CreateRangeRow(L['装等过滤'], 'itemLevel')
     local scoreRadio, minBox, maxBox, dash = CreateRangeRow(L['分数过滤'], 'score')
 
+    -- ○本副本最高限时层数需≥ [框]：圆点不另存开关，亮不亮就看timedLevelMin（≥2亮，ApplicantFilter.TimedLevelMin）。
+    -- 框：改成≥2圆点自动亮、立刻生效；改成0/1、清空都按0存、圆点灭（1不回写）。读不出数退回原值。
+    -- 圆点：亮着点一下清成0；灭着点一下恢复这次会话里上一个≥2的数，没有就2（lastTimedLevel，RefreshChecks里记）。
+    -- 改完跟别的条件一样走Update（自动拒绝开着时关面板会再确认）。
+    -- 挂的不是地下城时整行藏起来、自动拒绝那行顶上来（RefreshChecks里的LayoutTimedRow）。
+    local timedRow = CreateFrame('Frame', nil, inset)
+    timedRow:SetSize(1, 20)
+    timedRow:SetPoint('TOPLEFT', 10, y + 2)
+    local timedRadio = CreateRadio(timedRow, L['本副本最高限时层数需≥'])
+    timedRadio:SetPoint('LEFT', 0, 0)
+    timedRadio:SetScript('OnClick', function()
+        if ApplicantFilter.TimedLevelMin(ApplicantFilter.GetConfig()) then
+            self:Update(function(c) c.timedLevelMin = 0 end)
+        else
+            local value = self.lastTimedLevel or ApplicantFilter.TIMED_LEVEL_FLOOR
+            self:Update(function(c) c.timedLevelMin = value end)
+        end
+    end)
+    local timedBox = CreateScoreBox(timedRow)
+    timedBox:SetWidth(TIMED_LEVEL_BOX_WIDTH)
+    timedBox:SetMaxLetters(2)
+    timedBox:SetPoint('LEFT', timedRadio.label, 'RIGHT', 8, 0)
+    local function ShowTimedTip(owner)
+        GameTooltip:SetOwner(owner, 'ANCHOR_RIGHT')
+        GameTooltip:SetText(L['副本最高限时层数过滤'])
+        GameTooltip:AddLine(L['只显示当前选择副本最高限时层数大于等于该层数的申请人。最低为2。'],
+            1, 1, 1, true)
+        GameTooltip:Show()
+    end
+    timedRadio:SetScript('OnEnter', ShowTimedTip)
+    timedRadio:SetScript('OnLeave', GameTooltip_Hide)
+    timedBox:SetScript('OnEnter', ShowTimedTip)
+    timedBox:SetScript('OnLeave', GameTooltip_Hide)
+    timedBox:SetScript('OnEditFocusLost', function(box)
+        local cancelled = box.cancelled
+        box.cancelled = nil
+        local text = box:GetText()
+        local value = text == '' and 0 or tonumber(text)
+        if value then
+            value = ApplicantFilter.TimedLevelMin({ timedLevelMin = value }) or 0
+        end
+        if cancelled or not value or (ApplicantFilter.TimedLevelMin(ApplicantFilter.GetConfig()) or 0) == value then
+            self:RefreshChecks()
+            return
+        end
+        self:Update(function(c) c.timedLevelMin = value end)
+    end)
+    local timedRowY = y
+    y = y - 24
+
     -- 自动拒绝：点一下直接开或关，不弹确认。开着时面板开着先停、关面板才按条件拒（IsHoldingAutoDecline），
     -- 好友和公会成员照旧不拒（ApplicantAuto:FindDeclineTargets），名字里写明了。条件改过的确认在关面板时（下面的OnHide）。
     local autoRadio = CreateRadio(inset, L['自动拒绝被过滤的申请人（好友与公会除外）'])
     autoRadio:SetPoint('TOPLEFT', 10, y)
+    local autoY = y
     autoRadio:SetScript('OnClick', function()
         if ApplicantFilter.GetConfig().autoDecline then
             self:Update(function(c) c.autoDecline = false end, true)
@@ -236,7 +310,7 @@ function ApplicantFilterPanel:Create()
     end)
     y = y - 24
 
-    -- 重置：清掉专精、关掉分数、装等和自动拒绝；需要/不要和两组区间都不动（框里还是原来的数，下次打开那行直接用）。
+    -- 重置：清掉专精、关掉分数、装等和自动拒绝，限时层数回到0；需要/不要和两组区间都不动（框里还是原来的数，下次打开那行直接用）。
     local resetButton = CreateFrame('Button', nil, panel, 'UIPanelButtonTemplate')
     resetButton:SetSize(160, 22)
     resetButton:SetPoint('BOTTOM', panel, 'BOTTOM', 0, 3)
@@ -246,17 +320,22 @@ function ApplicantFilterPanel:Create()
             wipe(c.specs)
             c.scoreOn = false
             c.itemLevelOn = false
+            c.timedLevelMin = 0
             c.autoDecline = false
         end)
     end)
 
-    -- 宽度取最宽的一行：职业行、职责行、需要/不要、分数（装等那行字更短，框的位置一样）、自动拒绝；不写死420。
+    -- 宽度取最宽的一行：职业行、职责行、需要/不要、分数（装等那行字更短，框的位置一样）、限时层数（圆点连字＋框）、自动拒绝；不写死420。
     local roleWidth = 10 + (#ROLES - 1) * ROLE_COLUMN_WIDTH + RadioWidth(roleRadios.DAMAGER)
     local modeWidth = 10 + RadioWidth(needRadio) + SPEC_GAP + RadioWidth(avoidRadio)
     local scoreWidth = 10 + 115 + 50 + 6 + math.ceil(dash:GetStringWidth()) + 10 + 50
     local autoWidth = 10 + RadioWidth(autoRadio)
-    contentWidth = math.max(contentWidth, roleWidth, modeWidth, scoreWidth, autoWidth)
+    local timedWidth = 10 + RadioWidth(timedRadio) + 8 + TIMED_LEVEL_BOX_WIDTH
+    contentWidth = math.max(contentWidth, roleWidth, modeWidth, scoreWidth, autoWidth, timedWidth)
     panel:SetSize(math.max(PANEL_MIN_WIDTH, contentWidth + 10), 26 + (-y) + 6 + 26)
+    -- 限时层数那行藏起来时：自动拒绝挪到它的位置，面板矮一行。
+    self.timedRow, self.timedRadio, self.timedBox = timedRow, timedRadio, timedBox
+    self.timedRowY, self.autoY, self.panelHeight = timedRowY, autoY, panel:GetHeight()
 
     self.panel = panel
     self.specTable = t
@@ -276,6 +355,7 @@ function ApplicantFilterPanel:Create()
         itemLevelMaxBox:ClearFocus()
         minBox:ClearFocus()
         maxBox:ClearFocus()
+        timedBox:ClearFocus()
         local config = ApplicantFilter.GetConfig()
         if not (config.autoDecline and self.conditionChanged) then
             self.conditionChanged = nil
@@ -343,7 +423,25 @@ function ApplicantFilterPanel:RefreshChecks()
     if not self.maxBox:HasFocus() then
         self.maxBox:SetText(tostring(config.scoreMax))
     end
+    local timedLevel = ApplicantFilter.TimedLevelMin(config)
+    if timedLevel then
+        self.lastTimedLevel = timedLevel
+    end
+    self.timedRadio:SetChecked(timedLevel ~= nil)
+    if not self.timedBox:HasFocus() then
+        self.timedBox:SetText(tostring(timedLevel or 0))
+    end
     self.autoRadio:SetChecked(config.autoDecline == true)
+    self:LayoutTimedRow()
+end
+
+-- 按挂牌分类显隐限时层数那行（ListingShowsTimedLevel），自动拒绝跟着挪、面板高度跟着变。存档里的门槛不动。
+function ApplicantFilterPanel:LayoutTimedRow()
+    local shown = ListingShowsTimedLevel()
+    self.timedRow:SetShown(shown)
+    self.autoRadio:ClearAllPoints()
+    self.autoRadio:SetPoint('TOPLEFT', 10, shown and self.autoY or self.timedRowY)
+    self.panel:SetHeight(shown and self.panelHeight or self.panelHeight - 24)
 end
 
 function ApplicantFilterPanel:Toggle()

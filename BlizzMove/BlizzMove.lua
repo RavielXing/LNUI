@@ -1,3 +1,6 @@
+local IsAddOnLoaded = IsAddOnLoaded or C_AddOns.IsAddOnLoaded
+local EnableAddOn = EnableAddOn or C_AddOns.EnableAddOn
+local LoadAddOn = LoadAddOn or C_AddOns.LoadAddOn
 -- up-value the globals
 local InCombatLockdown = InCombatLockdown;
 local LibStub = LibStub;

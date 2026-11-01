@@ -1,3 +1,4 @@
+local IsAddOnLoaded = IsAddOnLoaded or C_AddOns.IsAddOnLoaded
 --[[------------------------------------------------------------
 旧公会界面
 ---------------------------------------------------------------]]
@@ -23,7 +24,6 @@ U1PLUG["FriendsGuildTab"] = function()
             :SetScript("OnShow", MicroButton_KioskModeDisable)
             :un()
 
-    --GuildMicroButtonMixin:OnLoad()
     LoadMicroButtonTextures(button, "GuildCommunities");
     button.tooltipAnchorPoint = "ANCHOR_BOTTOMLEFT"
     CoreUIEnableTooltip(button, MicroButtonTooltipText(LOOKINGFORGUILD, "TOGGLEGUILDTAB"), LOCALE_zhCN and "小功能: 好友面板工会按钮\n按住CTRL点击可以打开旧工会界面" or "小功能: 好友面板工會按鈕\n按住CTRL點擊可以打開舊工會界面")

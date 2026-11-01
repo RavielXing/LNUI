@@ -7,16 +7,18 @@
 ## Category: 管理
 ## Category-zhCN: 管理
 ## Category-zhTW: 管理
-## Version: 1.9.7
+## Version: 1.9.7 b
 ## Notes: Provides a variety of quality-of-life features.|n|nOpen Settings with Slash Command:|n/plumber
 ## Notes-zhCN: 提供多种便捷功能。|n|n使用此命令打开设置界面|n/plumber
 ## Notes-frFR: Fournit diverses améliorations d'ergonomie.|n|nOuvrez les paramètres avec la commande :|n/plumber
 ## Author: Raenore, Peterodox
 ## SavedVariables: PlumberDB, PlumberDevData, PlumberStorage
 ## SavedVariablesPerCharacter: PlumberDB_PC
-## X-GameType: Camelot [AllowLoadGameType camelot]
 ## X-GameType: Standard [AllowLoadGameType standard]
+## X-GameType: Camelot [AllowLoadGameType camelot]
 ## X-GameType: Mists [AllowLoadGameType mists]
+## X-GameType: TBC [AllowLoadGameType tbc]
+## X-GameType: Vanilla [AllowLoadGameType vanilla]
 
 
 Initialization.lua
@@ -79,7 +81,7 @@ Modules\PlayerTitleUI.lua [AllowLoadGameType standard]
 Modules\BlizzardSuperTrack.lua [AllowLoadGameType standard]
 Modules\ItemUpgradeUI.xml [AllowLoadGameType standard]
 Modules\ProfessionsBook.lua [AllowLoadGameType standard]
-Modules\HolidayDungeon.lua [AllowLoadGameType standard]
+Modules\HolidayDungeon.lua [AllowLoadGameType standard, mists]
 Modules\QueueStatus.lua [AllowLoadGameType standard]
 Modules\RaidCheck\RaidCheck.xml [AllowLoadGameType standard]
 Modules\TransmogUtil.lua [AllowLoadGameType standard, mists, camelot]

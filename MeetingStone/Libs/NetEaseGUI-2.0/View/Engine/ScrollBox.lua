@@ -18,19 +18,27 @@ local floor = math.floor
 local FROZEN_DIVIDER_HEIGHT = 2
 
 function ScrollBox:New(view)
-    return setmetatable({ view = view, hosts = {}, order = {} }, self)
+    return setmetatable({
+        view = view,
+        hosts = {},
+        order = {},
+        -- 滚动分割线纹理按行缓存，行被回收复用后由RefreshRow按新下标重判显隐。
+        rowDividers = setmetatable({}, {__mode = 'k'}),
+    }, self)
 end
 
 function ScrollBox:Attach()
     if not (CreateScrollBoxListLinearView and CreateDataProvider and ScrollBoxConstants) then
         error('这台客户端没有暴雪原生列表接口, 用不了 scrollbox 引擎')
     end
+    local view = self.view
+    -- 冻结行数问引擎要：滚动条在摆行之前就要用，读上一轮写下的字段会差一拍。
+    view.frozenCountProvider = function() return self:GetFrozenCount() end
     if self.box then
         self.box:Show()
         return
     end
 
-    local view = self.view
     local child = view:GetScrollChild()
     -- 列表区整体裁剪：内胆内容万一超出自己的可视框，也不会漏到置顶区或列表区外面。
     child:SetClipsChildren(true)
@@ -47,23 +55,33 @@ function ScrollBox:Attach()
     -- 没开冻结或没有置顶行时整条藏掉，行为和以前一模一样。条不接鼠标，滚轮照样从它上面滚到列表。
     -- 条直接挂在列表门面frame上，不挂滚动子体：滚动子体是原生ScrollFrame的滚动对象，任何原生滚动位移都会
     -- 带动挂在它上面的frame；挂门面后置顶行跟滚动子体彻底解耦，任何情况下都钉死在列表顶部。
-    local strip = CreateFrame('Frame', nil, view)
-    strip:SetClipsChildren(true)
+    -- 存在门面上反复用：换引擎会新建一个引擎对象，条和行要是跟着引擎走，旧的就留在门面底下越积越多。
+    local strip = view.__msFrozenStrip
+    if not strip then
+        strip = CreateFrame('Frame', nil, view)
+        view.__msFrozenStrip = strip
+    end
     -- 压过内胆一层：拉到最底部时内胆视口顶部会露一条被裁掉一半的行边，提层保证它叠不到置顶区上。
+    strip:SetClipsChildren(true)
     strip:SetFrameLevel(box:GetFrameLevel() + 5)
+    strip:ClearAllPoints()
     strip:SetPoint('TOPLEFT', view, 'TOPLEFT', 0, 0)
     strip:SetHeight(0)
     strip:Hide()
 
     -- 冻结条底色：不透明暗色把置顶块从滚动区里衬出来，同时盖住底下任何漏绘的行边；底部一条金色分隔线标出分界。
-    local stripBg = strip:CreateTexture(nil, 'BACKGROUND')
-    stripBg:SetAllPoints(strip)
-    stripBg:SetColorTexture(0.03, 0.03, 0.05, 1)
-    local stripLine = strip:CreateTexture(nil, 'ARTWORK')
-    stripLine:SetPoint('BOTTOMLEFT', strip, 'BOTTOMLEFT', 0, 0)
-    stripLine:SetPoint('BOTTOMRIGHT', strip, 'BOTTOMRIGHT', 0, 0)
-    stripLine:SetHeight(FROZEN_DIVIDER_HEIGHT)
-    stripLine:SetColorTexture(1, 0.82, 0, 0.45)
+    if not strip.__msBg then
+        local stripBg = strip:CreateTexture(nil, 'BACKGROUND')
+        stripBg:SetAllPoints(strip)
+        stripBg:SetColorTexture(0.03, 0.03, 0.05, 1)
+        strip.__msBg = stripBg
+        local stripLine = strip:CreateTexture(nil, 'ARTWORK')
+        stripLine:SetPoint('BOTTOMLEFT', strip, 'BOTTOMLEFT', 0, 0)
+        stripLine:SetPoint('BOTTOMRIGHT', strip, 'BOTTOMRIGHT', 0, 0)
+        stripLine:SetHeight(FROZEN_DIVIDER_HEIGHT)
+        stripLine:SetColorTexture(1, 0.82, 0, 0.45)
+        strip.__msLine = stripLine
+    end
 
     local listView = CreateScrollBoxListLinearView(0, 0, 0, 0, view:GetItemSpacing())
     listView:SetElementExtent(view:GetItemHeight())
@@ -77,7 +95,11 @@ function ScrollBox:Attach()
     self.box = box
     self.listView = listView
     self.strip = strip
-    self.frozenRows = {}
+    self.frozenRows = view.__msFrozenRows
+    if not self.frozenRows then
+        self.frozenRows = {}
+        view.__msFrozenRows = self.frozenRows
+    end
     self.extent, self.spacing = view:GetItemHeight(), view:GetItemSpacing()
 end
 
@@ -89,6 +111,11 @@ function ScrollBox:Detach()
     if self.strip then
         self.strip:Hide()
     end
+    -- 引擎不在了，冻结行数没人维护，别让滚动条/遮罩读到上一轮的数。
+    local view = self.view
+    view.frozenCountProvider = nil
+    view.frozenItemCount = 0
+    view.frozenItemButtons = nil
 end
 
 function ScrollBox:Invalidate()
@@ -116,11 +143,8 @@ function ScrollBox:GetCapacity()
     return capacity
 end
 
--- 置顶冻结条放几行：列表最前面连续满足冻结判定的行数。判定没开时是0，行为跟以前一样。
--- 每轮现算不缓存：是否在申请会变，但数据对象没换，缓存会读到旧的。
-function ScrollBox:GetFrozenCount()
-    local view = self.view
-    local predicate = view.frozenPredicate
+-- 数列表最前面连续满足判定的行数。判定没开是0。每轮现算不缓存：是否在申请会变，但数据对象没换，缓存会读到旧的。
+local function CountTopRows(view, predicate)
     if not predicate then
         return 0
     end
@@ -131,6 +155,44 @@ function ScrollBox:GetFrozenCount()
             break
         end
         n = n + 1
+    end
+    return n
+end
+
+-- 置顶冻结条放几行：列表最前面连续满足冻结判定的行数。判定没开时是0，行为跟以前一样。
+-- 最多占到“整屏放得下的行数减一”，给滚动区至少留一行；否则申请多了冻结条会把列表压没、还会溢出到列表下面。
+function ScrollBox:GetFrozenCount()
+    local view = self.view
+    local n = CountTopRows(view, view.frozenPredicate)
+    if n == 0 then
+        return 0
+    end
+    local spacing = view:GetItemSpacing()
+    local maxRows = floor((view:GetScrollChild():GetHeight() + spacing) / (view:GetItemHeight() + spacing)) - 1
+    if maxRows < 0 then
+        maxRows = 0
+    end
+    if n > maxRows then
+        n = maxRows
+    end
+    return n
+end
+
+-- 非冻结模式（置顶悬浮关掉）下“已申请块”的行数：已申请的队伍靠排序置顶档排在最上面，
+-- 判定跟冻结同源（GetSortPin==0），只是不冻结、跟着列表滚。
+function ScrollBox:GetDividerCount()
+    return CountTopRows(self.view, self.view.scrollDividerPredicate)
+end
+
+-- 分割线画在哪一行下面：就是已申请块的行数。没有已申请、或者整屏都是已申请（没有分界）时是0；
+-- 冻结模式不画，冻结条自己带一条。
+function ScrollBox:GetDividerIndex(count, frozen)
+    if frozen then
+        return 0
+    end
+    local n = self:GetDividerCount()
+    if n <= 0 or n >= count then
+        return 0
     end
     return n
 end
@@ -175,7 +237,29 @@ function ScrollBox:RefreshRow(row, index)
     row:SetHeight(view:GetItemHeight())
     row:SetChecked(view:IsSelected(index))
     row:Show()
+    -- 行会被回收复用，分割线按这一轮的下标重判，不会残留上一次的显隐。
+    self:ApplyRowDivider(row, index == self.dividerIndex)
     row:FireFormat()
+end
+
+-- 滚动分割线：跟冻结条底部那条同色同高，挂在已申请块最后一行的下边，随内容一起滚。
+function ScrollBox:ApplyRowDivider(row, shown)
+    local tex = self.rowDividers[row]
+    if not shown then
+        if tex then
+            tex:Hide()
+        end
+        return
+    end
+    if not tex then
+        tex = row:CreateTexture(nil, 'OVERLAY')
+        tex:SetHeight(FROZEN_DIVIDER_HEIGHT)
+        tex:SetPoint('BOTTOMLEFT', row, 'BOTTOMLEFT', 0, 0)
+        tex:SetPoint('BOTTOMRIGHT', row, 'BOTTOMRIGHT', 0, 0)
+        tex:SetColorTexture(1, 0.82, 0, 0.45)
+        self.rowDividers[row] = tex
+    end
+    tex:Show()
 end
 
 -- 数据没变就别重喂内胆，重喂会把内胆整个重置，滚动时也不例外。
@@ -253,6 +337,13 @@ function ScrollBox:ApplyRows()
     if view.frozenPredicate and count > 0 then
         frozenCount = self:GetFrozenCount()
     end
+    -- 非冻结时的滚动分割线：置顶悬浮关掉后，已申请的队伍仍靠排序置顶档排在最上面、跟着列表滚，
+    -- 在已申请块末尾那行下面画一条跟冻结条一样的线。开冻结时条自带线，不重复画。
+    local dividerIndex = 0
+    if count > 0 then
+        dividerIndex = self:GetDividerIndex(count, view.frozenPredicate)
+    end
+    self.dividerIndex = dividerIndex
     local frozenHeight = self:GetFrozenHeight()
     if frozenHeight ~= self.frozenHeight then
         self.frozenHeight = frozenHeight
@@ -294,9 +385,9 @@ function ScrollBox:ApplyRows()
         return
     end
 
-    -- 内胆的下标是去掉冻结条后的，换算回列表下标再对齐，滚动条最上面就停在第一条可滚队伍。
+    -- 滚动条的offset已经是“可滚行”的下标（冻结行不占滚动条），直接拿来对齐内胆；列表下标再加上冻结行数。
     local offset = view:GetOffset()
-    local boxIndex = offset - frozenCount
+    local boxIndex = offset
     if boxIndex < 1 then
         boxIndex = 1
     end
@@ -370,6 +461,7 @@ function ScrollBox:ApplyFrozenRows(frozenCount, extent, frozenHeight)
 
     if frozenCount == 0 then
         strip:Hide()
+        view.frozenItemCount = 0
         return
     end
 
@@ -394,15 +486,20 @@ function ScrollBox:ApplyFrozenRows(frozenCount, extent, frozenHeight)
             self.created = (self.created or 0) + 1
             view:Fire('OnItemCreated', row, self.created)
 
-            -- 置顶行不能选中，左键点击会先切换选中色（黄条），点到置顶行就留一条黄条直到下次刷新。
-            -- 包一层：左键只发点击事件、不切换选中色，右键菜单等其余行为照旧走原脚本。
+            -- 置顶行不能选中（左键会先切换选中色，点到置顶行就留一条黄条）。
+            -- 但原脚本不能丢：屏蔽快捷键的钩子挂在它上面（BlockList包了OnClick），丢了快捷键就没反应。
+            -- 所以照常走原脚本，走完再把选中色和悬停高亮清掉；行本身设成不可选中，点它不会改选中项。
             local origClick = row:GetScript('OnClick')
-            row:SetScript('OnClick', function(self, button, ...)
+            row:SetSelectable(false)
+            row:SetScript('OnClick', function(btn, button, ...)
+                origClick(btn, button, ...)
                 if button == 'LeftButton' then
-                    self:FireHandler('OnItemClick')
-                    return
+                    btn:SetChecked(false)
+                    if btn.GetHighlightTexture and btn:GetHighlightTexture() then
+                        btn:GetHighlightTexture():Hide()
+                    end
+                    btn:UnlockHighlight()
                 end
-                origClick(self, button, ...)
             end)
         end
         row:SetHeight(extent)
@@ -414,6 +511,9 @@ function ScrollBox:ApplyFrozenRows(frozenCount, extent, frozenHeight)
     for i = frozenCount + 1, #rows do
         rows[i]:Hide()
     end
+    -- 门面上记一份：GetShownCount/GetButton都只认滚动行，全冻结时“无结果”遮罩要靠这俩找最后一行。
+    view.frozenItemCount = frozenCount
+    view.frozenItemButtons = rows
 end
 
 -- 分组和斑马纹通知，语义跟槽位引擎（Slots.lua）一样，只是行集合换成这一轮造出来的可见行，组跨屏时endButton就是窗口里那一行。
@@ -500,6 +600,7 @@ function ScrollBox:Recycle()
     self.provider = nil
     self.capacity = nil
     self.frozenHeight = nil
+    self.dividerIndex = 0
     if self.strip then
         self.strip:Hide()
     end
@@ -508,4 +609,8 @@ function ScrollBox:Recycle()
             self.frozenRows[i]:Hide()
         end
     end
+    -- 回收以后没人维护冻结行了：滚动条和遮罩别再读上一轮的数。
+    view.frozenCountProvider = nil
+    view.frozenItemCount = 0
+    view.frozenItemButtons = nil
 end

@@ -17,7 +17,7 @@ local GameTooltip = GameTooltip
 local ICON_SIZE = addon.DEFAULTS.alerts.iconSize
 local ICON_SPACING = addon.DEFAULTS.alerts.iconSpacing
 
--- 检测与数据在 MissingBuffEntries.lua(先加载), 从 addon.alertData 取
+-- 检测与数据在MissingBuffEntries.lua(先加载), 从addon.alertData取
 local alertData = addon.alertData
 local MissingEntries, SpellName, GetIcon = alertData.GetEntries, alertData.SpellName, alertData.GetIcon
 local FALLBACK_ICON = alertData.FallbackIcon
@@ -124,10 +124,10 @@ local function SaveCurrentPosition(x, y)
     addon:SavePosition("missingAlertPos", "CENTER", "CENTER", x or 0, y or 0)
 end
 
--- 默认位置跟别的默认设置一起放在 Core.lua 的 DEFAULTS.alerts 里
+-- 默认位置跟别的默认设置一起放在Core.lua的DEFAULTS.alerts里
 local DEFAULT_POS = addon.DEFAULTS.alerts.pos
 
--- 只摆提示容器; 定位框的位置由 LiteBuff_UpdateMissingDragFrame 一个人管
+-- 只摆提示容器; 定位框的位置由LiteBuff_UpdateMissingDragFrame一个人管
 -- (两边都摆的话, 框会先回到图标中心再被拽到图标上方, 看起来就是在跳)
 local function ApplySavedPosition()
     local pos = addon:LoadPosition("missingAlertPos")
@@ -358,9 +358,8 @@ end
 -- 进副本/换场景后先等几秒，避免角色光环/姿态还没就绪时误报缺失
 local zoneSuppressUntil = 0
 
--- 重算并刷新提示(事件驱动 + 低频兜底共用)
 -- 重算并刷新提示(事件驱动 + 低频兜底 + 配置回调共用)
--- 暴露成全局: CfgLiteBuff 的配置回调需要在勾选后立即刷新, 不能等兜底轮询
+-- 暴露成全局: CfgLiteBuff的配置回调需要在勾选后立即刷新, 不能等兜底轮询
 function LiteBuff_RefreshAlerts()
     -- 刚进副本/场景时等光环数据稳定再判断，避免插钥匙后误报
     if GetTime() < zoneSuppressUntil then
@@ -369,13 +368,13 @@ function LiteBuff_RefreshAlerts()
     if Enabled() and not ShouldHide() then
         UpdateDisplay(MissingEntries())
     elseif not InCombatLockdown() then
-        -- 战斗中不能对受保护框架调 Hide(会报"界面行为失效"); 按钮自带 [combat] hide 状态驱动, 战斗里本就看不见
+        -- 战斗中不能对受保护框架调Hide(会报"界面行为失效"); 按钮自带[combat] hide状态驱动, 战斗里本就看不见
         frame:Hide()
     end
 end
 local RefreshAlerts = LiteBuff_RefreshAlerts
 
--- 事件驱动刷新做去抖合并: 读图/进本后 UNIT_AURA/SPELLS_CHANGED 等会成串到来,
+-- 事件驱动刷新做去抖合并: 读图/进本后UNIT_AURA/SPELLS_CHANGED等会成串到来,
 -- 而每次MissingEntries都是几十次C_查询+建表, 逐条重算直接打满帧时间。
 -- 0.3秒窗口内的一串事件只重算一次(配置回调走的LiteBuff_RefreshAlerts仍是即时)
 local refreshPending = false
@@ -421,7 +420,7 @@ alertEvents:SetScript("OnEvent", function(self, event, arg1)
     if InCombatLockdown() then
         return
     end
-    -- UNIT_AURA/UNIT_PET 只关心玩家自己, 别被队友/目标的aura刷爆
+    -- UNIT_AURA/UNIT_PET只关心玩家自己, 别被队友/目标的aura刷爆
     if (event == "UNIT_AURA" or event == "UNIT_PET") and arg1 ~= "player" and arg1 ~= "pet" then
         return
     end

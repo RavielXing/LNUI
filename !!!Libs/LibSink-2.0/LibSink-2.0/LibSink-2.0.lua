@@ -1,3 +1,5 @@
+local IsAddOnLoaded = IsAddOnLoaded or C_AddOns.IsAddOnLoaded
+local LoadAddOn = LoadAddOn or C_AddOns.LoadAddOn
 --@curseforge-project-slug: libsink-2-0@
 
 -----------------------------------------------------------------------

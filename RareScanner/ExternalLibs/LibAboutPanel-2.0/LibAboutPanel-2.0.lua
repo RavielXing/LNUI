@@ -1,3 +1,4 @@
+local GetAddOnMetadata = GetAddOnMetadata or C_AddOns.GetAddOnMetadata
 --- **LibAboutPanel-2.0** either creates an "About" panel in your AddOn's
 -- Interface/AddOns frame or within said AddOn's options table
 -- The word //About// will be localized, among other things, automatically

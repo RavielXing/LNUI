@@ -1,10 +1,5 @@
 ------------------------------------------------------------
--- IconFrame.lua  (Optimized for WoW 12.1)
---
--- Changes:
--- 1. Replaced per-icon SPELL_UPDATE_COOLDOWN registration with
---    a single singleton listener using weak table (zero overhead per icon)
--- 2. Removed redundant pcall usage
+-- IconFrame.lua
 ------------------------------------------------------------
 
 local type = type
@@ -23,7 +18,7 @@ local function IconFrame_UpdateCooldown(self)
 		local spellCooldownInfo = C_Spell.GetSpellCooldown(spell)
 		if spellCooldownInfo then
 			local start, duration, enable = spellCooldownInfo.startTime, spellCooldownInfo.duration, spellCooldownInfo.isEnabled
-			-- WoW 12.1 Fix: startTime/duration may be "secret number" in tainted context
+			-- startTime/duration在taint环境里可能是secret值
 			local ok = pcall(function()
 				if start and start > 0 and duration > 0 and enable then
 					self.cooldown:SetCooldown(start, duration)

@@ -109,8 +109,6 @@ local function newSetItemRef(link, text, button, ...)
     return true
 end
 
--- 【12.1防护】钩子仅挂一次：读条重复执行插件代码时跳过，
--- 避免同一链接被复制插入两遍 / 提示框被重复隐藏
 if not _G.LNuiChat_TSC_Hooked then
     _G.LNuiChat_TSC_Hooked = true
     hooksecurefunc("SetItemRef", newSetItemRef)
@@ -119,11 +117,6 @@ if not _G.LNuiChat_TSC_Hooked then
         if link and strsub(link, 1, LINK_LEN) == LINK_NAME then self:Hide() end
     end)
 end
-
--- 状态迁移到全局（跨读条执行存活），新旧闭包共用同一份状态
--- isUpdatingTimestamp -> _G.LNuiChat_TSC_Updating
--- showTimestampsOld   -> _G.LNuiChat_TSC_Old
--- cvarCallbackRegistered -> _G.LNuiChat_TSC_CvarCallback
 
 local function showTimestampsCvar()
     if _G.LNuiChat_TSC_Updating then return end

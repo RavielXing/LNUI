@@ -7,11 +7,11 @@ Profile = Addon:NewModule('Profile', 'AceEvent-3.0')
 -- 存档版本。没有这个标记或者比它小的老存档，除了屏蔽名单一律换成默认，不逐项迁移；以后要再整份重置一次就把数加1。
 -- 别拿插件版本号字符串比大小：tonumber('1.0.1')是nil。
 -- 账号那两份（MEETINGSTONE_UI_DB、MEETINGSTONE_UI_E_POINTS）和角色那份（MEETINGSTONE_CHARACTER_DB）各记各的标记：
--- 角色存档每个角色一份，用新版第一次登录哪个角色，就重置哪个角色的。
+-- 角色存档每个角色一份，第一次登录哪个角色，就重置哪个角色的。
 local SAVE_VERSION = 1
 -- 屏蔽名单要留着。IGNORE_LIST是现在的格式；filters是更老的格式，NormBlockList会把它并进IGNORE_LIST再删掉，
--- 这里先删了它，还没归一过的老名单就丢了。
-local KEEP_ACCOUNT_KEYS = { IGNORE_LIST = true, filters = true }
+-- 这里先删了它，还没归一过的老名单就丢了。关注名单（FOLLOW_LIST，FollowList.lua）跟屏蔽名单一样是玩家攒的名单，也留着。
+local KEEP_ACCOUNT_KEYS = { IGNORE_LIST = true, filters = true, FOLLOW_LIST = true }
 -- 设置页「恢复全部默认设置」点了确认只在账号存档根上记这个标记、重载界面，清理留到下次加载在下面做，范围跟老存档重置一样，只多留最近玩友。
 -- 不当场清：重载下线时还可能有人往存档里写（主面板OnHide记坐标、最近玩友在MEETINGSTONE_DB_SHUTDOWN里落盘），清完又被写回一部分。
 local RESET_ALL_KEY = 'RESET_ALL_PENDING'
@@ -74,8 +74,8 @@ local function ResetOldSaves()
 end
 
 -- 存档根上的开关（DEFAULT_CONFIG.extra里不是表的那些：浏览页底下的FILTER_JOB和SCORE、IGNORE_TIPS_LOG、MODIFIER_BLOCK、
--- HIDE_DECLINED、HIDE_DESCRIBED、AUTO_DECLINE_LOGIN_INVITE）缺的默认值，在OnInitialize一次补齐，别等哪个面板先跑：
--- IGNORE_TIPS_LOG默认是true；没补的时候读到nil都当成关，但补的时候要写对。是表的那几项（过滤配置）走GetExtraConfig。
+-- HIDE_DECLINED、HIDE_DESCRIBED、HIDE_INITIAL_SPEC、AUTO_DECLINE_LOGIN_INVITE、JOINED_NOTICE）缺的默认值，在OnInitialize一次补齐，别等哪个面板先跑：
+-- IGNORE_TIPS_LOG、HIDE_INITIAL_SPEC、JOINED_NOTICE默认是true；没补的时候读到nil都当成关，但补的时候要写对。是表的那几项（过滤配置）走GetExtraConfig。
 local function FillExtraDefaults()
     local db = _G.MEETINGSTONE_UI_DB
     for key, value in pairs(DEFAULT_CONFIG.extra) do
@@ -100,7 +100,7 @@ local function SplitMemberNameOption(global)
     global[MEMBER_NAME_SPLIT_KEY] = true
 end
 
--- 浏览页底栏的坦克、治疗、输出、多选-或改存角色：每个角色第一次加载新版时，把账号根上现在的值继承一次，
+-- 浏览页底栏的坦克、治疗、输出、多选-或改存角色：每个角色第一次加载时，把账号根上现在的值继承一次，
 -- 之后各改各的。跟上面一样不能拿“角色里有没有这个键”判：AceDB把默认的false rawset进了roleFilters，所以按角色存档里的标记判，
 -- 有标记就不再继承，改成false以后重载、换角色再回来都不会被账号的值盖回去。账号根上的老键只读，不删、不再写。
 local ROLE_FILTER_KEYS = { 'FILTER_TANK', 'FILTER_HEALTH', 'FILTER_DAMAGE', 'FILTER_MULTY' }
@@ -141,7 +141,7 @@ function Profile:OnInitialize()
     self.cdb.RegisterCallback(self, 'OnDatabaseShutdown')
 end
 
--- 设置页「恢复全部默认设置」确认以后调：记标记、重载，下次加载由ResetOldSaves清。屏蔽名单（KEEP_ACCOUNT_KEYS）和最近玩友留着。
+-- 设置页「恢复全部默认设置」确认以后调：记标记、重载，下次加载由ResetOldSaves清。黑/白名单（KEEP_ACCOUNT_KEYS）和最近玩友留着。
 function Profile:ResetAllAndReload()
     _G.MEETINGSTONE_UI_DB[RESET_ALL_KEY] = true
     ReloadUI()

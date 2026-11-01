@@ -121,8 +121,6 @@ function AddOn:RequestWarfrontInfo()
     self.isDarkshoreAvailable = darkshoreState == Enum.ContributionState.Building or darkshoreState == Enum.ContributionState.Active
 end
 
----@param instanceIndex number
----@return string, number, string, number, number, number @ instanceName, instanceID, difficultyName, numEncounters, numCompleted, difficulty
 function AddOn:GetSavedWorldBossInfo(instanceIndex)
     local instance = self.worldBosses[instanceIndex]
     local instanceID = instance.instanceID
@@ -150,9 +148,6 @@ function AddOn:GetSavedWorldBossInfo(instanceIndex)
     return instanceName, instanceID, difficultyName, numEncounters, numCompleted, difficulty
 end
 
----@param instanceIndex number
----@param encounterIndex number
----@return string, boolean @ bossName, isKilled
 function AddOn:GetSavedWorldBossEncounterInfo(instanceIndex, encounterIndex)
     local encounter = self.worldBosses[instanceIndex].encounters[encounterIndex]
     local bossName
@@ -165,8 +160,6 @@ function AddOn:GetSavedWorldBossEncounterInfo(instanceIndex, encounterIndex)
     return bossName, isKilled
 end
 
----@param instanceIndex number
----@return table @ instanceLockout
 function AddOn:GetInstanceLockout(instanceIndex)
     local instanceName, _, _, instanceDifficulty, locked, extended, _, _, _, difficultyName, numEncounters, numCompleted, _, instanceID = GetSavedInstanceInfo(instanceIndex)
     if not locked and not extended then
@@ -193,9 +186,9 @@ function AddOn:GetInstanceLockout(instanceIndex)
     end
 
     if instanceID == 1544 then
-        numEncounters = 3 -- Fixes wrong encounters count for Assault on Violet Hold
+        numEncounters = 3
     elseif instanceID == 1822 then
-        numEncounters = 4 -- Fixes https://github.com/Meivyn/AdventureGuideLockouts/issues/1
+        numEncounters = 4
     end
 
     return {
@@ -211,8 +204,6 @@ function AddOn:GetInstanceLockout(instanceIndex)
     }
 end
 
----@param bossName string
----@return boolean
 local function IsInvasionBossActive(bossName)
     local zones = C_Map.GetMapChildrenInfo(905, Enum.UIMapType.Zone)
     for zoneIndex = 1, #zones do
@@ -228,8 +219,6 @@ local function IsInvasionBossActive(bossName)
     return false
 end
 
----@param instanceIndex number
----@return table @ instanceLockout
 function AddOn:GetWorldBossLockout(instanceIndex)
     local instanceName, instanceID, difficultyName, numEncounters, numCompleted, difficulty = self:GetSavedWorldBossInfo(instanceIndex)
     local encounters = {}
@@ -318,7 +307,6 @@ local function ShowTooltip(frame)
             r, g, b = GREEN_FONT_COLOR:GetRGB()
             bossStatus = BOSS_ALIVE
         end
-        -- Fixes https://github.com/Meivyn/AdventureGuideLockouts/issues/1
         if frame.instanceInfo.instanceID ~= 1822 or i ~= 1 and i ~= 2 or encounter.isKilled then
             GameTooltip:AddDoubleLine(encounter.bossName, bossStatus, HIGHLIGHT_FONT_COLOR.r, HIGHLIGHT_FONT_COLOR.g, HIGHLIGHT_FONT_COLOR.b, r, g, b)
         end
@@ -330,10 +318,6 @@ local function HideTooltip()
     GameTooltip:Hide()
 end
 
----@param button Button
----@param orderIndex number
----@param difficulty number
----@return Frame @ statusFrame
 function AddOn:CreateStatusFrame(button, orderIndex, difficulty)
     local statusFrame = CreateFrame("Frame", nil, button)
     statusFrame:SetSize(38, 46)
@@ -379,7 +363,6 @@ function AddOn:CreateStatusFrame(button, orderIndex, difficulty)
     return statusFrame
 end
 
----@param orderIndex number
 function AddOn:UpdateStatusFramePosition(orderIndex)
     local numVisible = 0
     for difficulty = 4, 1, -1 do
@@ -391,8 +374,6 @@ function AddOn:UpdateStatusFramePosition(orderIndex)
     end
 end
 
----@param button Button
----@param elementData table
 function AddOn:UpdateInstanceStatusFrame(button, elementData)
     self.statusFrames = self.statusFrames or {}
     local orderIndex = button:GetOrderIndex()
@@ -435,9 +416,6 @@ frame:RegisterEvent("ADDON_LOADED")
 frame:RegisterEvent("BOSS_KILL")
 frame:RegisterEvent("UPDATE_INSTANCE_INFO")
 
--- UPDATE_INSTANCE_INFO 在进出副本/过图时可能连续触发多次，
--- 全量 UpdateSavedInstances 需遍历所有已保存实例 + 世界BOSS；
--- 合并到 0.5s 内只执行一次，降低事件风暴时的峰值开销
 local lockoutUpdateTimer = nil
 local function QueueLockoutUpdate()
     if lockoutUpdateTimer then return end

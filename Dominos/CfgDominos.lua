@@ -1,4 +1,6 @@
-﻿U1RegisterAddon("Dominos", {
+﻿local IsAddOnLoaded = IsAddOnLoaded or C_AddOns.IsAddOnLoaded
+local GetItemInfo = GetItemInfo or C_Item.GetItemInfo
+U1RegisterAddon("Dominos", {
     title = LOCALE_zhCN and "多米诺动作条" or "多米诺动作条",
     optdeps = {"Masque"},
     defaultEnable = 0,

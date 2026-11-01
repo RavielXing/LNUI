@@ -1,4 +1,5 @@
-﻿--[重載命令] 
+﻿local LoadAddOn = LoadAddOn or C_AddOns.LoadAddOn
+--[重載命令] 
 SlashCmdList["RELOADUI"] = function() ReloadUI() end 
 SLASH_RELOADUI1 = "/rl"
 SLASH_RELOADUI2 = "/aa"
@@ -55,8 +56,3 @@ clear:SetScript("OnClick", function()
 	LoadAddOn("Blizzard_WeeklyRewards"); WeeklyRewardsFrame:Show()
 	end
 end)
-
---移動盟約圖標，10.0是馭龍術圖標了
--- ExpansionLandingPageMinimapButton:ClearAllPoints();
--- ExpansionLandingPageMinimapButton:SetPoint("BOTTOMLEFT", Minimap, "BOTTOMLEFT", -10, 25);
--- ExpansionLandingPageMinimapButton:SetSize(36,36)

@@ -1,3 +1,4 @@
+local GetItemInfo = GetItemInfo or C_Item.GetItemInfo
 local GlobalAddonName, ExRT = ...
 
 ExRT.F.FUNC_FILE_LOADED = true

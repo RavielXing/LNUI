@@ -1,3 +1,7 @@
+local IsAddOnLoaded = IsAddOnLoaded or C_AddOns.IsAddOnLoaded
+local GetNumAddOns = GetNumAddOns or C_AddOns.GetNumAddOns
+local GetAddOnInfo = GetAddOnInfo or C_AddOns.GetAddOnInfo
+local GetAddOnMetadata = GetAddOnMetadata or C_AddOns.GetAddOnMetadata
 --[[
     This file is part of Decursive.
 

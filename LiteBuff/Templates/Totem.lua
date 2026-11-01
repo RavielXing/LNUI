@@ -1,10 +1,5 @@
 ------------------------------------------------------------
--- Totem.lua  (Optimized for WoW 12.1)
---
--- Changes:
--- 1. Fixed fatal typo: OnUpdateTimer was assigned string "Y" instead of function
--- 2. 实测12.1的C_Spell.GetTotemInfo不存在，仍用全局GetTotemInfo并加secret防护
--- 3. Return proper status strings "G"/"R" for status coloring
+-- Totem.lua
 ------------------------------------------------------------
 
 local C_Spell = C_Spell
@@ -14,7 +9,7 @@ local templates = addon.templates
 
 local RIGHTSPELL = C_Spell.GetSpellInfo(36936)
 
--- 实测12.1：C_Spell.GetTotemInfo不存在，仍用全局GetTotemInfo
+-- C_Spell.GetTotemInfo不存在, 用全局GetTotemInfo, 并对secret值做保护
 local function Button_OnUpdateTimer(self, spell)
 	for i = 1, 4 do
 		local haveTotem, name, startTime, duration = GetTotemInfo(i)

@@ -298,9 +298,12 @@ function OperationGrid:SetSpinner(enable)
     self.StatusText:Hide()
 end
 
+-- 状态字只写在一组的第一行（跟邀请按钮一个位置）；不是队长/助理的没有按钮，照样看状态字。
+-- 别的行藏掉：格子按行复用，不藏的话挂着上一个人的状态。
 function OperationGrid:SetText(text)
-    if self.InviteButton:IsShown() then
-        self.StatusText:Show()
+    local first = self:GetParent():IsBackgroundShown()
+    self.StatusText:SetShown(first)
+    if first then
         self.StatusText:SetText(text)
     end
     self.InviteButton:Hide()

@@ -1,3 +1,4 @@
+local GetItemInfo = GetItemInfo or C_Item.GetItemInfo
 local AddonName, KeystoneLoot = ...;
 
 -- Public API, exposed as the global "KeystoneLootAPI" - see README.md

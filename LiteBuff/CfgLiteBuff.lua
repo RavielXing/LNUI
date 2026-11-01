@@ -4,23 +4,21 @@ local tinsert = table.insert
 
 local db, list
 
--- 默认值统一在 Core.lua 的 LiteBuff.DEFAULTS, 改默认只改那一处
+-- 默认值统一在Core.lua的LiteBuff.DEFAULTS, 改默认只改那一处
 -- 下面FALLBACK这份字面量只是兜底: 163UI在插件加载前(VARIABLES_LOADED)就会读一次default,
 -- 那时LiteBuff还不存在(本文件由163UI的Configs.xml加载, 插件自己是load="LOGIN")。
--- 两份必须一致, harness会核对, 对不上直接报错
+-- 两份必须一致: 改DEFAULTS里的默认值时, 这里跟着改
 local FALLBACK = {
     ["layout.growh"] = true,
     ["layout.gap"] = 4,
     ["layout.scale"] = 80,
     ["behavior.lock"] = false,
-    ["behavior.percharpos"] = true,
-    ["behavior.simpletip"] = false,
     ["alerts.alertMissing"] = false,
     ["alerts.missingLock"] = true,
 }
 
 -- 插件加载了就现读DEFAULTS, 没加载就用兜底值
--- disabledButtons单独处理: 面板要的是"每个按钮一条"的开关表, DEFAULTS里是按职业分组的
+-- enabledButtons单独处理: 面板要的是"每个按钮一条"的开关表, DEFAULTS里是按职业分组的
 -- (插件没加载时按钮清单还不存在, 这张表只能是空的, 面板显示靠getvalue补)
 local function DefaultOf(path)
     local d = LiteBuff and LiteBuff.DEFAULTS
@@ -38,12 +36,12 @@ local function DefaultOf(path)
         value = FALLBACK[path]
     end
 
-    if path == "disabledButtons" then
+    if path == "enabledButtons" then
         local flat = {}
         if type(value) == "table" then
             for _, group in pairs(value) do
-                for key, disabled in pairs(group) do
-                    flat[key] = disabled and true or false
+                for key, enabled in pairs(group) do
+                    flat[key] = enabled and true or false
                 end
             end
         end
@@ -104,17 +102,6 @@ local options = {
         end,
     },
 
-    {
-        var = 'percharpos',
-        text = LOCALE_zhCN and '位置按角色独立保存' or '位置按角色獨立保存',
-        default = function() return DefaultOf("behavior.percharpos") end,
-        getvalue = function() return LiteBuff:GetSetting("percharpos") end,
-        callback = function(cfg, v, loading)
-            if loading then return end
-            LiteBuff:SetSetting("percharpos", v)
-        end,
-    },
-
     -- 按钮尺寸(iconsize)选项已废弃: 10.0之后按钮尺寸固定, 见Templates/Main.lua的ICON_SIZE
 
     {
@@ -144,23 +131,13 @@ local options = {
         end,
     },
     {
-        var = 'simpletip',
-        text = LOCALE_zhCN and '简短提示' or '簡短提示',
-        default = function() return DefaultOf("behavior.simpletip") end,
-        getvalue = function() return LiteBuff:GetSetting("simpletip") end,
-        callback = function(cfg, v, loading)
-            if loading then return end
-            LiteBuff:SetSetting("simpletip", v)
-        end,
-    },
-
-    {
         type = 'checklist',
         -- var是为了让163UI把这张表也存进它的方案里(不带var的话它不存, 方案就带不动按钮开关)
-        var = 'disabled',
-        text = LOCALE_zhCN and '禁用按鈕' or '禁用按鈕',
-        -- 每个按钮都有默认开关(DEFAULTS.disabledButtons里一条不落), 这里给163UI一份摊平的表
-        default = function() return DefaultOf("disabledButtons") end,
+        -- 语义是"启用", var跟着改名; 老方案里那份disabled由Core迁移成enabled
+        var = 'enabled',
+        text = LOCALE_zhCN and '启用按钮' or '啟用按鈕',
+        -- 每个按钮都有默认开关(DEFAULTS.enabledButtons里一条不落), 这里给163UI一份摊平的表
+        default = function() return DefaultOf("enabledButtons") end,
         -- 按钮是受保护的, 战斗中Disable/Enable会被暴雪拦, 面板上直接不给点
         secure = 1,
 
@@ -170,7 +147,7 @@ local options = {
             wipe(db)
             for i = 1, LiteBuff:GetNumButtons() do
                 local b = LiteBuff:GetButton(i)
-                db[b.key] = LiteBuff:IsButtonDisabled(b.key)
+                db[b.key] = LiteBuff:IsButtonEnabled(b.key)
             end
             return db
         end, 
@@ -179,8 +156,8 @@ local options = {
             if(loading) then return end
             db = v
             for key, checked in next, v do
-                if(checked ~= LiteBuff:IsButtonDisabled(key)) then
-                    LiteBuff:SetButtonDisabled(key, checked)
+                if((checked and true or false) ~= LiteBuff:IsButtonEnabled(key)) then
+                    LiteBuff:SetButtonEnabled(key, checked)
                 end
             end
         end, 

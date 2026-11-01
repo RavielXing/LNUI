@@ -313,15 +313,27 @@ function P:ApplySharedToCurrent()
     for k, v in pairs(prof.u1dbaddons) do
         if type(k) == "string" and (v == 0 or v == 1) then
             U1DB.addons[k] = v  -- 同步到角色级,让 163UI UI 显示一致
-            local curEnabled = C_AddOns.GetAddOnEnableState(k, U1PlayerGuid) >= 2
-            local wantEnabled = v == 1
-            if curEnabled ~= wantEnabled then
-                if wantEnabled then
-                    U1EnableAddOn(k)
-                else
-                    U1DisableAddOn(k)
+            -- lnui: 修复"开启共享后 LATER 插件位置无法保存/恢复"——
+            --       LATER/LOGIN 插件由 163UI 加载器管理(登录初期 U1ConfigsLoaded 已在暴雪侧禁用,
+            --       进入世界后由 U1LoadAddOn 加载并注册/恢复框体位置)。
+            --       若在这里重新 EnableAddOn,暴雪会在初始加载流程中直接加载它们,
+            --       导致 U1LoadAddOnBackend 发现已加载而跳过 simEventsAndLoadCfgs,
+            --       U1FramePosReg/U1FramePosRestore 不执行,位置钩子未注册 → 拖动不保存、重载回初始位置。
+            --       因此这类插件只同步 U1DB.addons 内部状态,不翻转暴雪 AddOns.txt 的启用状态。
+            local info = U1GetAddonInfo and U1GetAddonInfo(k)
+            if info and info.load and info.load ~= "NORMAL" then
+                -- 由加载器按 U1DB.addons 决定是否加载,跳过暴雪侧翻转
+            else
+                local curEnabled = C_AddOns.GetAddOnEnableState(k, U1PlayerGuid) >= 2
+                local wantEnabled = v == 1
+                if curEnabled ~= wantEnabled then
+                    if wantEnabled then
+                        U1EnableAddOn(k)
+                    else
+                        U1DisableAddOn(k)
+                    end
+                    applied = applied + 1
                 end
-                applied = applied + 1
             end
         end
     end

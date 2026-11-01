@@ -84,7 +84,7 @@ function FanList.Invalidate()
 end
 
 -- 不带后缀的名字按本服补：暴雪给的名字不带后缀就是跟你同服，不是跟队长同服。
--- 这里保持“名字-服务器”精确查；队员名没有服务器，走下面的 IsFanName。
+-- 这里保持“名字-服务器”精确查；队员名没有服务器，走下面的IsFanName。
 function FanList.IsFan(name)
     if not fanEnabled then return false end
     if type(name) ~= 'string' or name == '' then return false end
@@ -140,8 +140,8 @@ function FanList.GetMembers(activity)
 
     local complete = true
     for i = 1, numMembers do
-        -- 第5个是队长标记（成员列要画皇冠），第6个是名字（粉丝判定用）。
-        local role, class, classLocalized, specLocalized, isLeader, name =
+        -- 第5个是队长标记（成员列要画皇冠），第6个是名字（粉丝判定用），第7个是逃跑者标记（提示框用）。
+        local role, class, classLocalized, specLocalized, isLeader, name, isLeaver =
             svc:GetSearchResultMemberInfo(resultID, i)
         -- 读不到的成员也要占住下标：过滤器按roles[i]按位取人，中间少一条后面全错位。
         rows[i] = classLocalized and {
@@ -151,6 +151,7 @@ function FanList.GetMembers(activity)
             specLocalized = specLocalized,
             isLeader = isLeader and true or nil,
             name = name,
+            isLeaver = isLeaver and true or nil,
         } or false
         if not rows[i] then
             complete = false
@@ -159,9 +160,44 @@ function FanList.GetMembers(activity)
     -- 受限场景（副本、战斗）里成员表是secret，读出来全是false，这种残缺结果别进缓存：
     -- 受限期间版本号不变，缓存会一直命中，离开受限后tooltip成员行还是空的，职业过滤也认不出职业。
     if complete then
-        memberCache[activity] = { rosterVersion = rosterVersion, rows = rows }
+        memberCache[activity] = { rosterVersion = rosterVersion, rows = rows, readAt = GetTime(), nameTries = 0 }
     end
     return rows
+end
+
+-- 名字补读。成员表每人的职业都读到了就进缓存，但个别人的名字暴雪那一刻可能还没给（nil）；
+-- 缓存按成员版本号认，这条结果没再刷新之前一直命中，那几个名字就一直是空的，粉丝图标要等下一次刷新才出来。
+-- 只补名字、只补缺的那几个人，补到了写回缓存里那一行（名字只会从无到有，别的字段不动）。
+-- 刚读的那一帧不补（同一帧再问暴雪还是空的）；同一个版本号最多补NAME_RETRY_MAX次，名字一直不给也不会每次重画都去读。
+local NAME_RETRY_MAX = 3
+
+local function FillMissingNames(activity, rows)
+    local cached = memberCache[activity]
+    if not cached or cached.rows ~= rows or cached.nameTries >= NAME_RETRY_MAX or cached.readAt == GetTime() then
+        return
+    end
+    local resultID = activity.GetID and activity:GetID()
+    if not resultID then return end
+    local svc
+    local missing = false
+    for i = 1, #rows do
+        local row = rows[i]
+        if type(row) == 'table' and row.name == nil then
+            svc = svc or GetLfgService()
+            local _, _, _, _, _, name = svc:GetSearchResultMemberInfo(resultID, i)
+            if name then
+                row.name = name
+            else
+                missing = true
+            end
+        end
+    end
+    -- 一个都不缺就不算一次，以后也不用再扫；还缺才记次数。
+    if svc then
+        cached.nameTries = missing and cached.nameTries + 1 or NAME_RETRY_MAX
+    else
+        cached.nameTries = NAME_RETRY_MAX
+    end
 end
 
 -- 成员名字，原样给出去，粉丝判定要“名字-服务器”才精确。
@@ -169,6 +205,7 @@ end
 function FanList.GetMemberNames(activity)
     local rows = FanList.GetMembers(activity)
     if not rows then return nil end
+    FillMissingNames(activity, rows)
     local names = {}
     for i = 1, #rows do
         local row = rows[i]

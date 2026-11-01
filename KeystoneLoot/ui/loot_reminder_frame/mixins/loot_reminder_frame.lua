@@ -1,3 +1,4 @@
+local GetItemInfo = GetItemInfo or C_Item.GetItemInfo
 local AddonName, KeystoneLoot  = ...;
 
 local Keystone                 = KeystoneLoot.Keystone;

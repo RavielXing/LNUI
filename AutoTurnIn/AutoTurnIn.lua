@@ -428,7 +428,6 @@ local options = {
 						secstat5 = createToggle(ITEM_MOD_MASTERY_RATING_SHORT, "secondary;ITEM_MOD_MASTERY_RATING_SHORT", 85),
 						secstat6 = createToggle(ITEM_MOD_VERSATILITY, "secondary;ITEM_MOD_VERSATILITY", 86),
 						secstat7 = createToggle(ITEM_MOD_SPELL_POWER_SHORT, "secondary;ITEM_MOD_SPELL_POWER_SHORT", 85),
-						-- secstat8 = createToggle(ITEM_MOD_SPIRIT_SHORT, "secondary;ITEM_MOD_SPIRIT_SHORT", 86),
 					},
 				},
 			}
@@ -437,7 +436,6 @@ local options = {
 }
 
 function AutoTurnIn:OnInitialize()
-	-- set up options db
 	self.db = LibStub("AceDB-3.0"):New("AutoTurnInDB", defaults)
 	self.db.RegisterCallback(self, "OnProfileChanged", "OnProfileChanged")
 	self.db.RegisterCallback(self, "OnProfileCopied", "OnProfileChanged")
@@ -458,7 +456,6 @@ function AutoTurnIn:OnProfileChanged(event, database, newProfileKey)
 	db = database.profile
 end
 
--- reuse :Enable() / :Disable() ?  https://www.wowace.com/projects/ace3/pages/api/ace-addon-3-0
 function AutoTurnIn:SetEnabled(enabled)
 	db.enabled = not not enabled
 
@@ -475,22 +472,15 @@ function AutoTurnIn:SetEnabled(enabled)
 	end
 end
 
---[[
-	INIT: ENABLE quest autocomplete handlers and functions
---]]
 function AutoTurnIn:OnEnable()
 	self:SetEnabled(db.enabled)
 end
 
--- actually never called, but still
 function AutoTurnIn:OnDisable()
 	db.enabled = false	
 	self:SetEnabled(db.enabled)
 end
 
---[[
-	INIT: Register for events
---]]
 function AutoTurnIn:RegisterForEvents()
 	self:RegisterEvent("QUEST_GREETING")
 	self:RegisterEvent("GOSSIP_SHOW")
@@ -508,7 +498,6 @@ end
 
 function AutoTurnIn:RegisterGossipOptionClicker()
 	local function __getGossipId(index)
-		-- Quest completion can remove options while this gossip is being handled.
 		local option = C_GossipInfo.GetOptions()[index]
 		return option and option.gossipOptionID or -1
 	end
@@ -588,14 +577,11 @@ function AutoTurnIn:_isDaily(questInfo)
 		questInfo.repeatable)
 end
 
--- Available check requires cache
--- Active check query API function Returns true if quest matches options
 function AutoTurnIn:isAppropriateQuest(questname, byCache)
     local daily
     if byCache then
         daily = (not not self.questCache[questname])
     else
-    	-- for some reason questInfo in gossip table return data different from one from QuestCache
     	local questID = GetQuestID()
     	local qn = questname or (questID and QuestCache:Get(questID).title or "");
         daily = QuestIsDaily() or QuestIsWeekly() or (not not self.questCache[qn])
@@ -604,7 +590,6 @@ function AutoTurnIn:isAppropriateQuest(questname, byCache)
     return self:_isAppropriate(daily)
 end
 
--- 'private' function
 function AutoTurnIn:_isAppropriate(daily)
     if daily then
         return (db.all ~= Q_EXCEPTDAILY)
@@ -613,7 +598,6 @@ function AutoTurnIn:_isAppropriate(daily)
     end
 end
 
--- caches offered by gossip quest as daily
 function AutoTurnIn:CacheAsDaily(questname)
 	self.questCache[questname] = true
 end
@@ -634,7 +618,6 @@ function AutoTurnIn:IsIgnoredQuest(quest, questId)
 	return false
 end
 
--- returns specified item count on player character. It may be some sort of currency or present in inventory as real items.
 function AutoTurnIn:GetItemAmount(isCurrency, item)
 	local amount = isCurrency and C_CurrencyInfo.GetCurrencyInfo(item).quantity or GetItemCount(item, nil, true)
 	return amount and amount or 0
@@ -646,15 +629,12 @@ function AutoTurnIn:AllowedToHandle(forcecheck)
 	end
 
 	if ( self.allowed == nil or forcecheck ) then
-		-- Double 'not' converts possible 'nil' to boolean representation
 		local IsModifiedClick = not not self.funcList[db.togglekey]()
-		-- it's a simple xor implementation (a ~= b)
 		self.allowed = (not not db.enabled) ~= (IsModifiedClick)
 	end
 	return self.allowed and (not AutoTurnIn:IsIgnoredNPC())
 end
 
--- Old 'Quest NPC' interaction system. See http://wowprogramming.com/docs/events/QUEST_GREETING
 function AutoTurnIn:QUEST_GREETING()
 	if (not self:AllowedToHandle(true)) then
 		return
@@ -670,14 +650,13 @@ function AutoTurnIn:QUEST_GREETING()
     if not db.completeonly then
         for index=1, GetNumAvailableQuests() do
             local isTrivial, isDaily, isRepeatable, isIgnored = GetAvailableQuestInfo(index)
-			if (isIgnored) then return end -- Legion functionality
+			if (isIgnored) then return end
 			
             local triviaAndAllowedOrNotTrivia = (not isTrivial) or db.trivial
             local title = GetAvailableTitle(index)
             local quest = L.quests[title]
             local notBlackListed = not (quest and (quest.donotaccept or AutoTurnIn:IsIgnoredQuest(title, nil)))
 
-			-- isDaily was a boolean, but is a number now. but maybe it's still a boolean somewhere
 			if (type(isDaily) == "number" and isDaily ~= 0) then isDaily = true else isDaily = false end
 			
             if isDaily then
@@ -720,14 +699,12 @@ end
 function AutoTurnIn:VarArgForAvailableQuests(gossipInfos)
 	for i,questInfo in ipairs(gossipInfos) do		
 		local triviaAndAllowedOrNotTrivial = (not questInfo.isTrivial) or db.trivial
-		local quest = L.quests[questInfo.title] -- this quest exists in addons quest DB. There are mostly daily quests
+		local quest = L.quests[questInfo.title]
 		local notBlackListed = not (quest and (quest.donotaccept or AutoTurnIn:IsIgnoredQuest(questInfo.title, questInfo.questID)))
 		local isDaily = self:_isDaily(questInfo)		
-		-- for unknown reason the questInfo is different from what is seen in QuestCache:Get(questID);
 		if isDaily then
 			self:CacheAsDaily(questInfo.title)
-		end
-		-- Quest is appropriate if: (it is trivial and trivial are accepted) and (any quest accepted or (it is daily quest that is not in ignore list))		
+		end	
 		if (triviaAndAllowedOrNotTrivial and notBlackListed and self:_isAppropriate(isDaily)) then			
 			if quest and quest.amount then
 				if self:GetItemAmount(quest.currency, quest.item) >= quest.amount then
@@ -740,13 +717,11 @@ function AutoTurnIn:VarArgForAvailableQuests(gossipInfos)
 	end
 end
 
--- Extracts GUID from the NPC which dialog window is currenty displayed
 function AutoTurnIn:GetNPCGUID()
 	local a = UnitGUID("npc")
 	if issecretvalue and issecretvalue(a) then return nil end
 	if not a then return nil end
 
-	-- Capture only the NPC ID so pcall's success flag cannot shift the result.
 	local success, guid = pcall(string.match, a, "^Creature%-%d+%-%d+%-%d+%-%d+%-(%d+)%-")
 	if success and guid then
 		return guid
@@ -804,7 +779,6 @@ function AutoTurnIn:QUEST_DETAIL()
 		CloseQuest()
 	else
 		if self:AllowedToHandle() and self:isAppropriateQuest() and (not db.completeonly) then
-			--ignore trivial quests
 			if (not C_QuestLog.IsQuestTrivial(GetQuestID()) or db.trivial) then
 				QuestInfoDescriptionText:SetAlphaGradient(0, 5000)
 				QuestInfoDescriptionText:SetAlpha(1)
@@ -812,16 +786,13 @@ function AutoTurnIn:QUEST_DETAIL()
 				return
 			end
 		end
-		--quest level on detail frame
 		if db.questlevel then
 			local qid = GetQuestID()
 			local level = C_QuestLog.GetQuestDifficultyLevel(qid)
-			--sometimes it returns 0, but that's wrong
 			if level and level > 0 then 			
 				local text = QuestInfoTitleHeader:GetText()
-				if text then -- there are reports (unconfirmed) that some trivial quests return nil for text
+				if text then
 					local levelFormat = "[%d] %s"
-					--trivial display
 					if C_QuestLog.IsQuestTrivial(qid) then text = TRIVIAL_QUEST_DISPLAY:format(text) end
 					QuestInfoTitleHeader:SetText(levelFormat:format(level, text))
 				else
@@ -835,7 +806,6 @@ function AutoTurnIn:QUEST_DETAIL()
 	end
 end
 
--- TODO: needs testing with another player
 function AutoTurnIn:QUEST_ACCEPTED(event, index)
 	if db.questshare and C_QuestLog.IsPushableQuest(index) and GetNumGroupMembers() >= 1 then
 		C_QuestLog.SetSelectedQuest(index);
@@ -855,7 +825,6 @@ function AutoTurnIn:HandleGossip()
 	if func then
 		func()
 	else
-		-- https://www.wowinterface.com/forums/showthread.php?t=49210 adaptation
 		if db.reviveBattlePet then
 			local options = C_GossipInfo.GetOptions()
 			for _, gossipInfo in ipairs(options) do
@@ -867,12 +836,10 @@ function AutoTurnIn:HandleGossip()
 	end
 end
 
--- return true if an item is of `Jewelry` type and is suitable with current options
 function AutoTurnIn:IsJewelryAndRequired(equipSlot)
 	return db.armor['Jewelry'] and (C.JEWELRY[equipSlot])
 end
 
--- initiated in AutoTurnIn:TurnInQuest PLAYER_LEAVE_COMBAT ? PLAYER_REGEN_ENABLED ?
 AutoTurnIn.delayFrame = CreateFrame('Frame')
 AutoTurnIn.delayFrame:Hide()
 AutoTurnIn.delayFrame:SetScript('OnUpdate', function()
@@ -905,12 +872,10 @@ AutoTurnIn.delayFrame:SetScript('OnUpdate', function()
 	end
 end)
 
--- return 0 if itemlink is null, item level is math.huge if the item is heirloom
 function AutoTurnIn:ItemLevel(itemLink)
 	if (not itemLink) then
 		return 0
 	end
-	-- 7 for heirloom https://wowpedia.fandom.com/wiki/Enum.ItemQuality
 	local invQuality, invLevel = select(3, C_Item.GetItemInfo(itemLink))
 	return (invQuality == 7) and math.huge or invLevel
 end
@@ -934,13 +899,10 @@ function AutoTurnIn:TurnInQuest(rewardIndex)
 		end
 	else
 		if db.autoequip then
-			-- this is a 'CHOICE'
 			local itemLink1 = GetQuestItemLink("choice", (GetNumQuestChoices() == 1) and 1 or rewardIndex)
 
-			-- this is 'REWARD' - the unconditional item given for quest completition, it is different from the 'CHOICE'
 			local itemLink2 = GetNumQuestRewards() > 0 and GetQuestItemLink("reward", 1) or nil
 
-			-- if we have 2 items for same slot check which one is better
 			if (not not itemLink1 and (not not itemLink2)) then
 				local lootLevel1, _, _, _, _, equipSlot1 = select(4, C_Item.GetItemInfo(itemLink1))
 				local lootLevel2, _, _, _, _, equipSlot2 = select(4, C_Item.GetItemInfo(itemLink2))
@@ -952,13 +914,10 @@ function AutoTurnIn:TurnInQuest(rewardIndex)
 					end
 				end
 			end
-			-- 'CHOICE' item is preferred
 			if (not not itemLink1) then
-				-- Could be already added to the equip frame by the AutoTurnIn:COMPLETE_QUEST funciton
 				local name = C_Item.GetItemInfo(itemLink1)
 				if (self.autoEquipList[name] or (not not self:isSuitableItem(itemLink1))) then
 					self:DebugPrint("register item for Auto-Equip", itemLink1)
-					-- side effect, may register the item as non-equipable
 					self:swapEquip(itemLink1)
 				end
 			end
@@ -997,7 +956,7 @@ function AutoTurnIn:LootMostExpensive()
 		end
 	end
 
-	if money > 0 then  -- some quests, like tournament ones, offer reputation rewards and they have no cost.
+	if money > 0 then
 		self.forceGreed = true
 		self:TurnInQuest(index)
 	end
@@ -1009,25 +968,20 @@ function AutoTurnIn:CompleteQuestLootingNeeded()
 	for i=1, GetNumQuestChoices() do
 		local checkResult = AutoTurnIn:isSuitableItem(GetQuestItemLink("choice", i))
 		if checkResult == nil then
-			-- not suitable item
 		elseif checkResult == false then
-			-- Error getting item or trinket was found
 			return true
 		else
 			tinsert(self.found, {index=i, points=checkResult})
 		end
 	end
 
-	-- HANDLE RESULT
 	local foundCount = #self.found
 	if foundCount > 1 then
-		-- sorting found items by relevance (count of attributes that concidence)
 		table.sort(self.found, function(a,b) return a.points > b.points end)
 
 		if (self.found[1].points == self.found[2].points) then
 			self:Print(L["multiplefound"])
 			for _, reward in pairs(self.found) do
-				-- show only top points items
 				if reward.points ~= self.found[1].points then break end
 				self:Print(GetQuestItemLink("choice", reward.index))
 			end
@@ -1050,20 +1004,16 @@ function AutoTurnIn:isSuitableItem(link)
 	end
 
 	local name, _, _, _, _, class, subclass, _, invType = C_Item.GetItemInfo(link)
-	--effective loot level
 	local lootLevel = C_Item.GetDetailedItemLevelInfo(link)
-	-- non equippable items
 	if (invType == "") then
 		return nil
 	end
 
-	--trinkets are out of autoloot--
 	if  ( 'INVTYPE_TRINKET' == invType )then
 		self:Print(L["stopitemfound"]:format(_G[invType]))
 		return false
 	end
 
-	-- User may not choose any options hence any item became 'ok'. That situation is undoubtedly incorrect.
 	local SettingsExists = (class == C.WEAPONLABEL and next(db.weapon) or next(db.armor)) or next(db.stat)
 	if (not SettingsExists) then
 		self:Print(L["norewardsettings"])
@@ -1071,17 +1021,13 @@ function AutoTurnIn:isSuitableItem(link)
 	end
 
 	local points, lvl = self:itemPoints(link)
-	-- points > 0 means that particular options section is empty or item meets requirements
 	if (points > 0) then
-		-- comparing with currently equipped item
 		local slot = C.SLOTS[invType]
 		if (slot) then
 			local firstSlot = GetInventorySlotInfo(slot[1])
 			local invLink = GetInventoryItemLink("player", firstSlot)
-			-- nothing equipped
 			if invLink == nil then
 				if slot[1] == "SecondaryHandSlot" then
-					-- will not equip offhand if main hand has 2h-weapon
 					local mainHandLink = GetInventoryItemLink("player", GetInventorySlotInfo("MainHandSlot"))
 					local mainHandType = select(9, C_Item.GetItemInfo(mainHandLink))
 					if mainHandType == "INVTYPE_2HWEAPON" then						
@@ -1099,7 +1045,6 @@ function AutoTurnIn:isSuitableItem(link)
 			local eqLevel = self:ItemLevel(invLink)
 			local invPoints = self:itemPoints(invLink)
 			local equipInvType = select(9, C_Item.GetItemInfo(invLink))
-			-- If reward is a ring, trinket or one-handed weapon all slots must be checked in order to swap one with a lesser item-level
 			if (invType == equipInvType and #slot > 1) then
 				local secondSlot = GetInventorySlotInfo(slot[2])
 				invLink = GetInventoryItemLink("player", secondSlot)
@@ -1112,7 +1057,6 @@ function AutoTurnIn:isSuitableItem(link)
 				else
 					local eq2Level = self:ItemLevel(invLink)
 					local inv2Points = self:itemPoints(invLink)
-					-- 2nd slot item is worse then 1st slot
 					if inv2Points < invPoints then
 						firstSlot = secondSlot
 						eqLevel = eq2Level
@@ -1121,7 +1065,6 @@ function AutoTurnIn:isSuitableItem(link)
 				end
 			end
 
-			-- comparing lowest equipped item level with reward's item level and points
 			self:DebugPrint( link, "level points:", lootLevel, invLink, "level points:", eqLevel)
 			if (points >= invPoints and lootLevel >= eqLevel) then
 				self:DebugPrint("New", link, "is better then ", invLink, ". Equipping!")
@@ -1140,7 +1083,6 @@ function AutoTurnIn:isSuitableItem(link)
 	return nil
 end
 
--- Item levels are compared in AutoTurnIn:ItemLevel
 function AutoTurnIn:itemPoints(link)
 	local points = 0
 	if (link == nil) then
@@ -1154,23 +1096,20 @@ function AutoTurnIn:itemPoints(link)
 
 	local info = {}
 	tinsert(info, "Item: " .. link)
-	-- TYPE: item is suitable if there are no type specified at all or item type is chosen
 	local OkByType = false
 	if classId == Enum.ItemClass.Weapon then
 		OkByType = (not next(db.weapon)) or (db.weapon[subclass] or (invType == INVTYPE_RANGED or invType == INVTYPE_RANGEDRIGHT))
 	else
-		OkByType = ( not next(db.armor) ) -- armor is not selected at all
-		    or ( db.armor[subclass] -- armor piece by the name (shield, Cloak, off-hand, Jewelry)
-			or ( classId == Enum.ItemClass.Armor and db.armorType == subclassId) -- particular armor class
-			or db.armor[invType] or self:IsJewelryAndRequired(invType) ) -- todo find the inv_type for jewelry
+		OkByType = ( not next(db.armor) )
+		    or ( db.armor[subclass]
+			or ( classId == Enum.ItemClass.Armor and db.armorType == subclassId)
+			or db.armor[invType] or self:IsJewelryAndRequired(invType) )
 	end
 	tinsert(info, "Type: " .. subclass .. ((not not OkByType) and " => YES" or " => NO"))
 	if OkByType then
 		points = 1000
-		--STAT+SECONDARY: Same here: if no stat specified or item stat is chosen then item is wanted
-		-- true if table is empty. Sadlt, it is no longer needed. Loot is lways of appropriate main stat
 		local OkByStat = not next(db.stat)
-		local OkBySecondary = not next(db.secondary) -- true if table is empty
+		local OkBySecondary = not next(db.secondary)
 		if (not (OkByStat and OkBySecondary)) then
 			wipe(self.stattable)
 			for k, v in pairs(C_Item.GetItemStats(link)) do
@@ -1194,21 +1133,15 @@ function AutoTurnIn:itemPoints(link)
 	return points
 end
 
--- I was forced to make decision on offhand, cloak and shields separate from armor but I can't pick up my mind about the reason...
 function AutoTurnIn:QUEST_COMPLETE()
-	-- blasted Lands citadel wonderful NPCs. They do not trigger any events except quest_complete.
 	if not self:AllowedToHandle() then
 		return
 	end
 
-	--/script faction = (GameTooltip:NumLines() > 2 and not UnitIsPlayer(select(2,GameTooltip:GetUnit()))) and
-    -- getglobal("GameTooltipTextLeft"..GameTooltip:NumLines()):GetText() DEFAULT_CHAT_FRAME:AddMessage(faction or "NIL")
     if self:isAppropriateQuest() then
 		local numOptions = GetNumQuestChoices()
 
 		if numOptions > 1 then
-			--get itemId for the first item. It is enough to detect that we either can not proceeed
-			-- or this is one of known quests that require alternative handling 
 			local function getItemId(typeStr, index)
 				local link = GetQuestItemLink(typeStr, index)
 				return link and link:match("%b::"):gsub(":", "") or self.ERRORVALUE
@@ -1216,22 +1149,18 @@ function AutoTurnIn:QUEST_COMPLETE()
 
 			local itemID = getItemId("choice", 1)
 			if (not itemID) then
-				-- self:Print("Can't read reward link from server. Close NPC dialogue and open it again.");--lnui
 				return
 			end
-			-- Tournament quest found
 			if (itemID == "46114" or itemID == "45724") then
 				self:TurnInQuest(db.tournament)
 				return
 			end
 
-			-- Code for ignoring Relics if turned on.
 			if (db.relictoggle or db.artifactpowertoggle) then
 				for i=1, numOptions do					
 					local link = GetQuestItemLink("choice", i)
 					local itemID = link and link:match("%b::"):gsub(":", "") or self.ERRORVALUE
 
-					-- IsArtifactPowerItem is a Legion-era API, removed in current retail, so guard against nil --lnui
 					if (link and db.artifactpowertoggle and IsArtifactPowerItem and IsArtifactPowerItem(itemID)) then
 						self:Print(L["You chose not to complete quests with Artifact Powers among rewards"], link)
 						return
@@ -1243,18 +1172,17 @@ function AutoTurnIn:QUEST_COMPLETE()
 				end
 			end
 
-			-- Decide whther quest is allowed to be completed and what reward should be looted
-			if (db.lootreward > 1) then -- Auto Loot enabled!
+			if (db.lootreward > 1) then
 				self.forceGreed = false
-				if (db.lootreward == 3) then -- 3 == Need
+				if (db.lootreward == 3) then
 					self.forceGreed = ( not self:CompleteQuestLootingNeeded() ) and db.greedifnothingfound
 				end
-				if (db.lootreward == 2 or self.forceGreed) then -- 2 == Greed					
+				if (db.lootreward == 2 or self.forceGreed) then				
 					self:LootMostExpensive()
 				end
 			end
 		else
-			self:TurnInQuest(1) -- for autoequip to work index must be greater that 0. That's required by Blizzard API
+			self:TurnInQuest(1)
 		end
     end
 end

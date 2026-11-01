@@ -257,3 +257,30 @@ function ListView:SetFrozenItemPredicate(predicate)
         self:Refresh()
     end
 end
+
+-- 冻结行的数量和按钮：门面自己的buttons只有滚动行，全冻结时靠这两个找最后一行（“无结果”遮罩定位用）。
+-- 数量优先问引擎：滚动条在摆行之前就要用它，读上一轮写下的字段会差一拍。
+function ListView:GetFrozenItemCount()
+    local provider = self.frozenCountProvider
+    if provider then
+        return provider()
+    end
+    return self.frozenItemCount or 0
+end
+
+function ListView:GetFrozenItemButton(index)
+    local rows = self.frozenItemButtons
+    return rows and rows[index]
+end
+
+-- 滚动分割线：predicate返回true、排在列表最前面的那几行照常跟着列表滚（不冻结），
+-- 只在这块和其余行之间画一条跟冻结条一样的线。置顶悬浮关掉时用，跟冻结互斥；目前只有scrollbox引擎认。
+function ListView:SetScrollDividerPredicate(predicate)
+    if type(predicate) ~= 'function' then
+        predicate = nil
+    end
+    if predicate ~= self.scrollDividerPredicate then
+        self.scrollDividerPredicate = predicate
+        self:Refresh()
+    end
+end

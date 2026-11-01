@@ -9,8 +9,7 @@ do
         self.buy_5_button = self.buy_5_button or self:CreateBuy5Button() -- 新增按钮
         self.can_buy_lowest = self.can_buy_lowest or false
     end
-    
-    -- COMMODITY_SEARCH_RESULTS_UPDATED, COMMODITY_PRICE_UPDATED
+
     function e:ON_EVENT(event, ...)
         if event == "COMMODITY_SEARCH_RESULTS_UPDATED" then
             local itemID = ...
@@ -78,8 +77,15 @@ do
     
     function e:PrintBuyResult(succeed, quantity)
         if not self.lowest_item then return nil end
-        local itemName = LNuiCompat.GetItemInfo(self.lowest_item.itemID)
-        local price_string = GetCoinTextureString(self.lowest_item.unitPrice)
+        local lowestInfo = C_Item.GetItemInfo(self.lowest_item.itemID)
+        local itemName = lowestInfo and lowestInfo.itemName
+        -- 12.x 全局 GetCoinTextureString 已移除，改用 C_CurrencyInfo 版本（带兜底）
+        local price_string
+        if C_CurrencyInfo and C_CurrencyInfo.GetCoinTextureString then
+            price_string = C_CurrencyInfo.GetCoinTextureString(self.lowest_item.unitPrice)
+        elseif GetCoinTextureString then
+            price_string = GetCoinTextureString(self.lowest_item.unitPrice)
+        end
         if not (itemName and price_string) then return nil end
         if succeed then
             print(itemName .. "购买成功" .. quantity .. "件：" .. price_string)
@@ -100,7 +106,6 @@ do
         for i = 1, 5 do
             C_AuctionHouse.StartCommoditiesPurchase(itemID, 1)
             self.buy_itemID = itemID
-            -- C_Timer.After(.5, function() e:ConfirmBuy(itemID) end) -- 可选，延迟确认购买
         end
     end
     

@@ -1,3 +1,5 @@
+local IsAddOnLoaded = IsAddOnLoaded or C_AddOns.IsAddOnLoaded
+local GetAddOnMetadata = GetAddOnMetadata or C_AddOns.GetAddOnMetadata
 ---@class AbstractFramework
 local AF = select(2, ...)
 

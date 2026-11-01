@@ -332,6 +332,8 @@ end
 
 -- 受限环境（副本、战斗）里成员信息是secret，不能当表键、比较、拼接，用到就报错。
 -- 这里是成员信息的唯一出口，在这清成nil，上层按读不到处理。第6个返回值是名字，粉丝判定用。
+-- 第7个是逃跑者标记（暴雪叫“钥石逃亡者”，提示框画图标）：只给true或nil，读不到就当不是。
+-- 调用方都按位置取，往后加不影响只取前几个的。
 function LfgService:GetSearchResultMemberInfo(...)
     local info = C_LFGList.GetSearchResultPlayerInfo(...)
 	if (not info or issecrettable(info)) then
@@ -346,5 +348,7 @@ function LfgService:GetSearchResultMemberInfo(...)
 	if issecretvalue(isLeader) then isLeader = nil end
 	local name = info.name
 	if issecretvalue(name) or type(name) ~= 'string' or name == '' then name = nil end
-	return role, class, classLocalized, spec, isLeader, name
+	local isLeaver = info.isLeaver
+	if issecretvalue(isLeaver) then isLeaver = nil end
+	return role, class, classLocalized, spec, isLeader, name, isLeaver == true or nil
 end

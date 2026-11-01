@@ -7,7 +7,6 @@ local function FixEncounterJournal()
         return
     end
 
-    -- 防止重复 Hook（局部变量，不再写入全局表）
     if setsFixHooked then
         return
     end

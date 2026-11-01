@@ -15,14 +15,12 @@ end
 
 hooksecurefunc("CreateFrame", CreateFrame_Hook)
 
--- Keybinding override so that models can be shift/alt/ctrl+clicked
 local f = CreateFrame("CheckButton", "FocuserButton", UIParent, "SecureActionButtonTemplate")
 f:SetAttribute("type1","macro")
 f:SetAttribute("macrotext","/focus mouseover")
 f:RegisterForClicks("AnyDown", "AnyUp")
 SetOverrideBindingClick(FocuserButton,true,modifier.."-BUTTON"..mouseButton,"FocuserButton")
 
--- Set the keybindings on the default unit frames since we won't get any CreateFrame notification about them
 local duf = {
 	PlayerFrame,
 	PetFrame,
@@ -87,7 +85,7 @@ local duf = {
 }
 
 for i, frame in pairs(duf) do
-    if frame then  -- ElvUI 等未安装时对应全局为 nil，跳过避免报错
+    if frame then
         SetFocusHotkey(frame)
     end
 end

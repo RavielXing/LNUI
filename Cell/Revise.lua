@@ -383,6 +383,7 @@ function F.Revise()
                 end
             end
 
+            -- Revise runs after Core.lua has already built Cell.vars.actions, so rebuild it
             Cell.vars.actions = I.ConvertActions(CellDB["actions"])
         end
     end

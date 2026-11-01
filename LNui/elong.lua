@@ -1,7 +1,6 @@
 U1PLUG["elong"] = function()
 -- ============================================
 -- 根据嗜血/英勇减益检测播放音乐
--- 修复：12.0 中 aura 闪烁导致的重复播放问题
 -- ============================================
 
 -- 创建主框架
@@ -55,15 +54,15 @@ local satedRemoveTimer = nil     -- 减益消失延迟确认定时器
 -- ============================================
 local function IncreaseSoundChannel()
     if not config.enableIncreaseChannel then return end
-    originalSoundChannel = tonumber(LNuiCompat.GetCVar("Sound_NumChannels")) or 20
+    originalSoundChannel = tonumber(C_CVar.GetCVar("Sound_NumChannels")) or 20
     if originalSoundChannel < 128 then
-        LNuiCompat.SetCVar("Sound_NumChannels", 128)
+        C_CVar.SetCVar("Sound_NumChannels", 128)
     end
 end
 
 local function RestoreSoundChannel()
     if not config.enableIncreaseChannel then return end
-    LNuiCompat.SetCVar("Sound_NumChannels", originalSoundChannel)
+    C_CVar.SetCVar("Sound_NumChannels", originalSoundChannel)
 end
 
 -- ============================================
@@ -136,9 +135,7 @@ local function TriggerBloodlust()
     if isPlaying then
         return false
     end
-    
-    -- 【关键修复】最终确认：触发前再次确认减益确实存在
-    -- 防止事件队列延迟导致的状态不同步
+
     if not CheckHasSatedDebuff() then
         return false
     end
@@ -234,7 +231,7 @@ function EnhBloodlust:UNIT_AURA(event, unit)
         return
     end
     
-    -- 【关键修复】状态从"无"变"有"：获得嗜血减益，触发音乐
+    -- 状态从"无"变"有"：获得嗜血减益，触发音乐
     if currentHasSated and not hasSated then
         -- 取消可能存在的消失确认定时器
         if satedRemoveTimer then
@@ -244,9 +241,7 @@ function EnhBloodlust:UNIT_AURA(event, unit)
         hasSated = true
         TriggerBloodlust()
     
-    -- 【关键修复】状态从"有"变"无"：嗜血减益消失
-    -- 不立即更新状态，而是延迟 1 秒确认
-    -- 防止 12.0 中 aura 系统重建/区域切换时的"闪烁"误报
+    -- 状态从"有"变"无"：嗜血减益消失
     elseif not currentHasSated and hasSated then
         if not satedRemoveTimer then
             satedRemoveTimer = C_Timer.NewTimer(1.0, function()

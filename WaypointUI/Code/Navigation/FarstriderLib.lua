@@ -1,3 +1,4 @@
+local IsAddOnLoaded = IsAddOnLoaded or C_AddOns.IsAddOnLoaded
 local env = select(2, ...)
 local L = env.L
 local Navigation_Preload = env.modules:Import("@\\Navigation\\Preload")

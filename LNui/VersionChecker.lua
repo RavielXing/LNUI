@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 606
+    local version = 608
     local minVersion = 1.0
 
     local function InitDB()
@@ -226,13 +226,24 @@
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
 
-        content:SetText([[|cff19CCF9[2026年10月30日更新内容][606版]：|r
-1.集合石(MeetingStone)升级到1.3.1
-2.商人界面扩展(Krowi_ExtendedVendorUI)升级到20261029
-3.背包增强插件(Baganator)升级到839
-4.按钮美化(Masque)升级到12.1.7
-5.全职业天赋汇总(MurlokExport) 升级到20261029.041652
-6.姓名板助手(Platynator)升级到526
+        content:SetText([[|cff19CCF9[2026年11月2日更新内容][608版]：|r
+1.团员信息统计(AbyTeamStats)升级到20261102
+2.老农聊天条(LNuiChat)升级到20261102
+|cff959697  -- 新增已加入“社区频道”的快捷按钮，设置选项可关闭；
+  -- 全局优化。|r
+3.Cell团队框架(Cell)升级到314_MiliUI
+4.大米战利品查询(KeystoneLoot)升级到2.19.1
+5.全职业天赋汇总(MurlokExport) 升级到20261101.041526
+6.大米路线规划(MythicDungeonTools)升级到6.3.28
+7.姓名板助手(Platynator)升级到529
+8.商人界面扩展(Krowi_ExtendedVendorUI)升级到20261102
+9.智能快捷按钮(LiteBuff)升级到20261031
+10.多米诺动作条(Dominos)升级到11.5.1
+11.便捷小工具插件(Plumber)升级到1.9.7-b
+12.老农插件中心(!!!163UI!!!)升级到20261102
+13.老农工具箱(LNui)升级到20261102
+14.集合石(MeetingStone)升级到1.4.0
+15.新版API全局兼容修复
 
 |cffFF7D00温馨提示：更多历史更新，可通过[|r |cff19CCF9老|cffffb300农|cffD56AFF插|cffFF6BED件|cffFF2AA5中|cff96ff00心|r |CFFFFFFFF-|r |cffFFD100更新记录|r |cffFF7D00]查看。|r]])
 

@@ -72,7 +72,13 @@ function View:GetOffset()
 end
 
 function View:UpdateScrollBar(position)
-    local itemCount = self:GetItemCount()
+    -- 冻结行画在滚动区外面，滚动条的范围和位置都只按可滚行算；不然滑块顶部会空出冻结那么多格，
+    -- 从顶上滚第一下也少滚那么多行。冻结行数问引擎要实时值：这一步跑在摆行（ApplyRows）前面。
+    local frozen = self.GetFrozenItemCount and self:GetFrozenItemCount() or 0
+    local itemCount = self:GetItemCount() - frozen
+    if itemCount < 0 then
+        itemCount = 0
+    end
     local maxCount = self:GetMaxCount()
     local maxValue = itemCount <= maxCount and 1 or itemCount - maxCount + 1
     local value

@@ -29,6 +29,9 @@ Activity:InitAttr{
     'MythicPlusRating',
     'LeaderFactionGroup',
     'GeneralPlaystyle',
+    -- 搜索结果的isWarMode、autoAccept：战争模式队伍、即时加入（暴雪提示框叫“自动接受”，申请了直接进组）。只用来标记，不参与过滤。
+    'IsWarMode',
+    'IsAutoAccept',
 
     'CategoryID'
 }
@@ -67,6 +70,14 @@ function Activity:GetMemberRoles()
     return Addon.FanList.GetMembers(self) or {}
 end
 
+-- 战争模式标记（“活动类型”列的剑图标、提示框那行）在地下堡（121）、地下城（2）、团本（3）里不出：副本里不分战争模式相位。
+-- 两处都走这一个判断，别只改一处。分类读不到按“不是这三类”走（照旧显示），免得误藏。
+local NO_WAR_MODE_MARK_CATEGORY = { [121] = true, [2] = true, [3] = true }
+
+function Activity:ShowsWarMode()
+    return self:IsWarMode() == true and not NO_WAR_MODE_MARK_CATEGORY[self:GetCategoryID()]
+end
+
 -- 队长职业（给队长名字上色），显示列每轮都要问，单独缓存，免得每次重画都为一行读一次成员表。
 -- 键用rosterVersion，队长换人一定跟着换号；别用revision，年龄每秒推它一次，等于每秒每行重读成员表。
 function Activity:GetLeaderClass()
@@ -85,6 +96,29 @@ function Activity:GetLeaderText()
     return GetClassColoredText(self:GetLeaderClass(), self:GetLeader())
 end
 
+-- 队里有没有逃跑者（浏览页“特殊”列每轮每个可见行都问）。成员走FanList那份缓存，结果再按rosterVersion记一份，别每轮扫一遍整队。
+-- 成员读不全（受限场景里有false）时不记，跟FanList.GetMembers一样：残缺的结果钉住了，离开受限也翻不过来。读不到的成员不算逃跑者。
+function Activity:HasLeaver()
+    local roster = self:GetRosterVersion()
+    if self.hasLeaverRoster == roster then
+        return self.hasLeaver
+    end
+    local rows = Addon.FanList.GetMembers(self)
+    local found, complete = false, rows ~= nil
+    for i = 1, (rows and #rows or 0) do
+        local m = rows[i]
+        if not m then
+            complete = false
+        elseif m.isLeaver then
+            found = true
+        end
+    end
+    if complete then
+        self.hasLeaverRoster, self.hasLeaver = roster, found
+    end
+    return found
+end
+
 -- 好友名单变了以后重新确认一次"队里有好友"。只单向更新：队长在名单里就置true，否则不动原值。
 -- 这个字段本来来自暴雪给的队里好友数（Update里那三个计数），按队长在不在名单里反写的话，
 -- 队里有好友但队长不是好友的队伍会被频繁的好友、公会事件集体刷成没好友，标题的蓝色就没了。
@@ -96,7 +130,7 @@ function Activity:RefreshFriendFlag(nameCache)
     if not leader then
         return
     end
-    -- 键规范跟buildFriendCache一致，整名走NormalizePlayerName，别截掉服务器再查，不然跨服好友和跨服公会成员查不到。
+    -- 键规范跟FriendCache的三段名表一致，整名走NormalizePlayerName，别截掉服务器再查，不然跨服好友和跨服公会成员查不到。
     local full = NormalizePlayerName(leader)
     if full and nameCache[full] then
         self:SetIsAnyFriend(true)
@@ -119,13 +153,62 @@ local UNSET = setmetatable({}, { __tostring = function() return '<UNSET>' end })
 
 function Activity:Update()
     local id = self:GetID()
+
+    -- 申请状态跟搜索结果分开读：队伍可能已经不在当前搜索结果里（跨活动、撤下、读不到），
+    -- 但取消/被拒/受邀这些状态还得跟上——冻结条和置顶只认“正在申请”，不跟上就会一直钉着。
+    local _, appStatus, pendingStatus, appDuration = C_LFGList.GetApplicationInfo(id)
+    local appSecret = issecretvalue(appStatus)
+    if appStatus == nil then
+        appStatus = 'none'
+    elseif appSecret then
+        -- 读不到就保留已记的状态，别用none覆盖：锁里已申请的队伍仍要置顶、仍要屏蔽豁免。
+        appStatus = self:GetApplicationStatus() or 'none'
+    end
+    -- 等待状态和时长各清各的：申请状态读不到时，等待状态还是能判“申请中”的。
+    if issecretvalue(pendingStatus) then pendingStatus = nil end
+    if issecretvalue(appDuration) then appDuration = 0 end
+
+    -- 真变了才计revision：过滤缓存、排序键、图标缓存、行版本戳、tooltip都靠它判断要不要重算，
+    -- 无条件加1会让它们每150毫秒全失效一次（一分钟七十多兆垃圾）。注意：数值变了一定要算变化，年龄和评分要显示。
+    local changed = false
+    local function put(old, new)
+        if old == new then return old end
+        changed = true
+        return new
+    end
+    local function bump()
+        if changed then
+            self.revision = (self.revision or 0) + 1
+            -- 早退路径到不了函数末尾那次重算，排序键和置顶档（冻结条读它）在这里作废。
+            self._baseSortValue = nil
+            self._sortPin = nil
+        end
+    end
+    local function applyApplication()
+        self:SetIsApplication(put(self:IsApplication(), appStatus ~= 'none' or pendingStatus))
+        self:SetIsApplicationFinished(put(self:IsApplicationFinished(),
+            IsApplicationFinishedStatus(appStatus) or IsApplicationFinishedStatus(pendingStatus)))
+        self:SetApplicationStatus(put(self:GetApplicationStatus(), appStatus))
+        self:SetPendingStatus(put(self:GetPendingStatus(), pendingStatus))
+        self:SetApplicationDuration(put(self:GetApplicationDuration(), appDuration))
+        self:SetApplicationExpiration(GetTime() + appDuration)
+    end
+    -- 本来就没申请、这次也没申请：对象一个字段都不动（拿不到搜索结果时尤其要守住这条）。
+    local hadApplication = self:IsApplication()
+
     local info = C_LFGList.GetSearchResultInfo(id)
     if not info or issecretvalue(info) then
+        -- 队伍不在这次搜索结果里，但之前申请过、或这次读到了新状态：冻结条要放手/继续钉，先把申请状态落下来。
+        if not appSecret and (hadApplication or appStatus ~= 'none' or pendingStatus) then
+            applyApplication()
+        end
+        bump()
         return UNSET
     end
     -- activityIDs是表，得用issecrettable判（元素也可能是secret），拿不到就跳过这次刷新。
     local activityIDs = info.activityIDs
     if type(activityIDs) ~= 'table' or issecrettable(activityIDs) or issecretvalue(activityIDs[1]) then
+        bump()
         return UNSET
     end
     local activityId = activityIDs[1]
@@ -178,6 +261,8 @@ function Activity:Update()
     local leaderFactionGroup = info.leaderFactionGroup
     local generalPlaystyle = info.generalPlaystyle
     local partyGUID = info.partyGUID
+    local isWarMode = info.isWarMode
+    local autoAccept = info.autoAccept
 
     -- 受限场景里这些字段都可能是secret，拿去比较或当表键都会报错。
     -- 读不到就按类型清掉：文本清成nil，计数和评分清成0，布尔清成false。跟Applicant:Constructor一样。
@@ -199,12 +284,15 @@ function Activity:Update()
     if issecretvalue(requiredDungeonScore) or type(requiredDungeonScore) ~= 'number' then requiredDungeonScore = 0 end
     if issecretvalue(leaderFactionGroup) then leaderFactionGroup = nil end
     if issecretvalue(generalPlaystyle) then generalPlaystyle = 0 end
+    if issecretvalue(isWarMode) then isWarMode = false end
+    if issecretvalue(autoAccept) then autoAccept = false end
     -- 队伍的GUID只给“被拒按队伍记”用（GroupFilter.IsDeclinedHidden）。同一条结果它不会变，读不到就留着上次的。
     if not issecretvalue(partyGUID) and type(partyGUID) == 'string' and partyGUID ~= '' then
         self.partyGUID = partyGUID
     end
 
     if not activityId then
+        bump()
         return false
     end
     if iLvl and iLvl < 0 then
@@ -214,6 +302,7 @@ function Activity:Update()
 	local activityInfo = GetActivityInfo(activityId);
 	-- 拿不到活动定义表就跳过这一条：下面要读它好几个字段，报错的话上层那轮循环里这条往后全收不进来。
 	if not activityInfo then
+		bump()
 		return UNSET
 	end
 	local category = activityInfo.categoryID;
@@ -223,24 +312,12 @@ function Activity:Update()
 	local isMythicPlusActivity = activityInfo.isMythicPlusActivity;
 
     if maxMembers == numMembers or isDelisted then
+        bump()
         return false
     end
-	
-    local _, appStatus, pendingStatus, appDuration = C_LFGList.GetApplicationInfo(id)
-    -- 申请状态读不到（secret）就按没申请算：不进已申请那档、也不置顶，读得到了下一轮自然回来。
-    -- 不清的话下面拿它跟'none'比、拿时长做加法，这一条直接报错。
-    if issecretvalue(appStatus) then appStatus = 'none' end
-    if issecretvalue(pendingStatus) then pendingStatus = nil end
-    if issecretvalue(appDuration) then appDuration = 0 end
-
-    -- 真变了才计revision：过滤缓存、排序键、图标缓存、行版本戳、tooltip都靠它判断要不要重算，
-    -- 无条件加1会让它们每150毫秒全失效一次（一分钟七十多兆垃圾）。注意：数值变了一定要算变化，年龄和评分要显示。
-    local changed = false
-    local function put(old, new)
-        if old == new then return old end
-        changed = true
-        return new
-    end
+    -- 走到这里说明搜索结果读得到：申请状态照旧落一次（没申请就记none，提示字和状态图标都靠它）。
+    -- appStatus是secret时上面已经换成已记的状态，这里不会把它清掉。
+    applyApplication()
 
     local leaderShort
     if leader then
@@ -268,14 +345,6 @@ function Activity:Update()
 
     self:SetDisplayType(put(self:GetDisplayType(), displayType))
 
-    self:SetIsApplication(put(self:IsApplication(), appStatus ~= 'none' or pendingStatus))
-    self:SetIsApplicationFinished(put(self:IsApplicationFinished(),
-        IsApplicationFinishedStatus(appStatus) or IsApplicationFinishedStatus(pendingStatus)))
-
-    self:SetApplicationStatus(put(self:GetApplicationStatus(), appStatus))
-    self:SetPendingStatus(put(self:GetPendingStatus(), pendingStatus))
-    self:SetApplicationDuration(put(self:GetApplicationDuration(), appDuration))
-    self:SetApplicationExpiration(GetTime() + appDuration)
     self:SetIsMythicPlusActivity(put(self:IsMythicPlusActivity(), isMythicPlusActivity))
     self:SetLeaderScore(put(self:GetLeaderScore(), leaderOverallDungeonScore or 0))
     self:SetLeaderScoreInfo(put(self:GetLeaderScoreInfo(), leaderDungeonScoreInfo))
@@ -284,6 +353,8 @@ function Activity:Update()
     self:SetMythicPlusRating(put(self:GetMythicPlusRating(), requiredDungeonScore))
     self:SetLeaderFactionGroup(put(self:GetLeaderFactionGroup(), leaderFactionGroup))
     self:SetGeneralPlaystyle(put(self:GetGeneralPlaystyle(), generalPlaystyle))
+    self:SetIsWarMode(put(self:IsWarMode(), isWarMode == true))
+    self:SetIsAutoAccept(put(self:IsAutoAccept(), autoAccept == true))
 
     self:SetCategoryID(put(self:GetCategoryID(), category))
 

@@ -1,3 +1,4 @@
+local GetNumAddOns = GetNumAddOns or C_AddOns.GetNumAddOns
 local addonName = ...
 --[[------------------------------------------------------------
 默认银行界面打开全部银行背包

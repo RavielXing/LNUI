@@ -62,6 +62,41 @@ local function Run()
             SetDonatorsReady()
         end)
 
+        -- 补判：名字没读全、又还没认出粉丝的行（缓存里rev是nil），过一会儿把这几行再画一次。
+        -- 缺的名字暴雪往往晚一点才给，FanList.GetMemberNames会补读；读到了图标当场出来，不用等下一次列表刷新。
+        -- 只重画这几行（FireFormat只重算这一行），别Refresh()，会把列表滚回顶部；名字读全了、认出粉丝了的行不重画，不闪。
+        -- 有上限：同一支队同一个成员版本号最多补RETRY_DELAYS那么多次；整个列表同时只排一个定时器，一次把要补的行一起画。
+        local RETRY_DELAYS = { 0.2, 0.5 }
+        local retryQueued = false
+
+        local function RetryUndecided()
+            retryQueued = false
+            local list = BrowsePanel and BrowsePanel.ActivityList
+            local buttons = list and list.buttons
+            if not buttons or not list:IsVisible() then return end
+            for i = 1, #buttons do
+                local row = buttons[i]
+                if row and row:IsShown() then
+                    local activity = list:GetItem(row:GetID())
+                    local cache = activity and laonongCache[activity]
+                    if cache and cache.rev == nil then
+                        row:FireFormat()
+                    end
+                end
+            end
+        end
+
+        local function QueueRetry(cache, rev)
+            if cache.retryRev ~= rev then
+                cache.retryRev, cache.retries = rev, 0
+            end
+            if cache.retries >= #RETRY_DELAYS then return end
+            cache.retries = cache.retries + 1
+            if retryQueued then return end
+            retryQueued = true
+            C_Timer.After(RETRY_DELAYS[cache.retries], RetryUndecided)
+        end
+
         local function HasLaonongFan(activity)
             if not activity then return false end
             -- 缓存键用队伍成员版本号，别用revision：年龄字段每秒把revision推一次，用它等于每秒给每一行重算一遍，
@@ -109,6 +144,7 @@ local function Run()
                 cache.rev, cache.version = rev, laonongVersion
             else
                 cache.rev = nil
+                QueueRetry(cache, rev)
             end
             return cache.fan
         end

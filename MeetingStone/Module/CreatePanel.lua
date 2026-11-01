@@ -279,6 +279,27 @@ function CreatePanel:OnInitialize()
         end)
     end
 
+    -- “用我的钥石”：标题栏右边一个钥石图标，点了按身上的钥石把活动类型选到那个副本（UseOwnedKeystone）。
+    -- 只在点的时候选，打开面板、换分类都不自动选。可点不可点跟活动类型下拉一起走（UpdateControlState）。
+    local KeystoneButton = CreateFrame('Button', nil, ActivityOptions) do
+        KeystoneButton:SetPoint('TOPRIGHT', -3, -2)
+        KeystoneButton:SetSize(16, 16)
+        -- 图标是“史诗钥石”（物品180653）的图标文件4352494，按12.1.5客户端数据（wago Item表）核过。
+        KeystoneButton:SetNormalTexture(4352494)
+        KeystoneButton:SetHighlightTexture([[Interface\Buttons\ButtonHilight-Square]], 'ADD')
+        KeystoneButton:SetMotionScriptsWhileDisabled(true)
+        KeystoneButton:SetScript('OnClick', function()
+            self:UseOwnedKeystone()
+        end)
+        KeystoneButton:SetScript('OnEnter', function(button)
+            GameTooltip:SetOwner(button, 'ANCHOR_RIGHT')
+            GameTooltip:SetText(L['用我的钥石'], 1, 1, 1)
+            GameTooltip:AddLine(L['按你身上的钥石选好副本（没有钥石时再找时光钥石）。'], nil, nil, nil, true)
+            GameTooltip:Show()
+        end)
+        KeystoneButton:SetScript('OnLeave', GameTooltip_Hide)
+    end
+
     local GeneralPlaystyle = GUI:GetClass('Dropdown'):New(ActivityType) do
         GeneralPlaystyle:SetPoint('TOP', 0, -30)
         GeneralPlaystyle:SetSize(170, 26)
@@ -490,6 +511,7 @@ function CreatePanel:OnInitialize()
     self.CreateButton = CreateButton
     self.DisbandButton = DisbandButton
     self.ActivityType = ActivityType
+    self.KeystoneButton = KeystoneButton
     self.GeneralPlaystyle = GeneralPlaystyle
     self.Score = Score
     self.PrivateGroup = PrivateGroup
@@ -661,6 +683,7 @@ function CreatePanel:UpdateControlState()
     end
 
     self.ActivityType:SetEnabled(isLeader and not isCreated)
+    self.KeystoneButton:SetEnabled(isLeader and not isCreated)
 
     self.PrivateGroup:SetEnabled(editable)
 		
@@ -1216,6 +1239,28 @@ function CreatePanel:DisbandActivity()
     -- 用户自己解散：跨阵营重挂的记录作废，这次撤下照常清表单。
     self.pendingRelist = nil
     C_LFGList.RemoveListing()
+end
+
+-- 按身上的钥石选副本，照暴雪创建页的做法（LFGList.lua的LFGListEntryCreation_Show）：先找普通钥石，没有再找时光钥石。
+-- 只选活动类型（走SelectActivity，跟“没有找到”里的“创建活动”同一条路），选上以后InitProfile照常按这个活动填装等、分数。
+-- 没有钥石、菜单里找不到这个副本，都在聊天框说一句，不动当前选择。
+function CreatePanel:UseOwnedKeystone()
+    if self:IsActivityCreated() then
+        return
+    end
+    local activityID = C_LFGList.GetOwnedKeystoneActivityAndGroupAndLevel()
+    if issecretvalue(activityID) or not activityID then
+        activityID = C_LFGList.GetOwnedKeystoneActivityAndGroupAndLevel(true)
+    end
+    if issecretvalue(activityID) or type(activityID) ~= 'number' then
+        System:Log(L['你身上没有钥石'])
+        return
+    end
+    local value = GetActivityCode(activityID)
+    self:SelectActivity(value)
+    if self.ActivityType:GetValue() ~= value then
+        System:Log(L['活动列表里没有你钥石的副本'])
+    end
 end
 
 function CreatePanel:SelectActivity(value, summary)

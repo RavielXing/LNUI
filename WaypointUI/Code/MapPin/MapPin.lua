@@ -1,3 +1,4 @@
+local IsAddOnLoaded = IsAddOnLoaded or C_AddOns.IsAddOnLoaded
 local env = select(2, ...)
 local Config = env.Config
 local LazyTimer = env.modules:Import("packages\\lazy-timer")

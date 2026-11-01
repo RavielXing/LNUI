@@ -22,15 +22,30 @@ function ApplicantFilter.GetConfig()
     return GetExtraConfig('APPLICANT_FILTER')
 end
 
--- 专精勾了至少一个，或者分数过滤、装等过滤开着，才算过滤开着。全空时一律放行：不藏人、不计数、不拒人。
+-- 本副本最高限时层数的门槛：大秘境最低2层，≥2才生效；没填、不是数、0、1、负数都是不生效，返回nil。
+-- 面板的圆点亮不亮也看它（ApplicantFilter.TimedLevelMin），不另存开关。
+ApplicantFilter.TIMED_LEVEL_FLOOR = 2
+local function TimedLevelMin(config)
+    local n = tonumber(config.timedLevelMin)
+    return n and n >= ApplicantFilter.TIMED_LEVEL_FLOOR and n or nil
+end
+ApplicantFilter.TimedLevelMin = TimedLevelMin
+
+-- 专精勾了至少一个，或者分数过滤、装等过滤开着，或者限时层数门槛≥2，才算过滤开着。全空时一律放行：不藏人、不计数、不拒人。
+-- 限时层数只在地下城挂牌判，挂团本时门槛还填着也算开着（按钮变绿），只是判不到谁。
 function ApplicantFilter.IsActive(config)
     config = config or ApplicantFilter.GetConfig()
     return next(config.specs) ~= nil or config.scoreOn == true or config.itemLevelOn == true
+        or TimedLevelMin(config) ~= nil
 end
 
 -- 职业和专精表，按接口现取，不写死13个职业。会话内不变，建一次一直用。
 -- 专精数是0的职业跳过。接口还没准备好（一个专精都没取到）时不缓存，下次再试。
+-- specByName（浏览页职业过滤拿成员表里的专精名换specID用）阴阳性两种称呼都收（UnitSex：2男、3女）：
+-- 俄语、西语等客户端里专精名分男女，成员表给的是那个人自己性别的称呼，只收默认那种的话女角色对不上，会退到按职业算。
+-- 三语客户端两种称呼一样，收两遍也只是同一个键。显示用的名字（specInfo里的name）还是默认那种。
 local specTable
+local SEXES = { 2, 3 }
 
 function ApplicantFilter.GetSpecTable()
     if specTable then
@@ -54,6 +69,12 @@ function ApplicantFilter.GetSpecTable()
                     class.specs[#class.specs + 1] = specID
                     if specName then
                         class.specByName[specName] = specID
+                    end
+                    for _, sex in ipairs(SEXES) do
+                        local sexSpecID, sexName = GetSpecializationInfoForClassID(classID, i, sex)
+                        if sexSpecID == specID and type(sexName) == 'string' and sexName ~= '' then
+                            class.specByName[sexName] = specID
+                        end
                     end
                     t.specInfo[specID] = { classID = classID, classFile = classFile, role = role, name = specName }
                     if t.roleSpecs[role] then
@@ -189,8 +210,34 @@ local function ItemLevelOutOfRange(config, member)
     return itemLevel < config.itemLevelMin or itemLevel > config.itemLevelMax
 end
 
+-- 本副本最高限时层数（只在地下城挂牌判）：确定不够门槛的才算过滤，读不到、判不了的跳过，跟分数、装等一个口径。
+-- 数从申请人对象上的GetBestDungeonScore来，就是申请人列表分数列里“本副本”那一份（暴雪按挂牌活动给，GetApplicantDungeonScoreForListing）。
+-- 那份只记这个本“最好的一次”：
+--   限时了（finishedSuccess）：最高限时层数就是bestRunLevel，比门槛低就过滤。
+--   超时了：说明没有bestRunLevel层及以上的限时记录（同层限时的分一定比超时高，有的话最好那次就是它了），
+--     最高限时层数 < bestRunLevel。bestRunLevel ≤ 门槛就确定不够，过滤；比门槛高就判不了，不过滤。
+--   没打过这个本给的是0层、没限时，按上一条确定不够。
+-- 表读不到（nil、secret表）或者里面的数是secret，判不了，不过滤。
+local function TimedLevelBelow(minLevel, member)
+    if not member:IsDungeonListing() then
+        return false
+    end
+    local info = member:GetBestDungeonScore()
+    if type(info) ~= 'table' or issecrettable(info) then
+        return false
+    end
+    local level, timed = info.bestRunLevel, info.finishedSuccess
+    if issecretvalue(level) or issecretvalue(timed) or type(level) ~= 'number' then
+        return false
+    end
+    if timed == true then
+        return level < minLevel
+    end
+    return level <= minLevel
+end
+
 -- 判一条申请（多人申请传全部成员）。
--- 分数、装等：有一个读得到的人不在区间就过滤。
+-- 分数、装等：有一个读得到的人不在区间就过滤。限时层数：有一个人确定不够就过滤。
 -- 合起来：哪边命中就命中；都没命中但专精判不了，就判不了；否则放行。
 function ApplicantFilter.Judge(members, config)
     config = config or ApplicantFilter.GetConfig()
@@ -212,6 +259,14 @@ function ApplicantFilter.Judge(members, config)
     if config.itemLevelOn then
         for _, member in ipairs(members) do
             if ItemLevelOutOfRange(config, member) then
+                return HIT
+            end
+        end
+    end
+    local minLevel = TimedLevelMin(config)
+    if minLevel then
+        for _, member in ipairs(members) do
+            if TimedLevelBelow(minLevel, member) then
                 return HIT
             end
         end

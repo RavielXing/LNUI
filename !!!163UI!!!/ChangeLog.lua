@@ -59,7 +59,26 @@ if display and display.HeaderText then
     end
 end
 
-U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年10月30日更新内容][606版]：|r
+U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年11月2日更新内容][608版]：|r
+1.团员信息统计(AbyTeamStats)升级到20261102
+2.老农聊天条(LNuiChat)升级到20261102
+|cff959697  -- 新增已加入“社区频道”的快捷按钮，设置选项可关闭；
+  -- 全局优化。|r
+3.Cell团队框架(Cell)升级到314_MiliUI
+4.大米战利品查询(KeystoneLoot)升级到2.19.1
+5.全职业天赋汇总(MurlokExport) 升级到20261101.041526
+6.大米路线规划(MythicDungeonTools)升级到6.3.28
+7.姓名板助手(Platynator)升级到529
+8.商人界面扩展(Krowi_ExtendedVendorUI)升级到20261102
+9.智能快捷按钮(LiteBuff)升级到20261031
+10.多米诺动作条(Dominos)升级到11.5.1
+11.便捷小工具插件(Plumber)升级到1.9.7-b
+12.老农插件中心(!!!163UI!!!)升级到20261102
+13.老农工具箱(LNui)升级到20261102
+14.集合石(MeetingStone)升级到1.4.0
+15.新版API全局兼容修复
+
+|cff19CCF9[2026年10月30日更新内容][606、607版]：|r
 1.集合石(MeetingStone)升级到1.3.1
 2.商人界面扩展(Krowi_ExtendedVendorUI)升级到20261029
 3.背包增强插件(Baganator)升级到839

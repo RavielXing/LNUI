@@ -1,6 +1,7 @@
 -----------------------------------------------------------------------
 -- AddOn namespace.
 -----------------------------------------------------------------------
+local GetItemInfo = GetItemInfo or C_Item.GetItemInfo
 local ADDON_NAME, private = ...
 
 local RSTooltipScanners = private.NewLib("RareScannerTooltipScanners")

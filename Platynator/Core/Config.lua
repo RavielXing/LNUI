@@ -2,6 +2,8 @@
 local addonTable = select(2, ...)
 addonTable.Config = {}
 
+local announceChanges = true
+
 local settings = {
   MIGRATION = {key = "migration", default = 1, new = 9},
 
@@ -44,6 +46,7 @@ local settings = {
   CAST_SCALE = {key = "cast_scale", default = 1, refresh = {addonTable.Constants.RefreshReason.TargetBehaviour}},
   CAST_ALPHA = {key = "cast_alpha", default = 1, refresh = {addonTable.Constants.RefreshReason.TargetBehaviour}},
   NOT_TARGET_ALPHA = {key = "not_target_alpha", default = 1, refresh = {addonTable.Constants.RefreshReason.TargetBehaviour}},
+  WHEN_NO_TARGET_ALPHA = {key = "when_no_target_alpha", default = 1, refresh = {addonTable.Constants.RefreshReason.TargetBehaviour}},
   MOUSEOVER_ALPHA = {key = "mouseover_alpha", default = 1, refresh = {addonTable.Constants.RefreshReason.TargetBehaviour}},
 
   OBSCURED_ALPHA = {key = "obscured_alpha", default = 0.4},
@@ -145,7 +148,7 @@ local function RawSet(name, value)
 end
 
 function addonTable.Config.Set(name, value)
-  if RawSet(name, value) then
+  if RawSet(name, value) and announceChanges then
     addonTable.CallbackRegistry:TriggerEvent("SettingChanged", name)
     if addonTable.Config.RefreshType[name] then
       addonTable.CallbackRegistry:TriggerEvent("RefreshStateChange", addonTable.Config.RefreshType[name])
@@ -163,15 +166,17 @@ function addonTable.Config.MultiSet(nameValueMap)
     end
   end
 
-  local refreshState = {}
-  for _, name in ipairs(changed) do
-    addonTable.CallbackRegistry:TriggerEvent("SettingChanged", name)
-    if addonTable.Config.RefreshType[name] then
-      refreshState = Mixin(refreshState, addonTable.Config.RefreshType[name])
+  if announceChanges then
+    local refreshState = {}
+    for _, name in ipairs(changed) do
+      addonTable.CallbackRegistry:TriggerEvent("SettingChanged", name)
+      if addonTable.Config.RefreshType[name] then
+        refreshState = Mixin(refreshState, addonTable.Config.RefreshType[name])
+      end
     end
-  end
-  if next(refreshState) ~= nil then
-    addonTable.CallbackRegistry:TriggerEvent("RefreshStateChange", refreshState)
+    if next(refreshState) ~= nil then
+      addonTable.CallbackRegistry:TriggerEvent("RefreshStateChange", refreshState)
+    end
   end
 end
 
@@ -317,7 +322,9 @@ function addonTable.Config.ChangeProfile(newProfileName, comparisonData)
 
   ImportDefaultsToProfile()
 
+  announceChanges = false
   addonTable.Core.MigrateSettings()
+  announceChanges = true
 
   for _, name in ipairs(changedOptions) do
     addonTable.CallbackRegistry:TriggerEvent("SettingChanged", name)

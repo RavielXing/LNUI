@@ -1,5 +1,5 @@
 local DBICON10 = "LibDBIcon-1.0"
-local DBICON10_MINOR = 45 -- Bump on changes
+local DBICON10_MINOR = 45
 DBICON10_MINOR = DBICON10_MINOR + 90000
 if not LibStub then error(DBICON10 .. " requires LibStub.") end
 local ldb = LibStub("LibDataBroker-1.1", true)
@@ -129,8 +129,6 @@ do
 		if y > 0 then q = q + 2 end
 		local minimapShape = GetMinimapShape and GetMinimapShape() or "ROUND"
 		local quadTable = minimapShapes[minimapShape]
-		-- 12.x(Midnight)起小地图重做, 边框线与Minimap框架边缘重合,
-		-- 旧的"半宽+11"外扩会让按钮外缘贴边框; 旧版(140)边框美术在地图圆外, 保持原逻辑
 		local half = Minimap:GetWidth() / 2
 		local expand = half > 80 and (lib.radius - 11) or lib.radius
 		local w = half + expand
@@ -231,8 +229,6 @@ local function createButton(name, object, db)
 	button.dataObject = object
 	button.db = db
 	button:SetFrameStrata("MEDIUM")
-  --fix for abyui when attach on game menu
-	--button:SetFixedFrameStrata(true)
 	button:SetFrameLevel(8)
 	button:SetFixedFrameLevel(true)
 	button:SetSize(31, 31)
@@ -312,8 +308,6 @@ local function createButton(name, object, db)
 	lib.callbacks:Fire("LibDBIcon_IconCreated", button, name) -- Fire 'Icon Created' callback
 end
 
--- We could use a metatable.__index on lib.objects, but then we'd create
--- the icons when checking things like :IsRegistered, which is not necessary.
 local function check(name)
 	if lib.notCreated[name] then
 		createButton(name, lib.notCreated[name][1], lib.notCreated[name][2])
@@ -321,8 +315,6 @@ local function check(name)
 	end
 end
 
--- Wait a bit with the initial positioning to let any GetMinimapShape addons
--- load up.
 if not lib.loggedIn then
 	local f = CreateFrame("Frame")
 	f:SetScript("OnEvent", function(f)
@@ -478,13 +470,6 @@ end
 function lib:SetButtonToPosition(button, position)
 	updatePosition(lib.objects[button] or button, position)
 end
-
--- Upgrade!
-
-
---------------------------------------------------------------------------------
--- Addon Compartment API
---
 
 function lib:IsButtonCompartmentAvailable()
 	if AddonCompartmentFrame then

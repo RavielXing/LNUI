@@ -53,6 +53,7 @@
 
 
         <Script file="Common\ConsumableScan.lua"/>
+        <Script file="Common\ItemWheelButton.lua"/>
         <Script file="Common\ConsumableButton.lua"/>
     <Script file="Common\LightforgedRune.lua"/>
 	<Script file="Common\Alchemy.lua"/>

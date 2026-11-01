@@ -1,33 +1,27 @@
 local addonName = ...
--- 【12.1防护】复用已创建的频道条框体；读条重复执行插件代码时不再新建，
--- 避免出现第二套频道条与重复注册事件（旧框体挂 UIParent 会永久泄漏）
 local ChannelBar = _G.ChannelBar
 if not ChannelBar then
     ChannelBar = CreateFrame("Frame", addonName, UIParent)
     _G.ChannelBar = ChannelBar
 end
 
--- 局部化函数
-local CreateFrame, tinsert, wipe, pairs, ipairs, print, pcall, type, tostring, select, unpack, math, string = 
-      CreateFrame, table.insert, table.wipe, pairs, ipairs, print, pcall, type, tostring, select, unpack, math, string
+local CreateFrame, tinsert, wipe, ipairs, print, pcall, type, unpack, math =
+      CreateFrame, table.insert, table.wipe, ipairs, print, pcall, type, unpack, math
 local GetChannelName, JoinPermanentChannel, LeaveChannelByName = GetChannelName, JoinPermanentChannel, LeaveChannelByName
 local UnitAffectingCombat, IsInGroup = UnitAffectingCombat, IsInGroup
-local C_PartyInfo, C_Timer, C_ChatInfo = C_PartyInfo, C_Timer, C_ChatInfo
+local C_PartyInfo, C_Timer = C_PartyInfo, C_Timer
 local IsControlKeyDown, ReloadUI, ResetInstances = IsControlKeyDown, ReloadUI, ResetInstances
 local RandomRoll, ChatFrame_OpenChat = RandomRoll, ChatFrame_OpenChat
 local ChatEdit_ChooseBoxForSend, ChatEdit_SendText = ChatEdit_ChooseBoxForSend, ChatEdit_SendText
-local SELECTED_DOCK_FRAME, DEFAULT_CHAT_FRAME = SELECTED_DOCK_FRAME, DEFAULT_CHAT_FRAME
+local DEFAULT_CHAT_FRAME = DEFAULT_CHAT_FRAME
 local GetTime, IsInInstance = GetTime, IsInInstance
-local C_ChallengeMode, C_Scenario = C_ChallengeMode, C_Scenario
+local C_ChallengeMode = C_ChallengeMode
 local GameTooltip = GameTooltip
-local str_gsub, str_find, str_upper, str_len = string.gsub, string.find, string.upper, string.len
+local str_find, str_upper, str_len = string.find, string.upper, string.len
 local ChatFrame_AddMessageEventFilter = ChatFrame_AddMessageEventFilter
 local LNicon = "|TInterface/AddOns/LNuiChat/Media/Emotion/laonong:20|t"
 local CreateColor, C_ColorUtil_WrapTextInColor = CreateColor, C_ColorUtil and C_ColorUtil.WrapTextInColor
 
--- ==========================================
--- 【12.0 Taint防护】安全调用包装器
--- ==========================================
 local function SafeChatFrameOpenChat(text)
     if ChatFrame_OpenChat then
         C_Timer.After(0, function()
@@ -42,10 +36,6 @@ local function SafeChatEditSendText(editBox, chatType)
     end
 end
 
--- 【12.1修复】与 LNuiChat.lua 同款双保险：调用时动态解析全局函数
---（本文件本就在调用期解析，不持有加载期引用），随后直接按 ChatTypeInfo
--- 同步输入框头部前缀颜色，避免 12.x 重构后的输入框上内部刷新路径失效导致
--- 频道已切换、颜色不跟随的问题。
 local function SafeChatEditUpdateHeader(editBox)
     if not editBox then return end
     if ChatEdit_UpdateHeader then
@@ -128,13 +118,10 @@ local SKIN_STYLES = {
 
 local DEFAULT_SKIN = "BLIZZARD"
 local DB = nil
--- worldBlockEnabled 已迁移为 ChannelBar.worldBlockEnabled（跨读条执行存活）
--- 【12.1防护】activeButtons/buttonDragState 用“共享表”方式挂在频道条对象上：
--- 读条重复执行时新闭包复用它，旧闭包引用的也是同一张表，重建/拖拽不脱节
 local activeButtons = ChannelBar.activeButtons or {}
 ChannelBar.activeButtons = activeButtons
 local countdownState = {isCounting = false, timerHandle = nil, trigger = nil}
-local rebuildDebounce = nil   -- 防抖定时器（见 ScheduleRebuild，读写 ChannelBar.rebuildDebounce）
+local rebuildDebounce = nil
 
 local ICONS = {
     ["骰"] = {path = "Interface\\AddOns\\LNuiChat\\Media\\roll", offset = 8},
@@ -156,17 +143,6 @@ local COLORFUL_COLORS = {
     ["属"]={0.5,0.8,1},
 }
 local DEFAULT_COLOR = {1, 0.82, 0}
-
-local REPLACE_PATTERNS = {
-    {pattern = '|h%[(%d+)%. 大脚世界频道%]|h', replace = '|h%[世界]|h'},
-    {pattern = '|h%[(%d+)%. 新手聊天%]|h', replace = '|h%[新手]|h'},
-    {pattern = '|h%[(%d+)%. 综合.-%]|h', replace = '|h%[综合]|h'},
-    {pattern = '|h%[(%d+)%. 交易.-%]|h', replace = '|h%[交易]|h'},
-    {pattern = '|h%[(%d+)%. 寻求组队.-%]|h', replace = '|h%[组队]|h'},
-    {pattern = '|h%[(%d+)%. 本地防务.-%]|h', replace = '|h%[防务]|h'},
-    {pattern = '|h%[(%d+)%. 预创建队伍%]|h', replace = '|h%[预建]|h'},
-    {pattern = '|h%[(%d+)%. 公会招募%]|h', replace = '|h%[招募]|h'},
-}
 
 local function Print(msg, color)
     color = color or "19CCF9"
@@ -201,7 +177,6 @@ local function FindChannelByKeyword(keyword)
     return nil, nil
 end
 
--- colorScheme 已迁移为 ChannelBar.colorScheme（跨读条执行存活）
 local function RefreshColorScheme()
     local db = GetDB()
     ChannelBar.colorScheme = db.global and db.global.colorScheme or db.colorScheme or "DEFAULT"
@@ -225,13 +200,6 @@ local function GetSkinStyle()
     return db.global and db.global.skinStyle or db.skinStyle or DEFAULT_SKIN
 end
 
-local function IsRestrictedEnvironment()
-    if IsInInstance() then return true end
-    if C_ChallengeMode and C_ChallengeMode.IsChallengeModeActive and C_ChallengeMode.IsChallengeModeActive() then return true end
-    if C_Scenario and C_Scenario.IsInScenario and C_Scenario.IsInScenario() then return true end
-    return false
-end
-
 local function IsVisible(key)
     local db = GetDB()
     if db.visible[key] == nil then
@@ -246,7 +214,6 @@ end
 -- ==========================================
 local function wowStyle2PickAtlas(btn)
     if btn._wow2Muted then return "common-dropdown-c-button-disabled" end
-    -- 【12.1新增】智能默认频道：常显现代亮黑悬浮态底图
     if btn._wow2Default then return "common-dropdown-c-button-hover-1" end
     local over = btn:IsMouseOver()
     local down = btn._wow2Down
@@ -407,13 +374,13 @@ local function GetButtonOrder()
     return db.buttonOrder
 end
 
--- 按当前 activeButtons 的可见顺序，写回 db.buttonOrder
--- （隐藏按钮保留在旧位置，可见按钮按拖拽后的新顺序填充）
 local function SaveButtonOrder()
     local db = GetDB()
     local visibleOrder = {}
     for _, btn in ipairs(activeButtons) do
-        visibleOrder[#visibleOrder + 1] = btn.cfgKey
+        if not btn.cfgKey or string.sub(btn.cfgKey, 1, 5) ~= "comm_" then
+            visibleOrder[#visibleOrder + 1] = btn.cfgKey
+        end
     end
     local newOrder = {}
     local vi = 1
@@ -434,7 +401,6 @@ local function SaveButtonOrder()
     db.buttonOrder = newOrder
 end
 
--- 仅重排 activeButtons 中按钮的位置（不重建）
 local function RelayoutButtons()
     local layout = GetLayout()
     for i, btn in ipairs(activeButtons) do
@@ -456,7 +422,7 @@ local function RelayoutButtons()
     end
 end
 
--- 拖拽状态（【12.1防护】共享表，跨读条重复执行存活）
+-- 拖拽状态
 local buttonDragState = ChannelBar.buttonDragState or {
     active = false,    -- Ctrl + 右键按下
     dragging = false,  -- 已越过阈值进入拖拽
@@ -490,15 +456,12 @@ local function StopButtonDrag(finish)
         end
         if wasDragging then
             if finish then SaveButtonOrder() end
-            -- 抑制本次 OnClick（同一帧内 OnMouseUp → OnClick）
             btn._justDragged = true
             C_Timer.After(0, function() btn._justDragged = false end)
         end
     end
 end
 
--- 共用一个 OnUpdate 帧检测拖拽（右键按住）
--- 【12.1防护】拖拽帧存于频道条对象上，读条重复执行时复用
 buttonDragFrame = ChannelBar.lnuiDragFrame
 if not buttonDragFrame then
     buttonDragFrame = CreateFrame("Frame", nil, ChannelBar)
@@ -529,7 +492,7 @@ if not buttonDragFrame then
     if not st.dragging then
         local dx = (x - st.startX) * scale
         local dy = (y - st.startY) * scale
-        if dx * dx + dy * dy > 64 then   -- 8px 阈值
+        if dx * dx + dy * dy > 64 then
             st.dragging = true
             st.btn._isDragging = true
             st.btn:SetAlpha(0.4)
@@ -540,7 +503,6 @@ if not buttonDragFrame then
     end
 
     if st.dragging then
-        -- 找鼠标下的目标按钮
         local target
         for _, b in ipairs(activeButtons) do
             if b ~= st.btn and b:IsShown() then
@@ -637,8 +599,6 @@ end
 
 function ChannelBar:GetSkinStyle() return GetSkinStyle() end
 
--- 防抖重建：多次连续调用只重建一次
--- 【12.1防护】防抖计时器存于频道条对象，读条重复执行时新旧代码共享同一把锁
 function ChannelBar:ScheduleRebuild()
     if ChannelBar.rebuildDebounce then ChannelBar.rebuildDebounce:Cancel() end
     ChannelBar.rebuildDebounce = C_Timer.NewTimer(0.1, function()
@@ -669,7 +629,7 @@ function HandleCountdown(seconds, trigger)
 end
 
 -- ==========================================
--- 切换频道保留输入文字 【12.0修复：安全调用包装】
+-- 切换频道保留输入文字
 -- ==========================================
 local function SafeSetChatType(editBox, chatType, channelTarget)
     local success = pcall(function()
@@ -710,7 +670,6 @@ local function GetCachedEditBox()
     return eb
 end
 
--- 【12.0修复】使用延迟执行避免在事件处理中直接打开聊天框
 local function OpenChatPreserveText(cmd, chatType, channelTarget)
     local inCombat = UnitAffectingCombat("player")
     local editBox = GetCachedEditBox()
@@ -734,7 +693,6 @@ local function OpenChatPreserveText(cmd, chatType, channelTarget)
         end
     end
 
-    -- 延迟打开聊天框，避免在当前事件处理中污染调用栈
     C_Timer.After(0, function()
         ChatFrame_OpenChat(cmd)
         if savedText ~= "" then
@@ -760,7 +718,7 @@ local function OpenChatPreserveText(cmd, chatType, channelTarget)
 end
 
 -- ==========================================
--- 按钮脚本函数（全局函数，减少闭包）
+-- 按钮脚本函数
 -- ==========================================
 local function BtnOnEnter_Dropdown(self)
     local cfg = self.cfg
@@ -837,7 +795,6 @@ local function WorldBtnOnLeave(self, skin, isElvUI, isTransparent, isDropdown)
     end
 end
 
--- 按钮点击处理
 -- ==========================================
 -- 大秘境环境检测
 -- ==========================================
@@ -855,13 +812,11 @@ local function HandleWorldButtonClick(btn, button, cfg)
         else
             local id = GetChannelName("大脚世界频道")
             if id and id > 0 then
-                -- 【12.1新增】点击频道按钮即记录默认频道
                 if _G.LNuiChat_RecordChatType then _G.LNuiChat_RecordChatType("CHANNEL", id, nil) end
                 OpenChatPreserveText("/"..id.." ", "CHANNEL", id)
             else Print("未加入大脚世界频道，右键点击加入！") end
         end
     elseif button == "RightButton" then
-        -- 【大秘境限制】右键禁止加入/离开频道
         if IsInMythicPlus() then
             Print("史诗钥匙地下城中无法加入/离开频道！")
             return
@@ -875,12 +830,10 @@ local function HandleWorldButtonClick(btn, button, cfg)
         end
 
         if not name then
-            -- 【修复】使用 /join 命令加入频道，立即生效且自动关联聊天窗口
             editBox:SetText("/join 大脚世界频道")
             securecall(ChatEdit_SendText, editBox, 1)
             Print("已加入大脚世界频道！")
         else
-            -- 【修复】使用 /leave 命令离开频道，立即生效
             if id and id > 0 then
                 editBox:SetText("/leave " .. id)
             else
@@ -893,7 +846,6 @@ local function HandleWorldButtonClick(btn, button, cfg)
 end
 
 local function HandleNewbieButtonClick(button, cfg)
-    -- 【大秘境限制】右键禁止加入/离开频道
     if button == "RightButton" and IsInMythicPlus() then
         Print("史诗钥匙地下城中无法加入/离开频道！")
         return
@@ -908,12 +860,10 @@ local function HandleNewbieButtonClick(button, cfg)
         end
 
         if not id then 
-            -- 【修复】使用 /join 命令加入频道，立即生效
             editBox:SetText("/join 新手聊天")
             securecall(ChatEdit_SendText, editBox, 1)
             Print("已加入新手聊天频道！")
-        else 
-            -- 【修复】使用 /leave 命令离开频道，立即生效
+        else
             if id and id > 0 then
                 editBox:SetText("/leave " .. id)
             else
@@ -924,7 +874,6 @@ local function HandleNewbieButtonClick(button, cfg)
         end
     else
         if id and id > 0 then
-            -- 【12.1新增】点击频道按钮即记录默认频道
             if _G.LNuiChat_RecordChatType then _G.LNuiChat_RecordChatType("CHANNEL", id, nil) end
             OpenChatPreserveText("/"..id.." ", "CHANNEL", id)
         else Print("未加入新手聊天频道，右键点击加入！") end
@@ -932,7 +881,6 @@ local function HandleNewbieButtonClick(button, cfg)
 end
 
 local function HandleTradeButtonClick(button)
-    -- 【大秘境限制】右键禁止加入/离开频道
     if button == "RightButton" and IsInMythicPlus() then
         Print("史诗钥匙地下城中无法加入/离开频道！")
         return
@@ -947,12 +895,10 @@ local function HandleTradeButtonClick(button)
         end
 
         if not id then 
-            -- 【修复】使用 /join 命令加入频道，立即生效
             editBox:SetText("/join 交易")
             securecall(ChatEdit_SendText, editBox, 1)
             Print("已加入交易频道！")
         else 
-            -- 【修复】使用 /leave 命令离开频道，立即生效
             if id and id > 0 then
                 editBox:SetText("/leave " .. id)
             else
@@ -963,7 +909,6 @@ local function HandleTradeButtonClick(button)
         end
     else
         if id and id > 0 then
-            -- 【12.1新增】点击频道按钮即记录默认频道
             if _G.LNuiChat_RecordChatType then _G.LNuiChat_RecordChatType("CHANNEL", id, nil) end
             OpenChatPreserveText("/"..id.." ", "CHANNEL", id)
         else Print("未加入交易频道，右键点击加入！") end
@@ -971,7 +916,6 @@ local function HandleTradeButtonClick(button)
 end
 
 local function HandleLFGButtonClick(button)
-    -- 【大秘境限制】右键禁止加入/离开频道
     if button == "RightButton" and IsInMythicPlus() then
         Print("史诗钥匙地下城中无法加入/离开频道！")
         return
@@ -986,12 +930,10 @@ local function HandleLFGButtonClick(button)
         end
 
         if not id then 
-            -- 【修复】使用 /join 命令加入频道，立即生效
             editBox:SetText("/join 寻求组队")
             securecall(ChatEdit_SendText, editBox, 1)
             Print("已加入寻求组队频道！")
-        else 
-            -- 【修复】使用 /leave 命令离开频道，立即生效
+        else
             if id and id > 0 then
                 editBox:SetText("/leave " .. id)
             else
@@ -1002,20 +944,15 @@ local function HandleLFGButtonClick(button)
         end
     else
         if id and id > 0 then
-            -- 【12.1新增】点击频道按钮即记录默认频道
             if _G.LNuiChat_RecordChatType then _G.LNuiChat_RecordChatType("CHANNEL", id, nil) end
             OpenChatPreserveText("/"..id.." ", "CHANNEL", id)
         else Print("未加入寻求组队频道，右键点击加入！") end
     end
 end
 
--- ==========================================
--- 【修复】补充缺失的 HandleGeneralButtonClick 函数
--- ==========================================
 local function HandleGeneralButtonClick(button)
     local id, name = FindChannelByKeyword("综合")
     if id and id > 0 then
-        -- 【12.1新增】点击频道按钮即记录默认频道
         if _G.LNuiChat_RecordChatType then _G.LNuiChat_RecordChatType("CHANNEL", id, nil) end
         OpenChatPreserveText("/"..id.." ", "CHANNEL", id)
     else
@@ -1073,6 +1010,164 @@ local function HandleStatsButtonClick(button)
         if IsShiftKeyDown() then report.Report("RAID")
         elseif IsAltKeyDown() then report.Report("WHISPER")
         else report.InsertToCurrentChat() end
+    end
+end
+
+-- ==========================================
+-- 社区频道快捷按钮
+-- ==========================================
+local communityInfoList = {}
+local communityNameById = {}   -- clubId -> 社区名（用于按钮首字与提示）
+
+-- 取名称首个字符（兼容中文等多字节 UTF-8 字符）
+local function GetFirstChar(text)
+    if type(text) ~= "string" or text == "" then return "社" end
+    local byte1 = string.byte(text, 1)
+    if not byte1 then return "社" end
+    local n = 1
+    if byte1 >= 0xF0 then n = 4
+    elseif byte1 >= 0xE0 then n = 3
+    elseif byte1 >= 0xC0 then n = 2 end
+    n = math.min(n, string.len(text))
+    return string.sub(text, 1, n)
+end
+
+-- 判断指定编号的聊天频道是否为社区频道（官方 comm 标记 + 名称前缀双保险）
+function ChannelBar:IsCommunityChannelNumber(num)
+    num = tonumber(num)
+    if not num then return false end
+    local _, name, _, isCommunities = GetChannelName(num)
+    if isCommunities then return true end
+    if name and type(name) == "string" and string.sub(name, 1, 10) == "Community:" then return true end
+    return false
+end
+
+-- 解析 GetChannelName 社区频道名 "Community:<clubId>:<streamId>" → clubId, streamId
+local function ParseCommunityChannelName(name)
+    if type(name) ~= "string" or string.sub(name, 1, 10) ~= "Community:" then return nil, nil end
+    local rest = string.sub(name, 11)
+    local sep = string.find(rest, ":", 1, true)
+    if not sep then return nil, nil end
+    local clubId = tonumber(string.sub(rest, 1, sep - 1))
+    local streamId = tonumber(string.sub(rest, sep + 1))
+    return clubId, streamId
+end
+
+-- 判断指定社区流是否已挂载到聊天框
+local function IsCommunityStreamAttached(clubId, streamId)
+    local pattern = "Community:" .. tostring(clubId) .. ":" .. tostring(streamId)
+    for i = 1, 50 do
+        local _, name = GetChannelName(i)
+        if name and type(name) == "string" and string.find(name, pattern, 1, true) then return true end
+    end
+    if ChatFrame1 and ChatFrame1.channelList then
+        for _, v in ipairs(ChatFrame1.channelList) do
+            if string.find(tostring(v), pattern, 1, true) then return true end
+        end
+    end
+    return false
+end
+
+-- 将已加入的社区（非公会）流挂载到聊天框。
+local function AttachJoinedCommunityStreams()
+    if not C_Club or type(C_Club.GetSubscribedClubs) ~= "function" then return end
+    local ok, clubs = pcall(C_Club.GetSubscribedClubs)
+    if not ok or type(clubs) ~= "table" then return end
+    local guildClubId = nil
+    if type(C_Club.GetGuildClubId) == "function" then
+        local okG, gid = pcall(C_Club.GetGuildClubId)
+        if okG then guildClubId = gid end
+    end
+    wipe(communityNameById)
+    for _, g in ipairs(clubs) do
+        local clubId = g and (g.clubId or g.id)
+        if clubId and clubId ~= guildClubId then
+            local clubName = g.name or g.shortName or ""
+            communityNameById[clubId] = clubName
+            local okS, streams = pcall(C_Club.GetStreams, clubId)
+            if okS and type(streams) == "table" then
+                for _, s in ipairs(streams) do
+                    local streamId = type(s) == "number" and s or (s and (s.streamID or s.id or s.streamId))
+                    if streamId and not IsCommunityStreamAttached(clubId, streamId) then
+                        pcall(C_Club.AddClubStreamChatChannel, clubId, streamId)
+                    end
+                end
+            end
+        end
+    end
+end
+
+local function RefreshCommunityInfoList()
+    local newList = {}
+    local globalDB = _G.LNuiChatDB and _G.LNuiChatDB.global or {}
+    local communityEnabled = globalDB.communityButtonsEnabled
+    if communityEnabled == nil then communityEnabled = true end
+    if not communityEnabled then
+        if #communityInfoList > 0 then
+            wipe(communityInfoList)
+            return true
+        end
+        return false
+    end
+
+    AttachJoinedCommunityStreams()
+
+    local scanMax = 50
+    if GetNumDisplayChannels then
+        local n = GetNumDisplayChannels()
+        if n and n > scanMax then scanMax = n end
+    end
+    for i = 1, scanMax do
+        local id, name, _, isCommunities = GetChannelName(i)
+        if id and id > 0 and name and type(name) == "string"
+           and (isCommunities or string.sub(name, 1, 10) == "Community:") then
+            local clubId = ParseCommunityChannelName(name)
+            local clubName = clubId and communityNameById[clubId]
+            local label = GetFirstChar(clubName or name)
+            tinsert(newList, {
+                key = "comm_" .. id,
+                text = label,
+                isCommunity = true,
+                channelTarget = id,
+                tooltip = "社区频道：" .. (clubName or name) .. "\n左键：社区频道发言",
+            })
+        end
+    end
+
+    local changed = #newList ~= #communityInfoList
+    if not changed then
+        for k, info in ipairs(newList) do
+            local old = communityInfoList[k]
+            if not old or old.key ~= info.key or old.text ~= info.text or old.channelTarget ~= info.channelTarget then
+                changed = true
+                break
+            end
+        end
+    end
+
+    if changed then
+        wipe(communityInfoList)
+        for _, info in ipairs(newList) do
+            tinsert(communityInfoList, info)
+        end
+        return true
+    end
+    return false
+end
+
+-- 社区频道按钮点击：切换到该社区频道并记录为默认频道（金色流光跟随）
+local function HandleCommunityButtonClick(btn, button, cfg)
+    if button ~= "LeftButton" then return end
+    local num = cfg.channelTarget
+    if not num or num <= 0 then return end
+    if _G.LNuiChat_RecordChatType then _G.LNuiChat_RecordChatType("CHANNEL", num, nil) end
+    OpenChatPreserveText("/" .. num .. " ", "CHANNEL", num)
+end
+
+-- 刷新社区频道快捷按钮（仅当频道列表实际变化时才重建聊天条）
+function ChannelBar:RefreshCommunityButtons()
+    if RefreshCommunityInfoList() then
+        self:ScheduleRebuild()
     end
 end
 
@@ -1207,7 +1302,7 @@ local function CreateButton(cfg, prevBtn)
     if cfg.key == "stats" then btn:RegisterForClicks("LeftButtonUp", "RightButtonUp", "MiddleButtonUp")
     else btn:RegisterForClicks("LeftButtonUp", "RightButtonUp") end
 
-    if cfg.text == "重" then btn.lastClickTime = 0; btn.clickTimer = nil end
+    if cfg.text == "重" then btn.lastClickTime = 0 end
     if cfg.key == "ready" then btn.lastRightClickTime = 0; btn.rightClickTimer = nil end
 
     btn:SetScript("OnClick", function(self, button)
@@ -1227,18 +1322,15 @@ local function CreateButton(cfg, prevBtn)
         if cfg.text == "倒" then HandleCountdownButtonClick(button); return end
         if cfg.key == "ready" then HandleReadyButtonClick(self, button); return end
         if cfg.key == "stats" then HandleStatsButtonClick(button); return end
+        if cfg.isCommunity then HandleCommunityButtonClick(self, button, cfg); return end
         if button == "RightButton" and cfg.rightFunc then cfg.rightFunc()
         elseif cfg.func then cfg.func()
         elseif cfg.cmd and cfg.chatType then
-            -- 【12.1新增】点击频道按钮即记录默认频道
             if _G.LNuiChat_RecordChatType then _G.LNuiChat_RecordChatType(cfg.chatType, nil, nil) end
             OpenChatPreserveText(cfg.cmd, cfg.chatType)
         elseif cfg.cmd then OpenChatPreserveText(cfg.cmd, "SAY") end
     end)
 
-    -- 拖动 / 拖拽排序
-    --   Ctrl + 左键  → 拖动整条
-    --   Ctrl + 右键  → 进入按钮拖拽排序
     btn:SetScript("OnMouseDown", function(self, btn2)
         -- Ctrl + 左键：拖动整条
         if btn2 == "LeftButton" and IsControlKeyDown() then
@@ -1284,13 +1376,8 @@ local function CreateButton(cfg, prevBtn)
 end
 
 -- ==========================================
--- 【12.1新增】智能默认频道金色幻化流光指示器
--- 玩家按回车进入的默认频道，以系统幻化界面同款的待应用流光高亮。
+-- 智能默认频道金色幻化流光指示器
 -- ==========================================
--- common-dropdown-c-button-hover-1 的 2x 图块是 78 × 78，而不是可见框体。
--- 金边顶端位于第 15 行、底端位于第 62 行；两条直边分别覆盖 x=19..58、20..57。
--- 左右直边位于 x=14、63，分别覆盖 y=21..56、20..56（以上均为从 0 开始的像素坐标）。
--- 以像素中心定位，并相对 wow2bg 的实际尺寸换算，避免把 atlas 透明留白算进外框。
 local DROPDOWN_HOVER_EDGE = {
     size = 78,
     top = 15.5,
@@ -1319,13 +1406,11 @@ local function AttachTransmogPendingFX(button)
 
     local parts = {}
 
-    -- 复用原生幻化 PendingFrame 的四边 FlipBook，不叠加另一套静态框体。
     local function AddPart(key, atlas, rows, columns)
         local texture = fx:CreateTexture(nil, "OVERLAY", nil, 1)
         texture:SetAtlas(atlas, false)
         texture:SetDesaturated(true)
         texture:SetVertexColor(1, 0.82, 0.18, 1)
-        -- 加色叠加使流动的亮部显现；不改变下方按钮自身的金边。
         texture:SetBlendMode("ADD")
 
         fx[key] = texture
@@ -1357,7 +1442,6 @@ local function AttachTransmogPendingFX(button)
             leftY = -height * edge.leftCenterY / edge.size
             rightY = -height * edge.rightCenterY / edge.size
         else
-            -- 平直皮肤的边线就在按钮区域内；不套用亮黑 atlas 的透明边距。
             topWidth, bottomWidth = width - 1, width - 1
             topY, bottomY = -0.5, -height + 0.5
             leftHeight, rightHeight = height - 1, height - 1
@@ -1435,7 +1519,6 @@ function ChannelBar:UpdateDefaultIndicator()
         end
     end
 
-    -- 【新增】设置界面可关闭金色流光提示框（默认开启）
     do
         local db = _G.LNuiChatDB
         local globalDB = db and db.global or {}
@@ -1465,19 +1548,49 @@ function ChannelBar:Rebuild()
         if btn then btn:Hide(); btn:SetParent(nil) end
     end
     wipe(activeButtons)
+    RefreshCommunityInfoList()   -- 扫描当前社区频道，供下方插入
 
     local prev = nil
     local count = 0
     local layout = GetLayout()
     local order = GetButtonOrder()   -- 改用存档顺序
+    local communityInserted = false
+
+    -- 判断大脚世界频道按钮本次是否可见（决定社区按钮插入锚点）
+    local worldVisible = false
+    for _, key in ipairs(order) do
+        local cfg = GetCfgByKey(key)
+        if cfg and key == "world" and IsVisible(cfg.key) then
+            worldVisible = true
+            break
+        end
+    end
 
     for _, key in ipairs(order) do
         local cfg = GetCfgByKey(key)
         if cfg and IsVisible(cfg.key) then
+            if worldVisible and key == "world" and not communityInserted then
+                for _, info in ipairs(communityInfoList) do
+                    local cbtn = CreateButton(info, prev)
+                    tinsert(activeButtons, cbtn)
+                    prev = cbtn
+                    count = count + 1
+                end
+                communityInserted = true
+            end
             local btn = CreateButton(cfg, prev)
             tinsert(activeButtons, btn)
             prev = btn
             count = count + 1
+            if not worldVisible and key == "guild" and not communityInserted then
+                for _, info in ipairs(communityInfoList) do
+                    local cbtn = CreateButton(info, prev)
+                    tinsert(activeButtons, cbtn)
+                    prev = cbtn
+                    count = count + 1
+                end
+                communityInserted = true
+            end
         end
     end
 
@@ -1519,11 +1632,9 @@ local channelAbbreviations = {
     {"预创建队伍", "预建"},
 }
 
--- 【内存优化】频道缩写替换用颜色缓存（读条刷屏时不逐条 CreateColor）
 local channelColorCache = {}
 
 local function shortenChannelName(chatFrame, event, msg, playerName, languageName, channelName, playerName2, specialFlags, zoneChannelID, channelIndex, channelBaseName, unused1, unused2, lineID, senderGUID, ...)
-    -- 【12.1.5修复】secret string 内容不可读，跳过过滤避免索引报错
     if type(issecretvalue) == "function" then
         if type(channelName) == "string" then
             local ok, secret = pcall(issecretvalue, channelName)
@@ -1535,8 +1646,6 @@ local function shortenChannelName(chatFrame, event, msg, playerName, languageNam
         end
     end
     if ChannelBar.worldBlockEnabled then
-        -- 【修复】分开检查 channelName 和 channelBaseName，避免 nil 导致报错
-        -- 同时支持 CHAT_MSG_CHANNEL 和 CHAT_MSG_COMMUNITIES_CHANNEL 两种事件
         if channelName and type(channelName) == "string" then
             if str_find(channelName, "大脚世界频道") or str_find(channelName, "BigFootWorldChannel") or str_find(channelName, "BigFoot") then
                 return true
@@ -1551,7 +1660,6 @@ local function shortenChannelName(chatFrame, event, msg, playerName, languageNam
 
     if not channelName or type(channelName) ~= "string" then return false end
 
-    -- 【内存优化】频道颜色对象按 infoType 缓存，读条刷屏时不逐条 CreateColor
     local baseUpper = channelBaseName and type(channelBaseName) == "string" and str_upper(channelBaseName)
     local modified = false
     local channelList = chatFrame and chatFrame.channelList
@@ -1595,13 +1703,17 @@ local function shortenChannelName(chatFrame, event, msg, playerName, languageNam
     return false
 end
 
--- 初始化
--- 【12.1防护】事件与过滤器仅注册一次；读条重复执行插件代码时跳过，
--- 避免 ChatFrame_AddMessageEventFilter 同函数重复注册导致每条消息被处理两遍
 if not ChannelBar.lnuiEventsSet then
     ChannelBar.lnuiEventsSet = true
     ChannelBar:RegisterEvent("ADDON_LOADED")
     ChannelBar:RegisterEvent("PLAYER_LOGIN")
+    local communityRefreshEvents = {
+        "CHANNEL_LEFT",
+        "PLAYER_ENTERING_WORLD",
+    }
+    for _, e in ipairs(communityRefreshEvents) do
+        pcall(function() ChannelBar:RegisterEvent(e) end)
+    end
 
     ChannelBar:SetScript("OnEvent", function(self, event, name)
     if event == "ADDON_LOADED" and name == addonName then
@@ -1622,12 +1734,25 @@ if not ChannelBar.lnuiEventsSet then
         local scale = db.scale or 1
         self:SetScale(scale)
     elseif event == "PLAYER_LOGIN" then
-        -- 【修复】使用更标准的 ChatFrame_AddMessageEventFilter，并增加社区频道事件
-        -- 大秘境中可能通过 CHAT_MSG_COMMUNITIES_CHANNEL 转发世界频道消息
         local events = {"CHAT_MSG_CHANNEL", "CHAT_MSG_COMMUNITIES_CHANNEL"}
         for _, e in ipairs(events) do
             ChatFrame_AddMessageEventFilter(e, shortenChannelName)
         end
+        C_Timer.After(2, function() self:RefreshCommunityButtons() end)
+        do
+            local pollCount = 0
+            local pollTicker = C_Timer.NewTicker(2, function()
+                pollCount = pollCount + 1
+                self:RefreshCommunityButtons()
+                if pollCount >= 10 then
+                    if pollTicker then pollTicker:Cancel() end
+                end
+            end)
+        end
+    elseif event == "PLAYER_ENTERING_WORLD" then
+        C_Timer.After(1.5, function() self:RefreshCommunityButtons() end)
+    elseif event == "CHANNEL_LEFT" then
+        self:RefreshCommunityButtons()
     end
     end)
 end

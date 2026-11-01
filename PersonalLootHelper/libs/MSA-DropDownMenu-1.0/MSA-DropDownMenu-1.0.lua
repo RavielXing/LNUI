@@ -1,3 +1,4 @@
+local IsAddOnLoaded = IsAddOnLoaded or C_AddOns.IsAddOnLoaded
 --- MSA-DropDownMenu-1.0 - DropDown menu for non-Blizzard addons
 --- Copyright (c) 2016-2024, Marouan Sabbagh <mar.sabbagh@gmail.com>
 --- All Rights Reserved.

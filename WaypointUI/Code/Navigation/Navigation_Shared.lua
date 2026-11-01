@@ -1,10 +1,12 @@
+local IsAddOnLoaded = IsAddOnLoaded or C_AddOns.IsAddOnLoaded
+local LoadAddOn = LoadAddOn or C_AddOns.LoadAddOn
 local env = select(2, ...)
 local Navigation_Preload = env.modules:Import("@\\Navigation\\Preload")
 local Navigation_Shared = env.modules:New("@\\Navigation\\Shared")
 local HBD = LibStub("HereBeDragons-2.0")
 
 local IsAddOnLoaded = C_AddOns.IsAddOnLoaded
-local GetAddOnEnableState = C_AddOns.GetAddOnEnableState
+local GetAddOnEnableState = GetAddOnEnableState or function(character, name) return C_AddOns.GetAddOnEnableState(name, character) end
 local LoadAddOn = C_AddOns.LoadAddOn
 local GetBestMapForUnit = C_Map.GetBestMapForUnit
 local GetMapInfo = C_Map.GetMapInfo

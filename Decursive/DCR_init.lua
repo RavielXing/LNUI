@@ -1,3 +1,4 @@
+local GetAddOnMetadata = GetAddOnMetadata or C_AddOns.GetAddOnMetadata
 
 local addonName, T = ...;
 -- big ugly scary fatal error message display function {{{

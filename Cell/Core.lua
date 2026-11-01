@@ -1,17 +1,7 @@
+local GetAddOnMetadata = GetAddOnMetadata or C_AddOns.GetAddOnMetadata
 ---@class Cell
 local Cell = select(2, ...)
 _G.Cell = Cell
-
----@class Cell
----@field defaults table
----@field frames table
----@field vars table
----@field snippetVars table
----@field funcs CellFuncs
----@field iFuncs CellIndicatorFuncs
----@field bFuncs CellUnitButtonFuncs
----@field uFuncs CellUtilityFuncs
----@field animations CellAnimations
 
 Cell.defaults = {}
 Cell.frames = {}
@@ -38,18 +28,6 @@ Cell.MIN_INDICATORS_VERSION = 275
 Cell.MIN_DEBUFFS_VERSION = 275
 Cell.MIN_QUICKASSIST_VERSION = 275
 
--- Patch 12.0.0+ Secret Value Testing CVars (use in-game to force restrictions):
--- /run SetCVar("secretCombatRestrictionsForced", 1)
--- /run SetCVar("secretEncounterRestrictionsForced", 1)
--- /run SetCVar("secretChallengeModeRestrictionsForced", 1)
--- /run SetCVar("secretPvPMatchRestrictionsForced", 1)
--- Reset: /run SetCVar("secretCombatRestrictionsForced", 0)
-
--- fix from MiliUI: 原本看的是全域 debugMode，整個套組沒有人設它，所有 F.Debug 都是死的。
--- 改接除錯主控台（Modules/General/DebugConsole.lua）的「其他」分類。
--- 有明確歸屬的呼叫點直接寫 F.Log("<分類>", ...)；table 參數只記 "<table>"，不再 dump；
--- 不再執行 function 參數。
--- F.Log 先放一支空的佔位，主控台那支檔案載入後會蓋掉；萬一它沒載入，呼叫點也不會因此報錯。
 function F.Log() end
 
 function F.Debug(...)
@@ -169,14 +147,7 @@ local eventFrame = CreateFrame("Frame")
 eventFrame:RegisterEvent("VARIABLES_LOADED")
 eventFrame:RegisterEvent("ADDON_LOADED")
 eventFrame:RegisterEvent("PLAYER_LOGIN")
--- eventFrame:RegisterEvent("LOADING_SCREEN_DISABLED")
 
--- function eventFrame:LOADING_SCREEN_DISABLED()
---     if not InCombatLockdown() and not UnitAffectingCombat("player") then
---         F.Debug("|cffbbbbbbLOADING_SCREEN_DISABLED: |cffff7777collectgarbage")
---         collectgarbage("collect")
---     end
--- end
 
 function eventFrame:VARIABLES_LOADED()
     SetCVar("predictedHealth", 1)
@@ -262,12 +233,6 @@ function eventFrame:ADDON_LOADED(arg1)
             }
         end
 
-        -- fix from MiliUI: click-casting hints is newer than the block above, so it has
-        -- to be topped up separately or existing databases never get it. Per KEY, not per
-        -- table: options added after the tool shipped would otherwise never reach anyone
-        -- who already has the table.
-        -- The VALUES live with the tool (Utilities/ClickCastingHints.lua) so that this and
-        -- its "restore defaults" button cannot disagree about what default means.
         do
             if type(CellDB["tools"]["clickCastingHints"]) ~= "table" then
                 CellDB["tools"]["clickCastingHints"] = {}
@@ -275,35 +240,16 @@ function eventFrame:ADDON_LOADED(arg1)
             local t = CellDB["tools"]["clickCastingHints"]
             local d = Cell.defaults.clickCastingHints
 
-            -- fix from MiliUI: one-off migration off the old drag-and-magnet model. That one
-            -- stored `anchor` (an {x, y} offset from CellAnchorFrame, or false for "dragged
-            -- away"), `myAnchor` (which corner of the bar the offset described) and ONE
-            -- `orientation`. The new one stores a side + direction + gap PER GROUP TYPE and
-            -- computes the position from where the unit buttons actually are.
-            --
-            -- ⚠ The gate is "no `attach` key in a table that already has something in it".
-            -- A brand-new database is an empty table and gets the defaults from the loops
-            -- below, so it must not take this branch. Deliberately NOT a dbRevision bump:
-            -- this is one tool's own key, and Cell's revision carries migrations that have
-            -- nothing to do with it.
             if t["attach"] == nil and next(t) ~= nil then
                 local a = t["anchor"]
                 local hasOffset = type(a) == "table" and type(a[1]) == "number" and type(a[2]) == "number"
                 local oldOrientation = type(t["orientation"]) == "string" and t["orientation"] or nil
 
-                -- Still on the shipped placement: there is nothing of the player's to carry
-                -- over, so take the new defaults. Both historical offsets count -- {-13, -17}
-                -- was the default with myAnchor TOPRIGHT, {-139, -17} the older one that
-                -- described the TOPLEFT corner.
                 local untouched = t["snap"] == true and hasOffset
                     and (oldOrientation == nil or oldOrientation == "right-to-left")
                     and a[2] == -17 and (a[1] == -13 or a[1] == -139)
 
                 if not untouched then
-                    -- They arranged this themselves. Keep the direction they picked in BOTH
-                    -- contexts -- there was only one setting, so there is no way to tell
-                    -- which group type they had in mind -- and let the new side and gap
-                    -- defaults fill in underneath (the per-key top-up below does that).
                     if oldOrientation then
                         t["attach"] = {
                             ["party"] = {["orientation"] = oldOrientation},
@@ -312,24 +258,11 @@ function eventFrame:ADDON_LOADED(arg1)
                     end
 
                     if t["snap"] ~= true or a == false then
-                        -- already free-standing (snap off, or anchor == false, which is what
-                        -- the old model wrote when the bar was dragged away): `position` is
-                        -- still a valid screen position, so leave it exactly as it is
                         t["snap"] = false
                     elseif hasOffset then
-                        -- Snapped to an offset of their own. It CANNOT be turned into a
-                        -- screen position here: the offset is relative to CellAnchorFrame
-                        -- and nothing has a resolvable rect at ADDON_LOADED. So hand the old
-                        -- numbers to the tool, which replays the SetPoint once it does have
-                        -- one, saves the result as an ordinary free position and drops this
-                        -- key (ClickCastingHints.lua's ConsumeLegacyAnchor). The bar stays
-                        -- put; it just stops following Cell until they tick the box again.
                         t["legacyAnchor"] = {a[1], a[2], type(t["myAnchor"]) == "string" and t["myAnchor"] or "TOPLEFT"}
                         t["snap"] = false
                     end
-                    -- anything left (snap on, anchor unreadable) is not a state the old model
-                    -- could write. There is no position of theirs to preserve, so leave the
-                    -- attachment on and let the new defaults place the bar.
                 end
 
                 t["anchor"] = nil
@@ -345,10 +278,6 @@ function eventFrame:ADDON_LOADED(arg1)
 
             if type(t["position"]) ~= "table" then t["position"] = {} end
 
-            -- attach is nested two deep: top up PER CONTEXT and then per key, so a context
-            -- or an option added after the tool shipped still reaches a database that
-            -- already has the other one -- and so the migration above can write just the
-            -- direction and let the rest arrive here.
             if type(t["attach"]) ~= "table" then t["attach"] = {} end
             for context, values in pairs(d["attach"]) do
                 if type(t["attach"][context]) ~= "table" then t["attach"][context] = {} end
@@ -365,8 +294,6 @@ function eventFrame:ADDON_LOADED(arg1)
             end
         end
 
-        -- fix from MiliUI: party targets, topped up per key for the same reason as above.
-        -- The VALUES live with the tool (Utilities/PartyTargets.lua).
         do
             if type(CellDB["tools"]["partyTargets"]) ~= "table" then
                 CellDB["tools"]["partyTargets"] = {}
@@ -377,8 +304,6 @@ function eventFrame:ADDON_LOADED(arg1)
                 if type(value) ~= "table" and type(t[key]) ~= type(value) then t[key] = value end
             end
 
-            -- colours are a nested table: top up PER COLOUR, so a palette added after the
-            -- tool shipped still reaches a database that already has the others
             if type(t["colors"]) ~= "table" then t["colors"] = {} end
             for key, value in pairs(d["colors"]) do
                 if type(t["colors"][key]) ~= "table" then t["colors"][key] = F.Copy(value) end
@@ -623,25 +548,7 @@ function eventFrame:ADDON_LOADED(arg1)
 
         -- raid debuffs ---------------------------------------------------------------------------
         if type(CellDB["raidDebuffs"]) ~= "table" then CellDB["raidDebuffs"] = {} end
-        -- CellDB["raidDebuffs"] = {
-        --     [instanceId] = {
-        --         ["general"] = {
-        --             [spellId] = {order, glowType, glowColor},
-        --         },
-        --         [bossId] = {
-        --             [spellId] = {order, glowType, glowColor},
-        --         },
-        --     }
-        -- }
 
-        -- if type(CellDB["cleuAuras"]) ~= "table" then CellDB["cleuAuras"] = {} end
-        -- I.UpdateCleuAuras(CellDB["cleuAuras"])
-
-        -- if type(CellDB["cleuGlow"]) ~= "table" then
-        --     CellDB["cleuGlow"] = {"Pixel", {{0, 1, 1, 1}, 9, 0.25, 8, 2}}
-        -- end
-
-        -- targetedSpells -------------------------------------------------------------------------
         if type(CellDB["targetedSpellsList"]) ~= "table" then
             CellDB["targetedSpellsList"] = I.GetDefaultTargetedSpellsList()
         end
@@ -683,35 +590,6 @@ function eventFrame:ADDON_LOADED(arg1)
         Cell.loaded = true
         Cell.Fire("AddonLoaded")
     end
-
-    -- omnicd -------------------------------------------------------------------------------------
-    -- if arg1 == "OmniCD" then
-    --     omnicdLoaded = true
-
-    --     local E = OmniCD[1]
-    --     tinsert(E.unitFrameData, 1, {
-    --         [1] = "Cell",
-    --         [2] = "CellPartyFrameMember",
-    --         [3] = "unitid",
-    --         [4] = 1,
-    --     })
-
-    --     local function UnitFrames()
-    --         if not E.customUF.optionTable.Cell then
-    --             E.customUF.optionTable.Cell = "Cell"
-    --             E.customUF.optionTable.enabled.Cell = {
-    --                 ["delay"] = 1,
-    --                 ["frame"] = "CellPartyFrameMember",
-    --                 ["unit"] = "unitid",
-    --             }
-    --         end
-    --     end
-    --     hooksecurefunc(E, "UnitFrames", UnitFrames)
-    -- end
-
-    -- if cellLoaded and omnicdLoaded then
-    --     eventFrame:UnregisterEvent("ADDON_LOADED")
-    -- end
 end
 
 Cell.vars.raidSetup = {
@@ -905,32 +783,7 @@ function eventFrame:PLAYER_ENTERING_WORLD(isInitialLogin, isReloadingUi)
         end
     end
 
-    -- fix from MiliUI: no first-run "create a Healers indicator?" popup -- the row is part of
-    -- the layout template now (Defaults/Layout_Defaults.lua). `/cell healers` still opens it.
 end
-
--- REVIEW:
--- local function RegisterGlobalClickCastings()
---     ClickCastFrames = ClickCastFrames or {}
-
---     if ClickCastFrames then
---         for frame, options in pairs(ClickCastFrames) do
---             F.RegisterFrame(frame)
---         end
---     end
-
---     ClickCastFrames = setmetatable({}, {__newindex = function(t, k, v)
---         if v == nil or v == false then
---             F.UnregisterFrame(k)
---         else
---             F.RegisterFrame(k)
---         end
---     end})
-
---     F.IterateAllUnitButtons(function (b)
---         ClickCastFrames[b] = true
---     end)
--- end
 
 local function UpdateSpecVars()
     Cell.vars.playerSpecID, Cell.vars.playerSpecName, _, Cell.vars.playerSpecIcon, Cell.vars.playerSpecRole = GetSpecializationInfo(GetSpecialization())
@@ -1035,10 +888,6 @@ checkSpecFrame:SetScript("OnEvent", function()
     eventFrame:ACTIVE_TALENT_GROUP_CHANGED()
 end)
 
--- ACTIVE_TALENT_GROUP_CHANGED fires twice
--- PLAYER_SPECIALIZATION_CHANGED fires when level up
--- ACTIVE_PLAYER_SPECIALIZATION_CHANGED only fires when player manually change spec
--- NOTE: ACTIVE_TALENT_GROUP_CHANGED fires before PLAYER_LOGIN, but can't GetSpecializationInfo before PLAYER_LOGIN
 local prevSpec
 function eventFrame:ACTIVE_TALENT_GROUP_CHANGED()
     -- not in combat
@@ -1120,12 +969,6 @@ function SlashCmdList.CELL(msg, editbox)
             P.ClearPoints(Cell.frames.buffTrackerFrame)
             Cell.frames.buffTrackerFrame:SetPoint("BOTTOMLEFT", CellParent, "CENTER")
             CellDB["tools"]["buffTracker"][4] = {}
-            -- fix from MiliUI: click-casting hints. Unlike the tools above, this one has no
-            -- position of its own until somebody unticks "attach" -- attached, it is
-            -- computed from where the unit buttons are. So "reset position" throws the
-            -- stored free position away AND turns the attachment back on: the alternative
-            -- is leaving the bar detached in the middle of the screen, which is the state a
-            -- reset is supposed to rescue the player from.
             CellDB["tools"]["clickCastingHints"]["position"] = {}
             CellDB["tools"]["clickCastingHints"]["legacyAnchor"] = nil
             CellDB["tools"]["clickCastingHints"]["snap"] = true
@@ -1181,16 +1024,6 @@ function SlashCmdList.CELL(msg, editbox)
         else
             F.Print(L["A 0-40 integer is required."])
         end
-
-    -- elseif command == "buff" then
-    --     rest = tonumber(rest:format("%d"))
-    --     if rest and rest > 0 then
-    --         CellDB["tools"]["buffTracker"][3] = rest
-    --         F.Print(string.format(L["Buff Tracker icon size is set to %d."], rest))
-    --         Cell.Fire("UpdateTools", "buffTracker")
-    --     else
-    --         F.Print(L["A positive integer is required."])
-    --     end
 
     else
         F.Print(L["Available slash commands"]..":\n"..

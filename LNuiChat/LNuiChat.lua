@@ -1,7 +1,6 @@
-local string_gsub, table_insert, table_concat, date, type, tostring, print, pcall, ipairs, pairs, select, math, strsub, time, difftime, tContains, GetUnitSpeed, IsFalling, IsFlying, IsSwimming, StaticPopupDialogs, StaticPopup_Show =
-      string.gsub, table.insert, table.concat, date, type, tostring, print, pcall, ipairs, pairs, select, math, string.sub, time, difftime, tContains, GetUnitSpeed, IsFalling, IsFlying, IsSwimming, StaticPopupDialogs, StaticPopup_Show
+local string_gsub, table_insert, table_concat, type, tostring, pcall, ipairs, select, math, strsub =
+      string.gsub, table.insert, table.concat, type, tostring, pcall, ipairs, select, math, string.sub
 local GetChannelName = GetChannelName
-local UnitAffectingCombat = UnitAffectingCombat
 local IsInInstance = IsInInstance
 local IsInGroup = IsInGroup
 local IsInRaid = IsInRaid
@@ -12,11 +11,6 @@ local ChatFrame_OpenChat = ChatFrame_OpenChat
 local DEFAULT_CHAT_FRAME = DEFAULT_CHAT_FRAME
 local SELECTED_CHAT_FRAME = SELECTED_CHAT_FRAME
 local C_Timer = C_Timer
-local C_ChallengeMode = C_ChallengeMode
-local C_Scenario = C_Scenario
-local C_PartyInfo = C_PartyInfo
-local C_ChatInfo = C_ChatInfo
-local GetTime = GetTime
 local NUM_CHAT_WINDOWS = NUM_CHAT_WINDOWS or 10
 local string_lower = string.lower
 local string_find = string.find
@@ -26,19 +20,9 @@ local string_gmatch = string.gmatch
 local wipe = table.wipe
 local CreateFrame = CreateFrame
 local strupper = string.upper
-
--- 【12.1 加载机制防护】运行时状态表挂在全局上：
--- 12.x 客户端在切换地图/进出副本等读条场景会重新执行插件代码，local 状态会
--- 全部丢失、钩子与过滤器会重复叠加（每过一次读条多套处理，开销呈倍数累积）。
--- 该表在本次会话内跨执行存活（/reload 时随 Lua 环境一并重置，属正常重载）。
 local LNRT = _G.LNuiChatRT or {}
 _G.LNuiChatRT = LNRT
 
--- 【12.1修复】不再在加载期缓存 ChatEdit_UpdateHeader 本地引用：
--- 12.x 客户端会在插件加载后才创建/替换该全局函数，旧引用可能指向旧实现，
--- 导致频道已切换、输入框前缀颜色却不刷新（与角色密语后按 Tab 偶现颜色
--- 不同步的根因之一）。此处调用时动态解析，并直接按 ChatTypeInfo 同步
--- 头部颜色作双保险，与客户端内部实现彻底解耦。
 local function SafeChatEditUpdateHeader(editBox)
     if not editBox then return end
     local updateHeader = _G.ChatEdit_UpdateHeader
@@ -91,8 +75,6 @@ end
 -- 第一部分：聊天输入框位置调整
 -- ========================================================================================================================
 function _G.LNuiChat_UpdateInputPosition(chatInput)
-    -- 未指定输入框时优先取当前可见的（其他聊天窗口的输入框被打开时，
-    -- 系统会把它锚定到自己所属聊天窗口，需要一并纠正）
     if not chatInput then
         if DEFAULT_CHAT_FRAME and DEFAULT_CHAT_FRAME.editBox and DEFAULT_CHAT_FRAME.editBox:IsVisible() then
             chatInput = DEFAULT_CHAT_FRAME.editBox
@@ -142,9 +124,6 @@ function _G.LNuiChat_UpdateInputPosition(chatInput)
         chatInput:SetPoint("BOTTOM", _G.ChatFrame1, "BOTTOM", -5, offsetY)
         if chatFrameWidth > 100 then chatInput:SetWidth(chatFrameWidth) end
     end
-
-    local originalHeight = chatInput:GetHeight()
-    chatInput:SetHeight(originalHeight)
 end
 
 -- 任意聊天窗口的输入框显示/切换频道时，系统会重新把它锚定到所属聊天窗口，
@@ -285,7 +264,7 @@ local originalCustomTabPressed = ChatEdit_CustomTabPressed
 local function LNuiChat_CustomTabPressed(editBox)
     if not editBox then return end
     local text = tostring(editBox:GetText() or "")
-    -- 输入以 "/" 开头时，交回原始处理（自动完成命令等）
+    -- 输入以 "/" 开头时，交回原始处理
     if strsub(text, 1, 1) == "/" then
         if originalCustomTabPressed then
             securecall(originalCustomTabPressed, editBox)
@@ -301,7 +280,7 @@ local function LNuiChat_CustomTabPressed(editBox)
     local function SwitchToChannel(j)
         editBox:SetAttribute("chatType", cycles[j].chatType)
         SafeChatEditUpdateHeader(editBox)
-        -- 【12.1新增】TAB 切换频道立即记录，金色流光实时跟随
+        -- TAB 切换频道立即记录，金色流光实时跟随
         if _G.LNuiChat_RecordChatType then
             local ct = editBox:GetAttribute("chatType")
             local chT, tT
@@ -311,7 +290,6 @@ local function LNuiChat_CustomTabPressed(editBox)
         end
     end
 
-    -- 在 [from, to] 区间内找第一个可用频道并切换
     local function TrySwitchRange(from, to)
         for j = from, to do
             if cycles[j].use(cycles[j], editBox) then
@@ -332,21 +310,16 @@ local function LNuiChat_CustomTabPressed(editBox)
     end
 
     if currIndex then
-        -- 普通频道：从下一个开始顺序查找，末尾回绕到开头（含自身，保证总有可用频道）
+        -- 普通频道：从下一个开始顺序查找，末尾回绕到开头
         local startIndex = (currChatType == "CHANNEL") and currIndex or (currIndex + 1)
         handled = TrySwitchRange(startIndex, cycleCount)
         if not handled then
             handled = TrySwitchRange(1, currIndex)
         end
     else
-        -- 【12.1修复】当前为密语（WHISPER / BN_WHISPER）等不在循环表中的频道时，
-        -- 不再落回原生处理：原生在密语状态下是轮换密语目标而非切换频道，
-        -- 且在 12.x 重构后的输入框上偶发只改频道属性、不同步头部颜色。
-        -- 改为从头切换频道，保证 Tab 行为与颜色刷新始终确定一致。
         handled = TrySwitchRange(1, cycleCount)
     end
 
-    -- 如果我们没有处理，则调用原始 TAB 功能
     if not handled then
         if originalCustomTabPressed then
             securecall(originalCustomTabPressed, editBox)
@@ -358,7 +331,6 @@ local function InitializeTabSwitch()
     if LNRT.tabSwitchHooked then return end
     LNRT.tabSwitchHooked = true
 
-    -- 接管全局 ChatEdit_CustomTabPressed，确保 TAB 优先执行我们的逻辑
     if ChatEdit_CustomTabPressed ~= LNuiChat_CustomTabPressed then
         originalCustomTabPressed = ChatEdit_CustomTabPressed
         ChatEdit_CustomTabPressed = LNuiChat_CustomTabPressed
@@ -395,7 +367,6 @@ local function InitializeChatLinkTooltip()
         if chatFrame and not chatFrame.lnuiLinkHooked then
             chatFrame.lnuiLinkHooked = true
             pcall(function()
-                -- 保留其他聊天类插件已注册的超链接处理逻辑。
                 chatFrame:HookScript("OnHyperlinkEnter", OnHyperlinkEnter)
                 chatFrame:HookScript("OnHyperlinkLeave", OnHyperlinkLeave)
             end)
@@ -492,11 +463,6 @@ end
 local function ChatEmoteFilter(_, _, msg, ...)
     if not msg or msg == "" then return false, msg, ... end
     if not fmtstring then return false, msg, ... end
-    if not string_find(msg, "{", 1, true) then return false, msg, ... end
-    -- 单一保护性检查（原实现先 pcall 检查、再 SafeCopy 重复检查，读条刷屏时开销翻倍）
-    if not pcall(function() msg:gsub("", "") end) then return false, msg, ... end
-
-    -- 只跑一次 gsub；未发生替换时直接原样返回，不再复制参数表
     local ok, result, replacements = pcall(string_gsub, msg, "({[^}]+})", function(match)
         return emotePatterns[match] or match
     end)
@@ -543,8 +509,6 @@ local function RegisterEmoteFilter()
 end
 
 function _G.LNuiChatEmote.Init()
-    -- 【12.1防护】轻量初始化：只构建表情替换表并注册消息过滤器（幂等）。
-    -- 表情面板的 60+ 图标框体改为首次打开时惰性创建，登录阶段不再占用内存。
     if LNRT.emoteFilterRegistered then return end
     local chatFrame = DEFAULT_CHAT_FRAME
     local _, fontSize = chatFrame:GetFont()
@@ -558,7 +522,6 @@ local listIconSize = 20
 
 local function EnsureEmoteFrame()
     if EmoteTableFrame then return EmoteTableFrame end
-    -- 【12.1防护】复用已存在的同名面板，避免读条重复执行时新建整套图标框体
     local existing = _G.LNuiChatEmoteFrame
     if existing then
         EmoteTableFrame = existing
@@ -835,6 +798,13 @@ local EmoteList = {
   {token="lean", zh="倚靠", en="lean", py="yikao yk"},
 }
 
+for _, e in ipairs(EmoteList) do
+    e._tok = string_lower(e.token or "")
+    e._en  = string_lower(e.en or "")
+    e._zh  = string_lower(e.zh or "")
+    e._py  = string_lower(e.py or "")
+end
+
 local filteredIndices = {}
 local MAX_BUTTONS = 30
 local emoteButtons = {}
@@ -849,10 +819,10 @@ local function UpdateEmoteList(query)
         query = string_lower(query)
         local asciiQuery = string.match(query, "^[a-z0-9]+$")
         for idx, e in ipairs(EmoteList) do
-            local tok = string_lower(e.token or "")
-            local en = string_lower(e.en or "")
-            local zh = string_lower(e.zh or "")
-            local py = string_lower(e.py or "")
+            local tok = e._tok
+            local en = e._en
+            local zh = e._zh
+            local py = e._py
             local matched = false
 
             if asciiQuery then
@@ -1045,16 +1015,10 @@ function _G.LNuiChatEmoteSearch.Toggle()
 end
 
 -- ========================================================================================================================
--- 第八部分：智能默认频道（回车进入频道记忆）【12.1 新增】
--- 规则：
---   1. 加入队伍后按回车，默认进入小队频道；加入团队后按回车，默认进入团队频道
---   2. 玩家手动切换频道（频道条按钮 / TAB / 斜杠命令）并发送后，记录该频道，
---      下次按回车沿用记录的频道
---   3. 当前默认频道在聊天条上以系统幻化同款金色流光高亮提示
+-- 第八部分：智能默认频道
 -- ========================================================================================================================
 local UnitName, GetRealmName = UnitName, GetRealmName
 
--- 【12.1防护】智能频道状态存于全局表，跨读条重复执行存活（/reload 时随环境重置）
 local smartDefault = _G.LNuiChat_SmartState or {
     hooked = false,        -- 钩子是否已安装
     skipNextApply = false, -- 本次打开为显式指定频道（按钮/斜杠/密语标签），跳过智能切换
@@ -1070,7 +1034,6 @@ local SMART_RECORDABLE = {
     CHANNEL = true, WHISPER = true, BN_WHISPER = true,
 }
 
--- 角色独立存储（与 ChannelBarSettings 的 charKey 规则一致）
 local function GetSmartCharDB()
     local player = UnitName("player")
     if not player or player == "" then return nil end
@@ -1095,7 +1058,6 @@ local function SaveChatType(chatType, channelTarget, tellTarget)
     cdb.lastTellTarget = tellTarget
 end
 
--- 记忆的频道在当前环境下是否可用
 local function IsChatTypeUsable(chatType, channelTarget, tellTarget)
     if chatType == "SAY" or chatType == "YELL" then return true end
     if chatType == "PARTY" then return IsInGroup() end
@@ -1113,7 +1075,6 @@ local function IsChatTypeUsable(chatType, channelTarget, tellTarget)
     return false
 end
 
--- 【12.1新增】自动切换频道功能总开关：默认开启，可在设置界面关闭
 local function IsSmartDefaultEnabled()
     local db = _G.LNuiChatDB
     local enabled = db and db.global and db.global.smartDefaultEnabled
@@ -1122,13 +1083,11 @@ local function IsSmartDefaultEnabled()
 end
 _G.LNuiChat_IsSmartDefaultEnabled = IsSmartDefaultEnabled
 
--- 计算玩家按回车时应进入的频道：记忆频道 > 团队 > 小队 > 说
 local function GetDesiredChatType()
     local chatType, channelTarget, tellTarget = GetSavedChatType()
     if chatType and SMART_RECORDABLE[chatType] and IsChatTypeUsable(chatType, channelTarget, tellTarget) then
         return chatType, channelTarget, tellTarget
     end
-    -- 【12.1】自动切换频道关闭时，进队/进团不再影响默认频道（金色流光保持记忆频道或"说"）
     if IsSmartDefaultEnabled() then
         if IsInRaid() then return "RAID", nil, nil end
         if IsInGroup() then return "PARTY", nil, nil end
@@ -1136,7 +1095,6 @@ local function GetDesiredChatType()
     return "SAY", nil, nil
 end
 
--- 频道类型 -> 聊天条按钮 key（用于金色流光提示）
 local function ResolveButtonKey(chatType, channelTarget)
     if chatType == "SAY" then return "say" end
     if chatType == "YELL" then return "yell" end
@@ -1145,13 +1103,18 @@ local function ResolveButtonKey(chatType, channelTarget)
     if chatType == "INSTANCE_CHAT" then return "instance" end
     if chatType == "GUILD" or chatType == "OFFICER" then return "guild" end
     if chatType == "CHANNEL" and channelTarget then
-        local _, name = GetChannelName(tonumber(channelTarget) or channelTarget)
+        local num = tonumber(channelTarget) or channelTarget
+        local _, name = GetChannelName(num)
         if name then
             if string_find(name, "大脚世界频道") or string_find(name, "BigFoot") then return "world" end
             if string_find(name, "新手") then return "newbie" end
             if string_find(name, "综合") then return "general" end
             if string_find(name, "交易") then return "trade" end
             if string_find(name, "寻求组队") then return "lfg" end
+            if _G.ChannelBar and _G.ChannelBar.IsCommunityChannelNumber
+               and _G.ChannelBar:IsCommunityChannelNumber(num) then
+                return "comm_" .. num
+            end
         end
     end
     return nil
@@ -1168,17 +1131,13 @@ local function RefreshSmartIndicator()
     end
 end
 
--- 供 ChannelBar 查询当前默认频道对应的按钮 key
 _G.LNuiChat_GetSmartDefault = function()
     local chatType, channelTarget = GetDesiredChatType()
     return ResolveButtonKey(chatType, channelTarget)
 end
 
--- 设置界面切换"自动切换频道"开关时调用：立即同步金色流光提示
 _G.LNuiChat_OnSmartDefaultToggled = function(enabled)
     if not enabled then
-        -- 关闭时清除进队/进团自动写入的小队/团队记忆，
-        -- 避免流光继续停留在小队/团队按钮上
         local savedType = GetSavedChatType()
         if savedType == "PARTY" or savedType == "RAID" or savedType == "RAID_WARNING" then
             SaveChatType("SAY", nil, nil)
@@ -1187,14 +1146,11 @@ _G.LNuiChat_OnSmartDefaultToggled = function(enabled)
     RefreshSmartIndicator()
 end
 
--- 输入框打开时应用智能默认频道（12.0 安全调用规则）
 local function ApplySmartDefault(editBox)
     if not editBox then return end
-    -- 【12.1新增】自动切换频道功能已关闭时，不干预输入框频道
     if not IsSmartDefaultEnabled() then return end
     local curType = editBox:GetAttribute("chatType")
 
-    -- 已显式指定目标频道（点击频道按钮、密语标签、斜杠前缀打开）时不干预
     if curType == "WHISPER" or curType == "BN_WHISPER" then
         local t = editBox:GetAttribute("tellTarget")
         if t and t ~= "" then return end
@@ -1222,7 +1178,6 @@ local function ApplySmartDefault(editBox)
     SafeChatEditUpdateHeader(editBox)
 end
 
--- 记录频道选择（SendChatMessage 钩子与聊天条按钮共用）
 local function RecordChatType(chatType, channelTarget, tellTarget)
     if not chatType or not SMART_RECORDABLE[chatType] then return end
     SaveChatType(chatType, channelTarget, tellTarget)
@@ -1234,10 +1189,6 @@ local function HookSmartDefault()
     if smartDefault.hooked then return end
     smartDefault.hooked = true
 
-    -- 【12.1】发送消息时记录真实频道。SendChatMessage 是 12.1 确认的底层发送 API，
-    -- 收到的是最终发送频道，且触发时输入框尚未隐藏/重置。
-    -- 仅记录来自聊天输入框的发送（输入框仍显示即可，发送瞬间焦点可能已被清除），
-    -- 避免属性通报等插件直接调用造成的误记录。
     pcall(hooksecurefunc, "SendChatMessage", function(_, chatType, _, target)
         if not chatType or not SMART_RECORDABLE[chatType] then return end
         local eb = ChatEdit_GetActiveWindow and ChatEdit_GetActiveWindow()
@@ -1260,7 +1211,6 @@ local function HookSmartDefault()
         RecordChatType(chatType, channelTarget, tellTarget)
     end)
 
-    -- 补充：若客户端存在 ChatEdit_ParseText（解析完成、尚未发送）则一并记录
     pcall(hooksecurefunc, "ChatEdit_ParseText", function(editBox)
         if not editBox then return end
         local chatType = editBox:GetAttribute("chatType")
@@ -1276,7 +1226,6 @@ local function HookSmartDefault()
         RecordChatType(chatType, channelTarget, tellTarget)
     end)
 
-    -- 显式指定频道的打开方式（频道条按钮 / "/x " 前缀 / 密语标签），跳过智能默认
     local function MarkExplicit()
         smartDefault.skipNextApply = true
         C_Timer.After(0, function() smartDefault.skipNextApply = false end)
@@ -1288,13 +1237,6 @@ local function HookSmartDefault()
         if text and strsub(text, 1, 1) == "/" then MarkExplicit() end
     end)
 
-    -- 【12.4修复】12.x 客户端重构聊天输入框后，"/g " 空格切换不再经过
-    -- ChatEdit_SetChatTypeFromSlashCommand 等旧全局函数（FrameXML 已整体迁入
-    -- AddOns，旧钩子在新客户端完全不触发，故 12.4 初版方案无效）。
-    -- 改为监听输入框文本变化：原生解析掉 "/频道 " 前缀的瞬间会清空文本、
-    -- 同步改写 chatType 属性。以"上一帧文本是斜杠命令、本帧已被消费"这一
-    -- 可观察特征判定切换成功，立即写入频道记忆，金色流光实时跟随。
-    -- 该特征由按键序列直接推导，与客户端内部实现解耦，各版本客户端通用。
     do
         local lastTextByBox = setmetatable({}, { __mode = "k" })
 
@@ -1315,9 +1257,6 @@ local function HookSmartDefault()
         local function OnEditBoxTextChanged(editBox)
             local prev = lastTextByBox[editBox]
             lastTextByBox[editBox] = editBox:GetText() or ""
-            -- 仅当上一帧文本形如 "/g"（斜杠+命令字）而本帧已不再以斜杠
-            -- 开头时，说明原生刚把 "/g " 前缀解析消费掉、切换成功。
-            -- 逐字删除、Esc 关闭等造成的清空不满足该特征，不会误记。
             if type(prev) ~= "string" or not string_find(prev, "^/%S") then return end
             if strsub(lastTextByBox[editBox], 1, 1) == "/" then return end
             RecordEditBoxChannel(editBox)
@@ -1331,8 +1270,6 @@ local function HookSmartDefault()
             end
         end
 
-        -- 兼容层：旧版/过渡版客户端仍走 FrameXML 全局函数切换时，
-        -- 两路钩子写入相同记忆，互为冗余但不会冲突。
         if ChatEdit_HandleChatType then
             pcall(hooksecurefunc, "ChatEdit_HandleChatType", function(editBox, msgType)
                 if not editBox or not msgType then return end
@@ -1350,15 +1287,7 @@ local function HookSmartDefault()
         end
     end
 
-    -- 【12.3新增】点击聊天消息中说话人名字前的频道标签（如 [5.世界] [2.交易]），
-    -- 同步写入智能默认频道记忆，聊天条金色流光指示器随之更新到对应频道。
-    -- 频道标签 hyperlink 数据为 "channel:CHANNELx"（如 channel:CHANNEL5）。
-    -- 现行客户端中频道标签点击最终由 SetItemRef 处理（原生只切换当前输入框、
-    -- 不做记忆），ChatFrame_OnHyperlinkClick 仅作兼容入口，两处都挂保证命中。
-    -- 注意：仅处理频道标签；[公会]/[小队]/[团队] 等前缀为纯文本不可点击，
-    -- 说话人名字为 player: 链接（密语入口），均不介入，避免影响原生行为。
     local function HandleChannelLinkClick(link, button)
-        -- 12.x 客户端聊天字符串可能为 secret value，字符串操作须容错
         pcall(function()
             if not link or button ~= "LeftButton" then return end
             if strsub(link, 1, 8) ~= "channel:" then return end
@@ -1380,7 +1309,6 @@ local function HookSmartDefault()
         end)
     end
 
-    -- 输入框打开（按回车）时应用智能默认频道
     for i = 1, NUM_CHAT_WINDOWS do
         local editBox = _G["ChatFrame"..i.."EditBox"]
         if editBox and not editBox.lnuiShowHooked then
@@ -1393,12 +1321,6 @@ local function HookSmartDefault()
     end
 end
 
--- 队伍状态变化：
---   处于“说/喊”（或无记录）时进队默认小队、进团默认团队；
---   已选定工会/综合/世界等频道时，频道与金色流光均保持不切换；
---   离队时不清除记忆：小队/团队记忆自然失效回落到“说”，
---   工会/综合/世界等频道记忆继续生效，金色流光保持不动
--- 【12.1防护】事件框体挂全局复用；读条重复执行时不再新建第二个监听框
 local smartEventFrame = _G.LNuiChat_SmartEventFrame or CreateFrame("Frame")
 _G.LNuiChat_SmartEventFrame = smartEventFrame
 if not smartEventFrame.lnuiRegistered then
@@ -1412,8 +1334,6 @@ if not smartEventFrame.lnuiRegistered then
         end
         local inRaid = IsInRaid()
         local inGroup = IsInGroup()
-        -- 进队/进团自动记忆默认频道：属于"自动切换频道"功能的一部分，
-        -- 关闭开关后不再改写记忆（金色流光由记忆频道/说决定，仍独立显示）
         if IsSmartDefaultEnabled() then
             if inRaid and not smartDefault.wasInRaid then
                 local cur = GetSavedChatType()
@@ -1427,8 +1347,6 @@ if not smartEventFrame.lnuiRegistered then
                 end
             end
         end
-        -- 【优化】GROUP_ROSTER_UPDATE 在读条/组队时高频触发：仅在队伍状态
-        -- 实际变化时才刷新金色流光指示器，避免每次刷新都走完整查询链
         if inRaid ~= smartDefault.wasInRaid or inGroup ~= smartDefault.wasInGroup then
             smartDefault.wasInGroup = inGroup
             smartDefault.wasInRaid = inRaid
@@ -1457,14 +1375,12 @@ local function InitializeAllFeatures()
     RefreshSmartIndicator()
 end
 
--- 【12.1防护】三个初始化监听框体均挂全局复用，注册一次
 local mainFrame = _G.LNuiChat_MainFrame or CreateFrame("Frame")
 _G.LNuiChat_MainFrame = mainFrame
 if not mainFrame.lnuiRegistered then
     mainFrame.lnuiRegistered = true
     mainFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
     mainFrame:SetScript("OnEvent", function(self, event)
-        -- 【优化】初始化完成后不再为每次切图创建 2s 定时器
         if event == "PLAYER_ENTERING_WORLD" and not LNRT.featuresInitialized then
             C_Timer.After(2, InitializeAllFeatures)
         end

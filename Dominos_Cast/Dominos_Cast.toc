@@ -15,7 +15,6 @@
 ## Dependencies: Dominos
 
 localization\default.lua
-localization\default.lua
 localization\enUS.lua
 localization\zhCN.lua
 localization\zhTW.lua

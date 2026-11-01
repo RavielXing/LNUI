@@ -1,6 +1,6 @@
 local _, TS = ...
 
-TS.DATA_VERSION = 20260731
+TS.DATA_VERSION = 20261031
 
 -- 更新方法：https://wago.tools/db2/Achievement?locale=zhCN
 -- 插件有对比成就（GetAchievementComparisonInfo）和对比统计（GetComparisonStatistic）两种入库方法
@@ -50,18 +50,17 @@ local INSTANCES2 = {
     },
 }
 
--- 预留INSTANCES3
--- local INSTANCES3 = {
-    -- {
-        -- bosses = {
-            -- { "贝洛朗，奥的子嗣", 61301, 61302, { 61303, -61378, }, },
-            -- { "至暗之夜降临", 61305, 61306, { 61307, -61379, }, },
-        -- },
-        -- diff = { "奎尔丹纳斯", "英雄", "史诗", },
-        -- tab = "进军奎尔丹纳斯",
-    -- },
--- }
-
+-- 12.1.5 单首领团本 基希克斯破封
+-- 统计ID(对比统计 GetComparisonStatistic): 63840=普通, 63841=英雄, 63842=史诗; 成就ID: -63694=史诗难度击杀
+local INSTANCES3 = {
+    {
+        bosses = {
+            { "基希克斯", 63840, 63841, { 63842, -63694, }, },
+        },
+        diff = { "基希克斯", "英雄", "史诗", },
+        tab = "基希克斯破封",
+    },
+}
 
 -- 建表 总览，添加数据
 local TABS = {}
@@ -110,20 +109,20 @@ do
     end
 	
 -- 预留INSTANCES3
-    -- for i, ins in ipairs(INSTANCES3) do
-        -- for j, diff in ipairs(ins.diff) do
-            -- if diff and #diff > 0 then
-                -- local bosses = {}
-                -- for k = 1, #ins.bosses do
-                    -- bosses[k] = ins.bosses[k][j + 1]
-                -- end
-                -- table.insert(one.ids, bosses)
-                -- table.insert(one.names, diff)
-                -- table.insert(one.reports, ins.report == nil and true or ins.report)
-                -- table.insert(one.widths, 63)
-            -- end
-        -- end
-    -- end
+    for i, ins in ipairs(INSTANCES3) do
+        for j, diff in ipairs(ins.diff) do
+            if diff and #diff > 0 then
+                local bosses = {}
+                for k = 1, #ins.bosses do
+                    bosses[k] = ins.bosses[k][j + 1]
+                end
+                table.insert(one.ids, bosses)
+                table.insert(one.names, diff)
+                table.insert(one.reports, ins.report == nil and true or ins.report)
+                table.insert(one.widths, 63)
+            end
+        end
+    end
 
     tinsert(TABS, one)
 end

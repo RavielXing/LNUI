@@ -103,8 +103,22 @@ function Recent:QueueInspect(name, player)
     end
 end
 
+-- 玩家自己正开着观察窗口（装备页InspectFrame，或天赋页的观察模式）：ClearInspectPlayer/NotifyInspect会把他正看的人换掉。
+local function IsPlayerInspecting()
+    if InspectFrame and InspectFrame:IsShown() then
+        return true
+    end
+    local spells = PlayerSpellsFrame
+    return spells ~= nil and spells:IsShown() and spells.IsInspecting ~= nil and spells:IsInspecting() and true or false
+end
+
 function Recent:NextInspect()
     if self.inspecting or self.inspectTimer then
+        return
+    end
+    -- 玩家在看别人时整队往后推，不出队、不算轮数，等他关了再接着排。
+    if self.inspectQueue[1] and IsPlayerInspecting() then
+        self.inspectTimer = self:ScheduleTimer('OnInspectWait', INSPECT_INTERVAL)
         return
     end
 

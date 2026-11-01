@@ -867,6 +867,16 @@ addonTable.CustomiseDialog.WidgetsConfig = {
               return tIndexOf(details.displayTypes, "absolute") ~= nil
             end,
           },
+          {
+            label = addonTable.Locales.ABBREVIATE_LARGE_VALUES,
+            kind = "checkbox",
+            setter = function(details, value)
+              details.abbreviate = value
+            end,
+            getter = function(details)
+              return details.abbreviate
+            end,
+          },
           { kind = "spacer" },
           {
             label = addonTable.Locales.PERCENTAGE,
@@ -923,6 +933,23 @@ addonTable.CustomiseDialog.WidgetsConfig = {
           },
           { kind = "spacer" },
           multipleValuesDisplay,
+        }
+      }
+    },
+    ["damageAbsorb"] = {
+      {
+        label = addonTable.Locales.GENERAL,
+        entries = {
+          {
+            label = addonTable.Locales.ABBREVIATE_LARGE_VALUES,
+            kind = "checkbox",
+            setter = function(details, value)
+              details.abbreviate = value
+            end,
+            getter = function(details)
+              return details.abbreviate
+            end,
+          },
         }
       }
     },
@@ -1736,13 +1763,23 @@ addonTable.CustomiseDialog.WidgetsConfig = {
         label = addonTable.Locales.VISUAL,
         entries = {
           {
-            label = addonTable.Locales.SHOW_PURGEABLE_BORDER,
+            label = addonTable.Locales.SHOW_PURGEABLE,
             kind = "checkbox",
             setter = function(details, value)
-              details.showStealable = value
+              details.purgeable.show = value
             end,
             getter = function(details)
-              return details.showStealable
+              return details.purgeable.show
+            end,
+          },
+          {
+            label = addonTable.Locales.PURGEABLE_COLOR,
+            kind = "colorPicker",
+            setter = function(details, value)
+              details.purgeable.color = value
+            end,
+            getter = function(details)
+              return details.purgeable.color
             end,
           },
         },

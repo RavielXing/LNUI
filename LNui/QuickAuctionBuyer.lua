@@ -482,6 +482,10 @@ end
 -- ==========================================
 -- 工具函数
 -- ==========================================
+-- 物品名称缓存：12.x 中 C_Item.GetItemInfo 对未加载的物品返回 nil
+-- 且不会自动异步填充，需要显式触发加载；这里做"同步缓存 + 异步加载"双保险
+local itemNameCache = {}
+
 local function GetItemCountSafe(itemID)
     if C_Item and C_Item.GetItemCount then
         return C_Item.GetItemCount(itemID, false, false, false) or 0
@@ -493,7 +497,8 @@ end
 
 local function GetItemNameSafe(itemID)
     if C_Item and C_Item.GetItemInfo then
-        return (select(1, LNuiCompat.GetItemInfo(itemID))) or ("物品" .. tostring(itemID))
+        local info = C_Item.GetItemInfo(itemID)
+        return (info and info.itemName) or ("物品" .. tostring(itemID))
     end
     return "物品" .. tostring(itemID)
 end
@@ -515,15 +520,17 @@ local function GetItemQualitySafe(itemID)
         local q = C_Item.GetItemQualityByID(itemID)
         if q ~= nil then return q end
     end
-    if GetItemInfo then
-        return select(3, LNuiCompat.GetItemInfo(itemID)) or 0
+    if C_Item and C_Item.GetItemInfo then
+        local info = C_Item.GetItemInfo(itemID)
+        return (info and info.itemQuality) or 0
     end
     return 0
 end
 
 local function GetItemLevelSafe(itemID)
-    if GetItemInfo then
-        return select(4, LNuiCompat.GetItemInfo(itemID)) or 0
+    if C_Item and C_Item.GetItemInfo then
+        local info = C_Item.GetItemInfo(itemID)
+        return (info and info.itemLevel) or 0
     end
     return 0
 end
@@ -532,32 +539,85 @@ end
 local COLOR_TIP_COUNT_HIGH = {0.72, 0.54, 0.18}
 local COLOR_TIP_COUNT_LOW  = {0.78, 0.78, 0.82}
 
--- 获取物品名称用于搜索
+-- 获取物品名称用于搜索（同步，带缓存）
 local function GetItemSearchName(itemID)
+    local cached = itemNameCache[itemID]
+    if cached then return cached end
+
     if C_Item and C_Item.GetItemInfo then
-        local name = select(1, LNuiCompat.GetItemInfo(itemID))
-        if name then return name end
-    end
-    if GetItemInfo then
-        local name = select(1, LNuiCompat.GetItemInfo(itemID))
-        if name then return name end
+        local info = C_Item.GetItemInfo(itemID)
+        local name = info and info.itemName
+        if name and name ~= "" then
+            itemNameCache[itemID] = name
+            return name
+        end
     end
     return nil
 end
 
--- 在拍卖行的搜索框里填入物品名并触发搜索
-local function SearchItem(itemName)
-    local ah = AuctionHouseFrame or AuctionFrame
-    if not ah or not ah:IsShown() then return end
+-- 确保拿到物品名称：同步取不到时，显式触发异步加载，加载完成后回调
+-- 12.x 中 Item:CreateFromItemID + ContinueOnItemLoad 是标准异步方式，
+-- RequestLoadItemDataByID 也能强制刷新缓存；两者并用 + 4 秒超时兜底
+local function EnsureItemName(itemID, callback)
+    if not itemID or not callback then return end
 
-    if ah.SearchBar and ah.SearchBar.SearchBox then
-        ah.SearchBar.SearchBox:SetText(itemName)
-        if ah.SearchBar.Search then
-            pcall(function() ah.SearchBar:Search() end)
-        elseif ah.SearchBar.SearchButton then
-            pcall(function() ah.SearchBar.SearchButton:Click() end)
+    local name = GetItemSearchName(itemID)
+    if name then
+        callback(name)
+        return
+    end
+
+    local done = false
+    local function Finish(n)
+        if done then return end
+        done = true
+        if n then
+            itemNameCache[itemID] = n
+            callback(n)
         end
     end
+
+    if Item and Item.CreateFromItemID then
+        local item = Item:CreateFromItemID(itemID)
+        if item and item.ContinueOnItemLoad then
+            item:ContinueOnItemLoad(function()
+                local n = item:GetItemName()
+                if n and n ~= "" then Finish(n) end
+            end)
+        end
+    end
+
+    if C_Item and C_Item.RequestLoadItemDataByID then
+        C_Item.RequestLoadItemDataByID(itemID)
+    end
+
+    C_Timer.After(4, function() Finish() end)
+end
+
+-- 在拍卖行的搜索框里填入物品名并触发搜索
+-- 12.x 暴雪拍卖行：SearchBar:StartSearch() 是正式触发方式（搜索按钮点击/回车都走它）
+local function SearchItem(itemName)
+    local ah = AuctionHouseFrame or AuctionFrame
+    if not ah or not ah:IsShown() then return false end
+
+    local sb = ah.SearchBar
+    if not sb or not sb.SearchBox then return false end
+
+    sb.SearchBox:SetText(itemName)
+
+    -- 方式1（首选）：直接调用暴雪搜索条 mixin 方法
+    if sb.StartSearch then
+        pcall(function() sb:StartSearch() end)
+        return true
+    end
+
+    -- 方式2：模拟点击搜索按钮（AuctionHouseSearchButtonMixin:OnClick -> StartSearch）
+    if sb.SearchButton then
+        pcall(function() sb.SearchButton:Click() end)
+        return true
+    end
+
+    return false
 end
 
 -- ==========================================
@@ -769,17 +829,33 @@ local function CreateIconButton(parent, itemData)
     end
     btn.icon:SetTexture(iconPath)
 
+    -- 预加载名称：点击/悬停时能立即取到（静默异步，不阻塞界面）
+    if itemIDs[1] then
+        EnsureItemName(itemIDs[1], function() end)
+    end
+
     -- 点击：在拍卖行搜索（使用第一个有效物品名称）
     btn:RegisterForClicks("LeftButtonUp")
     btn:SetScript("OnClick", function()
-        local searchName = nil
+        local itemIDs = btn.itemIDs
+        -- 先同步取（缓存已命中或物品数据已加载）
         for _, id in ipairs(itemIDs) do
-            searchName = GetItemSearchName(id)
-            if searchName then break end
+            local searchName = GetItemSearchName(id)
+            if searchName then
+                SearchItem(searchName)
+                PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
+                return
+            end
         end
-        if searchName then
-            SearchItem(searchName)
-            PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
+        -- 未加载：异步取第一个 ID 的名称后再搜索（12.x 物品数据需显式加载）
+        local firstID = itemIDs[1]
+        if firstID then
+            EnsureItemName(firstID, function(name)
+                if name then
+                    SearchItem(name)
+                    PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
+                end
+            end)
         end
     end)
 
@@ -792,6 +868,10 @@ local function CreateIconButton(parent, itemData)
         for _, id in ipairs(self.itemIDs) do
             firstName = GetItemSearchName(id)
             if firstName then break end
+        end
+        -- 未加载：顺带触发异步加载，下次悬停即显示真实物品名
+        if not firstName and self.itemIDs[1] then
+            EnsureItemName(self.itemIDs[1], function() end)
         end
         GameTooltip:SetText(firstName or self.tag, 1, 1, 1)
         GameTooltip:AddLine("点击在拍卖行搜索此物品", 0.7, 0.7, 0.7)

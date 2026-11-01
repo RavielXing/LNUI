@@ -1,3 +1,4 @@
+local IsAddOnLoaded = IsAddOnLoaded or C_AddOns.IsAddOnLoaded
 local _, addon = ...
 local API = addon.API;
 local L = addon.L;

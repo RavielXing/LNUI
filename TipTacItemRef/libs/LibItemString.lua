@@ -1,3 +1,4 @@
+local GetItemInfo = GetItemInfo or C_Item.GetItemInfo
 --[[----------------------------------------------------
 	LibItemString - Easy Access to ItemString Properties
 	----------------------------------------------------

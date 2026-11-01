@@ -1,3 +1,4 @@
+local GetAddOnMetadata = GetAddOnMetadata or C_AddOns.GetAddOnMetadata
 local VERSION_8_3 = 6
 local VERSION_SERIALIZED = 7
 local VERSION_KEY_SERIALIZED = 8

@@ -74,11 +74,17 @@ local function Button_SetMaxIndex(self, maxIndex)
 	end
 end
 
-local function Button_OnTalentSwitch(self)
+-- 存档里这个按钮选到第几项; 没记录或超出当前列表就落默认
+local function SavedIndex(self)
 	local index = addon:LoadData("specdb", self.key)
 	if type(index) ~= "number" or index < 1 or index > #self.spellList then
 		index = addon.DEFAULTS.scrollIndex
 	end
+	return index
+end
+
+local function Button_OnTalentSwitch(self)
+	local index = SavedIndex(self)
 
 	self:SetAttribute("index", index)
 	Button_OnIndexChanged(self, index)
@@ -129,8 +135,13 @@ local function ApplyButtonScrollable(button, spellList, attr, snippet)
 	end
 	scrollSnippet = scrollSnippet.."\n"..SURFIX
 
+	-- 学会/遗忘技能时不少按钮会在OnSpellUpdate里重挂列表(变形/图腾/诅咒/毒药),
+	-- 这里直接按存档选中项装好, 不然序号被拨回1, 要等换专精或重新启用才回来
+	-- 文件加载期specdb还没就绪, 读不到就是默认项, 跟原来一样
+	local index = SavedIndex(button)
+
 	button:SetAttribute("_onmousewheel", scrollSnippet)
-	button:SetAttribute("index", addon.DEFAULTS.scrollIndex)
+	button:SetAttribute("index", index)
 	button:SetAttribute("spellCount", #spellList)
 	button:SetAttribute("scrollattr", attr)
 
@@ -139,7 +150,7 @@ local function ApplyButtonScrollable(button, spellList, attr, snippet)
 		local data = spellList[i]
 		if type(data) == "table" then
 			button:SetAttribute("spellList"..i, data.id)
-			if i == 1 then
+			if i == index then
 				button:SetAttribute(attr, data.id) --fix
 			end
 		end
@@ -150,7 +161,7 @@ local function ApplyButtonScrollable(button, spellList, attr, snippet)
 	button.SetMaxIndex = Button_SetMaxIndex
 	button.GetListSpell = Button_GetListSpell
 	button.ModifyListSpell = Button_ModifyListSpell
-	Button_OnIndexChanged(button, 1)
+	Button_OnIndexChanged(button, index)
 	button:HookMethod("OnTalentSwitch", Button_OnTalentSwitch)
 
 

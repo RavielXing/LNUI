@@ -789,7 +789,6 @@ azof.LibSharedMediaSubstitute = {
 		["Bell"] = "Sound\\Doodad\\BellTollHorde.ogg",
 		["Murmur"] = "Sound\\Creature\\Murmur\\MurmurWoundA.ogg",
 		["Alarm Warning 1"] = "Sound\\Interface\\AlarmClockWarning1.ogg",
-		["Alarm Warning 2"] = "Sound\\Interface\\AlarmClockWarning2.ogg",
 		["Alarm Warning 3"] = "Sound\\Interface\\AlarmClockWarning3.ogg",
 		["Raid Warning"] = "Sound\\Interface\\RaidWarning.ogg",
 		["Ready Check 1"] = "Sound\\Interface\\levelup2.ogg",

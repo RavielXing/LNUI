@@ -15,8 +15,14 @@ RecentManager:InitAttr{
     'ActivityCode',
 }
 
+-- players是这次活动记过的人（数组，面板按它列）。byName按名字认人、inList认“这个对象在不在数组里”，
+-- 组队时每个队员都要查一次（Recent:CacheRecent，2秒一轮），别每次从头扫整张数组。
+-- 同名的人数组里可能有两条（老存档），byName只记数组里靠前的那条，跟原来从头扫拿到的是同一条。
+-- 名字读不到（nil）的不进byName，照旧从头扫。
 function RecentManager:Constructor(activityCode)
     self.players = {}
+    self.byName = {}
+    self.inList = {}
 
     local categoryId, groupId, activityId, customId = strsplit('-', activityCode)
 
@@ -30,7 +36,7 @@ function RecentManager:Constructor(activityCode)
     self:SetActivityCode(format('%s-%s-%s-0', categoryId, groupId, activityId))
 
     for _, db in ipairs(Profile:GetRecentDB(activityCode)) do
-        tinsert(self.players, RecentPlayer:FromDB(self, db))
+        self:AddUnit(RecentPlayer:FromDB(self, db))
     end
 end
 
@@ -39,17 +45,40 @@ function RecentManager:GetName()
 end
 
 function RecentManager:AddUnit(player)
-    if tContains(self.players, player) then
+    if self.inList[player] then
         return
+    end
+    self.inList[player] = true
+    local name = player:GetName()
+    if name ~= nil and not self.byName[name] then
+        self.byName[name] = player
     end
     return tinsert(self.players, player)
 end
 
+-- 删掉以后，同名的如果还剩别的条目，byName换成数组里最靠前的那条（不然按名字就查不到它了）。
 function RecentManager:RemoveUnit(player)
-    return tDeleteItem(self.players, player)
+    if not self.inList[player] then
+        return
+    end
+    self.inList[player] = nil
+    tDeleteItem(self.players, player)
+    local name = player:GetName()
+    if name ~= nil and self.byName[name] == player then
+        self.byName[name] = nil
+        for _, v in ipairs(self.players) do
+            if v:GetName() == name then
+                self.byName[name] = v
+                break
+            end
+        end
+    end
 end
 
 function RecentManager:GetUnit(name)
+    if name ~= nil then
+        return self.byName[name]
+    end
     for i, v in ipairs(self.players) do
         if v:GetName() == name then
             return v

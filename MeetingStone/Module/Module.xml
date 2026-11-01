@@ -4,6 +4,8 @@
     <Script file="BrowsePanel.lua"/>
     <Script file="BrowseSearchBox.lua"/>
     <Script file="AutoJoin.lua"/>
+    <!-- 进组后本机聊天框记一行，跟自动进组相关但不依赖它，单独一个文件 -->
+    <Script file="JoinedNotice.lua"/>
     <Script file="LoginInviteGuard.lua"/>
     <Script file="ManagerPanel.lua"/>
     <Script file="ApplicantFilterPanel.lua"/>

@@ -1,3 +1,4 @@
+local IsAddOnLoaded = IsAddOnLoaded or C_AddOns.IsAddOnLoaded
 U1RegisterAddon("!tdDropDown", {
     title = "下拉菜单增强",
     defaultEnable = 1,
