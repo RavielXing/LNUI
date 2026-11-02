@@ -1068,6 +1068,29 @@ local function IsCommunityStreamAttached(clubId, streamId)
     return false
 end
 
+-- 游戏限制：玩家最多同时进入 20 个聊天频道。
+-- 达到上限时调用 C_Club.AddClubStreamChatChannel 会被游戏拒绝，
+-- 并在聊天框输出“你最多同时进入20个频道”的系统报错。
+-- 因此挂载社区流前先做数量保护：满额后直接跳过，不再反复尝试触发报错。
+local MAX_JOINED_CHANNELS = 20
+
+-- 统计当前已加入的聊天频道数量（含社区频道）
+local function GetJoinedChannelCount()
+    local count = 0
+    local scanMax = 50
+    if GetNumDisplayChannels then
+        local n = GetNumDisplayChannels()
+        if n and n > scanMax then scanMax = n end
+    end
+    for i = 1, scanMax do
+        local _, name = GetChannelName(i)
+        if name and type(name) == "string" and name ~= "" then
+            count = count + 1
+        end
+    end
+    return count
+end
+
 -- 将已加入的社区（非公会）流挂载到聊天框。
 local function AttachJoinedCommunityStreams()
     if not C_Club or type(C_Club.GetSubscribedClubs) ~= "function" then return end
@@ -1079,6 +1102,11 @@ local function AttachJoinedCommunityStreams()
         if okG then guildClubId = gid end
     end
     wipe(communityNameById)
+
+    -- 频道数量保护：游戏限制最多同时进入 20 个聊天频道，
+    -- 满额后调用 AddClubStreamChatChannel 会反复触发“你最多同时进入20个频道”报错，
+    -- 因此先统计当前已加入频道数，满额后不再尝试挂载新社区流（也不重复调用）。
+    local joinedCount = GetJoinedChannelCount()
     for _, g in ipairs(clubs) do
         local clubId = g and (g.clubId or g.id)
         if clubId and clubId ~= guildClubId then
@@ -1089,7 +1117,12 @@ local function AttachJoinedCommunityStreams()
                 for _, s in ipairs(streams) do
                     local streamId = type(s) == "number" and s or (s and (s.streamID or s.id or s.streamId))
                     if streamId and not IsCommunityStreamAttached(clubId, streamId) then
+                        if joinedCount >= MAX_JOINED_CHANNELS then
+                            -- 已达 20 个频道上限：停止挂载，避免触发系统报错
+                            return
+                        end
                         pcall(C_Club.AddClubStreamChatChannel, clubId, streamId)
+                        joinedCount = joinedCount + 1
                     end
                 end
             end

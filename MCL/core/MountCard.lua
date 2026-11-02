@@ -1,4 +1,3 @@
-local LoadAddOn = LoadAddOn or C_AddOns.LoadAddOn
 local MCL, MCLcore = ...;
 
 -- Ensure the Frames module exists

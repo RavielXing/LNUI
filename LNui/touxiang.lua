@@ -688,6 +688,19 @@ local function FindPortraitTexture(frame)
     return found
 end
 
+-- 12.1.5 起，部分框架（角色框、幻化框等）的 GetRect/GetLeft/GetBottom/
+-- GetWidth/GetHeight/GetCenter 在特定状态下会返回 "secret" 数值：type()
+-- 仍为 "number"，但对其做任何算术运算都会报 "attempt to perform
+-- arithmetic on ... (a secret number value)"。此处通过算术探测识别并
+-- 剔除这类值，避免下游做矩形/距离运算时抛错。
+local function RectNumberProbe(x)
+    return x + 0
+end
+local function IsUsableRectNumber(v)
+    if type(v) ~= "number" then return false end
+    return pcall(RectNumberProbe, v)
+end
+
 -- 判断 3D 模型是否真正加载出画面（GetModelFileID 返回 0/nil 表示模型数据尚未就绪）
 local function IsModelReady(model)
     local ok, fileID = pcall(function() return model:GetModelFileID() end)
@@ -719,7 +732,8 @@ local function FindPortraitMaskTexture(frame, portrait, maskAtlas)
                 local pcx, pcy = portrait:GetCenter()
                 local rcx, rcy = region:GetCenter()
                 local dist = math.huge
-                if pcx and rcx then
+                if IsUsableRectNumber(pcx) and IsUsableRectNumber(pcy)
+                   and IsUsableRectNumber(rcx) and IsUsableRectNumber(rcy) then
                     dist = math.abs(pcx - rcx) + math.abs(pcy - rcy)
                 end
                 results[#results + 1] = {
@@ -1084,12 +1098,13 @@ local TX3D_OVERLAY_FRAMES = {
 -- 周期刷新计时器句柄（避免重复创建）
 local TX3D_OCCLUSION_TICKER
 
--- 安全获取框架屏幕矩形（left, bottom, width, height；不可见或失败返回 nil）
+-- 安全获取框架屏幕矩形（left, bottom, width, height；不可见、失败或含
+-- secret 值时返回 nil）
 local function GetFrameScreenRect(f)
     if not f or (f.IsShown and not f:IsShown()) then return nil end
     local ok, l, b, w, h = pcall(f.GetRect, f)
-    if ok and type(l) == "number" and type(b) == "number"
-       and type(w) == "number" and type(h) == "number" then
+    if ok and IsUsableRectNumber(l) and IsUsableRectNumber(b)
+       and IsUsableRectNumber(w) and IsUsableRectNumber(h) then
         return l, b, w, h
     end
     -- 兜底：GetRect 不可用时改用 GetLeft/GetBottom/GetWidth/GetHeight
@@ -1097,17 +1112,24 @@ local function GetFrameScreenRect(f)
     local ok3, bottom = pcall(f.GetBottom, f)
     local ok4, width = pcall(f.GetWidth, f)
     local ok5, height = pcall(f.GetHeight, f)
-    if ok2 and ok3 and ok4 and ok5 and type(left) == "number" then
+    if ok2 and ok3 and ok4 and ok5
+       and IsUsableRectNumber(left) and IsUsableRectNumber(bottom)
+       and IsUsableRectNumber(width) and IsUsableRectNumber(height) then
         return left, bottom, width, height
     end
     return nil
 end
 
 -- 两个屏幕矩形是否重叠（屏幕坐标 y 向上）
+-- 参数经 GetFrameScreenRect 过滤后均为可用数值；此处再用 pcall 兜底，
+-- 即使意外传入 secret 值也只视为不重叠，绝不向外抛错。
+local function RectsOverlapRectArith(l1, b1, w1, h1, l2, b2, w2, h2)
+    return l1 + w1, b1 + h1, l2 + w2, b2 + h2
+end
 local function RectsOverlap(l1, b1, w1, h1, l2, b2, w2, h2)
     if not (l1 and b1 and w1 and h1 and l2 and b2 and w2 and h2) then return false end
-    local r1, t1 = l1 + w1, b1 + h1
-    local r2, t2 = l2 + w2, b2 + h2
+    local ok, r1, t1, r2, t2 = pcall(RectsOverlapRectArith, l1, b1, w1, h1, l2, b2, w2, h2)
+    if not ok then return false end
     return not (r1 <= l2 or r2 <= l1 or t1 <= b2 or t2 <= b1)
 end
 

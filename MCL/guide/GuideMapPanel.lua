@@ -1,4 +1,3 @@
-local LoadAddOn = LoadAddOn or C_AddOns.LoadAddOn
 -- =============================================================
 -- GuideMapPanel.lua  -  World Map Legend Tab for MCL
 --

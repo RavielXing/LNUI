@@ -389,7 +389,7 @@ function MCL_Load:Init(force, showOnComplete)
                     
                     -- Ensure Frames module is properly loaded before creating main frame
                     if not MCLcore.Frames or not MCLcore.Frames.CreateMainFrame then
-                        print("MCL Error: Frames module not properly loaded")
+                        -- print("MCL Error: Frames module not properly loaded")
                         return false
                     end
                     

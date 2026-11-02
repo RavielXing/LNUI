@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 608
+    local version = 609
     local minVersion = 1.0
 
     local function InitDB()
@@ -226,7 +226,7 @@
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
 
-        content:SetText([[|cff19CCF9[2026年11月2日更新内容][608版]：|r
+        content:SetText([[|cff19CCF9[2026年11月2日更新内容][609版]：|r
 1.团员信息统计(AbyTeamStats)升级到20261102
 2.老农聊天条(LNuiChat)升级到20261102
 |cff959697  -- 新增已加入“社区频道”的快捷按钮，设置选项可关闭；
@@ -234,8 +234,8 @@
 3.Cell团队框架(Cell)升级到314_MiliUI
 4.大米战利品查询(KeystoneLoot)升级到2.19.1
 5.全职业天赋汇总(MurlokExport) 升级到20261101.041526
-6.大米路线规划(MythicDungeonTools)升级到6.3.28
-7.姓名板助手(Platynator)升级到529
+6.大米路线规划(MythicDungeonTools)升级到6.3.29
+7.姓名板助手(Platynator)升级到532
 8.商人界面扩展(Krowi_ExtendedVendorUI)升级到20261102
 9.智能快捷按钮(LiteBuff)升级到20261031
 10.多米诺动作条(Dominos)升级到11.5.1
@@ -244,6 +244,9 @@
 13.老农工具箱(LNui)升级到20261102
 14.集合石(MeetingStone)升级到1.4.0
 15.新版API全局兼容修复
+16.坐骑收集增强(MountJournalEnhanced)升级到2.56.2
+17.坐骑收集日志(MCL)升级到3.13.11
+18.修复一些已知问题
 
 |cffFF7D00温馨提示：更多历史更新，可通过[|r |cff19CCF9老|cffffb300农|cffD56AFF插|cffFF6BED件|cffFF2AA5中|cff96ff00心|r |CFFFFFFFF-|r |cffFFD100更新记录|r |cffFF7D00]查看。|r]])
 
