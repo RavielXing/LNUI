@@ -388,7 +388,35 @@ local _G = _G
 			end
 		end
 	end
-	hooksecurefunc("MerchantFrame_UpdateMerchantInfo", _hookMerchant)
+	-- 兼容"商人界面扩展"(Krowi_ExtendedVendorUI)：
+-- 该插件隐藏原生槽位、改用自建槽位(ExtendVendorItem1..N)重绘商人页，
+-- 其重绘会覆盖本插件施加在原生槽位上的颜色。
+-- 因此导出此函数，由该插件在每次重绘后调用，重新应用"已学会"着色。
+function AlreadyKnown_UpdateCustomSlots()
+	for i = 1, 42 do
+		local merchantButton = _G["ExtendVendorItem" .. i]
+		if not merchantButton then
+			break
+		end
+		if merchantButton:IsShown() then
+			local itemButton = merchantButton.ItemButton
+			if itemButton and itemButton.hasItem and itemButton.link then
+				local itemLink = itemButton.link
+				if _checkIfKnown(itemLink) then
+					SetItemButtonNameFrameVertexColor(merchantButton, db.r, db.g, db.b)
+					SetItemButtonSlotVertexColor(merchantButton, db.r, db.g, db.b)
+					SetItemButtonTextureVertexColor(itemButton, 0.9*db.r, 0.9*db.g, 0.9*db.b)
+					SetItemButtonNormalTextureVertexColor(itemButton, 0.9*db.r, 0.9*db.g, 0.9*db.b)
+					if itemButton.IconTexture then
+						itemButton.IconTexture:SetDesaturated(db.monochrome)
+					end
+				end
+			end
+		end
+	end
+end
+
+hooksecurefunc("MerchantFrame_UpdateMerchantInfo", _hookMerchant)
 
 	local f = CreateFrame("Frame")
 	f:SetScript("OnEvent", function(self, event, ...)

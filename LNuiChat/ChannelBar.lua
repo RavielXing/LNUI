@@ -1091,7 +1091,28 @@ local function GetJoinedChannelCount()
     return count
 end
 
--- 将已加入的社区（非公会）流挂载到聊天框。
+-- 取社区主频道流：优先取显式标记的 isMainStream，找不到则取第一个流。
+-- 社区内的分类（附加）频道不单独挂载为聊天频道。
+local function GetPrimaryStream(streams)
+    if type(streams) ~= "table" or #streams == 0 then return nil end
+    for _, s in ipairs(streams) do
+        if type(s) == "table" and (s.isMainStream == true or s.isMain == true) then
+            return s
+        end
+    end
+    return streams[1]
+end
+
+-- 从流对象（数字或表）中取 streamId
+local function GetStreamId(s)
+    if type(s) == "number" then return s end
+    if type(s) == "table" then return s.streamID or s.id or s.streamId end
+    return nil
+end
+
+-- 将已加入的社区（非公会）主频道流挂载到聊天框。
+-- 只挂载每个社区的主频道；社区内的分类（附加）频道不挂载为独立聊天频道，
+-- 并退出此前被挂载的分类频道，避免占满聊天频道名额。
 local function AttachJoinedCommunityStreams()
     if not C_Club or type(C_Club.GetSubscribedClubs) ~= "function" then return end
     local ok, clubs = pcall(C_Club.GetSubscribedClubs)
@@ -1103,10 +1124,6 @@ local function AttachJoinedCommunityStreams()
     end
     wipe(communityNameById)
 
-    -- 频道数量保护：游戏限制最多同时进入 20 个聊天频道，
-    -- 满额后调用 AddClubStreamChatChannel 会反复触发“你最多同时进入20个频道”报错，
-    -- 因此先统计当前已加入频道数，满额后不再尝试挂载新社区流（也不重复调用）。
-    local joinedCount = GetJoinedChannelCount()
     for _, g in ipairs(clubs) do
         local clubId = g and (g.clubId or g.id)
         if clubId and clubId ~= guildClubId then
@@ -1114,16 +1131,28 @@ local function AttachJoinedCommunityStreams()
             communityNameById[clubId] = clubName
             local okS, streams = pcall(C_Club.GetStreams, clubId)
             if okS and type(streams) == "table" then
-                for _, s in ipairs(streams) do
-                    local streamId = type(s) == "number" and s or (s and (s.streamID or s.id or s.streamId))
-                    if streamId and not IsCommunityStreamAttached(clubId, streamId) then
-                        if joinedCount >= MAX_JOINED_CHANNELS then
-                            -- 已达 20 个频道上限：停止挂载，避免触发系统报错
-                            return
+                local mainStream = GetPrimaryStream(streams)
+                local mainStreamId = GetStreamId(mainStream)
+
+                -- 清理：退出此前被挂载为非主频道的社区分类频道，释放频道名额
+                if mainStreamId and type(C_Club.LeaveClubStreamChatChannel) == "function" then
+                    for _, s in ipairs(streams) do
+                        local streamId = GetStreamId(s)
+                        if streamId and streamId ~= mainStreamId
+                           and IsCommunityStreamAttached(clubId, streamId) then
+                            pcall(C_Club.LeaveClubStreamChatChannel, clubId, streamId)
                         end
-                        pcall(C_Club.AddClubStreamChatChannel, clubId, streamId)
-                        joinedCount = joinedCount + 1
                     end
+                end
+
+                -- 挂载社区主频道（清理后重新统计频道数，满 20 则跳过，避免触发系统报错）
+                if mainStreamId and not IsCommunityStreamAttached(clubId, mainStreamId) then
+                    local joinedCount = GetJoinedChannelCount()
+                    if joinedCount >= MAX_JOINED_CHANNELS then
+                        -- 已达 20 个频道上限：停止挂载，避免触发“你最多同时进入20个频道”报错
+                        return
+                    end
+                    pcall(C_Club.AddClubStreamChatChannel, clubId, mainStreamId)
                 end
             end
         end
@@ -1134,7 +1163,7 @@ local function RefreshCommunityInfoList()
     local newList = {}
     local globalDB = _G.LNuiChatDB and _G.LNuiChatDB.global or {}
     local communityEnabled = globalDB.communityButtonsEnabled
-    if communityEnabled == nil then communityEnabled = true end
+    if communityEnabled == nil then communityEnabled = false end
     if not communityEnabled then
         if #communityInfoList > 0 then
             wipe(communityInfoList)

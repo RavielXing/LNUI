@@ -1,16 +1,21 @@
 local ADDON_NAME = ...
 
 ------------------------------- 可调参数 -------------------------------------
-local ROWS             = 5   -- 行数（与暴雪一致，固定 5 行）
+local DEFAULT_ROWS     = 5   -- 默认行数：3 列 × 5 行 = 15 件/页
+local MIN_ROWS         = 4   -- 最小行数（数据钳制下限）
+local MAX_ROWS         = 7   -- 最大行数（7 行 × 6 列 = 42 件/页，与 MAX_SLOTS 对应）
+local TOGGLE_ROWS      = { 4, 5, 6, 7 }  -- 设置菜单中可切换的行数集合：4 / 5 / 6 / 7
 local DEFAULT_COLUMNS  = 3   -- 默认列数：3 列 × 5 行 = 15 件/页
 local MIN_COLUMNS      = 2   -- 最小列数（数据钳制下限，2 列即暴雪原生）
-local MAX_COLUMNS      = 6   -- 最大列数（数据钳制上限，6 列 × 5 行 = 30 件/页）
-local TOGGLE_COLUMNS   = { 3, 4 }  -- 设置菜单中可切换的列数集合：3 ↔ 4
+local MAX_COLUMNS      = 6   -- 最大列数（数据钳制上限）
+local TOGGLE_COLUMNS   = { 3, 4, 5, 6 }  -- 设置菜单中可切换的列数集合：3 / 4 / 5 / 6
 local BUYBACK_ROWS     = 6   -- 回购页行数（暴雪原生 6 行 × 2 列 = 12 件）
 local BUYBACK_ROW_GAP  = 15  -- 回购页行间距（暴雪原生值）
 local BUYBACK_X_BY_COLUMNS = {   -- 回购按钮 X 偏移（可调参数，键 = 列数）
 	[3] = 90,   -- 3 列
 	[4] = 190,  -- 4 列
+	[5] = 290,  -- 5 列
+	[6] = 390,  -- 6 列
 }
 local BUYBACK_X_STEP       = 100 -- 未在上表列出的列数按 90 + (列数-3)×步长 外推（可调）
 
@@ -27,7 +32,7 @@ local ACTION_BTN_GAP     = 4    -- 按钮之间的水平间距
 local ACTION_BTN_BOTTOM_Y = 33  -- 按钮距 MerchantFrame 底部的垂直偏移（正值=向上，即按钮底边距底部 28px）
 -- ==========================================================================
 
-local MAX_ITEMS        = MAX_COLUMNS * ROWS   -- 最多需要创建 30 个物品槽
+local MAX_SLOTS        = MAX_COLUMNS * MAX_ROWS   -- 最多需要创建 42 个物品槽（6 列 × 7 行）
 
 ------------------------------- 仅显示筛选常量 ---------------------------------
 local FILTER_ALL        = 0          -- 全部（与暴雪 LE_LOOT_FILTER_ALL 一致）
@@ -78,14 +83,18 @@ local SETTINGS_LOCALE = {
 	["zhCN"] = {
 		Settings    = "设置",
 		Columns     = "列数",
+		Rows        = "行数",
 		OnlyShow    = "仅显示",
 		ColumnsFmt  = "%d 列",
+		RowsFmt     = "%d 行",
 	},
 	["zhTW"] = {
 		Settings    = "設定",
 		Columns     = "列數",
+		Rows        = "行數",
 		OnlyShow    = "僅顯示",
 		ColumnsFmt  = "%d 列",
+		RowsFmt     = "%d 行",
 	},
 }
 local SETTINGS_STRINGS = SETTINGS_LOCALE[GetLocale()] or SETTINGS_LOCALE["zhCN"]
@@ -103,11 +112,13 @@ local geom = {
 	originX     = 11,    -- 物品 1 的 TOPLEFT 相对 MerchantFrame 的 X
 	originY     = -69,   -- 物品 1 的 TOPLEFT 相对 MerchantFrame 的 Y
 	frameWidth  = 336,   -- MerchantFrame 原生宽度
+	frameHeight = 460,   -- MerchantFrame 原生高度（运行时实测）
 	borderWidth = 334,   -- MerchantFrameBottomLeftBorder 原生宽度
 	rightMargin = 7,     -- 最右一列到窗体右边距
 }
 
 local columns     = DEFAULT_COLUMNS
+local rows        = DEFAULT_ROWS
 local db          = nil
 local initialized = false
 local filter      = FILTER_ALL   -- 当前"仅显示"分类
@@ -119,6 +130,7 @@ local settingsButton = nil
 local UpdateMerchantTab = nil    -- 前向声明，在下方"商人页布局"区赋值
 local SetFilter = nil            -- 前向声明，在下方"设置按钮"区赋值
 local SetColumns = nil           -- 前向声明，在下方"初始化"区赋值
+local SetRows = nil              -- 前向声明，在下方"初始化"区赋值
 
 local refreshFrame = CreateFrame("Frame")
 refreshFrame:SetScript("OnEvent", function(self)
@@ -144,13 +156,21 @@ local function ClampColumns(value)
 	return value
 end
 
+local function ClampRows(value)
+	value = tonumber(value) or DEFAULT_ROWS
+	value = math.floor(value + 0.5)
+	if value < MIN_ROWS then value = MIN_ROWS end
+	if value > MAX_ROWS then value = MAX_ROWS end
+	return value
+end
+
 ------------------------------- 基础工具 -------------------------------------
 local function GetItemSlot(index)
 	return _G["MerchantItem" .. index]
 end
 
 local function CreateItemSlots()
-	for i = 1, MAX_ITEMS do
+	for i = 1, MAX_SLOTS do
 		if not GetItemSlot(i) then
 			local slot = CreateFrame("Frame", "MerchantItem" .. i, MerchantFrame, "MerchantItemTemplate")
 			slot:Hide()
@@ -192,6 +212,10 @@ local function MeasureNativeLayout()
 	if frameWidth and frameWidth > 0 then
 		geom.frameWidth = frameWidth
 	end
+	local frameHeight = MerchantFrame:GetHeight()
+	if frameHeight and frameHeight > 0 then
+		geom.frameHeight = frameHeight
+	end
 	if MerchantFrameBottomLeftBorder then
 		geom.borderWidth = MerchantFrameBottomLeftBorder:GetWidth() or geom.borderWidth
 	end
@@ -215,6 +239,16 @@ local function ApplyFrameWidth(width)
 	end
 end
 
+local function GetHeightForRows(rowCount)
+	return geom.frameHeight + (rowCount - DEFAULT_ROWS) * (geom.itemHeight + geom.rowGap)
+end
+
+local function ApplyFrameHeight(height)
+	if math.abs((MerchantFrame:GetHeight() or 0) - height) > 0.01 then
+		MerchantFrame:SetHeight(height)
+	end
+end
+
 local function PlaceSlot(slot, column, row, stepX, stepY)
 	slot:ClearAllPoints()
 	slot:SetPoint("TOPLEFT", MerchantFrame, "TOPLEFT",
@@ -222,7 +256,7 @@ local function PlaceSlot(slot, column, row, stepX, stepY)
 		geom.originY - (row - 1) * stepY)
 end
 
-------------------------------- 物品槽绘制（新增） -----------------------------
+------------------------------- 物品槽绘制 -----------------------------
 local MAX_MONEY_DISPLAY_WIDTH = 120
 
 local function UpdateAltCurrency(slot, index, canAfford)
@@ -523,13 +557,13 @@ local function GetOwnSlot(index)
 end
 
 local function CreateOwnSlots()
-	for i = 1, MAX_ITEMS do
+	for i = 1, MAX_SLOTS do
 		GetOwnSlot(i)
 	end
 end
 
 local function HideOwnSlots()
-	for i = 1, MAX_ITEMS do
+	for i = 1, MAX_SLOTS do
 		local slot = ownSlots[i]
 		if slot then slot:Hide() end
 	end
@@ -562,7 +596,7 @@ local function BuildFilteredList()
 end
 
 local function PageCount()
-	return math.max(1, math.ceil(#filteredIndices / (columns * ROWS)))
+	return math.max(1, math.ceil(#filteredIndices / (columns * rows)))
 end
 
 local function ClampPage()
@@ -574,7 +608,7 @@ end
 local function LayoutOwnSlots(itemsPerPage)
 	local stepX = geom.itemWidth + geom.columnGap
 	local stepY = geom.itemHeight + geom.rowGap
-	for i = 1, MAX_ITEMS do
+	for i = 1, MAX_SLOTS do
 		local slot = GetOwnSlot(i)
 		if i <= itemsPerPage then
 			local row    = math.floor((i - 1) / columns) + 1
@@ -590,7 +624,7 @@ end
 local function UpdatePaging()
 	if not ownPageText then return end
 	local numItems = #filteredIndices
-	local itemsPerPage = columns * ROWS
+	local itemsPerPage = columns * rows
 	local numPages = math.max(1, math.ceil(numItems / itemsPerPage))
 	ownPageText:SetFormattedText(MERCHANT_PAGE_NUMBER, page, numPages)
 	if numItems > itemsPerPage then
@@ -607,7 +641,7 @@ local function UpdatePaging()
 end
 
 local function DrawPage()
-	local itemsPerPage = columns * ROWS
+	local itemsPerPage = columns * rows
 	ClampPage()
 	local first = (page - 1) * itemsPerPage
 	LayoutOwnSlots(itemsPerPage)
@@ -616,6 +650,10 @@ local function DrawPage()
 		DrawSlot(slot, filteredIndices[first + i])
 	end
 	UpdatePaging()
+
+	if AlreadyKnown_UpdateCustomSlots then
+		AlreadyKnown_UpdateCustomSlots()
+	end
 end
 
 local function ChangePage(delta)
@@ -664,9 +702,17 @@ local function CreatePaging()
 	ownPrevButton:SetPoint("RIGHT", ownPageText, "LEFT", -8, 0)
 	ownNextButton:ClearAllPoints()
 	ownNextButton:SetPoint("LEFT", ownPageText, "RIGHT", 8, 0)
+
+	MerchantFrame:EnableMouseWheel(true)
+	MerchantFrame:HookScript("OnMouseWheel", function(_, delta)
+		if MerchantFrame.selectedTab ~= 1 then
+			return
+		end
+		ChangePage(delta > 0 and -1 or 1)
+	end)
 end
 
-------------------------------- LNui：固定操作按钮位置 -----------------------
+------------------------------- 固定操作按钮位置 -----------------------
 local KNOWN_ACTION_BTNS = {
 	"MerchantRepairItemButton",   -- 修理一件
 	"MerchantRepairAllButton",    -- 修理所有（个人金币）
@@ -718,7 +764,7 @@ local function FixActionButtons()
 	end
 end
 
-local HIDE_EXTRA_CURRENCY_INSET = true  -- true=隐藏左边空货币框；false=保持原生
+local HIDE_EXTRA_CURRENCY_INSET = true
 local function FixEmptyCurrencyInset()
 	if not HIDE_EXTRA_CURRENCY_INSET then return end
 	local leftInset = _G.MerchantExtraCurrencyInset
@@ -744,8 +790,8 @@ end
 
 local function PositionBuyBackItem()
 	if not MerchantBuyBackItem then return end
-	local anchorSlot = GetOwnSlot((ROWS - 1) * columns + 2)
-	if not anchorSlot then anchorSlot = GetOwnSlot(columns * ROWS) end
+	local anchorSlot = GetOwnSlot((rows - 1) * columns + 2)
+	if not anchorSlot then anchorSlot = GetOwnSlot(columns * rows) end
 	if anchorSlot then
 		local buybackX = BUYBACK_X_BY_COLUMNS[columns]
 			or (BUYBACK_X_BY_COLUMNS[3] + (columns - 3) * BUYBACK_X_STEP)
@@ -755,7 +801,9 @@ local function PositionBuyBackItem()
 end
 
 UpdateMerchantTab = function()
+	_G.MERCHANT_ITEMS_PER_PAGE = columns * rows
 	ApplyFrameWidth(GetWidthForColumns(columns))
+	ApplyFrameHeight(GetHeightForRows(rows))
 
 	HideBlizzardMerchantUI()
 	BuildFilteredList()
@@ -764,22 +812,28 @@ UpdateMerchantTab = function()
 
 	FixActionButtons()
 	FixEmptyCurrencyInset()
+
+	if settingsButton then settingsButton:Show() end
 end
 
 ------------------------------- 回购页布局 -----------------------------------
 local function LayoutBuybackPage()
+	_G.MERCHANT_ITEMS_PER_PAGE = 15
+
 	local stepX = geom.itemWidth + geom.columnGap
 	local stepY = geom.itemHeight + BUYBACK_ROW_GAP
 	local total = _G.BUYBACK_ITEMS_PER_PAGE or 12
+	local numBuybackItems = (GetNumBuybackItems and GetNumBuybackItems()) or 0
 
-	for i = 1, MAX_ITEMS do
+	for i = 1, MAX_SLOTS do
 		local slot = GetItemSlot(i)
 		if slot then
-			if i <= total then
+			if i <= total and i <= numBuybackItems then
 				local columnCount = math.ceil(total / BUYBACK_ROWS)
 				local row    = math.floor((i - 1) / columnCount) + 1
 				local column = (i - 1) % columnCount + 1
 				PlaceSlot(slot, column, row, stepX, stepY)
+				slot:Show()
 			else
 				slot:Hide()
 			end
@@ -803,7 +857,7 @@ local function CreateSettingsButton()
 	local btn = CreateFrame("DropdownButton", "ExtendVendorSettingsButton", MerchantFrame, "WowStyle1DropdownTemplate")
 	btn:SetSize(152, 25)
 	btn:SetFrameLevel((MerchantFrame:GetFrameLevel() or 1) + 40)
-	btn:SetPoint("TOPRIGHT", MerchantFrame, "TOPRIGHT", -9, -32)
+	btn:SetPoint("TOPLEFT", MerchantFrame, "TOPLEFT", 60, -32)
 
 	btn:SetupMenu(function(_, root)
 		root:CreateTitle(SETTINGS_STRINGS.OnlyShow)
@@ -824,12 +878,22 @@ local function CreateSettingsButton()
 
 		root:CreateSpacer()
 
-		root:CreateTitle(SETTINGS_STRINGS.Columns)
+		local columnsRoot = root:CreateButton(SETTINGS_STRINGS.Columns)
 		for _, value in ipairs(TOGGLE_COLUMNS) do
-			local radio = root:CreateRadio(string.format(SETTINGS_STRINGS.ColumnsFmt, value), function()
+			local radio = columnsRoot:CreateRadio(string.format(SETTINGS_STRINGS.ColumnsFmt, value), function()
 				return columns == value
 			end, function()
 				SetColumns(value)
+			end)
+			radio:SetResponse(MenuResponse.Refresh)
+		end
+
+		local rowsRoot = root:CreateButton(SETTINGS_STRINGS.Rows)
+		for _, value in ipairs(TOGGLE_ROWS) do
+			local radio = rowsRoot:CreateRadio(string.format(SETTINGS_STRINGS.RowsFmt, value), function()
+				return rows == value
+			end, function()
+				SetRows(value)
 			end)
 			radio:SetResponse(MenuResponse.Refresh)
 		end
@@ -858,7 +922,7 @@ end
 
 ------------------------------- 初始化 ---------------------------------------
 local function SetItemsPerPage()
-	local wanted = columns * ROWS
+	local wanted = columns * rows
 	if _G.MERCHANT_ITEMS_PER_PAGE ~= wanted then
 		_G.MERCHANT_ITEMS_PER_PAGE = wanted
 		return true
@@ -875,10 +939,24 @@ SetColumns = function(value)
 	if db then db.columns = columns end
 
 	if MerchantFrame and MerchantFrame:IsShown() then
-		if SetItemsPerPage() then
-			MerchantFrame.page = 1
-			MerchantFrame_Update()
-		end
+		SetItemsPerPage()
+		MerchantFrame.page = 1
+		MerchantFrame_Update()
+	end
+end
+
+SetRows = function(value)
+	value = ClampRows(value)
+	if value == rows then
+		return
+	end
+	rows = value
+	if db then db.rows = rows end
+
+	if MerchantFrame and MerchantFrame:IsShown() then
+		SetItemsPerPage()
+		MerchantFrame.page = 1
+		MerchantFrame_Update()
 	end
 end
 
@@ -894,6 +972,7 @@ local function Initialize()
 	CreatePaging()
 
 	columns = ClampColumns(db and db.columns)
+	rows = ClampRows(db and db.rows)
 	filter = ClampFilter(db and db.filter)
 	SetItemsPerPage()
 	initialized = true
@@ -907,8 +986,10 @@ local function Initialize()
 
 	hooksecurefunc("MerchantFrame_UpdateBuybackInfo", function()
 		ApplyFrameWidth(geom.frameWidth)
+		ApplyFrameHeight(geom.frameHeight)
 		HideOwnSlots()
 		HideOwnPaging()
+		if settingsButton then settingsButton:Hide() end
 		LayoutBuybackPage()
 	end)
 end

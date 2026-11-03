@@ -264,7 +264,7 @@ function _G.LNuiChatSettings_Update()
 
     if panel.communityCheck then
         local communityEnabled = globalDB.communityButtonsEnabled
-        if communityEnabled == nil then communityEnabled = true end
+        if communityEnabled == nil then communityEnabled = false end
         panel.communityCheck:SetChecked(communityEnabled)
     end
 end
@@ -871,7 +871,7 @@ local function CreatePanel()
         communityTitle:SetText("|cffffd70013、社区频道快捷按钮|r")
         y = y - 25
 
-        if GetGlobalDB().communityButtonsEnabled == nil then GetGlobalDB().communityButtonsEnabled = true end
+        if GetGlobalDB().communityButtonsEnabled == nil then GetGlobalDB().communityButtonsEnabled = false end
 
         local communityCheck = CreateFrame("CheckButton", "LNCommunityButtons", content, "InterfaceOptionsCheckButtonTemplate")
         communityCheck:SetPoint("TOPLEFT", 20, y)
@@ -880,7 +880,7 @@ local function CreatePanel()
 
         local communityLbl = content:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
         communityLbl:SetPoint("LEFT", communityCheck, "RIGHT", 5, 0)
-        communityLbl:SetText("启用社区频道快捷按钮（默认开启）")
+        communityLbl:SetText("启用社区频道快捷按钮（默认关闭）")
 
         communityCheck:SetChecked(GetGlobalDB().communityButtonsEnabled)
 

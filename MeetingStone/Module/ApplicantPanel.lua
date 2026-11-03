@@ -275,6 +275,8 @@ function ApplicantPanel:OnInitialize()
         ApplicantList:SetGroupHandle(function(applicant)
             return applicant:GetID()
         end)
+        -- 多人申请的邀请、拒绝跨行，挂在组首行往下伸；行宿主得放行（ScrollBox.lua的rowOverflow）。
+        ApplicantList.rowOverflow = true
         ApplicantList:SetEngine('scrollbox')
         -- 不是队长/助理时这几个按钮本来就不给（Items.lua）；万一点到了（权限刚变、行还没重画），也什么都不发。
         ApplicantList:SetCallback('OnRoleClick', function(_, _, applicant, role)
@@ -327,13 +329,14 @@ function ApplicantPanel:OnInitialize()
         ApplicantList:SetCallback('OnItemMenu', function(_, button, applicant)
             self:ToggleEventMenu(button, applicant)
         end)
-        ApplicantList:SetCallback('OnItemGrouped', function(_, button, _, endButton, startButton)
-            -- 组的第一行给endButton（这一组最后一个可见行），组内其余行给startButton。
-            -- 斑马纹在ApplicantItem:SetID里按行号画，这里只管把一个申请人的整块圈出来。
-            if endButton then
-                button:SetBlockRange(endButton)
+        -- 实参：列表、这一行、这一行的申请人（ItemButton:FireHandler插的）、奇偶标记、endButton、startButton。
+        -- 组首行只给endButton（这一组最后一个可见行），组内其余行给startButton。
+        -- 斑马纹在ApplicantItem:SetID里按行号画，这里只定组首和块尾，每次整组重设。
+        ApplicantList:SetCallback('OnItemGrouped', function(_, button, _, _, endButton, startButton)
+            if startButton and startButton ~= button then
+                button:SetBlockRange(nil)
             else
-                button:SetBackground(startButton == button)
+                button:SetBlockRange(endButton or button)
             end
         end)
     end

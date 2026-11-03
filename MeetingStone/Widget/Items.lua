@@ -95,18 +95,22 @@ function ApplicantItem:SetID(i)
     self.stripe:SetColorTexture(color.r, color.g, color.b, STRIPE_ALPHA)
 end
 
--- 把申请人自己那行和成员行圈成一组，一直盖到这组最后一个可见行。
+-- 组首行传这组最后一个可见行（单人就是自己），块底从这行盖到那一行；组内其余行传nil，块底藏掉。
+-- 邀请、拒绝、状态字看的是“是不是组首”，不看块底显没显示。
 function ApplicantItem:SetBlockRange(endButton)
-    self.bg:SetPoint('BOTTOMRIGHT', endButton)
-    self.bg:Show()
+    self.blockEnd = endButton
+    self.bg:ClearAllPoints()
+    self.bg:SetPoint('TOPLEFT', 0, -1)
+    self.bg:SetPoint('BOTTOMRIGHT', endButton or self, 'BOTTOMRIGHT', 0, 1)
+    self.bg:SetShown(endButton ~= nil)
 end
 
-function ApplicantItem:SetBackground(enable)
-    self.bg:SetShown(enable)
+function ApplicantItem:IsBlockStart()
+    return self.blockEnd ~= nil
 end
 
-function ApplicantItem:IsBackgroundShown()
-    return self.bg:IsShown()
+function ApplicantItem:GetBlockEnd()
+    return self.blockEnd
 end
 
 -- 单元格
@@ -198,6 +202,13 @@ end
 
 local OperationGrid = Addon:NewClass('OperationGrid', GUI:GetClass('DataGridViewGridItem'))
 
+-- 这组从组首到块尾一共几个可见行（行号是列表下标，同组连着）。组首滚出去时，从第一个露出来的成员行算。
+local function BlockRows(row)
+    local last = row:GetBlockEnd()
+    local n = last and last:GetID() - row:GetID() + 1 or 1
+    return n > 1 and n or 1
+end
+
 function OperationGrid:Constructor()
     -- 转圈由回调在真发出邀请/拒绝后再开（ApplicantPanel），这里先转的话被拦下时就一直转着。
     local function ButtonOnClick(object)
@@ -230,8 +241,9 @@ function OperationGrid:Constructor()
         Spinner:Hide()
     end
 
+    -- 状态字的位置跟着这一组占几行走（SetBlockLayout）。
     local StatusText = self:CreateFontString(nil, 'OVERLAY', 'GameFontHighlightSmall') do
-        StatusText:SetPoint('TOPLEFT', 10, -5)
+        StatusText:SetPoint('CENTER')
         StatusText:Show()
     end
 
@@ -258,9 +270,13 @@ function OperationGrid:SetMember(applicant, activityID)
     local numInvited = C_LFGList.GetNumInvitedApplicantMembers()
     if issecretvalue(numInvited) then numInvited = 0 end
 
-    -- 邀请、拒绝只在一组的第一行给，而且得是队长/助理；不是的只看状态字，不给按钮。
-    local enable = self:GetParent():IsBackgroundShown() and CanManageApplicants()
-    self:SetInviteButton(enable, applicant:GetNumMembers())
+    -- 邀请、拒绝只在一组的第一个可见行给，而且得是队长/助理；不是的只看状态字，不给按钮。
+    local row = self:GetParent()
+    local first = row:IsBlockStart()
+    local enable = first and CanManageApplicants()
+    local rows = first and numMembers > 1 and BlockRows(row) or 1
+    self:SetBlockLayout(rows)
+    self:SetInviteButton(enable, numMembers, rows > 1)
 
     if numMembers + currentCount > numAllowed then
         self:SetText(LFG_LIST_GROUP_TOO_FULL)
@@ -274,21 +290,32 @@ function OperationGrid:SetMember(applicant, activityID)
     end
 end
 
-function OperationGrid:SetInviteButton(enable, numMembers)
+-- 跨两行以上才有地方放两行字，写“邀请队伍（N）”；单人、组里只露一行时按钮22高，写“邀请”。
+function OperationGrid:SetInviteButton(enable, numMembers, tall)
     if enable then
         self.InviteButton:Show()
-        self.InviteButton:SetPoint('BOTTOM', self:GetParent().bg, 'BOTTOM', 0, 5)
-        self.StatusText:SetPoint('BOTTOM', self:GetParent().bg, 'BOTTOM', 0, 5)
-        if numMembers > 1 then
+        if numMembers > 1 and tall then
             self.InviteButton:SetFormattedText(LFG_LIST_INVITE_GROUP, numMembers)
         else
             self.InviteButton:SetText(INVITE)
         end
     else
-        self.InviteButton:SetPoint('BOTTOM', self, 'BOTTOM', 0, 5)
-        self.StatusText:SetPoint('BOTTOM', self, 'BOTTOM', 0, 5)
         self.InviteButton:Hide()
     end
+end
+
+-- 邀请、拒绝从本行顶下5起，往下盖住这组rows个可见行、底部留5；状态字和转圈在这一块的竖直正中。
+-- 伸到下面几行的部分要高过那几行的格子，不然被盖住、也点不到。单人rows=1，22高。
+function OperationGrid:SetBlockLayout(rows)
+    local owner = self:GetParent():GetOwner()
+    local height = rows * owner:GetItemHeight() + (rows - 1) * owner:GetItemSpacing()
+    self.InviteButton:SetHeight(height - 10)
+    self.StatusText:ClearAllPoints()
+    self.StatusText:SetPoint('CENTER', self, 'TOP', 0, -height / 2)
+    local level = self:GetFrameLevel() + 3
+    self.InviteButton:SetFrameLevel(level)
+    self.DeclineButton:SetFrameLevel(level)
+    self.Spinner:SetFrameLevel(level)
 end
 
 function OperationGrid:SetSpinner(enable)
@@ -298,10 +325,10 @@ function OperationGrid:SetSpinner(enable)
     self.StatusText:Hide()
 end
 
--- 状态字只写在一组的第一行（跟邀请按钮一个位置）；不是队长/助理的没有按钮，照样看状态字。
+-- 状态字只写在一组的第一个可见行（跟邀请按钮一个位置）；不是队长/助理的没有按钮，照样看状态字。
 -- 别的行藏掉：格子按行复用，不藏的话挂着上一个人的状态。
 function OperationGrid:SetText(text)
-    local first = self:GetParent():IsBackgroundShown()
+    local first = self:GetParent():IsBlockStart()
     self.StatusText:SetShown(first)
     if first then
         self.StatusText:SetText(text)

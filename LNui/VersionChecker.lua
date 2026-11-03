@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 609
+    local version = 610
     local minVersion = 1.0
 
     local function InitDB()
@@ -226,7 +226,7 @@
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
 
-        content:SetText([[|cff19CCF9[2026年11月2日更新内容][609版]：|r
+        content:SetText([[|cff19CCF9[2026年11月2日更新内容][610版]：|r
 1.团员信息统计(AbyTeamStats)升级到20261102
 2.老农聊天条(LNuiChat)升级到20261102
 |cff959697  -- 新增已加入“社区频道”的快捷按钮，设置选项可关闭；

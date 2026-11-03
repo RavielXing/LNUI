@@ -86,8 +86,9 @@ function ScrollBox:Attach()
     local listView = CreateScrollBoxListLinearView(0, 0, 0, 0, view:GetItemSpacing())
     listView:SetElementExtent(view:GetItemHeight())
     listView:SetElementInitializer('Frame', function(host, item)
-        -- 行内容别漏出宿主：内胆滚到最底部时视口顶部的行会被裁掉一半，不裁宿主的话那半条会画到盒子外面、叠进置顶区。
-        host:SetClipsChildren(true)
+        -- 行内容别漏出宿主：内胆滚到最底部时顶上那半行会画到盒子外、叠进置顶区。
+        -- 标了rowOverflow的列表（申请人列表，多人按钮要跨行）且没开置顶冻结时不裁；视口外照样由内胆和列表区裁。
+        host:SetClipsChildren(not (view.rowOverflow and not view.frozenPredicate))
         self:InitializeRow(host, item)
     end)
     box:SetView(listView)

@@ -799,9 +799,9 @@ azof.LibSharedMediaSubstitute = {
 		["Auction Open"] = "Sound\\Interface\\AuctionWindowOpen.ogg",
 		["Gnome Exploration"] = "Sound\\Interface\\GnomeExploration.ogg",
 		["Flag Capture Horde"] = "Sound\\Interface\\PVPFlagCapturedHordeMono.ogg",
-		["Flag Capture Alliance"] = "Sound\\Interface\\PVPFlagCapturedmono.ogg",
-		["Flag Taken Alliance"] = "Sound\\Interface\\PVPFlagTakenHordeMono.ogg",
-		["Flag Taken Horde"] = "Sound\\Interface\\PVPFlagTakenMono.ogg",
+		["Flag Capture Alliance"] = "Sound\\Interface\\PVPFlagCapturedAllianceMono.ogg",
+		["Flag Taken Alliance"] = "Sound\\Interface\\PVPFlagTakenAllianceMono.ogg",
+		["Flag Taken Horde"] = "Sound\\Interface\\PVPFlagTakenHordeMono.ogg",
 		["PvP Warning"] = "Sound\\Interface\\PVPWARNING.ogg",
 		["PvP Warning Alliance"] = "Sound\\Interface\\PVPWarningAllianceMono.ogg",
 		["PvP Warning Horde"] = "Sound\\Interface\\PVPWarningHordeMono.ogg",
@@ -815,7 +815,9 @@ if (LSM) then
 		LSM:Register("statusbar",name,path);
 	end
 	for name, path in next, azof.LibSharedMediaSubstitute.sound do
-		LSM:Register("sound",name,path);
+		if (type(path) ~= "string" or C_UIFileAsset.IsKnownFile(path)) then
+			LSM:Register("sound",name,path);
+		end
 	end
 end
 

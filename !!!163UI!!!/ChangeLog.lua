@@ -59,7 +59,7 @@ if display and display.HeaderText then
     end
 end
 
-U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年11月2日更新内容][609版]：|r
+U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年11月2日更新内容][610版]：|r
 1.团员信息统计(AbyTeamStats)升级到20261102
 2.老农聊天条(LNuiChat)升级到20261102
 |cff959697  -- 新增已加入“社区频道”的快捷按钮，设置选项可关闭；
@@ -81,7 +81,7 @@ U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年11月2日更新内容][
 17.坐骑收集日志(MCL)升级到3.13.11
 18.修复一些已知问题
 
-|cff19CCF9[2026年10月30日更新内容][606-608版]：|r
+|cff19CCF9[2026年10月30日更新内容][606-609版]：|r
 1.集合石(MeetingStone)升级到1.3.1
 2.商人界面扩展(Krowi_ExtendedVendorUI)升级到20261029
 3.背包增强插件(Baganator)升级到839
