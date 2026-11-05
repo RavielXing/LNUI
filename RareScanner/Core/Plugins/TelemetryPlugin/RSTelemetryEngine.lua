@@ -168,11 +168,19 @@ function RSTelemetryEngine.RecordDeath(npcID, guid, mapID)
 	local now = GetServerTime()
 	mapID = mapID or C_Map.GetBestMapForUnit("player")
 
+	-- Without the spawn time in the GUID the death is only useful for this player, in this session
+	if (not RSTelemetryDB.IsGuidTimeReliable()) then
+		RSTelemetryDB.SetGuidSeen(guid)
+		RSTelemetryDB.SetKill(shardID, npcID, now, mapID, nil, RSTelemetryDB.GetSession())
+		RSLogger:PrintTelemetryDebugMessage(string.format("Muerte registrada: NPC [%s] | Hora: %s", npcID, date("%H:%M:%S", now)))
+		return
+	end
+
 	-- The creature that died tells when it spawned, even if nobody saw it alive.
 	-- This completes the respawn of the previous death before saving the new one
 	RecordSpawn(npcID, shardID, spawnUID, mapID)
 
-	RSTelemetryDB.SetKill(shardID, npcID, now, mapID)
+	RSTelemetryDB.SetKill(shardID, npcID, now, mapID, nil, RSTelemetryDB.GetSession())
 	RSTelemetryComm.SendKill(npcID, now, shardID, mapID, RSTelemetryEngine.GetSpawnTime(spawnUID))
 
 	RSLogger:PrintTelemetryDebugMessage(string.format("Muerte registrada: NPC [%s] en Shard [%s] | Hora: %s", npcID, shardID, date("%H:%M:%S", now)))
@@ -181,6 +189,50 @@ end
 -- Called for any tracking system that provides the creature GUID (vignettes, nameplates, mouseover...)
 -- GUIDs already seen in this session (RAM only), so the same creature is not parsed every time it is detected
 local seenGuids = {}
+
+--- Measures the respawn watching: without the spawn time in the GUID, a creature that was not seen before the kill and is seen
+--- after it in the same session is the respawn, and the time that it took to see it is the upper limit of the respawn
+local function RecordSightingLive(npcID, guid, shardID, mapID)
+	local wasSeen = RSTelemetryDB.IsGuidSeen(guid)
+	RSTelemetryDB.SetGuidSeen(guid)
+	if (wasSeen) then
+		RSTelemetryDB.IncreaseStat("liveSeenBefore")
+		return
+	end
+
+	local lastKill = RSTelemetryDB.GetKill(shardID, npcID)
+	if (not lastKill) then
+		return
+	end
+
+	local now = GetServerTime()
+	RSTelemetryDB.ClearKill(shardID, npcID)
+	if (now <= lastKill.timestamp or RSTelemetryEngine.IsRespawnTooLong(npcID, now - lastKill.timestamp)) then
+		RSTelemetryDB.IncreaseStat("liveUnpaired")
+		return
+	end
+
+	-- The respawn is not reliable if the player was offline, or left the zone, between the death and the creature
+	local isGap, offlineSeconds = RSTelemetryDB.HasOfflineGap(lastKill.timestamp, now)
+	local sample = {
+		spawnTime = now,
+		deathTime = lastKill.timestamp,
+		mapID = mapID or C_Map.GetBestMapForUnit("player"),
+		live = true,
+		gap = (isGap or RSTelemetryDB.GetZoneChangedAt() > lastKill.timestamp) or nil,
+		offline = offlineSeconds > 0 and offlineSeconds or nil,
+	}
+
+	local isAdded, rejectionReason = RSTelemetryDB.AddSample(npcID, sample)
+	if (isAdded) then
+		RSTelemetryDB.IncreaseStat("respawnsMeasured")
+		RSTelemetryComm.SendSample(npcID, sample, shardID)
+		RSLogger:PrintTelemetryDebugMessage(string.format("Respawn medido: NPC [%s]. Intervalo: %s seg%s.", npcID, now - lastKill.timestamp, sample.gap and " (no fiable)" or ""))
+	else
+		RSTelemetryDB.IncreaseStat("creaturesRejected")
+		RSTelemetryDB.IncreaseStat("creaturesRejected_"..rejectionReason)
+	end
+end
 
 function RSTelemetryEngine.RecordSighting(npcID, guid, mapID)
 	if (issecretvalue(guid) or type(guid) ~= "string") then
@@ -199,6 +251,11 @@ function RSTelemetryEngine.RecordSighting(npcID, guid, mapID)
 	end
 
 	seenGuids[guid] = true
+	if (not RSTelemetryDB.IsGuidTimeReliable()) then
+		RecordSightingLive(parsedNpcID, guid, shardID, mapID)
+		return
+	end
+
 	RecordSpawn(parsedNpcID, shardID, spawnUID, mapID)
 end
 
@@ -513,8 +570,9 @@ local function GetObservedRespawns(samples)
 	local respawns = {}
 	local lastRespawn, lastSpawnTime = nil, nil
 	for _, sample in ipairs(samples) do
-		-- A respawn measured with the player offline in between is not reliable
-		if (sample.deathTime and not sample.gap) then
+		-- A respawn measured with the player offline in between is not reliable, and a live one is only an upper limit
+		-- (a layer jump can also create a false one), so it is only saved and exported until it is validated
+		if (sample.deathTime and not sample.gap and not sample.live) then
 			table.insert(respawns, sample.spawnTime - sample.deathTime)
 
 			-- The samples are not always in order (the ones received can arrive late)
@@ -594,7 +652,14 @@ function RSTelemetryEngine.GetEstimatedRespawn(npcID)
 	local schedule = RSNpcDB.GetNpcSchedule(npcID)
 	local isLearnedSchedule = false
 	if (not schedule) then
-		schedule = GetLearnedSchedule(samples)
+		-- A creature seen for the first time doesn't tell when it spawned
+		local spawnSamples = {}
+		for _, sample in ipairs(samples) do
+			if (not sample.live) then
+				table.insert(spawnSamples, sample)
+			end
+		end
+		schedule = GetLearnedSchedule(spawnSamples)
 		isLearnedSchedule = (schedule ~= nil)
 	end
 

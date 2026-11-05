@@ -12,7 +12,9 @@
 ## Notes-frFR: Simples modifications de la carte.
 ## Author: Nevcairiel
 ## SavedVariables: MapsterDB
-## Version: 1.13.1
+## Version: 1.14.0-1
+## OptionalDeps: Ace3, LibWindow-1.1
+## AllowLoadGameType: mainline
 ## X-License: All rights reserved.
 ## X-Curse-Project-ID: 14376
 ## X-WoWI-ID: 8306
@@ -25,6 +27,6 @@ Config.lua
 Coords.lua
 # GroupIcons.lua
 # BattleMap.lua
-FogClearData.lua
+FogClearData.lua [AllowLoadGameType standard]
 FogClear.lua
 Scaling.lua

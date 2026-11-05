@@ -23,7 +23,7 @@ DEFAULT_CONFIG = {
         enableLeaderColor = true,
         -- 队伍提示里的队员行：显示名字（专精）还是职业（专精）。地下城（分类2）、团本（分类3）各一个开关，
         -- 别的分类不出名字（Tooltips.lua）。每次悬停现读，改了不用重载。
-        memberNameInTooltipDungeon = true,
+        memberNameInTooltipDungeon = true,--lnui
         memberNameInTooltipRaid    = false,
         -- 拆开之前的那一个开关。只给Profile:OnInitialize搬一次值用，不删、不再写。
         memberNameInTooltip = false,
@@ -32,6 +32,9 @@ DEFAULT_CONFIG = {
         -- 浏览页地下城分类的“队友钥石”按钮。关了按钮和悬停提示都不出现，也不收发钥石消息（Logic/PartyKeystone.lua）。
         enablePartyKeystone = false,
         filters           = {},
+        -- “39人停止”的老开关；保留默认值给老存档，但不再读、不再写。
+        -- 默认值留着、玩家存档里已有的值不删（跟上面memberNameInTooltip一样）。
+        autoInviteStopAt39 = false,
         -- 各挂牌上次用的自动邀请开关，键跟ActivityProfiles一样（菜单项的text）。
         -- 单独一张表：别的分叉认得ActivityProfiles里的字段，往里塞新键它们读不到，还会整条覆盖掉
         autoInviteByActivity = {},
@@ -70,7 +73,7 @@ DEFAULT_CONFIG = {
     },
     -- 原扩展的开关，直接存在MEETINGSTONE_UI_DB根上
     extra = {
-        IGNORE_TIPS_LOG = true,
+        IGNORE_TIPS_LOG = false,--lnui
         MODIFIER_BLOCK  = false,
         -- 坦克、治疗、输出、多选-或搬去character.roleFilters了，账号根上的老键留着不删（老版本、别的分叉还在读），也不再写。
         FILTER_JOB      = false,
@@ -113,7 +116,7 @@ DEFAULT_CONFIG = {
         -- 设置页“额外功能”：登录或换角色进入游戏后10秒内自动拒绝普通组队邀请（LoginInviteGuard.lua），默认关。
         AUTO_DECLINE_LOGIN_INVITE = false,
         -- 设置页“额外功能”：进组后在本机聊天框记一行活动名、队长、标题（JoinedNotice.lua），默认开。全账号一个，老存档缺键补true。
-        JOINED_NOTICE = true,
+        JOINED_NOTICE = false,--lnui
         -- 过滤已拒绝队伍，开关在通用过滤面板上，全账号一个，所有分类都生效。哪些队伍拒过我不存档，只看这次登录里暴雪给的申请状态。
         HIDE_DECLINED = false,
         -- 过滤所有写了说明的队伍，也在通用过滤面板上，全账号一个，所有分类都生效。只看写没写，不看写了什么（GroupFilter.IsDescribedHidden）。
@@ -189,7 +192,8 @@ GUI = LibStub('NetEaseGUI-2.0')
 
 function Addon:OnInitialize()
     -- toggle为真是允许切换（排队眼睛左键、换队长警告里的“编辑招募”），为假是保证打开（眼睛右键“查看队伍”、
-    -- 任务与场景找组、标题被屏蔽后的“编辑”）。这是后置钩子，暴雪已经开过或关过PVEFrame，这里一律收起，改由自家面板接：
+    -- 挂着牌又撤不了时的任务与场景找组、标题被屏蔽后的“编辑”）。没挂牌时的任务找组不走这里（暴雪直接PVEFrame_ShowFrame），
+    -- 由QuestFindGroup.lua另外接。这是后置钩子，暴雪已经开过或关过PVEFrame，这里一律收起，改由自家面板接：
     -- 要切换就切换，要打开而面板已经开着就保持开着。
     self:SecureHook('LFGListUtil_OpenBestWindow', function(toggle)
         -- 自己挂的队标题被暴雪屏蔽、还没处理时，这次窗口归暴雪：屏蔽提示框的“编辑”紧接着要进暴雪创建页的编辑模式，

@@ -388,7 +388,7 @@ local _G = _G
 			end
 		end
 	end
-	-- 兼容"商人界面扩展"(Krowi_ExtendedVendorUI)：
+	-- 兼容"商人界面扩展"(Krowi_ExtendedVendorUI)：，lnui
 -- 该插件隐藏原生槽位、改用自建槽位(ExtendVendorItem1..N)重绘商人页，
 -- 其重绘会覆盖本插件施加在原生槽位上的颜色。
 -- 因此导出此函数，由该插件在每次重绘后调用，重新应用"已学会"着色。

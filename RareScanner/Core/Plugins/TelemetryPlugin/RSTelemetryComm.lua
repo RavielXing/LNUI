@@ -19,7 +19,7 @@ AceComm:Embed(RSTelemetryComm)
 -- Messages
 -- A message groups several items separated by "|". Each item has its fields separated by ",":
 --   Kill:   K,npcID,deathTime,shardID,mapID,spawnTime     (spawnTime is when the creature that died spawned, 0 if unknown)
---   Sample: S,npcID,spawnTime,respawnSeconds,shardID[,1][,offlineSeconds]  (respawnSeconds is empty if the death is unknown, 1 if the
+--   Sample: S,npcID,spawnTime,respawnSeconds,shardID[,1][,offlineSeconds][,L]  (respawnSeconds is empty if the death is unknown, 1 if the
 --     respawn is not reliable because the sender was offline in between, and the seconds that he was offline; the shard is 0-0-0 if unknown)
 --   Request: Q                                           (asks the guild when connecting, or the group when joining it, for recent samples)
 --   Claim:   C,requesterHash                              (a member says that he will answer the request)
@@ -247,6 +247,11 @@ local function GetSampleKey(npcID, spawnTime, hasRespawn)
 end
 
 function RSTelemetryComm.SendKill(npcID, deathTime, shardID, mapID, spawnTime)
+	-- With the obfuscated GUIDs the shard and the spawn time mean nothing to the other players
+	if (not RSTelemetryDB.IsGuidTimeReliable()) then
+		return
+	end
+
 	QueueItem({
 		text = string.format("%s,%d,%d,%s,%d,%d", ITEM_KILL, npcID, deathTime, shardID, mapID or 0, spawnTime or 0),
 		key = GetKillKey(npcID, shardID),
@@ -257,6 +262,11 @@ end
 
 --- The optional fields of a sample: the mark of the offline time and the seconds offline (the mark is empty if there is no mark)
 local function GetOfflineFields(sample)
+	-- The last field is L if the respawn was measured watching, so the others have to be there
+	if (sample.live) then
+		return string.format(",%s,%s,L", sample.gap and "1" or "", sample.offline and tostring(sample.offline) or "")
+	end
+
 	if (sample.offline) then
 		return string.format(",%s,%d", sample.gap and "1" or "", sample.offline)
 	end
@@ -265,6 +275,14 @@ local function GetOfflineFields(sample)
 end
 
 function RSTelemetryComm.SendSample(npcID, sample, shardID)
+	-- A creature seen for the first time doesn't tell anything, and its shard only lasts during the session
+	if (not RSTelemetryDB.IsGuidTimeReliable()) then
+		if (not sample.deathTime) then
+			return
+		end
+		shardID = UNKNOWN_SHARD
+	end
+
 	local respawnSeconds = sample.deathTime and (sample.spawnTime - sample.deathTime) or ""
 	QueueItem({
 		text = string.format("%s,%d,%d,%s,%s%s", ITEM_SAMPLE, npcID, sample.spawnTime, respawnSeconds, shardID, GetOfflineFields(sample)),
@@ -330,7 +348,7 @@ local function IsGlobalLimitAllowed(itemCount)
 end
 
 -- The context has the name of the sender, how the message was sent and if it is a dry run
-local function ReceiveSample(sender, npcID, spawnTime, respawnSeconds, shardID, isGap, offlineSeconds, context)
+local function ReceiveSample(sender, npcID, spawnTime, respawnSeconds, shardID, isGap, offlineSeconds, isLive, context)
 	local isDryRun = context.isDryRun
 	if (not IsNpcSupported(npcID) or not RSTelemetryDB.IsValidShardID(shardID)) then
 		RSTelemetryDB.IncreaseStat(isDryRun and "loopbackInvalid" or "rejectedInvalid")
@@ -340,6 +358,12 @@ local function ReceiveSample(sender, npcID, spawnTime, respawnSeconds, shardID, 
 	-- A dry run only checks that the message is correct, nothing is saved
 	if (isDryRun) then
 		RSTelemetryDB.IncreaseStat("loopbackValid")
+		return
+	end
+
+	-- With the obfuscated GUIDs a creature without respawn can't be paired with anything of the other players
+	if (not respawnSeconds and not RSTelemetryDB.IsGuidTimeReliable()) then
+		RSTelemetryDB.IncreaseStat("ignoredLive")
 		return
 	end
 
@@ -356,6 +380,7 @@ local function ReceiveSample(sender, npcID, spawnTime, respawnSeconds, shardID, 
 		gap = isGap or nil,
 		offline = offlineSeconds,
 		shard = shardID ~= UNKNOWN_SHARD and shardID or nil,
+		live = isLive or nil,
 	}
 
 	-- If the NPC has respawned in that shard, the kill that we knew is not valid anymore
@@ -394,11 +419,17 @@ local function ReceiveKill(sender, npcID, deathTime, shardID, mapID, spawnTime, 
 		return
 	end
 
+	-- With the obfuscated GUIDs the kills of the other players can't be paired
+	if (not RSTelemetryDB.IsGuidTimeReliable()) then
+		RSTelemetryDB.IncreaseStat("ignoredLive")
+		return
+	end
+
 	MarkItemCovered(GetKillKey(npcID, shardID), context.distribution)
 
 	-- The creature that died spawned after the kill that we knew, so we can calculate its respawn
 	if (spawnTime and spawnTime < deathTime) then
-		ReceiveSample(sender, npcID, spawnTime, nil, shardID, false, nil, context)
+		ReceiveSample(sender, npcID, spawnTime, nil, shardID, false, nil, false, context)
 	end
 
 	-- Ignore the kills that we already know
@@ -707,7 +738,7 @@ local function IsRequestDistribution(distribution)
 end
 
 local function ReceiveItem(sender, text, context)
-	local itemType, npcIDText, timeText, field4, field5, field6, field7 = strsplit(",", text)
+	local itemType, npcIDText, timeText, field4, field5, field6, field7, field8 = strsplit(",", text)
 
 	-- Requests and claims are only valid in the guild and group channels
 	if (itemType == ITEM_REQUEST or itemType == ITEM_CLAIM) then
@@ -762,13 +793,14 @@ local function ReceiveItem(sender, text, context)
 
 		-- The sixth field is optional: 1 if the sender was offline between the death and the spawn.
 		-- The seventh is also optional: the seconds that he was offline
+		-- The eighth is L if the respawn was measured watching, because the sender has the GUIDs obfuscated
 		local offlineSeconds = ParseNumber(field7)
-		if ((field6 ~= nil and field6 ~= "" and field6 ~= "1") or not IsValidOptionalNumber(field7, offlineSeconds)) then
+		if ((field6 ~= nil and field6 ~= "" and field6 ~= "1") or not IsValidOptionalNumber(field7, offlineSeconds) or (field8 ~= nil and field8 ~= "" and field8 ~= "L")) then
 			RSTelemetryDB.IncreaseStat("rejectedInvalid")
 			return
 		end
 
-		ReceiveSample(sender, npcID, timestamp, respawnSeconds, field5, field6 == "1", offlineSeconds, context)
+		ReceiveSample(sender, npcID, timestamp, respawnSeconds, field5, field6 == "1", offlineSeconds, field8 == "L", context)
 	end
 end
 

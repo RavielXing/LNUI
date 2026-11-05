@@ -596,6 +596,23 @@ function BrowsePanel:OnInitialize()
         MagicButton_OnLoad(SignUpButton)
     end
 
+    -- 按任务建队：只在接过来的任务搜索里出（见AdoptExternalSearch、SetQuestSearch），普通搜索不出。
+    -- 点了进创建页的任务模式（CreatePanel:OpenQuestCreate）；点的时候再核一次还是不是那次任务搜索。
+    local QuestCreateButton = CreateFrame('Button', nil, self, 'UIPanelButtonTemplate')
+    do
+        QuestCreateButton:SetSize(120, 22)
+        -- 放搜索框上面：底栏“申请加入”右边已经没有位置，和它并排会压住活动总数/底栏控件。
+        QuestCreateButton:SetPoint('BOTTOM', LFGListFrame.SearchPanel.SearchBox, 'TOP', 0, 6)
+        QuestCreateButton:SetText(L['按任务建队'])
+        QuestCreateButton:Hide()
+        QuestCreateButton:SetScript('OnClick', function()
+            local quest = self:GetQuestSearch()
+            if quest then
+                CreatePanel:OpenQuestCreate(quest)
+            end
+        end)
+    end
+
     -- 活动类型下拉
     local ActivityLabel = self:CreateFontString(nil, 'ARTWORK', 'GameFontHighlight')
     do
@@ -612,10 +629,12 @@ function BrowsePanel:OnInitialize()
         ActivityDropdown:SetDefaultText(L['请选择活动类型'])
         ActivityDropdown:SetCallback('OnSelectChanged', function(_, data, ...)
             -- 跟着活动类型变的功能（过滤面板换模式、队友钥石按钮显隐）各自收这条消息，浏览页不用知道有哪些。
-            -- 放在InSet()外面：SetValue重入那次data不全，但GetItem()已经是新的。收消息的那边还没装上时（登录前恢复上次搜索）没人收，跟以前一样。
+            -- 放在InSet()外面：SetValue重入那次data不全，但GetItem()已经是新的。收消息的那边还没装上时（登录前恢复上次搜索）没人收。
             self:SendMessage('MEETINGSTONE_BROWSE_ACTIVITY_CHANGED')
             -- 下面SetValue会再发一次OnSelectChanged，那次的data不全，靠InSet()挡掉。
             if not self:InSet() then
+                -- 玩家自己换了活动类型，接过来的任务搜索就不算了，“按任务建队”跟着收起。
+                self:SetQuestSearch(nil)
                 -- 选中就记“上次选择”：冷却、受限时这次搜不出去，活动菜单一刷新会按它把下拉框选回去，
                 -- 只在真搜出去时才记的话，就被打回上次搜过的分类了。搜索历史仍在真发出时记（Search）。
                 if data.value then
@@ -922,6 +941,7 @@ function BrowsePanel:OnInitialize()
     self:ApplyFrozenPin()
     self.ActivityDropdown = ActivityDropdown
     self.SignUpButton = SignUpButton
+    self.QuestCreateButton = QuestCreateButton
     self.SearchingBlocker = SearchingBlocker
     self.NoResultBlocker = NoResultBlocker
     self.FilteredBlocker = FilteredBlocker
@@ -1412,6 +1432,18 @@ local function Skip(self, reason)
     return false, reason
 end
 
+-- 一次搜索的签名：下拉框选中项加搜索框里的字。搜索框不是这个活动的全名时（自己打了字、暴雪写进了任务名）不按活动搜，
+-- 第二个返回值就是nil。Search用它认“跟在途那次一样不用再发”，AdoptExternalSearch用它把暴雪发出去的那次记成在途的，两边必须是同一个算法。
+local function SearchSig(self, activityItem)
+    local activityId = activityItem.activityId
+    if self.SearchBox:GetText() ~= activityItem.fullName then
+        activityId = nil
+    end
+    local sig = table.concat({ tostring(activityItem.categoryId), tostring(activityItem.baseFilter), tostring(activityId),
+        tostring(activityItem.value), self.SearchBox:GetText(), tostring(MEETINGSTONE_UI_DB.SCORE) }, '|')
+    return sig, activityId
+end
+
 function BrowsePanel:Search()
     if self:InSet() then
         return Skip(self, 'set')
@@ -1443,7 +1475,6 @@ function BrowsePanel:Search()
     local categoryId = activityItem.categoryId
     local baseFilter = activityItem.baseFilter
     local searchCode = activityItem.value
-    local activityId = activityItem.activityId
 
     if not categoryId then
         return Skip(self, 'menu')
@@ -1452,15 +1483,14 @@ function BrowsePanel:Search()
         return Skip(self, 'hidden')
     end
 
-    if self.SearchBox:GetText() ~= activityItem.fullName then
-        activityId = nil
-    end
-
     -- 同一时刻只留一个搜索在路上：上一次还没回来时，跟它一样的请求不再发，不一样的记一笔，结果回来再发最新那次。
     -- 只记“要不要再搜”，不记要搜什么：补搜时照样从下拉框和搜索框现读，读到的就是最后一次的选择。
     -- 最后一次又选回在途那次的话，这笔就该销掉，所以每次都按签名重新定，不是只置不清。
-    local sig = table.concat({ tostring(categoryId), tostring(baseFilter), tostring(activityId), tostring(searchCode),
-        self.SearchBox:GetText(), tostring(MEETINGSTONE_UI_DB.SCORE) }, '|')
+    local sig, activityId = SearchSig(self, activityItem)
+    -- 搜的已经不是接过来的那次任务（改了搜索框、换了分类、清了字）：任务搜索作废，“按任务建队”收起。同一次的刷新不算。
+    if self.questSearch and sig ~= self.questSearch.sig then
+        self:SetQuestSearch(nil)
+    end
     if self.searchPending then
         self.searchQueued = sig ~= self.lastSearchSig or nil
         return Skip(self, 'queued')
@@ -1486,6 +1516,77 @@ function BrowsePanel:Search()
         self.searchedInFrame = nil
     end)
     return true
+end
+
+-- 任务追踪栏“找组”（QuestFindGroup.lua）：暴雪已经按任务发出了一次搜索（C_LFGList.SetSearchToQuestID把搜索框写成了那个任务），
+-- 浏览页把下拉框选到那个分类（code），再把这次搜索记成自己发的：还在路上就照常挂遮罩和看门狗，结果回来照常摆，
+-- 屏蔽名单、过滤、排序都走原来那条路。打开面板那次自动搜、之后选回同一个，签名一样，Search按“跟在途那次一样”跳过，
+-- 不另发（连着再搜一次会被服务端节流）。
+-- 下拉框选不到这个分类（菜单还没到、浏览菜单里没有）或者受限，就不接，返回false，窗口留给暴雪；这时下拉框和在途状态都不动。
+-- quest是这次搜的任务（questID、activityID、categoryID、questName），接过来就记下，浏览页底部出“按任务建队”。
+function BrowsePanel:AdoptExternalSearch(code, quest)
+    local dropdown = self.ActivityDropdown
+    if type(code) ~= 'string' or not dropdown:GetMenuTable() or Restriction:IsRestricted() then
+        return false
+    end
+    -- 换选中项会发OnSelectChanged：在集合里只发“活动类型变了”的消息，不清搜索框、不搜（EndSet会搜，这里不调它）。
+    -- 菜单里没有这一项时SetValue什么都不做，选中项不变。
+    self:StartSet()
+    dropdown:SetValue(code)
+    self.inSet = nil
+    local item = dropdown:GetItem()
+    if not item or item.value ~= code then
+        return false
+    end
+    -- 跟玩家自己在下拉框里选一样记“上次选择”（见OnSelectChanged）：不记的话活动菜单一刷新，下拉框会被选回上一次的分类。
+    Profile:SetLastSearchCode(code)
+    local sig, activityId = SearchSig(self, item)
+    LfgService:AdoptSearch(activityId)
+    self.lastSearchSig = sig
+    self.searchQueued = nil
+    self.searchWanted = nil
+    -- 任务只记在内存里（不进存档）；签名跟着记，之后选择一变就作废（见GetQuestSearch、Search）。
+    self:SetQuestSearch(quest and {
+        questID = quest.questID,
+        activityID = quest.activityID,
+        categoryID = quest.categoryID,
+        questName = quest.questName,
+        sig = sig,
+    } or nil)
+    -- 失败事件可能在暴雪发的那一下就同步回来了（被节流），那时结果提示已经摆好，不再挂遮罩、不当在途（挂上就转圈到看门狗）。
+    if LfgService:IsSearching() then
+        self.searchPending = true
+        self:CancelTimer(self.searchWatchdog)
+        self.searchWatchdog = self:ScheduleTimer('OnSearchTimeout', SEARCH_TIMEOUT)
+        self.SearchingBlocker:Show()
+        self.NoResultBlocker:Hide()
+    end
+    self:UpdateFilters()
+    return true
+end
+
+-- 接过来的任务搜索（AdoptExternalSearch记的）。给nil就是清掉；“按任务建队”按钮跟着显隐。
+-- 清的地方：玩家换了活动类型、搜了别的（Search）、按任务挂上了（CreatePanel）。
+function BrowsePanel:SetQuestSearch(quest)
+    if self.questSearch == quest then
+        return
+    end
+    self.questSearch = quest
+    self.QuestCreateButton:SetShown(quest ~= nil)
+end
+
+-- 浏览页现在还是不是那次任务搜索：下拉框加搜索框的签名对不上（改了搜索框还没搜、选项变了）就清掉，返回nil。
+function BrowsePanel:GetQuestSearch()
+    local quest = self.questSearch
+    if not quest then
+        return nil
+    end
+    local item = self.ActivityDropdown:GetItem()
+    if not item or SearchSig(self, item) ~= quest.sig then
+        self:SetQuestSearch(nil)
+        return nil
+    end
+    return quest
 end
 
 function BrowsePanel:OnRefreshTimer()

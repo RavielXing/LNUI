@@ -222,7 +222,7 @@ end
 
 -- 这个成员是不是还没选专精（客户端给的占位专精Initial，简中显示“初始”）。
 -- 占位专精的名字从专精接口拿不到：GetSpecializationInfoForClassID(职业, 5)给的名字是空串，GetSpecializationNameForSpecID也不给，
--- 成员表里的specName却是本地化的“初始”。拿接口给的名字去比永远对不上，原来的写法就是这样一直没生效。
+-- 成员表里的specName却是本地化的“初始”。拿接口给的名字去比永远对不上，不能按名字判断。
 -- 所以反过来认：专精名不是本职业任何一个真专精的名字，就是占位专精。两边都是客户端当前语言，换语言照样成立。
 -- 读不到的成员（false占位、专精名nil或空串、职业不在表里）一律不算。
 function GroupFilter.IsInitialSpecMember(entry)

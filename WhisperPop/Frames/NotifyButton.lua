@@ -22,7 +22,7 @@ addon.frame:HookScript("OnHide", function()
 	button:SetChecked(false)
 end)
 
-button.defaultPos = {"LEFT", "UIParent", "LEFT", 4, -200}--lnui
+button.defaultPos = {"LEFT", "UIParent", "LEFT", 4, -265}--lnui
 button.icon:SetDesaturated(true)
 
 button.text = button:CreateFontString(button:GetName().."Text", "ARTWORK", "GameFontGreenSmall")

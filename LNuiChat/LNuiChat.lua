@@ -156,13 +156,24 @@ local chatHistory = {}
 local chatHistoryIndex = 0
 local MAX_HISTORY = 20
 
+-- 安全读取编辑框的 ALT 方向键模式：
+-- 12.1.5 在受保护/受污染调用路径（如 ActivateChat、AddHistoryLine）中，
+-- GetAltArrowKeyMode() 可能返回“秘密布尔值”，直接 if 判断会报错，故用 pcall 包裹。
+local function IsAltArrowMode(editBox)
+    if not editBox then return false end
+    local ok, on = pcall(function()
+        if editBox:GetAltArrowKeyMode() then return true else return false end
+    end)
+    return ok and on
+end
+
 local function EnableChatHistory()
     for i = 1, NUM_CHAT_WINDOWS do
         local editBox = _G["ChatFrame"..i.."EditBox"]
         if editBox and not editBox.lnuiHistHooked then
             editBox.lnuiHistHooked = true
             hooksecurefunc(editBox, "AddHistoryLine", function(self, msg)
-                if editBox:GetAltArrowKeyMode() then return end
+                if IsAltArrowMode(editBox) then return end
                 if #chatHistory >= MAX_HISTORY then
                     table.remove(chatHistory, MAX_HISTORY)
                 end
@@ -170,7 +181,7 @@ local function EnableChatHistory()
             end)
 
             editBox:HookScript("OnShow", function()
-                if editBox:GetAltArrowKeyMode() then return end
+                if IsAltArrowMode(editBox) then return end
                 chatHistoryIndex = 0
             end)
 

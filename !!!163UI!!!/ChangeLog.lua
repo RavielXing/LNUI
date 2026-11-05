@@ -59,7 +59,37 @@ if display and display.HeaderText then
     end
 end
 
-U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年11月2日更新内容][610版]：|r
+U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年11月5日更新内容][612版]：|r
+1.错误提示增强(!BaudErrorFrame)升级到20261105
+2.PVP战场框体(BattleGroundEnemiesFixed)升级到12.1.5.3
+3.冷却管理器(Coolinator)升级到169
+4.全职业天赋汇总(MurlokExport) 升级到20261104.044459
+5.姓名板助手(Platynator)升级到538
+6.便捷小工具插件(Plumber)升级到1.9.7-c
+7.背包物品同步(Syndicator)升级到289
+8.老农工具箱(LNui)升级到20261105
+9.游戏界面移动(BlizzMove)升级到3.8.6
+10.任务指南(BtWQuests)升级到2.67.0
+11.一键驱散(Decursive)升级到2.9.0-RC4
+12.大米路线规划(MythicDungeonTools)升级到6.3.30
+13.SUF头像增强(ShadowedUnitFrames)升级到4.6.15
+
+|cff19CCF9[2026年11月4日更新内容][611版]：|r
+1.Cell团队框架(Cell)升级到315_MiliUI
+2.地图标记(HandyNotes)升级到1.6.32
+3.地图增强(Mapster)升级到1.14.0-1
+4.按钮美化(Masque)升级到12.1.8
+5.技能冷却计时(MinimalistCooldownEdge)升级到4.7.4
+6.全职业天赋汇总(MurlokExport) 升级到20261103.051530
+7.装备比较评分(Pawn)升级到2.14.1
+8.姓名板助手(Platynator)升级到536
+9.饰品管理(GearBar)升级到20261104
+10.商人界面扩展(Krowi_ExtendedVendorUI)升级到20261104
+11.老农聊天条(LNuiChat)升级到20261104
+12.集合石(MeetingStone)升级到1.5.0
+13.稀有精英探测(RareScanner)升级到12.1.5.5
+
+|cff19CCF9[2026年11月2日更新内容][610版]：|r
 1.团员信息统计(AbyTeamStats)升级到20261102
 2.老农聊天条(LNuiChat)升级到20261102
 |cff959697  -- 新增已加入“社区频道”的快捷按钮，设置选项可关闭；

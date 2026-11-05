@@ -1,11 +1,11 @@
 -- 申请人的自动邀请、自动拒绝：两本邀请账（在途、试过）、拒过的账、到期补跑和排队的定时器、被暴雪拦下时停。
--- 列表（ApplicantPanel）只管显示；这里要发邀请、发拒绝、读创建面板的勾选（经存档），所以放在Module。
+-- 列表（ApplicantPanel）只管显示；这里要发邀请、发拒绝、读创建面板的勾选（自动邀请经存档，停止人数经CreatePanel:GetAutoInviteStopAt），所以放在Module。
 -- 成员取法跟列表共用ApplicantPanel:ReadMembers（同一个GetMembers和只读缓存），不另抄一份。
 --
 -- 什么时候重判：
 --   ApplicantPanel重建完列表后发MEETINGSTONE_APPLICANTS_SETTLED（名单事件、受限解除、数据锁解除、过滤条件改了），这里收到再判；
 --   先后由列表重建的代码顺序定，不靠两边注册事件的先后；锁解除时先重建列表，再重判自动邀请、自动拒绝；
---   组队变化由ManagerPanel:OnRosterChanged直接叫，创建面板的“自动邀请”勾选由它的OnClick直接叫；
+--   组队变化由ManagerPanel:OnRosterChanged直接叫（满5人自动转团也靠这条：谁拉进来的都一样），创建面板的勾选由它们的OnClick直接叫；
 --   在途邀请到期、还有空位的下一轮、拒完一个的下一个，由这里自己的定时器叫。
 BuildEnv(...)
 
@@ -27,7 +27,7 @@ function ApplicantAuto:OnInitialize()
             self.autoDeclineStopped = nil
             wipe(self.autoInvitePending)
             wipe(self.autoInviteTried)
-            self.autoInviteRaidHinted = nil
+            self.raidConvertAt = nil
             self:CancelAutoInviteExpiry()
         end
     end)
@@ -39,6 +39,8 @@ function ApplicantAuto:OnInitialize()
     -- 自动拒绝要是被暴雪拦了（要求硬件事件），不会报Lua错，只发这两个事件。收到就停这次挂牌的自动拒。
     self:RegisterEvent('ADDON_ACTION_BLOCKED', 'OnAutoDeclineBlocked')
     self:RegisterEvent('ADDON_ACTION_FORBIDDEN', 'OnAutoDeclineBlocked')
+    -- 战斗中转不了团时，脱战后补一次；UpdateAutoInvite自己会查开关、队伍和空位。
+    self:RegisterEvent('PLAYER_REGEN_ENABLED', 'OnRegenEnabled')
 end
 
 --------------------------------------------------------------------------------
@@ -98,7 +100,7 @@ function ApplicantAuto:UpdateAutoInvite()
         -- 关了开关或不再是队长：账目作废，别把这次的状态带到下一次挂牌。
         wipe(self.autoInvitePending)
         wipe(self.autoInviteTried)
-        self.autoInviteRaidHinted = nil
+        self.raidConvertAt = nil
         self:CancelAutoInviteExpiry()
         return
     end
@@ -136,15 +138,23 @@ function ApplicantAuto:UpdateAutoInvite()
     end
 
     local free = numAllowed - ApplicantPanel:GroupSize() - numInvited - pendingCount
+    -- “[N]人停止”（创建面板顶栏，勾着且人数有效才有值）：团队占位（成员＋C侧已邀＋在途）到N就不发新的，
+    -- 回落了下一轮照常发。只少发，不动勾选、不撤牌、不提示。
+    local stopAt = CreatePanel:GetAutoInviteStopAt()
+    if stopAt then
+        free = math.min(free, stopAt - ApplicantPanel:GroupSize() - numInvited - pendingCount)
+    end
     if free <= 0 then
         return
     end
-    -- 团本挂牌、队伍还是小队时，小队最多5人，超出的邀请发不出去。不自动转团，塞不下的人跳过、
-    -- 不记“试过”（转团后还会邀），聊天框提示一次请手动转团。
+    -- 团本挂牌、队伍还是小队时，小队最多5人，超出的邀请发不出去。塞不进小队的先跳过、不记“试过”，
+    -- 记下要转团；转好了组队事件会再叫这里，那时再邀。
+    local inParty = not IsInRaid(LE_PARTY_CATEGORY_HOME)
     local partyFree = free
-    if not IsInRaid(LE_PARTY_CATEGORY_HOME) then
+    if inParty then
         partyFree = MAX_PARTY_MEMBERS + 1 - ApplicantPanel:GroupSize() - numInvited - pendingCount
     end
+    local wantRaid = false
 
     local sent = 0
     for _, id in ipairs(applicants) do
@@ -160,10 +170,7 @@ function ApplicantAuto:UpdateAutoInvite()
             end
             -- 整组塞得下才邀：只剩一个空位时邀双人组就超员了。塞不下的不记“试过”，等有空位再说。
             if numMembers <= free and numMembers > partyFree then
-                if not self.autoInviteRaidHinted then
-                    self.autoInviteRaidHinted = true
-                    System:Log(L['小队已满，自动邀请暂停：请手动转为团队，转团后会继续邀请'])
-                end
+                wantRaid = true
             elseif numMembers <= free then
                 -- 先记账再邀：同一轮后面几个用的是准数，不会超员；失败也不重试。
                 self.autoInvitePending[id] = { n = numMembers, t = GetTime() }
@@ -174,6 +181,12 @@ function ApplicantAuto:UpdateAutoInvite()
                 sent = sent + 1
             end
         end
+    end
+
+    -- 满5人自动转团：小队占位（含这一轮刚发的）到5，或者有一组塞不进小队。只看人数，不管人是怎么来的。
+    -- 牌子上限不超过5人（地下城）的不转，那种牌子占位到5时上面已经因为没空位返回了。
+    if inParty and numAllowed > MAX_PARTY_MEMBERS + 1 and (wantRaid or partyFree <= 0) then
+        self:ConvertToRaid()
     end
 
     -- 还有空位就过一小会儿再来一轮。这不是固定节流，是等C侧把已邀人数更新上来。
@@ -220,6 +233,68 @@ end
 function ApplicantAuto:OnAutoInviteExpiry()
     self.autoInviteExpiryTimer = nil
     self:UpdateAutoInvite()
+end
+
+function ApplicantAuto:OnRegenEnabled()
+    self:UpdateAutoInvite()
+end
+
+-- 转团是异步的：发出去以后要等组队事件回来IsInRaid才变，这期间名单事件、定时器还会把这里叫起好几次，只发一次。
+-- 真没转成（被拦、服务端不认）的话，隔这么久以后下一次被叫起时再试；不另排定时器，也不提示。
+local AUTO_CONVERT_RETRY = 5
+
+-- 地下城（2，含大秘境）、地下堡（121）不自动转团。
+local NO_AUTO_CONVERT_CATEGORY = { [2] = true, [121] = true }
+
+-- 插件能不能直接转团：在小队里（单人挂牌没有队伍可转，等第一个人进队的组队事件）、不在受限场景。
+-- 任务同步（PartySync）开着时ConvertToRaid会让暴雪弹确认框，那时不转。
+-- 战斗不在这里挡：能不能转问暴雪的AllowedToDoPartyConversion，允许就转，不允许等脱战补。
+function ApplicantAuto:CanConvertToRaid()
+    local activity = CurrentActivity:GetActive()
+    if not activity then
+        return false
+    end
+    local activityID = activity:GetActivityID()
+    local category
+    if activityID and not issecretvalue(activityID) then
+        local info = GetActivityInfo(activityID)
+        if info and (type(canaccesstable) ~= 'function' or canaccesstable(info)) then
+            category = info.categoryID
+        end
+        if issecretvalue(category) then
+            category = nil
+        end
+    end
+    if category and NO_AUTO_CONVERT_CATEGORY[category] then
+        return false
+    end
+    return IsInGroup(LE_PARTY_CATEGORY_HOME) and not IsInRaid(LE_PARTY_CATEGORY_HOME)
+        and not Restriction:IsRestricted()
+        and C_PartyInfo.AllowedToDoPartyConversion and C_PartyInfo.AllowedToDoPartyConversion(true)
+        and not (C_QuestSession and C_QuestSession.Exists())
+end
+
+-- 满5人自动转团。不弹框、不提示，转不成就等下一次。
+function ApplicantAuto:ConvertToRaid()
+    local now = GetTime()
+    if self.raidConvertAt and now - self.raidConvertAt < AUTO_CONVERT_RETRY then
+        return
+    end
+    if not self:CanConvertToRaid() then
+        return
+    end
+    self.raidConvertAt = now
+    pcall(C_PartyInfo.ConvertToRaid)
+end
+
+-- 手动邀请会超出小队时（ApplicantPanel:Invite）：自动邀请开着（勾着、自己是队长）就直接转团，调用方接着邀，
+-- 跟暴雪转团框点“邀请”一样先转后邀。返回假时调用方照旧弹暴雪的转团框：自动邀请关着、单人、地下城/地下堡、受限、任务同步、官方不允许。
+function ApplicantAuto:ConvertForInvite()
+    if not (Profile:GetSetting('AUTO_INVITE_JOIN') and IsGroupLeader()) or not self:CanConvertToRaid() then
+        return false
+    end
+    self.raidConvertAt = GetTime()
+    return (pcall(C_PartyInfo.ConvertToRaid))
 end
 
 function ApplicantAuto:CheckCanInvite(id)

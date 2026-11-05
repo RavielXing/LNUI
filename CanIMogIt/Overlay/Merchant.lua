@@ -110,3 +110,34 @@ CanIMogIt.eventFrame:AddSmartEvent(CIMI_UpdateMerchantFrame, {"MERCHANT_SHOW"})
 
 CanIMogIt:RegisterMessage("OptionUpdate", CIMI_UpdateMerchantFrame)
 CanIMogIt:RegisterMessage("ResetCache", CIMI_UpdateMerchantFrame)
+
+----------------------------
+-- 兼容"商人界面扩展"(Krowi_ExtendedVendorUI) --lnui
+----------------------------
+
+-- 该插件隐藏了暴雪原生槽位(MerchantItem1..N)、改用自建槽位
+-- (ExtendVendorItem1..N)重绘商人页，挂载在原生槽位上的幻化标记因此不可见。
+-- 导出此函数，由该插件在每次重绘后调用：为自建槽位的 ItemButton 补挂
+-- 幻化标记悬浮图标，并立即刷新。读取的 link 字段由该插件重绘时写入。
+function CanIMogIt_UpdateCustomSlots()
+    for i = 1, 42 do
+        local slot = _G["ExtendVendorItem" .. i]
+        if not slot then
+            break
+        end
+        local itemButton = slot.ItemButton
+        if itemButton then
+            if not itemButton.CanIMogItOverlay then
+                CIMI_AddToFrame(itemButton, MerchantFrame_CIMIUpdateIcon)
+            end
+            if itemButton.CanIMogItOverlay then
+                if itemButton:IsShown() then
+                    MerchantFrame_CIMIUpdateIcon(itemButton.CanIMogItOverlay)
+                else
+                    itemButton.CanIMogItOverlay.CIMIIconTexture:SetShown(false)
+                    itemButton.CanIMogItOverlay:SetScript("OnUpdate", nil)
+                end
+            end
+        end
+    end
+end

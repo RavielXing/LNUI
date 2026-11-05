@@ -13,6 +13,7 @@ local RSConfigDB = private.ImportLib("RareScannerConfigDB")
 local RSTelemetryDB = private.ImportLib("RareScannerTelemetryDB")
 local RSTelemetryEngine = private.ImportLib("RareScannerTelemetryEngine")
 local RSTelemetryComm = private.ImportLib("RareScannerTelemetryComm")
+local RSTelemetryExport = private.ImportLib("RareScannerTelemetryExport")
 local RSNpcDB = private.ImportLib("RareScannerNpcDB")
 local RSMapDB = private.ImportLib("RareScannerMapDB")
 local RSLogger = private.ImportLib("RareScannerLogger")
@@ -25,6 +26,7 @@ local RSTimeUtils = private.ImportLib("RareScannerTimeUtils")
 ---============================================================================
 
 local heartbeat = nil
+local wasInGroup = nil
 
 function RSTelemetry.InitializeComm()
 	if (RSConfigDB.IsTelemetryEnabled()) then
@@ -45,8 +47,23 @@ function RSTelemetry.OnLogout()
 	end
 end
 
+--- The player has changed of zone (a reload doesn't count). It only matters if the respawns are measured watching
+function RSTelemetry.OnZoneChanged(isReloadingUi)
+	if (not isReloadingUi and RSConfigDB.IsTelemetryEnabled() and not RSTelemetryDB.IsGuidTimeReliable()) then
+		RSTelemetryDB.MarkZoneChange()
+	end
+end
+
 function RSTelemetry.OnGroupRosterUpdate()
 	if (RSConfigDB.IsTelemetryEnabled()) then
+		-- Joining or leaving a group can move the player to another layer: until SHARD_TRANSFER is proven to cover
+		-- it, it is marked to be safe (the first call only saves the state)
+		local isInGroup = IsInGroup() or IsInGroup(LE_PARTY_CATEGORY_INSTANCE)
+		if (wasInGroup ~= nil and wasInGroup ~= isInGroup) then
+			RSTelemetry.OnZoneChanged(false)
+		end
+		wasInGroup = isInGroup
+
 		RSTelemetryComm.OnGroupRosterUpdate()
 	end
 end
@@ -57,6 +74,7 @@ function RSTelemetry.DisableComm()
 		heartbeat = nil
 	end
 
+	wasInGroup = nil
 	RSTelemetryComm.Disable()
 end
 
@@ -441,6 +459,11 @@ local DEBUG_REPORTS = {
 
 function RSTelemetry.PrintReport(argument)
 	if (not RSConfigDB.IsTelemetryEnabled()) then
+		return
+	end
+
+	if (argument == RSConstants.CMD_TELEMETRY_EXPORT) then
+		RSTelemetryExport.ShowWindow()
 		return
 	end
 

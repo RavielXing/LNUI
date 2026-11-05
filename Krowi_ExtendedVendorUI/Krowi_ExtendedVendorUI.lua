@@ -85,6 +85,8 @@ local SETTINGS_LOCALE = {
 		Columns     = "列数",
 		Rows        = "行数",
 		OnlyShow    = "仅显示",
+		HideCollected = "隐藏已收集",
+		HideCollectedNone = "全不选",
 		ColumnsFmt  = "%d 列",
 		RowsFmt     = "%d 行",
 	},
@@ -93,6 +95,8 @@ local SETTINGS_LOCALE = {
 		Columns     = "列數",
 		Rows        = "行數",
 		OnlyShow    = "僅顯示",
+		HideCollected = "隱藏已收集",
+		HideCollectedNone = "全不選",
 		ColumnsFmt  = "%d 列",
 		RowsFmt     = "%d 行",
 	},
@@ -122,6 +126,7 @@ local rows        = DEFAULT_ROWS
 local db          = nil
 local initialized = false
 local filter      = FILTER_ALL   -- 当前"仅显示"分类
+local hideCollected = {}         -- 隐藏已收集：key=分类(FILTER_*)，true=隐藏该分类已收集物品（可多选）
 local page        = 1            -- 筛选后列表的当前页
 local filteredIndices = {}       -- 通过筛选的商人真实索引
 local ownSlots    = {}           -- 本插件自建的商人物品槽
@@ -506,6 +511,75 @@ local function IsHousing(itemId)
 	return classId == Enum.ItemClass.Housing
 end
 
+------------------------------- 已收集判断 ----------------------------------
+local function IsItemCollected(itemId, itemLink, category)
+	if category == FILTER_PETS then
+		local speciesID = select(13, C_PetJournal.GetPetInfoByItemID(itemId))
+		if speciesID then
+			local numCollected = C_PetJournal.GetNumCollectedInfo(speciesID)
+			return numCollected ~= nil and numCollected > 0
+		end
+		return false
+	elseif category == FILTER_MOUNTS then
+		local mountID = C_MountJournal.GetMountFromItem(itemId)
+		if mountID then
+			return select(11, C_MountJournal.GetMountInfoByID(mountID))
+		end
+		return false
+	elseif category == FILTER_TOYS then
+		return PlayerHasToy and PlayerHasToy(itemId)
+	elseif category == FILTER_TRANSMOG then
+		return C_TransmogCollection.PlayerHasTransmog(itemId)
+	elseif category == FILTER_RECIPES or category == FILTER_ILLUSIONS then
+		local tooltipInfo = C_TooltipInfo.GetItemByID(itemId)
+		if not tooltipInfo or not tooltipInfo.lines then return false end
+		for _, line in next, tooltipInfo.lines do
+			if issecretvalue and issecretvalue(line.leftText) then
+				return false
+			end
+			if line.leftText and line.leftText == ITEM_SPELL_KNOWN then
+				return true
+			end
+		end
+		return false
+	elseif category == FILTER_HOUSING then
+		local entryInfo = C_HousingCatalog.GetCatalogEntryInfoByItem(itemId)
+		if entryInfo then
+			local owned = (entryInfo.totalNumStored or 0) + (entryInfo.totalNumPlaced or 0) + (entryInfo.remainingRedeemable or 0)
+			return owned >= 1
+		end
+		return false
+	end
+	return false
+end
+
+local function ShouldHideCollected(itemId, itemLink)
+	for _, cat in ipairs(FILTER_ORDER) do
+		if hideCollected[cat] then
+			local belongs = false
+			if cat == FILTER_PETS then
+				belongs = IsPet(itemId)
+			elseif cat == FILTER_MOUNTS then
+				belongs = IsMount(itemId)
+			elseif cat == FILTER_TOYS then
+				belongs = IsToy(itemId)
+			elseif cat == FILTER_TRANSMOG then
+				belongs = IsTransmog(itemId) or IsTransmogSet(itemId)
+			elseif cat == FILTER_ILLUSIONS then
+				belongs = IsIllusion(itemId)
+			elseif cat == FILTER_RECIPES then
+				belongs = IsRecipe(itemId)
+			elseif cat == FILTER_HOUSING then
+				belongs = IsHousing(itemId)
+			end
+			if belongs and IsItemCollected(itemId, itemLink, cat) then
+				return true
+			end
+		end
+	end
+	return false
+end
+
 local function ValidateItem(value, itemId)
 	if value == FILTER_PETS then
 		return IsPet(itemId)
@@ -578,7 +652,13 @@ local function BuildFilteredList()
 			tinsert(filteredIndices, i)
 		else
 			if ValidateItem(filter, itemId) then
-				tinsert(filteredIndices, i)
+				local showItem = true
+				if next(hideCollected) then
+					showItem = not ShouldHideCollected(itemId, GetMerchantItemLink(i))
+				end
+				if showItem then
+					tinsert(filteredIndices, i)
+				end
 			end
 			if not C_Item.IsItemDataCachedByID(itemId) then
 				C_Item.RequestLoadItemDataByID(itemId)
@@ -653,6 +733,9 @@ local function DrawPage()
 
 	if AlreadyKnown_UpdateCustomSlots then
 		AlreadyKnown_UpdateCustomSlots()
+	end
+	if CanIMogIt_UpdateCustomSlots then
+		CanIMogIt_UpdateCustomSlots()
 	end
 end
 
@@ -823,12 +906,11 @@ local function LayoutBuybackPage()
 	local stepX = geom.itemWidth + geom.columnGap
 	local stepY = geom.itemHeight + BUYBACK_ROW_GAP
 	local total = _G.BUYBACK_ITEMS_PER_PAGE or 12
-	local numBuybackItems = (GetNumBuybackItems and GetNumBuybackItems()) or 0
 
 	for i = 1, MAX_SLOTS do
 		local slot = GetItemSlot(i)
 		if slot then
-			if i <= total and i <= numBuybackItems then
+			if i <= total then
 				local columnCount = math.ceil(total / BUYBACK_ROWS)
 				local row    = math.floor((i - 1) / columnCount) + 1
 				local column = (i - 1) % columnCount + 1
@@ -860,15 +942,15 @@ local function CreateSettingsButton()
 	btn:SetPoint("TOPLEFT", MerchantFrame, "TOPLEFT", 60, -32)
 
 	btn:SetupMenu(function(_, root)
-		root:CreateTitle(SETTINGS_STRINGS.OnlyShow)
-		local allRadio = root:CreateRadio(GetFilterName(FILTER_ALL), function()
+		local onlyShowRoot = root:CreateButton(SETTINGS_STRINGS.OnlyShow)
+		local allRadio = onlyShowRoot:CreateRadio(GetFilterName(FILTER_ALL), function()
 			return filter == FILTER_ALL
 		end, function()
 			SetFilter(FILTER_ALL)
 		end)
 		allRadio:SetResponse(MenuResponse.Refresh)
 		for _, value in ipairs(FILTER_ORDER) do
-			local radio = root:CreateRadio(GetFilterName(value), function()
+			local radio = onlyShowRoot:CreateRadio(GetFilterName(value), function()
 				return filter == value
 			end, function()
 				SetFilter(value)
@@ -877,6 +959,30 @@ local function CreateSettingsButton()
 		end
 
 		root:CreateSpacer()
+
+		local hideCollectedRoot = root:CreateButton(SETTINGS_STRINGS.HideCollected)
+		for _, value in ipairs(FILTER_ORDER) do
+			local checkbox = hideCollectedRoot:CreateCheckbox(GetFilterName(value), function()
+				return hideCollected[value] == true
+			end, function()
+				SetHideCollected(value, not hideCollected[value])
+			end)
+			checkbox:SetResponse(MenuResponse.Refresh)
+		end
+		hideCollectedRoot:CreateSpacer()
+		hideCollectedRoot:CreateButton(SETTINGS_STRINGS.HideCollectedNone, function()
+			for _, value in ipairs(FILTER_ORDER) do
+				hideCollected[value] = nil
+			end
+			if db then
+				db.hideCollected = nil
+			end
+			page = 1
+			if MerchantFrame and MerchantFrame:IsShown() and MerchantFrame.selectedTab == 1 then
+				if UpdateMerchantTab then UpdateMerchantTab() end
+			end
+			return MenuResponse.Refresh
+		end)
 
 		local columnsRoot = root:CreateButton(SETTINGS_STRINGS.Columns)
 		for _, value in ipairs(TOGGLE_COLUMNS) do
@@ -915,6 +1021,35 @@ SetFilter = function(value)
 
 	page = 1
 	UpdateSettingsButton()
+	if MerchantFrame and MerchantFrame:IsShown() and MerchantFrame.selectedTab == 1 then
+		if UpdateMerchantTab then UpdateMerchantTab() end
+	end
+end
+
+SetHideCollected = function(category, enabled)
+	category = ClampFilter(category)
+	if category == FILTER_ALL then
+		return
+	end
+	enabled = enabled and true or false
+	if (hideCollected[category] == true) == enabled then
+		return
+	end
+	if enabled then
+		hideCollected[category] = true
+	else
+		hideCollected[category] = nil
+	end
+	if db then
+		db.hideCollected = db.hideCollected or {}
+		if enabled then
+			db.hideCollected[category] = true
+		else
+			db.hideCollected[category] = nil
+		end
+	end
+
+	page = 1
 	if MerchantFrame and MerchantFrame:IsShown() and MerchantFrame.selectedTab == 1 then
 		if UpdateMerchantTab then UpdateMerchantTab() end
 	end
@@ -974,6 +1109,14 @@ local function Initialize()
 	columns = ClampColumns(db and db.columns)
 	rows = ClampRows(db and db.rows)
 	filter = ClampFilter(db and db.filter)
+	hideCollected = {}
+	if db and db.hideCollected then
+		for cat, enabled in pairs(db.hideCollected) do
+			if enabled and ClampFilter(cat) ~= FILTER_ALL then
+				hideCollected[cat] = true
+			end
+		end
+	end
 	SetItemsPerPage()
 	initialized = true
 

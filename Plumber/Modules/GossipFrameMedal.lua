@@ -1,4 +1,3 @@
-local IsAddOnLoaded = IsAddOnLoaded or C_AddOns.IsAddOnLoaded
 -- Replace default gossip icon with Dragonriding course medal
 local _, addon = ...
 

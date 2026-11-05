@@ -1,9 +1,3 @@
-local GetNumAddOns = GetNumAddOns or C_AddOns.GetNumAddOns
-local GetAddOnMetadata = GetAddOnMetadata or C_AddOns.GetAddOnMetadata
-local GetAddOnInfo = GetAddOnInfo or C_AddOns.GetAddOnInfo
-local LoadAddOn = LoadAddOn or C_AddOns.LoadAddOn
-local IsAddOnLoadOnDemand = IsAddOnLoadOnDemand or C_AddOns.IsAddOnLoadOnDemand
-local GetAddOnEnableState = GetAddOnEnableState or function(character, name) return C_AddOns.GetAddOnEnableState(name, character) end
 local addonName = ...
 
 local BtWQuestsDatabase = BtWQuestsDatabase
@@ -842,7 +836,7 @@ function BtWQuestsMixin:OnLoad()
     end
 
     if self.NineSlice then
-        if select(4, GetBuildInfo()) >= 100000 then
+        if select(4, GetBuildInfo()) >= 100000 or select(4, GetBuildInfo()) < 20000 then
             -- Temp fix for Dragonflight changes
             self.NavBack:SetFrameLevel(510)
             self.NavForward:SetFrameLevel(510)

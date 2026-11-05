@@ -310,20 +310,29 @@ ColorMixin = _G.ColorMixin
 --------------------------------------------------------------------------------
 -- 分数颜色和职责图标坐标
 --------------------------------------------------------------------------------
+-- 暴雪这几个分数换颜色的接口标了SecretArguments = "AllowedWhenUntainted"：插件（受污染的调用）传secret分数会直接报错。
+-- 所以分数是secret或不是数字时不调暴雪，直接用白色；调用方都先洗过分数，这里只是兜底。
+local function ScoreColor(getter, score)
+    if issecretvalue(score) or type(score) ~= 'number' then
+        return HIGHLIGHT_FONT_COLOR
+    end
+    return getter(score) or HIGHLIGHT_FONT_COLOR
+end
+
 function GetDungeonScoreRarityColor(score)
-    return C_ChallengeMode.GetDungeonScoreRarityColor(score) or HIGHLIGHT_FONT_COLOR
+    return ScoreColor(C_ChallengeMode.GetDungeonScoreRarityColor, score)
 end
 
 -- 分数换颜色码（"ffRRGGBB"）。只存字符串不存颜色对象：一个会话能见到几百上千个分数，
 -- 颜色对象每个约1.8KB，字符串三十来字节。
--- 受限场景里分数可能是secret，不能当表键也不能比较，现取不缓存。
+-- 受限场景里分数可能是secret，不能当表键也不能比较，也不能传给暴雪（见ScoreColor），不缓存、直接白色。
 local function MemoScoreHex(cache, getter, score)
     if issecretvalue(score) or type(score) ~= 'number' then
-        return (getter(score) or HIGHLIGHT_FONT_COLOR):GenerateHexColor()
+        return ScoreColor(getter, score):GenerateHexColor()
     end
     local hex = cache[score]
     if not hex then
-        hex = (getter(score) or HIGHLIGHT_FONT_COLOR):GenerateHexColor()
+        hex = ScoreColor(getter, score):GenerateHexColor()
         cache[score] = hex
     end
     return hex
@@ -335,7 +344,7 @@ function GetDungeonScoreRarityHex(score)
 end
 
 -- 按分数缓存三个颜色分量：分数列每个可见行每轮刷新都要取，暴雪接口每次新建一个约1.8KB的颜色对象。
--- secret分数不能当表键也不能比较，直接现取。注意：返回的是三个数，不是颜色对象。
+-- secret分数不能当表键也不能比较，不缓存（GetDungeonScoreRarityColor给白色）。注意：返回的是三个数，不是颜色对象。
 local dungeonScoreRGB = {}
 function GetDungeonScoreRarityRGB(score)
     if issecretvalue(score) or type(score) ~= 'number' then

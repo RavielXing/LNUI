@@ -170,8 +170,16 @@ end
 local function FindChannelByKeyword(keyword)
     for i = 1, 20 do
         local id, name = GetChannelName(i)
-        if id and id > 0 and name and str_find(name, keyword) then
-            return id, name
+        if id and id > 0 and name and type(name) == "string" then
+            local okFind = true
+            if type(issecretvalue) == "function" then
+                local ok, secret = pcall(issecretvalue, name)
+                okFind = ok and not secret
+            end
+            if okFind then
+                local okMatch, found = pcall(str_find, name, keyword)
+                if okMatch and found then return id, name end
+            end
         end
     end
     return nil, nil
@@ -349,7 +357,6 @@ local function GetCfgByKey(key)
     end
 end
 
--- 取得（或初始化）按钮顺序表；自动补齐新按钮、剔除废弃键
 local function GetButtonOrder()
     local db = GetDB()
     if not db.buttonOrder then
@@ -670,11 +677,40 @@ local function GetCachedEditBox()
     return eb
 end
 
-local function OpenChatPreserveText(cmd, chatType, channelTarget)
+local function OpenChatPreserveText(cmd, chatType, channelTarget, isCommunity, headerName)
     local inCombat = UnitAffectingCombat("player")
     local editBox = GetCachedEditBox()
     local savedText = ""
     if editBox and editBox:IsVisible() then savedText = editBox:GetText() or "" end
+
+    if isCommunity and editBox then
+        local messageBody = StripCmdPrefix(savedText)
+        local okAttr = pcall(function()
+            editBox:SetAttribute("chatType", "CHANNEL")
+            editBox:SetAttribute("channelTarget", channelTarget)
+            if editBox.header then
+                if headerName and headerName ~= "" then
+                    editBox.header:SetText("[" .. tostring(channelTarget) .. ". " .. headerName .. "] ")
+                else
+                    editBox.header:SetText("")
+                end
+                local info = ChatTypeInfo and ChatTypeInfo["CHANNEL"]
+                if info then editBox.header:SetTextColor(info.r, info.g, info.b) end
+            end
+        end)
+        if okAttr then
+            if messageBody ~= "" then
+                pcall(function()
+                    editBox:SetText(messageBody)
+                    editBox:SetCursorPosition(#messageBody)
+                end)
+            else
+                pcall(function() editBox:SetText("") end)
+            end
+            EnsureEditBoxFocus(editBox)
+            return
+        end
+    end
 
     if inCombat and editBox and editBox:IsVisible() then
         local messageBody = StripCmdPrefix(savedText)
@@ -1032,17 +1068,23 @@ local function GetFirstChar(text)
     return string.sub(text, 1, n)
 end
 
--- 判断指定编号的聊天频道是否为社区频道（官方 comm 标记 + 名称前缀双保险）
 function ChannelBar:IsCommunityChannelNumber(num)
     num = tonumber(num)
     if not num then return false end
     local _, name, _, isCommunities = GetChannelName(num)
-    if isCommunities then return true end
-    if name and type(name) == "string" and string.sub(name, 1, 10) == "Community:" then return true end
+    local okFlag, isComm = pcall(function() return isCommunities or false end)
+    if okFlag and isComm then return true end
+    if name and type(name) == "string" then
+        local okSec = true
+        if type(issecretvalue) == "function" then
+            local ok, secret = pcall(issecretvalue, name)
+            okSec = ok and not secret
+        end
+        if okSec and string.sub(name, 1, 10) == "Community:" then return true end
+    end
     return false
 end
 
--- 解析 GetChannelName 社区频道名 "Community:<clubId>:<streamId>" → clubId, streamId
 local function ParseCommunityChannelName(name)
     if type(name) ~= "string" or string.sub(name, 1, 10) ~= "Community:" then return nil, nil end
     local rest = string.sub(name, 11)
@@ -1053,28 +1095,33 @@ local function ParseCommunityChannelName(name)
     return clubId, streamId
 end
 
--- 判断指定社区流是否已挂载到聊天框
 local function IsCommunityStreamAttached(clubId, streamId)
     local pattern = "Community:" .. tostring(clubId) .. ":" .. tostring(streamId)
+    local function nameMatches(name)
+        if type(name) ~= "string" then return false end
+        if type(issecretvalue) == "function" then
+            local ok, secret = pcall(issecretvalue, name)
+            if not ok or secret then return false end
+        end
+        return string.find(name, pattern, 1, true) ~= nil
+    end
     for i = 1, 50 do
         local _, name = GetChannelName(i)
-        if name and type(name) == "string" and string.find(name, pattern, 1, true) then return true end
+        if name and nameMatches(name) then return true end
     end
     if ChatFrame1 and ChatFrame1.channelList then
         for _, v in ipairs(ChatFrame1.channelList) do
-            if string.find(tostring(v), pattern, 1, true) then return true end
+            local ok, found = pcall(function()
+                return type(v) == "string" and string.find(tostring(v), pattern, 1, true) ~= nil
+            end)
+            if ok and found then return true end
         end
     end
     return false
 end
 
--- 游戏限制：玩家最多同时进入 20 个聊天频道。
--- 达到上限时调用 C_Club.AddClubStreamChatChannel 会被游戏拒绝，
--- 并在聊天框输出“你最多同时进入20个频道”的系统报错。
--- 因此挂载社区流前先做数量保护：满额后直接跳过，不再反复尝试触发报错。
 local MAX_JOINED_CHANNELS = 20
 
--- 统计当前已加入的聊天频道数量（含社区频道）
 local function GetJoinedChannelCount()
     local count = 0
     local scanMax = 50
@@ -1084,15 +1131,16 @@ local function GetJoinedChannelCount()
     end
     for i = 1, scanMax do
         local _, name = GetChannelName(i)
-        if name and type(name) == "string" and name ~= "" then
-            count = count + 1
+        if name and type(name) == "string" then
+            local okCmp, isEmpty = pcall(function() return name == "" end)
+            if not okCmp or not isEmpty then
+                count = count + 1
+            end
         end
     end
     return count
 end
 
--- 取社区主频道流：优先取显式标记的 isMainStream，找不到则取第一个流。
--- 社区内的分类（附加）频道不单独挂载为聊天频道。
 local function GetPrimaryStream(streams)
     if type(streams) ~= "table" or #streams == 0 then return nil end
     for _, s in ipairs(streams) do
@@ -1103,16 +1151,12 @@ local function GetPrimaryStream(streams)
     return streams[1]
 end
 
--- 从流对象（数字或表）中取 streamId
 local function GetStreamId(s)
     if type(s) == "number" then return s end
     if type(s) == "table" then return s.streamID or s.id or s.streamId end
     return nil
 end
 
--- 将已加入的社区（非公会）主频道流挂载到聊天框。
--- 只挂载每个社区的主频道；社区内的分类（附加）频道不挂载为独立聊天频道，
--- 并退出此前被挂载的分类频道，避免占满聊天频道名额。
 local function AttachJoinedCommunityStreams()
     if not C_Club or type(C_Club.GetSubscribedClubs) ~= "function" then return end
     local ok, clubs = pcall(C_Club.GetSubscribedClubs)
@@ -1134,7 +1178,6 @@ local function AttachJoinedCommunityStreams()
                 local mainStream = GetPrimaryStream(streams)
                 local mainStreamId = GetStreamId(mainStream)
 
-                -- 清理：退出此前被挂载为非主频道的社区分类频道，释放频道名额
                 if mainStreamId and type(C_Club.LeaveClubStreamChatChannel) == "function" then
                     for _, s in ipairs(streams) do
                         local streamId = GetStreamId(s)
@@ -1145,11 +1188,9 @@ local function AttachJoinedCommunityStreams()
                     end
                 end
 
-                -- 挂载社区主频道（清理后重新统计频道数，满 20 则跳过，避免触发系统报错）
                 if mainStreamId and not IsCommunityStreamAttached(clubId, mainStreamId) then
                     local joinedCount = GetJoinedChannelCount()
                     if joinedCount >= MAX_JOINED_CHANNELS then
-                        -- 已达 20 个频道上限：停止挂载，避免触发“你最多同时进入20个频道”报错
                         return
                     end
                     pcall(C_Club.AddClubStreamChatChannel, clubId, mainStreamId)
@@ -1181,18 +1222,31 @@ local function RefreshCommunityInfoList()
     end
     for i = 1, scanMax do
         local id, name, _, isCommunities = GetChannelName(i)
-        if id and id > 0 and name and type(name) == "string"
-           and (isCommunities or string.sub(name, 1, 10) == "Community:") then
-            local clubId = ParseCommunityChannelName(name)
-            local clubName = clubId and communityNameById[clubId]
-            local label = GetFirstChar(clubName or name)
-            tinsert(newList, {
-                key = "comm_" .. id,
-                text = label,
-                isCommunity = true,
-                channelTarget = id,
-                tooltip = "社区频道：" .. (clubName or name) .. "\n左键：社区频道发言",
-            })
+        if id and id > 0 and name and type(name) == "string" then
+            local okInfo, info = pcall(function()
+                if type(issecretvalue) == "function" then
+                    local okSec, secret = pcall(issecretvalue, name)
+                    if not okSec or secret then return nil end
+                end
+                local isComm = false
+                local okFlag = pcall(function() isComm = isCommunities or false end)
+                if not okFlag then isComm = false end
+                if not isComm and string.sub(name, 1, 10) ~= "Community:" then return nil end
+                local clubId = ParseCommunityChannelName(name)
+                local clubName = clubId and communityNameById[clubId]
+                local label = GetFirstChar(clubName or name)
+                return {
+                    key = "comm_" .. id,
+                    text = label,
+                    isCommunity = true,
+                    channelTarget = id,
+                    clubName = clubName or name,
+                    tooltip = "社区频道：" .. (clubName or name) .. "\n左键：社区频道发言",
+                }
+            end)
+            if okInfo and info then
+                tinsert(newList, info)
+            end
         end
     end
 
@@ -1223,7 +1277,7 @@ local function HandleCommunityButtonClick(btn, button, cfg)
     local num = cfg.channelTarget
     if not num or num <= 0 then return end
     if _G.LNuiChat_RecordChatType then _G.LNuiChat_RecordChatType("CHANNEL", num, nil) end
-    OpenChatPreserveText("/" .. num .. " ", "CHANNEL", num)
+    OpenChatPreserveText("/" .. num .. " ", "CHANNEL", num, true, cfg.clubName)
 end
 
 -- 刷新社区频道快捷按钮（仅当频道列表实际变化时才重建聊天条）
@@ -1511,8 +1565,6 @@ local function AttachTransmogPendingFX(button)
             leftY, rightY = -height / 2, -height / 2
         end
 
-        -- 原生长按钮的 14px 厚度随流光长度等比缩放，不能再按按钮高度 / 36 拉伸。
-        -- 只增强光晕厚度，不扩大金边路径；四边用同一厚度，避免竖边被拉成粗光柱。
         local thickness = topWidth * 14 / 160 * PENDING_FX_GLOW_SCALE
         -- 70 帧纹理的亮线位于单帧高度的 16/34 处，而非矩形正中。
         local ridgeOffset = thickness * (0.5 - 16 / 34)

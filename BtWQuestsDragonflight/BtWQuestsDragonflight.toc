@@ -9,7 +9,7 @@
 ## Category: 地图
 ## Category-zhCN: 地图
 ## Category-zhTW: 地圖
-## Version: v12.15
+## Version: v12.16
 ## Notes: Dragonflight quest data for BtWQuests
 ## Author: Breen
 ## OptionalDeps: BtWQuestsDragonflightPrologue

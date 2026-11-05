@@ -1,4 +1,3 @@
----@class AbstractFramework
 local AF = select(2, ...)
 
 function AF.ShowDemo()

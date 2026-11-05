@@ -14,7 +14,7 @@ private.CONTINENT_ZONE_IDS = {
 	[424] = { zonefilter = true, npcfilter = true, id = 6, zones = {371,376,379,388,390,418,422,433,507,504,554,1530,1570} }; --Pandaria
 	[101] = { zonefilter = true, npcfilter = true, id = 3, zones = {100,102,104,105,107,108,109,111} }; --Outland
 	[948] = { zonefilter = true, npcfilter = true, id = 5, zones = {174,194,207} }; --The Maelstrom
-	[876] = { zonefilter = true, npcfilter = true, id = 10, zones = {895,896,942,1161,1169,1462} }; --Kul Tiras
+	[876] = { zonefilter = true, npcfilter = true, id = 10, zones = {895,896,942,1161,1169,1355,1462} }; --Kul Tiras
 	[875] = { zonefilter = true, npcfilter = true, id = 11, zones = {862,863,864,1165} }; --Zandalar
 	[1550] = { zonefilter = true, npcfilter = true, id = 13, zones = {1409,1525,1533,1536,1543,1565,1961,1970} }; --Shadowlands
 	[1978] = { zonefilter = true, npcfilter = true, id = 14, zones = {2118,2022,2023,2024,2025,2085,2107,2133,2151,2199,2200,2239,2262} }; --Dragon Isles

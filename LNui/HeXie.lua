@@ -313,3 +313,157 @@ resizeMacroFrame:SetScript("OnEvent", function (self, event, a1, ...)
         self:UnregisterEvent("ADDON_LOADED")
     end
 end)
+
+
+
+--================================ 角色面板：修理费 ================================--
+do
+    local ENABLE_REPAIR_COST_ROW = true      -- 不想显示这一行时改成 false
+    local STAT_KEY = "LNUI_REPAIR_COST"      -- 内部标识，避免与暴雪已有属性重名
+    local COIN_ICON_SIZE = 12                -- 金币图标高度（行高 15 像素）
+
+    local LABEL_TEXT = "修理"
+    local TIP_TITLE = "修理费"
+    local TIP_DETAIL = "全身已装备物品全部修理所需总费用 %s（%d 件装备需要修理，不含声望折扣）"
+    local TIP_OK = "当前已装备物品完好，无需修理"
+    local TIP_UNKNOWN = "有 %d 件装备需要修理，但当前客户端读不到修理价格"
+
+    -- 12.x 全局 GetCoinTextureString 已移除，优先用 C_CurrencyInfo 版本（与 Killauctionlowprice.lua 保持一致）
+    local function GetCoinString(copper)
+        copper = copper or 0
+        if C_CurrencyInfo and C_CurrencyInfo.GetCoinTextureString then
+            return C_CurrencyInfo.GetCoinTextureString(copper, COIN_ICON_SIZE)
+        elseif GetCoinTextureString then
+            return GetCoinTextureString(copper, COIN_ICON_SIZE)
+        end
+        return tostring(copper)
+    end
+
+    -- 单件装备的修理费（铜），取不到返回 0
+    local function GetSlotRepairCost(slot)
+        if not (C_TooltipInfo and C_TooltipInfo.GetInventoryItem) then
+            return 0
+        end
+        local ok, data = pcall(C_TooltipInfo.GetInventoryItem, "player", slot)
+        if not ok or type(data) ~= "table" then
+            return 0
+        end
+        local cost = data.repairCost
+        if type(cost) == "number" then
+            local okCompare, positive = pcall(function() return cost > 0 end)
+            if okCompare and positive then
+                return cost
+            end
+        end
+        return 0
+    end
+
+    -- 装备耐久，用来统计“有几件需要修理”
+    local function GetSlotDurability(slot)
+        local getDurability = (C_Item and C_Item.GetInventoryItemDurability) or GetInventoryItemDurability
+        if not getDurability then
+            return nil, nil
+        end
+        local ok, cur, max = pcall(getDurability, slot)
+        if not ok then
+            return nil, nil
+        end
+        return cur, max
+    end
+
+    -- 累加 1~19 号装备栏的修理费（没有耐久的部位天然为 0）
+    local function GetTotalRepairCost()
+        local total, damaged, costed = 0, 0, 0
+        for slot = 1, 19 do
+            local cost = GetSlotRepairCost(slot)
+            if cost > 0 then
+                total = total + cost
+                costed = costed + 1
+            end
+            local cur, max = GetSlotDurability(slot)
+            if cur and max and cur < max then
+                damaged = damaged + 1
+            end
+        end
+        if damaged == 0 then
+            damaged = costed   -- 拿不到耐久数据时退回用“有修理费的件数”
+        end
+        return total, damaged
+    end
+
+    local function UpdateRepairCostStat(statFrame, unit)
+        if unit ~= "player" then
+            statFrame:Hide()
+            return
+        end
+
+        -- 取数失败也不影响面板其它属性行的渲染
+        local ok, total, damaged = pcall(GetTotalRepairCost)
+        if not ok or type(total) ~= "number" then
+            total, damaged = 0, 0
+        end
+        damaged = damaged or 0
+
+        local moneyText = GetCoinString(total)
+
+        PaperDollFrame_SetLabelAndText(statFrame, LABEL_TEXT, moneyText, false, total)
+        statFrame.tooltip = HIGHLIGHT_FONT_COLOR_CODE .. TIP_TITLE .. FONT_COLOR_CODE_CLOSE
+        if total > 0 then
+            statFrame.tooltip2 = string.format(TIP_DETAIL, moneyText, damaged)
+        elseif damaged > 0 then
+            statFrame.tooltip2 = string.format(TIP_UNKNOWN, damaged)
+        else
+            statFrame.tooltip2 = TIP_OK
+        end
+        statFrame.tooltip3 = nil
+        statFrame:Show()
+    end
+
+    -- 把这一行追加到暴雪“强化”属性分类表的最后（也就是属性列表的最下面），
+    -- 位置 / 隔行底色 / 刷新时机都由暴雪自己的排版逻辑维护
+    local inserted = false
+    local function InsertRepairCostStat()
+        if inserted then return true end
+        if type(PAPERDOLL_STATINFO) ~= "table" or type(PAPERDOLL_STATCATEGORIES) ~= "table" then
+            return false
+        end
+
+        PAPERDOLL_STATINFO[STAT_KEY] = { updateFunc = UpdateRepairCostStat }
+
+        for _, category in ipairs(PAPERDOLL_STATCATEGORIES) do
+            if category.categoryFrame == "EnhancementsCategory" and type(category.stats) == "table" then
+                table.insert(category.stats, { stat = STAT_KEY })  -- 追加到末尾
+                inserted = true
+                return true
+            end
+        end
+        return false
+    end
+
+    if ENABLE_REPAIR_COST_ROW then
+        InsertRepairCostStat()
+
+        -- 暴雪的角色面板是随 UI 一起加载的，但为防加载顺序变化，登录 / 插件加载完成后再补一次
+        local loader = CreateFrame("Frame")
+        loader:RegisterEvent("ADDON_LOADED")
+        loader:RegisterEvent("PLAYER_LOGIN")
+        loader:SetScript("OnEvent", function(self)
+            if InsertRepairCostStat() then
+                self:UnregisterAllEvents()
+                if CharacterFrame and CharacterFrame:IsShown() and CharacterStatsPane and PaperDollFrame_UpdateStats then
+                    PaperDollFrame_UpdateStats()
+                end
+            end
+        end)
+
+        -- 耐久变化或换装后，角色面板开着就立即重排，关着就等下次打开
+        local refresher = CreateFrame("Frame")
+        refresher:RegisterEvent("UPDATE_INVENTORY_DURABILITY")
+        refresher:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
+        refresher:SetScript("OnEvent", function()
+            if CharacterFrame and CharacterFrame:IsShown() and CharacterStatsPane and PaperDollFrame_UpdateStats then
+                PaperDollFrame_UpdateStats()
+            end
+        end)
+    end
+end

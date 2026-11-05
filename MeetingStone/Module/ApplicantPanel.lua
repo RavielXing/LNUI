@@ -40,12 +40,13 @@ end
 -- 逃跑者（暴雪叫“钥石逃亡者”）的图标，挂在名字列文字前面（不占@列），一个汉字大小（14×14）。
 local LEAVER_MARK = '|A:groupfinder-icon-leaver:14:14|a '
 
+-- 列宽：左栏193；描述243、@28、角色名123、职责38、职业38，其余列不动，总宽832。
 local APPLICANT_LIST_HEADER = {
     {
         key = 'Icon',
         text = '@',
         style = 'ICON:20:20',
-        width = 30,
+        width = 28,
         iconHandler = function(applicant)
             -- 屏蔽过的人排在好友、粉丝前面：同时是好友也先提醒“屏蔽过”。
             if IsBlockedApplicant(applicant) then
@@ -65,7 +66,7 @@ local APPLICANT_LIST_HEADER = {
     {
         key = 'Name',
         text = L['角色名'],
-        width = 125,
+        width = 123,
         style = 'LEFT',
         showHandler = function(applicant)
             local result = applicant:GetResult()
@@ -85,7 +86,7 @@ local APPLICANT_LIST_HEADER = {
     {
         key = 'Role',
         text = L['职责'],
-        width = 40,
+        width = 38,
         class = Addon:GetClass('RoleItem'),
         formatHandler = function(grid, applicant)
             grid:SetMember(applicant)
@@ -100,7 +101,7 @@ local APPLICANT_LIST_HEADER = {
     {
         key = 'Class',
         text = L['职业'],
-        width = 40,
+        width = 38,
         style = 'ICON:18:18',
         iconHandler = function(applicant)
             local flagCheckShowSpecIcon = Profile:GetShowSpecIco()
@@ -227,7 +228,7 @@ local APPLICANT_LIST_HEADER = {
     {
         key = 'Msg',
         text = L['描述'],
-        width = 259,
+        width = 243,
         style = 'LEFT',
         showHandler = function(applicant)
             local result = applicant:GetResult()
@@ -590,10 +591,17 @@ local function GetMembers(out, id, info, activityID, isMythicPlusActivity, force
     return reread
 end
 
+-- 挂的是不是大秘境：按活动编号查活动定义（GetActivityInfoTable）。GetActiveEntryInfo那张表（LfgEntryData）没有isMythicPlusActivity，
+-- 从它取恒为nil→false，大秘境挂牌里0分的申请人分数列显示“-”而不是灰的“无”，提示框也少了评分两行。
+local function IsMythicPlusEntry(activityID)
+    return SafeValue(IsMythicPlusActivity(activityID), false) and true or false
+end
+
 -- 自动邀请、自动拒绝取成员走这里（只读那条路），跟列表同一个GetMembers；列表那份过期没过期由这边的标记认（IsListStale）。
--- entry是GetActiveEntryInfo()那张表，活动编号和是不是大秘境从它取，跟列表重建时同一个取法。
+-- entry是GetActiveEntryInfo()那张表，活动编号从它取、是不是大秘境按编号查，跟列表重建时同一个取法。
 function ApplicantPanel:ReadMembers(out, id, info, entry)
-    return GetMembers(out, id, info, entry.activityIDs[1], SafeValue(entry.isMythicPlusActivity, false), self:IsListStale(id), true)
+    local activityID = entry.activityIDs[1]
+    return GetMembers(out, id, info, activityID, IsMythicPlusEntry(activityID), self:IsListStale(id), true)
 end
 
 function ApplicantPanel:UpdateApplicantsList()
@@ -627,8 +635,8 @@ function ApplicantPanel:UpdateApplicantsList()
 
     if rebuilt then
         local info = C_LFGList.GetActiveEntryInfo()
-        isMythicPlusActivity = SafeValue(info.isMythicPlusActivity, false)
         activityID = info.activityIDs[1]
+        isMythicPlusActivity = IsMythicPlusEntry(activityID)
         local filterConfig = ApplicantFilter.GetConfig()
         local filterOn = ApplicantFilter.IsActive(filterConfig)
         local members = self.listMembers
@@ -732,8 +740,9 @@ function ApplicantPanel:Invite(id, numMembers)
     local numInvited = C_LFGList.GetNumInvitedApplicantMembers()
     if issecretvalue(numInvited) then numInvited = 0 end
 
+    -- 会超出小队：自动邀请开着时直接转团再邀（ApplicantAuto:ConvertForInvite），关着照旧弹暴雪的转团框。
     if not IsInRaid(LE_PARTY_CATEGORY_HOME) and
-        GroupSize() + numMembers + numInvited > MAX_PARTY_MEMBERS + 1 then
+        GroupSize() + numMembers + numInvited > MAX_PARTY_MEMBERS + 1 and not ApplicantAuto:ConvertForInvite() then
         local dialog = StaticPopup_Show('LFG_LIST_INVITING_CONVERT_TO_RAID')
         if dialog then
             dialog.data = id

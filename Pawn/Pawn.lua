@@ -7,7 +7,7 @@
 -- Main non-UI code
 ------------------------------------------------------------
 
-PawnVersion = 2.1400
+PawnVersion = 2.1401
 
 -- Remove the two hyphens from the next line to re-enable upgrade information and Pawn scores on world quest rewards. (You'll have to /reload after you save the file.)
 -- local ShowWorldQuestUpgrades = true
@@ -862,7 +862,7 @@ end
 
 -- ArkInventory rules
 function GetPawnStatusForArkInventoryRule(...)
-	-- if not PawnIsInitialized then VgerCore.Fail("Can't check to see if items are upgrades until Pawn is initialized") return end
+	if not PawnIsInitialized then VgerCore.Fail("Can't check to see if items are upgrades until Pawn is initialized") return end
 
 	local Info = ArkInventoryRules.Object.info
 	if not Info or ArkInventoryRules.Object.class ~= "item" then return false end
@@ -894,7 +894,7 @@ end
 function PawnIsItemDefinitivelyAnUpgrade(ItemLink, CheckLevel)
 	-- REVIEW: This was copied from PawnShouldItemLinkHaveUpgradeArrow. This stuff could use some refactoring.
 
-	-- if not PawnIsInitialized then VgerCore.Fail("Can't check to see if items are upgrades until Pawn is initialized") return nil end
+	if not PawnIsInitialized then VgerCore.Fail("Can't check to see if items are upgrades until Pawn is initialized") return nil end
 
 	local _, _, _, _, MinLevel = C_Item.GetItemInfo(ItemLink)
 
@@ -5966,7 +5966,7 @@ end
 -- Shortcut for PawnIsItemAnUpgrade that takes in an item ID.
 -- Returns data in the same format as PawnIsItemAnUpgrade.
 function PawnIsItemIDAnUpgrade(ItemID)
-	-- if not PawnIsInitialized then VgerCore.Fail("Can't check to see if items are upgrades until Pawn is initialized") return end
+	if not PawnIsInitialized then VgerCore.Fail("Can't check to see if items are upgrades until Pawn is initialized") return end
 	local Item = PawnGetItemData("item:" .. ItemID)
 	if not Item then return end
 	return PawnIsItemAnUpgrade(Item)
@@ -6007,7 +6007,7 @@ end
 
 -- Internal only. Don't use this; use PawnShouldItemLinkHaveUpgradeArrow instead. It has the same preconditions, parameters, and return value.
 function PawnShouldItemLinkHaveUpgradeArrowUnbudgeted(ItemLink, CheckLevel)
-	-- if not PawnIsInitialized then VgerCore.Fail("Can't check to see if items are upgrades until Pawn is initialized") return end
+	if not PawnIsInitialized then VgerCore.Fail("Can't check to see if items are upgrades until Pawn is initialized") return end
 	if not ItemLink then return end
 
 	--if PawnOptions.DebugBagArrows then VgerCore.Message("Checking upgrade information for " .. tostring(ItemLink)) end

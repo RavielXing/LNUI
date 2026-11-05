@@ -245,7 +245,9 @@ end
 -- 状态是invited就记；inviteaccepted也收，对方秒接受时只读得到后一个状态。
 function Recent:RememberInvitedItemLevel(_, applicantID)
     local info = C_LFGList.GetApplicantInfo(applicantID)
-    if not info then
+    -- 受限场景里整张表可能是secret（GetApplicantInfo标了SecretInChatMessagingLockdown），不能取下标；
+    -- 跟ApplicantPanel、ApplicantAuto读同一个接口时一样先挡。
+    if not info or issecrettable(info) then
         return
     end
 

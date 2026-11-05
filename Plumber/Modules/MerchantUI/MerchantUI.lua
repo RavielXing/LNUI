@@ -1,4 +1,3 @@
-local GetItemInfo = GetItemInfo or C_Item.GetItemInfo
 local _, addon = ...
 local API = addon.API;
 local MerchantUIUtil = addon.MerchantUIUtil;

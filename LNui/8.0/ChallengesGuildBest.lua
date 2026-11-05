@@ -52,151 +52,162 @@ CoreDependCall("Blizzard_ChallengesUI", function()
     if U1DBG and U1DBG.hideAbyGuildBest then return end
     if U1GetCfgValue and not U1GetCfgValue(addonName, 'MythicScore') then return end
 
-    --======================================================
     -- 本周大秘境面板显示
-    --======================================================
     local MPDisplay = _G["MyMythicPlusDisplay"]
     if not MPDisplay then
         MPDisplay = CreateFrame("Frame", "MyMythicPlusDisplay", UIParent, "BackdropTemplate")
-        MPDisplay:SetSize(200, 150)
+        MPDisplay:SetSize(270, 300)
         MPDisplay:SetBackdrop({
             bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
             edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
             tile = true, tileSize = 16, edgeSize = 8,
             insets = { left = 2, right = 2, top = 2, bottom = 2 }
         })
-        MPDisplay:SetBackdropColor(0, 0, 0, 0.3)
-        MPDisplay:SetBackdropBorderColor(0.4, 0.4, 0.4, 0.4)
+        MPDisplay:SetBackdropColor(0, 0, 0, 0.55)
+        MPDisplay:SetBackdropBorderColor(0.35, 0.35, 0.35, 0.5)
         MPDisplay:Hide()
-        MPDisplay.text = MPDisplay:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-        MPDisplay.text:SetPoint("TOPLEFT", MPDisplay, "TOPLEFT", 8, -8)
-        MPDisplay.text:SetJustifyH("LEFT")
         MPDisplay:SetMovable(true)
         MPDisplay:EnableMouse(true)
         MPDisplay:RegisterForDrag("LeftButton")
         MPDisplay:SetScript("OnDragStart", MPDisplay.StartMoving)
         MPDisplay:SetScript("OnDragStop", MPDisplay.StopMovingOrSizing)
+
+        -- 分区标题：黄色文字 + 两侧横线 (全原生绘制)
+        local function CreateSectionTitle(parent, text)
+            local container = CreateFrame("Frame", nil, parent)
+            container:SetSize(246, 16)
+            local label = container:CreateFontString(nil, "OVERLAY")
+            label:SetFont(GameFontNormal:GetFont(), 14, "OUTLINE")
+            label:SetText(text)
+            label:SetTextColor(1, 0.82, 0, 0.95)
+            label:SetPoint("CENTER", 0, 0)
+            local leftLine = container:CreateTexture(nil, "ARTWORK")
+            leftLine:SetHeight(1)
+            leftLine:SetPoint("LEFT", 0, 0)
+            leftLine:SetPoint("RIGHT", label, "LEFT", -8, 0)
+            leftLine:SetColorTexture(1, 0.82, 0, 0.22)
+            local rightLine = container:CreateTexture(nil, "ARTWORK")
+            rightLine:SetHeight(1)
+            rightLine:SetPoint("RIGHT", 0, 0)
+            rightLine:SetPoint("LEFT", label, "RIGHT", 8, 0)
+            rightLine:SetColorTexture(1, 0.82, 0, 0.22)
+            return container
+        end
+
+        -- 上半部：本周低保记录
+        local title1 = CreateSectionTitle(MPDisplay, "本周低保记录")
+        title1:SetPoint("TOP", MPDisplay, "TOP", 0, -12)
+
+        MPDisplay.upperDisplay = MPDisplay:CreateFontString(nil, "OVERLAY")
+        MPDisplay.upperDisplay:SetFont(GameFontNormal:GetFont(), 15, "OUTLINE")
+        MPDisplay.upperDisplay:SetWidth(246)
+        MPDisplay.upperDisplay:SetPoint("TOPLEFT", MPDisplay, "TOPLEFT", 12, -38)
+        MPDisplay.upperDisplay:SetJustifyH("LEFT")
+        MPDisplay.upperDisplay:SetSpacing(2)
+
+        -- 下半部：本周大米详情
+        local title2 = CreateSectionTitle(MPDisplay, "本周大米详情")
+        title2:SetPoint("TOP", MPDisplay.upperDisplay, "BOTTOM", 0, -14)
+
+        MPDisplay.lowerDisplay = MPDisplay:CreateFontString(nil, "OVERLAY")
+        MPDisplay.lowerDisplay:SetFont(GameFontNormal:GetFont(), 15, "OUTLINE")
+        MPDisplay.lowerDisplay:SetWidth(246)
+        MPDisplay.lowerDisplay:SetPoint("TOPLEFT", title2, "BOTTOMLEFT", 0, -10)
+        MPDisplay.lowerDisplay:SetJustifyH("LEFT")
+        MPDisplay.lowerDisplay:SetSpacing(2)
     end
 
-    -- 缓存副本名称，避免重复查询
-    local dungeonNameCache = {}
-    local function GetDungeonName(mapID)
-        if dungeonNameCache[mapID] then
-            return dungeonNameCache[mapID]
-        end
-        local name = C_ChallengeMode.GetMapUIInfo(mapID)
-        name = name or ("地图"..mapID)
-        dungeonNameCache[mapID] = name
-        return name
+    -- 12.1 至暗之夜 S2 赛季副本短名
+    local SHORT_NAMES = {
+        [588] = "毒牙", [399] = "红玉", [250] = "神庙", [249] = "诸王",
+        [584] = "夺目", [585] = "虚空", [586] = "洞穴", [587] = "密谋",
+    }
+
+    local function GetMapIcon(mapID)
+        local _, _, icon3, icon4 = C_ChallengeMode.GetMapUIInfo(mapID)
+        return icon4 or icon3 or 136116
     end
 
-    -- 12.1 优化：使用 table.concat 替代 .. 字符串拼接，大幅减少中间字符串对象和 GC 压力
-    local function GetMythicPlusDataForPanel()
-        local history = C_MythicPlus.GetRunHistory(false, true)
-        
-        if not history or #history == 0 then
-            return "|cffff0000本周暂无记录|r", 0
-        end
-        
-        local total = #history
-        local completed = 0
-        local bestLevel = 0
-        local dungeonData = {}
-        
-        for _, run in ipairs(history) do
-            local id = run.mapChallengeModeID
-            if not dungeonData[id] then
-                dungeonData[id] = {
-                    name = GetDungeonName(id),
-                    runs = {},
-                    completed = 0,
-                    best = 0,
-                }
-            end
-            
-            local d = dungeonData[id]
-            table.insert(d.runs, {
-                level = run.level,
-                completed = run.completed
-            })
-            
-            if run.completed then
-                completed = completed + 1
-                d.completed = d.completed + 1
-                if run.level > d.best then
-                    d.best = run.level
-                end
-                if run.level > bestLevel then
-                    bestLevel = run.level
+    -- 生成上半部(本周低保记录)与下半部(本周大米详情)文本
+    local function GetPanelContent()
+        local wRuns = C_MythicPlus.GetRunHistory(false, true) or {}
+        table.sort(wRuns, function(a, b) return a.level > b.level end)
+
+        -- 上半部：本周低保记录 (本周钥石记录，按层数降序，最多 8 条)
+        local upper = {}
+        if #wRuns == 0 then
+            table.insert(upper, "|cffff0000本周暂无记录|r")
+        else
+            for i = 1, 8 do
+                local run = wRuns[i]
+                if run then
+                    local name = C_ChallengeMode.GetMapUIInfo(run.mapChallengeModeID)
+                    local hex = "ffffffff"
+                    local mix = C_ChallengeMode.GetKeystoneLevelRarityColor(run.level)
+                    if mix and mix.GenerateHexColor then
+                        hex = mix:GenerateHexColor() or "ffffffff"
+                        if #hex == 6 then hex = "ff" .. hex end
+                    end
+                    table.insert(upper, string.format("%s |cffffffff+%d|r |c%s%s|r",
+                        CreateSimpleTextureMarkup(GetMapIcon(run.mapChallengeModeID), 14, 14),
+                        run.level, hex, name or ("地图"..run.mapChallengeModeID)))
                 end
             end
         end
 
-        local lines = {}
-        table.insert(lines, string.format("|cffff8f00本周:|r |cffffffff%d|r次 (|cff00ff00%d|r限)", total, completed))
-        table.insert(lines, string.format("|cffffaa00最高:|r |cff00ff00%d|r", bestLevel))
-        table.insert(lines, "")
-
-        for id, data in pairs(dungeonData) do
-            table.insert(lines, string.format("|cff19CCF9%s|r |cffffaa00(|r|cffffffff%d|r|cffffaa00次, |r|cff00ff00%d|r|cffffaa00限, 最高|cff00ff00%d|r层)|r", 
-                data.name, #data.runs, data.completed, data.best))
-            
-            table.sort(data.runs, function(a, b)
-                if a.completed == b.completed then
-                    return a.level > b.level
-                end
-                return a.completed
-            end)
-            
-            local count = 0
-            local runParts = {}
-            for _, run in ipairs(data.runs) do
-                if count > 0 and count % 7 == 0 then
-                    table.insert(runParts, "\n  ")
-                elseif count > 0 then
-                    table.insert(runParts, ", ")
-                else
-                    table.insert(runParts, "  ")
-                end
-                
-                if run.completed then
-                    table.insert(runParts, string.format("|cff00ff00%d|r", run.level))
-                else
-                    table.insert(runParts, string.format("|cffF00000%d|r", run.level))
-                end
-                count = count + 1
+        -- 下半部：本周大米详情 (赛季副本池，短名 + 本图层数)
+        local mapTable = C_ChallengeMode.GetMapTable() or {}
+        local aggregated = {}
+        for _, id in ipairs(mapTable) do aggregated[id] = { runs = {} } end
+        for _, run in ipairs(wRuns) do
+            local agg = aggregated[run.mapChallengeModeID]
+            if agg then
+                table.insert(agg.runs, { level = run.level, timed = run.completed })
             end
-            table.insert(lines, table.concat(runParts))
-            table.insert(lines, "")
         end
-        
-        return table.concat(lines, "\n"), total
+
+        local lower = {}
+        for _, id in ipairs(mapTable) do
+            local name = C_ChallengeMode.GetMapUIInfo(id)
+            local data = aggregated[id]
+            local runsStr
+            if data and #data.runs > 0 then
+                table.sort(data.runs, function(a, b) return a.level > b.level end)
+                local parts = {}
+                for _, r in ipairs(data.runs) do
+                    table.insert(parts, (r.timed and "|cff00ff00" or "|cffff0000") .. r.level .. "|r")
+                end
+                runsStr = table.concat(parts, " ")
+            else
+                runsStr = "|cff888888-|r"
+            end
+            table.insert(lower, string.format("%s |cffffd100%s|r (%s)",
+                CreateSimpleTextureMarkup(GetMapIcon(id), 14, 14), SHORT_NAMES[id] or name or ("#"..id), runsStr))
+        end
+
+        return table.concat(upper, "\n"), table.concat(lower, "\n")
     end
 
-    local lastPanelWidth = 0
     local function UpdatePanelDisplay()
-        MPDisplay.text:SetWidth(0)
-        
-        local displayText = GetMythicPlusDataForPanel()
-        MPDisplay.text:SetText(displayText)
-        
-        local textWidth = MPDisplay.text:GetStringWidth()
-        local targetWidth = math.min(math.max(textWidth + 16, 150), 450)
-        
-        -- 12.1 优化：只在宽度变化时才设置，减少布局重排
-        if math.abs(targetWidth - lastPanelWidth) > 1 then
-            lastPanelWidth = targetWidth
-            MPDisplay:SetWidth(targetWidth)
-            MPDisplay.text:SetWidth(targetWidth - 16)
+        local upperText, lowerText = GetPanelContent()
+        MPDisplay.upperDisplay:SetText(upperText)
+        MPDisplay.lowerDisplay:SetText(lowerText)
+
+        -- 动态高度：两栏标题 + 正文，保证内容不被裁剪
+        local function TextHeight(fs, text)
+            local h = fs:GetStringHeight()
+            if h and h > 1 then return h end
+            local n = 1
+            for _ in text:gmatch("\n") do n = n + 1 end
+            return n * 22
         end
-        
-        local height = MPDisplay.text:GetStringHeight() + 16
-        MPDisplay:SetHeight(math.max(height, 60))
+
+        local h1 = TextHeight(MPDisplay.upperDisplay, upperText)
+        local h2 = TextHeight(MPDisplay.lowerDisplay, lowerText)
+        MPDisplay:SetHeight(math.max(90 + h1 + h2, 60))
     end
 
-    --======================================================
     -- 公会最佳成绩功能
-    --======================================================
     local function updateGuildBest()
         local best = AbyChallengesFrameGuildBest
         if not best then return end
@@ -220,13 +231,22 @@ CoreDependCall("Blizzard_ChallengesUI", function()
         end
     end
 
-    --======================================================
+    -- 折叠按钮 (史诗钥石地下城窗口右上角, X 关闭按钮左侧)
+    -- 点击折叠/展开"本周低保记录/本周大米详情"面板, 开关状态按角色保存
+    local foldBtn
+    local IsPanelCollapsed
+    local SetPanelCollapsed
+    local UpdateFoldButton
+
     -- 面板显示控制
-    --======================================================
     local updateTimer = nil
 
     local function ShowAndUpdatePanel()
         if U1GetCfgValue and not U1GetCfgValue("LNui", "MythicScore/MythicWeekPanel", true) then
+            return
+        end
+        if IsPanelCollapsed() then
+            MPDisplay:Hide()
             return
         end
         if not MPDisplay:IsShown() then
@@ -255,12 +275,14 @@ CoreDependCall("Blizzard_ChallengesUI", function()
         ChallengesFrame:HookScript("OnShow", function()
             updateGuildBest()
             ShowAndUpdatePanel()
+            UpdateFoldButton()
         end)
         
         ChallengesFrame:HookScript("OnHide", function()
             local best = AbyChallengesFrameGuildBest
             if best then best:Hide() end
             MPDisplay:Hide()
+            UpdateFoldButton()
         end)
     end
 
@@ -282,9 +304,87 @@ CoreDependCall("Blizzard_ChallengesUI", function()
         ShowAndUpdatePanel()
     end
 
-    --======================================================
+    -- 折叠按钮实现
+    IsPanelCollapsed = function()
+        U1DB = U1DB or {}
+        return U1DB.abyMPCollapsed == true
+    end
+
+    SetPanelCollapsed = function(collapsed)
+        U1DB = U1DB or {}
+        U1DB.abyMPCollapsed = collapsed or nil
+        if collapsed then
+            MPDisplay:Hide()
+        elseif ChallengesFrame and ChallengesFrame:IsShown() then
+            ShowAndUpdatePanel()
+        end
+    end
+
+    -- 折叠图标字符：已折叠显示 "+"，已展开显示 "−"（U+2212 减号）
+    -- 不用半角 "-"：按 FRIZQT 字体实测（20 磅），"+" 墨迹 8x8，"-" 只有 5x2，衬得太小；
+    -- U+2212 为 8x2，与 "+" 等宽、笔画同为 2px，两个状态才配成一对
+    local function FoldGlyph()
+        return IsPanelCollapsed() and "+" or "−"
+    end
+
+    UpdateFoldButton = function()
+        if not foldBtn then return end
+        foldBtn.icon:SetText(FoldGlyph())
+        if ChallengesFrame and ChallengesFrame:IsShown() then
+            foldBtn:Show()
+        else
+            foldBtn:Hide()
+        end
+    end
+
+    -- 折叠按钮的位置参数：X 负值向左，Y 正值向上（Y 越大越靠上）
+    local FOLD_BTN_OFFSET_X = -6
+    local FOLD_BTN_OFFSET_Y = 3
+    -- 未取到关闭按钮时，相对 PVEFrame 右上角的备用参数
+    local FOLD_BTN_FALLBACK_X = -44
+    local FOLD_BTN_FALLBACK_Y = -3
+
+    local function CreateFoldButton()
+        if foldBtn then return end
+        if not _G.PVEFrame then return end
+        local closeBtn = _G.PVEFrame.CloseButton or _G["PVEFrameCloseButton"]
+        if not closeBtn and _G.PVEFrame.GetCloseButton then
+            closeBtn = _G.PVEFrame:GetCloseButton()
+        end
+        foldBtn = CreateFrame("Button", "LNuiMPFoldButton", _G.PVEFrame)
+        foldBtn:SetSize(28, 28)
+        foldBtn:SetFrameStrata("FULLSCREEN_DIALOG")
+        foldBtn:SetFrameLevel(100)
+        local hl = foldBtn:CreateTexture(nil, "HIGHLIGHT")
+        hl:SetColorTexture(1, 1, 1, 0.3)
+        local icon = foldBtn:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+        icon:SetPoint("CENTER")
+        local fontFile, _, fontFlags = icon:GetFont()
+        icon:SetFont(fontFile, 22, fontFlags)
+        foldBtn.icon = icon
+        if closeBtn then
+            foldBtn:SetPoint("TOPRIGHT", closeBtn, "TOPLEFT", FOLD_BTN_OFFSET_X, FOLD_BTN_OFFSET_Y)
+        else
+            foldBtn:SetPoint("TOPRIGHT", _G.PVEFrame, "TOPRIGHT", FOLD_BTN_FALLBACK_X, FOLD_BTN_FALLBACK_Y)
+        end
+        foldBtn:SetScript("OnClick", function()
+            SetPanelCollapsed(not IsPanelCollapsed())
+            UpdateFoldButton()
+        end)
+        foldBtn:SetScript("OnEnter", function(self)
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+            GameTooltip:SetText(IsPanelCollapsed() and "展开本周大秘境面板" or "折叠本周大秘境面板")
+            GameTooltip:Show()
+        end)
+        foldBtn:SetScript("OnLeave", function()
+            GameTooltip_Hide()
+        end)
+        foldBtn:Hide()
+    end
+    CreateFoldButton()
+    UpdateFoldButton()
+
     -- 评分信息提示
-    --======================================================
     local scoreInfo = ChallengesFrame.WeeklyInfo.Child.DungeonScoreInfo
     if scoreInfo then
         SetOrHookScript(scoreInfo, "OnEnter", function()
@@ -303,9 +403,7 @@ CoreDependCall("Blizzard_ChallengesUI", function()
         end)
     end
 
-    --======================================================
     -- 低保提示信息
-    --======================================================
     local drops  = { nil,  292, 295, 298, 302, 305, 305, 308, 308, 311, 311,}
     local levels = { nil,  305, 305, 308, 308, 311, 315, 315, 315, 318, 318,}
     local function getline(i, curr)
@@ -593,7 +691,6 @@ CoreDependCall("Blizzard_ChallengesUI", function()
     end)
 
     hooksecurefunc(ChallengesFrame, "Update", function(self)
-        -- 12.1 优化：移除不必要的 pcall，直接安全调用
         if ChallengesFrame.WeeklyInfo and ChallengesFrame.WeeklyInfo.Child and ChallengesFrame.WeeklyInfo.Child.SeasonBest then
             ChallengesFrame.WeeklyInfo.Child.SeasonBest:SetText("")
         end

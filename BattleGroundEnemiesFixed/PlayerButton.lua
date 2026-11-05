@@ -27,6 +27,16 @@ local FAKE_TRINKET = true
 local FAKE_TRINKET_DURATION = 120 -- DPS / Tank
 local FAKE_TRINKET_HEALER_DURATION = 90 -- Healer (30s reduction)
 local FAKE_TRINKET_SPELL = 208683 -- Gladiator's Medallion (for icon texture)
+---@class PlayerDetails: table
+---@field PlayerName string
+---@field PlayerClass string
+---@field PlayerSpecName string
+---@field PlayerSpecID number
+---@field PlayerRole string
+---@field PlayerRoleID number
+---@field PlayerArenaUnitID string
+---@field isFakePlayer boolean
+---@field unitID UnitToken?
 
 --WoW API
 local C_PvP = C_PvP
@@ -54,6 +64,22 @@ local InCombatLockdownRestriction = function(unit)
   return InCombatLockdown() and not UnitCanAttack("player", unit)
 end
 
+-- Manual drag controller for the player-frame parent.
+--
+-- Why we don't use Frame:StartMoving / :StopMovingOrSizing: the parent main
+-- frames (BGEEnemies, BGEAllies) are created with SecureActionButtonTemplate,
+-- and Blizzard blocks StopMovingOrSizing on protected frames during combat
+-- lockdown. If combat began mid-drag, OnDragStop would either throw a
+-- protected-call error and leave the frame stuck following the cursor, or
+-- (with deferred handling) keep the frame glued to the cursor for the rest
+-- of combat — both unacceptable.
+--
+-- Instead we track the cursor ourselves and reposition the parent via
+-- SetPoint each tick. SetPoint is also blocked on protected frames in combat,
+-- so when combat begins mid-drag the frame freezes in place rather than
+-- following the cursor. Releasing the mouse during combat is fine — it's
+-- just our own bookkeeping, no Blizzard API call. When combat ends, drag
+-- tracking resumes if the user is still holding the mouse.
 local dragController = CreateFrame("Frame")
 dragController.target = nil
 
@@ -106,6 +132,9 @@ end
 --Libs
 local LRC = LibStub("LibRangeCheck-3.0")
 
+-- One baseline harm spell per class for C_Spell.IsSpellInRange.
+-- Format: { spellID, range_yards }
+-- Ordered shortest range to longest range in comments.
 local classHarmSpells = {
   ROGUE = { 2094, 15 }, -- Blind (15y)
   EVOKER = { 361469, 25 }, -- Living Flame (25y)
@@ -146,6 +175,8 @@ local function checkInteractDist(unitID)
   return false
 end
 
+-- Helper 2: C_Item.IsItemInRange (works in/out of combat, shortest to longest)
+-- Ley Spider Eggs (38y), Haunting Memento (50y)
 local function isItemInRange(unitID)
   if InCombatLockdownRestriction(unitID) then
     return false
@@ -184,8 +215,61 @@ local function isSpellInRange(unitID, myClass)
   return false
 end
 
-function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
+---@class UnitIds
+---@field Arena UnitToken?
+---@field Nameplate UnitToken?
+---@field Target UnitToken?
+---@field Focus UnitToken?
+---@field Ally UnitToken?
+---@field HasAllyUnitID boolean
+---@field TargetedByEnemy table<PlayerButton, boolean>
 
+function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
+  --local playerButton = CreateFrame('Button', "BattleGroundEnemies" .. mainframe.PlayerType .. "frame" ..num, mainframe)
+
+  ---@class PlayerButton: Button
+  ---@field PlayerType string
+  ---@field PlayerIsEnemy boolean
+  ---@field MainFrame MainFrame
+  ---@field ButtonEvents table<string, table>
+  ---@field PlayerDetails PlayerDetails
+  ---@field unitID UnitToken?
+  ---@field TargetUnitID UnitToken?
+  ---@field UnitIDs UnitIds
+  ---@field unit UnitToken?
+  ---@field status number
+  ---@field position number?
+  ---@field Name MyFontString
+  ---@field Role Role
+  ---@field Trinket Trinket
+  ---@field MyTarget BackdropTemplate
+  ---@field MyFocus BackdropTemplate
+  ---@field healthBar StatusBar
+  ---@field Power StatusBar
+  -- Template is PER-SIDE (both are Blizzard secure templates; they share the
+  -- same internal click executor, OnActionButtonClick):
+  --
+  --   ENEMIES -> SecureActionButtonTemplate. SecureUnitButton_OnClick (the
+  --   unit template's handler) intercepts clicks for users of WoW's native
+  --   Click Castings and calls C_ClickBindings.ExecuteBinding(unit, ...) with
+  --   the frame's secure "unit" attribute — which is deliberately FALSE for
+  --   non-carrier enemies (volatile tokens; clicks use macrotext instead), so
+  --   every click errored ("bad argument #1 to 'ExecuteBinding'") and the
+  --   handler's expectBinding rule also silently swallowed clicks on carrier
+  --   frames for those users. The action template's handler has NO click-
+  --   bindings path; clicks run our type1/type2/macrotext attributes
+  --   identically for everyone. Enemy click-cast bindings lose nothing —
+  --   without a unit token they never worked.
+  --
+  --   ALLIES -> SecureUnitButtonTemplate (unchanged). Ally buttons carry a
+  --   real raidN/partyN unit, so ExecuteBinding WORKS there — click-cast
+  --   healers actively use cast-on-click on BGE ally frames; the unit
+  --   template must stay or that breaks.
+  --
+  -- NOTE: templates can only be chosen at CreateFrame — never swapped later.
+  -- Do not set volatile enemy tokens into the "unit" attribute to "improve"
+  -- this; that exact change (May 2026) broke in-combat click targeting via
+  -- combat-lockdown-frozen stale tokens and was reverted (d1f0089).
   local isEnemyButton = mainframe.PlayerType == BattleGroundEnemies.consts.PlayerTypes.Enemies
   local playerButton = CreateFrame(
     "Button",
@@ -195,11 +279,20 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
   )
   playerButton:RegisterForClicks("AnyUp")
   if isEnemyButton then
+    -- SecureActionButton_OnClick consults the useOnKeyDown attribute (falling
+    -- back to the ActionButtonUseKeyDown CVAR) to decide whether the down- or
+    -- up-click performs the action. Our clicks are registered "AnyUp" by
+    -- default, so pin the attribute to match — otherwise a user with the
+    -- key-down CVar enabled would have every up-click silently ignored.
+    -- SetBindings keeps this in sync with the ActionButtonUseKeyDown profile
+    -- setting from then on (same combat-queued path as RegisterForClicks).
     playerButton:SetAttribute("useOnKeyDown", false)
   end
   playerButton:SetPropagateMouseMotion(true) --to send the mouse wheel event to the other frame behind it (the mainframe)
   playerButton:Hide()
 
+  -- Retain the existing click-intent stash for now. Exact UnitName resolution
+  -- owns identity in 12.1; removal of this older bookkeeping is deferred.
   playerButton:SetScript("PostClick", function(self, mouseButton)
     if not self.PlayerIsEnemy or not self.config then
       return
@@ -245,6 +338,10 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
   end
 
   function playerButton:OnDragStop()
+    -- endDrag() unwires our OnUpdate ticker and returns whatever frame the
+    -- drag was tracking. It performs no Blizzard API calls, so it is safe
+    -- to invoke during combat — that's the entire reason this manual drag
+    -- exists (see the dragController comment at the top of this file).
     local parent = endDrag() or self:GetParent()
     if not parent then
       return
@@ -279,8 +376,20 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
     else
       if self.unitID then
         unitID = self.unitID
+        -- For ally buttons: always update health/power (unrestricted party/raid access)
+        -- For enemy buttons with ally unitID: also update (tracked via ally target chain)
         if (not self.PlayerIsEnemy) or self.UnitIDs.HasAllyUnitID then
           updateStuffWithEvents = true
+
+          --throttle the aura updates in case we only have a ally unitID
+          -- local lastAuraUpdate = self.lastAuraUpdate
+          -- if lastAuraUpdate then
+          --   if GetTime() - lastAuraUpdate > 0.5 then
+          --     updateAuras = true
+          --   end
+          -- else
+          --   updateAuras = true
+          -- end
         end
       end
     end
@@ -292,7 +401,28 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
       return
     end
 
+    --this further checks dont seem necessary since they dont seem to rule out any other unitiDs (all unit ids that exist also are a button and are also this frame)
+
+    -- local playerButton = BattleGroundEnemies:GetPlayerbuttonByUnitID(unitID)
+
+    -- if not playerButton then
+    --   return
+    -- end
+
+    -- if playerButton ~= self then
+    --   return
+    -- end
+
     if updateStuffWithEvents then
+      -- Periodic enemy refresh skips the direct UnitHealth/UnitPower read.
+      -- Coverage is unchanged: WoW push events (UNIT_HEALTH /
+      -- UNIT_POWER_FREQUENT) and ScanTargets' per-token sweep both already
+      -- update enemy health/power. The risk we avoid: a stale self.unitID
+      -- (token now points at a different player after a target/nameplate
+      -- flip) reading a wrong-player health value through this path. The
+      -- gate keeps the call live for ALLIES (stable raid/party tokens, no
+      -- secrecy) and for explicit refresh callers that pass temporaryUnitID
+      -- (mouseover etc. — caller has a known-live token).
       if (temporaryUnitID or not self.PlayerIsEnemy) and not skipSnapshot then
         self:UNIT_POWER_FREQUENT(unitID)
         self:UNIT_HEALTH(unitID)
@@ -326,6 +456,9 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
   end
 
   function playerButton:UpdateRaidTargetIcon(forceIndex)
+    -- In arena, raid target markers on enemies are always stale data
+    -- (e.g. from when the player was an ally in a previous solo shuffle round).
+    -- Only allow markers on allies; in BGs, enemy markers are valid (target calling).
     if self.PlayerIsEnemy and BattleGroundEnemies.states.real.isInArena and not forceIndex then
       if self.RaidTargetIconIndex then
         self.RaidTargetIconIndex = nil
@@ -358,6 +491,10 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
     self:DispatchEvent("UpdateRaidTargetIcon", self.RaidTargetIconIndex)
   end
 
+  -- Query the API for real trinket cooldown data and apply it.
+  -- Returns true if the API returned real data, false otherwise.
+  -- Uses GetArenaCrowdControlInfo for the spellId and GetArenaCrowdControlDuration
+  -- for the DurationObject — avoids arithmetic on secret millisecond values entirely.
   function playerButton:UpdateCrowdControlCooldown(unitID)
     -- Get spell ID from GetArenaCrowdControlInfo (only need the first return value)
     local spellId = C_PvP.GetArenaCrowdControlInfo(unitID)
@@ -372,7 +509,13 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
     self.Trinket:DisplayTrinket(spellId)
 
     if durationObj then
-      self.Trinket:SetAlphaFromBoolean(durationObj:IsZero(), 0, 1)
+      -- Arena discovery owns icon visibility; a ready cooldown clears only the swipe.
+      -- Preserve the existing cooldown-dependent visibility for objective carriers.
+      if BattleGroundEnemies.states.real.isInArena then
+        self.Trinket:SetAlpha(1)
+      else
+        self.Trinket:SetAlphaFromBoolean(durationObj:IsZero(), 0, 1)
+      end
 
       if self.Trinket.Cooldown.SetCooldownFromDurationObject then
         -- clearIfZero defaults to true — cooldown swipe clears when duration is zero
@@ -383,6 +526,11 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
     return false
   end
 
+  -- For ally units: use C_PvP.GetArenaCrowdControlDuration which returns a DurationObject
+  -- for friendly units (party/raid/player). Called on ARENA_COOLDOWNS_UPDATE.
+  -- NOTE: C_PvP.GetArenaCrowdControlDuration returns a DurationObject directly (not a table
+  -- with .Duration/.Start/.SpellId fields). Use SetCooldownFromDurationObject — no arithmetic
+  -- on secret timing values needed.
   function playerButton:UpdateAllyCrowdControlCooldown(unitID)
     if not self.Trinket or not C_PvP.GetArenaCrowdControlDuration then
       return
@@ -1442,8 +1590,6 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
   -- health bar its range basis is stale, then run the normal health path —
   -- it re-reads health + max from the same token and dispatches UpdateHealth,
   -- where the dirty flag makes SetMinMaxValues run with that fresh pair.
-  -- self:UNIT_HEALTH resolves at call time, so PerfHUD's profiling wrapper
-  -- around UNIT_HEALTH still counts the delegated work.
   function playerButton:UNIT_MAXHEALTH(unitID)
     if self.healthBar then
       self.healthBar._rangeDirty = true

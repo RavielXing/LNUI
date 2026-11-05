@@ -9,11 +9,7 @@
 ## Category-zhTW: 管理
 ## Notes: 收集和汇总错误信息
 ## Author: Baudzilla
-## Version: v20260906
+## Version: v20261105
 ## SavedVariables: BaudErrorFrameConfig
 
-..\!!!Libs\Ace3\LibStub\LibStub.lua
-..\!!!Libs\Ace3\CallbackHandler-1.0\CallbackHandler-1.0.lua
-..\!!!Libs\LibDataBroker-1.1\LibDataBroker-1.1.lua
-..\!!!Libs\LibDBIcon-1.0\LibDBIcon-1.0\LibDBIcon-1.0.lua
 BaudErrorFrame.xml

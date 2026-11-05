@@ -3,12 +3,14 @@ BuildEnv(...)
 
 Activity = Addon:NewClass('Activity', BaseActivity)
 
+-- 对象常驻多大主要看身上有几个键：Lua 5.1的散列部分按2的幂分配，超过32个键就翻到64槽（多1.3KB左右）。
+-- 所以能从别的字段算出来的不在这里另存一份：活动定义那几项（分类、group、人数上限、显示方式、是不是大秘境）
+-- 只留活动定义表的引用（activityInfo），队长短名、置顶档、类型排序键都现算。加字段前先想想能不能算出来。
 Activity:InitAttr{
     'ID',
     'Age',
     'IsDelisted',
 
-    'LeaderShort',
     'NumMembers',
     'IsApplication',
     'IsApplicationFinished',
@@ -18,9 +20,6 @@ Activity:InitAttr{
     'PendingStatus',
     'ApplicationDuration',
     'ApplicationExpiration',
-    'DisplayType',
-    'MaxMembers',
-    'IsMythicPlusActivity',
     'LeaderScore',
     'LeaderScoreInfo',
 	'LeaderPvpRating',
@@ -32,14 +31,60 @@ Activity:InitAttr{
     -- 搜索结果的isWarMode、autoAccept：战争模式队伍、即时加入（暴雪提示框叫“自动接受”，申请了直接进组）。只用来标记，不参与过滤。
     'IsWarMode',
     'IsAutoAccept',
-
-    'CategoryID'
 }
 
+-- 击杀记录（killedBosses、killedBossesKnown）只有团本（分类3）才记，见Update末尾。
 function Activity:Constructor(id)
-    self.killedBosses = {}
-    self.killedBossesKnown = false
     self:SetID(id)
+end
+
+-- 活动定义那几项都从Update记下的那张定义表（GetActivityInfo的缓存表）读，跟以前存在对象上的值一模一样：
+-- 定义表是按活动ID取的，活动ID只在Update里变，变的时候这张表跟着换；API.lua那份缓存被清了，对象手里这张也还在。
+function Activity:GetCategoryID()
+    local info = self.activityInfo
+    return info and info.categoryID
+end
+
+function Activity:GetGroupID()
+    local info = self.activityInfo
+    return info and info.groupFinderActivityGroupID
+end
+
+function Activity:GetDisplayType()
+    local info = self.activityInfo
+    return info and info.displayType
+end
+
+function Activity:IsMythicPlusActivity()
+    local info = self.activityInfo
+    return info and info.isMythicPlusActivity
+end
+
+-- 定义表里的人数上限读成0的按40算。
+function Activity:GetMaxMembers()
+    local info = self.activityInfo
+    if not info then
+        return nil
+    end
+    local maxMembers = info.maxNumPlayers
+    return maxMembers > 0 and maxMembers or 40
+end
+
+-- 队长名去掉服务器那段，没有服务器就是原名。
+function Activity:GetLeaderShort()
+    local leader = self:GetLeader()
+    if leader then
+        return leader:match('^(.+)%-') or leader
+    end
+end
+
+-- 搜索结果只要标题和说明。等级上下限只有当前挂牌（CurrentActivity）存活动档时用，这里清成nil（不占键），
+-- 对象从池里复用时也不会把上一支队伍的值带下去。
+function Activity:UpdateCustomData(comment, title)
+    self:SetSummary(title)
+    self:SetComment(comment)
+    self:SetMinLevel(nil)
+    self:SetMaxLevel(nil)
 end
 
 function Activity:GetRevision()
@@ -54,10 +99,11 @@ function Activity:GetRosterVersion()
 end
 
 -- 成员构成只在队伍变化时才变，列表却每重绘一次都要问一次暴雪（每次还新建一张表）。
+-- 计数表跟rosterVersion一起只在Update里换（见Update末尾），所以刷成功过的对象手里那张就是当前版本的，不用另记版本号。
+-- 还没刷成功过的对象（不会进列表）才现读。
 function Activity:GetMemberCounts()
-    if self.memberCountsRoster ~= self:GetRosterVersion() then
-        self.memberCountsRoster = self:GetRosterVersion()
-        self.memberCounts = C_LFGList.GetSearchResultMemberCounts(self:GetID())
+    if self.rosterVersion == nil then
+        return C_LFGList.GetSearchResultMemberCounts(self:GetID())
     end
     return self.memberCounts
 end
@@ -179,9 +225,8 @@ function Activity:Update()
     local function bump()
         if changed then
             self.revision = (self.revision or 0) + 1
-            -- 早退路径到不了函数末尾那次重算，排序键和置顶档（冻结条读它）在这里作废。
+            -- 早退路径到不了函数末尾那次重算，排序键在这里作废（置顶档是现算的，见GetSortPin）。
             self._baseSortValue = nil
-            self._sortPin = nil
         end
     end
     local function applyApplication()
@@ -191,7 +236,9 @@ function Activity:Update()
         self:SetApplicationStatus(put(self:GetApplicationStatus(), appStatus))
         self:SetPendingStatus(put(self:GetPendingStatus(), pendingStatus))
         self:SetApplicationDuration(put(self:GetApplicationDuration(), appDuration))
-        self:SetApplicationExpiration(GetTime() + appDuration)
+        -- 没有剩余时长（没申请）就不记到期时间：唯一的读者（申请状态格的倒计时）只在到期时间晚于现在时才用它，
+        -- 记成“现在”跟不记一样，没申请的队伍省一个键。
+        self:SetApplicationExpiration(appDuration > 0 and GetTime() + appDuration or nil)
     end
     -- 本来就没申请、这次也没申请：对象一个字段都不动（拿不到搜索结果时尤其要守住这条）。
     local hadApplication = self:IsApplication()
@@ -330,9 +377,15 @@ function Activity:Update()
         hasFriendInGroup = IsFriendOfLeader(leader)
     end
 
-    self:SetLeaderShort(put(self:GetLeaderShort(), leaderShort))
+    -- 队长短名和活动定义那几项不存（见文件头），变没变照旧算进revision：先拿旧值比，再换队长名和定义表。
+    put(self:GetLeaderShort(), leaderShort)
+    put(self:GetGroupID(), group)
+    put(self:GetMaxMembers(), maxMembers > 0 and maxMembers or 40)
+    put(self:GetDisplayType(), displayType)
+    put(self:IsMythicPlusActivity(), isMythicPlusActivity)
+    put(self:GetCategoryID(), category)
+    self.activityInfo = activityInfo
     self:SetActivityID(put(self:GetActivityID(), activityId))
-    self:SetGroupID(put(self:GetGroupID(), group))
     self:SetVoiceChat(put(self:GetVoiceChat(), voiceChat ~= '' and voiceChat or nil))
     self:SetItemLevel(put(self:GetItemLevel(), iLvl))
     self:SetHonorLevel(put(self:GetHonorLevel(), honorLevel or 0))
@@ -340,12 +393,8 @@ function Activity:Update()
     self:SetIsDelisted(put(self:IsDelisted(), isDelisted))
     self:SetLeader(put(self:GetLeader(), leader))
     self:SetNumMembers(put(self:GetNumMembers(), numMembers))
-    self:SetMaxMembers(put(self:GetMaxMembers(), maxMembers > 0 and maxMembers or 40))
     self:SetIsAnyFriend(put(self:IsAnyFriend(), hasFriendInGroup))
 
-    self:SetDisplayType(put(self:GetDisplayType(), displayType))
-
-    self:SetIsMythicPlusActivity(put(self:IsMythicPlusActivity(), isMythicPlusActivity))
     self:SetLeaderScore(put(self:GetLeaderScore(), leaderOverallDungeonScore or 0))
     self:SetLeaderScoreInfo(put(self:GetLeaderScoreInfo(), leaderDungeonScoreInfo))
 	self:SetLeaderPvpRating(put(self:GetLeaderPvpRating(), leaderPvpRating))
@@ -356,8 +405,6 @@ function Activity:Update()
     self:SetIsWarMode(put(self:IsWarMode(), isWarMode == true))
     self:SetIsAutoAccept(put(self:IsAutoAccept(), autoAccept == true))
 
-    self:SetCategoryID(put(self:GetCategoryID(), category))
-
     if changed then
         -- 过滤缓存和排序键靠它判断要不要重算。
         self.revision = (self.revision or 0) + 1
@@ -365,37 +412,45 @@ function Activity:Update()
 
     -- 每次刷成功都换成员版本号（Update只在整轮搜索和单条更新时跑，年龄变化不触发）。别拿人数、各职责人数、
     -- 队长名的签名判成员变没变：同职责换人签名不变，成员列、职业过滤、粉丝标记会一直按走掉的人算。
-    -- 先换号再把这次的计数表记在新号名下，不然下次GetMemberCounts()会白拿一次。
-    local counts = C_LFGList.GetSearchResultMemberCounts(id)
+    -- 计数表跟着一起换，GetMemberCounts直接给这张。
     self.rosterVersion = (self.rosterVersion or 0) + 1
-    self.memberCounts = counts
-    self.memberCountsRoster = self.rosterVersion
+    self.memberCounts = C_LFGList.GetSearchResultMemberCounts(id)
 
     self:UpdateCustomData(comment, title)
 
-    wipe(self.killedBosses)
-    self.killedBossesKnown = false
-    -- 读不到和“一个都没击杀”要分开：没记录（nil）就是没击杀；只有返回的东西不是表/元素secret才算没读到。
-    -- 表本身可能被标成secret（12.1搜索数据），但元素是能读的普通名字，照旧收；只有元素secret/非字符串才当没读到。
-    local completedEncounters = C_LFGList.GetSearchResultEncounterInfo(id)
-    local known = completedEncounters == nil or type(completedEncounters) == 'table'
-    if type(completedEncounters) == 'table' then
-        for _, v in ipairs(completedEncounters) do
-            if type(v) ~= 'string' or issecretvalue(v) then
-                known = false
-                break
-            end
-            self.killedBosses[v] = true
+    -- 击杀记录只给团本面板的BOSS过滤读（GroupFilter.BossPasses，浏览页只在分类3调），别的分类不读暴雪、不占键。
+    if category == 3 then
+        local killedBosses = self.killedBosses
+        if killedBosses then
+            wipe(killedBosses)
+        else
+            killedBosses = {}
+            self.killedBosses = killedBosses
         end
-    end
-    if known then
-        self.killedBossesKnown = true
+        self.killedBossesKnown = false
+        -- 读不到和“一个都没击杀”要分开：没记录（nil）就是没击杀；只有返回的东西不是表/元素secret才算没读到。
+        -- 表本身可能被标成secret（12.1搜索数据），但元素是能读的普通名字，照旧收；只有元素secret/非字符串才当没读到。
+        local completedEncounters = C_LFGList.GetSearchResultEncounterInfo(id)
+        local known = completedEncounters == nil or type(completedEncounters) == 'table'
+        if type(completedEncounters) == 'table' then
+            for _, v in ipairs(completedEncounters) do
+                if type(v) ~= 'string' or issecretvalue(v) then
+                    known = false
+                    break
+                end
+                killedBosses[v] = true
+            end
+        end
+        if known then
+            self.killedBossesKnown = true
+        else
+            wipe(killedBosses)
+        end
     else
-        wipe(self.killedBosses)
+        self.killedBosses = nil
+        self.killedBossesKnown = nil
     end
 
-    -- 活动类型排序键跟着活动ID走，复用对象时要让它重算。
-    self._typeSortValue = nil
     self:UpdateSortValue()
 
     return true
@@ -409,38 +464,35 @@ function Activity:BaseSortHandler()
 end
 
 -- 浏览列表的置顶档（DataGridView:MakeSortPin来取）：正在申请的是0，钉在最上面一块，不管按哪列排、升序降序；
--- 其余都是1。跟状态档0是同一批队伍，在UpdateSortValue里一起算，不另读暴雪。
+-- 其余都是1。就是状态档0那一批（见StatusSortValue），现算，不另存、不另读暴雪。
 function Activity:GetSortPin()
-    if not self._sortPin then
-        self:UpdateSortValue()
-    end
-    return self._sortPin
+    return self:IsApplication() and not self:IsApplicationFinished() and 0 or 1
 end
 
+-- 排序键的“活动类型”段，跟着活动ID和group走（两样都只在Update里变）。只在排序键作废时才算，不另存。
 function Activity:GetTypeSortValue()
-    if not self._typeSortValue then
-        self._typeSortValue = format('%04x%04x',
-            0xFFFF - (ACTIVITY_ORDER.A[self:GetActivityID()] or ACTIVITY_ORDER.G[self:GetGroupID()] or 0),
-            self:GetActivityID()
-        )
-    end
-    return self._typeSortValue
+    return format('%04x%04x',
+        0xFFFF - (ACTIVITY_ORDER.A[self:GetActivityID()] or ACTIVITY_ORDER.G[self:GetGroupID()] or 0),
+        self:GetActivityID()
+    )
+end
+
+-- 状态档：好友队伍（过完过滤的）是6档，排在普通队伍（7）前面；已申请的照旧在最前。好友判在自己/在队里前面，
+-- 自己开的或在队里的队伍里有好友，也落在6档。置顶档0就是这里的0档（正在申请）。
+function Activity:StatusSortValue()
+    return self:IsApplication() and (
+           self:IsApplicationFinished() and 1 or 0) or
+           self:IsDelisted() and 9 or
+           self:IsAnyFriend() and 6 or
+           self:IsSelf() and 2 or
+           self:IsGoldLeader() and 4 or
+           self:IsSilverLeader() and 5 or
+           self:IsInActivity() and 3 or 7
 end
 
 function Activity:UpdateSortValue()
-    -- 好友队伍（过完过滤的）是6档，排在普通队伍（7）前面；已申请的照旧在最前。好友判在自己/在队里前面，
-    -- 自己开的或在队里的队伍里有好友，也落在6档。
-    self._statusSortValue = self:IsApplication() and (
-                            self:IsApplicationFinished() and 1 or 0) or
-                            self:IsDelisted() and 9 or
-                            self:IsAnyFriend() and 6 or
-                            self:IsSelf() and 2 or
-                            self:IsGoldLeader() and 4 or
-                            self:IsSilverLeader() and 5 or
-                            self:IsInActivity() and 3 or 7
-    self._sortPin = self._statusSortValue == 0 and 0 or 1
     self._baseSortValue = format('%d%04x%s%08x',
-        self._statusSortValue,
+        self:StatusSortValue(),
         0xFFFF - self:GetItemLevel(),
         self:GetTypeSortValue(),
         self:GetID()
@@ -548,8 +600,10 @@ function Activity:IsUnusable()
     return delisted or finished
 end
 
+-- 只有团本记了击杀记录（见Update末尾），别的分类一律当没击杀。
 function Activity:IsBossKilled(name)
-    return self.killedBosses[name]
+    local killedBosses = self.killedBosses
+    return killedBosses and killedBosses[name]
 end
 
 function Activity:IsGoldLeader()

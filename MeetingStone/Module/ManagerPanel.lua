@@ -37,8 +37,8 @@ function ManagerPanel:OnInitialize()
     end
 
     local ApplicantListBlocker = Addon:GetClass('Cover'):New(self) do
-	-- 遮罩层宽度跟VV版的布局对齐。
-        ApplicantListBlocker:SetPoint('TOPLEFT', 180, 0)
+        -- 申请人列表从CreatePanel右边+8开始（左栏193）：201，遮罩跟列表留3px。
+        ApplicantListBlocker:SetPoint('TOPLEFT', 204, 0)
         ApplicantListBlocker:SetPoint('BOTTOMRIGHT')
         ApplicantListBlocker:SetStyle('LINE')
         ApplicantListBlocker:Hide()
@@ -104,6 +104,12 @@ end
 -- 第一次升成队长/助理就漏拉。只记不拉：登录时不多拉一次。
 function ManagerPanel:OnEnable()
     self.canManage = CanManageApplicants() and true or false
+    -- 遮罩跟申请人列表同宽；左栏宽度以后变了也不用再改固定值。
+    if ApplicantPanel and self.ApplicantListBlocker then
+        self.ApplicantListBlocker:ClearAllPoints()
+        self.ApplicantListBlocker:SetPoint('TOPLEFT', ApplicantPanel, 'TOPLEFT', 3, 0)
+        self.ApplicantListBlocker:SetPoint('BOTTOMRIGHT')
+    end
 end
 
 function ManagerPanel:CheckUseable()

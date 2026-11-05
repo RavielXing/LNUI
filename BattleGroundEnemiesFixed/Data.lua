@@ -16,13 +16,18 @@ local GetSpecialization = C_SpecializationInfo and C_SpecializationInfo.GetSpeci
 local GetNumSpecializationsForClassID = C_SpecializationInfo and C_SpecializationInfo.GetNumSpecializationsForClassID
   or GetNumSpecializationsForClassID
 local GetSpecializationInfoForClassID = GetSpecializationInfoForClassID
+-- local GetSpellName = C_Spell and C_Spell.GetSpellName or GetSpellName
+-- local C_Spell = C_Spell
+-- local GetSpellTexture = C_Spell and C_Spell.GetSpellTexture or GetSpellTexture
 
 Data.IsForever = WOW_PROJECT_ID == WOW_PROJECT_CAMELOT
 
 local IsRetail = WOW_PROJECT_ID == WOW_PROJECT_MAINLINE
+-- local IsClassic = WOW_PROJECT_ID == WOW_PROJECT_CLASSIC
 
 Data.PlayerRoles = { "TANK", "HEALER", "DAMAGER" }
 
+-- Localized race name → clientFileString, for locale-independent race tokens.
 Data.RaceNameToToken = {}
 do
   local playableRaces = {
@@ -357,6 +362,7 @@ do
             { roleID = role, specID = specID, specIcon = icon, Ressource = specIdToRessource[specID] }
           table.insert(Data.RolesToSpec[role], { classToken = classToken, specName = maleSpecName }) --for testmode
 
+          --if specName == "Танцующий с ветром" then specName = "Танцующая с ветром" end -- fix for russian bug, fix added on 2017.08.27
           local _, specName = GetSpecializationInfoForClassID(classID, i, 3) -- female version
           if not Data.Classes[classToken][specName] then --there is a female version of that specName
             Data.Classes[classToken][specName] = Data.Classes[classToken][maleSpecName]

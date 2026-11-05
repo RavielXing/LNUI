@@ -12,6 +12,8 @@ function addonTable.Display.AuraIconNextMixin:OnLoad()
   self:SetScript("OnHide", self.OnHide)
   self:SetScript("OnEvent", self.OnEvent)
 
+  self.sizeAssistants = {}
+
   self.ButtonInit = function(auraButton)
     auraButton:SetIgnoringChildrenForBounds(true)
     auraButton:SetCollapsesLayout(true)
@@ -25,10 +27,11 @@ function addonTable.Display.AuraIconNextMixin:OnLoad()
     mask:SetAllPoints(auraButton.Icon)
     auraButton.Icon:AddMaskTexture(mask)
 
-    auraButton.CountFrame = CreateFrame("auraButton", nil, auraButton)
-    auraButton.CountFrame:SetAllPoints(auraButton.Icon)
-    auraButton.CountFrame.text = auraButton.CountFrame:CreateFontString(nil, nil, "NumberFontNormal")
-    auraButton:SetApplicationCount(auraButton.CountFrame.text)
+    auraButton.TextsContainer = CreateFrame("auraButton", nil, auraButton)
+    auraButton.TextsContainer:SetAllPoints(auraButton.Icon)
+    auraButton.TextsContainer.stacks = auraButton.TextsContainer:CreateFontString(nil, nil, "NumberFontNormal")
+    auraButton.TextsContainer.countdown = auraButton.TextsContainer:CreateFontString(nil, nil, "NumberFontNormal")
+    auraButton:SetApplicationCount(auraButton.TextsContainer.stacks)
 
     auraButton.BaseCooldown = CreateFrame("Cooldown", nil, auraButton, "CooldownFrameTemplate")
     auraButton.BaseCooldown:SetDrawEdge(false)
@@ -58,6 +61,7 @@ function addonTable.Display.AuraIconNextMixin:OnLoad()
     local sizeAssistant = CreateFrame("Frame", nil, self, "DisableUntrustedLayoutScriptsTemplate")
     sizeAssistant:SetSize(0.001, 0.001)
     sizeAssistant:SetPoint("TOPLEFT", auraButton, "BOTTOMRIGHT")
+    table.insert(self.sizeAssistants, sizeAssistant)
   end
 
   self.StyleButton = function(auraButton, details)
@@ -65,12 +69,14 @@ function addonTable.Display.AuraIconNextMixin:OnLoad()
 
     auraButton:SetCollapsesLayout(addonTable.Config.Get(addonTable.Config.Options.COMPRESS_LAYOUT))
     auraButton.details = details
-    addonTable.Display.StyleIcon({id  = details.style}, auraButton, auraButton.Icon, auraButton.CountFrame.text, nil, {auraButton.Icon}, {{text = true, swipe = true, widget = auraButton.BaseCooldown}})
+    auraButton:ClearDurationText()
+    auraButton:SetDurationText(auraButton.TextsContainer.countdown, {textFormatter = addonTable.Display.GetAuraDurationFormatter(details.texts.cooldown.showFractions)})
+    addonTable.Display.StyleIcon({id  = details.style}, auraButton, auraButton.Icon, auraButton.TextsContainer.stacks, nil, {auraButton.Icon}, {{text = true, textWidget = auraButton.TextsContainer.countdown, swipe = true, widget = auraButton.BaseCooldown}})
     auraButton:SetMouseMotionEnabled(addonTable.Config.Get(addonTable.Config.Options.SHOW_TOOLTIPS))
     auraButton.TypeBorder:SetFrameLevel(auraButton:GetFrameLevel() + 2)
     auraButton.BaseCooldown:SetFrameLevel(auraButton:GetFrameLevel() + 3)
     auraButton.PandemicBorder:SetFrameLevel(auraButton:GetFrameLevel() + 4)
-    auraButton.CountFrame:SetFrameLevel(auraButton:GetFrameLevel() + 5)
+    auraButton.TextsContainer:SetFrameLevel(auraButton:GetFrameLevel() + 5)
     auraButton.PandemicBorder.texture:SetShown(details.showPandemic)
 
     local usingGlow = addonTable.Constants.GlowsMap[details.whenActive] ~= nil
@@ -131,6 +137,7 @@ function addonTable.Display.AuraIconNextMixin:ApplyPadding(horizontal, vertical)
         auraButton:SetSize(offsetSize + horizontal, offsetSize + vertical)
         auraButton:SetScale(self:GetEffectiveScale() / UIParent:GetScale())
         auraButton:SetFrameLevel(self:GetFrameLevel() + 1)
+        PixelUtil.SetRoundLayoutToNearestPixelRecursively(auraButton, true)
       end, candidateFilters = self.include},
       {initializeFrame = function(auraButton)
         self.ButtonInit(auraButton)
@@ -139,6 +146,7 @@ function addonTable.Display.AuraIconNextMixin:ApplyPadding(horizontal, vertical)
         auraButton:SetSize(offsetSize + horizontal, offsetSize + vertical)
         auraButton:SetScale(self:GetEffectiveScale() / UIParent:GetScale())
         auraButton:SetFrameLevel(self:GetFrameLevel() + 1)
+        PixelUtil.SetRoundLayoutToNearestPixelRecursively(auraButton, true)
       end, candidateFilters = self.include},
       self.details.playerSourced
     )
@@ -147,14 +155,22 @@ function addonTable.Display.AuraIconNextMixin:ApplyPadding(horizontal, vertical)
     self.helpfulButton:SetSize(offsetSize + horizontal, offsetSize + vertical)
     self.helpfulButton:SetScale(self:GetEffectiveScale() / UIParent:GetScale())
     self.helpfulButton:SetFrameLevel(self:GetFrameLevel() + 1)
+    PixelUtil.SetRoundLayoutToNearestPixelRecursively(self.helpfulButton, true)
 
     self.helpfulPetButton:SetSize(offsetSize + horizontal, offsetSize + vertical)
     self.helpfulPetButton:SetScale(self:GetEffectiveScale() / UIParent:GetScale())
     self.helpfulPetButton:SetFrameLevel(self:GetFrameLevel() + 1)
+    PixelUtil.SetRoundLayoutToNearestPixelRecursively(self.helpfulPetButton, true)
 
     self.harmfulButton:SetSize(offsetSize + horizontal, offsetSize + vertical)
     self.harmfulButton:SetScale(self:GetEffectiveScale() / UIParent:GetScale())
     self.harmfulButton:SetFrameLevel(self:GetFrameLevel() + 1)
+    PixelUtil.SetRoundLayoutToNearestPixelRecursively(self.harmfulButton, true)
+  end
+
+  self:SetRoundLayoutToNearestPixel(false)
+  for _, sa in ipairs(self.sizeAssistants) do
+    sa:SetRoundLayoutToNearestPixel(false)
   end
 end
 

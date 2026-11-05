@@ -1,4 +1,3 @@
-local IsAddOnLoaded = IsAddOnLoaded or C_AddOns.IsAddOnLoaded
 local BtWQuests = BtWQuests
 local Database = BtWQuests.Database
 local L = BtWQuests.L

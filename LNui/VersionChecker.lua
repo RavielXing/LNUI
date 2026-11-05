@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 610
+    local version = 612
     local minVersion = 1.0
 
     local function InitDB()
@@ -226,27 +226,20 @@
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
 
-        content:SetText([[|cff19CCF9[2026年11月2日更新内容][610版]：|r
-1.团员信息统计(AbyTeamStats)升级到20261102
-2.老农聊天条(LNuiChat)升级到20261102
-|cff959697  -- 新增已加入“社区频道”的快捷按钮，设置选项可关闭；
-  -- 全局优化。|r
-3.Cell团队框架(Cell)升级到314_MiliUI
-4.大米战利品查询(KeystoneLoot)升级到2.19.1
-5.全职业天赋汇总(MurlokExport) 升级到20261101.041526
-6.大米路线规划(MythicDungeonTools)升级到6.3.29
-7.姓名板助手(Platynator)升级到532
-8.商人界面扩展(Krowi_ExtendedVendorUI)升级到20261102
-9.智能快捷按钮(LiteBuff)升级到20261031
-10.多米诺动作条(Dominos)升级到11.5.1
-11.便捷小工具插件(Plumber)升级到1.9.7-b
-12.老农插件中心(!!!163UI!!!)升级到20261102
-13.老农工具箱(LNui)升级到20261102
-14.集合石(MeetingStone)升级到1.4.0
-15.新版API全局兼容修复
-16.坐骑收集增强(MountJournalEnhanced)升级到2.56.2
-17.坐骑收集日志(MCL)升级到3.13.11
-18.修复一些已知问题
+        content:SetText([[|cff19CCF9[2026年11月5日更新内容][612版]：|r
+1.错误提示增强(!BaudErrorFrame)升级到20261105
+2.PVP战场框体(BattleGroundEnemiesFixed)升级到12.1.5.3
+3.冷却管理器(Coolinator)升级到169
+4.全职业天赋汇总(MurlokExport) 升级到20261104.044459
+5.姓名板助手(Platynator)升级到538
+6.便捷小工具插件(Plumber)升级到1.9.7-c
+7.背包物品同步(Syndicator)升级到289
+8.老农工具箱(LNui)升级到20261105
+9.游戏界面移动(BlizzMove)升级到3.8.6
+10.任务指南(BtWQuests)升级到2.67.0
+11.一键驱散(Decursive)升级到2.9.0-RC4
+12.大米路线规划(MythicDungeonTools)升级到6.3.30
+13.SUF头像增强(ShadowedUnitFrames)升级到4.6.15
 
 |cffFF7D00温馨提示：更多历史更新，可通过[|r |cff19CCF9老|cffffb300农|cffD56AFF插|cffFF6BED件|cffFF2AA5中|cff96ff00心|r |CFFFFFFFF-|r |cffFFD100更新记录|r |cffFF7D00]查看。|r]])
 

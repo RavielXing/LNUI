@@ -265,7 +265,7 @@ SELFAQ.equipByID = function(item_id, slot_id, popup)
         end
 
         ClearCursor()
-        PickupContainerItem(bag,slot)
+        C_Container.PickupContainerItem(bag,slot)
 
         if CursorHasItem() then
             EquipCursorItem(slot_id)

@@ -10,12 +10,11 @@
 ## AllowLoadGameType: mainline, camelot
 ## Notes: Clean cooldowns with category-specific styles.
 ## Author: Anahkas
-## Version: 4.7.2
+## Version: 4.7.3
 ## X-Curse-Project-ID: 1443896
 ## SavedVariables: MinimalistCooldownEdgeDB_v2
-## OptionalDeps: LibSharedMedia-3.0, Bartender4, ElvUI, HealerCC, MiniAuras, sArena_Reloaded, TellMeWhen, ShinyAuras, MyDRs, CooldownManagerCentered, mUI, BetterBlizzFrames, BetterBlizzPlates, Shackled
+## OptionalDeps: LibSharedMedia-3.0, Bartender4, ElvUI, HealerCC, MiniAuras, sArena_Reloaded, TellMeWhen, ForeverAuras, ShinyAuras, MyDRs, CooldownManagerCentered, mUI, BetterBlizzFrames, BetterBlizzPlates, Shackled
 
-# Libraries
 ClientCompat.lua
 
 # Locales
@@ -42,6 +41,7 @@ Adapters\MiniAurasAdapter.lua
 Adapters\MyDRsAdapter.lua
 Adapters\SArenaAdapter.lua
 Adapters\TellMeWhenAdapter.lua
+Adapters\ForeverAurasAdapter.lua
 Adapters\ShackledAdapter.lua
 Adapters\ShinyAurasAdapter.lua
 Adapters\NameplateAdapter.lua

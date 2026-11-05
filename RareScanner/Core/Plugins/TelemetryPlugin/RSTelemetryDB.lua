@@ -18,7 +18,8 @@ local RSNpcDB = private.ImportLib("RareScannerNpcDB")
 --   telemetry.recentKills[shardID][npcID] = { timestamp, mapID }
 --
 -- Sample: { spawnTime, deathTime (optional), mapID, sender (only if it was received from another player), gap (true if the player
--- was offline between the death and the spawn, so the respawn is not used for the estimation), shard (where the creature was seen,
+-- was offline between the death and the spawn, so the respawn is not used for the estimation), live (true if the respawn was measured
+-- watching, because the GUIDs are obfuscated: spawnTime is when the creature was seen for the first time), shard (where the creature was seen,
 -- to separate the layers), offline (seconds that the player was offline between the death and the spawn, if any) }
 -- All the timestamps are server time (GetServerTime)
 
@@ -28,6 +29,11 @@ local staleKillsCleaned = false
 -- A number that comes from another player can be NaN or infinite, and every comparison with NaN is false
 local function IsFiniteNumber(value)
 	return type(value) == "number" and value == value and value ~= math.huge and value ~= -math.huge
+end
+
+--- The spawn ID and the zone ID of the GUIDs are obfuscated from the build 12.1.7. If they are not, the GUID tells when the creature spawned
+function RSTelemetryDB.IsGuidTimeReliable()
+	return (select(4, GetBuildInfo()) or 0) < RSConstants.TELEMETRY_OBFUSCATED_GUID_BUILD
 end
 
 local function CleanStaleKills(telemetry)
@@ -86,6 +92,13 @@ function RSTelemetryDB.RegisterLogin()
 		return
 	end
 
+	-- The obfuscated values of the GUIDs only last while the game is open, so a long time offline is another session
+	if (not IsFiniteNumber(telemetry.lastOnline) or (now - telemetry.lastOnline) >= RSConstants.TELEMETRY_SESSION_BREAK_SECONDS) then
+		telemetry.session = (telemetry.session or 0) + 1
+		telemetry.seen = {}
+		telemetry.seenCount = 0
+	end
+
 	telemetry.offline = telemetry.offline or {}
 	if (IsFiniteNumber(telemetry.lastOnline) and telemetry.lastOnline > 0 and (now - telemetry.lastOnline) >= RSConstants.TELEMETRY_OFFLINE_MIN_SECONDS) then
 		table.insert(telemetry.offline, { from = telemetry.lastOnline, to = now })
@@ -100,6 +113,50 @@ function RSTelemetryDB.RegisterLogin()
 	end
 
 	telemetry.lastOnline = now
+end
+
+--- Number of the session of the game. It changes when the game is restarted
+function RSTelemetryDB.GetSession()
+	local telemetry = GetTelemetry()
+	return telemetry and telemetry.session or 0
+end
+
+--- The player has changed of zone. A respawn measured watching is not reliable if the player left the zone in between
+function RSTelemetryDB.MarkZoneChange()
+	local telemetry = GetTelemetry()
+	if (telemetry) then
+		telemetry.zoneChangedAt = GetServerTime()
+	end
+end
+
+function RSTelemetryDB.GetZoneChangedAt()
+	local telemetry = GetTelemetry()
+	return telemetry and telemetry.zoneChangedAt or 0
+end
+
+--- Creatures already seen in this session. With the obfuscated GUIDs it is the only way to know that a creature is new
+function RSTelemetryDB.IsGuidSeen(guid)
+	local telemetry = GetTelemetry()
+	return telemetry ~= nil and telemetry.seen ~= nil and telemetry.seen[guid] == true
+end
+
+function RSTelemetryDB.SetGuidSeen(guid)
+	local telemetry = GetTelemetry()
+	if (not telemetry) then
+		return
+	end
+
+	telemetry.seen = telemetry.seen or {}
+	if (telemetry.seen[guid]) then
+		return
+	end
+
+	if ((telemetry.seenCount or 0) >= RSConstants.TELEMETRY_MAX_SEEN_GUIDS) then
+		telemetry.seen = {}
+		telemetry.seenCount = 0
+	end
+	telemetry.seen[guid] = true
+	telemetry.seenCount = (telemetry.seenCount or 0) + 1
 end
 
 function RSTelemetryDB.UpdateLastOnline()
@@ -161,7 +218,7 @@ local function RemoveOldestKillIfFull(telemetry)
 	end
 end
 
-function RSTelemetryDB.SetKill(shardID, npcID, timestamp, mapID, sender)
+function RSTelemetryDB.SetKill(shardID, npcID, timestamp, mapID, sender, session)
 	local telemetry = GetTelemetry()
 	if (not telemetry or not shardID or not npcID) then
 		return
@@ -193,6 +250,7 @@ function RSTelemetryDB.SetKill(shardID, npcID, timestamp, mapID, sender)
 		timestamp = timestamp,
 		mapID = mapID,
 		sender = sender,
+		session = session,
 	}
 end
 
@@ -204,6 +262,11 @@ function RSTelemetryDB.GetKill(shardID, npcID)
 
 	local killData = telemetry.recentKills[shardID][npcID]
 	if (killData and killData.timestamp and (GetServerTime() - killData.timestamp) <= MAX_KILL_CACHE_AGE) then
+		-- With the obfuscated GUIDs the shard of another session of the game means nothing, even if it looks the same
+		if (not RSTelemetryDB.IsGuidTimeReliable() and killData.session ~= telemetry.session) then
+			return nil
+		end
+
 		return killData
 	end
 
@@ -304,6 +367,10 @@ local function IsValidSampleFormat(npcID, sample)
 		return false
 	end
 
+	if (sample.live ~= nil and sample.live ~= true) then
+		return false
+	end
+
 	if (sample.shard ~= nil and not RSTelemetryDB.IsValidShardID(sample.shard)) then
 		return false
 	end
@@ -391,7 +458,7 @@ function RSTelemetryDB.IsValidSample(npcID, sample)
 end
 
 -- Samples without death time are less valuable (they can't measure a respawn), and the marked ones are not used in the game,
--- so they are removed first
+-- so they are removed first. The live ones are only an upper limit, so the exact ones of before are never replaced by them
 local function RemoveOldestSample(npcSamples)
 	for index, sample in ipairs(npcSamples) do
 		if (not sample.deathTime) then
@@ -402,6 +469,13 @@ local function RemoveOldestSample(npcSamples)
 
 	for index, sample in ipairs(npcSamples) do
 		if (sample.gap) then
+			table.remove(npcSamples, index)
+			return
+		end
+	end
+
+	for index, sample in ipairs(npcSamples) do
+		if (sample.live) then
 			table.remove(npcSamples, index)
 			return
 		end
@@ -451,6 +525,7 @@ function RSTelemetryDB.AddSample(npcID, sample)
 		gap = sample.gap,
 		shard = sample.shard,
 		offline = sample.offline,
+		live = sample.live,
 	})
 	if (sample.gap) then
 		RSTelemetryDB.IncreaseStat("samplesWithGap")
@@ -584,6 +659,21 @@ function RSTelemetryDB.RemoveSamplesBySender(senderHash)
 	end
 
 	return removedCount
+end
+
+--- Returns the kills that are pending to be paired, as a list
+function RSTelemetryDB.GetAllKills()
+	local kills = {}
+	local telemetry = GetTelemetry()
+	if (telemetry) then
+		for shardID, npcKills in pairs(telemetry.recentKills) do
+			for npcID, killData in pairs(npcKills) do
+				table.insert(kills, { npcID = npcID, shardID = shardID, timestamp = killData.timestamp, mapID = killData.mapID })
+			end
+		end
+	end
+
+	return kills
 end
 
 --- Returns a copy of the list, because the routines that go through it take several frames and new NPCs can be added meanwhile

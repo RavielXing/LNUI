@@ -612,6 +612,7 @@ RSConstants.CMD_TELEMETRY_PROPOSALS = "proposals"
 RSConstants.CMD_TELEMETRY_SIMSYNC = "simsync"
 RSConstants.CMD_TELEMETRY_SIMSYNC_CLEAR = "simsync clear"
 RSConstants.CMD_TELEMETRY_SYNC = "sync"
+RSConstants.CMD_TELEMETRY_EXPORT = "export"
 
 ---============================================================================
 -- AtlasNames
@@ -1436,6 +1437,9 @@ RSConstants.TELEMETRY_MIN_SAMPLES_MAX_FILTER = 6 -- respawns needed to ignore th
 RSConstants.TELEMETRY_MAX_FILTER_FACTOR = 1.5 -- the maximums above the median multiplied by this are ignored
 RSConstants.TELEMETRY_MIN_FILTER_DIVISOR = 3 -- the minimums below the median divided by this are ignored
 RSConstants.TELEMETRY_IGNORED_CONTINENTS = { 9997, 9996, 9994, 9993 } -- Dungeons, raids, expedition islands and delves: their rares don't have a respawn time
+RSConstants.TELEMETRY_OBFUSCATED_GUID_BUILD = 120107 -- from this build of the game the spawn ID and the zone ID of the GUIDs are obfuscated and only last during a session of the game
+RSConstants.TELEMETRY_SESSION_BREAK_SECONDS = 15 -- the time offline that ends a session of the game (a reload is shorter, a restart is longer)
+RSConstants.TELEMETRY_MAX_SEEN_GUIDS = 300 -- creatures remembered in a session to know which ones are new
 RSConstants.TELEMETRY_OFFLINE_MIN_SECONDS = 60 -- the offline time shorter than this is not saved (quick reconnections)
 RSConstants.TELEMETRY_OFFLINE_GAP_SECONDS = 1800 -- offline time between a death and a spawn that always makes the respawn unreliable (the samples are marked and not used for the estimation)
 RSConstants.TELEMETRY_OFFLINE_GAP_RATIO = 0.5 -- it is also unreliable if the player was offline at least this part of the respawn measured
@@ -1485,3 +1489,7 @@ RSConstants.TELEMETRY_MIN_SAMPLES_PERIOD = 8
 RSConstants.TELEMETRY_MIN_SAMPLES_EXACT = 6 -- more than the samples that a sender can add to a NPC
 RSConstants.TELEMETRY_MIN_SAMPLES_RELIABLE = 6 -- respawns needed to trust the maximum and discard the lost cycles (more than the samples that one sender can add)
 RSConstants.TELEMETRY_EXACT_TOLERANCE_SECONDS = 60
+RSConstants.TELEMETRY_PORTAL_URL = "https://rarescanner-telemetry.pages.dev/"
+RSConstants.TELEMETRY_GAME = "retail" -- game of the data in the export (the version of WoW Forever uses "forever")
+RSConstants.TELEMETRY_EXPORT_VERSION = 2 -- version of the format that the portal reads
+RSConstants.TELEMETRY_EXPORT_MAX_LINES = 200000 -- 50 samples x all the rares fit (the portal accepts 200000); the newest ones go first if there are more

@@ -4,7 +4,6 @@
 	<EditBox name="BaudErr_InputBoxVisualTemplate" virtual="true">
 		<Layers>
 			<Layer level="BACKGROUND">
-				<!-- <Texture parentKey="Left" atlas="common-search-border-left" useAtlasSize="false"> -->
 				<Texture parentKey="Left" File="Interface/Common/CommonSearch">
 					<Size x="8" y="20"/>
 					<Anchors>
@@ -12,7 +11,6 @@
 					</Anchors>
 					<TexCoords left="0.88671875" right="0.94921875" top="0.0078125" bottom="0.3203125"/>
 				</Texture>
-				<!-- <Texture parentKey="Right" atlas="common-search-border-right"> -->
 				<Texture parentKey="Right" File="Interface/Common/CommonSearch">
 					<Size x="8" y="20"/>
 					<Anchors>
@@ -20,7 +18,6 @@
 					</Anchors>
 					<TexCoords left="0.00390625" right="0.06640625" top="0.3359375" bottom="0.6484375"/>
 				</Texture>
-				<!-- <Texture parentKey="Middle" atlas="common-search-border-middle"> -->
 				<Texture parentKey="Middle" File="Interface/Common/CommonSearch">
 					<Size x="10" y="20"/>
 					<Anchors>
@@ -34,7 +31,6 @@
 		<FontString inherits="ChatFontNormal"/>
 	</EditBox>
 
-	<!-- 12.0适配：移除已失效的 InputBoxScriptTemplate 继承，内置默认脚本 -->
 	<EditBox name="BaudErr_InputBoxTemplate" inherits="BaudErr_InputBoxVisualTemplate" virtual="true">
 		<Scripts>
 			<OnEscapePressed>
@@ -46,7 +42,6 @@
 		</Scripts>
 	</EditBox>
 
-	<!-- 12.0适配：InterfaceOptionsCheckButtonTemplate → UICheckButtonTemplate -->
 	<CheckButton name="OptionsCheckButtonTemplateBaud" virtual="true" inherits="UICheckButtonTemplate">
 		<Layers>
 			<Layer level="ARTWORK">
@@ -117,7 +112,6 @@
                     </Layer>
                 </Layers>
                 <Frames>
-                    <!-- 12.0适配：GameMenuButtonTemplate → UIPanelButtonTemplate -->
                     <Button name ="$parentPlay" inherits="UIPanelButtonTemplate" text="播放">
                         <Size><AbsDimension x="50" y="24"/></Size>
                         <Anchors>
@@ -224,7 +218,6 @@
                         </Layers>
                         <Scripts>
                             <OnLoad>
-                                -- 12.0适配：getglobal → _G
                                 _G[self:GetName().."Texture"]:SetVertexColor(0.5,0.5,0);
                             </OnLoad>
                         </Scripts>
@@ -311,9 +304,14 @@
                         </ScrollChild>
                         <Scripts>
                             <OnLoad>
-                                ScrollFrame_OnLoad(self);
+                                if ScrollFrame_OnLoad then
+                                    ScrollFrame_OnLoad(self);
+                                end
                                 self.scrollBarHideable = 1;
-                                _G[self:GetName().."ScrollBar"]:Hide();
+                                local scrollBar = _G[self:GetName().."ScrollBar"];
+                                if scrollBar then
+                                    scrollBar:Hide();
+                                end
                             </OnLoad>
                         </Scripts>
                     </ScrollFrame>
@@ -335,7 +333,6 @@
                     </OnLoad>
                 </Scripts>
             </Frame>
-            <!-- 12.0适配：GameMenuButtonTemplate → UIPanelButtonTemplate -->
             <Button name="$parentCloseButton" inherits="UIPanelButtonTemplate" text="CLOSE">
                 <Size><AbsDimension x="100" y="21"/></Size>
                 <Anchors>
@@ -349,7 +346,6 @@
                     </OnClick>
                 </Scripts>
             </Button>
-            <!-- 12.0适配：GameMenuButtonTemplate → UIPanelButtonTemplate -->
             <Button name="$parentClearButton" inherits="UIPanelButtonTemplate" text="清除全部">
                 <Size><AbsDimension x="100" y="21"/></Size>
                 <Anchors>

@@ -320,6 +320,19 @@ function LfgService:IsDirty()
     return self.dirty
 end
 
+-- 发出去的搜索还没收到结果（C_LFGList.Search的钩子置上，结果/失败事件、受限跳过、超时放弃清掉）。
+function LfgService:IsSearching()
+    return self.inSearch == true
+end
+
+-- 别处已经发出去的那次搜索（任务追踪栏找组，暴雪发的，见QuestFindGroup.lua），浏览页认成自己的：
+-- 按浏览页算出的activityId记下（搜索框是任务名时为nil，不按具体活动挡），也跟自己搜一样不算脏。
+-- 不记的话还留着上一次自己搜的那个活动，任务队伍会被_CacheActivity整片挡在列表外。
+function LfgService:AdoptSearch(activityId)
+    self.activityId = activityId
+    self.dirty = false
+end
+
 -- 列表内容的版本号，任何会让列表变样的事都加1，屏蔽名单这类外部变更由面板层再调一次。
 -- 列表每150毫秒刷一轮，多数时候什么都没变，视图层只在版本号变了时才跑整条刷新链。
 function LfgService:BumpListVersion()

@@ -1,4 +1,3 @@
-local GetItemInfo = GetItemInfo or C_Item.GetItemInfo
 local _, addon = ...
 local API = addon.API;
 local L = addon.L;
@@ -1558,7 +1557,7 @@ do  -- Instance -- Map
 
 	function API.IsPlayerInInstance()
 		local _, instanceType = GetInstanceInfo();
-		if (not instanceType) or instanceType == "none" then
+		if (not instanceType) or instanceType == "none" or instanceType == "neighborhood" or instanceType == "interior" then
 			return false
 		else
 			return true

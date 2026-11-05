@@ -1006,12 +1006,17 @@ local function HandleEvent(rareScannerButton, event, ...)
 	elseif (event == "HOUSE_DECOR_ADDED_TO_CHEST") then
 		OnHouseDecorAddedToChest(...)
 	elseif (event == "PLAYER_ENTERING_WORLD") then
+		local _, isReloadingUi = ...
+		RSTelemetry.OnZoneChanged(isReloadingUi)
 		OnPlayerEnteringWorld(rareScannerButton)
 	elseif (event == "PLAYER_STARTED_MOVING") then
 		OnPlayerStartedMoving()
 	elseif (event == "PLAYER_STOPPED_MOVING") then
 		OnPlayerStopsMoving()
 	elseif (event == "ZONE_CHANGED_NEW_AREA" or event == "ZONE_CHANGED" or event == "ZONE_CHANGED_INDOORS") then
+		if (event == "ZONE_CHANGED_NEW_AREA") then
+			RSTelemetry.OnZoneChanged(false)
+		end
 		RSMacro.UpdateMacro(true)
 	elseif (event == "DISPLAY_EVENT_TOASTS") then
 		OnDisplayEventToasts(rareScannerButton)

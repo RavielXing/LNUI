@@ -16,6 +16,13 @@ local popupInfo = SELFAQ.popupInfo
 -- 初始化插件
 function SELFAQ.addonInit()
 
+        -- 必须先确定要扫描的槽位列表，再扫描背包。
+        -- 槽位列表由 customSlots() 根据配置生成；若跳过此步直接扫描，
+        -- 首次加载时 SELFAQ.slots 仍是 config.lua 里的空表 {}，
+        -- 背包里所有可装备物品都会被漏扫，导致悬停不显示备用饰品，
+        -- 只能等下一次 BAG_UPDATE（比如随便装备一次）重新扫描后才正常。
+        SELFAQ.customSlots()
+
         SELFAQ.updateAllItems( )
 
         SELFAQ.settingInit()
@@ -27,6 +34,11 @@ function SELFAQ.scanBagItems()
 
     SELFAQ.items = {}
     SELFAQ.itemInBags = {}
+
+    -- 防御：确保槽位列表已生成，避免首次加载时因 slots 为空而漏扫所有物品
+    if not SELFAQ.slots or #SELFAQ.slots == 0 then
+        SELFAQ.customSlots()
+    end
 
     for bag = 0, 4 do
         local numSlots = C_Container.GetContainerNumSlots(bag)
