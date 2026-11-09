@@ -8,7 +8,6 @@ Postal_OpenAll.description2 = L[ [[|cFFFFCC00*|r Simple filters are available fo
 |cFFFFCC00*|r OpenAll will skip CoD mails and mails from Blizzard.
 |cFFFFCC00*|r Disable the Verbose option to stop the chat spam while opening mail.]] ]
 
--- luacheck: globals InboxFrame
 
 local MAX_MAIL_SHOWN = 100
 local mailIndex, attachIndex
@@ -22,7 +21,6 @@ local invFull, invAlmostFull
 local openAllOverride
 local firstMailDaysLeft
 
--- WoW 10.0 Release Show/Hide Frame Handlers
 function Postal_OpenAll:PLAYER_INTERACTION_MANAGER_FRAME_SHOW(eventName, ...)
 	local paneType = ...
 	if paneType ==  Enum.PlayerInteractionType.MailInfo then Postal_OpenAll:MAIL_SHOW() end
@@ -33,14 +31,11 @@ function Postal_OpenAll:PLAYER_INTERACTION_MANAGER_FRAME_HIDE(eventName, ...)
 	if paneType ==  Enum.PlayerInteractionType.MailInfo then Postal_OpenAll:MAIL_CLOSED() end
 end
 
--- Frame to process opening mail
 local updateFrame = CreateFrame("Frame")
 updateFrame:Hide()
 updateFrame:SetScript("OnShow", function(self)
 	self.time = Postal.db.profile.OpenSpeed
 	if invAlmostFull and self.time < 1.0 and not self.lootingMoney then
-		-- Delay opening to 1 second to account for a nearly full
-		-- inventory to respect the KeepFreeSpace setting
 		self.time = 1.0
 	end
 	self.lootingMoney = nil
@@ -53,9 +48,6 @@ updateFrame:SetScript("OnUpdate", function(self, elapsed)
 	end
 end)
 
--- Frame to refresh the Inbox
--- I'm cheap so instead of trying to track 60 or so seconds since the
--- last CheckInbox(), I just call CheckInbox() every 10 seconds
 local refreshFrame = CreateFrame("Frame", nil, MailFrame)
 refreshFrame:Hide()
 refreshFrame:SetScript("OnShow", function(self)
@@ -80,9 +72,6 @@ end)
 function refreshFrame:OnEvent(event)
 	local current, total = GetInboxNumItems()
 	if current == MAX_MAIL_SHOWN or current == total then
-		-- If we're here, then mailbox contains a full fresh batch or
-		-- we're showing all the mail we have. Continue OpenAll in
-		-- 3 seconds to allow for other addons to do stuff.
 		self.time = 3
 		self.mode = 1
 		self:UnregisterEvent("MAIL_INBOX_UPDATE")
@@ -105,7 +94,6 @@ function Postal_OpenAll:OnEnable()
 		button:SetFrameLevel(button:GetFrameLevel() + 1)
 	end
 	if not Postal_OpenAllMenuButton then
-		-- Create the Menu Button
 		Postal_OpenAllMenuButton = CreateFrame("Button", "Postal_OpenAllMenuButton", InboxFrame);
 		Postal_OpenAllMenuButton:SetWidth(30);
 		Postal_OpenAllMenuButton:SetHeight(30);
@@ -129,8 +117,7 @@ function Postal_OpenAll:OnEnable()
 	else
 		Postal_OpenAll:RegisterEvent("PLAYER_INTERACTION_MANAGER_FRAME_SHOW")
 	end
-	-- For enabling after a disable
-	OpenAllMail:Hide() -- hide Blizzard's Open All button
+	OpenAllMail:Hide() 
 	button:Show()
 	Postal_OpenAllMenuButton:SetScript("OnHide", Postal_DropDownMenu.HideMenu)
 	Postal_OpenAllMenuButton:Show()
@@ -139,7 +126,7 @@ end
 function Postal_OpenAll:OnDisable()
 	self:Reset()
 	button:Hide()
-	OpenAllMail:Show() -- show Blizzard's Open All button
+	OpenAllMail:Show() 
 	Postal_OpenAllMenuButton:SetScript("OnHide", nil)
 	Postal_OpenAllMenuButton:Hide()
 end
@@ -182,41 +169,29 @@ function Postal_OpenAll:OpenAll(isRecursive)
 end
 
 function Postal_OpenAll:ProcessNext()
-	-- We need this because MAIL_INBOX_UPDATEs can now potentially
-	-- include mailbox refreshes since patch 4.0.3 (that is mail can
-	-- get inserted both at the back (old mail) and at the front
-	-- (new mail received in the last 60 seconds))
 	local currentFirstMailDaysLeft = select(7, GetInboxHeaderInfo(1))
 	if currentFirstMailDaysLeft ~= 0 and currentFirstMailDaysLeft ~= firstMailDaysLeft then
-		-- First mail's daysLeft changed, indicating we have a
-		-- fresh MAIL_INBOX_UPDATE that has new data from CheckInbox()
-		-- so we reopen from the last mail
-		return self:OpenAll(true) -- tail call
+		return self:OpenAll(true) 
 	end
 
 	if mailIndex > 0 then
-		-- Check if we need to wait for the mailbox to change
 		if wait then
 			local attachCount, goldCount = Postal:CountItemsAndMoney()
 			if lastNumGold ~= goldCount then
-				-- Process next mail, gold has been taken
 				wait = false
 				mailIndex = mailIndex - 1
 				attachIndex = ATTACHMENTS_MAX_RECEIVE
-				return self:ProcessNext() -- tail call
+				return self:ProcessNext() 
 			elseif lastNumAttach ~= attachCount then
-				-- Process next item, an attachment has been taken
 				wait = false
 				attachIndex = attachIndex - 1
 				if lastItem then
-					-- The item taken was the last item, process next mail
 					lastItem = false
 					mailIndex = mailIndex - 1
 					attachIndex = ATTACHMENTS_MAX_RECEIVE
-					return self:ProcessNext() -- tail call
+					return self:ProcessNext() 
 				end
 			else
-				-- Wait longer until something in the mailbox changes
 				updateFrame:Show()
 				return
 			end
@@ -224,40 +199,33 @@ function Postal_OpenAll:ProcessNext()
 
 		local sender, msgSubject, msgMoney, msgCOD, _, msgItem, _, _, msgText, _, isGM = select(3, GetInboxHeaderInfo(mailIndex))
 
-		-- Skip mail if it contains a CoD or if its from a GM
 		if (msgCOD and msgCOD > 0) or (isGM) then
 			skipFlag = true
 			mailIndex = mailIndex - 1
 			attachIndex = ATTACHMENTS_MAX_RECEIVE
-			return self:ProcessNext() -- tail call
+			return self:ProcessNext() 
 		end
 
-		-- Filter by mail type
 		local mailType = Postal:GetMailType(msgSubject)
 		if mailType == "NonAHMail" then
-			-- Skip mail with attachments according to user options
 			if msgItem and Postal.db.profile.OpenAll.Postmaster and sender
-			   and (sender:find(L["The Postmaster"]) 	-- unlooted items (npc=34337)
-			     or sender:find(L["Thaumaturge Vashreen"]))	-- bonus roll w/ bags full (npc=54441)
+			   and (sender:find(L["The Postmaster"]) 	
+			     or sender:find(L["Thaumaturge Vashreen"]))	
 			   then
-				-- open attachments below
 			elseif openAllOverride or Postal.db.profile.OpenAll.Attachments then
-				-- open attachments and/or money below
-			else	-- skip it
+			else	
 				mailIndex = mailIndex - 1
 				attachIndex = ATTACHMENTS_MAX_RECEIVE
-				return self:ProcessNext() -- tail call
+				return self:ProcessNext() 
 			end
 		else
-			-- Skip AH mail types according to user options
 			if not (openAllOverride or Postal.db.profile.OpenAll[mailType]) then
 				mailIndex = mailIndex - 1
 				attachIndex = ATTACHMENTS_MAX_RECEIVE
-				return self:ProcessNext() -- tail call
+				return self:ProcessNext() 
 			end
 		end
 
-		-- Print message on next mail
 		if Postal.db.profile.OpenAll.SpamChat and attachIndex == ATTACHMENTS_MAX_RECEIVE then
 			if not invFull or msgMoney > 0 then
 				local moneyString = msgMoney > 0 and " ["..Postal:GetMoneyString(msgMoney).."]" or ""
@@ -270,21 +238,15 @@ function Postal_OpenAll:ProcessNext()
 			end
 		end
 
-		-- Find next attachment index backwards
 		while not GetInboxItemLink(mailIndex, attachIndex) and attachIndex > 0 do
 			attachIndex = attachIndex - 1
 		end
 
-		-- Check for free bag space
 		if attachIndex > 0 and not invFull and Postal.db.profile.OpenAll.KeepFreeSpace>0 then
 			local free=0
 			for bag=0,NUM_BAG_SLOTS do
 				local bagFree, bagFam
---				if Postal.WOWBCClassic then
---					bagFree, bagFam = GetContainerNumFreeSlots(bag)
---				else
 					bagFree, bagFam = C_Container.GetContainerNumFreeSlots(bag)
---				end
 				if bagFam==0 then
 					free = free + bagFree
 				end
@@ -298,7 +260,6 @@ function Postal_OpenAll:ProcessNext()
 			end
 		end
 
-		-- If inventory is full, check if the item to be looted can stack with an existing stack
 		local lootFlag = false
 		if attachIndex > 0 and invFull then
 			local name, itemID, itemTexture, count, quality, canUse = GetInboxItem(mailIndex, attachIndex)
@@ -342,13 +303,10 @@ function Postal_OpenAll:ProcessNext()
 		end
 
 		if attachIndex > 0 and (lootFlag or not invFull) then
-			-- If there's attachments, take the item
-			--Postal:Print("Getting Item from Message "..mailIndex..", "..attachIndex)
 			lastNumAttach, lastNumGold = Postal:CountItemsAndMoney()
 			TakeInboxItem(mailIndex, attachIndex)
 
 			wait = true
-			-- Find next attachment index backwards
 			local attachIndex2 = attachIndex - 1
 			while not GetInboxItemLink(mailIndex, attachIndex2) and attachIndex2 > 0 do
 				attachIndex2 = attachIndex2 - 1
@@ -357,8 +315,6 @@ function Postal_OpenAll:ProcessNext()
 
 			updateFrame:Show()
 		elseif msgMoney > 0 then
-			-- No attachments, but there is money
-			--Postal:Print("Getting Gold from Message "..mailIndex)
 			lastNumAttach, lastNumGold = Postal:CountItemsAndMoney()
 			TakeInboxMoney(mailIndex)
 
@@ -367,21 +323,17 @@ function Postal_OpenAll:ProcessNext()
 			updateFrame.lootingMoney = true
 			updateFrame:Show()
 		else
-			-- Mail has no item or money, go to next mail
 			mailIndex = mailIndex - 1
 			attachIndex = ATTACHMENTS_MAX_RECEIVE
-			return self:ProcessNext() -- tail call
+			return self:ProcessNext() 
 		end
 
 	else
-		-- Reached the end of opening all selected mail
 
 		local numItems, totalItems = GetInboxNumItems()
 		if numUnshownItems ~= totalItems - numItems then
-			-- We will Open All again if the number of unshown items is different
-			return self:OpenAll(true) -- tail call
+			return self:OpenAll(true) 
 		elseif totalItems > numItems and numItems < MAX_MAIL_SHOWN then
-			-- We only want to refresh if there's more items to show
 			Postal:Print(L["Not all messages are shown, refreshing mailbox soon to continue Open All..."])
 			refreshFrame:Show()
 			return

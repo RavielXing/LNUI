@@ -1,18 +1,11 @@
--------------------------------------------------------------------------------
----------------------------------- NAMESPACE ----------------------------------
--------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 local L = ns.locale
 
--------------------------------------------------------------------------------
------------------------------------ DEFAULTS ----------------------------------
--------------------------------------------------------------------------------
 
 ns.optionDefaults = {
     profile = {
         show_worldmap_button = true,
 
-        -- visibility
         hide_done_rares = false,
         hide_done_treasures = false,
         hide_minimap = false,
@@ -22,44 +15,37 @@ ns.optionDefaults = {
         per_map_settings = false,
         display_class_locked_nodes = false,
 
-        -- tooltip
         show_loot = true,
         show_notes = true,
         interval_enlarged = true,
         show_npc_id = false,
 
-        -- rewards
         show_rep_rewards = true,
         show_mount_rewards = true,
         show_pet_rewards = true,
         show_recipe_rewards = true,
         show_toy_rewards = true,
         show_transmog_rewards = true,
-        show_manuscript_rewards = true, -- dragonflight only
-        show_decor_rewards = true, -- TWW and beyond
+        show_manuscript_rewards = true,
+        show_decor_rewards = true,
         show_class_locked_rewards = false,
 
-        -- reward options
         show_all_transmog_rewards = false,
         transmog_shared_appearances = true,
         show_claimed_rep_rewards = true,
 
-        -- development
         development = false,
         show_debug_map = false,
         show_debug_quest = false,
         force_nodes = false,
 
-        -- poi/path scale
         poi_scale = 1,
 
-        -- poi color
         poi_color_R = 0,
         poi_color_G = 0.5,
         poi_color_B = 1,
         poi_color_A = 1,
 
-        -- path color
         path_color_R = 0,
         path_color_G = 0.5,
         path_color_B = 1,
@@ -67,9 +53,6 @@ ns.optionDefaults = {
     }
 }
 
--------------------------------------------------------------------------------
------------------------------------ HELPERS -----------------------------------
--------------------------------------------------------------------------------
 
 function ns:GetOpt(n) return ns.addon.db.profile[n] end
 function ns:SetOpt(n, v)
@@ -88,13 +71,10 @@ function ns:SetColorOpt(n, r, g, b, a)
     ns.addon:Refresh()
 end
 
--------------------------------------------------------------------------------
----------------------------------- OPTIONS UI ---------------------------------
--------------------------------------------------------------------------------
 
 ns.options = {
     type = 'group',
-    name = nil, -- populated in core.lua
+    name = nil,
     childGroups = 'tab',
     get = function(info) return ns:GetOpt(info.arg) end,
     set = function(info, v) ns:SetOpt(info.arg, v) end,
@@ -211,7 +191,7 @@ ns.options = {
                     order = 18,
                     width = 'full',
                     hidden = function()
-                        return ns.expansion < 11 -- TWW and beyond
+                        return ns.expansion < 11
                     end
                 },
                 RewardBehaviorHeader = {
@@ -428,8 +408,6 @@ ns.options = {
     }
 }
 
--- Display these groups in the global settings tab. They are the most common
--- group options that players might want to customize.
 
 function ns.CreateGlobalGroupOptions()
     for i, group in ipairs({
@@ -469,22 +447,16 @@ function ns.CreateGlobalGroupOptions()
     end
 end
 
--------------------------------------------------------------------------------
-------------------------------- OPTIONS HELPERS -------------------------------
--------------------------------------------------------------------------------
 
 local _INITIALIZED = {}
 
 function ns.CreateGroupOptions(map, group)
-    -- Check if we've already initialized this group
     if _INITIALIZED[group.name .. map.id] then return end
     _INITIALIZED[group.name .. map.id] = true
 
-    -- Check if map info exists (ignore if PTR/beta zone)
     local map_info = C_Map.GetMapInfo(map.id)
     if not map_info then return end
 
-    -- Create map options group under zones tab
     local options = ns.options.args.ZonesTab.args['Zone_' .. map.id]
     if not options then
         options = {

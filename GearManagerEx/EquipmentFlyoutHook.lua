@@ -1,4 +1,3 @@
---换装按钮提示银行字样, 且右键可以拿到背包里
 if EquipmentFlyout_CreateButton then
     hooksecurefunc("EquipmentFlyout_CreateButton", function()
         for _, button in ipairs(EquipmentFlyoutFrame.buttons) do
@@ -15,7 +14,7 @@ if EquipmentFlyout_CreateButton then
                     else
                         local player, bank, bags, voidStorage, slot, bag = EquipmentManager_UnpackLocation(self.location);
                         if bank then
-                            self.location = nil --阻止装备
+                            self.location = nil 
                             if not bags then
                                 ClearCursor();
                                 PickupInventoryItem(slot)
@@ -41,7 +40,6 @@ if EquipmentFlyout_CreateButton then
     end)
 
     if EquipmentFlyout_UpdateItems then
-        --hooksecurefunc("EquipmentFlyout_DisplayButton", --NPC升级装备界面不调用这个方法
         local function EquipmentFlyout_DisplayButton(button, paperDollItemSlot)
             button.labelBank:Hide()
             if type(button.location) == "table" then

@@ -2,16 +2,9 @@ local LibShowUIPanel = LibStub("LibShowUIPanel-1.0")
 local ShowUIPanel = LibShowUIPanel.ShowUIPanel
 local HideUIPanel = LibShowUIPanel.HideUIPanel
 
----------------------------------------------------------
--- Change IconScale to adjust the size of flight icons
--- Value is a decimal between 0 and 1
 local IconScale = 1.0
 
----------------------------------------------------------
--- End of user settings
----------------------------------------------------------
 
--- 本地化常用全局函数与 API 表，减少全局表查找开销
 local InCombatLockdown = InCombatLockdown
 local IsInInstance = IsInInstance
 local GetInstanceInfo = GetInstanceInfo
@@ -25,14 +18,10 @@ local C_TaxiMap = C_TaxiMap
 local C_AddOns = C_AddOns
 
 local flightMapFrame = FlightMapFrame
--- InFlight uses FlightMapFrame directly, so it's necessary to change references
 FlightMapFrame = WorldMapFrame
--- TaxiFrame = WorldMapFrame
 
--- Map data functions
-local MapSizeCache = {} -- [uiMapID] = {left, top, right, bottom, etc}
+local MapSizeCache = {} 
 
--- 12.1 内存优化：限制缓存规模，超过上限时整体清空（地图坐标数据随时可重新计算）
 local MAP_CACHE_LIMIT = 40
 local function PruneMapCache()
 	local count = 0
@@ -71,7 +60,6 @@ local function GetMapSize(uiMapID, noLoop)
 	uiMapID = uiMapID or WorldMapFrame:GetMapID()
 	if not uiMapID then return end
 
-	-- Return cached information if we've looked it up before
 	if MapSizeCache[uiMapID] then
 		return MapSizeCache[uiMapID]
 	end
@@ -88,7 +76,6 @@ local function GetMapSize(uiMapID, noLoop)
 
 	local mapInfo = C_Map.GetMapInfo(uiMapID)
 
-	-- Transform coordinates for areas that draw on a different continent than the instance they belong to
 	if continentMapID and not noLoop then
 		local continentSize = GetMapSize(continentMapID, true)
 		if continentSize then
@@ -102,16 +89,13 @@ local function GetMapSize(uiMapID, noLoop)
 
 	local mapSize = {left = left, top = top, right = right, bottom = bottom, width = width, height = height, mapID = uiMapID, continent = continentMapID, mapInfo = mapInfo}
 
-	-- 12.1 内存优化：写入前检查缓存上限
 	PruneMapCache()
 	MapSizeCache[uiMapID] = mapSize
 
 	return mapSize
 end
 
--- 12.1 内存优化：缓存当前地图的 taxi 节点查询结果，
--- 避免 AddFlightNode 每绘制一个飞行点都新建一张完整节点表
-local TaxiNodeCache = {} -- [mapID] = taxiNodes
+local TaxiNodeCache = {} 
 
 local function GetCachedTaxiNodes(mapID)
 	local nodes = TaxiNodeCache[mapID]
@@ -122,7 +106,6 @@ local function GetCachedTaxiNodes(mapID)
 	return nodes
 end
 
--- Map provider
 WorldFlightMapProvider = CreateFromMixins(FlightMap_FlightPathDataProviderMixin)
 function WorldFlightMapProvider:OnAdded(...)
 	FlightMap_FlightPathDataProviderMixin.OnAdded(self, ...)
@@ -135,11 +118,9 @@ function WorldFlightMapProvider:OnAdded(...)
 	self:RegisterEvent('ADDON_LOADED')
 end
 
--- Arrow functions
--- 12.1 内存优化：弱键表，图钉回收后箭头框架可被 GC 释放
-local PinArrows = setmetatable({}, {__mode = 'k'}) -- [pin] = arrow frame
+local PinArrows = setmetatable({}, {__mode = 'k'}) 
 
-local function BounceAnimation(self) -- SetLooping('BOUNCE') is producing broken animations, so we're just simulating what it's supposed to do
+local function BounceAnimation(self) 
 	local tx, parent, bounce = self.tx, self.parent, self.bounce
 	tx:ClearAllPoints()
 	if self.up then
@@ -161,7 +142,6 @@ local function ResetAnimation(self)
 end
 
 local function GetArrow(pin)
-	-- Add an arrow frame to a pin
 	local existing = PinArrows[pin]
 	if existing and existing.pin == pin then
 		return existing
@@ -200,8 +180,6 @@ end
 
 function WorldFlightMapProvider:OnEvent(event, ...)
 	if event == 'TAXIMAP_OPENED' then
-		-- You can't take a flight in combat, and opening the world map in combat taints the interface
-		-- Therefor we need to prevent the interaction in the first place
 		if InCombatLockdown() then
 			CloseTaxiMap()
 		else
@@ -222,8 +200,6 @@ function WorldFlightMapProvider:OnEvent(event, ...)
 				elseif instanceID == 2516 then
 					overrideMapID = 2093
 				else
-					-- 12.0至暗之夜地下堡修复：在未知实例（如地下堡）中，
-					-- 使用当前所在地图ID，避免自动跳转到父地图导致无法显示内部传送网络
 					local currentMapID = C_Map.GetBestMapForUnit('player')
 					if currentMapID then
 						overrideMapID = currentMapID
@@ -233,24 +209,17 @@ function WorldFlightMapProvider:OnEvent(event, ...)
 
 			self:SetTaxiState(true)
 
-			-- 12.0.7 v2 fix: Determine correct map for Naigtal/Val and similar zones
-			-- Core issue: GetParentZone always jumps to parent (2405 Voidstorm), losing the correct map.
-			-- Fix: Use player map directly when it is Zone-level or smaller.
 			local rawTaxiMapID = GetTaxiMapID()
 			local playerMapID = C_Map.GetBestMapForUnit('player')
 			local playerMapInfo = C_Map.GetMapInfo(playerMapID)
 
-			-- Determine the best map ID for display and flight data
 			local bestMapID = overrideMapID
 			if not bestMapID then
-				-- Priority 1: If player is on a Zone-level (or smaller) map, use it directly
 				if playerMapID and playerMapInfo and playerMapInfo.mapType
 					and playerMapInfo.mapType >= Enum.UIMapType.Zone then
 					bestMapID = playerMapID
-				-- Priority 2: Use GetTaxiMapID() if available
 				elseif rawTaxiMapID then
 					bestMapID = rawTaxiMapID
-				-- Priority 3: Fall back to player map
 				elseif playerMapID then
 					bestMapID = playerMapID
 				end
@@ -265,7 +234,6 @@ function WorldFlightMapProvider:OnEvent(event, ...)
 				if bestMapID then
 					self:GetMap():SetMapID(bestMapID)
 				elseif playerMapInfo and playerMapInfo.parentMapID then
-					-- Last resort fallback: use original parent zone logic
 					local parentZone = GetParentZone(playerMapID)
 					if parentZone then
 						self:GetMap():SetMapID(parentZone)
@@ -293,24 +261,20 @@ function WorldFlightMapProvider:OnEvent(event, ...)
 end
 
 function WorldFlightMapProvider:OnMapChanged()
-	-- 12.1 内存优化：换图时清空 taxi 节点查询缓存
 	wipe(TaxiNodeCache)
 	local uiMapID = self:GetMap():GetMapID()
 	self.worldMap = GetMapSize(uiMapID)
 	FlightMap_FlightPathDataProviderMixin.OnMapChanged(self)
 end
 
--- 12.1 内存优化：常数 e 直接内联，避免每次调用 math.exp
 local E = 2.718281828459045
 
 function WorldFlightMapProvider:AddFlightNode(taxiNodeData)
 	if self.taxiMap and self.worldMap and self.worldMap.left then
-		-- 12.1 fix: relax continent filter for special zones
 		local skipContinentCheck = false
 		if self.taxiMap.mapID == self.worldMap.mapID then
 			skipContinentCheck = true
 		end
-		-- 12.1 fix: 阿塔乌特克地窟(16365)加入continent跳过白名单
 		local worldMapID = self.worldMap.mapID
 		if worldMapID == 2600 or worldMapID == 2601 or worldMapID == 16365 then
 			skipContinentCheck = true
@@ -324,12 +288,9 @@ function WorldFlightMapProvider:AddFlightNode(taxiNodeData)
 			local mapTaxiY = (self.worldMap.top - worldTaxiY) / self.worldMap.height
 
 			local drawPin = false
-			-- 12.1 内存优化：使用缓存的节点查询结果，每张地图只查一次
 			local taxiNodes = GetCachedTaxiNodes(worldMapID)
 			for _, landmark in pairs(taxiNodes) do
-				-- 12.1 fix: tonumber确保nodeID类型匹配
 				if tonumber(landmark.nodeID) == tonumber(taxiNodeData.nodeID) then
-					-- 12.1 fix: 使用SetXY安全赋值
 					if taxiNodeData.position.SetXY then
 						taxiNodeData.position:SetXY(landmark.position.x, landmark.position.y)
 					else
@@ -340,7 +301,6 @@ function WorldFlightMapProvider:AddFlightNode(taxiNodeData)
 					break
 				end
 			end
-			-- 12.1 fix: 恢复坐标转换回退逻辑，防止飞行点坐标错误导致无法点击
 			if not drawPin then
 				if taxiNodeData.position.SetXY then
 					taxiNodeData.position:SetXY(mapTaxiX, mapTaxiY)
@@ -352,20 +312,16 @@ function WorldFlightMapProvider:AddFlightNode(taxiNodeData)
 			end
 
 			if drawPin then
-				-- Duplicating all of this from frameXML because we need to raise the frame level of the pins
 				local playAnim = taxiNodeData.state ~= Enum.FlightPathState.Unreachable;
 				local pin = self:GetMap():AcquirePin("WorldFlightPinTemplate", playAnim);
 
-				-- For the sake of having other addons treat our buttons like normal taxi map buttons
 				_G['TaxiButton' .. taxiNodeData.slotIndex] = pin
 				pin:SetID(taxiNodeData.slotIndex)
 
-				-- Only show arrows on zone maps
 				local arrow = GetArrow(pin)
 				if taxiNodeData.textureKit == 'FlightMaster_ProgenitorObelisk' then
 					arrow:Hide()
 				elseif self.worldMap.mapInfo and self.worldMap.mapInfo.mapType and self.worldMap.mapInfo.mapType > 2 and taxiNodeData.state == Enum.FlightPathState.Reachable then
-					-- Restart animation so the arrows move in sync
 					ResetAnimation(arrow.group)
 					arrow:Show()
 				else
@@ -386,7 +342,6 @@ function WorldFlightMapProvider:AddFlightNode(taxiNodeData)
 
 				pin:UseFrameLevelType("PIN_FRAME_LEVEL_TOPMOST")
 
-				-- 12.1 内存优化：常数 e 已内联
 				local initialScaleFactor = IconScale * (E ^ (-0.00000619843198095 * self.worldMap.width))
 				pin:SetScalingLimits(1.25, initialScaleFactor, initialScaleFactor * 1.25)
 
@@ -413,8 +368,6 @@ function WorldFlightMapProvider:RemoveAllData()
 		self.linePool:ReleaseAll()
 	end
 
-	-- 12.1 内存优化：清理 _G 中残留的 TaxiButton 引用，
-	-- 防止每次与飞行管理员对话都向全局表添加新条目
 	if self.slotIndexToPin then
 		for slotIndex in pairs(self.slotIndexToPin) do
 			_G['TaxiButton' .. slotIndex] = nil
@@ -422,12 +375,11 @@ function WorldFlightMapProvider:RemoveAllData()
 		wipe(self.slotIndexToPin)
 	end
 
-	-- 12.1 内存优化：清空 taxi 节点查询缓存
 	wipe(TaxiNodeCache)
 end
 
 function WorldFlightMapProvider:HighlightRouteToPin(pin)
-	if self.playerContinent == 905 then return end -- don't draw lines on argus maps
+	if self.playerContinent == 905 then return end 
 
 	if not self.linePool then
 		self.linePool = CreateLinePool(pin, 'BACKGROUND', -2)
@@ -449,7 +401,6 @@ function WorldFlightMapProvider:HighlightRouteToPin(pin)
 			Line:SetEndPoint('CENTER', destPin)
 			Line:Show()
 
-			-- force show all the pins in the route
 			startPin:Show()
 			destPin:Show()
 		end
@@ -462,13 +413,11 @@ function WorldFlightMapProvider:RemoveRouteToPin(pin)
 	end
 
 	for _, p in next, self.slotIndexToPin do
-		-- update visibility
 		p:SetShown(p.taxiNodeData.state ~= Enum.FlightPathState.Unreachable)
 	end
 end
 
 function WorldFlightMapProvider:ShowBackgroundRoutesFromCurrent()
-	-- todo: show initial hoplines to direct routes
 end
 
 function WorldFlightMapProvider:OnHide()
@@ -486,21 +435,16 @@ function WorldFlightMapProvider:SetTaxiState(state)
 end
 
 function WorldMapFrame:ResetTitleAndPortraitIcon()
-	-- Placeholder for missing mixin method that gets called when the map is opened
 end
 
 function WorldMapFrame:UpdateTitleAndPortraitIcon()
-	-- Called when map is opened to a zone with a bastion node on it
 end
 
 WorldMapFrame:AddDataProvider(WorldFlightMapProvider)
 
--- use modified pin mixin and template to prevent taint
--- https://github.com/Stanzilla/WoWUIBugs/issues/453
 WorldFlightPinMixin = CreateFromMixins(FlightMap_FlightPointPinMixin)
 WorldFlightPinMixin.SetPassThroughButtons = function() end
 
--- 12.1 内存优化：登出时清空所有持久缓存，不跨会话保留
 local cleanupFrame = CreateFrame('Frame')
 cleanupFrame:RegisterEvent('PLAYER_LOGOUT')
 cleanupFrame:SetScript('OnEvent', function()

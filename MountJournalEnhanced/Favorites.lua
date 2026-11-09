@@ -130,7 +130,7 @@ local function UpdateFavoritesInBackground()
     end, true)
 
     local flippedFavorites = {}
-    for _, v in pairs(favorites) do -- CopyValuesAsKeys() somehow created faulty list
+    for _, v in pairs(favorites) do 
         flippedFavorites[v] = true
     end
     favorites = nil
@@ -150,7 +150,6 @@ local function UpdateFavoritesInBackground()
     favoredByApi = nil
 
     if unfavorCount > 0 then
-        -- reverse order of unfavorQueue
         local halfQueueCount = math.floor(unfavorCount/2)
         for leftIndex = 1, halfQueueCount do
             local rightIndex = unfavorCount - leftIndex
@@ -185,7 +184,6 @@ end, "autoFavor")
 
 ADDON.Events:RegisterCallback("OnLogin", function()
     local profileIndex, _ , favorites = ADDON.Api:GetFavoriteProfile()
-    -- initial scan for account profile
     if 1 == profileIndex and not ADDON.settings.favorites.profiles[1].initialScan then
         ADDON.settings.favorites.profiles[1].initialScan = true
         if 0 == #favorites then

@@ -34,7 +34,7 @@ local UIDEF = {
     UIGrayButtonCompact_Disabled    = UICCommonPreload.ATLAS{ inset = 14, scale = 0.7, left = 148 / 1024, right = 189 / 1024, top = 101 / 512, bottom = 142 / 512 }
 }
 
-do --Button
+do 
     local CONTENT_SIZE = UIKit.Define.Percentage{ value = 100, operator = "-", delta = 19 }
     local CONTENT_SIZE_SQUARE = UIKit.Define.Percentage{ value = 100 }
     local CONTENT_Y = 0
@@ -195,7 +195,7 @@ do --Button
     end)
 end
 
-do --Button (Text)
+do 
     local RED_TEXT_COLOR = GenericEnum.UIColorRGB.NORMAL_FONT_COLOR
     local RED_TEXT_COLOR_HIGHLIGHTED = UIKit.Define.Color_RGBA{ r = 255, g = 255, b = 255, a = 1 }
     local GRAY_TEXT_COLOR = UIKit.Define.Color_RGBA{ r = 216, g = 216, b = 216, a = 1 }
@@ -274,7 +274,7 @@ do --Button (Text)
     end)
 end
 
-do --Button (Close)
+do 
     local SIZE = UIKit.Define.Percentage{ value = 62 }
 
     UICCommonButton.RedCloseButton = UIKit.Template(function(id, name, children, ...)
@@ -297,7 +297,7 @@ do --Button (Close)
     end)
 end
 
-do --Button (Selection Menu)
+do 
     local SelectionMenuButtonMixin = CreateFromMixins(UICSharedMixin.SelectionMenuRemoteMixin)
 
     function SelectionMenuButtonMixin:OnLoad()

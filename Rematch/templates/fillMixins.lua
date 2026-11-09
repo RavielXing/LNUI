@@ -4,26 +4,19 @@ local C = rematch.constants
 local settings = rematch.settings
 
 
---[[ RematchFillPetMixin adds FillPet(petID) to fill in a pet ]]
--- self.neverDim = true if the pet should never be desaturated/tinted due to not owning it
 
 RematchFillPetMixin = {}
 
--- common function to fill a pet icon, border, favorite, level and status
--- dim is true if the pet should be force greyed out (and not naturally greyed out for being a speciesID)
 function RematchFillPetMixin:FillPet(petID,dim)
     local petInfo = rematch.petInfo:Fetch(petID)
-    -- note to self: don't set self.petID = petID here; sometimes a battle:1:x petID is filled instead of actual petID
 
     local tint = not self.neverDim and petInfo.tint
     if dim then
         tint = "grey"
     end
 
-     -- icon
     self.Icon:SetTexture(petInfo.needsFanfare and C.FANFARE_ICON or petInfo.icon)
     rematch.utils:TintTexture(self.Icon,tint)
-    -- rarity border
     if not settings.HideRarityBorders and petInfo.color and petInfo.isSummonable and not dim then
         self.Border:SetVertexColor(petInfo.color.r,petInfo.color.g,petInfo.color.b)
     elseif tint=="red" then
@@ -31,7 +24,6 @@ function RematchFillPetMixin:FillPet(petID,dim)
     else
         self.Border:SetVertexColor(0.5,0.5,0.5)
     end
-    -- favorite
     if self.Favorite then
         if petInfo.isFavorite then
             self.Favorite:Show()
@@ -40,7 +32,6 @@ function RematchFillPetMixin:FillPet(petID,dim)
             self.Favorite:Hide()
         end
     end
-    -- level bubble
     if self.Level then
         local level = petInfo.level
         if level and (level<25 or not settings.HideLevelBubbles) then
@@ -64,7 +55,6 @@ function RematchFillPetMixin:FillPet(petID,dim)
             self.LevelText:Hide()
         end
     end
-    -- status is the red haze effect for injured pets and red X for dead pets
     if self.Status then
         if petInfo.isDead then
             self.Status:SetTexCoord(0,0.3125,0,0.625)
@@ -78,10 +68,7 @@ function RematchFillPetMixin:FillPet(petID,dim)
     end
 end
 
---[[ abilities ]]
 
--- shared by RematchFillAbilityBarMixin and RematchFillAbilityFlyoutMixin
--- fills a single ability for petID and ability slot with the abilityID; showing the 1/2 number if showNumbers is true
 local function fillAbilitySlot(self,petID,abilityID,abilitySlot,showNumber)
     self.isUsable = false
     self.petID = petID
@@ -92,7 +79,6 @@ local function fillAbilitySlot(self,petID,abilityID,abilitySlot,showNumber)
         self.Level:Hide()
     else
         local petInfo = rematch.petInfo:Fetch(petID)
-        -- if abilityID is a 1 or 2, and an abilitySlot is defined, get abilityID for the 1/2 for that slot
         if abilitySlot and (abilityID==1 or abilityID==2) then
             abilityID = petInfo.abilityList[abilitySlot + (abilityID==1 and 0 or 3)]
         end
@@ -100,7 +86,7 @@ local function fillAbilitySlot(self,petID,abilityID,abilitySlot,showNumber)
 
         local abilityIndex = petInfo.abilityList and rematch.utils:GetIndexByValue(petInfo.abilityList,abilityID)
         local abilityLevel = abilityIndex and petInfo.levelList and petInfo.levelList[abilityIndex]
-        if showNumber then -- show the 1/2 if it should be shown
+        if showNumber then 
             self.Number:SetText(abilityIndex and (abilityIndex<=3 and "1" or "2") or "")
         end
         self.Number:SetShown(showNumber)
@@ -122,21 +108,18 @@ local function fillAbilitySlot(self,petID,abilityID,abilitySlot,showNumber)
     end
 end
 
---[[ RematchFillAbilityBarMixin adds FillAbilities(petID,ability1,ability2,ability3) to fill in a bar of abilities ]]
--- self.horizontal = true if abilities are horizontal (main loadouts); false if veritcal (mini loadouts, teams in dialogs)
 
 RematchFillAbilityBarMixin = {}
 
 function RematchFillAbilityBarMixin:FillAbilityBar(petID,ability1,ability2,ability3)
-    -- update border (need at least first abilityID to be non-nil to use number insets)
     local showNumbers = settings.ShowAbilityNumbers and settings.ShowAbilityNumbersLoaded and ability1 and true or false
-    if showNumbers and self.horizontal then -- horizontal with number insets
+    if showNumbers and self.horizontal then 
         self.AbilitiesBorder:SetTexCoord(0.5,0.9375,0.15625,0.296875)
-    elseif showNumbers then -- vertical with number insets
+    elseif showNumbers then 
         self.AbilitiesBorder:SetTexCoord(0.125,0.2265625,0.203125,0.5)
-    elseif self.horizontal then -- horizontal plain
+    elseif self.horizontal then 
         self.AbilitiesBorder:SetTexCoord(0.5,0.9375,0,0.140625)
-    else -- vertical plain
+    else 
         self.AbilitiesBorder:SetTexCoord(0,0.1015625,0.203125,0.5)
     end
     fillAbilitySlot(self.Abilities[1],petID,ability1,1,showNumbers)
@@ -144,20 +127,19 @@ function RematchFillAbilityBarMixin:FillAbilityBar(petID,ability1,ability2,abili
     fillAbilitySlot(self.Abilities[3],petID,ability3,3,showNumbers)
 end
 
---[[ RematchFillAbilityFlyoutMixin fills the two abilities in a flyout based on petSlot abilitySlot ]]
 
 RematchFillAbilityFlyoutMixin = {}
 
 function RematchFillAbilityFlyoutMixin:FillAbilityFlyout(petSlot,abilitySlot)
     local petID,ability1,ability2,ability3 = C_PetJournal.GetPetLoadOutInfo(petSlot)
     local showNumbers = settings.ShowAbilityNumbers
-    if showNumbers and self.horizontal then -- main loadout border with ability number insets
+    if showNumbers and self.horizontal then 
         self.Border:SetTexCoord(0.703125,0.875,0.3125,0.62890625)
-    elseif showNumbers then -- mini loadout border with ability number insets
+    elseif showNumbers then 
         self.Border:SetTexCoord(0.25,0.44921875,0.390625,0.4921875)
-    elseif self.horizontal then -- main loadout border without ability number insets
+    elseif self.horizontal then 
         self.Border:SetTexCoord(0.5,0.671875,0.3125,0.62890625)
-    else -- mini loadout border without ability number insets
+    else 
         self.Border:SetTexCoord(0.25,0.44921875,0.28125,0.3828125)
     end
     local petInfo = rematch.petInfo:Fetch(petID)

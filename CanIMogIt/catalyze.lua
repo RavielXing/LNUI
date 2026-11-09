@@ -1,4 +1,3 @@
--- Checks to see if the item can be catalyzed.
 
 local function DisplayCatalyzeTooltip(tooltip, itemLocation)
     if C_Item.DoesItemExist(itemLocation) then
@@ -23,6 +22,5 @@ local function OnTooltipSetItem(tooltip, bag, slot)
 end
 
 
--- Hook the function to the GameTooltip.
 hooksecurefunc(GameTooltip, "SetInventoryItem", OnTooltipSetInventoryItem)
 hooksecurefunc(GameTooltip, "SetBagItem", OnTooltipSetItem)

@@ -1,7 +1,3 @@
--- Fix missing bonus effects on shipyard map in non-English locales
--- Problem is caused by Blizzard checking a localized API value
--- against a hardcoded English string.
--- New in 6.2, confirmed still bugged in 7.0.3.22293
 if GetLocale() ~= "enUS" then
 	local frame = CreateFrame("Frame")
 	frame:RegisterEvent("ADDON_LOADED")

@@ -1,44 +1,18 @@
---[[
-
-	This file is part of 'Masque', an add-on for World of Warcraft. For bug reports,
-	documentation and license information, please visit https://github.com/SFX-WoW/Masque.
-
-	* File...: Options\General.lua
-	* Author.: StormFX
-
-	'General Settings' Group/Panel
-
-]]
 
 local MASQUE, Core = ...
 
-----------------------------------------
--- WoW API
----
 
 local ReloadUI = ReloadUI
 
-----------------------------------------
--- Libraries
----
 
 local LIB_DBI = Core.LIB_DBI
 
-----------------------------------------
--- Internal
----
 
--- @ Core\Groups
 local Groups = Core.Groups
 
--- @ Options\Core
 local GetOption, SetOption, Setup = Core.GetOption, Core.SetOption, Core.Setup
 
-----------------------------------------
--- Locals
----
 
--- Animation Events
 local Effects = {
 	Castbar = {
 		"UNIT_SPELLCAST_CHANNEL_START",
@@ -60,11 +34,7 @@ local Effects = {
 	},
 }
 
-----------------------------------------
--- Functions
----
 
--- Registers/unregisters events that trigger animations.
 local function UpdateEffect(Name, Value)
 	local Events = Effects[Name]
 
@@ -89,16 +59,10 @@ local function UpdateEffect(Name, Value)
 	end
 end
 
-----------------------------------------
--- Setup
----
 
--- Creates the 'General Settings' group/panel.
 function Setup.General(self)
-	-- @ Locales\enUS
 	local L = self.Locale
 
-	-- @ Masque
 	local CRLF = Core.CRLF
 
 	local Reload = "\n|cff0099ff"..L["Requires an interface reload."].."|r"
@@ -371,12 +335,8 @@ function Setup.General(self)
 	local Path = "General"
 	self:AddOptionsPanel(Path, self.LIB_ACD:AddToBlizOptions(MASQUE, L["General Settings"], MASQUE, Path))
 
-	-- GC
 	Setup.General = nil
 end
 
-----------------------------------------
--- Core
----
 
 Core.UpdateEffect = UpdateEffect

@@ -5,7 +5,7 @@ local settings = rematch.settings
 rematch.titlebar = rematch.frame.TitleBar
 rematch.frame:Register("titlebar")
 
-local collapseOnEscLists = {} -- autoscrollbox lists that can be collapsed with ESC key (closebutton onkeydown)
+local collapseOnEscLists = {} 
 
 rematch.events:Register(rematch.titlebar,"PLAYER_LOGIN",function(self)
     self.Title:SetText(L["Rematch"])
@@ -22,7 +22,6 @@ function rematch.titlebar:Configure()
     self.PrevModeButton:SetShown(showView)
     self.NextModeButton:SetShown(showView)
     self.MinimizeButton:SetShown(showMinimize)
-    -- enable/disable the prev/next mode buttons (when anchored on right, prev button increases mode)
     if settings.Anchor=="BOTTOMRIGHT" or settings.Anchor=="TOPRIGHT" then
         self.PrevModeButton:SetEnabled(mode>0 and mode<3)
         self.NextModeButton:SetEnabled(mode>1 and mode<4)
@@ -57,7 +56,6 @@ function rematch.titlebar.PrevModeButton:OnClick()
     if not mode then
         return
     end
-    -- when rematch anchored on right, prev mode button increases mode
     if (settings.Anchor=="BOTTOMRIGHT" or settings.Anchor=="TOPRIGHT") and mode<3 then
         rematch.layout:ChangeMode(mode + 1)
         PlaySound(C.SOUND_PANEL_TAB)
@@ -72,7 +70,6 @@ function rematch.titlebar.NextModeButton:OnClick()
     if not mode then
         return
     end
-    -- when rematch anchored on right, next mode button decreases mode
     if (settings.Anchor=="BOTTOMRIGHT" or settings.Anchor=="TOPRIGHT") and mode>1 then
         rematch.layout:ChangeMode(mode-1)
         PlaySound(C.SOUND_PANEL_TAB)
@@ -82,13 +79,11 @@ function rematch.titlebar.NextModeButton:OnClick()
     end
 end
 
--- if the parent frame has it, it always eats keys
 function rematch.titlebar.CloseButton:OnKeyDown(key)
     local propagate = true
     if key==GetBindingKey("TOGGLEGAMEMENU") then
-        -- if CollapseOnEsc enabled, go through and collapse any lists
         if settings.CollapseOnEsc then
-            if #collapseOnEscLists==0 then -- if we haven't gathered lists that can be collapsed
+            if #collapseOnEscLists==0 then 
                 tinsert(collapseOnEscLists,rematch.optionsPanel.List)
                 tinsert(collapseOnEscLists,rematch.teamsPanel.List)
                 tinsert(collapseOnEscLists,rematch.targetsPanel.List)
@@ -100,13 +95,11 @@ function rematch.titlebar.CloseButton:OnKeyDown(key)
                 end
             end
         end
-        -- if not in journal (which can't collapse) then collapse if settings permit
         if propagate and not rematch.journal:IsActive() then
-            -- if maximized (and option allows) minimize on ESC
             if rematch.layout:GetMode(C.CURRENT)~=0 and not settings.LockDrawer then
                 rematch.frame:ToggleMinimized()
                 propagate = false
-            elseif not settings.LockWindow then -- otherwise hide the window
+            elseif not settings.LockWindow then 
                 rematch.frame:Hide()
                 propagate = false
             end

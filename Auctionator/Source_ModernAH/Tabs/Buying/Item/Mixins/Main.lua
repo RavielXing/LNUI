@@ -35,7 +35,6 @@ function AuctionatorBuyItemFrameTemplateMixin:ReceiveEvent(eventName, ...)
     self.IconAndName:SetItem(rowData.itemKey, nil, itemKeyInfo.quality, prettyName, itemKeyInfo.iconFileID)
     self.IconAndName:SetScript("OnMouseUp", function()
       AuctionHouseFrame:SelectBrowseResult(rowData)
-      -- Clear displayMode (prevents bag items breaking in some scenarios)
       AuctionHouseFrame.displayMode = nil
     end)
 

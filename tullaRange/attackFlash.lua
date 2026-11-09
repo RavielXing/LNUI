@@ -1,9 +1,3 @@
---------------------------------------------------------------------------------
--- A reimplementation of the attack flash animation
---
--- The stock UI uses an OnUpdate handler for this. Ths version is implemented
--- using animations to be a bit more performant
---------------------------------------------------------------------------------
 
 local _, Addon = ...
 

@@ -2,7 +2,6 @@ local Postal = LibStub("AceAddon-3.0"):NewAddon("Postal", "AceEvent-3.0", "AceHo
 local L = LibStub("AceLocale-3.0"):GetLocale("Postal")
 _G["Postal"] = Postal
 
--- defaults for storage
 local defaults = {
 	profile = {
 		ModuleEnabledState = {
@@ -79,7 +78,6 @@ Postal.WOWCataClassic = false
 Postal.WOWMists = false
 Postal.WOWRetail = false
 
--- Use a common frame and setup some common functions for the Postal dropdown menus
 local Postal_DropDownMenu = CreateFrame("Frame", "Postal_DropDownMenu")
 Postal_DropDownMenu.displayMode = "MENU"
 Postal_DropDownMenu.info = {}
@@ -94,7 +92,6 @@ Postal_DropDownMenu.HideMenu = function()
 	end
 end
 
--- Functions for long subject mouseover
 local function subjectHoverIn(self)
 	local s = _G["MailItem"..self:GetID().."Subject"]
 	if s:GetStringWidth() + 25 > s:GetWidth() then
@@ -112,15 +109,10 @@ function Postal:PLAYER_INTERACTION_MANAGER_FRAME_HIDE(eventName, ...)
 	if paneType ==  Enum.PlayerInteractionType.MailInfo then Postal:MAIL_CLOSED() end
 end
 
----------------------------
--- Postal Core Functions --
----------------------------
 
 function Postal:OnInitialize()
 
-	--print("Postal is Active and Running");
 
-	-- Detect which release of WOW is running and set appropriate flags
 	if _G.WOW_PROJECT_ID == _G.WOW_PROJECT_CLASSIC then Postal.WOWClassic = true end
 	if _G.WOW_PROJECT_ID == _G.WOW_PROJECT_BURNING_CRUSADE_CLASSIC then Postal.WOWBCClassic = true end
 	if _G.WOW_PROJECT_ID == _G.WOW_PROJECT_WRATH_CLASSIC then Postal.WOWWotLKClassic = true end
@@ -128,53 +120,39 @@ function Postal:OnInitialize()
 	if _G.WOW_PROJECT_ID == _G.WOW_PROJECT_MISTS_CLASSIC then Postal.WOWMists = true end
 	if _G.WOW_PROJECT_ID == _G.WOW_PROJECT_MAINLINE then Postal.WOWRetail = true end
 	if _G.WOW_PROJECT_ID == _G.LE_EXPANSION_11_0 then Postal.WOWRetail = true end
---	if Postal.WOWClassic then DEFAULT_CHAT_FRAME:AddMessage("Postal WOW Classic", 0.0, 0.69, 0.94) end
---	if Postal.WOWBCClassic then DEFAULT_CHAT_FRAME:AddMessage("Postal WOW BC Classic", 0.0, 0.69, 0.94) end
---	if Postal.WOWWotLKClassic then DEFAULT_CHAT_FRAME:AddMessage("Postal WOW WotLK Classic", 0.0, 0.69, 0.94) end
---	if Postal.WOWCataClassic then DEFAULT_CHAT_FRAME:AddMessage("Postal WOW Cataclysm Classic", 0.0, 0.69, 0.94) end
---	if Postal.WOWMists then DEFAULT_CHAT_FRAME:AddMessage("Postal WOW Mists Classic", 0.0, 0.69, 0.94) end
---	if Postal.WOWRetail then DEFAULT_CHAT_FRAME:AddMessage("Postal WOW Retail", 0.0, 0.69, 0.94) end
---	if Postal.WOWRetail then DEFAULT_CHAT_FRAME:AddMessage("LE_EXPANSION_11_0", 0.0, 0.69, 0.94) end
-	-- Version number
 	if not self.version then self.version = C_AddOns.GetAddOnMetadata("Postal", "Version") end
 
-	-- Initialize database
 	local EnableDefault = false
 	if Postal3DB and Postal3DB.global then
 		EnableDefault = Postal3DB.global.EnableDefault and true or false
 	end
---	if type(next(Postal3DB)) ~= "nil" then EnableDefault = Postal3DB.global.EnableDefault end
 	if EnableDefault == true then
 		self.db = LibStub("AceDB-3.0"):New("Postal3DB", defaults, true)
 	else
 		self.db = LibStub("AceDB-3.0"):New("Postal3DB", defaults)
 	end
---	self.db = LibStub("AceDB-3.0"):New("Postal3DB", defaults)
 	self.db.RegisterCallback(self, "OnProfileChanged", "OnProfileChanged")
 	self.db.RegisterCallback(self, "OnProfileCopied", "OnProfileChanged")
 	self.db.RegisterCallback(self, "OnProfileReset", "OnProfileChanged")
 
-	-- Enable/disable modules based on saved settings
 	for name, module in self:IterateModules() do
 		module:SetEnabledState(self.db.profile.ModuleEnabledState[name] or false)
 		if module.OnEnable then
-			hooksecurefunc(module, "OnEnable", self.OnModuleEnable_Common) -- Posthook
+			hooksecurefunc(module, "OnEnable", self.OnModuleEnable_Common) 
 		end
 	end
 
-	-- Register events
 	if Postal.WOWBCClassic then
 		self:RegisterEvent("MAIL_CLOSED")
 	else
 		self:RegisterEvent("PLAYER_INTERACTION_MANAGER_FRAME_HIDE")
 	end
 
-	-- Create the Menu Button
 	local Postal_ModuleMenuButton = CreateFrame("Button", "Postal_ModuleMenuButton", MailFrame)
 	Postal_ModuleMenuButton:SetWidth(25)
 	Postal_ModuleMenuButton:SetHeight(25)
 	Postal_ModuleMenuButton:SetPoint("TOPRIGHT", -22, 2)
-	if Postal.WOWRetail then Postal_ModuleMenuButton:SetFrameLevel(501) end -- Seems like a Blizzard bug to need this to make Postal menu visible.
+	if Postal.WOWRetail then Postal_ModuleMenuButton:SetFrameLevel(501) end 
 	Postal_ModuleMenuButton:SetNormalTexture("Interface\\ChatFrame\\UI-ChatIcon-ScrollDown-Up")
 	Postal_ModuleMenuButton:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Round")
 	Postal_ModuleMenuButton:SetDisabledTexture("Interface\\ChatFrame\\UI-ChatIcon-ScrollDown-Disabled")
@@ -188,7 +166,6 @@ function Postal:OnInitialize()
 	end)
 	Postal_ModuleMenuButton:SetScript("OnHide", Postal_DropDownMenu.HideMenu)
 
-	-- Create 7 buttons for mouseover on long subject lines
 	for i = 1, 7 do
 		local b = CreateFrame("Button", "PostalSubjectHover"..i, _G["MailItem"..i])
 		b:SetID(i)
@@ -210,15 +187,11 @@ function Postal:OnProfileChanged(event, database, newProfileKey)
 end
 
 function Postal:OnModuleEnable_Common()
-	-- If the module is enabled with the MailFrame open (at mailbox)
-	-- run the MAIL_SHOW() event function
 	if self.MAIL_SHOW and MailFrame:IsVisible() then
 		self:MAIL_SHOW()
 	end
 end
 
--- Hides the minimap unread mail button if there are no unread mail on closing the mailbox.
--- Does not scan past the first 100 items since only the first 100 are viewable.
 function Postal:MAIL_CLOSED()
 	for i = 1, GetInboxNumItems() do
 		if not select(9, GetInboxHeaderInfo(i)) then return end
@@ -293,10 +266,10 @@ StaticPopupDialogs["POSTAL_NEW_PROFILE"] = {
 	button2 = CANCEL,
 	hasEditBox = 1,
 	maxLetters = 50,
-	editBoxWidth = 350,  -- Needed in Cata
+	editBoxWidth = 350,  
 	OnAccept = function(self)
 		local name = strtrim(StaticPopup1EditBox:GetText())
-		if name == "" then return true end -- AceDB rejects empty names; keep the dialog open
+		if name == "" then return true end 
 		Postal.db:SetProfile(name)
 	end,
 	OnShow = function(self)
@@ -429,7 +402,6 @@ function Postal.Menu(self, level)
 			end
 
 		elseif UIDROPDOWNMENU_MENU_VALUE == "Profile" then
-			-- Profile stuff
 			info.hasArrow = 1
 			info.keepShownOnClick = 1
 			info.func = self.UncheckHack
@@ -469,7 +441,6 @@ function Postal.Menu(self, level)
 			UIDropDownMenu_AddButton(info, level)
 
 		elseif type(UIDROPDOWNMENU_MENU_VALUE) == "table" and UIDROPDOWNMENU_MENU_VALUE.ModuleMenu then
-			-- Submenus for modules
 			self.levelAdjust = 1
 			UIDROPDOWNMENU_MENU_VALUE.ModuleMenu(self, level)
 			self.levelAdjust = 0
@@ -567,7 +538,7 @@ function Postal:CreateAboutFrame()
 		close:SetPoint("TOPRIGHT", aboutFrame, "TOPRIGHT")
 	end
 	Postal.aboutFrame = aboutFrame
-	Postal.CreateAboutFrame = nil -- Kill ourselves
+	Postal.CreateAboutFrame = nil 
 end
 
 function Postal.About()
@@ -595,14 +566,10 @@ function Postal.About()
 	tinsert(t, "")
 	Postal.aboutFrame.editBox:SetText(table.concat(t, "\n"))
 	Postal.aboutFrame:Show()
-	wipe(t) -- For garbage collection
+	wipe(t) 
 end
 
----------------------------
--- Common Mail Functions --
----------------------------
 
--- Disable Inbox Clicks
 local function noop() end
 function Postal:DisableInbox(disable)
 	if disable then
@@ -622,7 +589,6 @@ function Postal:DisableInbox(disable)
 	end
 end
 
--- Return the type of mail a message subject is
 local SubjectPatterns = {
 	AHCancelled = gsub(AUCTION_REMOVED_MAIL_SUBJECT, "%%s", ".*"),
 	AHExpired = gsub(AUCTION_EXPIRED_MAIL_SUBJECT, "%%s", ".*"),

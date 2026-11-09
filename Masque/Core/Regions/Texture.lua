@@ -1,57 +1,29 @@
---[[
-
-	This file is part of 'Masque', an add-on for World of Warcraft. For bug reports,
-	suggestions and license information, please visit https://github.com/SFX-WoW/Masque.
-
-	* File...: Core\Regions\Texture.lua
-	* Author.: StormFX
-
-	Texture Regions
-
-]]
 
 local _, Core = ...
 
-----------------------------------------
--- Internal
----
 
--- @ Skins\Defaults
 local SkinRoot = Core.SKIN_BASE
 
--- @ Skins\Regions
 local Settings = Core.TypeConfig.Default
 
--- @ Core\Utility
 local GetColor, GetTexCoords, SetSkinPoint = Core.GetColor, Core.GetTexCoords, Core.SetSkinPoint
 
--- @ Core\Regions\Mask
 local Skin_Mask = Core.Skin_Mask
 
-----------------------------------------
--- Locals
----
 
--- Skin Defaults
-local BASE_BLEND = SkinRoot.BlendMode -- "BLEND"
+local BASE_BLEND = SkinRoot.BlendMode 
 local BASE_SIZE = SkinRoot.Size
 
--- String Constants
 local STR_COLOR = "Color_"
 local STR_HIGHLIGHT = "Highlight"
 
--- Regions that need their color stored.
 local Store_Color = {
 	Pushed = true,
 	Highlight = true,
 	SlotHighlight = true,
 }
 
-----------------------------------------
--- Core
----
 
--- Sets the color of a texture region.
 function Core.SetColor_Texture(Layer, Region, Button, Skin, Color)
 	if Region then
 		local _mcfg = Button._MSQ_CFG
@@ -72,7 +44,6 @@ function Core.SetColor_Texture(Layer, Region, Button, Skin, Color)
 	end
 end
 
--- Internal skin handler for texture regions.
 function Core.Skin_Texture(Layer, Region, Button, Skin, Color)
 	local _mcfg = Button._MSQ_CFG
 	local subType = _mcfg.SubType
@@ -109,7 +80,6 @@ function Core.Skin_Texture(Layer, Region, Button, Skin, Color)
 		local Use_Color = Config.UseColor
 		local Skin_Coords
 
-		-- Skin
 		if Skin.UseColor and Use_Color then
 			Region:SetTexture()
 			Region:SetVertexColor(1, 1, 1, 1)
@@ -133,7 +103,6 @@ function Core.Skin_Texture(Layer, Region, Button, Skin, Color)
 				Region:SetVertexColor(GetColor(Color))
 			end
 
-		-- Default
 		else
 			Atlas = Default.Atlas
 			Texture = Default.Texture
@@ -187,7 +156,6 @@ function Core.Skin_Texture(Layer, Region, Button, Skin, Color)
 
 	SetSkinPoint(Region, Button, Skin, SetAllPoints, Button, Default)
 
-	-- Mask
 	if Config.CanMask then
 		Skin_Mask(Button, Skin, Region)
 	end

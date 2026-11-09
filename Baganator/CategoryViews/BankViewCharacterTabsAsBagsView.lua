@@ -1,4 +1,3 @@
----@class addonTableBaganator
 local addonTable = select(2, ...)
 BaganatorCategoryViewBankViewCharacterTabsAsBagsViewMixin = CreateFromMixins(BaganatorItemViewCommonBankViewCharacterTabsAsBagsViewMixin)
 
@@ -89,7 +88,6 @@ function BaganatorCategoryViewBankViewCharacterTabsAsBagsViewMixin:GetSearchMatc
 end
 
 function BaganatorCategoryViewBankViewCharacterTabsAsBagsViewMixin:NotifyBagUpdate(updatedBags)
-  --self.LayoutManager:NotifyBagUpdate(updatedBags.bank)
 end
 
 function BaganatorCategoryViewBankViewCharacterTabsAsBagsViewMixin:ShowTab(character, tabIndex, isLive)

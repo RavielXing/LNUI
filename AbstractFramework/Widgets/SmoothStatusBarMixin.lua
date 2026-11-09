@@ -1,4 +1,3 @@
----@class AbstractFramework
 local AF = select(2, ...)
 
 local FrameDeltaLerp = FrameDeltaLerp
@@ -31,10 +30,9 @@ end
 
 C_Timer.NewTicker(0, ProcessSmoothStatusBars)
 
----@class AF_SmoothStatusBar
 AF_SmoothStatusBarMixin = {}
 
-function AF_SmoothStatusBarMixin:ResetSmoothedValue(value) --If nil, tries to set to the last target value
+function AF_SmoothStatusBarMixin:ResetSmoothedValue(value) 
     local targetValue = g_updatingBars[self]
     if targetValue then
         g_updatingBars[self] = nil

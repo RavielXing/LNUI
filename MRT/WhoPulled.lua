@@ -108,7 +108,6 @@ function module.main:UNIT_FLAGS(unit)
 			affectedCombatPetOwner = UnitName(ownerUnitID)
 		end
 		
-		--print('Combat',affectedCombat)
 		C_Timer.After(3,ClearAffectedCombat)
 	end
 end

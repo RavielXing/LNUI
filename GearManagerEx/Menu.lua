@@ -1,9 +1,3 @@
-------------------------------------------------------------
--- Menu.lua
---
--- Abin
--- 2011-8-22
-------------------------------------------------------------
 
 local type = type
 local strfind = strfind
@@ -97,7 +91,6 @@ function addon:GetMenuSet()
 	return curSetName, curSetIcon, curSetID
 end
 
--- The drop down frame for set buttons
 local frame = CreateFrame("Button", "GearManagerExDropDownMenu", EMPANEL, "UIDropDownMenuTemplate")
 local lastOwner
 function addon:ToggleMenu(parent, point, relativeTo, relativePoint, xOffset, yOffset)
@@ -129,8 +122,6 @@ local function BuildMenu()
 	UIDropDownMenu_AddButton({ text = L["rename set"], disabled = not addon.activeSet or addon.activeSet ~= curSetName, func = OnMenuRenameSet, notCheckable = 1 })
 	UIDropDownMenu_AddButton({ text = L["put into bank"], disabled = not addon.bankOpened, func = OnMenuDepositSet, notCheckable = 1 })
 	UIDropDownMenu_AddButton({ text = L["take from bank"], disabled = not addon.bankOpened, func = OnMenuWithdrawSet, notCheckable = 1 })
-	--UIDropDownMenu_AddButton({ text = SHOW_CLOAK, checked = addon.db.showCloaks[curSetName] == 1, func = OnMenuShowCloak, isNotRadio = true })
-	--UIDropDownMenu_AddButton({ text = SHOW_HELM, checked = addon.db.showHelms[curSetName] == 1, func = OnMenuShowHelm, isNotRadio = true })
 	if GetNumSpecializations() > 1 then
 		local numSpecs = GetNumSpecializations();
 		local sex = UnitSex("player");
@@ -156,8 +147,6 @@ function addon:BuildDewdropMenu(dewdrop)
 	dewdrop:AddLine("text", L["rename set"], "disabled", not addon.activeSet or addon.activeSet ~= curSetName, "func", OnMenuRenameSet)
 	dewdrop:AddLine("text", L["put into bank"], "disabled", not addon.bankOpened, "func", OnMenuDepositSet)
 	dewdrop:AddLine("text", L["take from bank"], "disabled", not addon.bankOpened, "func", OnMenuWithdrawSet)
-	--dewdrop:AddLine("text", SHOW_CLOAK, "checked", addon.db.showCloaks[curSetName] == 1, "func", OnMenuShowCloak)
-	--dewdrop:AddLine("text", SHOW_HELM, "checked", addon.db.showHelms[curSetName] == 1, "func", OnMenuShowHelm)
 	if GetNumSpecializations() > 1 then
 		local numSpecs = GetNumSpecializations();
 		local sex = UnitSex("player");
@@ -171,7 +160,6 @@ end
 
 UIDropDownMenu_Initialize(frame, BuildMenu, "MENU")
 
--- Hook "OnMouseDown" for every button to show the drop down menu
 local function GearSetButton_OnMouseDown(self, button)
 	if button == "RightButton" and type(self.setID) == "number" then
 		addon:SetMenuSet(self.setID)
@@ -187,7 +175,7 @@ EMPANEL:HookScript("OnShow", function(self)
 	end
 	managerPaneShown = 1
 	for i = 1, 20 do
-		local button = nil --_G[EMPANEL:GetName().."Button"..i] --TODO:abyui10
+		local button = nil 
 		if button then
 			button:HookScript("OnMouseDown", GearSetButton_OnMouseDown)
 		end

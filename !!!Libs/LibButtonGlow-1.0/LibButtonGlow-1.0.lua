@@ -97,25 +97,21 @@ end
 local function CreateOverlayGlow()
 	lib.numOverlays = lib.numOverlays + 1
 
-	-- create frame and textures
 	local name = "ButtonGlowOverlay" .. tostring(lib.numOverlays)
 	local overlay = CreateFrame("Frame", name, UIParent)
 
-	-- spark
 	overlay.spark = overlay:CreateTexture(name .. "Spark", "BACKGROUND")
 	overlay.spark:SetPoint("CENTER")
 	overlay.spark:SetAlpha(0)
 	overlay.spark:SetTexture([[Interface\SpellActivationOverlay\IconAlert]])
 	overlay.spark:SetTexCoord(0.00781250, 0.61718750, 0.00390625, 0.26953125)
 
-	-- inner glow
 	overlay.innerGlow = overlay:CreateTexture(name .. "InnerGlow", "ARTWORK")
 	overlay.innerGlow:SetPoint("CENTER")
 	overlay.innerGlow:SetAlpha(0)
 	overlay.innerGlow:SetTexture([[Interface\SpellActivationOverlay\IconAlert]])
 	overlay.innerGlow:SetTexCoord(0.00781250, 0.50781250, 0.27734375, 0.52734375)
 
-	-- inner glow over
 	overlay.innerGlowOver = overlay:CreateTexture(name .. "InnerGlowOver", "ARTWORK")
 	overlay.innerGlowOver:SetPoint("TOPLEFT", overlay.innerGlow, "TOPLEFT")
 	overlay.innerGlowOver:SetPoint("BOTTOMRIGHT", overlay.innerGlow, "BOTTOMRIGHT")
@@ -123,14 +119,12 @@ local function CreateOverlayGlow()
 	overlay.innerGlowOver:SetTexture([[Interface\SpellActivationOverlay\IconAlert]])
 	overlay.innerGlowOver:SetTexCoord(0.00781250, 0.50781250, 0.53515625, 0.78515625)
 
-	-- outer glow
 	overlay.outerGlow = overlay:CreateTexture(name .. "OuterGlow", "ARTWORK")
 	overlay.outerGlow:SetPoint("CENTER")
 	overlay.outerGlow:SetAlpha(0)
 	overlay.outerGlow:SetTexture([[Interface\SpellActivationOverlay\IconAlert]])
 	overlay.outerGlow:SetTexCoord(0.00781250, 0.50781250, 0.27734375, 0.52734375)
 
-	-- outer glow over
 	overlay.outerGlowOver = overlay:CreateTexture(name .. "OuterGlowOver", "ARTWORK")
 	overlay.outerGlowOver:SetPoint("TOPLEFT", overlay.outerGlow, "TOPLEFT")
 	overlay.outerGlowOver:SetPoint("BOTTOMRIGHT", overlay.outerGlow, "BOTTOMRIGHT")
@@ -138,13 +132,11 @@ local function CreateOverlayGlow()
 	overlay.outerGlowOver:SetTexture([[Interface\SpellActivationOverlay\IconAlert]])
 	overlay.outerGlowOver:SetTexCoord(0.00781250, 0.50781250, 0.53515625, 0.78515625)
 
-	-- ants
 	overlay.ants = overlay:CreateTexture(name .. "Ants", "OVERLAY")
 	overlay.ants:SetPoint("CENTER")
 	overlay.ants:SetAlpha(0)
 	overlay.ants:SetTexture([[Interface\SpellActivationOverlay\IconAlertAnts]])
 
-	-- setup antimations
 	overlay.animIn = overlay:CreateAnimationGroup()
 	CreateScaleAnim(overlay.animIn, overlay.spark,          1, 0.2, 1.5, 1.5)
 	CreateAlphaAnim(overlay.animIn, overlay.spark,          1, 0.2, 0, 1)
@@ -168,7 +160,6 @@ local function CreateOverlayGlow()
 	CreateAlphaAnim(overlay.animOut, overlay.outerGlow,     2, 0.2, 1, 0)
 	overlay.animOut:SetScript("OnFinished", OverlayGlowAnimOutFinished)
 
-	-- scripts
 	overlay:SetScript("OnUpdate", OverlayGlow_OnUpdate)
 	overlay:SetScript("OnHide", OverlayGlow_OnHide)
 
@@ -197,7 +188,6 @@ function lib.ShowOverlayGlow(frame)
 		overlay:SetParent(frame)
 		overlay:SetFrameLevel(frame:GetFrameLevel() + 5)
 		overlay:ClearAllPoints()
-		--Make the height/width available before the next frame:
 		overlay:SetSize(frameWidth * 1.4, frameHeight * 1.4)
 		overlay:SetPoint("TOPLEFT", frame, "TOPLEFT", -frameWidth * 0.2, frameHeight * 0.2)
 		overlay:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", frameWidth * 0.2, -frameHeight * 0.2)

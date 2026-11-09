@@ -12,9 +12,6 @@ local L = setmetatable({}, {
 
 MySlot.L = L
 
---
--- Use http://www.wowace.com/addons/myslot/localization/ to translate thanks
---
 local locale = GetLocale()
 
 if locale == 'enUs' then
@@ -32,6 +29,7 @@ L["Addon messages are restricted right now (combat, encounter, Mythic+ or PvP). 
 L["All slots were restored"] = true
 L["Allow"] = true
 L["Already requesting '%s' from %s..."] = true
+L["Apply now"] = true
 L["Apply talents"] = true
 L["'Apply talents' can still load it, but talents changed since it was saved: check the loadout in the talent window before clicking 'Apply Changes'."] = true
 L["Applying..."] = true
@@ -49,17 +47,32 @@ L["By name"] = true
 L["CLEAR"] = true
 L["Click Cast Bindings"] = true
 L["Cooldown Manager"] = true
+L["Cooldown Manager changes take effect after you reload the UI. Reload now?"] = true
+L["Cooldown Manager layout saved. It takes effect the next time you log in or /reload."] = true
 L["Copy this string and import it in the talent window"] = true
+L["Could not apply CVar %s: %s"] = true
+L["Could not clear the Cooldown Manager layout"] = true
 L["Could not delete %d 'Myslot' talent loadout(s)"] = true
+L["Could not import the Cooldown Manager layout"] = true
+L["Could not read CVar %s: %s"] = true
 L["Could not send the request, try again later."] = true
+L["CVar API unavailable"] = true
+L["CVar is not in the gameplay/UI allowlist"] = true
+L["CVar is protected or its permissions are unavailable"] = true
+L["CVar not available on this client"] = true
+L["CVar value was not accepted"] = true
+L["CVars"] = true
+L["CVars: %d applied, %d skipped, %d failed."] = true
 L["DANGEROUS"] = true
 L["Deleted %d 'Myslot' talent loadout(s)"] = true
 L["Deleting %d 'Myslot' talent loadout(s)..."] = true
+L["Duplicate CVar entry"] = true
 L["Export"] = true
 L["Failed to apply talents"] = true
 L["Failed to send profile '%s' to %s."] = true
 L["Feedback"] = true
 L["Force Import"] = true
+L["Gamepad"] = true
 L["IGNORE"] = true
 L["Ignore missing item [id=%s]"] = true
 L["Ignore unattained companion [id=%s], %s"] = true
@@ -72,8 +85,11 @@ L["Import"] = true
 L["Import failed"] = true
 L["Import is not allowed when you are in combat"] = true
 L["Importing..."] = true
+L["Invalid CVar value"] = true
 L["Kept your text, discarded the received profile '%s'."] = true
 L["Key Binding"] = true
+L["Keyboard"] = true
+L["Later"] = true
 L["Link in chat"] = true
 L["Macro %s was ignored, check if there is enough space to create"] = true
 L["Main Action Bar Page"] = true
@@ -82,6 +98,7 @@ L["Myslot"] = true
 L["Name of exported text"] = true
 L["No response from %s. They may be offline, busy, or not running Myslot."] = true
 L["No talent string in this profile"] = true
+L["Nothing to apply: the imported profile has no Cooldown Manager layout for your current specialization."] = true
 L["Nothing to import"] = true
 L["Nothing to share, save the profile first"] = true
 L["Only my class"] = true
@@ -106,6 +123,8 @@ L["Select a profile"] = true
 L["Select a saved profile to share it."] = true
 L["Sending profile '%s' to %s..."] = true
 L["Skip bad CRC32"] = true
+L["Skipped %d Cooldown Manager layout(s): this character already has the maximum number of layouts."] = true
+L["Skipped CVar %s: %s"] = true
 L["Skyriding Bar"] = true
 L["Sort by"] = true
 L["Stance Action Bar"] = true
@@ -120,18 +139,21 @@ L["Talents for another spec"] = true
 L["Talents match"] = true
 L["Talents out of date"] = true
 L["That Battle.net friend is not online in World of Warcraft."] = true
+L["The profile has no Cooldown Manager layout for your class"] = true
 L["The talents of this profile are different from your current talents."] = true
 L["These talents are for %s, switch to that specialization first"] = true
 L["These talents were saved from an older talent tree, check them before applying"] = true
 L["This profile is no longer shared, link it again."] = true
 L["Time"] = true
 L["Timed out applying talents"] = true
+L["To apply your current specialization's Cooldown Manager layout now: copy the text below (Ctrl+C), open the Cooldown Manager (/cdm), choose Import Layout from its settings menu, paste it, name it, then select it and click Save. Otherwise the whole imported layout takes effect the next time you log in or /reload."] = true
 L["TOC_NOTES"] = "Myslot is for transferring settings between accounts. Feedback farmer1992@gmail.com"
 L["Too many profiles, please delete before create new one."] = true
 L["Too many saved talent loadouts, delete one first"] = true
 L["Try force importing"] = true
 L["Unsaved"] = true
 L["Use random mount instead of an unattained mount"] = true
+L["You saved changes in the Cooldown Manager, so the layout Myslot saved earlier will not be applied."] = true
 
 elseif locale == 'zhCN' then
 L[" before Import"] = " 导入前"

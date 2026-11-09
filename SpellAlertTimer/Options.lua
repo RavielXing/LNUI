@@ -1,7 +1,5 @@
--- SpellAlertTimer 极简设置界面：控制倒计时文字缩放
 local addonName, ns = ...
 
--- 保存变量：倒计时文字缩放（默认 30）、水平偏移（默认 5）与描边（默认细描边）
 SpellAlertTimerDB = SpellAlertTimerDB or {}
 SpellAlertTimerDB.scale = SpellAlertTimerDB.scale or 30
 SpellAlertTimerDB.hOffset = SpellAlertTimerDB.hOffset or 15--lnui
@@ -9,8 +7,6 @@ SpellAlertTimerDB.vOffset = SpellAlertTimerDB.vOffset or 5
 SpellAlertTimerDB.outline = SpellAlertTimerDB.outline or "OUTLINE"
 SpellAlertTimerDB.font = SpellAlertTimerDB.font or STANDARD_TEXT_FONT
 
--- ADDON_LOADED 时磁盘旧表会覆盖全局，新增字段（如 hOffset）会被旧存档覆盖为 nil，
--- 必须在事件里重新补默认值，否则打开设置面板时 nil 传给 Init/SetValue 报错。
 local dbLoader = CreateFrame("Frame")
 dbLoader:RegisterEvent("ADDON_LOADED")
 dbLoader:SetScript("OnEvent", function(self, _, addonName)
@@ -24,7 +20,6 @@ dbLoader:SetScript("OnEvent", function(self, _, addonName)
 	if not SpellAlertTimerDB.font then SpellAlertTimerDB.font = STANDARD_TEXT_FONT end
 end)
 
--- 中英客户端自动适配（zhCN/zhTW 均用中文）
 local isCN = GetLocale():match("^zh")
 local L = isCN and {
 	title = "倒计时文本尺寸",
@@ -60,7 +55,6 @@ local L = isCN and {
 	openAfterCombat = "|cffff8c00SpellAlertTimer|r settings will open after leaving combat",
 }
 
--- 懒构建：frame 首次显示时才执行 builder（只执行一次）
 function ns.LazyBuild(frame, builder)
 	local built = false
 	frame:HookScript("OnShow", function()
@@ -70,12 +64,10 @@ function ns.LazyBuild(frame, builder)
 	end)
 end
 
--- 字体库：内置标准/伤害/聊天字体（SAT 命名）
 ns.Fonts = ns.Fonts or {}
 ns.Fonts[L.fontStandard] = STANDARD_TEXT_FONT
 ns.Fonts[L.fontDamage] = DAMAGE_TEXT_FONT
 
--- 进世界时合并一次 LSM 字体（合并后自动注销；按字体文件去重，避免与内置字体重复导致下拉双勾选）
 EventRegistry:RegisterFrameEventAndCallback("PLAYER_ENTERING_WORLD", function(self, ...)
 	EventRegistry:UnregisterFrameEventAndCallback("PLAYER_ENTERING_WORLD", self)
 	if LibStub and LibStub("LibSharedMedia-3.0", true) then
@@ -91,7 +83,6 @@ EventRegistry:RegisterFrameEventAndCallback("PLAYER_ENTERING_WORLD", function(se
 	end
 end)
 
--- 生效字体：DB 保存的字体若当前字体库不含（LSM 未装/缺该字体），回退标准字体；DB 保留原值便于 LSM 恢复后重新启用
 function ns.GetEffectiveFont()
 	local dbFont = SpellAlertTimerDB.font
 	if dbFont then
@@ -102,33 +93,28 @@ function ns.GetEffectiveFont()
 	return STANDARD_TEXT_FONT
 end
 
--- 注册到 ESC-选项-插件
 local SATPanel = CreateFrame("Frame", "SpellAlertTimerOptionsPanel", UIParent)
 local category = Settings.RegisterCanvasLayoutCategory(SATPanel, "SpellAlertTimer")
 Settings.RegisterAddOnCategory(category)
 
 ns.LazyBuild(SATPanel, function()
-	-- 插件名
 	local name = SATPanel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
 	name:SetPoint("TOPLEFT", 16, -16)
 	name:SetFontHeight(33)
 	name:SetText("|cffff8c00SpellAlertTimer|r")
 
-	-- 横分割线（填满宽度）
 	local divider = SATPanel:CreateTexture(nil, "ARTWORK")
 	divider:SetPoint("TOPLEFT", name, "BOTTOMLEFT", 0, -10)
 	divider:SetPoint("TOPRIGHT", SATPanel, "TOPRIGHT", -16, -10)
 	divider:SetHeight(1)
 	divider:SetColorTexture(1, 1, 1, 0.3)
 
-	-- 版本号（分割线右上角）
 	local version = C_AddOns.GetAddOnMetadata("SpellAlertTimer", "Version")
 	local versionText = SATPanel:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
 	versionText:SetPoint("BOTTOMRIGHT", divider, "TOPRIGHT", 0, 3)
 	versionText:SetTextColor(0.8, 0.8, 0.8)
 	versionText:SetText(version or "")
 
-	-- 通用滑动条行：自动向下排布（每行固定 40px），结构为 label + slider + 右侧数值
 	local rowY = -40
 	local function CreateSliderRow(title, value, min, max, step, onChanged, formatter)
 		local label = SATPanel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
@@ -139,7 +125,6 @@ ns.LazyBuild(SATPanel, function()
 		local slider = CreateFrame("Slider", nil, SATPanel, "MinimalSliderWithSteppersTemplate")
 		slider:SetPoint("LEFT", label, "LEFT", 200, 0)
 		slider:SetSize(220, 20)
-		-- Init 第4参为"步数"=(max-min)/step，内部反推步长
 		slider:Init(value, min, max, (max - min) / step)
 
 		local valueText = SATPanel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
@@ -154,7 +139,6 @@ ns.LazyBuild(SATPanel, function()
 			if onChanged then onChanged(v) end
 		end)
 
-		-- 返回行对象：SetValue 统一更新滑块与数值显示（供外部同步时调用）
 		local row = { slider = slider }
 		function row:SetValue(v)
 			v = floor(v)
@@ -164,17 +148,14 @@ ns.LazyBuild(SATPanel, function()
 		return row
 	end
 
-	-- 法术激活覆盖透明度（读写 cvar，不保存本地；0-100 整数百分比映射 cvar 0-1）
 	local opacityInit = floor((tonumber(C_CVar.GetCVar("spellActivationOverlayOpacity")) or 0.65) * 100)
 	local opacityRow = CreateSliderRow(SPELL_ALERT_OPACITY, opacityInit, 0, 100, 1, function(value)
 		C_CVar.SetCVar("spellActivationOverlayOpacity", value / 100)
 	end)
-	-- cvar 变化时同步滑条（如暴雪设置界面改动）
 	Settings.SetOnValueChangedCallback("spellActivationOverlayOpacity", function(_, _, value)
 		opacityRow:SetValue((tonumber(value) or 0) * 100)
 	end)
 
-	-- 统一鼠标提示：可传入文本与锚点，默认战斗中需脱战生效的提示
 	local function AddToolTip(frame, text, anchor)
 		text = text or L.combatHint
 		anchor = anchor or "ANCHOR_TOP"
@@ -187,15 +168,12 @@ ns.LazyBuild(SATPanel, function()
 			GameTooltip:Hide()
 		end)
 	end
-	-- 倒计时文本字体（新式下拉菜单：标准/伤害/聊天 固定顶部 + LSM 字体库）
 	local fontLabel = SATPanel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
 	fontLabel:SetPoint("TOPLEFT", divider, "TOPLEFT", 0, rowY)
 	fontLabel:SetText(L.fontTitle)
 
-	-- 生效字体（若保存的是 LSM 字体但当前不可用则回退标准字体，DB 保留原值便于 LSM 恢复）
 	local effectiveFont = ns.GetEffectiveFont()
 
-	-- 直接列出 ns.Fonts 中所有字体（含内置与 LSM），不做排序与去重
 	local fontOrdered = {}
 	for name, file in pairs(ns.Fonts) do
 		table.insert(fontOrdered, { name, file })
@@ -210,14 +188,12 @@ ns.LazyBuild(SATPanel, function()
 	local function FontSetSelected(value)
 		SpellAlertTimerDB.font = value
 		effectiveFont = value
-		-- 限制状态下由 ApplyCDStyle 延迟到解除限制时应用
 		ns.ApplyCDStyle()
 	end
 	MenuUtil.CreateRadioMenu(fontDropdown, FontIsSelected, FontSetSelected, unpack(fontOrdered))
 	AddToolTip(fontDropdown, L.fontTip)
 	rowY = rowY - 40
 	
-	-- 倒计时文本描边（循环按钮：无/细/粗）
 	local outlineLabel = SATPanel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
 	outlineLabel:SetPoint("TOPLEFT", divider, "TOPLEFT", 0, rowY)
 	outlineLabel:SetText(L.outlineTitle)
@@ -241,33 +217,26 @@ ns.LazyBuild(SATPanel, function()
 		outlineIdx = outlineIdx % #outlineOptions + 1
 		SpellAlertTimerDB.outline = outlineOptions[outlineIdx].value
 		RefreshOutlineButton()
-		-- 限制状态下由 ApplyCDStyle 延迟到解除限制时应用
 		ns.ApplyCDStyle()
 	end)
 	AddToolTip(outlineButton)
 	RefreshOutlineButton()
 	rowY = rowY - 40
 
-	-- 倒计时文本尺寸
 	local scaleRow = CreateSliderRow(L.title, SpellAlertTimerDB.scale, 10, 80, 1, function(value)
 		SpellAlertTimerDB.scale = value
-		-- 限制状态下由 ApplyCDStyle 延迟到解除限制时应用
 		ns.ApplyCDStyle()
 	end)
-	-- 鼠标提示：MinimalSliderWithSteppersTemplate 是 Frame，真正的滑轨在内部子控件 Slider 上，需绑定到它才能整条滑轨触发
 	local innerSlider = scaleRow.slider.Slider or scaleRow.slider
 	AddToolTip(innerSlider)
 
-	-- 水平偏移（像素）：正值为两侧外扩、负值为两侧内收
 	CreateSliderRow(L.hOffsetTitle, SpellAlertTimerDB.hOffset, -25, 25, 1, function(value)
 		SpellAlertTimerDB.hOffset = value
-		-- 战斗中不实时移动已创建容器，仅保存；退出战斗后新容器自动用新值
 		if ns and ns.UpdateOffset and not InCombatLockdown() then
 			ns.UpdateOffset(value)
 		end
 	end)
 
-	-- 垂直偏移（像素）：正值为上下外扩、负值为上下内收（仅影响上/下位置 3/4）
 	CreateSliderRow(L.vOffsetTitle, SpellAlertTimerDB.vOffset, -25, 25, 1, function(value)
 		SpellAlertTimerDB.vOffset = value
 		if ns and ns.UpdateOffset and not InCombatLockdown() then
@@ -275,7 +244,6 @@ ns.LazyBuild(SATPanel, function()
 		end
 	end)
 
-	-- 调试模式勾选框：文本在左、勾选按钮与滑动条对齐（不保存，每次上线默认关闭）
 	local debugLabel = SATPanel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
 	debugLabel:SetPoint("TOPLEFT", divider, "TOPLEFT", 0, rowY)
 	debugLabel:SetText(L.debugTitle)
@@ -286,11 +254,9 @@ ns.LazyBuild(SATPanel, function()
 	debugCheck:HookScript("OnClick", function(self)
 		if ns then ns.Debug = self:GetChecked() end
 	end)
-	-- 鼠标提示：说明调试模式会在聊天框打印 ID-位置-尺寸
 	AddToolTip(debugCheck, L.debugTip, "ANCHOR_RIGHT")
 end)
 
--- /sat 打开设置界面（战斗中延迟到脱战后）
 SLASH_SAT1 = "/sat"
 SlashCmdList["SAT"] = function()
 	if InCombatLockdown() then

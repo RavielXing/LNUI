@@ -1,4 +1,3 @@
--- Adapters/SArenaAdapter.lua - sArena_Reloaded cooldown discovery
 
 local _, addon = ...
 local C = addon.Constants

@@ -124,7 +124,7 @@ local ExtraColumnUpdater = function(line, widget, idx, colIdx)
 if tab.tab == "坚韧钥石（第1赛季）" then
     if ids == 0 then
         local player = line.player
-        local score = player.mscore or 0  -- 关键修改：没有分数时显示0
+        local score = player.mscore or 0  
         local color = C_ChallengeMode.GetDungeonScoreRarityColor(score)
         text, r, g, b = score, color.r, color.g, color.b
     else
@@ -304,9 +304,8 @@ function TS.SetupColumns(f)
                     target:SetParent(line)
                     target:SetPoint("TOPLEFT", line, "TOPLEFT", TS.cols[1].width+2, 0)
                     target:SetPoint("BOTTOMRIGHT", line, 0, 0)
-                    if not (line.player and line.player.unknown) and fullName and fullName:find("%-") then -- 确保名字包含服务器
+                    if not (line.player and line.player.unknown) and fullName and fullName:find("%-") then 
                         target:SetAttribute("macrotext", "/target "..fullName)
-                        -- 使用安全的宏，检查目标是否可观察
                         target:SetAttribute("ctrl-macrotext1", "/cleartarget\n/target "..fullName.."\n/run if UnitExists('target') and CanInspect('target') then InspectUnit('target') else U1Message('无法观察 "..fullName.."') end")
                     else
                         target:SetAttribute("macrotext", "")

@@ -1,34 +1,28 @@
-------------------------------------------------------------
--- Alchemy.lua
--- 合剂 + 磨刀石/油，使用公共ConsumableWheelButton
-------------------------------------------------------------
 
 local _, addon = ...
 
--- 合剂列表：银星/金星
 local FLASK_ENTRIES = {
-    { id = 241321, quality = "silver" }, -- 萨拉斯抗性合剂(银星)
-    { id = 241320, quality = "gold" },   -- 萨拉斯抗性合剂(金星)
-    { id = 241327, quality = "silver" }, -- 破碎残阳合剂(银星)
-    { id = 241326, quality = "gold" },   -- 破碎残阳合剂(金星)
-    { id = 241323, quality = "silver" }, -- 魔导师合剂(银星)
-    { id = 241322, quality = "gold" },   -- 魔导师合剂(金星)
-    { id = 241325, quality = "silver" }, -- 血骑士合剂(银星)
-    { id = 241324, quality = "gold" },   -- 血骑士合剂(金星)
+    { id = 241321, quality = "silver" }, 
+    { id = 241320, quality = "gold" },   
+    { id = 241327, quality = "silver" }, 
+    { id = 241326, quality = "gold" },   
+    { id = 241323, quality = "silver" }, 
+    { id = 241322, quality = "gold" },   
+    { id = 241325, quality = "silver" }, 
+    { id = 241324, quality = "gold" },   
 }
 
--- 磨刀石与油列表：银星/金星
 local OIL_STONE_ENTRIES = {
-    { id = 243735, quality = "silver" }, -- 黎明之油(银星)
-    { id = 243736, quality = "gold" },   -- 黎明之油(金星)
-    { id = 243733, quality = "silver" }, -- 萨拉斯凤凰之油(银星)
-    { id = 243734, quality = "gold" },   -- 萨拉斯凤凰之油(金星)
-    { id = 243737, quality = "silver" }, -- 私运者的附魔之锋(银星)
-    { id = 243738, quality = "gold" },   -- 私运者的附魔之锋(金星)
-    { id = 237367, quality = "silver" }, -- 辉耀平衡石(银星)
-    { id = 237369, quality = "gold" },   -- 辉耀平衡石(金星)
-    { id = 237370, quality = "silver" }, -- 辉耀磨刀石(银星)
-    { id = 237371, quality = "gold" },   -- 辉耀磨刀石(金星)
+    { id = 243735, quality = "silver" }, 
+    { id = 243736, quality = "gold" },   
+    { id = 243733, quality = "silver" }, 
+    { id = 243734, quality = "gold" },   
+    { id = 243737, quality = "silver" }, 
+    { id = 243738, quality = "gold" },   
+    { id = 237367, quality = "silver" }, 
+    { id = 237369, quality = "gold" },   
+    { id = 237370, quality = "silver" }, 
+    { id = 237371, quality = "gold" },   
 }
 
 local function GetQualityAtlas(itemID)

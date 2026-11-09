@@ -1123,7 +1123,6 @@ function UICreateInterfaceOptionPage(name, title, subTitle, categoryParent, pare
 	return page
 end
 
--- Provides version check
 function UICreateInterfaceOptionPage_IsNewerVersion(major, minor)
 	if type(major) ~= "number" or type(minor) ~= "number" then
 		return false

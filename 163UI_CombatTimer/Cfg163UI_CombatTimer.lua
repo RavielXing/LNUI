@@ -269,7 +269,6 @@ U1RegisterAddon("163UI_CombatTimer", {
             options = CtlSharedMediaOptions("font"),
             callback = function(cfg, v, loading)
                 local font, size, outline = U1CT.text:GetFont()
-                -- 12.0兼容：确保size有效
                 if not size or size <= 0 then size = 19 end
                 if not outline then outline = "" end
                 U1CT.text:SetFont(v, size, outline)

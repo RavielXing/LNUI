@@ -39,7 +39,7 @@ Database:AddChain(Chain.TheChieftainsDuty, {
         id = 66444,
     },
     items = {
-        { -- Dont track this quest for active since its flagged completed account bound
+        { 
             type = "quest",
             id = 68863,
             x = 0,
@@ -182,7 +182,7 @@ Database:AddChain(Chain.AMysterySealed, {
         id = 66128,
     },
     items = {
-        { -- Dont track this quest for active since its flagged completed account bound
+        { 
             type = "quest",
             id = 69093,
             x = 0,
@@ -285,7 +285,7 @@ Database:AddChain(Chain.TheSilverPurpose, {
                 amount = 12,
             },
             type = "achievement",
-            id = 16988, -- Account bound achievement for Rank 12
+            id = 16988, 
         }
     },
     active = {
@@ -298,7 +298,7 @@ Database:AddChain(Chain.TheSilverPurpose, {
         id = 67084,
     },
     items = {
-        { -- Dont track this quest for active since its flagged completed account bound
+        { 
             type = "quest",
             id = 68794,
             x = 0,

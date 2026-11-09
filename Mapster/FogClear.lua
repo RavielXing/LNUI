@@ -1,7 +1,3 @@
---[[
-Copyright (c) 2009-2018, Hendrik "Nevcairiel" Leppkes < h.leppkes@gmail.com >
-All rights reserved.
-]]
 
 local Mapster = LibStub("AceAddon-3.0"):GetAddon("Mapster")
 local L = LibStub("AceLocale-3.0"):GetLocale("Mapster")
@@ -89,7 +85,6 @@ end
 
 local FogData = MapsterFogClearData or {}
 function FogClear:MapExplorationPin_RefreshOverlays(pin, fullUpdate)
-	-- remove color tint from active overlays
 	for overlay in pin.overlayTexturePool:EnumerateActive() do
 		overlay:SetVertexColor(1,1,1)
 		overlay:SetAlpha(1)
@@ -189,5 +184,4 @@ function FogClear:SetOverlayColor(info, r,g,b,a)
 	if self:IsEnabled() then self:Refresh() end
 end
 
--- remove data from global scope
 MapsterFogClearData = nil

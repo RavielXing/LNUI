@@ -619,7 +619,7 @@ Database:AddChain(Chain.TempChain01, {
         id = 66472,
     },
     items = {
-        { -- Apparently no requirements
+        { 
             variations = {
                 {
                     type = "quest",
@@ -691,9 +691,9 @@ Database:AddChain(Chain.TempChain02, {
         id = 66467,
     },
     items = {
-        { -- Apparently no requirements
+        { 
             variations = {
-                { -- only goes to 66100
+                { 
                     type = "quest",
                     id = 71219,
                     restrictions = {
@@ -770,7 +770,7 @@ Database:AddChain(Chain.TempChain03, {
         id = 66299,
     },
     items = {
-        { -- no apparent requirements
+        { 
             type = "npc",
             id = 183912,
             x = -1,
@@ -1083,7 +1083,7 @@ Database:AddChain(Chain.TempChain06, {
         id = 69934,
     },
     items = {
-        { -- No requirements apparently
+        { 
             type = "npc",
             id = 193538,
             x = 0,
@@ -1361,7 +1361,7 @@ Database:AddChain(Chain.TempChain09, {
     },
 })
 Database:AddChain(Chain.TempChain10, {
-    name = { -- Archivist Areniel
+    name = { 
         type = "npc",
         id = 192543,
     },
@@ -1423,7 +1423,7 @@ Database:AddChain(Chain.TempChain10, {
     },
 })
 Database:AddChain(Chain.TempChain11, {
-    name = { -- A Dryadic Remedy
+    name = { 
         type = "quest",
         id = 67606,
     },
@@ -1490,7 +1490,7 @@ Database:AddChain(Chain.TempChain12, {
     },
 })
 Database:AddChain(Chain.TempChain13, {
-    name = { -- The Ruby Feast
+    name = { 
         type = "quest",
         id = 71238,
     },
@@ -1520,15 +1520,6 @@ Database:AddChain(Chain.TempChain13, {
             visible = false,
             x = -2,
         },
-        -- {
-        --     type = "quest",
-        --     id = 67055,
-        --     x = -1,
-        -- },
-        -- {
-        --     type = "quest",
-        --     id = 72009,
-        -- },
         {
             variations = {
                 {
@@ -2100,19 +2091,19 @@ Database:AddChain(Chain.OtherBoth, {
     expansion = EXPANSION_ID,
     range = LEVEL_RANGE,
     items = {
-        { -- Enraged Steamburst Elemental
+        { 
             type = "quest",
             id = 69849,
         },
-        { -- Sandana the Tempest
+        { 
             type = "quest",
             id = 69859,
         },
-        { -- Lord Epochbrgl
+        { 
             type = "quest",
             id = 69882,
         },
-        { -- Fifth Challenge of Tyr: Ingenuity
+        { 
             type = "quest",
             id = 70899,
         },
@@ -2120,15 +2111,15 @@ Database:AddChain(Chain.OtherBoth, {
             type = "quest",
             id = 70900,
         },
-        { -- Salamanther's Embrace
+        { 
             type = "quest",
             id = 70934,
         },
-        { -- Private Shikzar
+        { 
             type = "quest",
             id = 70986,
         },
-        { -- Stolen Bandages
+        { 
             type = "quest",
             id = 71164,
         },
@@ -2200,32 +2191,6 @@ Database:AddCategory(CATEGORY_ID, {
             type = "chain",
             id = Chain.TempChain10,
         },
---[==[@debug@
-        {
-            type = "chain",
-            id = Chain.TempChain09,
-        },
-        {
-            type = "chain",
-            id = Chain.TempChain12,
-        },
-        {
-            type = "chain",
-            id = Chain.TempChain15,
-        },
-        {
-            type = "chain",
-            id = Chain.OtherAlliance,
-        },
-        {
-            type = "chain",
-            id = Chain.OtherHorde,
-        },
-        {
-            type = "chain",
-            id = Chain.OtherBoth,
-        },
---@end-debug@]==]
     },
 })
 
@@ -2268,18 +2233,4 @@ Database:AddContinentItems(CONTINENT_ID, {
         type = "chain",
         id = Chain.TempChain10,
     },
---[==[@debug@
-    {
-        type = "chain",
-        id = Chain.TempChain07,
-    },
-    {
-        type = "chain",
-        id = Chain.TempChain08,
-    },
-    {
-        type = "chain",
-        id = Chain.TempChain09,
-    },
---@end-debug@]==]
 })

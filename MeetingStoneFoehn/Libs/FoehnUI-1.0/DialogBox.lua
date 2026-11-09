@@ -1,0 +1,294 @@
+local UI = LibStub('FoehnUI-1.0')
+
+local select, type, unpack = select, type, unpack
+local tinsert, max = table.insert, math.max
+
+local WARNING, MESSAGE, INPUT, URL = 1, 2, 3, 4
+
+local WIDTH = 420
+local PADDING = 24
+local BUTTON_WIDTH, BUTTON_HEIGHT = 100, 22
+local BUTTON_GAP = 10
+local INPUT_BOX_HEIGHT = 52
+local BOTTOM_PADDING = 18
+local INPUT_TIMEOUT = 60
+local INPUT_MAX_LETTERS = 32
+local ALERT_FILE = [[Interface\DialogFrame\UI-Dialog-Icon-AlertNew]]
+
+local function NewRequest(kind, callback, ...)
+    return { kind = kind, callback = callback, n = select('#', ...), ... }
+end
+
+local function Call(request, ok, text)
+    local callback = request.callback
+    if type(callback) ~= 'function' then
+        return
+    end
+    if request.kind == WARNING then
+        callback(unpack(request, 1, request.n))
+    else
+        callback(ok, text, unpack(request, 1, request.n))
+    end
+end
+
+local DialogBox = UI:NewClass('DialogBox', 'Frame.FoehnUIDialogTemplate')
+DialogBox._Meta.__uiname = 'FoehnUIDialogBox'
+
+function DialogBox:Constructor()
+    self:SetFrameStrata('DIALOG')
+    self:SetToplevel(true)
+    self:EnableMouse(true)
+    self:SetClampedToScreen(true)
+    self:SetSize(WIDTH, 140)
+    self:SetPoint('CENTER', UIParent, 'CENTER', 0, 0)
+
+    local bg = self:CreateTexture(nil, 'BACKGROUND')
+    bg:SetAllPoints()
+    bg:SetColorTexture(0.012, 0.012, 0.016, 1)
+    self.Bg = bg
+
+    if self.Border then
+        self.Border:SetFrameLevel(self:GetFrameLevel())
+    end
+
+    local text = self:CreateFontString(nil, 'ARTWORK', 'GameFontHighlight')
+    text:SetJustifyH('LEFT')
+    text:SetJustifyV('TOP')
+    text:SetWordWrap(true)
+    self.Text = text
+
+    local alert = self:CreateTexture(nil, 'ARTWORK')
+    alert:SetTexture(ALERT_FILE)
+    alert:SetSize(32, 32)
+    alert:Hide()
+    self.Alert = alert
+
+    local ok = CreateFrame('Button', nil, self, 'UIPanelButtonTemplate')
+    ok:SetSize(BUTTON_WIDTH, BUTTON_HEIGHT)
+    ok:SetText(OKAY)
+    ok:SetScript('OnClick', function()
+        self:Accept()
+    end)
+    self.OkButton = ok
+
+    local cancel = CreateFrame('Button', nil, self, 'UIPanelButtonTemplate')
+    cancel:SetSize(BUTTON_WIDTH, BUTTON_HEIGHT)
+    cancel:SetText(CANCEL)
+    cancel:SetScript('OnClick', function()
+        self:Cancel()
+    end)
+    self.CancelButton = cancel
+
+    local input = CreateFrame('ScrollFrame', nil, self, 'InputScrollFrameTemplate')
+    input:SetSize(WIDTH - 2 * PADDING, INPUT_BOX_HEIGHT)
+    if input.CharCount then
+        input.CharCount:Hide()
+    end
+    if input.ScrollBar then
+        input.ScrollBar:Hide()
+    end
+    local edit = input.EditBox
+    edit:SetAutoFocus(false)
+    edit:SetMaxLetters(0)
+    edit:SetScript('OnEscapePressed', function()
+        self:Cancel()
+    end)
+    edit:SetScript('OnEnterPressed', function()
+        local request = self.request
+        if request and request.kind == INPUT then
+            self:Accept()
+        end
+    end)
+    edit:HookScript('OnTextChanged', function()
+        local url = self.url
+        if url and self.Input:IsShown() and edit:GetText() ~= url then
+            self:FillUrl(url)
+        end
+    end)
+    self.Input = input
+    self.EditBox = edit
+
+    self:SetScript('OnHide', function()
+        local request = self.request
+        self.request = nil
+        self.url = nil
+        if request and request.kind ~= WARNING then
+            Call(request, false)
+        end
+        C_Timer.After(0, function()
+            UI.dialogOpen = self:IsShown()
+        end)
+    end)
+
+    if UISpecialFrames and self:GetName() then
+        tinsert(UISpecialFrames, self:GetName())
+    end
+
+    self:Hide()
+end
+
+function DialogBox:Layout(showAlert, hasEditBox)
+    self:SetWidth(WIDTH)
+
+    local left = showAlert and 60 or PADDING
+    local width = WIDTH - left - PADDING
+    self.Text:ClearAllPoints()
+    self.Text:SetPoint('TOPLEFT', left, -PADDING)
+    self.Text:SetWidth(width)
+
+    if showAlert then
+        self.Alert:ClearAllPoints()
+        self.Alert:SetPoint('TOPLEFT', PADDING, -PADDING)
+        self.Alert:Show()
+    else
+        self.Alert:Hide()
+    end
+
+    local text = self.Text:GetText() or ''
+    local lines = 1
+    for _ in text:gmatch('\n') do
+        lines = lines + 1
+    end
+    local textHeight = max(self.Text.GetStringHeight and self.Text:GetStringHeight() or 0, lines * 14, 14)
+    local contentBottom = PADDING + textHeight
+
+    if hasEditBox then
+        self.Input:ClearAllPoints()
+        self.Input:SetPoint('TOPLEFT', PADDING, -(contentBottom + 12))
+        self.Input:SetSize(WIDTH - 2 * PADDING, INPUT_BOX_HEIGHT)
+        self.Input:Show()
+        self.EditBox:SetWidth(WIDTH - 2 * PADDING - 10)
+        self.EditBox:SetHeight(INPUT_BOX_HEIGHT - 10)
+        contentBottom = contentBottom + 12 + INPUT_BOX_HEIGHT
+    else
+        self.Input:Hide()
+    end
+
+    self:SetHeight(contentBottom + 14 + BUTTON_HEIGHT + BOTTOM_PADDING)
+
+    self.OkButton:ClearAllPoints()
+    self.CancelButton:ClearAllPoints()
+    if self.CancelButton:IsShown() then
+        local total = BUTTON_WIDTH * 2 + BUTTON_GAP
+        self.OkButton:SetPoint('BOTTOM', self, 'BOTTOM', -total / 2 + BUTTON_WIDTH / 2, BOTTOM_PADDING)
+        self.CancelButton:SetPoint('LEFT', self.OkButton, 'RIGHT', BUTTON_GAP, 0)
+    else
+        self.OkButton:SetPoint('BOTTOM', self, 'BOTTOM', 0, BOTTOM_PADDING)
+    end
+end
+
+function DialogBox:Begin(request, text, showAlert, hasEditBox)
+    if self:IsShown() then
+        self.request = nil
+        self.url = nil
+        self:Hide()
+    end
+
+    self.request = request
+    self.url = nil
+    UI.dialogOpen = true
+    self.Input:Hide()
+    self.EditBox:ClearFocus()
+    self.EditBox:SetText('')
+    self.EditBox:SetMaxLetters(0)
+    self.Text:SetText(text or '')
+
+    if request.kind == WARNING or request.kind == URL then
+        self.CancelButton:Hide()
+    else
+        self.CancelButton:Show()
+    end
+    self.OkButton:Show()
+
+    self:Show()
+    self:Layout(showAlert, hasEditBox)
+    self:Raise()
+    if SOUNDKIT and SOUNDKIT.IG_MAINMENU_OPEN then
+        PlaySound(SOUNDKIT.IG_MAINMENU_OPEN)
+    end
+    return self
+end
+
+function DialogBox:ShowWarning(text, showAlert, key, callback, ...)
+    local request = NewRequest(WARNING, callback, ...)
+    request.key = key
+    return self:Begin(request, text, showAlert, false)
+end
+
+function DialogBox:ShowMessage(text, callback, key, ...)
+    local request = NewRequest(MESSAGE, callback, ...)
+    request.key = key
+    return self:Begin(request, text, nil, false)
+end
+
+function DialogBox:ShowInput(text, callback, key, default, maxLetters, width, ...)
+    local request = NewRequest(INPUT, callback, ...)
+    request.key = key
+    local dialog = self:Begin(request, text, nil, true)
+    self.EditBox:SetMaxLetters(maxLetters or INPUT_MAX_LETTERS)
+    if default and default ~= '' then
+        self.EditBox:SetText(default)
+        self.EditBox:HighlightText(0, #default)
+    end
+    self.EditBox:SetFocus()
+
+    C_Timer.After(INPUT_TIMEOUT, function()
+        if self.request == request then
+            self:Cancel()
+        end
+    end)
+    return dialog
+end
+
+function DialogBox:ShowUrl(url, text, showAlert)
+    local request = NewRequest(URL, nil)
+    local dialog = self:Begin(request, text, showAlert, true)
+    self.EditBox:SetMaxLetters(0)
+    self:FillUrl(url)
+    return dialog
+end
+
+function DialogBox:FillUrl(url)
+    self.url = url
+    self.EditBox:SetText(url)
+    self.EditBox:HighlightText()
+    self.EditBox:SetCursorPosition(0)
+    self.EditBox:SetFocus()
+end
+
+function DialogBox:Accept()
+    local request = self.request
+    if not request then
+        return
+    end
+    local text = self.Input:IsShown() and self.EditBox:GetText() or nil
+    if text and request.kind == INPUT then
+        text = text:gsub('[\r\n]+', ' ')
+    end
+    self.request = nil
+    self.url = nil
+    self:Hide()
+    Call(request, true, text)
+end
+
+function DialogBox:Cancel()
+    local request = self.request
+    if not request then
+        return
+    end
+    self.request = nil
+    self.url = nil
+    self:Hide()
+    if request.kind ~= WARNING then
+        Call(request, false)
+    end
+end
+
+function UI:GetDialogBox()
+    local box = UI.dialogBox
+    if not box then
+        box = UI:GetClass('DialogBox'):New(UIParent)
+        UI.dialogBox = box
+    end
+    return box
+end

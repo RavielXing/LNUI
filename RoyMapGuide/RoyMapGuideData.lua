@@ -1,65 +1,16 @@
 local addonName, ns = ...
 local L = ns.L
 
--- ========================================================================================================================
--- 【1】标准地图标记添加格式
--- ========================================================================================================================
 
--- [地图ID] = {
---     group = "自定义城市英文名称",
---     faction = "阵营区域",
---     subZoneScale = "城市子区域ID缩放补偿数值",
---     1.普通标记 >>>>> 自定义标记，标记顺序：portal/inn/official/profession/service/stable/collection/vendor/unique/special/quartermaster/pvp
---     2.poi标记 >>>>> 捕获暴雪自带标记（大部分传送门类、区域小城堡、活动标记等）
---     3.maplink标记 >>>>> 捕获暴雪自带标记（上下洞口通道类，注意：具体是poi还是maplink需要测试，有可能图标一致但类型不同）
---     4.副本标记 >>>>> 捕获暴雪自带副本入口
---     5.地下堡标记 >>>>> 捕获暴雪自带地下堡入口
--- },
 
--- ========================================================================================================================
--- 【2】标准标记字段和顺序
--- ========================================================================================================================
 
--- 完整字段 = { coord, template, color, icon, text, textA, offsetY, title, info, type, tags, isAggregate/isIndividual }
--- 最少字段 = { coord, icon/text }
 
--- 字段含义：
--- coord = 坐标 >>>>> 8位坐标值
--- template = 自定义标记模板 >>>>> 有模板优先使用模板，模板内字段均可被覆盖
--- color = 颜色分类
--- icon = 图标 >>>>> 使用图标ID
--- text = 文本 >>>>> 显示在地图上的文本（如果是专业名称，则名称顺序优先制造业＞采集业，其次按照专业英文名称顺序从A到Z）
--- textA = 锚点左右偏移 >>>>> 只用于偏移文本text字段，icon不受影响
--- offsetY = 标记上下偏移 >>>>> 用于微调标记上下位置，同时影响text和icon
--- title = 鼠标指向提示内容标题
--- info = 鼠标指向提示内容正文 >>>>> 标签变色：[n]NPC身份职能[/n] [i]特殊物品[/i] [c]货币[/c]
--- type = 专业分类（独立专业/混合专业） >>>>> 专业分类使用专业独立名称
--- tags = 混合标记分类（非混合专业） >>>>> 按配置顺序先后，专业tags不使用专业独立名称而使用profession
--- isAggregate/isIndividual = 聚合标记/独立标记
 
--- ========================================================================================================================
--- 【3】动态捕获通用poi/maplink/副本/地下堡标记的标准格式
--- ========================================================================================================================
 
--- poiNames = {
---     ["实际poi标记显示的名称"] = { color = "颜色分类", text = "自定义名称" },
--- },
 
--- maplinkNames = {
---     ["实际maplink标记显示的名称"] = { text = "自定义名称" },
--- },
 
--- instanceNames = {
---     ["实际副本显示的名称"] = { text = "自定义名称" },
--- },
 
--- delveNames = {
---     ["实际地下堡显示的名称"] = { text = "自定义名称" },
--- },
 
--- ========================================================================
--- 【标记模板】
--- ========================================================================
 RoyMapGuide_MAP_DATA_TEMPLATES = {
     portal = { color = "portal", icon = 135860, text = "传送" },
     portal_stormwind = { color = "portal", icon = 135860, text = "暴风", title = "暴风城传送门" },
@@ -68,7 +19,6 @@ RoyMapGuide_MAP_DATA_TEMPLATES = {
     auction = { color = "official", icon = 133784, text = "拍卖", title = "拍卖行" },
     bank = { color = "official", icon = 413587, text = "银行", title = "银行" },
     blackmarket = { color = "official", icon = 626190, text = "黑市", title = "黑市首领", info = "郭雅夫人" },
-    -- 专业
     profession_mixed = { color = "profession", icon = 1392955, text = "专业区", title = "专业训练师" },
     alchemy = { color = "profession", icon = 4620669, text = "炼金", title = "炼金术训练师", type = "Alchemy" },
     archaeology = { color = "profession", icon = 441139, text = "考古", title = "考古学训练师", type = "Archaeology" },
@@ -84,7 +34,6 @@ RoyMapGuide_MAP_DATA_TEMPLATES = {
     mining = { color = "profession", icon = 4620679, text = "采矿", title = "采矿训练师", type = "Mining" },
     skinning = { color = "profession", icon = 4620680, text = "剥皮", title = "剥皮训练师", type = "Skinning" },
     tailoring = { color = "profession", icon = 4620681, text = "裁缝", title = "裁缝训练师", type = "Tailoring" },
-    -- 其他
     barber = { color = "service", icon = 133801, text = "理发", title = "理发店" },
     transmog = { color = "service", icon = 132288, text = "幻化", title = "幻化师" },
     tradingpost = { color = "service", icon = 4696085, text = "商栈", title = "商栈" },
@@ -110,13 +59,7 @@ RoyMapGuide_MAP_DATA_TEMPLATES = {
     dummy = { color = "pvp", icon = 458724, text = "木桩", title = "木桩" },
 }
 
--- ========================================================================
--- 【标记数据库】
--- ========================================================================
 RoyMapGuide_MAP_DATA = {
-    --------------------------------------------------------------------------------
-    -- 暴风城
-    --------------------------------------------------------------------------------
     [84] = {
         group = "Stormwind",
         faction = "Alliance",
@@ -133,7 +76,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 60113221, template = "auction" },
         { coord = 63037883, template = "bank" },
         { coord = 64802853, template = "bank" },
-        -- 专业
         { coord = 55668608, template = "alchemy", info = "莉琳希亚·夜风" },
         { coord = 85822595, template = "archaeology", info = "哈里森·琼斯" },
         { coord = 63673700, template = "blacksmithing", info = "瑟鲁姆·深炉" },
@@ -152,7 +94,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 53088135, template = "tailoring", info = "乔吉奥·波利罗" },
         { coord = 52011952, template = "tailoring", info = "艾维多斯" },
         { coord = 49101237, template = "profession_mixed", text = "锻造/工程/采矿◆", textA = "LEFT", title = "专业训练师", info = "[n]锻造训练师[/n]\n伊莱娅\n\n[n]工程学训练师[/n]\n技师法鲁德\n\n[n]采矿训练师[/n]\n德鲁本·粗臂", type = {"Blacksmithing", "Engineering", "Mining"} },
-        -- 其他
         { coord = 61516461, template = "barber", info = "耶利尼克·沙希尔" },
         { coord = 50766074, template = "transmog", info = "织幻者哈沙姆\n\n[n]遗忘传说供应商[/n]\n搜寻者纳杰德：出售丢失的[i]老版本橙装[/i]" },
         { coord = 51037195, template = "tradingpost", info = "陶妮和怀尔德商栈\n\n宠物幻化" },
@@ -190,23 +131,18 @@ RoyMapGuide_MAP_DATA = {
         },
     },
 
-    -- 暴风城：矿道地铁
     [499] = {
         group = "Stormwind",
         faction = "Alliance",
         { coord = 52324805, color = "portal", icon = 132334, text = "搏击俱乐部", title = "搏击俱乐部", info = "矿道地铁下方入口" },
     },
 
-    -- 暴风城：搏击俱乐部
     [500] = {
         group = "Stormwind",
         faction = "Alliance",
         { coord = 54202521, template = "quartermaster", text = "搏击", title = "搏击俱乐部军需官", info = "奎肯布什：出售2款坐骑/2款宠物/1款战袍/多款衬衣和套装外观/1款传家宝/3款家宅装饰\n装备[i]拳手的重击指环[/i]：可传送到搏击俱乐部" },
     },
 
-    --------------------------------------------------------------------------------
-    -- 铁炉堡
-    --------------------------------------------------------------------------------
     [87] = {
         group = "Ironforge",
         faction = "Alliance",
@@ -214,7 +150,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 18125142, template = "inn", info = "洛雷·火酒" },
         { coord = 24817379, template = "auction" },
         { coord = 34986131, template = "bank" },
-        -- 专业
         { coord = 66615565, template = "alchemy", info = "塔雷·浆泡" },
         { coord = 75591113, template = "archaeology", info = "学者教授铁裤" },
         { coord = 52494200, template = "blacksmithing", info = "本古斯·深炉" },
@@ -226,7 +161,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 40033307, template = "leatherworking", text = "制皮/剥皮◆", textA = "LEFT", title = "专业训练师", info = "[n]制皮训练师[/n]\n费布·钢轴\n\n[n]剥皮训练师[/n]\n巴尔萨斯·裂石", type = {"Leatherworking", "Skinning"} },
         { coord = 43142937, template = "tailoring", info = "约莫德·石眉" },
         { coord = 60124535, template = "profession_mixed", text = "◆附魔/铭文", textA = "RIGHT", title = "专业训练师", info = "[n]附魔训练师[/n]\n吉布·草须\n\n[n]铭文训练师[/n]\n艾莉丝·布莱里特", type = {"Enchanting", "Inscription"} },
-        -- 其他
         { coord = 25954934, template = "barber", info = "贝拉·布拉鲁斯" },
         { coord = 69308361, template = "stable", info = "乌布雷克·火拳" },
         { coord = 76140809, template = "housing", info = "因葛·明视：出售2款书柜类家宅装饰" },
@@ -238,9 +172,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 58846964, template = "dummy" },
     },
 
-    --------------------------------------------------------------------------------
-    -- 达纳苏斯
-    --------------------------------------------------------------------------------
     [89] = {
         group = "Darnassus",
         faction = "Alliance",
@@ -250,7 +181,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 62533278, template = "inn", info = "塞琳尼" },
         { coord = 54875837, template = "auction" },
         { coord = 43615100, template = "bank" },
-        -- 专业
         { coord = 53913853, template = "alchemy", info = "安尼希尔" },
         { coord = 42638333, template = "archaeology", info = "隐世者汉蒙" },
         { coord = 57005270, template = "blacksmithing", info = "罗尔夫·卡尔尼尔" },
@@ -261,7 +191,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 53983111, template = "jewelcrafting", info = "艾莎·银露" },
         { coord = 56423101, template = "profession_mixed", text = "◆附魔/铭文", textA = "RIGHT", title = "专业训练师", info = "[n]附魔训练师（下层）[/n]\n塔兰丹\n\n[n]铭文训练师（上层）[/n]\n芬迪·达金", type = {"Enchanting", "Inscription"} },
         { coord = 60493683, template = "profession_mixed", text = "◆裁缝/制皮/剥皮", textA = "RIGHT", title = "专业训练师", info = "[n]裁缝训练师（下层）[/n]\n迈里恩\n\n[n]制皮训练师（上层）[/n]\n泰龙尼斯\n\n[n]剥皮训练师（上层）[/n]\n艾拉迪尔", type = {"Tailoring", "Leatherworking", "Skinning"} },
-        -- 其他
         { coord = 43172893, template = "stable", info = "阿拉辛" },
         { coord = 64055357, template = "pet", info = "夏琳奈尔：出售2款宠物[i]猫头鹰[/i]" },
         { coord = 42493260, template = "mount", info = "莱兰奈：出售暗夜精灵种族坐骑[i]猎豹[/i]" },
@@ -273,9 +202,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 60484603, template = "dummy" },
     },
 
-    --------------------------------------------------------------------------------
-    -- 埃索达
-    --------------------------------------------------------------------------------
     [103] = {
         group = "Exodar",
         faction = "Alliance",
@@ -283,7 +209,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 59511877, template = "inn", info = "布雷尔" },
         { coord = 63255869, template = "auction" },
         { coord = 45434389, template = "bank" },
-        -- 专业
         { coord = 27466284, template = "alchemy", text = "炼金/草药◆", textA = "LEFT", title = "专业训练师", info = "[n]炼金术训练师[/n]\n鲁克\n\n[n]草药学训练师[/n]\n塞摩尔汉", type = {"Alchemy", "Herbalism"} },
         { coord = 33646637, template = "archaeology", info = "蒂亚" },
         { coord = 59708777, template = "blacksmithing", text = "◆锻造/采矿", textA = "RIGHT", title = "专业训练师", info = "[n]锻造训练师[/n]\n米阿尔\n\n[n]采矿训练师[/n]\n穆亚特", type = {"Blacksmithing", "Mining"} },
@@ -294,7 +219,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 65667458, template = "leatherworking", text = "◆制皮/剥皮", textA = "RIGHT", title = "专业训练师", info = "[n]制皮训练师[/n]\n阿克汉姆\n\n[n]剥皮训练师[/n]\n雷米勒", type = {"Leatherworking", "Skinning"} },
         { coord = 64426900, template = "tailoring", info = "雷菲克" },
         { coord = 40183924, template = "profession_mixed", text = "附魔/铭文◆", textA = "LEFT", title = "专业训练师", info = "[n]附魔训练师[/n]\n纳霍加\n\n[n]铭文训练师[/n]\n索斯", type = {"Enchanting", "Inscription"} },
-        -- 其他
         { coord = 60192521, template = "stable", info = "阿尔泰德" },
         { coord = 30073377, template = "pet", info = "希克斯：出售3款宠物[i]蛾子[/i]" },
         { coord = 53776844, template = "guild", info = "[n]公会商人[/n]\n露妮\n\n[n]公会注册员[/n]\n弗纳姆\n\n[n]战袍商人[/n]\n伊斯卡" },
@@ -303,9 +227,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 23783255, template = "dummy" },
     },
 
-    --------------------------------------------------------------------------------
-    -- 吉尔尼斯
-    --------------------------------------------------------------------------------
     [218] = {
         group = "Gilneas",
         faction = "Alliance",
@@ -317,9 +238,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 33356573, template = "quartermaster", text = "吉尔尼斯◆", textA = "LEFT", title = "吉尔尼斯军需官", info = "坎德雷勋爵：出售[i]吉尔尼斯战袍[/i]/吉尔尼斯风格家宅装饰" },
     },
 
-    --------------------------------------------------------------------------------
-    -- 暴风之盾
-    --------------------------------------------------------------------------------
     [622] = {
         group = "Stormshield",
         faction = "Alliance",
@@ -328,7 +246,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 35707789, template = "inn", info = "加西亚·悦花" },
         { coord = 54056634, template = "auction" },
         { coord = 54684868, template = "bank" },
-        -- 专业
         { coord = 37396922, template = "alchemy", text = "炼金/草药◆", textA = "LEFT", title = "专业训练师", info = "[n]炼金术训练师[/n]\n贾登·塔斯克\n\n[n]草药学训练师[/n]\n洁·野花", type = {"Alchemy", "Herbalism"} },
         { coord = 49023319, template = "archaeology", title = "考古学训练师/考古商人", info = "[n]考古学训练师[/n]\n曼达·达洛维\n\n[n]考古商人[/n]\n格拉吉斯[c]（修复的遗物）[/c]", tags = {"profession", "vendor"} },
         { coord = 49264640, template = "blacksmithing", info = "艾米·金炉" },
@@ -341,7 +258,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 52394273, template = "leatherworking", text = "◆制皮/剥皮", textA = "RIGHT", title = "专业训练师", info = "[n]制皮训练师[/n]\n吉斯顿·锐羽\n\n[n]剥皮训练师[/n]\n游侠兰顿", type = {"Leatherworking", "Skinning"} },
         { coord = 47294364, template = "mining", info = "乔纳斯·链拳" },
         { coord = 51513709, template = "tailoring", info = "约书亚·福斯汀" },
-        -- 其他
         { coord = 63113543, template = "transmog", text = "幻化◆", textA = "LEFT", title = "幻化师（下层）", info = "织幻者沙尔" },
         { coord = 33356486, template = "stable", info = "奥维尔·曼弗雷德" },
         { coord = 29645292, template = "unique_vendor", text = "图纸", title = "要塞图纸商人", info = "金凯德·加科布" },
@@ -357,9 +273,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 60731523, template = "dummy" },
     },
 
-    --------------------------------------------------------------------------------
-    -- 伯拉勒斯
-    --------------------------------------------------------------------------------
     [1161] = {
         group = "Boralus",
         faction = "Alliance",
@@ -368,7 +281,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 74111265, template = "inn", text = "功能区", title = "旅店/幻化/R币/随机本", tags = {"inn", "service", "special", "instance"}, isAggregate = true },
         { coord = 74111265, template = "inn", text = "旅店/随机本◆", textA = "LEFT", title = "旅店/随机本", info = "[n]旅店老板[/n]\n维斯雷·洛克霍德\n\n[n]随机本[/n]\n基库：奥迪尔/达萨罗之战/风暴熔炉/永恒王宫/尼奥罗萨，觉醒之城", tags = {"inn", "special"}, isIndividual = true },
         { coord = 75871756, template = "bank" },
-        -- 专业
         { coord = 73450849, template = "profession_mixed", title = "专业训练师", isAggregate = true },
         { coord = 74210654, template = "alchemy", text = "◆炼金", textA = "RIGHT", info = "艾尔里克·沃尔格林", isIndividual = true },
         { coord = 68330848, template = "archaeology", info = "简·哈德森", isIndividual = true },
@@ -381,7 +293,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 75481261, template = "leatherworking", text = "◆制皮/剥皮", textA = "RIGHT", title = "专业训练师", info = "[n]制皮训练师[/n]\n卡桑德拉·布莱诺\n\n[n]剥皮训练师[/n]\n卡米拉·达克斯凯", isIndividual = true },
         { coord = 75220757, template = "mining", info = "米拉·卡波特", isIndividual = true },
         { coord = 76941116, template = "tailoring", text = "◆裁缝/外观", textA = "RIGHT", title = "裁缝训练师/外观", info = "[n]裁缝训练师[/n]\n丹尼尔·布莱维\n\n[n]衬衣商人[/n]\n马文·希普斯柯：出售16款[i]衬衣外观[/i]", tags = {"profession", "vendor"}, isIndividual = true },
-        -- 其他
         { coord = 64602818, template = "barber", info = "特里·罗克菲尔德" },
         { coord = 71581369, template = "transmog", text = "◆幻化/R币", textA = "RIGHT", title = "幻化师/R币兑换", info = "[n]幻化师[/n]\n织幻者艾基尔\n\n[n]命运大师[/n]\n特兹兰：可用金币/职业大厅资源/荣耀印记兑换[i]战痕命运印记[/i]", tags = {"service", "special"}, isIndividual = true },
         { coord = 69601316, template = "stable", info = "莱拉·斯塔福德" },
@@ -405,16 +316,12 @@ RoyMapGuide_MAP_DATA = {
         },
     },
 
-    --------------------------------------------------------------------------------
-    -- 贝拉梅斯
-    --------------------------------------------------------------------------------
     [2239] = {
         group = "Belamath",
         faction = "Alliance",
         { coord = 55326473, template = "portal", title = "传送门", info = "[n]房间外[/n]\n暴风城传送门\n\n[n]房间内[/n]\n黑海岸传送门\n海加尔山传送门\n瓦尔莎拉传送门" },
         { coord = 48295403, template = "inn", text = "功能区", title = "旅店/专业训练师/兽栏/家宅", tags = {"inn", "profession", "stable", "vendor"}, isAggregate = true },
         { coord = 48135331, template = "inn", text = "旅店/烹饪/家宅◆", textA = "LEFT", title = "旅店/烹饪训练师/家宅商人", info = "[n]旅店老板[/n]\n塞琳尼\n\n[n]烹饪训练师[/n]\n阿雷贡\n\n[n]家宅商人[/n]\n艾兰蒂斯：出售7款家宅装饰[c]（巨龙群岛补给）[/c]", tags = {"inn", "profession", "vendor"}, isIndividual = true },
-        -- 专业
         { coord = 54646014, template = "profession_mixed", text = "◆专业区", textA = "RIGHT", isAggregate = true }, 
         { coord = 47895674, template = "profession_mixed", isAggregate = true },
         { coord = 54905941, template = "alchemy", text = "◆炼金/草药", textA = "RIGHT", title = "专业训练师", info = "[n]炼金术训练师[/n]\n泰兰希尔\n\n[n]草药学训练师[/n]\n艾什教授", type = {"Alchemy", "Herbalism"}, isIndividual = true },
@@ -425,7 +332,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 54616047, template = "leatherworking", text = "◆制皮/剥皮", textA = "RIGHT", title = "专业训练师", info = "[n]制皮训练师[/n]\n达丽亚娜\n\n[n]剥皮训练师[/n]\n耶蕾娜·夜空", isIndividual = true },
         { coord = 48825796, template = "tailoring", info = "埃德尔鲁·夏叶", isIndividual = true },
         { coord = 47895674, template = "profession_mixed", text = "锻造/珠宝/采矿◆", textA = "LEFT", title = "专业训练师", info = "[n]锻造训练师[/n]\n塞兰妮亚\n\n[n]珠宝加工训练师[/n]\n艾莎·银露\n\n[n]采矿训练师[/n]\n帕莉亚蕾", type = {"Blacksmithing", "Jewelcrafting", "Mining"}, isIndividual = true },
-        -- 其他
         { coord = 48005436, template = "stable", text = "兽栏◆", textA = "LEFT", info = "阿拉辛", isIndividual = true },
         { coord = 51426602, template = "mount", info = "莱兰奈：出售暗夜精灵种族坐骑[i]猎豹[/i]" },
         { coord = 54096082, template = "housing", text = "家宅◆", textA = "LEFT", info = "迈斯林迪尔：出售2款家宅装饰[c]（巨龙群岛补给）[/c]" },
@@ -436,9 +342,6 @@ RoyMapGuide_MAP_DATA = {
         },
     },
 
-    --------------------------------------------------------------------------------
-    -- 奥格瑞玛
-    --------------------------------------------------------------------------------
     [85] = {
         group = "Orgrimmar",
         faction = "Horde",
@@ -461,7 +364,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 48838319, template = "bank" },
         { coord = 39904629, template = "bank" },
         { coord = 67585259, template = "bank" },
-        -- 专业
         { coord = 55684577, template = "alchemy", info = "耶尔玛克" },
         { coord = 49067056, template = "archaeology", title = "考古学训练师（室内）", info = "贝洛克·辉刃" },
         { coord = 44927771, template = "blacksmithing", text = "◆锻造/采矿", textA = "RIGHT", title = "专业训练师", info = "[n]锻造训练师[/n]\n罗格\n\n[n]采矿训练师[/n]\n古恩托", type = {"Blacksmithing", "Mining"} },
@@ -481,7 +383,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 60905489, template = "leatherworking", text = "◆制皮/剥皮", textA = "RIGHT", title = "专业训练师", info = "[n]制皮训练师[/n]\n卡洛雷克\n\n[n]剥皮训练师[/n]\n苏尔德", type = {"Leatherworking", "Skinning"} },
         { coord = 39038551, template = "mining", info = "蕾拉·碎石" },
         { coord = 60745913, template = "tailoring", info = "玛加尔" },
-        -- 其他
         { coord = 40346060, template = "barber", text = "理发/外观◆", textA = "LEFT", title = "理发店/眼镜商人", info = "[n]理发师[/n]\n贝布莉·科弗库尔\n\n[n]眼镜商人[/n]\n卡尼斯：出售5款[i]眼镜外观[/i]" },
         { coord = 47647448, template = "transmog", info = "织幻者祖姆基" },
         { coord = 57926551, template = "transmog", info = "织幻者杜沙尔\n\n[n]遗忘传说供应商[/n]\n搜寻者克拉斯：出售丢失的[i]老版本橙装[/i]" },
@@ -514,7 +415,6 @@ RoyMapGuide_MAP_DATA = {
         },
     },
 
-    -- 奥格瑞玛：暗影裂口
     [86] = {
         group = "Orgrimmar",
         faction = "Horde",
@@ -525,7 +425,6 @@ RoyMapGuide_MAP_DATA = {
         },
     },
 
-    -- 奥格瑞玛：搏击俱乐部
     [503] = {
         group = "Orgrimmar",
         faction = "Horde",
@@ -533,9 +432,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 50872916, template = "quartermaster", text = "搏击", title = "搏击俱乐部军需官", info = "保尔·诺斯：出售2款坐骑/2款宠物/1款战袍/多款衬衣和套装外观/1款传家宝/3款家宅装饰\n\n装备[i]拳手的重击指环[/i]：可传送到搏击俱乐部" },
     },
 
-    --------------------------------------------------------------------------------
-    -- 雷霆崖
-    --------------------------------------------------------------------------------
     [88] = {
         group = "ThunderBluff",
         faction = "Horde",
@@ -543,7 +439,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 45816471, template = "inn", info = "帕拉" },
         { coord = 40405178, template = "auction" },
         { coord = 47605859, template = "bank" },
-        -- 专业
         { coord = 46623319, template = "alchemy", info = "本娜·冰蹄" },
         { coord = 75042810, template = "archaeology", info = "欧托·灰皮" },
         { coord = 39385509, template = "blacksmithing", info = "卡恩·石蹄" },
@@ -558,7 +453,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 34385784, template = "mining", info = "布瑞克·石蹄" },
         { coord = 44454315, template = "skinning", info = "莫兰塔" },
         { coord = 44514533, template = "tailoring", info = "坦帕" },
-        -- 其他
         { coord = 45086024, template = "stable", info = "布尔鲁格" },
         { coord = 37446343, template = "guild", info = "[n]公会商人[/n]\n兰达·鸣角\n\n[n]公会注册员[/n]\n克拉姆\n\n[n]战袍商人[/n]\n瑟拉姆" },
         { coord = 22471690, template = "portaltrainer", title = "传送门训练师（下层）", info = "比尔吉特·克兰斯顿" },
@@ -566,9 +460,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 57828317, template = "dummy" },
     },
 
-    --------------------------------------------------------------------------------
-    -- 幽暗城
-    --------------------------------------------------------------------------------
     [90] = {
         group = "Undercity",
         faction = "Horde",
@@ -583,7 +474,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 67633589, template = "auction" },
         { coord = 71514190, template = "auction" },
         { coord = 65984409, template = "bank" },
-        -- 专业
         { coord = 47777332, template = "alchemy", info = "赫伯特·哈尔希医生" },
         { coord = 75423770, template = "archaeology", info = "亚当·霍萨克" },
         { coord = 61273058, template = "blacksmithing", info = "詹姆斯·范·布朗特" },
@@ -596,7 +486,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 56273687, template = "jewelcrafting", text = "珠宝/采矿◆", textA = "LEFT", title = "专业训练师", info = "[n]珠宝加工训练师[/n]\n内勒尔·费恩\n\n[n]采矿训练师[/n]\n布罗姆·基里安", type = {"Jewelcrafting", "Mining"} },
         { coord = 70155918, template = "leatherworking", text = "◆制皮/剥皮", textA = "RIGHT", title = "专业训练师", info = "[n]制皮训练师[/n]\n亚瑟·摩尔\n\n[n]剥皮训练师[/n]\n基里安·哈根", type = {"Leatherworking", "Skinning"} },
         { coord = 70763072, template = "tailoring", info = "乔瑟夫·格里高利" },
-        -- 其他
         { coord = 69974658, template = "barber", text = "理发◆", textA = "LEFT", title = "理发店（上层）", info = "纳兹尼克·苏萨弗" },
         { coord = 69864371, template = "guild", title = "公会（下层）", info = "[n]公会商人[/n]\n金·霍恩\n\n[n]公会注册员[/n]\n克里斯托弗·德库尔\n\n[n]战袍商人[/n]\n迈瑞尔·普莱森斯" },
         { coord = 78167563, template = "heirloom", info = "艾斯特蕾·根德瑞：出售传家宝/传家宝升级道具/多款地图类玩具[i]侦查地图[/i]" },
@@ -605,9 +494,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 55221587, template = "dummy" },
     },
 
-    --------------------------------------------------------------------------------
-    -- 银月城（燃烧的远征）
-    --------------------------------------------------------------------------------
     [110] = {
         group = "SilvermoonCityTBC",
         faction = "Horde",
@@ -619,7 +505,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 60686154, template = "auction" },
         { coord = 89754319, template = "bank" },
         { coord = 66567791, template = "bank" },
-        -- 专业
         { coord = 66731678, template = "alchemy", info = "卡博隆" },
         { coord = 81476386, template = "archaeology", info = "埃莱娜拉" },
         { coord = 79403868, template = "blacksmithing", info = "波玛尔" },
@@ -632,16 +517,12 @@ RoyMapGuide_MAP_DATA = {
         { coord = 78904324, template = "mining", info = "比利尔" },
         { coord = 57375009, template = "tailoring", info = "基伦·希斯" },
         { coord = 69712367, template = "profession_mixed", text = "◆附魔/铭文", textA = "RIGHT", title = "专业训练师", info = "[n]附魔训练师[/n]\n瑟丹娜\n\n[n]铭文训练师[/n]\n赞塔希娅", type = {"Enchanting", "Inscription"} },
-        -- 其他
         { coord = 82713077, template = "stable", info = "沙尔蕾恩" },
         { coord = 78348522, template = "guild", info = "[n]公会商人[/n]\n莱莉希亚\n\n[n]公会注册员[/n]\n坦德莉恩\n\n[n]战袍商人[/n]\n克雷迪斯" },
         { coord = 58082084, template = "portaltrainer", info = "纳林斯" },
         { coord = 82123758, template = "dummy" },
     },
 
-    --------------------------------------------------------------------------------
-    -- 战争之矛
-    --------------------------------------------------------------------------------
     [624] = {
         group = "Warspear",
         faction = "Horde",
@@ -650,7 +531,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 44974323, template = "inn", info = "娜宁·晨光" },
         { coord = 54672562, template = "auction" },
         { coord = 51376191, template = "bank" },
-        -- 专业
         { coord = 60952638, template = "alchemy", info = "克里斯托弗·柯西" },
         { coord = 73613118, template = "archaeology", title = "考古学训练师/考古商人", info = "[n]考古学训练师[/n]\n丽娜·碎轮\n\n[n]考古商人[/n]\n瑟卡[c]（修复的遗物）[/c]", tags = {"profession", "vendor"} },
         { coord = 74073708, template = "blacksmithing", info = "马兹顿·商齿" },
@@ -665,7 +545,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 79413532, template = "mining", info = "姆格·石裂" },
         { coord = 48703130, template = "skinning", info = "孔达尔·猎誓" },
         { coord = 59424281, template = "tailoring", info = "塞莎·银血" },
-        -- 其他
         { coord = 58565293, template = "transmog", info = "织幻者贾索尔" },
         { coord = 77435949, template = "stable", info = "乌佳" },
         { coord = 42553642, template = "unique_vendor", text = "图纸", title = "要塞图纸商人", info = "托格·菲力克辛顿" },
@@ -679,9 +558,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 69635638, template = "dummy" },
     },
 
-    --------------------------------------------------------------------------------
-    -- 达萨罗
-    --------------------------------------------------------------------------------
     [1165] = {
         group = "Dazaralor",
         faction = "Horde",
@@ -691,7 +567,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 34751160, template = "inn", info = "可悲的拉克尔" },
         { coord = 38651627, template = "inn", info = "保镖“铁手伙计”罗茜" },
         { coord = 52631722, template = "inn", info = "塔努布" },
-        -- 专业
         { coord = 43623830, template = "profession_mixed", isAggregate = true },
         { coord = 42223797, template = "alchemy", info = "聪明的库玛莉", isIndividual = true },
         { coord = 43623830, template = "blacksmithing", text = "◆锻造/采矿", textA = "RIGHT", title = "专业训练师", info = "[n]锻造训练师[/n]\n掌炉者扎克阿尔\n\n[n]采矿训练师[/n]\n金匠西科特", type = {"Blacksmithing", "Mining"}, isIndividual = true },
@@ -707,7 +582,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 43763466, template = "leatherworking", text = "制皮/剥皮◆", textA = "LEFT", title = "专业训练师", info = "[n]制皮训练师[/n]\n赞约\n\n[n]剥皮训练师[/n]\n“快刀”拉娜", type = {"Leatherworking", "Skinning"}, isIndividual = true },
         { coord = 36551789, template = "tailoring", info = "米力奈·哈吉特" },
         { coord = 44483390, template = "tailoring", info = "耐心的品金", isIndividual = true },
-        -- 其他
         { coord = 47358105, template = "barber", info = "康纳·响痕" },
         { coord = 54478846, template = "transmog", text = "◆幻化/R币", textA = "RIGHT", title = "幻化师/R币兑换（2层）", info = "[n]幻化师[/n]\n织幻者哈伊里\n\n[n]命运大师[/n]\n祖尔温：可用金币/职业大厅资源/荣耀印记兑换[i]战痕命运印记[/i]", tags = {"service", "special"} },
         { coord = 47968914, template = "stable", title = "兽栏（上层）", info = "驭兽者苏佳妮", isIndividual = true },
@@ -721,7 +595,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 51833502, template = "dummy", title = "木桩（室内）" }
     },
 
-    -- 达萨罗：巨擘封印
     [1163] = {
         group = "Dazaralor",
         faction = "Horde",
@@ -737,7 +610,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 66997347, template = "portaltrainer", info = "首席传送师欧库勒斯" },
     },
 
-    -- 达萨罗：记载者大厅
     [1164] = {
         group = "Dazaralor",
         faction = "Horde",
@@ -750,9 +622,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 68593071, template = "randomraid", info = "埃浦：奥迪尔/达萨罗之战/风暴熔炉/永恒王宫/尼奥罗萨，觉醒之城" },
     },
 
-    --------------------------------------------------------------------------------
-    -- 沙塔斯
-    --------------------------------------------------------------------------------
     [111] = {
         group = "Shattrath",
         faction = "Neutral",
@@ -766,7 +635,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 56896273, template = "auction" },
         { coord = 48092930, template = "bank" },
         { coord = 60176037, template = "bank" },
-        -- 专业
         { coord = 38473015, template = "alchemy", text = "◆炼金/草药", textA = "RIGHT", title = "专业训练师", info = "[n]炼金术训练师[/n]\n炼金师卡恩胡\n\n[n]草药学训练师[/n]\n吉嘉", type = {"Alchemy", "Herbalism"} },
         { coord = 38297097, template = "alchemy", text = "炼金/草药◆", textA = "LEFT", title = "专业训练师", info = "[n]炼金术训练师[/n]\n埃尔辛\n\n[n]草药学训练师[/n]\n草药学家奥莱拉", type = {"Alchemy", "Herbalism"} },
         { coord = 45632151, template = "alchemy", title = "炼金术训练师（上层）", info = "罗罗基姆" },
@@ -785,7 +653,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 41006334, template = "profession_mixed", text = "制皮/裁缝/剥皮◆", textA = "LEFT", title = "专业训练师", info = "[n]制皮训练师[/n]\n戴恩瑞尔\n\n[n]裁缝训练师[/n]\n米拉丽丝\n\n[n]剥皮训练师[/n]\n伊尔杜", type = {"Leatherworking", "Tailoring", "Skinning"} },
         { coord = 37452724, template = "profession_mixed", text = "制皮/裁缝/剥皮◆", textA = "LEFT", title = "专业训练师", info = "[n]制皮训练师[/n]\n库里姆\n\n[n]裁缝训练师[/n]\n编织者欧尔\n\n[n]剥皮训练师[/n]\n德雷姆", type = {"Leatherworking", "Tailoring", "Skinning"} },
         { coord = 43998965, template = "profession_mixed", text = "◆专业区", textA = "RIGHT", info = "每个书柜代表一个专业，可学习外域专业技能和制作外域家宅装饰" },
-        -- 其他
         { coord = 28604777, template = "stable", info = "奥尔鲁赫" },
         { coord = 55987999, template = "stable", info = "伊苏瑞尔" },
         { coord = 23653284, template = "look", title = "套装兑换", info = "阿苏尔" },
@@ -802,9 +669,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 51004171, template = "quartermaster", text = "◆沙塔尔", textA = "RIGHT", title = "沙塔尔军需官", info = "奥玛多尔" },
     },
 
-    --------------------------------------------------------------------------------
-    -- 达拉然（巫妖王之怒）
-    --------------------------------------------------------------------------------
     [125] = {
         group = "DalaranWLK",
         faction = "Neutral",
@@ -821,7 +685,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 65512345, template = "auction", text = "◆拍卖/外观", textA = "RIGHT", title = "拍卖行/传承正义军需官", info = "[n]蒸汽动力拍卖师[/n]\n雷加纳德·弧炎\n\n[n]传承正义军需官[/n]\n魔导师维莎拉\n魔导师拉姆布莉丝\n魔导师奥尔兰\n魔导师布拉塞尔\n魔导师萨雷恩", tags = {"official", "vendor"} },
         { coord = 43977693, template = "bank" },
         { coord = 52861801, template = "bank" },
-        -- 专业
         { coord = 42653204, template = "alchemy", info = "林奇·黑箭" },
         { coord = 48353820, template = "archaeology", info = "博学者达瑞妮斯" },
         { coord = 44772854, template = "blacksmithing", info = "奥兰德·夏菲尔\n奥拉尔德·施米尔\n伊曼蒂尔·锋歌" },
@@ -836,7 +699,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 34762842, template = "leatherworking", text = "制皮/剥皮◆", textA = "LEFT", title = "专业训练师", info = "[n]制皮训练师[/n]\n蒂亚妮·坎宁斯\n\n[n]剥皮训练师[/n]\n迪尔克·马克斯", type = {"Leatherworking", "Skinning"} },
         { coord = 41492568, template = "mining", info = "杰迪安·汉德尔斯" },
         { coord = 36133355, template = "tailoring", title = "裁缝训练师/特殊裁缝商人", info = "[n]裁缝训练师[/n]\n查理·沃尔斯\n\n[n]月布裁缝专家[/n]\n埃德尔鲁·夏叶\n\n[n]魔焰裁缝专家[/n]\n兰尔拉·亮纹\n\n[n]暗纹裁缝专家[/n]\n琳娜·布鲁德" },
-        -- 其他
         { coord = 52283154, template = "barber", info = "吉兹·考波克利" },
         { coord = 59633741, template = "stable", info = "塔西娅·幽谷" },
         { coord = 58124208, template = "mount", info = "梅尔·弗兰希斯：出售多款坐骑，包括三人坐骑[i]旅行者的苔原猛犸象[/i]" },
@@ -859,7 +721,6 @@ RoyMapGuide_MAP_DATA = {
         },
     },
 
-    -- 达拉然（巫妖王之怒）：下水道
     [126] = {
         group = "DalaranWLK",
         faction = "Neutral",
@@ -870,9 +731,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 59345822, template = "pvp_vendor", info = "[n]凶残角斗士[/n]\n利齿里克斯\n\n[n]憎恨角斗士[/n]\n布拉兹克·火爪\n\n[n]致命角斗士[/n]\n赫温·汽爆\n\n[n]狂怒角斗士[/n]\n基洛·科尔温\n\n[n]无情角斗士[/n]\n佐姆·波克\n\n[n]暴怒角斗士[/n]\n夏尔兹·斯莫德普" },
     },
 
-    --------------------------------------------------------------------------------
-    -- 达拉然（军团再临）
-    --------------------------------------------------------------------------------
     [627] = {
         group = "DalaranLegion",
         faction = "Neutral",
@@ -886,7 +744,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 65423222, template = "inn", info = "兽女乌达" },
         { coord = 43497742, template = "bank" },
         { coord = 52441805, template = "bank" },
-        -- 专业
         { coord = 42043177, template = "alchemy", info = "林奇·黑箭\n德崔斯·瓦德拉" },
         { coord = 41212644, template = "archaeology", info = "博学者达瑞妮斯" },
         { coord = 39706651, template = "cooking", title = "烹饪训练师/烹饪订单", info = "[n]烹饪训练师[/n]\n凯瑟琳·李\n\n[n]烹饪订单[/n]\n诺米：可下达烹饪订单" },
@@ -900,7 +757,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 35082943, template = "leatherworking", text = "制皮/剥皮◆", textA = "LEFT", title = "专业训练师", info = "[n]制皮训练师[/n]\n蒂亚妮·坎宁斯\n娜穆·月水\n泰尼德·怒金\n\n[n]剥皮训练师[/n]\n孔达尔·猎誓", type = {"Leatherworking", "Skinning"} },
         { coord = 46092664, template = "mining", info = "迪格丝大妈" },
         { coord = 35003461, template = "tailoring", info = "坦妮瑟娅" },
-        -- 其他
         { coord = 51863166, template = "barber", info = "吉兹·考波克利" },
         { coord = 59233762, template = "stable", info = "塔西娅·幽谷" },
         { coord = 57614212, template = "mount", info = "梅尔·弗兰希斯：出售多款坐骑，包括三人坐骑[i]旅行者的苔原猛犸象[/i]" },
@@ -931,7 +787,6 @@ RoyMapGuide_MAP_DATA = {
         }
     },
 
-    -- 达拉然（军团再临）：下水道
     [628] = {
         group = "DalaranLegion",
         faction = "Neutral",
@@ -944,7 +799,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 50963798, template = "unique_vendor", title = "鬼祟的书商（随机刷新）", info = "卡维兹·洛典：出售各种[i]一部催人泪下的言情小说[/i]/萨满技能[i]妖术书：蟑螂[/i]" },
     },
 
-    -- 达拉然（军团再临）：守护者大厅
     [629] = {
         group = "DalaranLegion",
         faction = "Neutral",
@@ -956,9 +810,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 33348447, template = "unique_vendor", text = "残忆", title = "残忆商人（绝版）", info = "怀念者阿穆尔" },
     },
 
-    --------------------------------------------------------------------------------
-    -- 奥利波斯
-    --------------------------------------------------------------------------------
     [1670] = {
         group = "Oribos",
         faction = "Neutral",
@@ -971,7 +822,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 67465034, template = "inn", info = "塔·雷拉" },
         { coord = 60442939, template = "bank", title = "银行" },
         { coord = 65193601, template = "bank", text = "◆公会银行", textA = "RIGHT", title = "公会银行" },
-        -- 专业
         { coord = 39244039, template = "alchemy", info = "炼药师奥·派尔" },
         { coord = 40513147, template = "blacksmithing", info = "匠人奥·伯克" },
         { coord = 46822266, template = "cooking", info = "厨师奥·克鲁特" },
@@ -984,7 +834,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 42172725, template = "leatherworking", text = "制皮/剥皮◆", textA = "LEFT", title = "专业训练师", info = "[n]制皮训练师[/n]\n制革师奥·吉尔\n\n[n]剥皮训练师[/n]\n剥皮者奥·克姆", type = {"Leatherworking", "Skinning"} },
         { coord = 39303299, template = "mining", info = "挖掘者奥·非尔" },
         { coord = 45503178, template = "tailoring", info = "缝合者奥·菲斯" },
-        -- 其他
         { coord = 64456426, template = "barber", info = "美容师塔·维兹基" },
         { coord = 64596988, template = "transmog", info = "织幻者塔·奥伦" },
         { coord = 34605652, template = "upgrade", info = "侵攻者佐·达什" },
@@ -1001,7 +850,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 35045814, template = "pvp_vendor", info = "[n]争端评估者[/n]\n承销商佐·库尔\n\n[n]争端大师[/n]\n佐·索尔格" },
     },
 
-    -- 奥利波斯：转移之环
     [1671] = {
         group = "Oribos",
         faction = "Neutral",
@@ -1017,16 +865,12 @@ RoyMapGuide_MAP_DATA = {
         },
     },
 
-    -- 奥利波斯：掮灵之居
     [1672] = {
         group = "Oribos",
         faction = "Neutral",
         { coord = 50304318, template = "unique_vendor", text = "格里伏塔◆", textA = "LEFT", title = "格里伏塔", info = "[a]作者吐槽：很多上千金的灰色时尚小垃圾[/a]" }
     },
 
-    --------------------------------------------------------------------------------
-    -- 瓦德拉肯
-    --------------------------------------------------------------------------------
     [2112] = {
         group = "Valdrakken",
         faction = "Neutral",
@@ -1041,7 +885,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 57605654, template = "bank" },
         { coord = 15135294, template = "blackmarket", text = "◆黑市入口", textA = "RIGHT", title = "黑市入口（悬崖下方）" },
         { coord = 20184917, template = "blackmarket" },
-        -- 专业
         { coord = 36407169, template = "alchemy", info = "康弗拉苟" },
         { coord = 36944663, template = "blacksmithing", info = "塑金者库洛科" },
         { coord = 46514624, template = "cooking", info = "艾鲁苟萨：出售2款[i]高脚杯单手锤外观[/i]" },
@@ -1054,7 +897,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 28536086, template = "leatherworking", text = "制皮/剥皮◆", textA = "LEFT", title = "专业训练师", info = "[n]制皮训练师[/n]\n塑皮者科鲁兹\n\n[n]剥皮训练师[/n]\n粗犷的莱拉索尔", type = {"Leatherworking", "Skinning"} },
         { coord = 38905142, template = "mining", info = "潜地者赛基塔" },
         { coord = 32136626, template = "tailoring", info = "寻线者帕克斯\n寻线者弗拉冯" },
-        -- 其他
         { coord = 28994858, template = "barber", info = "经营者瓦拉斯塔萨" },
         { coord = 74455606, template = "transmog", info = "织幻者达耶里斯" },
         { coord = 45673825, template = "upgrade", info = "考尔克夏恩" },
@@ -1085,16 +927,12 @@ RoyMapGuide_MAP_DATA = {
         },
     },
 
-    -- 瓦德拉肯：提尔水库
     [2025] = {
         group = "Valdrakken",
         faction = "Neutral",
         { coord = 60675371, template = "catalyst" },
     },
 
-    --------------------------------------------------------------------------------
-    -- 多恩诺嘉尔
-    --------------------------------------------------------------------------------
     [2339] = {
         group = "Dornogal",
         faction = "Neutral",
@@ -1104,7 +942,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 56754720, template = "auction" },
         { coord = 53274426, template = "bank" },
         { coord = 64765260, template = "blackmarket", text = "◆黑市", textA = "RIGHT" },
-        -- 专业
         { coord = 47087052, template = "alchemy", info = "塔里格", isIndividual = true },
         { coord = 49066323, template = "blacksmithing", info = "达利恩" },
         { coord = 44194585, template = "cooking", info = "阿索达斯" },
@@ -1119,7 +956,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 54455697, template = "skinning", info = "基纳德" },
         { coord = 54516350, template = "tailoring", info = "科塔格" },
         { coord = 47637143, template = "profession_mixed", isAggregate = true },
-        -- 其他
         { coord = 58615264, template = "barber", info = "织线者格雷卡" },
         { coord = 58074878, template = "transmog", info = "织幻者戴基兰" },
         { coord = 45245243, template = "transmog", info = "织幻者塔沃克辛" },
@@ -1156,15 +992,11 @@ RoyMapGuide_MAP_DATA = {
         },
     },
 
-    --------------------------------------------------------------------------------
-    -- 千丝之城
-    --------------------------------------------------------------------------------
     [2213] = {
         group = "CityofThreads",
         faction = "Neutral",
         { coord = 49782190, template = "inn", info = "伊弗加瓦尔" },
         { coord = 57073948, template = "inn", title = "旅店（下层）", info = "遭嫌弃的艾里基" },
-        -- 专业
         { coord = 45831356, template = "alchemy", info = "夏尔巴" },
         { coord = 46832256, template = "blacksmithing", text = "锻造/采矿◆", textA = "LEFT", title = "专业训练师", info = "[n]锻造训练师[/n]\n麦尔\n\n[n]采矿训练师[/n]\n不倦的敏泰恩", type = {"Blacksmithing", "Mining"} },
         { coord = 47892464, template = "cooking", info = "调味厨师德鲁克" },
@@ -1177,7 +1009,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 43771960, template = "leatherworking", info = "戈什" },
         { coord = 42632048, template = "skinning", info = "法约尼" },
         { coord = 49721742, template = "tailoring", info = "喜丝者瓦利" },
-        -- 其他
         { coord = 44211713, template = "pet", info = "巢穴之母马恩提克：出售2款宠物[c]（刻基）[/c]" },
         { coord = 57334587, template = "look", info = "[n]PVP商人[/n]\n阿布克萨：出售PVP装备[c]（至高探洞者的印记）[/c]\n\n[n]套装商人[/n]\n伊普克萨：出售尼鲁巴尔王宫英雄套装[c]（至高探洞者的印记）[/c]\n\n基尔克萨：出售尼鲁巴尔王宫全难度套装[c]（裹网珍玩）[/c]" },
         { coord = 63313823, color = "special", icon = 651601, text = "彩虹茶", title = "向日葵先生的茶（下层）", info = "道具[i]向日葵之茶[/i]：点击桌子上的道具可获得[i]彩虹拖尾特效[/i][c]（需要完成向日葵先生的任务，即可永久饮用）[/c]\n\n[a]作者描述：玩具棱彩装饰同款效果，持续20分钟，使用任意传送都会消失[/a]" },
@@ -1192,13 +1023,11 @@ RoyMapGuide_MAP_DATA = {
         },
     },
 
-    -- 千丝之城：下层
     [2216] = {
         group = "CityofThreads",
         faction = "Neutral",
         { coord = 49782190, template = "inn", info = "伊弗加瓦尔" },
         { coord = 57073948, template = "inn", title = "旅店（下层）", info = "遭嫌弃的艾里基" },
-        -- 专业
         { coord = 45831356, template = "alchemy", info = "夏尔巴" },
         { coord = 46832256, template = "blacksmithing", text = "锻造/采矿◆", textA = "LEFT", title = "专业训练师", info = "[n]锻造训练师[/n]\n麦尔\n\n[n]采矿训练师[/n]\n不倦的敏泰恩", type = {"Blacksmithing", "Mining"} },
         { coord = 47892464, template = "cooking", info = "调味厨师德鲁克" },
@@ -1211,7 +1040,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 43771960, template = "leatherworking", info = "戈什" },
         { coord = 42632048, template = "skinning", info = "法约尼" },
         { coord = 49721742, template = "tailoring", info = "喜丝者瓦利" },
-        -- 其他
         { coord = 44211713, template = "pet", info = "巢穴之母马恩提克：出售2款宠物[c]（刻基）[/c]" },
         { coord = 57334587, template = "look", info = "[n]PVP商人[/n]\n阿布克萨：出售PVP装备[c]（至高探洞者的印记）[/c]\n\n[n]套装商人[/n]\n伊普克萨：出售尼鲁巴尔王宫英雄套装[c]（至高探洞者的印记）[/c]\n\n基尔克萨：出售尼鲁巴尔王宫全难度套装[c]（裹网珍玩）[/c]" },
         { coord = 63313823, color = "special", icon = 651601, text = "彩虹茶", title = "向日葵先生的茶（下层）", info = "道具[i]向日葵之茶[/i]：点击桌子上的道具可获得[i]彩虹拖尾特效[/i][c]（需要完成向日葵先生的任务，即可永久饮用）[/c]\n\n[a]作者描述：玩具棱彩装饰同款效果，持续20分钟，使用任意传送都会消失[/a]" },
@@ -1226,9 +1054,6 @@ RoyMapGuide_MAP_DATA = {
         },
     },
 
-    --------------------------------------------------------------------------------
-    -- 安德麦
-    --------------------------------------------------------------------------------
     [2346] = {
         group = "Undermine",
         faction = "Neutral",
@@ -1236,9 +1061,7 @@ RoyMapGuide_MAP_DATA = {
         { coord = 18805221, template = "portal", text = "赞达拉", title = "赞达拉深沟钻机", info = "比格兹·快道：和NPC对话搭乘钻机通往祖达萨的卡亚海滨" },
         { coord = 43575180, template = "inn", text = "功能区", title = "洋际酒店", info = "[n]旅店老板[/n]\n帕克斯·紧身：和NPC对话可体验剧情模式解放安德麦团本尾王\n\n[n]财阀招募员[/n]\n凯蒂·板环：签订每周财阀声望\n\n[n]安德麦财阀声望军需官[/n]\n斯玛克斯·紧身：出售2款坐骑/4款家宅装饰[c]（共鸣水晶）[/c]\n\n[n]套装商人（上层）[/n]\n卡莉·炸桥：出售解放安德麦套装[c]（浮华嵌宝珍玩）[/c]", tags = {"inn", "special", "quartermaster", "vendor"} },
         { coord = 24464486, template = "blackmarket" },
-        -- 专业
         { coord = 34097129, template = "fishing", info = "布莱尔·巴斯：出售3款鱼漂玩具和1款家宅装饰[i]锈浊的补丁浴盆[/i][c]（“金”鱼）[/c]", tags = {"profession", "unique"} },
-        -- 其他
         { coord = 43268284, template = "mount", info = "斯凯吉特·烬轰：出售3款坐骑[c]（混杂机械件x25）[/c]" },
         { coord = 32128220, template = "pet", info = "克里奇" },
         { coord = 59622725, template = "pet", info = "普雷兹里·斩浪" },
@@ -1263,18 +1086,13 @@ RoyMapGuide_MAP_DATA = {
         },
     },
 
-    --------------------------------------------------------------------------------
-    -- 塔扎维什
-    --------------------------------------------------------------------------------
     [2472] = {
         group = "Tazavesh",
         faction = "Neutral",
         { coord = 50001947, template = "portal", text = "多恩", title = "多恩诺嘉尔地下堡行者总部传送门" },
         { coord = 46845685, template = "portal", text = "相位" },
         { coord = 41442482, template = "inn", info = "巴·奥尔" },
-        -- 专业
         { coord = 46021831, template = "cooking", info = "巴·迪巴拉" },
-        -- 其他
         { coord = 43012875, template = "transmog", info = "织幻者雅顿" },
         { coord = 47412689, template = "stable", info = "巴·西姆塔尔" },
         { coord = 51865387, template = "toy", info = "管理员威·卡：出售1款宠物/5款玩具" },
@@ -1297,9 +1115,6 @@ RoyMapGuide_MAP_DATA = {
         },
     },
 
-    --------------------------------------------------------------------------------
-    -- 银月城（至暗之夜）
-    --------------------------------------------------------------------------------
     [2393] = {
         group = "SilvermoonCityMidnight",
         faction = "Neutral",
@@ -1310,7 +1125,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 50816522, template = "bank" },
         { coord = 72566455, template = "bank" },
         { coord = 51844855, template = "blackmarket" },
-        -- 专业
         { coord = 44836038, template = "fishing", info = "德拉森" },
         { coord = 43775129, template = "blacksmithing", info = "波玛尔", isIndividual = true },
         { coord = 47985364, template = "enchanting", text = "附魔◆", textA = "LEFT", info = "多洛索斯", isIndividual = true },
@@ -1323,7 +1137,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 48235415, template = "tailoring", text = "◆裁缝", textA = "RIGHT", info = "贾兰娜", isIndividual = true },
         { coord = 47025187, template = "profession_mixed", text = "◆炼金/铭文", textA = "RIGHT", offsetY = -5, title = "专业训练师", info = "[n]炼金术训练师[/n]\n卡博隆\n\n[n]铭文训练师[/n]\n赞塔希娅", type = {"Alchemy", "Inscription"}, isIndividual = true },
         { coord = 45665227, template = "profession_mixed", text = "专业区", isAggregate = true },
-        -- 专业（部落专属）
         { coord = 73297352, template = "alchemy", text = "◆炼金", textA = "RIGHT", info = "奥术师森纳瑟杭", isIndividual = true },
         { coord = 72907155, template = "enchanting", text = "附魔", info = "魔导师艾雷达妮娅", isIndividual = true },
         { coord = 72677383, template = "herbalism", text = "草药", info = "植物学家塔尼安雷尔", isIndividual = true },
@@ -1334,7 +1147,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 69538457, template = "profession_mixed", text = "锻造/工程◆", textA = "LEFT", title = "专业训练师", info = "[n]锻造训练师[/n]\n阿拉瑟尔\n\n[n]工程学训练师[/n]\n葛洛莉丝", type = {"Blacksmithing", "Engineering"}, isIndividual = true },
         { coord = 72887271, template = "profession_mixed", text = "专业区", isAggregate = true },
         { coord = 69808114, template = "profession_mixed", text = "专业区", isAggregate = true },
-        -- 其他
         { coord = 42257851, template = "barber" },
         { coord = 52865743, template = "transmog", info = "织幻者迪弗尔拉" },
         { coord = 48937812, template = "tradingpost", title = "商栈（上层）", info = "[n]陶妮和怀尔德商栈[/n]\n珊迪·海髯\n\n[n]赞希里商栈[/n]\n扎尔菈妮" },
@@ -1379,9 +1191,6 @@ RoyMapGuide_MAP_DATA = {
         },
     },
 
-    --------------------------------------------------------------------------------
-    -- 暗月马戏团
-    --------------------------------------------------------------------------------
     [407] = {
         group = "Darkmoonfaire",
         faction = "Zone",
@@ -1406,31 +1215,22 @@ RoyMapGuide_MAP_DATA = {
         { coord = 55565500, color = "special", icon = 1392955, text = "裁缝", title = "裁缝任务", info = "萨琳娜·杜洛曼（裁缝材料：[i]红色染料x1[/i]+[i]蓝色染料x1[/i]+[i]粗线x1[/i]）" },
     },
 
-    -- 暗月马戏团：莫高雷入口
     [7] = {
         group = "Darkmoonfaire",
         faction = "Zone",
         { coord = 36843586, color = "portal", icon = 1100023, text = "暗月马戏团", title = "入口传送门（每月一次）", info = "[n]专业任务材料准备[/n]\n考古：[i]化石碎片x15[/i]\n炼金：[i]月莓汁x5[/i]+[i]泡沫饮料x5[/i]\n锻造：[i]铁砧x1[/i]\n烹饪：[i]面粉x5[/i]\n铭文：[i]轻羊皮纸x5[/i]\n制皮：[i]蓝色染料x5[/i]+[i]闪光的小珠x10[/i]+[i]粗线x5[/i]\n裁缝：[i]红色染料x1[/i]+[i]蓝色染料x1[/i]+[i]粗线x1[/i]" }
     },
 
-    -- 暗月马戏团：闪金镇入口
     [37] = {
         group = "Darkmoonfaire",
         faction = "Zone",
         { coord = 41796948, color = "portal", icon = 1100023, text = "暗月马戏团", title = "入口传送门（每月一次）", info = "[n]专业任务材料准备[/n]\n考古：[i]化石碎片x15[/i]\n炼金：[i]月莓汁x5[/i]+[i]泡沫饮料x5[/i]\n锻造：[i]铁砧x1[/i]\n烹饪：[i]面粉x5[/i]\n铭文：[i]轻羊皮纸x5[/i]\n制皮：[i]蓝色染料x5[/i]+[i]闪光的小珠x10[/i]+[i]粗线x5[/i]\n裁缝：[i]红色染料x1[/i]+[i]蓝色染料x1[/i]+[i]粗线x1[/i]" }
     },
 
-    --------------------------------------------------------------------------------
-    -- 千禧阈限（当前至暗之夜第2赛季）
-    --------------------------------------------------------------------------------
     [2266] = {
         group = "TheTimeways",
         faction = "Zone",
         { coord = 39654857, template = "portal", text = "银月城", title = "银月城传送门" },
-        --{ coord = 64524368, template = "portal", text = "通天峰", title = "阿兰卡峰林传送门", info = "通天峰" },
-        --{ coord = 74344723, template = "portal", text = "萨隆矿坑", title = "冰冠堡垒传送门", info = "萨隆矿坑" },
-        --{ coord = 70447274, template = "portal", text = "艾杰斯亚学院", title = "巨龙群岛传送门", info = "艾杰斯亚学院" },
-        --{ coord = 60616928, template = "portal", text = "执政团之座", title = "艾瑞达斯传送门", info = "执政团之座" },
         { coord = 74344723, template = "portal", text = "诸王之眠", title = "穆贾巴山传送门", info = "诸王之眠" },
         { coord = 77296165, template = "portal", text = "红玉新生法池", title = "闪霜战地传送门", info = "红玉新生法池" },
         { coord = 70447274, template = "portal", text = "塞塔里斯神庙", title = "沃顿传送门", info = "塞塔里斯神庙" },
@@ -1438,10 +1238,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 48215796, template = "dummy" },
     },
 
-    --------------------------------------------------------------------------------
-    -- 暗影界
-    --------------------------------------------------------------------------------
-    -- 兵主之座
     [1698] = {
         group = "Shadowlands",
         faction = "Zone",
@@ -1465,7 +1261,6 @@ RoyMapGuide_MAP_DATA = {
         },
     },
 
-    -- 堕罪堡
     [1699] = {
         group = "Shadowlands",
         faction = "Zone",
@@ -1488,7 +1283,6 @@ RoyMapGuide_MAP_DATA = {
         },
     },
 
-    -- 堕罪堡：深渊
     [1700] = {
         group = "Shadowlands",
         faction = "Zone",
@@ -1508,7 +1302,6 @@ RoyMapGuide_MAP_DATA = {
         },
     },
 
-    -- 森林之心
     [1701] = {
         group = "Shadowlands",
         faction = "Zone",
@@ -1529,7 +1322,6 @@ RoyMapGuide_MAP_DATA = {
         },
     },
 
-    -- 森林之心：树根
     [1702] = {
         group = "Shadowlands",
         faction = "Zone",
@@ -1544,7 +1336,6 @@ RoyMapGuide_MAP_DATA = {
         },
     },
 
-    -- 森林之心：蘑网之环
     [1819] = {
         group = "Shadowlands",
         faction = "Zone",
@@ -1565,7 +1356,6 @@ RoyMapGuide_MAP_DATA = {
         },
     },
 
-    -- 极乐堡
     [1707] = {
         group = "Shadowlands",
         faction = "Zone",
@@ -1584,7 +1374,6 @@ RoyMapGuide_MAP_DATA = {
         },
     },
 
-    -- 极乐堡：羁绊圣所
     [1708] = {
         group = "Shadowlands",
         faction = "Zone",
@@ -1599,10 +1388,6 @@ RoyMapGuide_MAP_DATA = {
         },
     },
 
-    --------------------------------------------------------------------------------
-    -- 卡兹阿加
-    --------------------------------------------------------------------------------
-    -- 多恩岛
     [2248] = {
         group = "KhazAlgar",
         faction = "Zone",
@@ -1620,7 +1405,6 @@ RoyMapGuide_MAP_DATA = {
         },
     },
 
-    -- 喧鸣深窟
     [2214] = {
         group = "KhazAlgar",
         faction = "Zone",
@@ -1645,7 +1429,6 @@ RoyMapGuide_MAP_DATA = {
         },
     },
 
-    -- 陨圣峪
     [2215] = {
         group = "KhazAlgar",
         faction = "Zone",
@@ -1671,7 +1454,6 @@ RoyMapGuide_MAP_DATA = {
         },
     },
 
-    -- 艾基-卡赫特
     [2255] = {
         group = "KhazAlgar",
         faction = "Zone",
@@ -1692,7 +1474,6 @@ RoyMapGuide_MAP_DATA = {
         },
     },
 
-    -- 海妖岛
     [2369] = {
         group = "KhazAlgar",
         faction = "Zone",
@@ -1704,7 +1485,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 70824024, template = "look", info = "艾琳达·海吉米尔[c]（焰祝之铁）[/c]" },
     },
 
-    -- 卡雷什
     [2371] = {
         group = "KhazAlgar",
         faction = "Zone",
@@ -1725,10 +1505,6 @@ RoyMapGuide_MAP_DATA = {
         },
     },
 
-    --------------------------------------------------------------------------------
-    -- 奎尔萨拉斯
-    --------------------------------------------------------------------------------
-    -- 奎尔丹纳斯岛
     [2424] = {
         group = "QuelThalas",
         faction = "Zone",
@@ -1741,7 +1517,6 @@ RoyMapGuide_MAP_DATA = {
         },
     },
 
-    -- 永歌森林
     [2395] = {
         group = "QuelThalas",
         faction = "Zone",
@@ -1758,7 +1533,6 @@ RoyMapGuide_MAP_DATA = {
         },
     },
 
-    -- 永歌森林：仪式场地
     [2594] = {
         group = "QuelThalas",
         faction = "Zone",
@@ -1787,7 +1561,6 @@ RoyMapGuide_MAP_DATA = {
 
     },
 
-    -- 祖阿曼
     [2437] = {
         group = "QuelThalas",
         faction = "Zone",
@@ -1807,7 +1580,6 @@ RoyMapGuide_MAP_DATA = {
         },
     },
 
-    -- 祖阿曼：仪式场地
     [2585] = {
         group = "QuelThalas",
         faction = "Zone",
@@ -1818,7 +1590,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 49447791, template = "pet", title = "走失的熊崽", info = "骑乘坐骑[i]虚空腐化的邪鹰[/i]后可看到[i]上升气流[/i]，传送到高塔顶部后点击[i]虚空侵染的巢穴[/i]获得宠物[i]虚痕雅鹰[/i]" },
     },
 
-    -- 哈籁恩达尔
     [2413] = {
         group = "QuelThalas",
         faction = "Zone",
@@ -1838,7 +1609,6 @@ RoyMapGuide_MAP_DATA = {
         },
     },
 
-    -- 哈籁恩达尔：大巢穴
     [2576] = {
         group = "QuelThalas",
         faction = "Zone",
@@ -1852,7 +1622,6 @@ RoyMapGuide_MAP_DATA = {
         },
     },
 
-    -- 虚影风暴
     [2405] = {
         group = "QuelThalas",
         faction = "Zone",
@@ -1875,7 +1644,6 @@ RoyMapGuide_MAP_DATA = {
         },
     },
 
-    -- 虚影风暴：屠戮者高地
     [2444] = {
         group = "QuelThalas",
         faction = "Zone",
@@ -1888,7 +1656,6 @@ RoyMapGuide_MAP_DATA = {
         },
     },
 
-    -- 盘卷蛇岛
     [2512] = {
         group = "QuelThalas",
         faction = "Zone",
@@ -1916,7 +1683,6 @@ RoyMapGuide_MAP_DATA = {
         },
     },
 
-    -- 盘卷蛇岛：阿塔乌特克地窟
     [2509] = {
         group = "QuelThalas",
         faction = "Zone",

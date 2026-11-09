@@ -1,4 +1,3 @@
----@class AbstractFramework
 local AF = select(2, ...)
 
 local INITIAL_WIDTH = 720
@@ -8,9 +7,6 @@ local TITLE_PATTERN = "%s" .. SEPARATOR .. "%d×%d" .. SEPARATOR .. "%.2f%%"
 local MIN_SCALE = 0.1
 local MAX_SCALE = 5.0
 
----------------------------------------------------------------------
--- preload
----------------------------------------------------------------------
 local preloaderPool = AF.CreateObjectPool(function(pool)
     local tex = AF.UIParent:CreateTexture(nil, "ARTWORK")
     C_Timer.After(0.5, function()
@@ -23,12 +19,8 @@ function AF.PreloadTexture(path)
     preloaderPool:Acquire():SetTexture(path)
 end
 
----------------------------------------------------------------------
--- AF_ImageViewer
----------------------------------------------------------------------
 local pool
 
----@class AF_ImageViewer:AF_HeaderedFrame
 local AF_ImageViewerMixin = {}
 
 local function ImageViewer_UpdateTitle(self)
@@ -82,9 +74,6 @@ local function ImageViewer_OnClose(closeBtn)
     pool:Release(f)
 end
 
----------------------------------------------------------------------
--- play image sequence
----------------------------------------------------------------------
 local function ImageViewer_SequenceOnTick(ticker)
     local f = ticker.owner
     f.currentIndex = f.currentIndex + 1
@@ -109,18 +98,12 @@ local function ImageViewer_PlaySequence(self)
     self.ticker.owner = self
 end
 
----------------------------------------------------------------------
--- play flipbook
----------------------------------------------------------------------
 local function ImageViewer_PlayFlipBook(self)
     self.animation:Stop()
     self.panel.image:SetTexCoord(0, 1, 0, 1)
     self.animation:Restart()
 end
 
----------------------------------------------------------------------
--- load image
----------------------------------------------------------------------
 local function ImageViewer_Load(loader)
     local f = loader.owner
 
@@ -151,7 +134,6 @@ local function ImageViewer_Load(loader)
     f.imageWidth = w
     f.imageHeight = h
 
-    -- resize
     local panelW, panelH = f.panel:GetSize()
     local scale = 1.0
     if w > panelW or h > panelH then
@@ -169,7 +151,6 @@ local function ImageViewer_Load(loader)
     ImageViewer_UpdateTitle(f)
 
     if f.mode == "sequence" then
-        -- give a bit more time for preloading
         C_Timer.After(0.1, function()
             ImageViewer_PlaySequence(f)
         end)
@@ -178,9 +159,6 @@ local function ImageViewer_Load(loader)
     end
 end
 
----------------------------------------------------------------------
--- resize & drag
----------------------------------------------------------------------
 local function ImageViewerPanel_OnMouseWheel(panel, delta)
     local f = panel:GetParent()
     if not f.imageWidth or not f.imageHeight then return end
@@ -191,7 +169,6 @@ local function ImageViewerPanel_OnMouseWheel(panel, delta)
     if oldScale == newScale then return end
 
     if (oldScale < 1.0 and newScale > 1.0) or (oldScale > 1.0 and newScale < 1.0) then
-        -- snap to 1.0
         newScale = 1.0
     end
     f.scale = newScale
@@ -202,49 +179,45 @@ local function ImageViewerPanel_OnMouseWheel(panel, delta)
 
     ImageViewer_UpdateTitle(f)
 
-    --! adjust position to keep image inside panel
     local curX, curY = select(4, panel.image:GetPoint())
     local offsetX, offsetY = 0, 0
     local scaleRatio = newScale / oldScale
 
     if delta < 0 then
-        --! zoom out
         local pL, pR, pT, pB = panel:GetLeft(), panel:GetRight(), panel:GetTop(), panel:GetBottom()
         local iL, iR, iT, iB = panel.image:GetLeft(), panel.image:GetRight(), panel.image:GetTop(), panel.image:GetBottom()
 
-        -- x
-        if panel.image:GetWidth() < panel:GetWidth() then -- image covers panel horizontally
-            offsetX = -curX -- move to centerX
-        elseif iL > pL and iR > pR then -- gap is on the left, and right side is out
-            if iL - pL < iR - pR then -- left gap < right overflow
-                offsetX = -(iL - pL) -- move left side to panel left
+        if panel.image:GetWidth() < panel:GetWidth() then 
+            offsetX = -curX 
+        elseif iL > pL and iR > pR then 
+            if iL - pL < iR - pR then 
+                offsetX = -(iL - pL) 
             else
-                offsetX = -curX -- move to centerX
+                offsetX = -curX 
             end
-        elseif iR < pR and iL < pL then -- gap is on the right, and left side is out
-            if pR - iR < pL - iL then -- right gap < left overflow
-                offsetX = pR - iR -- move right side to panel right
+        elseif iR < pR and iL < pL then 
+            if pR - iR < pL - iL then 
+                offsetX = pR - iR 
             else
-                offsetX = -curX -- move to centerX
+                offsetX = -curX 
             end
         else
             offsetX = curX * scaleRatio - curX
         end
 
-        -- y
-        if panel.image:GetHeight() < panel:GetHeight() then -- image covers panel vertically
-            offsetY = -curY -- move to centerY
-        elseif iB > pB and iT > pT then -- gap is on the bottom, and top side is out
-            if iB - pB < iT - pT then -- bottom gap < top overflow
-                offsetY = -(iB - pB) -- move bottom side to panel bottom
+        if panel.image:GetHeight() < panel:GetHeight() then 
+            offsetY = -curY 
+        elseif iB > pB and iT > pT then 
+            if iB - pB < iT - pT then 
+                offsetY = -(iB - pB) 
             else
-                offsetY = -curY -- move to centerY
+                offsetY = -curY 
             end
-        elseif iT < pT and iB < pB then -- gap is on the top, and bottom side is out
-            if pT - iT < pB - iB then -- top gap < bottom overflow
-                offsetY = pT - iT -- move top side to panel top
+        elseif iT < pT and iB < pB then 
+            if pT - iT < pB - iB then 
+                offsetY = pT - iT 
             else
-                offsetY = -curY -- move to centerY
+                offsetY = -curY 
             end
         else
             offsetY = curY * scaleRatio - curY
@@ -275,17 +248,12 @@ local function GetMinMaxOffsets(panel)
     local pL, pR, pT, pB = panel:GetLeft(), panel:GetRight(), panel:GetTop(), panel:GetBottom()
     local iL, iR, iT, iB = panel.image:GetLeft(), panel.image:GetRight(), panel.image:GetTop(), panel.image:GetBottom()
 
-    -- local scale = panel:GetScale()
 
     local minOffsetX, maxOffsetX, minOffsetY, maxOffsetY = 0, 0, 0, 0
 
-    -- minOffsetX
     if iR > pR then minOffsetX = pR - iR end
-    -- maxOffsetX
     if iL < pL then maxOffsetX = pL - iL end
-    -- minOffsetY
     if iT > pT then minOffsetY = pT - iT end
-    -- maxOffsetY
     if iB < pB then maxOffsetY = pB - iB end
 
     return minOffsetX, maxOffsetX, minOffsetY, maxOffsetY
@@ -310,12 +278,6 @@ local function ImageViewerPanel_OnMouseUp(panel, button)
     panel:SetScript("OnUpdate", nil)
 end
 
----------------------------------------------------------------------
--- LoadImage
----------------------------------------------------------------------
----@param path string
----@param windowWidth number|nil
----@param windowHeight number|nil
 function AF_ImageViewerMixin:LoadImage(path, windowWidth, windowHeight)
     assert(type(path) == "string", "path must be a string")
 
@@ -339,22 +301,10 @@ function AF_ImageViewerMixin:LoadImage(path, windowWidth, windowHeight)
     ImageViewer_UpdateTitle(self)
 end
 
----------------------------------------------------------------------
--- LoadImageSequence
----------------------------------------------------------------------
----@param path string
----@param nameFormat string|nil e.g. "image_%02d.png", if nil, path is used directly with index formatting
----@param startIndex number
----@param endIndex number
----@param interval number seconds for each image
----@param windowWidth number|nil
----@param windowHeight number|nil
 function AF_ImageViewerMixin:LoadImageSequence(path, nameFormat, startIndex, endIndex, interval, windowWidth, windowHeight)
     assert(type(path) == "string", "path must be a string")
-    -- assert(type(nameFormat) == "string", "nameFormat must be a string")
     assert(type(startIndex) == "number", "startIndex must be a number")
     assert(type(endIndex) == "number", "endIndex must be a number")
-    -- assert(endIndex > startIndex, "endIndex must be greater than startIndex")
     assert(type(interval) == "number", "interval must be a number")
 
     if nameFormat then
@@ -364,7 +314,6 @@ function AF_ImageViewerMixin:LoadImageSequence(path, nameFormat, startIndex, end
         path = path .. nameFormat
     end
 
-    -- try preloading images
     for i = startIndex, endIndex do
         AF.PreloadTexture(path:format(i))
     end
@@ -394,16 +343,6 @@ function AF_ImageViewerMixin:LoadImageSequence(path, nameFormat, startIndex, end
     ImageViewer_UpdateTitle(self)
 end
 
----------------------------------------------------------------------
--- LoadFlipBook
----------------------------------------------------------------------
----@param path string
----@param rows number
----@param columns number
----@param frames number
----@param duration number total seconds to play all frames once
----@param windowWidth number|nil
----@param windowHeight number|nil
 function AF_ImageViewerMixin:LoadFlipBook(path, rows, columns, frames, duration, windowWidth, windowHeight)
     assert(type(path) == "string", "path must be a string")
     assert(type(rows) == "number", "rows must be a number")
@@ -443,9 +382,6 @@ function AF_ImageViewerMixin:LoadFlipBook(path, rows, columns, frames, duration,
     ImageViewer_UpdateTitle(self)
 end
 
----------------------------------------------------------------------
--- pool
----------------------------------------------------------------------
 pool = AF.CreateObjectPool(function(pool)
     local f = AF.CreateHeaderedFrame(AF.UIParent, "AFImageViewer" .. (pool:GetNumActive() + 1), nil, nil, nil, "HIGH", 777, true)
     f:Hide()
@@ -487,36 +423,14 @@ pool = AF.CreateObjectPool(function(pool)
     return f
 end)
 
----------------------------------------------------------------------
--- api
----------------------------------------------------------------------
----@param path string
----@param windowWidth number|nil
----@param windowHeight number|nil
 function AF.ImageViewer_LoadImage(path, windowWidth, windowHeight)
     pool:Acquire():LoadImage(path, windowWidth, windowHeight)
 end
 
--- NOT RECOMMENDED FOR LARGE IMAGES<br/>
--- event with a preloader, images may flicker when loading a sequence
----@param path string
----@param nameFormat string|nil e.g. "image_%02d.png", if nil, path is used directly with index formatting
----@param startIndex number
----@param endIndex number
----@param interval number
----@param windowWidth number|nil
----@param windowHeight number|nil
 function AF.ImageViewer_LoadImageSequence(path, nameFormat, startIndex, endIndex, interval, windowWidth, windowHeight)
     pool:Acquire():LoadImageSequence(path, nameFormat, startIndex, endIndex, interval, windowWidth, windowHeight)
 end
 
----@param path string
----@param rows number
----@param columns number
----@param frames number
----@param duration number
----@param windowWidth number|nil
----@param windowHeight number|nil
 function AF.ImageViewer_LoadFlipBook(path, rows, columns, frames, duration, windowWidth, windowHeight)
     pool:Acquire():LoadFlipBook(path, rows, columns, frames, duration, windowWidth, windowHeight)
 end

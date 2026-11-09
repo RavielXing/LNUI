@@ -136,79 +136,79 @@ end
 
 do
 	local specList = {
-		[62] = "MAGEDPS1",		--Arcane
-		[63] = "MAGEDPS2",		--Fire
-		[64] = "MAGEDPS3",		--Frost
+		[62] = "MAGEDPS1",		
+		[63] = "MAGEDPS2",		
+		[64] = "MAGEDPS3",		
 		[65] = "PALADINHEAL",
 		[66] = "PALADINTANK",
 		[70] = "PALADINDPS",
-		[71] = "WARRIORDPS1",		--Arms
-		[72] = "WARRIORDPS2",		--Fury
+		[71] = "WARRIORDPS1",		
+		[72] = "WARRIORDPS2",		
 		[73] = "WARRIORTANK",
-		[102] = "DRUIDDPS1",		--Owl
-		[103] = "DRUIDDPS2",		--Cat
+		[102] = "DRUIDDPS1",		
+		[103] = "DRUIDDPS2",		
 		[104] = "DRUIDTANK",
 		[105] = "DRUIDHEAL",
 		[250] = "DEATHKNIGHTTANK",
-		[251] = "DEATHKNIGHTDPS1",	--Frost
-		[252] = "DEATHKNIGHTDPS2",	--Unholy
-		[253] = "HUNTERDPS1",		--BM
-		[254] = "HUNTERDPS2",		--MM
-		[255] = "HUNTERDPS3",		--Survival
-		[256] = "PRIESTHEAL1",		--Disc
-		[257] = "PRIESTHEAL2",		--Holy
+		[251] = "DEATHKNIGHTDPS1",	
+		[252] = "DEATHKNIGHTDPS2",	
+		[253] = "HUNTERDPS1",		
+		[254] = "HUNTERDPS2",		
+		[255] = "HUNTERDPS3",		
+		[256] = "PRIESTHEAL1",		
+		[257] = "PRIESTHEAL2",		
 		[258] = "PRIESTDPS",
-		[259] = "ROGUEDPS1",		--Assassination
-		[260] = "ROGUEDPS2",		--Combat
-		[261] = "ROGUEDPS3",		--Subtlety
-		[262] = "SHAMANDPS1",		--Elemental
-		[263] = "SHAMANDPS2",		--Enhancement
+		[259] = "ROGUEDPS1",		
+		[260] = "ROGUEDPS2",		
+		[261] = "ROGUEDPS3",		
+		[262] = "SHAMANDPS1",		
+		[263] = "SHAMANDPS2",		
 		[264] = "SHAMANHEAL",
-		[265] = "WARLOCKDPS1",		--Affliction
-		[266] = "WARLOCKDPS2",		--Demonology
-		[267] = "WARLOCKDPS3",		--Destruction
+		[265] = "WARLOCKDPS1",		
+		[266] = "WARLOCKDPS2",		
+		[267] = "WARLOCKDPS3",		
 		[268] = "MONKTANK",
 		[269] = "MONKDPS",
 		[270] = "MONKHEAL",
 		[577] = "DEMONHUNTERDPS",
 		[581] = "DEMONHUNTERTANK",
-		[1467] = "EVOKERDPS1",		--Devastation
+		[1467] = "EVOKERDPS1",		
 		[1468] = "EVOKERHEAL",
-		[1473] = "EVOKERDPS2",		--Augmentation
+		[1473] = "EVOKERDPS2",		
 		[0] = "NO",
 	}
 	if ExRT.isCata and not ExRT.isMoP then
 		specList = {
-			[746] = "WARRIORDPS1",	--Arms
-			[815] = "WARRIORDPS2",	--Fury
-			[845] = "WARRIORTANK",	--Protection
-			[831] = "PALADINHEAL",	--Holy
-			[839] = "PALADINTANK",	--Protection
-			[855] = "PALADINDPS",	--Retribution
-			[811] = "HUNTERDPS1",	--Beast Mastery
-			[807] = "HUNTERDPS2",	--Marksmanship
-			[809] = "HUNTERDPS3",	--Survival
-			[182] = "ROGUEDPS1",	--Assassination
-			[181] = "ROGUEDPS2",	--Combat
-			[183] = "ROGUEDPS3",	--Subtlety
-			[760] = "PRIESTHEAL1",	--Discipline
-			[813] = "PRIESTHEAL2",	--Holy
-			[795] = "PRIESTDPS",	--Shadow
-			[398] = "DEATHKNIGHTTANK",	--Blood
-			[399] = "DEATHKNIGHTDPS1",	--Frost
-			[400] = "DEATHKNIGHTDPS2",	--Unholy
-			[261] = "SHAMANDPS1",	--Elemental
-			[263] = "SHAMANDPS2",	--Enhancement
-			[262] = "SHAMANHEAL",	--Restoration
-			[799] = "MAGEDPS1",	--Arcane
-			[851] = "MAGEDPS2",	--Fire
-			[823] = "MAGEDPS3",	--Frost
-			[871] = "WARLOCKDPS1",	--Affliction
-			[867] = "WARLOCKDPS2",	--Demonology
-			[865] = "WARLOCKDPS3",	--Destruction
-			[752] = "DRUIDDPS1",	--Balance
-			[750] = "DRUIDDPS2",	--Feral Combat
-			[748] = "DRUIDHEAL",	--Restoration
+			[746] = "WARRIORDPS1",	
+			[815] = "WARRIORDPS2",	
+			[845] = "WARRIORTANK",	
+			[831] = "PALADINHEAL",	
+			[839] = "PALADINTANK",	
+			[855] = "PALADINDPS",	
+			[811] = "HUNTERDPS1",	
+			[807] = "HUNTERDPS2",	
+			[809] = "HUNTERDPS3",	
+			[182] = "ROGUEDPS1",	
+			[181] = "ROGUEDPS2",	
+			[183] = "ROGUEDPS3",	
+			[760] = "PRIESTHEAL1",	
+			[813] = "PRIESTHEAL2",	
+			[795] = "PRIESTDPS",	
+			[398] = "DEATHKNIGHTTANK",	
+			[399] = "DEATHKNIGHTDPS1",	
+			[400] = "DEATHKNIGHTDPS2",	
+			[261] = "SHAMANDPS1",	
+			[263] = "SHAMANDPS2",	
+			[262] = "SHAMANHEAL",	
+			[799] = "MAGEDPS1",	
+			[851] = "MAGEDPS2",	
+			[823] = "MAGEDPS3",	
+			[871] = "WARLOCKDPS1",	
+			[867] = "WARLOCKDPS2",	
+			[865] = "WARLOCKDPS3",	
+			[752] = "DRUIDDPS1",	
+			[750] = "DRUIDDPS2",	
+			[748] = "DRUIDHEAL",	
 			[0] = "NO",
 		}
 	end
@@ -374,12 +374,11 @@ module.db.spell_isTalent = {
 	[845]=true,	[315720]=true,	[206940]=true,	[194913]=true,	[343294]=true,	[117014]=true,	[265046]=true,	[117014]=true,	[265046]=true,
 	[265046]=true,	[205022]=true,	[235870]=true,	[205030]=true,	[116847]=true,	[196725]=true,	[116847]=true,
 
-	--Other & items
 
 	[311203]=true,	[311302]=true,	[311303]=true,	[312725]=true,	[313921]=true,	[313922]=true,	[310592]=true,	[310601]=true,	[310602]=true,	[310690]=true,	[311194]=true,	[311195]=true,	[295046]=true,	[299984]=true,	[299988]=true,	[303823]=true,	[304088]=true,	[304121]=true,		[299376]=true,	[299378]=true,		[299372]=true,	[299374]=true,		[299273]=true,	[299275]=true,	[297375]=true,	[298309]=true,	[298312]=true,		[298628]=true,	[299334]=true,		[299336]=true,	[299338]=true,		[299958]=true,	[299959]=true,		[299943]=true,	[299944]=true,		[300009]=true,	[300010]=true,		[298080]=true,	[298081]=true,		[299932]=true,	[299933]=true,		[299882]=true,	[299883]=true,		[300002]=true,	[300003]=true,		[299345]=true,	[299347]=true,		[299355]=true,	[299358]=true,		[302982]=true,	[302983]=true,	[296036]=true,	[310425]=true,	[310442]=true,		[299875]=true,	[299876]=true,		[300015]=true,	[300016]=true,		[299349]=true,	[299353]=true,	[296325]=true,	[299368]=true,	[299370]=true,		[298273]=true,	[298277]=true,
 }
 
-module.db.spell_autoTalent = {		--Для маркировки базовых заклинаний спека, которые являются талантами у других спеков [spellID] = specID
+module.db.spell_autoTalent = {		
 	[273048]=104,
 	[88]=104,
 	[288826]=104
@@ -474,11 +473,10 @@ do
 		end
 		talentEntriesData[player] = entries
 	end
-	--/dump GetMouseFocus().entryID
 end
 
 
-module.db.spell_charge_fix = {		--Спелы с зарядами
+module.db.spell_charge_fix = {		
 	[51505]=108283,
 	[204019]=1,
 	[53600]=1,
@@ -502,14 +500,13 @@ module.db.spell_charge_fix = {		--Спелы с зарядами
 	[212436]=1,
 	[19434]=1,
 
-	--[17]=1,
 }
 
-module.db.spell_durationByTalent_fix = {	--Изменение длительности талантом\глифом   вид: [спелл] = {spellid глифа\таланта, изменение времени (-10;10;*0.5;*1.5)}
+module.db.spell_durationByTalent_fix = {	
 	[52174]={202163,3},
 }
 
-module.db.spell_cdByTalent_fix = {		--Изменение кд талантом\глифом   вид: [спелл] = {spellid глифа\таланта, изменение времени (-60;60);spellid2,time2;spellid3,time3;...}
+module.db.spell_cdByTalent_fix = {		
 	[30449]={198100,30},
 	[77761]={288826,-60},
 	[52174]={202163,-15},
@@ -529,31 +526,31 @@ module.db.spell_cdByTalent_isScalable = {
 	[296320] = true,
 }
 
-module.db.tierSetsSpells = {	--[classID[2].patchID[3].tierMark] = {2P Bonus Spell ID, 4P Bonus Spell ID}
+module.db.tierSetsSpells = {	
 	[13112] = {1236368},
 	[3112] = {1236370},
 	[5112] = {1236398},
 	[4112] = {nil,1236403},
 }
-module.db.tierSetsList = {	-- [itemID] = specID.tierID.tierMark
+module.db.tierSetsList = {	
 	[237658] = 13112,	[237656] = 13112,	[237655] = 13112,	[237654] = 13112,	[237653] = 13112,
 	[237649] = 3112,	[237647] = 3112,	[237646] = 3112,	[237645] = 3112,	[237644] = 3112,
 	[237710] = 5112,	[237709] = 5112,	[237708] = 5112,	[237712] = 5112,	[237707] = 5112,
 	[237667] = 4112,	[237665] = 4112,	[237664] = 4112,	[237663] = 4112,	[237662] = 4112,
 }
 
-module.db.spell_talentReplaceOther = {		--Спелы, показ которых нужно убрать при наличии таланта (талант заменяет эти спелы) [spellID] = [talent Spell ID]
+module.db.spell_talentReplaceOther = {		
 	[34428]=202168,
 	[35395]=204019,
 }
 
-module.db.spell_aura_list = {		--Спелы, время действия которых отменять при отмене бафа 	[buff_sid] = spellID
+module.db.spell_aura_list = {		
 }
-module.db.spell_speed_list = {		--Спелы, которым менять время действия на основании спелхасты
+module.db.spell_speed_list = {		
 }
-module.db.spell_afterCombatReset = {	--Принудительный сброс кд после боя с боссом (для спелов с кд менее 5 мин., 3мин после 6.1, 2мин после 9.0)
+module.db.spell_afterCombatReset = {	
 }
-module.db.spell_afterCombatNotReset = {	--Запрещать сброс кд после боя с боссом (для петов, например; для спелов с кд 5 и более мин., для анха)
+module.db.spell_afterCombatNotReset = {	
 	[21169]=true,
 	[199740]=true,
 	[126393]=true,
@@ -561,7 +558,7 @@ module.db.spell_afterCombatNotReset = {	--Запрещать сброс кд п�
 	[159956]=true,
 	[159931]=true,
 }
-module.db.spell_reduceCdByHaste = {	--Заклинания, кд которых уменьшается хастой
+module.db.spell_reduceCdByHaste = {	
 	[12294]=true,
 	[184575]=true,
 	[24275]=true,
@@ -590,20 +587,20 @@ module.db.spell_reduceCdByHaste = {	--Заклинания, кд которых 
 	[187874]=true,
 	[23922]=true,
 }
-module.db.spell_resetOtherSpells = {	--Заклинания, которые откатывают другие заклинания
+module.db.spell_resetOtherSpells = {	
 	[204035]={53600},
 	[217200]={{34026,336830}},
 }
-module.db.spell_sharingCD = {		--Заклинания, которые запускают кд на другие заклинания 	[spellID] = {[otherSpellID] = CD}
+module.db.spell_sharingCD = {		
 }
 
-module.db.spell_runningSameSpell = {}	--Схожие заклинания
+module.db.spell_runningSameSpell = {}	
 
 do
 	module.db.spell_runningSameSpell2 = {
-		{187611,187614,187615},						--Legendary Ring
-		{202767,202771,202768},						--New moon [Balance Druid artifact]
-		{330325,5308},	--warrior: Execute
+		{187611,187614,187615},						
+		{202767,202771,202768},						
+		{330325,5308},	
 	}
 	if ExRT.isBC then
 		module.db.spell_runningSameSpell2[#module.db.spell_runningSameSpell2+1] = {2894,2062}
@@ -616,42 +613,42 @@ do
 	end
 end
 
-module.db.spell_runningSameTalent = {}	--Схожие таланты
+module.db.spell_runningSameTalent = {}	
 
-module.db.spell_reduceCdCast = {	--Заклинания, применение которых уменьшает время восстановления других заклинаний	[spellID] = {reduceSpellID,time;{reduceSpellID2,talentID},time2;{reduceSpellID3,talentID,specID,effectOnlyDuringBuffActive},time3}
+module.db.spell_reduceCdCast = {	
 }
-module.db.spell_increaseDurationCast = {	--Заклинания, продляющие время действия
+module.db.spell_increaseDurationCast = {	
 }
 module.db.spell_dispellsFix = {}
-module.db.spell_dispellsList = {	--Заклинания-диспелы (мгновенно откатываются, если ничего не диспелят)
+module.db.spell_dispellsList = {	
 	[115450]=true,
 	[360823]=true,
 }
 
-module.db.spell_startCDbyAuraFade = {	--Заклинания, кд которых запускается только при спадении ауры (вида [aura_spellID] = CD_spellID)
+module.db.spell_startCDbyAuraFade = {	
 	[5215]=5215,
 }
-module.db.spell_startCDbyAuraFadeExt = {	--Заклинания, кд которых запускается также при спадении ауры (вида [aura_spellID] = CD_spellID)
+module.db.spell_startCDbyAuraFadeExt = {	
 }
-module.db.spell_startCDbyAuraApplied = {	--Заклинания, кд которых запускается только при наложении ауры (вида [aura_spellID] = CD_spellID)
+module.db.spell_startCDbyAuraApplied = {	
 }
 module.db.spell_startCDbyAuraApplied_fix = {}
 for _,spellID in pairs(module.db.spell_startCDbyAuraApplied) do module.db.spell_startCDbyAuraApplied_fix[spellID] = true end
 
-module.db.spell_reduceCdByAuraFade = {	--Заклинания, кд которых уменьшается при спадении ауры по окончании времени действия. !Важно обязательное время действия для таких заклинаний
+module.db.spell_reduceCdByAuraFade = {	
 }
-module.db.spell_reduceCdByAuraFadeBefore = {	--Заклинания, кд которых уменьшается при спадении ауры до окончания времени действия. !Важно обязательное время действия для таких заклинаний
+module.db.spell_reduceCdByAuraFadeBefore = {	
 }
-module.db.spell_reduceCdByAura = {	--Изменение кд если активна аура
+module.db.spell_reduceCdByAura = {	
 }
 module.db.spell_ignoreUseWithAura = {
 }
 
-module.db.spell_battleRes = {		--Заклинания-воскрешения [WOD]
+module.db.spell_battleRes = {		
 }
 module.db.isResurectDisabled = nil
 
-module.db.spell_isRacial = {		--Расовые заклинания
+module.db.spell_isRacial = {		
 	[80483]="BloodElf",
 	[69179]="BloodElf",
 	[28880]="Draenei",
@@ -671,14 +668,14 @@ module.db.spell_isRacial = {		--Расовые заклинания
 	[69046]="Goblin",
 }
 
-module.db.aura_grant_talent = {		--Бафф, который дает талант	[buff_spell_id] = talent_spell_id
+module.db.aura_grant_talent = {		
 	[108293] = 273048,
 }
 
-module.db.def_col = {			--Стандартные положения в колонках
+module.db.def_col = {			
 }
 
-module.db.petsAbilities = {	--> PetTypes = HUNTERS[ Tenacity [1], Cunning = [2], Ferocity[3] ]
+module.db.petsAbilities = {	
 	[0] = 						{},
 	[L.creatureNames["Basilisk"]] = 		{1,	{159733,45},	},
 	[L.creatureNames["Bat"]] = 		{2,	},
@@ -703,13 +700,12 @@ module.db.petsAbilities = {	--> PetTypes = HUNTERS[ Tenacity [1], Cunning = [2],
 	[L.creatureNames["Hyena"]] = 		{3,	{128432,90},	},
 	[L.creatureNames["Monkey"]] = 		{2,	{160044,120},	},
 	[L.creatureNames["Moth"]] = 		{3,	{159956,600},	},
-	--[L.creatureNames["Nether Ray"]] = 		{2,	{90355,360,40},	},
 	[L.creatureNames["Nether Ray"]] = 		{2, 	{160452,360,40}, },
 	[L.creatureNames["Porcupine"]] = 		{1,	},
 	[L.creatureNames["Quilen"]] = 		{3,	{126393,600},	},
 	[L.creatureNames["Raptor"]] = 		{3,	{160052,45},	},
 	[L.creatureNames["Ravager"]] = 		{2,	},
-	["Clefthoof"] = 				{1,	},					-- Clefthoof[WOD] = Rhino
+	["Clefthoof"] = 				{1,	},					
 	[L.creatureNames["Scorpid"]] = 		{1,	{160060,6},	},
 	[L.creatureNames["Serpent"]] = 		{2,	{128433,90},	},
 	[L.creatureNames["Shale Spider"]] = 	{1,	{160063,60,12},	},
@@ -755,7 +751,7 @@ for petName,petData in pairs(module.db.petsAbilities) do
 	end
 end
 
-module.db.differentIcons = {	--Другие иконки заклинаниям
+module.db.differentIcons = {	
 	[176875]="Interface\\Icons\\Inv_misc_trinket6oOG_Isoceles1",
 	[176873]="Interface\\Icons\\Inv_misc_trinket6oIH_orb4",
 	[184270]="Interface\\Icons\\spell_nature_mirrorimage",
@@ -765,17 +761,17 @@ module.db.differentIcons = {	--Другие иконки заклинаниям
 	[187612]="Interface\\Icons\\inv_60legendary_ring1a",
 }
 
-module.db.itemsToSpells = {	-- Тринкеты вида [item ID] = spellID
+module.db.itemsToSpells = {	
 	[113931] = 176878,
 	[113969] = 176874,
-	[118876] = 177597,	--Coin
-	[118878] = 177594,	--Couplend
-	[118880] = 177592,	--Candle
-	[118882] = 177189,	--Kyanos
-	[118884] = 176460,	--Kyb
-	[113905] = 176873,	--Tank BRF
+	[118876] = 177597,	
+	[118878] = 177594,	
+	[118880] = 177592,	
+	[118882] = 177189,	
+	[118884] = 176460,	
+	[113905] = 176873,	
 	[113834] = 176876,
-	[113835] = 176875,	--Shard of nothing
+	[113835] = 176875,	
 	[113842] = 176879,
 	[110002] = 165531,
 	[110003] = 165543,
@@ -792,8 +788,8 @@ module.db.itemsToSpells = {	-- Тринкеты вида [item ID] = spellID
 	[109997] = 165485,
 	[109998] = 165542,
 	[110007] = 165532,
-	[124224] = 184270,	--Mirror of the Blademaster
-	[124232] = 183929,	--Intuition's Gift
+	[124224] = 184270,	
+	[124232] = 183929,	
 
 	[137105] = 206338,
 	[137059] = 206380,
@@ -851,8 +847,6 @@ module.db.itemsToSpells = {	-- Тринкеты вида [item ID] = spellID
 	[144242] = 235039,
 }
 
---/run for _,q in pairs({188255,188272,188271,188268,188266,188263,188261}) do _,e=GetItemSpell(q) JJBox("["..q.."]="..e..",") end
---/run for _,q in pairs({188255,188272,188271,188268,188266,188263,188261}) do _,e=GetItemSpell(q)t=GetSpellBaseCooldown(e) JJBox("{"..e..',"ITEMS",	3,	{'..e..','..((t or 0)/1000)..',	0},	},') end
 
 for itemID,spellID in pairs(module.db.itemsToSpells) do
 	module.db.spell_isTalent[spellID] = true
@@ -865,11 +859,11 @@ for itemID,spellID in pairs(module.db.itemsToSpells) do
 end
 
 ExRT.F.table_add2(module.db.itemsToSpells,{
-	[124634] = 187614,	--Legendary Ring
-	[124636] = 187615,	--Legendary Ring
-	[124635] = 187611,	--Legendary Ring
-	[124637] = 187613,	--Legendary Ring
-	[124638] = 187612,	--Legendary Ring
+	[124634] = 187614,	
+	[124636] = 187615,	
+	[124635] = 187611,	
+	[124637] = 187613,	
+	[124638] = 187612,	
 })
 
 module.db.itemsBonusToSpell = {
@@ -914,7 +908,7 @@ module.db.itemsBonusToSpell = {
 	[7573] = 354731,
 	[7708] = 356218,
 }
-if UnitLevel'player' > 60 then	--not work outside sl
+if UnitLevel'player' > 60 then	
 	for _,bonusID in pairs({6972,6979,6977,6948,6943,6941,6946,6952,6951,7051,7109,7095,7003,7006,7009,7081,7070,7054,7053,7060,7114,6989,6995,7025,7118,6955,6965,6957,6956,7061,7011,7470,7730,7474,7571,7703,7728,7701,7573,7708}) do
 		module.db.itemsBonusToSpell[bonusID] = nil
 	end
@@ -925,7 +919,6 @@ module.db.spellCDSyncToSpell = {}
 do
 	local c,scd,scsts = select(2,UnitClass'player'),module.db.spellCDSync,module.db.spellCDSyncToSpell
 	if not ExRT.isClassic and c == "SHAMAN" then ExRT.F.table_add(scd,{157153,324386,5394,108280,16191,98008,192058,2484,8143,207399,198838}) end
-	--if c == "DEMONHUNTER" then ExRT.F.table_add(scd,{204596,207684,202137,202138,390163}) end
 end
 
 
@@ -1003,32 +996,29 @@ module.db.rframes = {
 	{name = "SUF", opts = {"^SUFHeaderraid","^SUFHeaderparty"}},
 	{name = "Blizzard", opts = {"^CompactRaid","^CompactParty"}},
 }
-module.db.rframes_def = {	--copy from LibGetFrame
-	-- raid frames
-	"^Vd1", -- vuhdo
-	"^Vd2", -- vuhdo
-	"^Vd3", -- vuhdo
-	"^Vd4", -- vuhdo
-	"^Vd5", -- vuhdo
-	"^Vd", -- vuhdo
-	"^HealBot", -- healbot
-	"^GridLayout", -- grid
-	"^Grid2Layout", -- grid2
-	"^PlexusLayout", -- plexus
-	"^ElvUF_RaidGroup", -- elv
-	"^oUF_bdGrid", -- bdgrid
-	"^oUF_.-Raid", -- generic oUF
-	"^LimeGroup", -- lime
-	"^SUFHeaderraid", -- suf
-	-- party frames
-	"^AleaUI_GroupHeader", -- Alea
-	"^SUFHeaderparty", --suf
-	"^ElvUF_PartyGroup", -- elv
-	"^oUF_.-Party", -- generic oUF
-	"^PitBull4_Groups_Party", -- pitbull4
-	"^CompactRaid", -- blizz
-	"^CompactParty", -- blizz
-	-- player frame
+module.db.rframes_def = {	
+	"^Vd1", 
+	"^Vd2", 
+	"^Vd3", 
+	"^Vd4", 
+	"^Vd5", 
+	"^Vd", 
+	"^HealBot", 
+	"^GridLayout", 
+	"^Grid2Layout", 
+	"^PlexusLayout", 
+	"^ElvUF_RaidGroup", 
+	"^oUF_bdGrid", 
+	"^oUF_.-Raid", 
+	"^LimeGroup", 
+	"^SUFHeaderraid", 
+	"^AleaUI_GroupHeader", 
+	"^SUFHeaderparty", 
+	"^ElvUF_PartyGroup", 
+	"^oUF_.-Party", 
+	"^PitBull4_Groups_Party", 
+	"^CompactRaid", 
+	"^CompactParty", 
 	"^SUFUnitplayer",
 	"^PitBull4_Frames_Player",
 	"^ElvUF_Player",
@@ -1121,7 +1111,6 @@ module.db.colsInit = {
 	fontOutline = true,
 	fontShadow = false,
 
-	--textureSmoothAnimation = true,
 }
 
 module.db.status_UnitsToCheck = {}
@@ -1129,7 +1118,6 @@ module.db.status_UnitIsDead = {}
 module.db.status_UnitIsDisconnected = {}
 module.db.status_UnitIsOutOfRange = {}
 
--- Local functions vaules; other upvaules
 
 local UpdateAllData = nil
 local SaveCDtoVar = nil
@@ -1247,7 +1235,6 @@ do
 					elseif type(k)=="string" and k:find("^CLEU_") and on then
 						CLEU:Add(k,v)
 					elseif type(k)=="string" then
-						--print("ExCD2: CreateSpellData: Found wrong key",k)
 					end
 				end
 			end
@@ -1305,7 +1292,7 @@ do
 		end
 		for i=1,#VMRT.ExCD2.userDB do
 			local data = VMRT.ExCD2.userDB[i]
-			if 	--Prevent any errors for userbased cds
+			if 	
 				VMRT.ExCD2.CDE[ data[1] ] and 
 				not spellInMainDB[ data[1] ] and
 				type(data[2]) == "string" and
@@ -1419,14 +1406,8 @@ local function BarUpdateText(self)
 
 	local barData = self.data
 	if not barData then
-		--self.textLeft:SetText(" ")
-		--self.textRight:SetText(" ")
-		--self.textCenter:SetText(" ")
-		--self.textIcon:SetText("")
-		--self.textIconCD:SetText("")
 		return
 	end
-	--if not barParent:IsVisible() then return end
 
 	local time = (self.curr_end or 0) - GetTime() + 1
 	if barParent.methodsTextIgnoreActive then
@@ -1686,7 +1667,7 @@ local function UpdateBarStatus(self,isTitle)
 		self:UpdateStyle()
 		self.isTitle = nil
 	end
-	if data.specialUpdateData then		--For templates
+	if data.specialUpdateData then		
 		data.specialUpdateData(data)
 	end
 	local parent = self.parent
@@ -1769,7 +1750,7 @@ local function UpdateBarStatus(self,isTitle)
 			self.timeline:SetShown(true)
 			self.timeline:SetWidth(self.timeline.width)
 		end
-		self.timeline.SetWidth = self.timeline.IsShown	--Do I really want this shit?
+		self.timeline.SetWidth = self.timeline.IsShown	
 		self.timeline.SetShown = self.timeline.IsShown
 		self.spark:Show()
 		self.anim:Play()
@@ -2011,10 +1992,6 @@ local function UpdateBarStatus(self,isTitle)
 	end
 
 	if parent.optionCooldown then
-		-- BIG NOTE:
-		-- Cooldown widget is currently bugged
-		-- You can set time ( CD_end_time - Now_time ) only for number that is bigger than UI session (ie after reloadUI UI session timer will be 0)
-		-- No way for fix :(
 
 		if isActive then
 			self.cooldown:Show()
@@ -2321,13 +2298,6 @@ local function UpdateBarStyle(self)
 
 	local isValidFont = nil
 
-	--[[
-	self.textLeft:SetFont(parent.fontLeftName,parent.fontLeftSize,parent.fontLeftOutline and "OUTLINE" or "")
-	self.textRight:SetFont(parent.fontRightName,parent.fontRightSize,parent.fontRightOutline and "OUTLINE" or "")
-	self.textCenter:SetFont(parent.fontCenterName,parent.fontCenterSize,parent.fontCenterOutline and "OUTLINE" or "")
-	self.textIcon:SetFont(parent.fontIconName,parent.fontIconSize,parent.fontIconOutline and "OUTLINE" or "")
-	self.textIconCD:SetFont(parent.fontIconCDName,parent.fontIconCDSize,parent.fontIconCDOutline and "OUTLINE" or "")
-	]]
 	local isFontValid = pcall(self.textLeft.SetFont,self.textLeft,parent.fontLeftName,parent.fontLeftSize,parent.fontLeftOutline and "OUTLINE" or "")
 	if not isFontValid then self.textLeft:SetFont(ExRT.F.defFont,parent.fontLeftSize,parent.fontLeftOutline and "OUTLINE" or "") end
 	local isFontValid = pcall(self.textRight.SetFont,self.textRight,parent.fontRightName,parent.fontLeftSize,parent.fontLeftOutline and "OUTLINE" or "")
@@ -2358,7 +2328,7 @@ local function UpdateBarStyle(self)
 	self.cooldown:SetDrawEdge(parent.optionCooldownShowSwipe and true or false)
 
 	if parent.optionCooldownUseExRT or (not parent.optionCooldownHideNumbers and GetCVar("countdownForCooldowns") == "1") then
-		self.cooldown.noCooldownCount = true	--hide OmniCC time on cooldown
+		self.cooldown.noCooldownCount = true	
 	else
 		self.cooldown.noCooldownCount = nil
 	end
@@ -2536,7 +2506,6 @@ local function CreateBar(parent)
 	anim_state.timer = anim_state:CreateAnimation()
 	anim_state.timer:SetDuration(0.5)
 	anim_state:Stop()
-	--anim_state:SetScript("OnUpdate",BarStateAnimation)
 	anim_state:SetScript("OnPlay",AnimationControl_Play)
 	anim_state:SetScript("OnPause",AnimationControl_Pause)
 	anim_state:SetScript("OnFinished",BarStateAnimationFinished)
@@ -2555,7 +2524,6 @@ local function CreateBar(parent)
 
 	local cooldown = CreateFrame("Cooldown", nil, icon, "CooldownFrameTemplate")
 	cooldown:SetDrawEdge(false)
-	--cooldown:SetAllPoints()
 	cooldown:SetPoint("CENTER")
 	cooldown:SetHideCountdownNumbers(false)
 	cooldown:SetDrawEdge(false)
@@ -2578,7 +2546,6 @@ local function CreateBar(parent)
 	self.glowStart = ExRT.NULLfunc
 	self.glowStop = ExRT.NULLfunc
 
-	--multilinetext fix
 	self.textLeft:SetMaxLines(1)
 	self.textRight:SetMaxLines(1)
 	self.textCenter:SetMaxLines(1)
@@ -2752,7 +2719,7 @@ do
 				currState = currState or isInEncounter
 			end
 		elseif callType == 1 then
-			return	--ignore encounters not in raid/party
+			return	
 		end
 		isInCombat = currState
 		module:updateCombatVisibility()
@@ -2854,7 +2821,6 @@ end
 do
 	local inColsCount = {}
 
-	--Upvaules
 	local maxColumns = _db.maxColumns
 	local maxLinesInCol = _db.maxLinesInCol
 	local specInDBase = _db.specInDBase
@@ -2881,23 +2847,6 @@ do
 	local saveDataTimer = 0
 	local lastBattleResChargesStatus = nil
 
-	--[[
-	local function sort_f(a,b)
-		if a.column ~= b.column then
-			return a.column < b.column
-		elseif a.sorting ~= b.sorting then
-			if a.rsort then
-				return (a.sorting or 0) > (b.sorting or 0)
-			else
-				return (a.sorting or 0) < (b.sorting or 0)
-			end
-		elseif a.rsort then
-			return (a.sort or 0) > (b.sort or 0)
-		else
-			return (a.sort or 0) < (b.sort or 0)
-		end
-	end
-	]]
 	local function sort_f(a,b)
 		if a.sorting ~= b.sorting then
 			return (a.sorting or 0) < (b.sorting or 0)
@@ -2933,7 +2882,7 @@ do
 
 	local needReposAttached
 
-	local HiddenOnCD = {}	--for "Show only without cd" option, hidden cds can't fire updateall event
+	local HiddenOnCD = {}	
 
 	local _CV_PerCol,_CV_PerCol_Count = {},{}
 	local _CV_ATF = {}
@@ -3029,7 +2978,6 @@ do
 		end
 	end
 	module.SortAllData = SortAllData
-	--MRT_CD_TESTMODENUM
 
 
 	local function TalentReplaceOtherCheck(spellID,name)
@@ -3070,7 +3018,6 @@ do
 			return
 		end
 		reviewID = reviewID + 1
-		--print('UpdateAllData',GetTime())
 		local isTestMode = _db.testMode
 		local CDECol = VMRT.ExCD2.CDECol
 		local VMRT_CDE = VMRT.ExCD2.CDE
@@ -3262,7 +3209,6 @@ do
 		end
 		slow_rf = 2
 
-		---------> Check status
 		statusTimer2 = statusTimer2 + elapsed
 		if statusTimer2 > 0.25 then
 			statusTimer2 = 0
@@ -3315,7 +3261,7 @@ do
 				end
 				forceUpdateAllData = true
 
-				if charges and lastBattleResChargesStatus and charges < lastBattleResChargesStatus then		--Add resurrect to history
+				if charges and lastBattleResChargesStatus and charges < lastBattleResChargesStatus then		
 					module.db.historyUsage[#module.db.historyUsage + 1] = {time(),20484,"*",GetEncounterTime()}
 				end
 				lastBattleResChargesStatus = charges
@@ -3411,7 +3357,6 @@ do
 			end
 		end
 
-		--Reset data for predefined
 		timerATFReset = timerATFReset + elapsed
 		if timerATFReset > 20 then
 			timerATFReset = 0
@@ -3449,8 +3394,6 @@ do
 							end
 							local frame = ATFFrames[optList][guid]
 							if not frame then
-								--Try to find frame or set 0 to skip calls for players not on frames (i.e. 6-8 groups)
-								--Reset db every 20 sec or 1 sec after GROUP_ROSTER_UPDATE
 								frame = LGF.GetFrame(guid, optList) or 0
 								ATFFrames[optList][guid] = frame
 							end
@@ -3560,7 +3503,7 @@ local function GetRaidRosterInfoFix(j)
 		for unitName, specID in pairs(VMRT.ExCD2.gnGUIDs) do
 			namesList[#namesList+1] = {unitName}
 			for className, classSpecs in pairs(module.db.specByClass) do
-				if ExRT.F.table_find(module.db.classNames,className) then	--prevent error at version without DH class
+				if ExRT.F.table_find(module.db.classNames,className) then	
 					for spec_i=1,#classSpecs do
 						if classSpecs[spec_i] == specID then
 							namesList[#namesList][2] = className
@@ -3798,7 +3741,7 @@ local function UpdateRoster()
 					if _db.spell_isRacial[ SpellID ] and race ~= _db.spell_isRacial[ SpellID ] then
 						AddThisSpell = false
 					end
-					if not GetSpellName(SpellID) then	--non exist, removed spells
+					if not GetSpellName(SpellID) then	
 						AddThisSpell = false
 					end
 					local spellClass,spellClass2 = strsplit(",",spellData[2])
@@ -3833,20 +3776,6 @@ local function UpdateRoster()
 
 						local getSpellColumn = module.frame.colFrame[spellColumn]
 						local prior = nil
-						--[[
-							1: 00AABBBBBBCCDDDD
-							2: 00AACCBBBBBBDDDD
-							3: AAEEBBBBBBCCDDDD
-							4: AAEECCBBBBBBDDDD
-							5: 00CCAABBBBBBDDDD
-							6: EEAACCBBBBBBDDDD
-
-							A - priority
-							B - spell ID
-							C - name
-							D - priority counter
-							E - classID
-						]]
 						if not getSpellColumn or getSpellColumn.methodsSortingRules == 1 then
 							prior = (VMRT.ExCD2.Priority[SpellID] or 50) * 1000000000000 + (SpellID or 0) * 1000000 + (ExRT.F.table_find(priorNamesToNumber,name) or 0) * 10000 + priorCounter
 						elseif getSpellColumn.methodsSortingRules == 2 then
@@ -3860,7 +3789,7 @@ local function UpdateRoster()
 						elseif getSpellColumn.methodsSortingRules == 6 then
 							prior = (ExRT.F.table_find(_db.classNames,class) or 0) * 100000000000000 + (VMRT.ExCD2.Priority[SpellID] or 50) * 1000000000000 + (ExRT.F.table_find(priorNamesToNumber,name) or 0) * 10000000000 + (SpellID or 0) * 10000 + priorCounter
 						end
-						local secondPrior = (VMRT.ExCD2.Priority[SpellID] or 50) * 1000000 + (SpellID or 0)	--used in columns with option 'new spell - new line'
+						local secondPrior = (VMRT.ExCD2.Priority[SpellID] or 50) * 1000000 + (SpellID or 0)	
 
 						local sName = format("%s%d",name or "?",SpellID or 0)
 						local lastUse,nowCd = 0,0
@@ -3946,8 +3875,8 @@ local function UpdateRoster()
 							_C [#_C + 1] = new
 
 							if 
-								SpellID == 323436 or --Kyrian pot
-								SpellID == 6262 --Healthstone
+								SpellID == 323436 or 
+								SpellID == 6262 
 							then
 								new.specialStatus = StartAfterCombat_SpecialStatus
 								new.specialStart = StartAfterCombat_SpecialStart
@@ -3975,7 +3904,6 @@ local function UpdateRoster()
 			end
 		end
 
-		--WOD Raid resurrect
 		if not ExRT.isClassic then
 			local findResSpell = ExRT.F.table_find(_db.spellDB,161642,1)
 			if findResSpell then
@@ -4129,12 +4057,10 @@ do
 			uSpecID = 4
 		end
 		local spellID = data.db[uSpecID][1]
-		--Raid Battle Res
 		if _db.spell_battleRes[spellID] and _db.isResurectDisabled then
 			return
 		end
 
-		--Ignore same use
 		if _db.spellIgnoreAfterFirstUse[spellID] and data.lastUse then
 			local t = _db.spellIgnoreAfterFirstUse[spellID]
 			if currTime - data.lastUse <= t then
@@ -4147,7 +4073,6 @@ do
 		data.cd = data.db[uSpecID][2]
 		data.duration = data.db[uSpecID][3]
 
-		--Talents / Glyphs
 		local durationTable = _db.spell_durationByTalent_fix[spellID]
 		if durationTable then
 			for j=1,#durationTable,2 do
@@ -4259,7 +4184,6 @@ do
 				end
 			end
 		end
-		--Charges
 		local isCharge = _db.spell_charge_fix[ data.db[1] ]
 		if isCharge and _db.spell_isPvpTalent[isCharge] and not module.IsPvpTalentsOn(fullName) then
 			isCharge = false
@@ -4274,18 +4198,15 @@ do
 		else
 			data.lastUse = currTime
 		end
-		--Haste/Readiness
 		if _db.spell_speed_list[spellID] then
 			data.duration = data.duration / (1 + (UnitSpellHaste(fullName) or 0) /100)
 		end
 		if _db.spell_reduceCdByHaste[spellID] then
 			data.cd = data.cd / (1 + (UnitSpellHaste(fullName) or 0) /100) 
 		end
-		--Dispels
 		if _db.spell_dispellsList[spellID] then
 			ScheduleTimer(DispellSchedule, 0.5, data)
 		end
-		-- Fixes
 		if data.cd > 45000 then data.cd = 45000 end
 		if data.duration > 45000 then data.duration = 45000 end
 
@@ -4348,7 +4269,7 @@ do
 
 		module:ReloadProfile()
 
-		VMRT.ExCD2.Profiles.List[name] = nil	--remove data only if reload is successful
+		VMRT.ExCD2.Profiles.List[name] = nil	
 
 		return true
 	end
@@ -4620,7 +4541,7 @@ do
 	local scheduledUpdateRoster = nil
 	local function funcScheduledUpdate()
 		scheduledUpdateRoster = nil
-		if not module:IsEnabled() then	--module can be disabled after function already scheduled
+		if not module:IsEnabled() then	
 			return
 		end
 		UpdateRoster()
@@ -4631,14 +4552,14 @@ do
 	local scheduledVisibility = nil
 	local function funcScheduledVisibility()
 		scheduledVisibility = nil
-		if not module:IsEnabled() then	--module can be disabled after function already scheduled
+		if not module:IsEnabled() then	
 			return
 		end
 		module:updateCombatVisibility()
 
 		local _,_,diff = GetInstanceInfo()
 		if diff ~= prevDiffID then
-			if diff == 167 then --Torghast
+			if diff == 167 then 
 				module:ClearFullSessionDataReason("torghast")
 				module:RegisterEvents('UNIT_AURA')
 			elseif prevDiffID == 167 then
@@ -4714,7 +4635,6 @@ do
 	function module:addonMessage(sender, prefix, subPrefix, ...)
 		if prefix == "rcd" then
 			if subPrefix == "SQ" then
-				--print(sender, prefix, subPrefix, ...)
 				local str = ...
 				local senderFull = sender
 				sender = strsplit("-",sender)
@@ -4734,7 +4654,6 @@ do
 							local line = CDList[sender][spellID]
 							if line then
 								line:SetCDSynq(spellCD,true)
-								--print('update',sender,spellID,spellCD)
 								updateReq = true
 							end
 						end
@@ -4758,7 +4677,6 @@ function module.main:UNIT_AURA(unitID)
 		if realm then
 			name = name .. "-" .. realm
 		end
-		--cooldownsModule:ClearSessionDataReason(name,"torghast")
 		for i=1,60 do
 			local auraData = C_UnitAuras_GetAuraDataByIndex(unitID, i, "MAW")
 			if not auraData then
@@ -7041,14 +6959,6 @@ function module.options:Load()
 							break
 						end
 					end
-					--[[
-					local cat1,cat2 = strsplit(",",list[j][2])
-					local cat = (not ExRT.GDB.ClassID[cat1] and cat1 ~= "NO") and cat1 or cat2 or cat1
-					if cat == cats[i] then
-						newList[#newList+1] = list[j]
-						count = count + 1
-					end
-					]]
 				end
 				if count == 0 then
 					tremove(newList,#newList)
@@ -7499,7 +7409,6 @@ function module.options:Load()
 		self:Enable()
 	end
 	self.addModSpellFrame:SetScript("OnHide",function(self)
-		--self.Save:Click()
 	end)
 
 	self.addModSpellFrame.spellIDIcon = ELib:Edit(self.addModSpellFrame):Size(180,20):Point("TOPLEFT",150,-50):LeftText("Spell ID (for icon):"):OnChange(function(self,isUser)
@@ -7761,7 +7670,6 @@ function module.options:Load()
 	self.categories.buttons[1]:Click()
 
 
-	--> OPTIONS TAB2: Customize
 	self.optColHeader = ELib:Text(self.tab.tabs[2],L.cd2ColSet):Size(560,20):Point(15+80,-8)
 
 	local currColOpt = {}
@@ -8231,7 +8139,6 @@ function module.options:Load()
 		end
 	end) 
 
-	--> Icon and height options
 
 	self.optColSet.sliderHeight = ELib:Slider(self.optColSet.superTabFrame.tab[2],L.cd2OtherSetIconSize):Size(400):Point("TOP",0,-50):Range(6,128):SetObey(true):OnChange(function(self,event) 
 		event = event - event%1
@@ -8375,7 +8282,6 @@ function module.options:Load()
 		ExRT.lib.SetAlphas(VMRT.ExCD2.colSet[module.options.optColTabs.selected].iconGeneral and module.options.optColTabs.selected ~= (module.db.maxColumns + 1) and 0.5 or 1,module.options.optColSet.chkGray,module.options.optColSet.sliderHeight,module.options.optColSet.dropDownIconPos,module.options.optColSet.chkCooldown,module.options.optColSet.chkShowTitles,module.options.optColSet.chkHideBlizzardEdges,module.options.optColSet.chkCooldownShowSwipe,module.options.optColSet.chkCooldownHideNumbers,module.options.optColSet.textIconPos, module.options.optColSet.textGlowType, module.options.optColSet.dropDownCooldownGlowType,module.options.optColSet.chkCooldownTextDef,module.options.optColSet.chkCooldownExRTNumbers,module.options.optColSet.chkMasque)
 	end
 
-	--> Texture and colors Options
 
 	local function dropDownTextureButtonClick(self,arg,name)
 		ELib:DropDownClose()
@@ -8689,7 +8595,6 @@ function module.options:Load()
 		ExRT.lib.SetAlphas(VMRT.ExCD2.colSet[module.options.optColTabs.selected].textureGeneral and module.options.optColTabs.selected ~= (module.db.maxColumns + 1) and 0.5 or 1,module.options.optColSet.dropDownTexture,module.options.optColSet.chkAnimation,module.options.colorSetupFrame,module.options.optColSet.colorPickerBorder,module.options.optColSet.sliderBorderSize,module.options.optColSet.chkHideSpark,module.options.optColSet.textDDTexture, module.options.optColSet.textDDBorder, module.options.optColSet.chkSmoothAnimation, module.options.optColSet.sliderSmoothAnimationDuration)
 	end
 
-	--> Font Options
 	self.optColSet.nowFont = "font"
 
 	self.optColSet.superTabFrame.tab[4].decorationLine = ELib:DecorationLine(self.optColSet.superTabFrame.tab[4],true,"BACKGROUND"):Point("TOPLEFT",self.optColSet.superTabFrame.tab[4],0,-35):Point("BOTTOMRIGHT",self.optColSet.superTabFrame.tab[4],"TOPRIGHT",0,-55)
@@ -8739,7 +8644,7 @@ function module.options:Load()
 
 	self.optColSet.chkFontOtherAvailable = ELib:Check(self.optColSet.superTabFrame.tab[4],L.cd2ColSetFontOtherAvailable):Point(10,-220):OnClick(function(self) 
 		if self:GetChecked() then
-			currColOpt.fontOtherAvailable = true --fontOtherAvailable
+			currColOpt.fontOtherAvailable = true 
 		else
 			currColOpt.fontOtherAvailable = nil
 		end
@@ -8749,7 +8654,7 @@ function module.options:Load()
 
 	self.optColSet.sliderFont = ELib:Slider(self.optColSet.fontsTab,L.cd2OtherSetFontSize):Size(400):Point("TOP",0,-60):Range(8,72):OnChange(function(self,event) 
 		event = event - event%1
-		currColOpt[module.options.optColSet.nowFont.."Size"] = event --fontSize
+		currColOpt[module.options.optColSet.nowFont.."Size"] = event 
 		module:ReloadAllSplits()
 		self.tooltipText = event
 		self:tooltipReload(self)
@@ -8759,7 +8664,7 @@ function module.options:Load()
 
 	local function dropDownFontButtonClick(self,arg1,arg2)
 		ELib:DropDownClose()
-		currColOpt[module.options.optColSet.nowFont.."Name"] = arg1 --fontName
+		currColOpt[module.options.optColSet.nowFont.."Name"] = arg1 
 		module:ReloadAllSplits()
 		local FontNameForDropDown = select(3,string.find(arg1,"\\([^\\]*)$"))
 		if arg2 then
@@ -8793,7 +8698,7 @@ function module.options:Load()
 
 	self.optColSet.chkFontOutline = ELib:Check(self.optColSet.fontsTab,L.cd2OtherSetOutline):Point(10,-95):OnClick(function(self) 
 		if self:GetChecked() then
-			currColOpt[module.options.optColSet.nowFont.."Outline"] = true --fontOutline
+			currColOpt[module.options.optColSet.nowFont.."Outline"] = true 
 		else
 			currColOpt[module.options.optColSet.nowFont.."Outline"] = nil
 		end
@@ -8802,7 +8707,7 @@ function module.options:Load()
 
 	self.optColSet.chkFontShadow = ELib:Check(self.optColSet.fontsTab,L.cd2OtherSetFontShadow):Point(10,-120):OnClick(function(self) 
 		if self:GetChecked() then
-			currColOpt[module.options.optColSet.nowFont.."Shadow"] = true -- fontShadow
+			currColOpt[module.options.optColSet.nowFont.."Shadow"] = true 
 		else
 			currColOpt[module.options.optColSet.nowFont.."Shadow"] = nil
 		end
@@ -8822,7 +8727,6 @@ function module.options:Load()
 		ExRT.lib.SetAlphas(VMRT.ExCD2.colSet[module.options.optColTabs.selected].fontGeneral and module.options.optColTabs.selected ~= (module.db.maxColumns + 1) and 0.5 or 1,module.options.optColSet.dropDownFont,module.options.optColSet.sliderFont,module.options.optColSet.chkFontOutline,module.options.optColSet.chkFontShadow,module.options.optColSet.chkFontOtherAvailable)
 	end
 
-	--> Text options
 
 	self.optColSet.textLeftTemText = ELib:Text(self.optColSet.superTabFrame.tab[5],L.cd2ColSetTextLeft..":"):Size(200,20):Point(10,-40)
 	self.optColSet.textLeftTemEdit = ELib:Edit(self.optColSet.superTabFrame.tab[5]):Size(220,20):Point(180,-40):OnChange(function(self,isUser)
@@ -8931,7 +8835,6 @@ function module.options:Load()
 		ExRT.lib.SetAlphas(VMRT.ExCD2.colSet[module.options.optColTabs.selected].textGeneral and module.options.optColTabs.selected ~= (module.db.maxColumns + 1) and 0.5 or 1,module.options.optColSet.textLeftTemEdit,module.options.optColSet.textRightTemEdit,module.options.optColSet.textCenterTemEdit,module.options.optColSet.chkIconName,module.options.optColSet.textAllTemplates,module.options.optColSet.textLeftTemText,module.options.optColSet.textRightTemText,module.options.optColSet.textCenterTemText,module.options.optColSet.textResetButton,module.options.optColSet.sliderIconNameChars,module.options.optColSet.dropDownIconCDStyle,module.options.optColSet.textdropDownIconCDStyle,module.options.optColSet.chkShowTargetName)
 	end
 
-	--> Method options
 
 	self.optColSet.superTabFrame.tab[6].scroll = ELib:ScrollFrame(self.optColSet.superTabFrame.tab[6]):Point("TOP"):Size(456,444):Height(610)
 	ELib:Border(self.optColSet.superTabFrame.tab[6].scroll,0)
@@ -9198,7 +9101,6 @@ function module.options:Load()
 
 
 
-	--> Visibility
 
 
 	self.optColSet.chkOnlyInCombat = ELib:Check(self.optColSet.superTabFrame.tab[7],L.TimerOnlyInCombat):Point(10,-30):OnClick(function(self) 
@@ -9303,7 +9205,6 @@ function module.options:Load()
 		ExRT.lib.SetAlphas(VMRT.ExCD2.colSet[module.options.optColTabs.selected].visibilityGeneral and module.options.optColTabs.selected ~= (module.db.maxColumns + 1) and 0.5 or 1,module.options.optColSet.chkOnlyInCombat,module.options.optColSet.visibilityTextPartyType,module.options.optColSet.chkVisibilityPartyTypeAlways,module.options.optColSet.chkVisibilityPartyTypeParty,module.options.optColSet.chkVisibilityPartyTypeRaid,module.options.optColSet.visibilityTextZoneType,module.options.optColSet.chkVisibilityZoneArena,module.options.optColSet.chkVisibilityZoneBG,module.options.optColSet.chkVisibilityZoneScenario,module.options.optColSet.chkVisibilityZone5ppl,module.options.optColSet.chkVisibilityZoneRaid,module.options.optColSet.chkVisibilityZoneOutdoor)
 	end
 
-	--> Black List
 
 	self.optColSet.blacklistText = ELib:Text(self.optColSet.superTabFrame.tab[8],L.cd2ColSetBlacklistTooltip,11):Size(430,200):Point(10,-30):Top():Color()
 
@@ -9358,7 +9259,6 @@ function module.options:Load()
 		ExRT.lib.SetAlphas(VMRT.ExCD2.colSet[module.options.optColTabs.selected].blacklistGeneral and module.options.optColTabs.selected ~= (module.db.maxColumns + 1) and 0.5 or 1,module.options.optColSet.blacklistEditBox,module.options.optColSet.whitelistEditBox,module.options.optColSet.whitelistText,module.options.optColSet.blacklistText)
 	end
 
-	--> Templates Tab
 	self.optColSet.templates = {}
 	self.optColSet.templateData = {
 		spells = {31821,62618,97462,20484,98008},
@@ -10123,7 +10023,6 @@ function module.options:Load()
 	end)
 	self.optColSet.templateRestore:Hide()
 
-	--> Attach to frame
 
 	self.optColSet.chkATF = ELib:Check(self.optColSet.superTabFrame.tab[10],L.Enable):Point(10,-10):OnClick(function(self) 
 		if self:GetChecked() then
@@ -10341,7 +10240,6 @@ function module.options:Load()
 		end)
 	end
 
-	--> Advanced
 
 	local advTab = self.optColTabs.tabs[module.db.maxColumns+2]
 
@@ -10352,7 +10250,6 @@ function module.options:Load()
 		VMRT.ExCD2.Hotfixes = self:GetText()
 		advTab.hotfixApplyBut:Show()
 	end)
-	--advTab.hotfixEdit.EditBox:Disable()
 	advTab.hotfixEditText = ELib:Text(advTab,"Hotfixes: [?]"):Point("BOTTOMLEFT",advTab.hotfixEdit,"TOPLEFT",10,3):Color():Run(function(self) self.TooltipOverwrite = "Functionality to change predefined addons data for spells.\nExample to change spells cooldown: \"62618:cd:120\". (Change cooldown of spell 62618 to 2 mins)\nExample to change spells duration: \"1044:dur:15\". (Change duration of spell 1044 to 15 sec)" end):Tooltip()
 	advTab.hotfixApplyBut = ELib:Button(advTab,APPLY):Point("TOPLEFT",advTab.hotfixEdit,"TOPRIGHT",5,-2):Size(90,25):Shown(false):OnClick(function (self)
 		self:Hide()
@@ -10360,7 +10257,6 @@ function module.options:Load()
 	end)
 
 
-	--> Profiles
 
 	local profilesTab = self.optColTabs.tabs[module.db.maxColumns+3]
 
@@ -10763,9 +10659,6 @@ function module.options:Load()
 	else
 		for i=1,4 do
 			local _, name = GetSpecializationInfo(i)
-			--if not name then
-			--	_, name = ExRT.Classic.GetSpecializationInfoByID(ExRT.GDB.ClassSpecializationList[class][i])
-			--end
 			if name then
 				profilesTab["autoSpec"..i.."Down"]:AddText(name,11,function(self)self:NewPoint("TOPLEFT",'x',5,12):Color(1,.82,0,1) end)
 			else
@@ -10777,7 +10670,6 @@ function module.options:Load()
 	profilesTab:UpdateAutoTexts()
 
 
-	--> Other setts
 	self.optSetTab = ELib:OneTab(self.tab.tabs[2],L.cd2OtherSet):Size(652,34):Point("TOP",0,-532)
 
 	self.chkSplit = ELib:Check(self.optSetTab,L.cd2split,VMRT.ExCD2.SplitOpt):Point("LEFT",10,0):Tooltip(L.cd2splittooltip):OnClick(function(self,event)
@@ -10838,7 +10730,6 @@ function module.options:Load()
 
 
 
-	--> OPTIONS TAB3: History
 	self.butHistoryClear = ELib:Button(self.tab.tabs[3],L.cd2HistoryClear):Size(180,20):Point("TOPRIGHT",-3,-6):OnClick(function()
 		table_wipe2(module.db.historyUsage)
 		module.options.historyBox.EditBox:SetText("")
@@ -11045,7 +10936,6 @@ function module:ColApplyStyle(columnFrame,currColOpt,generalOpt,defOpt,mainWidth
 	local blackBack = (not currColOpt.frameGeneral and currColOpt.frameBlackBack) or (currColOpt.frameGeneral and generalOpt.frameBlackBack) or defOpt.frameBlackBack
 	columnFrame.texture:SetColorTexture(0,0,0,blackBack / 100)
 
-	--> View options
 	columnFrame.optionClassColorBackground = (not currColOpt.textureGeneral and currColOpt.textureClassBackground) or (currColOpt.textureGeneral and generalOpt.textureClassBackground)
 	columnFrame.optionClassColorTimeLine = (not currColOpt.textureGeneral and currColOpt.textureClassTimeLine) or (currColOpt.textureGeneral and generalOpt.textureClassTimeLine)
 	columnFrame.optionClassColorText = (not currColOpt.textureGeneral and currColOpt.textureClassText) or (currColOpt.textureGeneral and generalOpt.textureClassText)
@@ -11292,7 +11182,6 @@ function module:ColApplyStyle(columnFrame,currColOpt,generalOpt,defOpt,mainWidth
 		end
 		columnFrame.ATFFramePrior = framePriorOpt
 
-		--rewrite something for fix
 		columnFrame.optionCooldown = true
 		columnFrame.optionHideSpark = true
 		columnFrame.iconSize = currColOpt.iconSize or defOpt.iconSize
@@ -11407,7 +11296,7 @@ function module:ColApplyStyle(columnFrame,currColOpt,generalOpt,defOpt,mainWidth
 	columnFrame.Gwidth = frameWidth*frameColumns
 end
 
-do	--unsafe check
+do	
 	local Masque, MSQ_Version = LibStub("Masque", true)
 	if Masque then
 		module.db.Masque = Masque
@@ -11528,32 +11417,31 @@ function module:slash(arg1,arg2)
 	end
 end
 
---{id,	"class,cat1,cat2",	col	all specs,		spec1,			spec2={spellid,cd,duration},spec3,spec4		},	--name
 module.db.AllSpells = {
 
 
-	{107574,"WARRIOR,DPS",3,--Аватара
+	{107574,"WARRIOR,DPS",3,
 		nil,{107574,90,20},{107574,90,20},{401150,90,20},
 		isTalent=true,cdDiff={296320,"*0.80"},durationDiff={400314,"*2"},sameTalent={107574,401150}},
-	{18499,	"WARRIOR,DEF",4,--Ярость берсерка
+	{18499,	"WARRIOR,DEF",4,
 		{18499,60,6},nil,nil,nil,
 		isTalent=true},
-	{227847,"WARRIOR,DPS",3,--Вихрь клинков
+	{227847,"WARRIOR,DPS",3,
 		nil,{227847,90,6},nil,nil,
 		isTalent=true,cdDiff={296320,"*0.80",236308,"*0.67"},hasCharges=382953,hideWithTalent=152277,reduceCdAfterCast={{1715,152278,71},-0.5,{1464,152278,71},-1,{330334,152278,71},-1.5,{2565,152278,71},-1.5,{12294,152278,71},-1.5,{190456,152278,71},-2,{1680,152278,71},-1.5,{163201,152278,71},-1.5}},
-	{1161,	"WARRIOR,TAUNT",5,--Вызывающий крик
+	{1161,	"WARRIOR,TAUNT",5,
 		nil,nil,nil,{1161,120,0},
 		isTalent=true},
-	{386071,"WARRIOR,TAUNT",5,--Disrupting Shout
+	{386071,"WARRIOR,TAUNT",5,
 		nil,nil,nil,{386071,90,0},
 		isTalent=true},
-	{100,	"WARRIOR",3,--Рывок
+	{100,	"WARRIOR",3,
 		{100,20,0},nil,nil,nil,
 		hasCharges=103827,cdDiff={103827,-3}},
-	{167105,"WARRIOR",3,--Удар колосса
+	{167105,"WARRIOR",3,
 		nil,{167105,45,10},nil,nil,
 		isTalent=true,hideWithTalent=262161,durationDiff={383442,3},reduceCdAfterCast={{1715,152278,71},-0.5,{1464,152278,71},-1,{330334,152278,71},-1.5,{2565,152278,71},-1.5,{12294,152278,71},-1.5,{190456,152278,71},-2,{1680,152278,71},-1.5,{163201,152278,71},-1.5},increaseDurAfterCast={{317349,354131},1.5}},
-	{1160,	"WARRIOR,DEFTANK",4,--Деморализующий крик
+	{1160,	"WARRIOR,DEFTANK",4,
 		nil,nil,nil,{1160,45,8},
 		isTalent=true,cdDiff={199023,-15},
 		CLEU_PREP = [[
@@ -11579,64 +11467,64 @@ module.db.AllSpells = {
 				end
 			end
 		]]},
-	{376079,"WARRIOR",3,--Копье Бастиона
+	{376079,"WARRIOR",3,
 		{376079,90,4},
 		isTalent=true,durationDiff={386284,2}},
-	{384318,"WARRIOR",3,--Громогласный рык
+	{384318,"WARRIOR",3,
 		{384318,90,0},
 		isTalent=true,cdDiff={391572,-45}},
-	{118038,"WARRIOR,DEF",4,--Бой насмерть
+	{118038,"WARRIOR,DEF",4,
 		nil,{118038,120,8},nil,nil,
 		isTalent=true,cdDiff={383338,-30,334993,{-20,-22,-24,-26,-28,-30,-32,-34,-36,-38,-40,-42,-44,-46,-48},391271,"*0.95"}},
-	{184364,"WARRIOR,DEF",4,--Безудержное восстановление
+	{184364,"WARRIOR,DEF",4,
 		nil,nil,{184364,120,8},nil,
 		isTalent=true,cdDiff={334993,{-20,-22,-24,-26,-28,-30,-32,-34,-36,-38,-40,-42,-44,-46,-48},391271,"*0.95"},durationDiff={383468,3}},
-	{6544,	"WARRIOR,MOVE",4,--Героический прыжок
+	{6544,	"WARRIOR,MOVE",4,
 		{52174,45,0},nil,nil,nil,
 		isTalent=true,hasCharges=335214,startCdAfterAuraFadeExt=280746,ignoreUseWithAura=375258,changeCdWithAura={381758,"*0.85"},cdDiff={202163,-15},reduceCdAfterCast={{100,444777},-2}},
-	{57755,	"WARRIOR",3,--Героический бросок
+	{57755,	"WARRIOR",3,
 		{57755,6,0},nil,nil,nil,
 		isTalent=true},
-	{3411,	"WARRIOR,DEFTAR",2,--Вмешательство
+	{3411,	"WARRIOR,DEFTAR",2,
 		{3411,30,6},nil,nil,nil,
 		isTalent=true,cdDiff={391271,"*0.95"}},
-	{5246,	"WARRIOR,AOECC",1,--Устрашающий крик
+	{5246,	"WARRIOR,AOECC",1,
 		{5246,90,8},nil,nil,nil,
 		isTalent=true,durationDiff={275338,7}},
-	{12975,	"WARRIOR,DEFTANK",4,--Ни шагу назад
+	{12975,	"WARRIOR,DEFTANK",4,
 		nil,nil,nil,{12975,180,15},
 		isTalent=true,cdDiff={280001,-60},increaseDurAfterCast={{317349,354131},3}},
-	{12323,	"WARRIOR",3,--Пронзительный вой
+	{12323,	"WARRIOR",3,
 		{12323,30,8},
 		isTalent=true,cdDiff={339948,{-5,-6,-6,-7,-7,-8,-8,-9,-9,-10,-10,-11,-11,-12,-12}}},
-	{384100,"WARRIOR,UTIL",3,--Крик берсерка
+	{384100,"WARRIOR,UTIL",3,
 		{384100,60,8},
 		isTalent=true},
-	{6552,	"WARRIOR,KICK",5,--Зуботычина
+	{6552,	"WARRIOR,KICK",5,
 		{6552,15,0},nil,nil,nil,
 		cdDiff={383115,-1}},
-	{97462,	"WARRIOR,RAID",1,--Ободряющий клич
+	{97462,	"WARRIOR,RAID",1,
 		{97462,180,10},nil,nil,nil,
 		isTalent=true,durationDiff={382310,3,335034,{"*1.20","*1.22","*1.24","*1.26","*1.28","*1.30","*1.32","*1.34","*1.36","*1.38","*1.40","*1.42","*1.44","*1.46","*1.48"}},cdDiff={235941,-120}},
-	{1719,	"WARRIOR,DPS",3,--Безрассудство
+	{1719,	"WARRIOR,DPS",3,
 		nil,nil,{1719,90,12},nil,
 		isTalent=true,durationDiff={337162,{"*1.20","*1.215","*1.23","*1.245","*1.26","*1.275","*1.29","*1.305","*1.32","*1.335","*1.35","*1.365","*1.38","*1.395","*1.41"},383922,4},cdDiff={296320,"*0.80"},reduceCdAfterCast={{1715,152278,72},-0.5,{184367,152278,72},-4,{1464,152278,72},-1,{330334,152278,72},-1.5,{2565,152278,72},-1.5,{190456,152278,72},-3,{163201,152278,72},-1.5},increaseDurAfterCast={{317349,354131},1.5}},
-	{385059,"WARRIOR,DPS",3,--Ярость Одина
+	{385059,"WARRIOR,DPS",3,
 		nil,nil,{385059,45,0},nil,
 		isTalent=true},
-	{64382,	"WARRIOR,UTIL",3,--Сокрушительный бросок
+	{64382,	"WARRIOR,UTIL",3,
 		{64382,180,0},nil,nil,nil,
 		isTalent=true,cdDiff={329033,"*0.5"}},
-	{384110,"WARRIOR",3,--Сокрушительный бросок
+	{384110,"WARRIOR",3,
 		{384110,45,0},nil,nil,nil,
 		isTalent=true},
-	{2565,	"WARRIOR",4,--Блок щитом
+	{2565,	"WARRIOR",4,
 		{2565,16,0},nil,nil,nil,
 		hasCharges=1,changeCdWithHaste=true,increaseDurAfterCast={{23922,203177},1}},
-	{871,	"WARRIOR,DEFTANK",4,--Глухая оборона
+	{871,	"WARRIOR,DEFTANK",4,
 		nil,nil,nil,{871,180,8},
 		isTalent=true,hasCharges=397103,cdDiff={334993,{-20,-22,-24,-26,-28,-30,-32,-34,-36,-38,-40,-42,-44,-46,-48},397103,-30,391271,"*0.95"},reduceCdAfterCast={{23922,384072},-5,{1715,152278,73},-1,{23922,335239},-5,{330334,152278,73},-3,{2565,152278,73},-3,{190456,152278,73},-4,{1680,152278,73},-3,{163201,152278,73},-3}},
-	{46968,	"WARRIOR,AOECC",1,--Ударная волна
+	{46968,	"WARRIOR,AOECC",1,
 		{46968,40,2},
 		isTalent=true,cdDiff={339948,{-5,-6,-6,-7,-7,-8,-8,-9,-9,-10,-10,-11,-11,-12,-12},440992,-5},
 		CLEU_PREP=[[
@@ -11662,85 +11550,85 @@ module.db.AllSpells = {
 				end
 			end
 		]]},
-	{23920,	"WARRIOR,DEFTANK",4,--Отражение заклинаний
+	{23920,	"WARRIOR,DEFTANK",4,
 		nil,{23920,25,0},{23920,25,0},{23920,20,0},
 		isTalent=true,cdDiff={391271,"*0.95"}},
-	{260708,"WARRIOR,DPS",3,--Размашистые удары
+	{260708,"WARRIOR,DPS",3,
 		nil,{260708,30,15},nil,nil},
-	{355,	"WARRIOR,TAUNT",5,--Провокация
+	{355,	"WARRIOR,TAUNT",5,
 		{355,8,0},nil,nil,nil,
 		hideWithTalent=205800},
-	{46924,	"WARRIOR,DPS",3,--Вихрь клинков
+	{46924,	"WARRIOR,DPS",3,
 		nil,nil,{46924,60,4},nil,
 		isTalent=true},
-	{262228,"WARRIOR,DPS",3,--Смертельное спокойствие
+	{262228,"WARRIOR,DPS",3,
 		nil,{262228,60,6},nil,nil,
 		isTalent=true},
-	{118000,"WARRIOR",3,--Рев дракона
+	{118000,"WARRIOR",3,
 		nil,nil,{118000,30,0},{118000,30,0},
 		isTalent=true},
-	{202168,"WARRIOR,DEF",3,--Верная победа
+	{202168,"WARRIOR,DEF",3,
 		{202168,25,0},nil,nil,nil,
 		isTalent=true},
-	{228920,"WARRIOR,DPS",3,--Опустошитель
+	{228920,"WARRIOR,DPS",3,
 		{228920,90,10},nil,nil,nil,
 		isTalent=true,hasCharges=382953,reduceCdAfterCast={{1715,152278,72},-0.5,{184367,152278,72},-4,{1464,152278,72},-1,{330334,152278,72},-1.5,{2565,152278,72},-1.5,{190456,152278,72},-3,{163201,152278,72},-1.5}},
-	{280772,"WARRIOR",3,--Прорыв блокады
+	{280772,"WARRIOR",3,
 		nil,nil,{280772,30,10},nil,
 		isTalent=true},
-	{260643,"WARRIOR",3,--Рассекатель черепов
+	{260643,"WARRIOR",3,
 		nil,{260643,21,0},nil,nil,
 		isTalent=true,changeCdWithHaste=true},
-	{107570,"WARRIOR,CC",3,--Удар громовержца
+	{107570,"WARRIOR,CC",3,
 		{107570,30,0},nil,nil,nil,
 		isTalent=true,cdDiff={391271,"*0.95"},cdDiff={436162,10}},
-	{262161,"WARRIOR,DPS",3,--Миротворец
+	{262161,"WARRIOR,DPS",3,
 		nil,{262161,45,10},nil,nil,
 		isTalent=true},
-	{329038,"WARRIOR,PVP",3,--Кровавая ярость
+	{329038,"WARRIOR,PVP",3,
 		nil,nil,{329038,20,4},nil,
 		isTalent=true},
-	{213871,"WARRIOR,PVP",3,--Телохранитель
+	{213871,"WARRIOR,PVP",3,
 		nil,nil,nil,{213871,15,0},
 		isTalent=true},
-	{199261,"WARRIOR,PVP",3,--Инстинкт смерти
+	{199261,"WARRIOR,PVP",3,
 		nil,nil,{199261,4,0},nil,
 		isTalent=true},
-	{236077,"WARRIOR,PVP",3,--Обезоруживание
+	{236077,"WARRIOR,PVP",3,
 		{236077,45,5},nil,nil,nil,
 		isTalent=true},
-	{206572,"WARRIOR,PVP",3,--Рывок дракона
+	{206572,"WARRIOR,PVP",3,
 		nil,nil,nil,{206572,45,0},
 		isTalent=true},
-	{236273,"WARRIOR,PVP",3,--Дуэль
+	{236273,"WARRIOR,PVP",3,
 		nil,{236273,60,8},nil,nil,
 		isTalent=true},
-	{205800,"WARRIOR,PVP",3,--Угнетатель
+	{205800,"WARRIOR,PVP",3,
 		nil,nil,nil,{205800,20,0},
 		isTalent=true},
-	{198817,"WARRIOR,PVP",3,--Заточка клинка
+	{198817,"WARRIOR,PVP",3,
 		nil,{198817,30,0},nil,nil,
 		isTalent=true},
-	{236320,"WARRIOR,PVP",3,--Боевое знамя
+	{236320,"WARRIOR,PVP",3,
 		nil,{236320,90,15},nil,nil,
 		isTalent=true},
-	{436358,"WARRIOR",3,--Demolish
+	{436358,"WARRIOR",3,
 		{436358,45,0},
 		isTalent=true},
 
 
 
 
-	{391054,"PALADIN,RES",1,--Заступничество
+	{391054,"PALADIN,RES",1,
 		{391054,600,0},nil,nil,nil,
 		isBattleRes=true},
-	{31850,	"PALADIN,DEFTANK",4,--Ревностный защитник
+	{31850,	"PALADIN,DEFTANK",4,
 		nil,nil,{31850,120,8},nil,
 		isTalent=true,cdDiff={114154,"*0.7"},reduceCdAfterCast={{53600,340023},{-1,-1.1,-1.2,-1.3,-1.4,-1.5,-1.6,-1.7,-1.8,-1.9,-2,-2.1,-2.2,-2.3,-2.4},{85673,385422},{-1,-2},{53600,385422},{-1,-2},{85256,385422},{-1,-2},{53385,385422},{-1,-2},{215661,385422},{-1,-2}},increaseDurAfterCast={{53600,340023},2},changeCdAfterAuraFullDur={{31850,337838},"*0.6"}},
-	{31821,	"PALADIN,RAID",1,--Владение аурами
+	{31821,	"PALADIN,RAID",1,
 		nil,{31821,180,8},nil,nil,
 		isTalent=true,cdDiff={199324,-60,392911,-30}},
-	{31935,	"PALADIN,KICK",3,--Щит мстителя
+	{31935,	"PALADIN,KICK",3,
 		nil,nil,{31935,15,0},nil,
 		isTalent=true,changeCdWithHaste=true,changeCdWithAura={327193,"*0.25"},
 		CLEU_PREP=[[
@@ -11759,28 +11647,28 @@ module.db.AllSpells = {
 			end
 		]]
 		},
-	{31884,	"PALADIN,RAID,DPS",1,--Гнев карателя
+	{31884,	"PALADIN,RAID,DPS",1,
 		nil,{31884,120,20},{31884,120,20},{31884,60,20},
 		durationDiff={231895,10,286229,5,406872,3,53376,"*1.25"},cdDiff={231895,60,296320,"*0.80"},sameSpell={31884,231895,389539},sameTalent={231895},hideWithTalent={216331,458359},icon="Interface\\Icons\\spell_holy_avenginewrath",reduceCdAfterCast={{53600,204074},-2,{85673,204074},-2,{53600,204074},-2,{85256,204074},-2,{53385,204074},-2,{215661,204074},-2},increaseDurAfterCast={{24275,391142},1,{24275,337594},1,{24275,332806},3}},
-	{1044,	"PALADIN,DEFTAR",2,--Благословенная свобода
+	{1044,	"PALADIN,DEFTAR",2,
 		{1044,25,8},nil,nil,nil,
 		isTalent=true,hasCharges=199454,reduceCdAfterCast={{85256,337600},-3,{85222,337600},-3,{85673,337600},-3,{53385,337600},-3,{152262,337600},-3,{53600,337600},-3}},
-	{1022,	"PALADIN,DEFTAR",2,--Благословение защиты
+	{1022,	"PALADIN,DEFTAR",2,
 		{1022,300,10},nil,nil,nil,
 		isTalent=true,hasCharges=199454,cdDiff={384909,-60,216853,"*0.67",378425,"*0.85"},sameSpell={1022,204018},icon="Interface\\Icons\\spell_holy_sealofprotection",reduceCdAfterCast={{85256,337600},-3,{85222,337600},-3,{85673,337600},-3,{53385,337600},-3,{152262,337600},-3,{53600,337600},-3}},
-	{6940,	"PALADIN,DEFTAR",2,--Жертвенное благословение
+	{6940,	"PALADIN,DEFTAR",2,
 		{6940,120,12},nil,nil,nil,
 		isTalent=true,cdDiff={384820,-60,216853,"*0.67"},durationDiff={199452,-6},stopDurWithAuraFade=6940,reduceCdAfterCast={{85256,337600},-3,{85222,337600},-3,{85673,337600},-3,{53385,337600},-3,{152262,337600},-3,{53600,337600},-3}},
-	{4987,	"PALADIN,DISPEL",5,--Очищение
+	{4987,	"PALADIN,DISPEL",5,
 		nil,{4987,8,0},nil,nil,
 		isDispel=true},
-	{213644,"PALADIN,DISPEL",5,--Очищение от токсинов
+	{213644,"PALADIN,DISPEL",5,
 		nil,nil,{213644,8,0},{213644,8,0},
 		isTalent=true,isDispel=true},
-	{498,	"PALADIN,DEF",4,--Божественная защита
+	{498,	"PALADIN,DEF",4,
 		nil,{498,60,8},nil,{403876,60,8},
 		cdDiff={114154,"*0.7"},icon=524353},
-	{642,	"PALADIN,DEF",2,--Божественный щит
+	{642,	"PALADIN,DEF",2,
 		{642,300,8},nil,nil,nil,
 		cdDiff={114154,"*0.7",332542,"*0.4",378425,"*0.85"},stopDurWithAuraFade=642,reduceCdAfterCast={{85673,385422},{-1,-2},{53600,385422},{-1,-2},{85256,385422},{-1,-2},{53385,385422},{-1,-2},{215661,385422},{-1,-2}},
 		CLEU_PREP = [[
@@ -11798,10 +11686,10 @@ module.db.AllSpells = {
 				end
 			end
 		]]},
-	{190784,"PALADIN,MOVE",4,--Божественный скакун
+	{190784,"PALADIN,MOVE",4,
 		{190784,45,4},nil,nil,nil,
 		isTalent=true,hasCharges=230332,cdDiff={469409,"*0.8"},durationDiff={432990,2,376996,2,335424,3,199542,2,339268,{"*1.50","*1.55","*1.60","*1.65","*1.70","*1.75","*1.80","*1.85","*1.90","*1.95","*2.00","*2.05","*2.10","*2.15","*2.20"},469409,"*0.6"},ignoreUseWithAura=375253,changeCdWithAura={381752,"*0.85"}},
-	{86659,	"PALADIN,DEFTANK",4,--Защитник древних королей
+	{86659,	"PALADIN,DEFTANK",4,
 		nil,nil,{86659,300,8},nil,
 		isTalent=true,cdDiff={340030,{-15,-16.5,-18,-19.5,-21,-22.5,-24,-25.5,-27,-28.5,-30,-31.5,-33,-34.5,-36}},hideWithTalent=228049,sameSpell={86659,212641},reduceCdAfterCast={{53600,204074},-2,{85673,204074},-2,{53600,204074},-2,{85256,204074},-2,{53385,204074},-2,{215661,204074},-2},
 		CLEU_SPELL_DAMAGE=[[
@@ -11813,10 +11701,10 @@ module.db.AllSpells = {
 				end
 			end
 		]]},
-	{853,	"PALADIN",3,--Молот правосудия
+	{853,	"PALADIN",3,
 		{853,45,6},nil,nil,nil,
 		cdDiff={234299,-15}},
-	{183218,"PALADIN",3,--Преграждающая длань
+	{183218,"PALADIN",3,
 		nil,nil,nil,{183218,30,10},
 		CLEU_PREP=[[
 			handOfHind_var = {}
@@ -11835,10 +11723,10 @@ module.db.AllSpells = {
 				end
 			end
 		]]},
-	{62124,	"PALADIN,TAUNT",5,--Длань расплаты
+	{62124,	"PALADIN,TAUNT",5,
 		{62124,8,0},nil,nil,nil,
 		hideWithTalent=207028},
-	{20473,	"PALADIN",3,--Шок небес
+	{20473,	"PALADIN",3,
 		nil,{20473,9.5,0},nil,nil,
 		cdDiff={332401,-1.5,53376,{"*0.8",31884}},changeCdWithHaste=true,reduceCdAfterCast={{35395,196926},-1},
 		CLEU_SPELL_AURA_REMOVED=[[
@@ -11849,7 +11737,7 @@ module.db.AllSpells = {
 				end
 			end
 		]]},
-	{633,	"PALADIN,DEFTAR",2,--Возложение рук
+	{633,	"PALADIN,DEFTAR",2,
 		{633,600,0},nil,nil,nil,
 		isTalent=true,cdDiff={114154,"*0.7",378425,"*0.85"},reduceCdAfterCast={{85673,392928},-3,{53600,392928},-3,{85256,392928},-3,{53385,392928},-3,{85673,414720},-4.5,{53600,414720},-4.5,{85256,414720},-4.5,{53385,414720},-4.5,{85222,414720},-4.5},
 		CLEU_SPELL_HEAL=[[
@@ -11869,7 +11757,7 @@ module.db.AllSpells = {
 				end
 			end
 		]]},
-	{96231,	"PALADIN,KICK",5,--Укор
+	{96231,	"PALADIN,KICK",5,
 		{96231,15,0},nil,nil,nil,
 		isTalent=true,
 		CLEU_SPELL_INTERRUPT=[[
@@ -11884,37 +11772,37 @@ module.db.AllSpells = {
 				end
 			end
 		]]},
-	{184662,"PALADIN,DEF",4,--Щит возмездия
+	{184662,"PALADIN,DEF",4,
 		nil,nil,nil,{184662,90,15},
 		isTalent=true,cdDiff={114154,"*0.7"},stopDurWithAuraFade=184662},
-	{10326,	"PALADIN,CC",3,--Изгнание зла
+	{10326,	"PALADIN,CC",3,
 		{10326,15,40},nil,nil,nil,
 		isTalent=true},
-	{255937,"PALADIN,DPS",3,--Испепеляющий след
+	{255937,"PALADIN,DPS",3,
 		nil,nil,nil,{255937,30,0},
 		isTalent=true,hideWithTalent=384052},
-	{383469,"PALADIN,DPS",3,--Светозарный указ
+	{383469,"PALADIN,DPS",3,
 		nil,nil,nil,{383469,15,0},
 		isTalent=true},
-	{375576,"PALADIN,DPS",3,--Божественный благовест
+	{375576,"PALADIN,DPS",3,
 		{375576,60,0},nil,nil,nil,
 		isTalent=true,cdDiff={379391,-15}},
-	{343527,"PALADIN,DPS",3,--Смертный приговор
+	{343527,"PALADIN,DPS",3,
 		nil,nil,nil,{343527,30,8},
 		isTalent=true,increaseDurAfterCast={{85256,384162},1},durationDiff={406940,4}},
-	{216331,"PALADIN,RAID",1,--Рыцарь-мститель
+	{216331,"PALADIN,RAID",1,
 		nil,{216331,60,12},nil,nil,
 		isTalent=true},
-	{200025,"PALADIN",3,--Частица добродетели
+	{200025,"PALADIN",3,
 		nil,{200025,15,8},nil,nil,
 		isTalent=true},
-	{223306,"PALADIN",3,--Дарование веры
+	{223306,"PALADIN",3,
 		nil,{223306,12,5},nil,nil,
 		isTalent=true},
-	{148039,"PALADIN",3,--Барьер веры
+	{148039,"PALADIN",3,
 		nil,{148039,30,0},nil,nil,
 		isTalent=true},
-	{200652,"PALADIN,HEAL",3,--Избавление Тира
+	{200652,"PALADIN,HEAL",3,
 		nil,{200652,90,10},nil,nil,
 		isTalent=true,
 		CLEU_PREP=[[
@@ -11954,40 +11842,40 @@ module.db.AllSpells = {
 				end
 			end
 		]]},
-	{388007,"PALADIN",3,--Благословение лета
+	{388007,"PALADIN",3,
 		nil,{388007,45,0},nil,nil,
 		isTalent=true,sameSpell={388007,388010,388011,388013}},
-	{204018,"PALADIN,DEFTAR",2,--Благословение защиты от заклинаний
+	{204018,"PALADIN,DEFTAR",2,
 		nil,nil,{204018,300,10},nil,
 		isTalent=true,cdDiff={384909,-60,216853,"*0.67",378425,"*0.85"},sameSpell={1022,204018},reduceCdAfterCast={{85256,337600},-3,{85222,337600},-3,{85673,337600},-3,{53385,337600},-3,{152262,337600},-3,{53600,337600},-3}},
-	{115750,"PALADIN",3,--Слепящий свет
+	{115750,"PALADIN",3,
 		{115750,90,0},nil,nil,nil,
 		isTalent=true,cdDiff={469325,-15}},
-	{205191,"PALADIN",3,--Око за око
+	{205191,"PALADIN",3,
 		nil,nil,nil,{205191,60,10},
 		isTalent=true},
-	{343721,"PALADIN",3,--Последний расчет
+	{343721,"PALADIN",3,
 		nil,nil,nil,{343721,60,8},
 		isTalent=true,durationDiff={406940,4}},
-	{105809,"PALADIN,HEAL,DPS",3,--Святой каратель
+	{105809,"PALADIN,HEAL,DPS",3,
 		{105809,180,20},nil,nil,nil,
 		isTalent=true},
-	{114165,"PALADIN,HEAL",3,--Божественная призма
+	{114165,"PALADIN,HEAL",3,
 		nil,{114165,30,0},nil,nil,
 		isTalent=true},
-	{114158,"PALADIN,HEAL",3,--Молот Света
+	{114158,"PALADIN,HEAL",3,
 		nil,{114158,60,14},nil,nil,
 		isTalent=true},
-	{327193,"PALADIN,DEFTANK",3,--Минута славы
+	{327193,"PALADIN,DEFTANK",3,
 		nil,nil,{327193,90,15},nil,
 		isTalent=true},
-	{387174,"PALADIN,DEFTANK",3,--Око Тира
+	{387174,"PALADIN,DEFTANK",3,
 		nil,nil,{387174,60,9},nil,
 		isTalent=true,cdDiff={405757,"*0.67"}},
-	{378974,"PALADIN",3,--Бастион Света
+	{378974,"PALADIN",3,
 		nil,nil,{378974,120,0},nil,
 		isTalent=true},
-	{20066,	"PALADIN,CC",3,--Покаяние
+	{20066,	"PALADIN,CC",3,
 		{20066,15,0},nil,nil,nil,
 		isTalent=true,cdDiff={469325,-15}},
 	{414273,"PALADIN",3,
@@ -11996,19 +11884,19 @@ module.db.AllSpells = {
 	{198034,"PALADIN",3,
 		nil,nil,nil,{198034,120,0},
 		isTalent=true},
-	{210256,"PALADIN,PVP",3,--Благословение святилища
+	{210256,"PALADIN,PVP",3,
 		nil,nil,nil,{210256,60,5},
 		isTalent=true},
-	{236186,"PALADIN,PVP",3,--Очищающий свет
+	{236186,"PALADIN,PVP",3,
 		nil,nil,{236186,4,0},{236186,4,0},
 		isTalent=true,isDispel=true},
-	{228049,"PALADIN,PVP",3,--Страж забытой королевы
+	{228049,"PALADIN,PVP",3,
 		nil,nil,{228049,300,10},nil,
 		isTalent=true},
-	{207028,"PALADIN,PVP",3,--Инквизиция
+	{207028,"PALADIN,PVP",3,
 		nil,nil,{207028,20,0},nil,
 		isTalent=true},
-	{215652,"PALADIN,PVP",3,--Щит добродетели
+	{215652,"PALADIN,PVP",3,
 		nil,nil,{215652,45,0},nil,
 		isTalent=true},
 	{410126,"PALADIN,PVP",3,
@@ -12020,16 +11908,16 @@ module.db.AllSpells = {
 
 
 
-	{186257,"HUNTER,MOVE",4,--Дух гепарда
+	{186257,"HUNTER,MOVE",4,
 		{186257,180,12},nil,nil,nil,
 		durationDiff={339558,3},cdDiff={266921,-30,339558,{-16,-17,-18,-19,-20,-21,-22,-23,-24,-25,-26,-27,-28,-29,-30},336742,"*0.65",203235,"*0.5"},ignoreUseWithAura=375238,changeCdWithAura={381749,"*0.85"}},
-	{186289,"HUNTER",3,--Дух орла
+	{186289,"HUNTER",3,
 		nil,nil,nil,{186289,90,15},
 		isTalent=true,cdDiff={266921,-30,336742,"*0.65"}},
-	{186265,"HUNTER,DEF",4,--Дух черепахи
+	{186265,"HUNTER,DEF",4,
 		{186265,180,8},nil,nil,nil,
 		cdDiff={266921,-30,339377,{-10,-11.5,-13,-14.5,-16,-17.5,-19,-20.5,-23,-24.5,-26,-27.5,-29,-30.5,-32},336742,"*0.65"},stopDurWithAuraFade=186265,reduceCdAfterCast={{19434,248443},-20}},
-	{193530,"HUNTER,DPS",3,--Дух дикой природы
+	{193530,"HUNTER,DPS",3,
 		nil,{193530,120,20},nil,nil,
 		isTalent=true,cdDiff={296320,"*0.80",336742,"*0.65"},
 		CLEU_SPELL_DAMAGE=[[
@@ -12046,13 +11934,13 @@ module.db.AllSpells = {
 				end
 			end
 		]]},
-	{359844,"HUNTER,DPS",3,--Зов дикой природы
+	{359844,"HUNTER,DPS",3,
 		nil,{359844,120,20},nil,nil,
 		isTalent=true,cdDiff={{1236370,nil,44},-60}},
-	{19574,	"HUNTER,DPS",3,--Звериный гнев
+	{19574,	"HUNTER,DPS",3,
 		nil,{19574,90,15},nil,nil,
 		isTalent=true,reduceCdAfterCast={{217200,231548},-12}},
-	{186387,"HUNTER",3,--Взрывной выстрел
+	{186387,"HUNTER",3,
 		{186387,30,0},
 		isTalent=true,
 		CLEU_PREP = [[
@@ -12072,10 +11960,10 @@ module.db.AllSpells = {
 				end
 			end
 		]]},
-	{147362,"HUNTER,KICK",3,--Встречный выстрел
+	{147362,"HUNTER,KICK",3,
 		nil,{147362,24,0},{147362,24,0},nil,
 		isTalent=true,cdDiff={388039,-2}},
-	{781,	"HUNTER,DEF",4,--Отрыв
+	{781,	"HUNTER,DEF",4,
 		{781,20,0},nil,nil,nil,
 		CLEU_PREP=[[
 			hunter_trap_var = {tar={},steel={},expl={}}
@@ -12123,90 +12011,90 @@ module.db.AllSpells = {
 				end
 			end
 		]]},
-	{109304,"HUNTER,DEF",3,--Живость
+	{109304,"HUNTER,DEF",3,
 		{109304,120,0},nil,nil,nil,
 		cdDiff={287938,-15},reduceCdAfterCast={{34026,270581},-3,{212431,270581},-2,{186270,270581},-3,{259391,270581},-1.5,{342049,270581},-4,{259489,270581},-5,{1513,270581},-2.5,{212436,270581},-3,{186387,270581},-1,{120360,270581},-6,{320976,270581},-1,{19434,270581},-3.5,{257620,270581},-3,{185358,270581},-4,{187708,270581},-3.5,{193455,270581},-3.5,{195645,270581},-2,{2643,270581},-4,{131894,270581},-3,{259387,270581},-3,{53351,270581},-1}},
-	{5384,	"HUNTER,DEF",3,--Притвориться мертвым
+	{5384,	"HUNTER,DEF",3,
 		{5384,30,0},nil,nil,nil,
 		cdDiff={336747,-15}},
-	{1543,	"HUNTER",3,--Осветительная ракета
+	{1543,	"HUNTER",3,
 		{1543,20,0},nil,nil,nil},
-	{187650,"HUNTER,CC",3,--Замораживающая ловушка
+	{187650,"HUNTER,CC",3,
 		{187650,30,0},nil,nil,nil,
 		cdDiff={343247,-5}},
-	{190925,"HUNTER,MOVE",3,--Гарпун
+	{190925,"HUNTER,MOVE",3,
 		nil,nil,nil,{190925,30,0},
 		isTalent=true,cdDiff={265895,-10}},
-	{19577,	"HUNTER,CC",3,--Устрашение
+	{19577,	"HUNTER,CC",3,
 		{19577,60,5},
 		isTalent=true,cdDiff={459507,-10},reduceCdAfterCast={{34026,459533,253},-0.5,{19434,459533,254},-0.5,{259495,459533,255},-0.5}},
-	{34477,	"HUNTER",3,--Перенаправление
+	{34477,	"HUNTER",3,
 		{34477,30,0},
 		isTalent=true,cdDiff={248518,15,459546,-5}},
-	{187707,"HUNTER,KICK",3,--Намордник
+	{187707,"HUNTER,KICK",3,
 		nil,nil,nil,{187707,15,0},
 		isTalent=true,cdDiff={388039,-2}},
-	{257044,"HUNTER",3,--Быстрая стрельба
+	{257044,"HUNTER",3,
 		nil,nil,{257044,20,0},nil,
 		isTalent=true,cdDiff={400472,"*0.9",288613,{"*0.3",288613}}},
-	{187698,"HUNTER",3,--Смоляная ловушка
+	{187698,"HUNTER",3,
 		{187698,30,0},
 		isTalent=true,cdDiff={343247,-5}},
-	{19801,	"HUNTER,UTIL",3,--Усмиряющий выстрел
+	{19801,	"HUNTER,UTIL",3,
 		{19801,10,0},
 		isTalent=true},
-	{288613,"HUNTER,DPS",3,--Меткий выстрел
+	{288613,"HUNTER,DPS",3,
 		nil,nil,{288613,120,15},nil,
 		isTalent=true,durationDiff={336849,3,339920,{"*1.20","*1.22","*1.24","*1.27","*1.29","*1.31","*1.33","*1.36","*1.38","*1.40","*1.42","*1.44","*1.46","*1.48","*1.50"},389449,3},cdDiff={260404,-30,203129,-20,{1236370,nil,44},-60,296320,"*0.80",336742,"*0.65"}},
-	{131894,"HUNTER",3,--Стая воронов
+	{131894,"HUNTER",3,
 		nil,{131894,60,15},nil,nil,
 		isTalent=true},
-	{120360,"HUNTER",3,--Шквал
+	{120360,"HUNTER",3,
 		{120360,20,3},
 		isTalent=true,cdDiff={459800,40}},
-	{109248,"HUNTER,CC",3,--Связующий выстрел
+	{109248,"HUNTER,CC",3,
 		{109248,45,0},nil,nil,nil,
 		isTalent=true,reduceCdAfterCast={{34026,459533,253},-0.5,{19434,459533,254},-0.5,{259495,459533,255},-0.5}},
-	{321530,"HUNTER",3,--Кровопролитие
+	{321530,"HUNTER",3,
 		nil,{321530,60,18},nil,nil,
 		isTalent=true},
-	{199483,"HUNTER,DEF",3,--Камуфляж
+	{199483,"HUNTER,DEF",3,
 		{199483,60,0},nil,nil,nil,
 		isTalent=true},
-	{259391,"HUNTER",3,--Шакрамы
+	{259391,"HUNTER",3,
 		nil,nil,nil,{259391,20,0},
 		isTalent=true},
-	{53209,	"HUNTER",3,--Выстрел химеры
+	{53209,	"HUNTER",3,
 		nil,{53209,15,0},nil,nil,
 		isTalent=true,changeCdWithHaste=true},
-	{212431,"HUNTER",3,--Разрывной выстрел
+	{212431,"HUNTER",3,
 		{212431,30,0},
 		isTalent=true},
-	{269751,"HUNTER",3,--Обходной удар
+	{269751,"HUNTER",3,
 		nil,nil,nil,{269751,30,0},
 		isTalent=true},
-	{360966,"HUNTER",3,--Острие копья
+	{360966,"HUNTER",3,
 		nil,nil,nil,{360966,90,0},
 		isTalent=true,cdDiff={378962,-30}},
-	{162488,"HUNTER",3,--Капкан
+	{162488,"HUNTER",3,
 		{162488,30,0},
 		isTalent=true,cdDiff={343247,-5}},
-	{260243,"HUNTER",3,--Беглый огонь
+	{260243,"HUNTER",3,
 		nil,nil,{260243,45,6},nil,
 		isTalent=true},
-	{205691,"HUNTER,PVP",3,--Ужасный зверь: василиск
+	{205691,"HUNTER,PVP",3,
 		nil,{205691,120,30},nil,nil,
 		isTalent=true},
-	{208652,"HUNTER,PVP",3,--Ужасный зверь: ястреб
+	{208652,"HUNTER,PVP",3,
 		nil,{208652,30,10},nil,nil,
 		isTalent=true},
-	{236776,"HUNTER",3,--Фугасная ловушка
+	{236776,"HUNTER",3,
 		{236776,40,0},
 		isTalent=true,cdDiff={343247,-5}},
-	{212640,"HUNTER,PVP",3,--Целебная повязка
+	{212640,"HUNTER,PVP",3,
 		nil,nil,nil,{212640,25,0},
 		isTalent=true},
-	{213691,"HUNTER",3,--Ошеломляющий выстрел
+	{213691,"HUNTER",3,
 		{213691,30,0},
 		isTalent=true,		
 		CLEU_PREP = [[
@@ -12226,42 +12114,42 @@ module.db.AllSpells = {
 				end
 			end
 		]]},
-	{203155,"HUNTER,PVP",3,--Снайперский выстрел
+	{203155,"HUNTER,PVP",3,
 		nil,nil,{203155,10,0},nil,
 		isTalent=true},
-	{212638,"HUNTER,PVP",3,--Сеть следопыта
+	{212638,"HUNTER,PVP",3,
 		nil,nil,nil,{212638,25,0},
 		isTalent=true},
-	{53480,	"HUNTER,PVP",3,--Рев жертвенности
+	{53480,	"HUNTER,PVP",3,
 		{53480,60,12},nil,nil,nil,
 		isTalent=true},
-	{264735,"HUNTER",3,--Survival of the Fittest
+	{264735,"HUNTER",3,
 		{264735,120,6},
 		isTalent=true,cdDiff={388039,-30},durationDiff={388039,2},hasCharges=459450},
-	{360952,"HUNTER",3,--Coordinated Assault
+	{360952,"HUNTER",3,
 		nil,nil,nil,{360952,120,20},
 		isTalent=true},
-	{462031,"HUNTER",3,--Implosive Trap
+	{462031,"HUNTER",3,
 		{462031,60,0},
 		isTalent=true},
-	{474421,"HUNTER",3,--Intimidation
+	{474421,"HUNTER",3,
 		nil,nil,{474421,60,0},
 		isTalent=true},
 
 
 
-	{13750,	"ROGUE,DPS",3,--Выброс адреналина
+	{13750,	"ROGUE,DPS",3,
 		nil,nil,{13750,180,20},nil,
 		isTalent=true,cdDiff={{1236403,nil,52},-30,296320,"*0.80"}},
-	{315341,"ROGUE",3,--Промеж глаз
+	{315341,"ROGUE",3,
 		nil,nil,{315341,45,0},nil},
-	{13877,	"ROGUE",3,--Шквал клинков
+	{13877,	"ROGUE",3,
 		nil,nil,{13877,30,12},nil,
 		isTalent=true,durationDiff={272026,3}},
-	{2094,	"ROGUE,CC",3,--Ослепление
+	{2094,	"ROGUE,CC",3,
 		{2094,120,0},
 		isTalent=true,cdDiff={256165,"*0.75",200733,"*0.5"}},
-	{31224,	"ROGUE,DEF",4,--Плащ теней
+	{31224,	"ROGUE,DEF",4,
 		{31224,120,5},
 		isTalent=true,durationDiff={457022,2},
 		CLEU_SPELL_INTERRUPT=[[
@@ -12275,12 +12163,12 @@ module.db.AllSpells = {
 				end
 			end
 		]]},
-	{185311,"ROGUE,DEF",4,--Алый фиал
+	{185311,"ROGUE,DEF",4,
 		{185311,30,6},nil,nil,nil},
-	{1725,	"ROGUE",3,--Отвлечение
+	{1725,	"ROGUE",3,
 		{1725,30,10},nil,nil,nil,
 		cdDiff={441429,60}},
-	{5277,	"ROGUE,DEF",4,--Ускользание
+	{5277,	"ROGUE,DEF",4,
 		{5277,120,10},
 		isTalent=true,
 		CLEU_SPELL_MISSED=[[
@@ -12294,26 +12182,26 @@ module.db.AllSpells = {
 				end
 			end
 		]]},
-	{1966,	"ROGUE,DEF",4,--Уловка
+	{1966,	"ROGUE,DEF",4,
 		{1966,15,6},
 		isTalent=true,hasCharges=423647,cdDiff={354825,"0.8"}},
-	{1776,	"ROGUE,CC",3,--Парализующий удар
+	{1776,	"ROGUE,CC",3,
 		{1776,25,0},
 		isTalent=true},
-	{195457,"ROGUE,MOVE",3,--Абордажный крюк
+	{195457,"ROGUE,MOVE",3,
 		nil,nil,{195457,45,0},nil,
 		isTalent=true,cdDiff={256188,-15,341531,"*0.9"}},
-	{1766,	"ROGUE,KICK",5,--Пинок
+	{1766,	"ROGUE,KICK",5,
 		{1766,15,0},nil,nil,nil},
-	{408,	"ROGUE,CC",3,--Удар по почкам
+	{408,	"ROGUE,CC",3,
 		{408,30,0},nil,nil,nil},
-	{315508,"ROGUE",3,--Игра в кости
+	{315508,"ROGUE",3,
 		nil,nil,{315508,45,0},nil,
 		isTalent=true},
-	{381989,"ROGUE",3,--Призовая игра
+	{381989,"ROGUE",3,
 		nil,nil,{381989,360,0},nil,
 		isTalent=true},
-	{121471,"ROGUE,DPS",3,--Теневые клинки
+	{121471,"ROGUE,DPS",3,
 		nil,nil,nil,{121471,90,16},
 		isTalent=true,cdDiff={296320,"*0.80",354825,"0.8"},
 		CLEU_SPELL_ENERGIZE=[[
@@ -12327,7 +12215,7 @@ module.db.AllSpells = {
 				end
 			end
 		]]},
-	{36554,	"ROGUE,MOVE",4,--Шаг сквозь тень
+	{36554,	"ROGUE,MOVE",4,
 		{36554,30,2},
 		isTalent=true,hasCharges=1,cdDiff={341531,"*0.9",382503,"*0.8"},
 		CLEU_PREP=[[
@@ -12358,109 +12246,109 @@ module.db.AllSpells = {
 				end
 			end
 		]]},
-	{5938,	"ROGUE",3,--Отравляющий укол
+	{5938,	"ROGUE",3,
 		{5938,30,0},
 		isTalent=true},
-	{382245,"ROGUE",3,--Хладнокровие
+	{382245,"ROGUE",3,
 		{382245,45,0},
 		isTalent=true,startCdAfterAuraFade=382245},
-	{385616,"ROGUE",3,--Продолжительная отповедь
+	{385616,"ROGUE",3,
 		{385616,45,0},
 		isTalent=true},
-	{381623,"ROGUE,DPS",3,--Скорополоховый чай
+	{381623,"ROGUE,DPS",3,
 		{381623,60,6},
 		isTalent=true,hasCharges=1},
-	{114018,"ROGUE,UTIL",1,--Скрывающий покров
+	{114018,"ROGUE,UTIL",1,
 		{114018,360,15},nil,nil,nil,
 		cdDiff={423662,"*0.5",441415,"*0.9"},durationDiff={457063,5}},
-	{2983,	"ROGUE,MOVE",4,--Спринт
+	{2983,	"ROGUE,MOVE",4,
 		{2983,120,8},nil,nil,nil,
 		cdDiff={231691,-60,197000,"*0.5"},ignoreUseWithAura=375255,changeCdWithAura={381754,"*0.85"},durationDiff={423683,4,197000,"*0.5"}},
-	{212283,"ROGUE,DPS",3,--Символы смерти
+	{212283,"ROGUE,DPS",3,
 		nil,nil,nil,{212283,30,10},
 		cdDiff={394309,-5}},
-	{57934,	"ROGUE",3,--Маленькие хитрости
+	{57934,	"ROGUE",3,
 		{57934,30,6},
 		isTalent=true,startCdAfterAuraApply=59628},
-	{1856,	"ROGUE,DEF",4,--Исчезновение
+	{1856,	"ROGUE,DEF",4,
 		{1856,120,3},nil,nil,nil,
 		cdDiff={212081,-45,354825,"*0.8"},hasCharges=382513},
-	{271877,"ROGUE",3,--Натиск клинка
+	{271877,"ROGUE",3,
 		nil,nil,{271877,45,0},nil,
 		isTalent=true},
-	{343142,"ROGUE",3,--Клинки Ужаса
+	{343142,"ROGUE",3,
 		nil,nil,{343142,120,10},nil,
 		isTalent=true},
-	{196937,"ROGUE",3,--Призрачный удар
+	{196937,"ROGUE",3,
 		nil,nil,{196937,90,0},nil,
 		isTalent=true,cdDiff={{1236403,nil,52},-15}},
-	{51690,	"ROGUE,DPS",3,--Череда убийств
+	{51690,	"ROGUE,DPS",3,
 		nil,nil,{51690,180,0},nil,
 		isTalent=true},
-	{137619,"ROGUE,DPS",3,--Метка смерти
+	{137619,"ROGUE,DPS",3,
 		{137619,40,0},nil,nil,nil,
 		isTalent=true},
-	{280719,"ROGUE",3,--Тайный прием
+	{280719,"ROGUE",3,
 		nil,nil,nil,{280719,60,0},
 		isTalent=true,reduceCdAfterCast={195452,-5,408,-5,196819,-5,280719,-5}},
-	{277925,"ROGUE",3,--Торнадо из сюрикэнов
+	{277925,"ROGUE",3,
 		nil,nil,nil,{277925,60,4},
 		isTalent=true},
-	{425748,"ROGUE",3,--Exsanguinate
+	{425748,"ROGUE",3,
 		nil,{425748,60,10},nil,nil},
-	{213981,"ROGUE,PVP",3,--Хладнокровие
+	{213981,"ROGUE,PVP",3,
 		nil,nil,nil,{213981,60,0},
 		isTalent=true},
-	{269513,"ROGUE,PVP",3,--Смерть с небес
+	{269513,"ROGUE,PVP",3,
 		{269513,30,0},nil,nil,nil,
 		isTalent=true},
-	{207777,"ROGUE,PVP",3,--Долой оружие
+	{207777,"ROGUE,PVP",3,
 		nil,nil,{207777,45,0},nil,
 		isTalent=true},
-	{206328,"ROGUE,PVP",3,--Нейротоксин
+	{206328,"ROGUE,PVP",3,
 		nil,{206328,45,0},nil,nil,
 		isTalent=true},
-	{198529,"ROGUE,PVP",3,--Кража доспехов
+	{198529,"ROGUE,PVP",3,
 		nil,nil,{198529,120,0},nil,
 		isTalent=true},
-	{207736,"ROGUE,PVP",3,--Дуэль в тенях
+	{207736,"ROGUE,PVP",3,
 		nil,nil,nil,{207736,120,6},
 		isTalent=true},
-	{212182,"ROGUE,PVP",3,--Дымовая шашка
+	{212182,"ROGUE,PVP",3,
 		{212182,180,5},nil,nil,nil,
 		isTalent=true},
-	{360194,"ROGUE",3,--Метка смерти
+	{360194,"ROGUE",3,
 		nil,{360194,120,0},nil,nil,
 		isTalent=true,cdDiff={{1236403,nil,52},-30}},
-	{385408,"ROGUE",3,--Сепсис
+	{385408,"ROGUE",3,
 		{385408,90,10},
 		isTalent=true,changeCdBeforeAuraFullDur={385408,-30}},
-	{385627,"ROGUE",3,--Погибель королей
+	{385627,"ROGUE",3,
 		nil,{385627,60,0},
 		isTalent=true,cdDiff={{1236403,nil,52},-15}},
-	{384631,"ROGUE",3,--Флагелляция
+	{384631,"ROGUE",3,
 		nil,nil,nil,{323654,90,12},
 		isTalent=true},
 
 
-	{204883,"PRIEST",3,--Круг исцеления
+	{204883,"PRIEST",3,
 		nil,nil,{204883,15,0},nil,
 		changeCdWithHaste=true,cdDiff={390947,-3}},
-	{19236,	"PRIEST,DEF",4,--Молитва отчаяния
+	{19236,	"PRIEST,DEF",4,
 		{19236,90,0},nil,nil,nil,
 		cdDiff={238100,-20}},
-	{47585,	"PRIEST,DEF",4,--Слияние с Тьмой
+	{47585,	"PRIEST,DEF",4,
 		nil,nil,nil,{47585,120,6},
 		isTalent=true,cdDiff={288733,-30},durationDiff={453729,2}},
-	{64843,	"PRIEST,RAID",1,--Божественный гимн
+	{64843,	"PRIEST,RAID",1,
 		nil,nil,{64843,180,8},nil,
 		isTalent=true,cdDiff={419110,-60,296320,"*0.80"},changeDurWithHaste=true,stopDurWithAuraFade=64843},
-	{586,	"PRIEST,DEF",4,--Уход в тень
+	{586,	"PRIEST,DEF",4,
 		{586,30,10},nil,nil,nil,
 		cdDiff={329588,-10,390670,{-5,-10}},hideWithTalent=213602},
-	{47788,	"PRIEST,DEFTAR",2,--Оберегающий дух
+	{47788,	"PRIEST,DEFTAR",2,
 		nil,nil,{47788,180,10},nil,
-		isTalent=true,durationDiff={337811,2,440738,2,329693,"*1.80"},stopDurWithAuraFade=47788,--changeCdAfterAuraFullDur={{47788,200209},-110},
+		isTalent=true,durationDiff={337811,2,440738,2,329693,"*1.80"},stopDurWithAuraFade=47788,
 		CLEU_PREP = [[
 			spell47788_var = {}
 		]],CLEU_SPELL_CAST_SUCCESS=[[
@@ -12479,7 +12367,7 @@ module.db.AllSpells = {
 				spell47788_var[sourceGUID.."-"..(destGUID or "")] = true
 			end
 		]]},
-	{88625,	"PRIEST",3,--Слово Света: Наказание
+	{88625,	"PRIEST",3,
 		nil,nil,{88625,60,0},nil,
 		isTalent=true,cdDiff={1215275,-15},resetBy=200183,reduceCdAfterCast={{14914,336314},-4,{14914,390994},{-2,-4},585,-4,{585,196985},{-0.4,-0.8},{585,200183,nil,200183},-12,{585,338345},{-0.24,-0.352,-0.384,-0.416,-0.448,-0.48,-0.512,-0.544,-0.576,-0.608,-0.64,-0.672,-0.704,-0.736,-0.768},{585,338345,nil,200183},{-0.72,-1.056,-1.152,-1.248,-1.344,-1.44,-1.536,-1.632,-1.728,-1.824,-1.92,-2.016,-2.112,-2.208,-2.304}},
 		CLEU_SPELL_CAST_SUCCESS=[[
@@ -12490,22 +12378,22 @@ module.db.AllSpells = {
 				end
 			end
 		]]},
-	{34861,	"PRIEST",3,--Слово Света: Освящение
+	{34861,	"PRIEST",3,
 		nil,nil,{34861,60,0},nil,
 		isTalent=true,cdDiff={1215275,-15},resetBy=200183,hasCharges=235587,reduceCdAfterCast={32546,-3,{32546,196985},{-0.3,-0.6},{32546,200183,nil,200183},-9,{32546,338345},{-0.18,-0.264,-0.288,-0.312,-0.336,-0.36,-0.384,-0.408,-0.432,-0.456,-0.48,-0.504,-0.528,-0.552,-0.576},{32546,338345,nil,200183},{-0.54,-0.792,-0.864,-0.936,-1.008,-1.08,-1.152,-1.224,-1.296,-1.368,-1.44,-1.512,-1.584,-1.656,-1.728},139,-2,{139,196985},{-0.2,-0.4},{139,200183,nil,200183},-6,{139,338345},{-0.12,-0.176,-0.192,-0.208,-0.224,-0.24,-0.256,-0.272,-0.288,-0.304,-0.32,-0.336,-0.352,-0.368,-0.384},{139,338345,nil,200183},{-0.36,-0.528,-0.576,-0.624,-0.672,-0.72,-0.768,-0.816,-0.864,-0.912,-0.96,-1.008,-1.056,-1.104,-1.152},{204883,336314},-4,{204883,390994},{-2,-4},596,-6,{596,196985},{-0.6,-1.2},{596,200183,nil,200183},-18,{596,338345},{-0.36,-0.528,-0.576,-0.624,-0.672,-0.72,-0.768,-0.816,-0.864,-0.912,-0.96,-1.008,-1.056,-1.104,-1.152},{596,338345,nil,200183},{-1.08,-1.584,-1.728,-1.872,-2.016,-2.16,-2.304,-2.448,-2.592,-2.736,-2.88,-3.024,-3.168,-3.312,-3.456}}},
-	{2050,	"PRIEST,DEFTAR",3,--Слово Света: Безмятежность
+	{2050,	"PRIEST,DEFTAR",3,
 		nil,nil,{2050,60,0},nil,
 		isTalent=true,cdDiff={1215275,-15},hasCharges=235587,resetBy=200183,reduceCdAfterCast={32546,-3,{32546,196985},{-0.3,-0.6},{32546,200183,nil,200183},-9,{32546,338345},{-0.18,-0.264,-0.288,-0.312,-0.336,-0.36,-0.384,-0.408,-0.432,-0.456,-0.48,-0.504,-0.528,-0.552,-0.576},{32546,338345,nil,200183},{-0.54,-0.792,-0.864,-0.936,-1.008,-1.08,-1.152,-1.224,-1.296,-1.368,-1.44,-1.512,-1.584,-1.656,-1.728},2060,-6,{2060,196985},{-0.2,-0.4},{2060,200183,nil,200183},-18,{2060,338345},{-0.36,-0.528,-0.576,-0.624,-0.672,-0.72,-0.768,-0.816,-0.864,-0.912,-0.96,-1.008,-1.056,-1.104,-1.152},{2060,338345,nil,200183},{-1.08,-1.584,-1.728,-1.872,-2.016,-2.16,-2.304,-2.448,-2.592,-2.736,-2.88,-3.024,-3.168,-3.312,-3.456},{33076,336314},-4,{33076,390994},{-2,-4},2061,-6,{2061,196985},{-0.6,-1.2},{2061,200183,nil,200183},-18,{2061,338345},{-0.36,-0.528,-0.576,-0.624,-0.672,-0.72,-0.768,-0.816,-0.864,-0.912,-0.96,-1.008,-1.056,-1.104,-1.152},{2061,338345,nil,200183},{-1.08,-1.584,-1.728,-1.872,-2.016,-2.16,-2.304,-2.448,-2.592,-2.736,-2.88,-3.024,-3.168,-3.312,-3.456}}},
-	{73325,	"PRIEST,UTIL",2,--Духовное рвение
+	{73325,	"PRIEST,UTIL",2,
 		{73325,90,0},nil,nil,nil,
 		isTalent=true,hasCharges=336470,cdDiff={390620,-30,337678,{-20,-22,-24,-26,-28,-30,-32,-34,-36,-38,-40,-42,-44,-46,-48}},sameSpell={336471,73325},ignoreUseWithAura=375254,changeCdWithAura={381753,"*0.85"}},
-	{32375,	"PRIEST,DISPEL",1,--Массовое рассеивание
+	{32375,	"PRIEST,DISPEL",1,
 		{32375,120,0},nil,nil,nil,
 		isTalent=true,cdDiff={426438,-60}},
-	{33206,	"PRIEST,DEFTAR",2,--Подавление боли
+	{33206,	"PRIEST,DEFTAR",2,
 		nil,{33206,180,8},nil,nil,
 		isTalent=true,durationDiff={329693,"*1.80"},hasCharges=373035,reduceCdAfterCast={{17,373035},-3}},
-	{10060,	"PRIEST,UTIL",3,--Придание сил
+	{10060,	"PRIEST,UTIL",3,
 		{10060,120,20},nil,nil,nil,
 		isTalent=true,
 		CLEU_SPELL_CAST_SUCCESS=[[
@@ -12521,150 +12409,150 @@ module.db.AllSpells = {
 				end
 			end
 		]]},
-	{373481,"PRIEST",3,--Слово Силы: Жизнь
+	{373481,"PRIEST",3,
 		{373481,15,0},nil,nil,nil,
 		isTalent=true,cdDiff={440674,-3}},
-	{62618,	"PRIEST,RAID",1,--Слово силы: Барьер
+	{62618,	"PRIEST,RAID",1,
 		nil,{62618,180,10},nil,nil,
 		isTalent=true,cdDiff={197590,-90},hideWithTalent=271466,icon="Interface\\Icons\\spell_holy_powerwordbarrier"},
-	{194509,"PRIEST",3,--Слово силы: Сияние
+	{194509,"PRIEST",3,
 		nil,{194509,18,0},nil,nil,
 		isTalent=true,hasCharges=322115,cdDiff={390684,-5}},
-	{33076,	"PRIEST",3,--Молитва восстановления
+	{33076,	"PRIEST",3,
 		nil,nil,{33076,12,0},nil,
 		isTalent=true,changeCdWithHaste=true},
-	{8122,	"PRIEST,AOECC",3,--Ментальный крик
+	{8122,	"PRIEST,AOECC",3,
 		{8122,45,8},nil,nil,nil,
 		cdDiff={196704,-15},hideWithTalent=205369},
-	{527,	"PRIEST,DISPEL",5,--Очищение
+	{527,	"PRIEST,DISPEL",5,
 		nil,{527,8,0},{527,8,0},nil,
 		hasCharges=196439,isDispel=true},
-	{213634,"PRIEST,DISPEL",5,--Очищение от болезни
+	{213634,"PRIEST,DISPEL",5,
 		nil,nil,nil,{213634,8,0},
 		isTalent=true,isDispel=true},
-	{391109,"PRIEST,DPS",5,--Темное вознесение
+	{391109,"PRIEST,DPS",5,
 		nil,nil,nil,{391109,60,20},
 		isTalent=true},
-	{47536,	"PRIEST,HEAL",1,--Вознесение
+	{47536,	"PRIEST,HEAL",1,
 		nil,{47536,90,0},nil,nil,
 		isTalent=true,hideWithTalent=109964},
-	{32379,	"PRIEST",3,--Слово Тьмы: Смерть
+	{32379,	"PRIEST",3,
 		{32379,10,0},nil,nil,nil,
 		changeCdWithHaste=true},
-	{34433,	"PRIEST,DPS,HEAL",3,--Исчадие Тьмы
+	{34433,	"PRIEST,DPS,HEAL",3,
 		{34433,180,15},nil,nil,nil,
 		isTalent=true,cdDiff={296320,"*0.80",390770,"*0.5"},hideWithTalent=123040,reduceCdAfterCast={{47540,390770},-8,{8092,390770},-8},sameSpell={34433,451235}},
-	{15487,	"PRIEST,CC,KICK",3,--Безмолвие
+	{15487,	"PRIEST,CC,KICK",3,
 		nil,nil,nil,{15487,45,4},
 		isTalent=true,cdDiff={263716,-15}},
-	{64901,	"PRIEST,HEALUTIL",1,--Символ надежды
+	{64901,	"PRIEST,HEALUTIL",1,
 		nil,nil,{64901,180,4},nil,
 		isTalent=true,changeDurWithHaste=true,stopDurWithAuraFade=64901},
-	{15286,	"PRIEST,RAID",1,--Объятия вампира
+	{15286,	"PRIEST,RAID",1,
 		{15286,120,15},nil,nil,nil,
 		isTalent=true,durationDiff={329693,"*1.80"},cdDiff={199855,-30}},
-	{228260,"PRIEST,DPS",3,--Извержение Бездны
+	{228260,"PRIEST,DPS",3,
 		nil,nil,nil,{228260,120,0}},
-	{200183,"PRIEST,HEAL",3,--Прославление
+	{200183,"PRIEST,HEAL",3,
 		nil,nil,{200183,120,20},nil,
 		isTalent=true},
-	{372835,"PRIEST,HEAL",3,--Колодец Света
+	{372835,"PRIEST,HEAL",3,
 		nil,nil,{372835,120,0},nil,
 		isTalent=true,reduceCdAfterCast={{2050,372835},-3,{34861,372835},-3}},
-	{372760,"PRIEST,HEAL",3,--Божественное слово
+	{372760,"PRIEST,HEAL",3,
 		nil,nil,{372760,60,0},nil,
 		isTalent=true},
-	{121536,"PRIEST,MOVE",3,--Божественное перышко
+	{121536,"PRIEST,MOVE",3,
 		{121536,20,0},nil,nil,nil,
 		isTalent=true,hasCharges=1},
-	{205364,"PRIEST,CC",3,--Господство над разумом
+	{205364,"PRIEST,CC",3,
 		{205364,30,0},nil,nil,nil,
 		isTalent=true},
-	{108920,"PRIEST,AOECC",3,--Щупальца Бездны
+	{108920,"PRIEST,AOECC",3,
 		{108920,60,20},nil,nil,nil,
 		isTalent=true},
-	{110744,"PRIEST",3,--Божественная звезда
+	{110744,"PRIEST",3,
 		nil,{110744,15,0},{110744,15,0},{122121,15,0},
 		isTalent=true},
-	{472433,"PRIEST,HEAL",3,--Проповедь
+	{472433,"PRIEST,HEAL",3,
 		nil,{472433,90,0},nil,nil,
 		isTalent=true,sameSpell={246287,472433},sameTalent={246287,472433}},
-	{120517,"PRIEST",3,--Сияние
+	{120517,"PRIEST",3,
 		nil,{120517,60,0},{120517,60,0},{120644,60,0},
 		isTalent=true},
-	{265202,"PRIEST,RAID",1,--Слово Света: Спасение
+	{265202,"PRIEST,RAID",1,
 		nil,nil,{265202,720,0},nil,
 		isTalent=true,cdDiff={1215275,-15},reduceCdAfterCast={34861,-15,2050,-15,{34861,196985},{-1.5,-3},{2050,196985},{-1.5,-3}}},
-	{200174,"PRIEST",3,--Подчинитель разума
+	{200174,"PRIEST",3,
 		nil,nil,nil,{200174,60,15},
 		isTalent=true},
-	{123040,"PRIEST",3,--Подчинитель разума
+	{123040,"PRIEST",3,
 		nil,{123040,60,12},nil,nil,
 		isTalent=true,cdDiff={296320,"*0.80",390770,"*0.5"},reduceCdAfterCast={{585,390770},-4,{8092,390770},-4},sameSpell={123040,451235}},
-	{64044,	"PRIEST,CC",3,--Глубинный ужас
+	{64044,	"PRIEST,CC",3,
 		nil,nil,nil,{64044,45,4},
 		isTalent=true},
-	{263165,"PRIEST",3,--Поток Бездны
+	{263165,"PRIEST",3,
 		nil,nil,nil,{263165,30,3},
 		isTalent=true,cdDiff={373221,-15}},
-	{375901,"PRIEST,PVP",3,--Игры разума
+	{375901,"PRIEST,PVP",3,
 		{375901,45,5},
 		isTalent=true,durationDiff={391112,2},stopDurWithAuraFade=375901,reduceCdAfterCast={{585,390996},{-0.5,-1},{47540,390996},{-0.5,-1},{8092,390996},{-0.5,-1},{73510,390996},{-0.5,-1},{14914,390996},{-0.5,-1}}},
-	{197871,"PRIEST,PVP",3,--Темный архангел
+	{197871,"PRIEST,PVP",3,
 		nil,{197871,60,8},nil,nil,
 		isTalent=true},
-	{328530,"PRIEST,PVP",3,--Божественное вознесение
+	{328530,"PRIEST,PVP",3,
 		nil,nil,{328530,60,0},nil,
 		isTalent=true},
-	{289666,"PRIEST,PVP",3,--Великое исцеление
+	{289666,"PRIEST,PVP",3,
 		nil,nil,{289666,12,0},nil,
 		isTalent=true},
-	{213610,"PRIEST,PVP",3,--Священный оберег
+	{213610,"PRIEST,PVP",3,
 		nil,nil,{213610,45,0},nil,
 		isTalent=true},
-	{211522,"PRIEST,PVP",3,--Ментальный демон
+	{211522,"PRIEST,PVP",3,
 		nil,nil,nil,{211522,45,12},
 		isTalent=true},
-	{197268,"PRIEST,PVP",3,--Луч надежды
+	{197268,"PRIEST,PVP",3,
 		nil,nil,{197268,90,6},nil,
 		isTalent=true},
-	{316262,"PRIEST,PVP",3,--Украденные мысли
+	{316262,"PRIEST,PVP",3,
 		{316262,90,0},nil,nil,nil,
 		isTalent=true},
-	{108968,"PRIEST,DEFTAR",2,--Вхождение в Бездну
+	{108968,"PRIEST,DEFTAR",2,
 		{108968,300,0},nil,nil,nil,
 		isTalent=true},
-	{428924,"PRIEST",3,--Premonition
+	{428924,"PRIEST",3,
 		{428924,60,0},
 		isTalent=true,cdDiff={440661,-15},hasCharges=440742},
-	{271466,"PRIEST,RAID",1,--Luminous Barrier
+	{271466,"PRIEST,RAID",1,
 		nil,{271466,180,0},nil,nil,
 		isTalent=true},
-	{421453,"PRIEST",3,--Ultimate Penitence
+	{421453,"PRIEST",3,
 		nil,{421453,240,0},nil,nil,
 		isTalent=true},
 
 
 
-	{48707,	"DEATHKNIGHT,DEF",4,--Антимагический панцирь
+	{48707,	"DEATHKNIGHT,DEF",4,
 		{48707,60,5},
 		durationDiff={205727,"*1.4",207321,5},cdDiff={205727,-20},stopDurWithAuraFade=48707},
-	{51052,	"DEATHKNIGHT,RAID",3,--Зона антимагии
+	{51052,	"DEATHKNIGHT,RAID",3,
 		{51052,240,6},
 		isTalent=true,durationDiff={374383,2,337764,{2,2.2,2.4,2.6,2.8,3,3.2,3.4,3.6,3.8,4,4.2,4.4,4.6,4.8}},cdDiff={374383,-60}},
-	{275699,"DEATHKNIGHT,DPS",3,--Апокалипсис
+	{275699,"DEATHKNIGHT,DPS",3,
 		nil,nil,nil,{275699,45,15},
 		isTalent=true,cdDiff={288848,-15,296320,"*0.80",338553,-1},reduceCdAfterCast={{47541,276837},-1}},
-	{42650,	"DEATHKNIGHT,DPS",3,--Войско мертвых
+	{42650,	"DEATHKNIGHT,DPS",3,
 		nil,nil,nil,{42650,180,30},
 		isTalent=true,hideWithTalent=455395,reduceCdAfterCast={{47541,276837},-5}},
-	{390279,"DEATHKNIGHT,DPS",3,--Отвратительное заражение
+	{390279,"DEATHKNIGHT,DPS",3,
 		nil,nil,nil,{390279,45,0},
 		isTalent=true},
-	{221562,"DEATHKNIGHT,CC",3,--Асфиксия
+	{221562,"DEATHKNIGHT,CC",3,
 		{221562,45,5},
 		isTalent=true},
-	{49028,	"DEATHKNIGHT,DEFTANK",4,--Танцующее руническое оружие
+	{49028,	"DEATHKNIGHT,DEFTANK",4,
 		nil,{49028,120,8},nil,nil,
 		isTalent=true,durationDiff={377668,8,233412,"*0.75"},cdDiff={233412,"*0.5"},
 		CLEU_SPELL_AURA_REMOVED=[[
@@ -12683,42 +12571,42 @@ module.db.AllSpells = {
 				end
 			end
 		]]},
-	{56222,	"DEATHKNIGHT,TAUNT",5,--Темная власть
+	{56222,	"DEATHKNIGHT,TAUNT",5,
 		{56222,8,0},nil,nil,nil,
 		hideWithTalent=207018},
-	{63560,	"DEATHKNIGHT,DPS",3,--Темное превращение
+	{63560,	"DEATHKNIGHT,DPS",3,
 		nil,nil,nil,{63560,45,15},
 		isTalent=true,cdDiff={316941,{-8,-16}},durationDiff={337381,{3,3.3,3.9,3.9,4.2,4.5,4.8,5.1,5.4,5.7,6,6.3,6.6,6.9,7.2}},increaseDurAfterCast={{47541,334949},1,{47541,390268},1}},
-	{50977,	"DEATHKNIGHT",3,--Врата смерти
+	{50977,	"DEATHKNIGHT",3,
 		{50977,60,0},nil,nil,nil},
-	{49576,	"DEATHKNIGHT,UTIL",5,--Хватка смерти
+	{49576,	"DEATHKNIGHT,UTIL",5,
 		nil,{49576,15,0},{49576,25,0},{49576,25,0},
 		hasCharges=356367,cdDiff={334724,-3},startCdAfterAuraFadeExt=334722},
-	{43265,	"DEATHKNIGHT",3,--Смерть и разложение
+	{43265,	"DEATHKNIGHT",3,
 		nil,{43265,15,0},{43265,30,0},{43265,30,0},
 		hasCharges=356367,hideWithTalent=152280,reduceCdAfterCast={{47541,334898},-2,{49998,334898},-2}},
-	{48265,	"DEATHKNIGHT,MOVE",4,--Поступь смерти
+	{48265,	"DEATHKNIGHT,MOVE",4,
 		{48265,45,0},
 		hasCharges=356367,ignoreUseWithAura=375226,changeCdWithAura={381732,"*0.85"}},
-	{47568,	"DEATHKNIGHT,DPS",3,--Усиление рунического оружия
+	{47568,	"DEATHKNIGHT,DPS",3,
 		{47568,30,0},
 		isTalent=true,cdDiff={296320,"*0.80"},hasCharges=1},
-	{383269,"DEATHKNIGHT,DPS",3,--Рука поганища
+	{383269,"DEATHKNIGHT,DPS",3,
 		{383269,90,12},
 		isTalent=true},
-	{279302,"DEATHKNIGHT",3,--Ярость ледяного змея
+	{279302,"DEATHKNIGHT",3,
 		nil,nil,{279302,90,10},nil,
 		isTalent=true,cdDiff={334692,"*0.5",377047,"*0.5"}},
-	{108199,"DEATHKNIGHT,UTIL",1,--Хватка Кровожада
+	{108199,"DEATHKNIGHT,UTIL",1,
 		nil,{108199,120,0},nil,nil,
 		isTalent=true,cdDiff={206970,-30}},
-	{48792,	"DEATHKNIGHT,DEFTANK,DEF",4,--Незыблемость льда
+	{48792,	"DEATHKNIGHT,DEFTANK,DEF",4,
 		{48792,120,8},
 		isTalent=true,cdDiff={373926,-60,288424,-15,337704,{-20,-22,-24,-26,-28,-30,-32,-34,-36,-38,-40,-42,-44,-46,-38}}},
-	{49039,	"DEATHKNIGHT",3,--Перерождение
+	{49039,	"DEATHKNIGHT",3,
 		{49039,120,10},
 		durationDiff={389682,2},cdDiff={437122,-30}},
-	{47528,	"DEATHKNIGHT,KICK",5,--Заморозка разума
+	{47528,	"DEATHKNIGHT,KICK",5,
 		{47528,15,0},
 		isTalent=true,
 		CLEU_SPELL_INTERRUPT=[[
@@ -12729,73 +12617,73 @@ module.db.AllSpells = {
 				end
 			end
 		]]},
-	{51271,	"DEATHKNIGHT,DPS,DEF",3,--Ледяной столп
+	{51271,	"DEATHKNIGHT,DPS,DEF",3,
 		nil,nil,{51271,45,12},nil,
 		isTalent=true,cdDiff={207126,-15}},
-	{61999,	"DEATHKNIGHT,RES",3,--Воскрешение союзника
+	{61999,	"DEATHKNIGHT,RES",3,
 		{61999,600,0},nil,nil,nil,
 		isBattleRes=true},
-	{46585,	"DEATHKNIGHT",3,--Воскрешение мертвых
+	{46585,	"DEATHKNIGHT",3,
 		{46585,120,0},
 		isTalent=true,cdDiff={437122,-30}},
-	{196770,"DEATHKNIGHT",3,--Беспощадность зимы
+	{196770,"DEATHKNIGHT",3,
 		nil,nil,{196770,20,8},nil,
 		isTalent=true},
-	{194679,"DEATHKNIGHT,DEFTANK",4,--Захват рун
+	{194679,"DEATHKNIGHT,DEFTANK",4,
 		nil,{194679,25,4},nil,nil,
 		isTalent=true,hasCharges=1},
-	{55233,	"DEATHKNIGHT,DEFTANK",3,--Кровь вампира
+	{55233,	"DEATHKNIGHT,DEFTANK",3,
 		nil,{55233,90,10},nil,nil,
 		isTalent=true,cdDiff={296320,"*0.80"},reduceCdAfterCast={{206930,334580},-2,{61999,205723},-3,{47541,205723},-4,{327574,205723},-2,{49998,205723},-4.5},durationDiff={317133,{2,4}}},
-	{207167,"DEATHKNIGHT,AOECC",3,--Ослепляющая наледь
+	{207167,"DEATHKNIGHT,AOECC",3,
 		{207167,60,0},
 		isTalent=true},
-	{206931,"DEATHKNIGHT,DEFTANK",3,--Кровопийца
+	{206931,"DEATHKNIGHT,DEFTANK",3,
 		nil,{206931,30,0},nil,nil,
 		isTalent=true},
-	{194844,"DEATHKNIGHT",3,--Буря костей
+	{194844,"DEATHKNIGHT",3,
 		nil,{194844,60,0},nil,nil,
 		isTalent=true},
-	{152279,"DEATHKNIGHT,DPS",3,--Дыхание Синдрагосы
+	{152279,"DEATHKNIGHT,DPS",3,
 		nil,nil,{1249658,90,0},nil,
 		isTalent=true,sameTalent={152279,1249658}},
-	{274156,"DEATHKNIGHT",3,--Пожирание
+	{274156,"DEATHKNIGHT",3,
 		nil,{274156,30,0},nil,nil,
 		isTalent=true},
-	{48743,	"DEATHKNIGHT,DEF",3,--Смертельный союз
+	{48743,	"DEATHKNIGHT,DEF",3,
 		{48743,120,0},
 		isTalent=true},
-	{152280,"DEATHKNIGHT",3,--Осквернение
+	{152280,"DEATHKNIGHT",3,
 		nil,nil,nil,{152280,30,0},
 		isTalent=true,reduceCdAfterCast={{47541,334898},-2,{49998,334898},-2}},
-	{321995,"DEATHKNIGHT",3,--Гипотермия
+	{321995,"DEATHKNIGHT",3,
 		nil,nil,{321995,45,8},nil,
 		isTalent=true},
-	{49206,	"DEATHKNIGHT,DPS",3,--Призыв горгульи
+	{49206,	"DEATHKNIGHT,DPS",3,
 		nil,nil,nil,{49206,180,30},
 		isTalent=true},
-	{219809,"DEATHKNIGHT",3,--Надгробный камень
+	{219809,"DEATHKNIGHT",3,
 		nil,{219809,60,0},nil,nil,
 		isTalent=true},
-	{207289,"DEATHKNIGHT,DPS",3,--Нечестивый натиск
+	{207289,"DEATHKNIGHT,DPS",3,
 		nil,nil,nil,{207289,90,12},
 		isTalent=true},
-	{212552,"DEATHKNIGHT,MOVE",3,--Блуждающий дух
+	{212552,"DEATHKNIGHT,MOVE",3,
 		{212552,60,4},
 		isTalent=true},
-	{305392,"DEATHKNIGHT",3,--Поток холода
+	{305392,"DEATHKNIGHT",3,
 		nil,nil,{305392,45,0},nil,
 		isTalent=true},
-	{77606,	"DEATHKNIGHT,PVP",3,--Темный симулякр
+	{77606,	"DEATHKNIGHT,PVP",3,
 		{77606,20,0},nil,nil,nil,
 		isTalent=true},
-	{203173,"DEATHKNIGHT,PVP",3,--Цепь смерти
+	{203173,"DEATHKNIGHT,PVP",3,
 		nil,{203173,30,0},nil,nil,
 		isTalent=true},
-	{207018,"DEATHKNIGHT,PVP",3,--Убийственное намерение
+	{207018,"DEATHKNIGHT,PVP",3,
 		nil,{207018,20,0},nil,nil,
 		isTalent=true},
-	{47476,	"DEATHKNIGHT,PVP",3,--Удушение
+	{47476,	"DEATHKNIGHT,PVP",3,
 		nil,{47476,45,5},nil,nil,
 		isTalent=true},
 	{327574,"DEATHKNIGHT,DEFTANK",3,
@@ -12803,18 +12691,18 @@ module.db.AllSpells = {
 		isTalent=true},
 
 
-	{556,	"SHAMAN",3,--Астральное возвращение
+	{556,	"SHAMAN",3,
 		{556,600,0},nil,nil,nil},
-	{108271,"SHAMAN,DEF",4,--Астральный сдвиг
+	{108271,"SHAMAN,DEF",4,
 		{108271,120,8},nil,nil,nil,
 		isTalent=true,durationDiff={329538,10},cdDiff={381647,-30},hideWithTalent=210918},
-	{2825,	"SHAMAN,UTIL",3,--Жажда крови
+	{2825,	"SHAMAN,UTIL",3,
 		{2825,300,40},nil,nil,nil,
 		cdDiff={193876,-240},specialCheck=function(_,name) return UnitFactionGroup(name or "")~="Alliance" end},
-	{32182,	"SHAMAN,UTIL",3,--Героизм
+	{32182,	"SHAMAN,UTIL",3,
 		{32182,300,40},nil,nil,nil,
 		cdDiff={193876,-240},specialCheck=function(_,name) return UnitFactionGroup(name or "")=="Alliance" end},
-	{192058,"SHAMAN,AOECC",1,--Тотем конденсации
+	{192058,"SHAMAN,AOECC",1,
 		{192058,60,2},nil,nil,nil,
 		isTalent=true,cdDiff={381867,-6,338042,{-1,-2,-3,-4,-5,-6,-7,-8,-9,-10,-11,-12,-13,-14,-15}},
 		CLEU_PREP = [[
@@ -12848,16 +12736,16 @@ module.db.AllSpells = {
 				CapacitorMain[destGUID] = sourceName
 			end
 		]]},
-	{51886,	"SHAMAN,DISPEL",5,--Очищение духа
+	{51886,	"SHAMAN,DISPEL",5,
 		nil,{51886,8,0},{51886,8,0},nil,
 		isTalent=true,isDispel=true},
-	{198103,"SHAMAN,UTIL",2,--Элементаль земли
+	{198103,"SHAMAN,UTIL",2,
 		{198103,300,60},nil,nil,nil,
 		isTalent=true,cdDiff={329534,"*0.6"}},
-	{2484,	"SHAMAN,AOECC",3,--Тотем оков земли
+	{2484,	"SHAMAN,AOECC",3,
 		{2484,30,20},nil,nil,nil,
 		cdDiff={381867,-6,338042,{-1,-2,-3,-4,-5,-6,-7,-8,-9,-10,-11,-12,-13,-14,-15}}},
-	{51533,	"SHAMAN,DPS",3,--Дух дикого зверя
+	{51533,	"SHAMAN,DPS",3,
 		nil,nil,{51533,90,15},nil,
 		isTalent=true,cdDiff={296320,"*0.80"},resetBy={{328923,333352}},
 		CLEU_PREP=[[
@@ -12890,7 +12778,7 @@ module.db.AllSpells = {
 				end
 			end
 		]]},
-	{198067,"SHAMAN,DPS",3,--Элементаль огня
+	{198067,"SHAMAN,DPS",3,
 		nil,{198067,150,30},nil,nil,
 		isTalent=true,durationDiff={338303,{"*1.35","*1.36","*1.37","*1.38","*1.39","*1.40","*1.41","*1.43","*1.44","*1.45","*1.46","*1.47","*1.48","*1.49","*1.50"}},cdDiff={296320,"*0.80"},hideWithTalent=192249,
 		CLEU_PREP=[[
@@ -12914,13 +12802,13 @@ module.db.AllSpells = {
 				end
 			end
 		]]},
-	{73920,	"SHAMAN",3,--Целительный ливень
+	{73920,	"SHAMAN",3,
 		nil,nil,nil,{73920,10,0},
 		isTalent=true},
-	{5394,	"SHAMAN",3,--Тотем исцеляющего потока
+	{5394,	"SHAMAN",3,
 		{5394,30,0},nil,nil,nil,
 		isTalent=true,hasCharges=108283,hideWithTalent=157153,cdDiff={381867,-6}},
-	{108280,"SHAMAN,RAID",3,--Тотем целительного прилива
+	{108280,"SHAMAN,RAID",3,
 		nil,nil,nil,{108280,180,12},
 		isTalent=true,cdDiff={381867,-6,353115,-45,296320,"*0.80"},
 		CLEU_PREP=[[
@@ -12953,10 +12841,10 @@ module.db.AllSpells = {
 				end
 			end
 		]]},
-	{51514,	"SHAMAN,CC",3,--Сглаз
+	{51514,	"SHAMAN,CC",3,
 		{51514,30,0},nil,nil,nil,
 		isTalent=true,cdDiff={204268,-15},sameSpell={51514,211015,210873,211010,211004,269352,277778,277784,309328}},
-	{16191,	"SHAMAN,HEALUTIL",3,--Тотем прилива маны
+	{16191,	"SHAMAN,HEALUTIL",3,
 		nil,nil,nil,{16191,180,8},
 		isTalent=true,cdDiff={381867,-6},
 		CLEU_SPELL_AURA_REMOVED_DOSE=[[
@@ -12974,10 +12862,10 @@ module.db.AllSpells = {
 				end
 			end
 		]]},
-	{77130,	"SHAMAN,DISPEL",5,--Возрождение духа
+	{77130,	"SHAMAN,DISPEL",5,
 		nil,nil,nil,{77130,8,0},
 		isDispel=true},
-	{20608,	"SHAMAN,RES",2,--Реинкарнация
+	{20608,	"SHAMAN,RES",2,
 		{21169,1800,0},nil,nil,nil,
 		cdDiff={337964,{-180,-210,-240,-270,-300,-330,-360,-390,-420,-450,-480,-510,-540,-570,-600}},afterCombatNotReset=true,
 		CLEU_SPELL_CAST_SUCCESS=[[
@@ -13004,76 +12892,76 @@ module.db.AllSpells = {
 				end
 			end
 		]]},
-	{98008,	"SHAMAN,RAID",1,--Тотем духовной связи
+	{98008,	"SHAMAN,RAID",1,
 		nil,nil,nil,{98008,180,6},
 		isTalent=true,hideWithTalent=204293,cdDiff={381867,-6}},
-	{58875,	"SHAMAN,MOVE",3,--Поступь духа
+	{58875,	"SHAMAN,MOVE",3,
 		{58875,60,8},
 		isTalent=true,cdDiff={381678,{-10,-20}},ignoreUseWithAura=375256,changeCdWithAura={381756,"*0.85"}},
-	{192063,"SHAMAN,MOVE",3,--Порыв ветра
+	{192063,"SHAMAN,MOVE",3,
 		{192063,20,0},
 		isTalent=true,cdDiff={381678,{-5,-10}}},
-	{79206,	"SHAMAN,MOVE",3,--Благосклонность предков
+	{79206,	"SHAMAN,MOVE",3,
 		{79206,120,15},
 		isTalent=true,cdDiff={192088,-30},ignoreUseWithAura=375256,changeCdWithAura={381756,"*0.85"}},
-	{51490,	"SHAMAN,UTIL",3,--Гром и молния
+	{51490,	"SHAMAN,UTIL",3,
 		{51490,30,0},
 		isTalent=true,cdDiff={378779,-5}},
-	{8143,	"SHAMAN,UTIL",1,--Тотем трепета
+	{8143,	"SHAMAN,UTIL",1,
 		{8143,60,10},nil,nil,nil,
 		isTalent=true,cdDiff={381867,-6,338042,{-1,-2,-3,-4,-5,-6,-7,-8,-9,-10,-11,-12,-13,-14,-15}}},
-	{57994,	"SHAMAN,KICK",5,--Пронизывающий ветер
+	{57994,	"SHAMAN,KICK",5,
 		{57994,12,0},nil,nil,nil,
 		isTalent=true,cdDiff={329526,-4}},
-	{108281,"SHAMAN",1,--Наставления предков
+	{108281,"SHAMAN",1,
 		{108281,120,10},
 		isTalent=true},
-	{378081,"SHAMAN",3,--Природная стремительность
+	{378081,"SHAMAN",3,
 		{378081,60,0},
 		isTalent=true,startCdAfterAuraFade=378081},
-	{207399,"SHAMAN,RAID",1,--Тотем защиты Предков
+	{207399,"SHAMAN,RAID",1,
 		nil,nil,nil,{207399,300,30},
 		isTalent=true,cdDiff={381867,-6}},
-	{114051,"SHAMAN,DPS",3,--Перерождение
+	{114051,"SHAMAN,DPS",3,
 		nil,nil,{114051,180,15},nil,
 		isTalent=true,durationDiff={462443,3}},
-	{114052,"SHAMAN,HEAL",3,--Перерождение
+	{114052,"SHAMAN,HEAL",3,
 		nil,nil,nil,{114052,180,15},
 		isTalent=true,durationDiff={462443,3},cdDiff={462440,-60}},
-	{114050,"SHAMAN,DPS",3,--Перерождение
+	{114050,"SHAMAN,DPS",3,
 		nil,{114050,180,15},nil,nil,
 		isTalent=true,cdDiff={462440,-60}},
-	{198838,"SHAMAN,HEAL",3,--Тотем земляной стены
+	{198838,"SHAMAN,HEAL",3,
 		nil,nil,nil,{198838,60,15},
 		isTalent=true,stopDurWithAuraFade=198839,cdDiff={381867,-6}},
-	{51485,	"SHAMAN,AOECC",3,--Тотем хватки земли
+	{51485,	"SHAMAN,AOECC",3,
 		{51485,30,20},
 		isTalent=true,cdDiff={381867,-6}},
-	{320125,"SHAMAN",3,--Вторящий шок
+	{320125,"SHAMAN",3,
 		nil,{320125,30,0},nil,nil,
 		isTalent=true},
-	{196884,"SHAMAN",3,--Свирепый выпад
+	{196884,"SHAMAN",3,
 		nil,nil,{196884,30,0},nil,
 		isTalent=true},
-	{333974,"SHAMAN",3,--Кольцо огня
+	{333974,"SHAMAN",3,
 		nil,nil,{333974,15,0},nil,
 		isTalent=true},
-	{192222,"SHAMAN",3,--Тотем жидкой магмы
+	{192222,"SHAMAN",3,
 		nil,{192222,30,6},nil,nil,
 		isTalent=true,cdDiff={381867,-6}},
-	{191634,"SHAMAN,DPS",3,--Хранитель бурь
+	{191634,"SHAMAN,DPS",3,
 		nil,{191634,60,0},nil,nil,
 		isTalent=true},
-	{197214,"SHAMAN,AOECC",3,--Раскол
+	{197214,"SHAMAN,AOECC",3,
 		nil,nil,{197214,40,0},nil,
 		isTalent=true},
-	{197995,"SHAMAN",3,--Родник
+	{197995,"SHAMAN",3,
 		nil,nil,nil,{197995,20,0},
 		isTalent=true},
-	{192077,"SHAMAN,RAIDSPEED",1,--Тотем ветряного порыва
+	{192077,"SHAMAN,RAIDSPEED",1,
 		{192077,120,15},nil,nil,nil,
 		isTalent=true,cdDiff={381867,-6,462791,-30}},
-	{383013,"SHAMAN,DISPEL",3,--Тотем противоядия
+	{383013,"SHAMAN,DISPEL",3,
 		{383013,120,6},
 		isTalent=true,cdDiff={381867,-6},
 		CLEU_SPELL_AURA_REMOVED_DOSE=[[
@@ -13091,16 +12979,16 @@ module.db.AllSpells = {
 				end
 			end
 		]]},
-	{204331,"SHAMAN,PVP",3,--Тотем контрудара
+	{204331,"SHAMAN,PVP",3,
 		{204331,45,15},nil,nil,nil,
 		isTalent=true,cdDiff={381867,-6}},
-	{204336,"SHAMAN,PVP",3,--Тотем заземления
+	{204336,"SHAMAN,PVP",3,
 		{204336,30,3},nil,nil,nil,
 		isTalent=true,cdDiff={381867,-6}},
-	{305483,"SHAMAN,CC",3,--Молния-лассо
+	{305483,"SHAMAN,CC",3,
 		{305483,45,0},
 		isTalent=true},
-	{108285,"SHAMAN",3,--Возвращение тотемов
+	{108285,"SHAMAN",3,
 		{108285,180,0},
 		isTalent=true,cdDiff={383011,-60},
 		CLEU_PREP=[[
@@ -13141,10 +13029,10 @@ module.db.AllSpells = {
 				end
 			end
 		]]},
-	{157153,"SHAMAN",3,--Тотем разразившегося ливня
+	{157153,"SHAMAN",3,
 		nil,nil,nil,{157153,45,15},
 		cdDiff={381867,-6}},
-	{192249,"SHAMAN,DPS",3,--Элементаль бури
+	{192249,"SHAMAN,DPS",3,
 		nil,{192249,150,30},nil,nil,
 		isTalent=true,durationDiff={338303,{"*1.35","*1.36","*1.37","*1.38","*1.39","*1.40","*1.41","*1.43","*1.44","*1.45","*1.46","*1.47","*1.48","*1.49","*1.50"}},cdDiff={296320,"*0.80"},
 		CLEU_SPELL_DAMAGE=[[
@@ -13155,39 +13043,39 @@ module.db.AllSpells = {
 				end
 			end
 		]]},
-	{73685,	"SHAMAN",3,--Высвободить чары жизни
+	{73685,	"SHAMAN",3,
 		nil,nil,nil,{73685,15,0},
 		isTalent=true},
-	{375982,"SHAMAN",3,--Первозданная волна
+	{375982,"SHAMAN",3,
 		{375982,30,0},
 		isTalent=true,cdDiff={382046,-15}},
-	{384352,"SHAMAN",3,--Doom Winds
+	{384352,"SHAMAN",3,
 		nil,nil,{384352,60,0},nil,
 		isTalent=true},
-	{443454,"SHAMAN",3,--Ancestral Swiftness
+	{443454,"SHAMAN",3,
 		nil,{443454,30,0},nil,nil,
 		isTalent=true},
-	{428332,"SHAMAN",3,--Primordial Wave
+	{428332,"SHAMAN",3,
 		nil,nil,nil,{428332,30,0},
 		isTalent=true},
-	{409293,"SHAMAN,PVP",3,--Burrow
+	{409293,"SHAMAN,PVP",3,
 		nil,{409293,120,0},nil,nil,
 		isTalent=true},
-	{355580,"SHAMAN,PVP",3,--Static Field Totem
+	{355580,"SHAMAN,PVP",3,
 		nil,{355580,90,0},nil,nil,
 		isTalent=true},
-	{444995,"SHAMAN",3,--Surging Totem
+	{444995,"SHAMAN",3,
 		nil,nil,{444995,30,0},{444995,30,0},
 		isTalent=true},
-	{108270,"SHAMAN",3,--Stone Bulwark Totem
+	{108270,"SHAMAN",3,
 		{108270,180,30},
 		isTalent=true},
 
 
-	{342245,"MAGE,DEF",3,--Манипуляции со временем
+	{342245,"MAGE,DEF",3,
 		{342245,60,10},
 		isTalent=true,stopDurWithAuraFade={342246,110909},startCdAfterAuraApply={110909,342246},cdDiff={342249,-10}},
-	{235313,"MAGE,DEF",3,--Пылающая преграда
+	{235313,"MAGE,DEF",3,
 		nil,nil,{235313,25,0},nil,
 		isTalent=true,
 		CLEU_PREP=[[
@@ -13220,16 +13108,16 @@ module.db.AllSpells = {
 				end
 			end
 		]]},
-	{1953,	"MAGE,MOVE",4,--Скачок
+	{1953,	"MAGE,MOVE",4,
 		{1953,15,0},nil,nil,nil,
 		cdDiff={382268,{-2,-4},336636,{-2,-2.2,-2.4,-2.6,-2.8,-3,-3.2,-3.4,-3.6,-3.8,-4,-4.2,-4.4,-4.6,-4.8}},hideWithTalent=212653,ignoreUseWithAura=375240,changeCdWithAura={381750,"*0.85"},resetBy={{342245,342249}}},
-	{190356,"MAGE",3,--Снежная буря
+	{190356,"MAGE",3,
 		nil,nil,nil,{190356,15,0},
 		isTalent=true,changeCdWithHaste=true},
-	{235219,"MAGE",3,--Холодная хватка
+	{235219,"MAGE",3,
 		nil,nil,nil,{235219,300,0},
 		isTalent=true},
-	{190319,"MAGE,DPS",3,--Возгорание
+	{190319,"MAGE,DPS",3,
 		nil,nil,{190319,120,12},nil,
 		isTalent=true,cdDiff={296320,"*0.80"},durationDiff={383659,"*0.5"},reduceCdAfterCast={{133,203283},-3},
 		CLEU_SPELL_DAMAGE=[[
@@ -13293,15 +13181,15 @@ module.db.AllSpells = {
 				end
 			end
 		]]},
-	{120,	"MAGE",3,--Конус холода
+	{120,	"MAGE",3,
 		nil,nil,nil,{120,12,0},
 		resetBy={{122,206431},235219},cdDiff={417493,33}},
-	{190336,"MAGE",3,--Сотворение яств
+	{190336,"MAGE",3,
 		{190336,15,0},nil,nil,nil},
-	{383121,"MAGE,AOECC",3,--Массовое превращение
+	{383121,"MAGE,AOECC",3,
 		{383121,60,0},nil,nil,nil,
 		isTalent=true},
-	{2139,	"MAGE,KICK",5,--Антимагия
+	{2139,	"MAGE,KICK",5,
 		{2139,24,0},nil,nil,nil,
 		CLEU_SPELL_INTERRUPT=[[
 			if sourceName and session_gGUIDs[sourceName][382297] and spellID == 2139 then
@@ -13321,19 +13209,19 @@ module.db.AllSpells = {
 				end
 			end
 		]]},
-	{31661,    "MAGE",3,--Дыхание дракона
+	{31661,    "MAGE",3,
        		{31661,45,0},
         	isTalent=true,reduceCdAfterCast={{5143,387807,nil,263725},-2,{108853,387807},-2,{30455,387807},-2}},
-	{12051,	"MAGE",3,--Прилив сил
+	{12051,	"MAGE",3,
 		nil,{12051,90,6},nil,nil,
 		isTalent=true,hasCharges=273330,changeDurWithHaste=true},
-	{376103,"MAGE",3,--Сияющая искра
+	{376103,"MAGE",3,
 		nil,{376103,30,0},nil,nil,
 		isTalent=true},
-	{122,	"MAGE",3,--Кольцо льда
+	{122,	"MAGE",3,
 		{122,30,0},nil,nil,nil,
 		hasCharges=205036,resetBy=235219},
-	{84714,	"MAGE",3,--Ледяной шар
+	{84714,	"MAGE",3,
 		nil,nil,nil,{84714,60,0},
 		isTalent=true,
 		CLEU_SPELL_DAMAGE=[[
@@ -13344,7 +13232,7 @@ module.db.AllSpells = {
 				end
 			end
 		]]},
-	{11426,	"MAGE,DEF",3,--Ледяная преграда
+	{11426,	"MAGE,DEF",3,
 		nil,nil,nil,{11426,25,0},
 		isTalent=true,stopDurWithAuraFade=11426,resetBy=235219,
 		CLEU_PREP=[[
@@ -13377,10 +13265,10 @@ module.db.AllSpells = {
 				end
 			end
 		]]},
-	{45438,	"MAGE,DEF",3,--Ледяная глыба
+	{45438,	"MAGE,DEF",3,
 		{45438,240,10},nil,nil,nil,
 		isTalent=true,cdDiff={336613,{-25,-28,-30,-33,-35,-38,-40,-43,-45,-48,-50,-53,-55,-58,-60},382424,{-30,-60}},stopDurWithAuraFade=45438,resetBy=235219,sameSpell={45438,414659,414658},durationDiff={414659,-4}},
-	{12472,	"MAGE,DPS",3,--Стылая кровь
+	{12472,	"MAGE,DPS",3,
 		nil,nil,nil,{12472,120,25},
 		isTalent=true,durationDiff={155149,5},cdDiff={296320,"*0.80"},hideWithTalent=198144,
 		CLEU_SPELL_CAST_SUCCESS=[[
@@ -13403,16 +13291,16 @@ module.db.AllSpells = {
 				end
 			end
 		]]},
-	{66,	"MAGE,DEF",4,--Невидимость
+	{66,	"MAGE,DEF",4,
 		{66,300,20},nil,nil,nil,
 		isTalent=true,cdDiff={210476,-45}},
-	{110959,"MAGE,DEF",4,--Великая невидимость
+	{110959,"MAGE,DEF",4,
 		{110959,120,0},nil,nil,nil,
 		isTalent=true,cdDiff={210476,-45}},
-	{55342,	"MAGE,DEF",3,--Зеркальное изображение
+	{55342,	"MAGE,DEF",3,
 		{55342,120,40},nil,nil,nil,
 		isTalent=true},
-	{257541,"MAGE",3,--Пламя феникса
+	{257541,"MAGE",3,
 		nil,nil,{257541,25,0},nil,
 		isTalent=true,hasCharges=1,
 		CLEU_SPELL_DAMAGE=[[
@@ -13423,13 +13311,13 @@ module.db.AllSpells = {
 				end
 			end
 		]]},
-	{382440,"MAGE",3,--Переходящая сила
+	{382440,"MAGE",3,
 		{382440,60,0},
 		isTalent=true},
-	{205025,"MAGE",3,--Величие разума
+	{205025,"MAGE",3,
 		nil,{205025,45,0},nil,nil,
 		isTalent=true,startCdAfterAuraFade=205025},
-	{235450,"MAGE,DEF",4,--Призматический барьер
+	{235450,"MAGE,DEF",4,
 		nil,{235450,25,0},nil,nil,
 		isTalent=true,cdDiff={235463,"*0"},
 		CLEU_PREP=[[
@@ -13462,20 +13350,20 @@ module.db.AllSpells = {
 				end
 			end
 		]]},
-	{475,	"MAGE,DISPEL",5,--Снятие проклятия
+	{475,	"MAGE,DISPEL",5,
 		{475,8,0},nil,nil,nil,
 		isTalent=true,isDispel=true},
-	{31687,	"MAGE",3,--Призыв элементаля воды
+	{31687,	"MAGE",3,
 		nil,nil,nil,{31687,30,0},
 		hideWithTalent=205024},
-	{80353,	"MAGE,UTIL",3,--Искажение времени
+	{80353,	"MAGE,UTIL",3,
 		{80353,300,40},nil,nil,nil},
-	{321507,"MAGE",3,--Касание мага
+	{321507,"MAGE",3,
 		nil,{321507,45,0},nil,nil},
-	{153626,"MAGE",3,--Чародейский шар
+	{153626,"MAGE",3,
 		nil,{153626,20,0},nil,nil,
 		isTalent=true,hasCharges=384651},
-	{365350,"MAGE",3,--Чародейский выброс
+	{365350,"MAGE",3,
 		nil,{365350,90,12},nil,nil,
 		isTalent=true,durationDiff={321739,3},
 		CLEU_SPELL_CAST_SUCCESS=[[
@@ -13489,109 +13377,109 @@ module.db.AllSpells = {
 				end
 			end
 		]]},
-	{157981,"MAGE",3,--Взрывная волна
+	{157981,"MAGE",3,
 		{157981,30,0},
 		isTalent=true,cdDiff={389627,-5}},
-	{153595,"MAGE",3,--Кометная буря
+	{153595,"MAGE",3,
 		nil,nil,nil,{153595,30,0},
 		isTalent=true},
-	{257537,"MAGE",3,--Полярная стрела
+	{257537,"MAGE",3,
 		nil,nil,nil,{257537,30,0},
 		isTalent=true},
-	{157997,"MAGE",3,--Кольцо обледенения
+	{157997,"MAGE",3,
 		{157997,25,0},
 		isTalent=true},
-	{153561,"MAGE",3,--Метеор
+	{153561,"MAGE",3,
 		{153561,45,0},
 		isTalent=true,cdDiff={416719,-10}},
-	{389713,"MAGE",3,--Перемещение
+	{389713,"MAGE",3,
 		{389713,45,0},
 		isTalent=true},
-	{205021,"MAGE",3,--Морозный луч
+	{205021,"MAGE",3,
 		nil,nil,nil,{205021,60,0},
 		isTalent=true},
-	{113724,"MAGE,AOECC",3,--Кольцо мороза
+	{113724,"MAGE,AOECC",3,
 		{113724,45,10},nil,nil,nil,
 		isTalent=true},
-	{157980,"MAGE",3,--Сверхновая
+	{157980,"MAGE",3,
 		nil,{157980,45,0},nil,nil,
 		isTalent=true},
-	{203286,"MAGE,PVP",3,--Большая огненная глыба
+	{203286,"MAGE,PVP",3,
 		nil,nil,{203286,15,0},nil,
 		isTalent=true},
-	{198144,"MAGE,PVP",3,--Ледяной облик
+	{198144,"MAGE,PVP",3,
 		nil,nil,nil,{198144,60,15},
 		isTalent=true},
-	{198111,"MAGE,PVP",3,--Барьер времени
+	{198111,"MAGE,PVP",3,
 		nil,{198111,45,4},nil,nil,
 		isTalent=true},
-	{212653,"MAGE,MOVE",4,--Мерцание
+	{212653,"MAGE,MOVE",4,
 		{212653,25,0},nil,nil,nil,
 		isTalent=true,hasCharges=1,cdDiff={382268,{-2,-4},336636,{-2,-2.2,-2.4,-2.6,-2.8,-3,-3.2,-3.4,-3.6,-3.8,-4,-4.2,-4.4,-4.6,-4.8}},ignoreUseWithAura=375240,changeCdWithAura={381750,"*0.85"},resetBy={{342245,342249}}},
-	{414660,"MAGE",3,--Массовая преграда
+	{414660,"MAGE",3,
 		{414660,180,0},
 		isTalent=true},
-	{414664,"MAGE",3,--Массовая невидимость
+	{414664,"MAGE",3,
 		{414664,300,12},
 		isTalent=true,cdDiff={415945,-240}},
-	{198100,"MAGE,PVP",3,--Kleptomania
+	{198100,"MAGE,PVP",3,
 		nil,{198100,20,0},nil,nil,
 		isTalent=true},
-	{352278,"MAGE,PVP",3,--Ice Wall
+	{352278,"MAGE,PVP",3,
 		{352278,90,0},
 		isTalent=true},
-	{353082,"MAGE,PVP",3,--Ring of fire
+	{353082,"MAGE,PVP",3,
 		{353082,45,0},
 		isTalent=true},
-	{44614,"MAGE",3,--Flurry
+	{44614,"MAGE",3,
 		nil,nil,nil,{44614,30,0},
 		isTalent=true},
-	{353128,"MAGE,PVP",3,--Arcanosphere
+	{353128,"MAGE,PVP",3,
 		nil,{353128,45,0},
 		isTalent=true},
-	{389794,"MAGE,PVP",3,--Snowdrift
+	{389794,"MAGE,PVP",3,
 		nil,nil,nil,{389794,45,0},
 		isTalent=true},
-	{390612,"MAGE,PVP",3,--Frost Bomb 
+	{390612,"MAGE,PVP",3,
 		nil,nil,nil,{390612,15,0},
 		isTalent=true},
 
 
-	{104316,"WARLOCK",3,--Призыв зловещих охотников
+	{104316,"WARLOCK",3,
 		nil,nil,{104316,20,0},nil,
 		isTalent=true,cdDiff={212628,-5}},
-	{29893,	"WARLOCK",3,--Создание источника душ
+	{29893,	"WARLOCK",3,
 		{29893,120,0},nil,nil,nil},
-	{111771,"WARLOCK",3,--Демонические врата
+	{111771,"WARLOCK",3,
 		{111771,10,0},
 		isTalent=true},
-	{333889,"WARLOCK",3,--Власть Скверны
+	{333889,"WARLOCK",3,
 		{333889,180,0},
 		isTalent=true,cdDiff={339130,{-48,-51,-54,-57,-60,-63,-66,-69,-72,-75,-78,-81,-84,-87,-90},386113,-60,449707,-90}},
-	{80240,	"WARLOCK,DPS",3,--Хаос
+	{80240,	"WARLOCK,DPS",3,
 		nil,nil,nil,{80240,30,12},
 		isTalent=true,hideWithTalent=200546},
-	{342601,"WARLOCK",3,--Ритуал рока
+	{342601,"WARLOCK",3,
 		{342601,3600,0},nil,nil,nil},
-	{698,	"WARLOCK",3,--Ритуал призыва
+	{698,	"WARLOCK",3,
 		{698,120,0},nil,nil,nil},
-	{30283,	"WARLOCK,AOECC",1,--Неистовство Тьмы
+	{30283,	"WARLOCK,AOECC",1,
 		{30283,60,3},
 		isTalent=true,cdDiff={264874,-15}},
-	{20707,	"WARLOCK,RES",3,--Камень души
+	{20707,	"WARLOCK,RES",3,
 		{20707,600,0},nil,nil,nil,
 		isBattleRes=true},
-	{205180,"WARLOCK,DPS",3,--Призыв созерцателя тьмы
+	{205180,"WARLOCK,DPS",3,
 		nil,{205180,120,20},nil,nil,
 		isTalent=true,cdDiff={296320,"*0.80",334183,-60},reduceCdAfterCast={{278350,337020},-2,{267211,337020},-2,{688,337020},-2,{116858,337020},-4,{267217,337020},-2,{5740,337020},-6,{111898,337020},-2,{27243,337020},-2,{105174,337020},-4,{104316,337020},-4,{691,337020},-2,{712,337020},-2,{697,337020},-2,{342601,337020},-2,{324536,337020},-2,{264119,337020},-2,{17877,337020},-2,{278350,387084},-1.5,{267211,387084},-1.5,{688,387084},-1.5,{116858,387084},-3,{267217,387084},-1.5,{5740,387084},-6,{111898,387084},-1.5,{27243,387084},-1.5,{105174,387084},-3,{104316,387084},-3,{691,387084},-1.5,{712,387084},-1.5,{697,387084},-1.5,{342601,387084},-1.5,{324536,387084},-1.5,{264119,387084},-1.5,{17877,387084},-1.5}},
-	{265187,"WARLOCK,DPS",3,--Призыв демонического тирана
+	{265187,"WARLOCK,DPS",3,
 		nil,nil,{265187,60,15},nil,
 		isTalent=true,cdDiff={296320,"*0.80"},reduceCdAfterCast={{278350,387084},-1.5,{267211,387084},-1.5,{688,387084},-1.5,{116858,387084},-3,{267217,387084},-1.5,{5740,387084},-6,{111898,387084},-1.5,{27243,387084},-1.5,{105174,387084},-3,{104316,387084},-3,{691,387084},-1.5,{712,387084},-1.5,{697,387084},-1.5,{342601,387084},-1.5,{324536,387084},-1.5,{264119,387084},-1.5,{17877,387084},-1.5}},
-	{1122,	"WARLOCK,DPS",3,--Призыв инфернала
+	{1122,	"WARLOCK,DPS",3,
 		nil,nil,nil,{1122,120,30},
 		isTalent=true,cdDiff={296320,"*0.80"},reduceCdAfterCast={{278350,337020},-0.6,{278350,337020},-1.5,{267211,337020},-0.6,{267211,337020},-1.5,{688,337020},-0.6,{688,337020},-1.5,{116858,337020},-1.2,{116858,337020},-3,{267217,337020},-0.6,{267217,337020},-1.5,{5740,337020},-1.8,{5740,337020},-4.5,{111898,337020},-0.6,{111898,337020},-1.5,{27243,337020},-0.6,{27243,337020},-1.5,{105174,337020},-1.2,{105174,337020},-3,{104316,337020},-1.2,{104316,337020},-3,{691,337020},-0.6,{691,337020},-1.5,{712,337020},-0.6,{712,337020},-1.5,{697,337020},-0.6,{697,337020},-1.5,{342601,337020},-0.6,{342601,337020},-1.5,{324536,337020},-0.6,{324536,337020},-1.5,{264119,337020},-0.6,{264119,337020},-1.5,{17877,337020},-0.6,{17877,337020},-1.5,
 			{278350,387084},-1.5,{267211,387084},-1.5,{688,387084},-1.5,{116858,387084},-3,{267217,387084},-1.5,{5740,387084},-4.5,{111898,387084},-1.5,{27243,387084},-1.5,{105174,387084},-3,{104316,387084},-3,{691,387084},-1.5,{712,387084},-1.5,{697,387084},-1.5,{342601,387084},-1.5,{324536,387084},-1.5,{264119,387084},-1.5,{17877,387084},-1.5}},
-	{104773,"WARLOCK,DEF",4,--Твердая решимость
+	{104773,"WARLOCK,DEF",4,
 		{104773,180,8},
 		cdDiff={386659,-45},
 		CLEU_PREP = [[
@@ -13620,108 +13508,108 @@ module.db.AllSpells = {
 				end
 			end
 		]]},
-	{386997,"WARLOCK",3,--Гниение души
+	{386997,"WARLOCK",3,
 		nil,{386997,60,0},nil,nil,
 		isTalent=true,cdDiff={389630,{-15,-30}}},
-	{386833,"WARLOCK",3,--Гильотина
+	{386833,"WARLOCK",3,
 		nil,nil,{386833,45,8},nil,
 		isTalent=true},
-	{267211,"WARLOCK",3,--Взрывные желчегнусы
+	{267211,"WARLOCK",3,
 		nil,nil,{267211,30,0},nil,
 		isTalent=true},
-	{152108,"WARLOCK",3,--Катаклизм
+	{152108,"WARLOCK",3,
 		nil,nil,nil,{152108,30,0},
 		isTalent=true},
-	{196447,"WARLOCK",3,--Направленный демонический огонь
+	{196447,"WARLOCK",3,
 		nil,nil,nil,{196447,25,0},
 		isTalent=true},
-	{108416,"WARLOCK,DEF",3,--Темный пакт
+	{108416,"WARLOCK,DEF",3,
 		{108416,60,0},
 		isTalent=true,cdDiff={386686,-15}},
-	{267171,"WARLOCK",3,--Демоническая сила
+	{267171,"WARLOCK",3,
 		nil,nil,{267171,60,0},nil,
 		isTalent=true},
-	{108503,"WARLOCK",3,--Гримуар жертвоприношения
+	{108503,"WARLOCK",3,
 		nil,{108503,30,0},nil,{108503,30,0},
 		isTalent=true},
-	{111898,"WARLOCK",3,--Гримуар: страж Скверны
+	{111898,"WARLOCK",3,
 		nil,nil,{111898,120,0},nil,
 		isTalent=true},
-	{48181,	"WARLOCK",3,--Блуждающий дух
+	{48181,	"WARLOCK",3,
 		nil,{48181,15,0},nil,nil,
 		isTalent=true},
-	{5484,	"WARLOCK,CC",3,--Вой ужаса
+	{5484,	"WARLOCK,CC",3,
 		{5484,40,0},
 		isTalent=true,cdDiff={429072,-15}},
-	{6789,	"WARLOCK,CC",3,--Лик тлена
+	{6789,	"WARLOCK,CC",3,
 		{6789,45,0},
 		isTalent=true},
-	{205179,"WARLOCK",3,--Призрачная сингулярность
+	{205179,"WARLOCK",3,
 		nil,{205179,45,0},nil,nil,
 		isTalent=true},
-	{264130,"WARLOCK",3,--Вытягивание сил
+	{264130,"WARLOCK",3,
 		nil,nil,{264130,30,0},nil,
 		isTalent=true},
-	{6353,	"WARLOCK",3,--Ожог души
+	{6353,	"WARLOCK",3,
 		nil,nil,nil,{6353,45,0},
 		isTalent=true},
-	{264119,"WARLOCK",3,--Призыв мерзотня
+	{264119,"WARLOCK",3,
 		nil,nil,{264119,25,0},nil,
 		isTalent=true},
-	{278350,"WARLOCK",3,--Пагуба
+	{278350,"WARLOCK",3,
 		nil,{278350,30,0},nil,nil,
 		isTalent=true},
-	{132409,"WARLOCK,KICK",3,--Запрет чар
+	{132409,"WARLOCK,KICK",3,
 		nil,{132409,24,0},nil,{132409,24,0},
 		isTalent=true},
-	{328774,"WARLOCK",3,--Усиление проклятия
+	{328774,"WARLOCK",3,
 		{328774,60,0},
 		isTalent=true,cdDiff={387972,-15}},
-	{212459,"WARLOCK,PVP",3,--Призыв повелителя Скверны
+	{212459,"WARLOCK,PVP",3,
 		nil,nil,{212459,120,15},nil,
 		isTalent=true},
-	{201996,"WARLOCK,PVP",3,--Вызов наблюдателя
+	{201996,"WARLOCK,PVP",3,
 		nil,nil,{201996,60,20},nil,
 		isTalent=true},
-	{212295,"WARLOCK,PVP",3,--Оберег Пустоты
+	{212295,"WARLOCK,PVP",3,
 		{212295,45,3},nil,nil,nil,
 		isTalent=true},
-	{344566,"WARLOCK,PVP",3,--Быстрое заражение
+	{344566,"WARLOCK,PVP",3,
 		{344566,30,0},nil,nil,
 		isTalent=true},
-	{410598,"WARLOCK,PVP",3,--Soul Rip
+	{410598,"WARLOCK,PVP",3,
 		{410598,60,0},
 		isTalent=true},
-	{353753,"WARLOCK,PVP",3,--Bonds of Fel
+	{353753,"WARLOCK,PVP",3,
 		{353753,30,0},
 		isTalent=true},
-	{417537,"WARLOCK",3,--Oblivion
+	{417537,"WARLOCK",3,
 		nil,{417537,45,0},
 		isTalent=true},
-	{353294,"WARLOCK,PVP",3,--Shadow Rift
+	{353294,"WARLOCK,PVP",3,
 		nil,nil,{353294,60,0},{353294,360,0},
 		isTalent=true},
-	{442726,"WARLOCK",3,--Malevolence
+	{442726,"WARLOCK",3,
 		nil,{442726,60,0},
 		isTalent=true},
 
 
 
-	{115181,"MONK",3,--Пламенное дыхание
+	{115181,"MONK",3,
 		nil,{115181,15,0},nil,nil,
 		isTalent=true},
-	{322507,"MONK",3,--Божественный отвар
+	{322507,"MONK",3,
 		nil,{322507,45,0},nil,nil,
 		isTalent=true,cdDiff={325093,"*0.8"},hasCharges=450892,resetBy=115399},
-	{324312,"MONK",3,--Столкновение
+	{324312,"MONK",3,
 		nil,{324312,60,0},nil,nil,
 		isTalent=true},
-	{218164,"MONK,DISPEL",5,--Детоксикация
+	{218164,"MONK,DISPEL",5,
 		{218164,8,0},nil,nil,nil,
 		isTalent=true,baseForSpec=270,sameSpell={218164,115450},isDispel=true},
-	{322101,"MONK",3,--Устранение вреда
+	{322101,"MONK",3,
 		{322101,15,0},nil,nil,nil},
-	{113656,"MONK",3,--Неистовые кулаки
+	{113656,"MONK",3,
 		nil,nil,{113656,24,0},nil,
 		isTalent=true,changeDurWithHaste=true,changeCdWithHaste=true,
 		CLEU_SPELL_DAMAGE=[[
@@ -13732,28 +13620,28 @@ module.db.AllSpells = {
 				end
 			end
 		]]},
-	{101545,"MONK,MOVE",3,--Удар летящего змея
+	{101545,"MONK,MOVE",3,
 		nil,nil,{101545,30,0},nil,
 		isTalent=true},
-	{115203,"MONK,DEFTANK,DEF",4,--Укрепляющий отвар
+	{115203,"MONK,DEFTANK,DEF",4,
 		nil,{115203,360,15},{115203,120,15},{115203,120,15},
 		isTalent=true,cdDiff={{388813,268},-120,{388813,269},-30,{388813,270},-30,296320,"*0.80",202107,"*0.5"},sameSpell={115203,243435},reduceCdAfterCast={121253,-3,{121253,196736},-2}},
-	{132578,"MONK",3,--Призыв Нюцзао, Черного Быка
+	{132578,"MONK",3,
 		nil,{132578,180,0},nil,nil,
 		isTalent=true,reduceCdAfterCast={{121253,337264},-0.5,{322729,337264},-0.5,{205523,337264},-0.5,{121253,387219},{-0.25,-0.5},{322729,387219},{-0.25,-0.5},{205523,387219},{-0.25,-0.5}}},
-	{123904,"MONK,DPS",3,--Призыв Сюэня, Белого Тигра
+	{123904,"MONK,DPS",3,
 		nil,nil,{123904,120,20},nil,
 		isTalent=true},
-	{322118,"MONK,HEAL",3,--Призыв Юй-лун, Нефритовой Змеи
+	{322118,"MONK,HEAL",3,
 		nil,nil,nil,{322118,120,25},
 		isTalent=true,hideWithTalent=325197,cdDiff={388212,-60},durationDiff={388212,-13},reduceCdAfterCast={{115151,336773},-0.3,{116670,336773},-0.3,{322101,336773},-0.3,{124682,336773},-0.3,{115151,388031},-0.3,{116670,388031},-0.3,{322101,388031},-0.3,{124682,388031},-0.3}},
-	{119381,"MONK,AOECC",1,--Круговой удар ногой
+	{119381,"MONK,AOECC",1,
 		{119381,60,3},nil,nil,nil,
 		cdDiff={344359,{-5,-10}}},
-	{116849,"MONK,DEFTAR",2,--Исцеляющий кокон
+	{116849,"MONK,DEFTAR",2,
 		nil,nil,nil,{116849,120,12},
 		isTalent=true,cdDiff={277667,-20,202424,-45},stopDurWithAuraFade=116849},
-	{115078,"MONK,CC",3,--Паралич
+	{115078,"MONK,CC",3,
 		{115078,45,0},
 		isTalent=true,cdDiff={344359,{-7.5,-15}},
 		CLEU_SPELL_INTERRUPT=[[
@@ -13764,13 +13652,13 @@ module.db.AllSpells = {
 				end
 			end
 		]]},
-	{115546,"MONK,TAUNT",5,--Вызов
+	{115546,"MONK,TAUNT",5,
 		{115546,8,0},nil,nil,nil,
 		hideWithTalent=207025},
-	{119582,"MONK",3,--Очищающий отвар
+	{119582,"MONK",3,
 		nil,{119582,20,0},nil,nil,
 		isTalent=true,hasCharges=1,changeCdWithHaste=true,sameSpell={115308,119582},cdDiff={325093,"*0.8"}},
-	{115310,"MONK,RAID",1,--Восстановление сил
+	{115310,"MONK,RAID",1,
 		nil,nil,nil,{115310,180,0},
 		isTalent=true,cdDiff={296320,"*0.80",353313,"*0.5"},reduceCdAfterCast={{107428,337099},-1,{107428,388551},-1},
 		CLEU_SPELL_HEAL=[[
@@ -13781,7 +13669,7 @@ module.db.AllSpells = {
 				end
 			end
 		]]},
-	{388615,"MONK,RAID",1,--Восстановление здоровья
+	{388615,"MONK,RAID",1,
 		nil,nil,nil,{388615,180,0},
 		isTalent=true,reduceCdAfterCast={{107428,388551},-1},
 		CLEU_SPELL_HEAL=[[
@@ -13792,10 +13680,10 @@ module.db.AllSpells = {
 				end
 			end
 		]]},
-	{107428,"MONK",3,--Удар восходящего солнца
+	{107428,"MONK",3,
 		{107428,10,0},
 		isTalent=true,changeCdWithHaste=true},
-	{109132,"MONK,MOVE",3,--Кувырок
+	{109132,"MONK,MOVE",3,
 		{107428,20,0},nil,nil,nil,
 		hasCharges=1,cdDiff={115173,-5},ignoreUseWithAura=375252,changeCdWithAura={381751,"*0.85"},hideWithTalent=115008,reduceCdAfterCast={{116841,451041},-5},
 		CLEU_SPELL_INTERRUPT=[[
@@ -13806,7 +13694,7 @@ module.db.AllSpells = {
 				end
 			end
 		]]},
-	{115008,"MONK,MOVE",4,--Ци-полет
+	{115008,"MONK,MOVE",4,
 		{115008,20,0},nil,nil,nil,
 		isTalent=true,hasCharges=1,ignoreUseWithAura=375252,changeCdWithAura={381751,"*0.85"},reduceCdAfterCast={{116841,451041},-5},
 		CLEU_SPELL_INTERRUPT=[[
@@ -13817,19 +13705,19 @@ module.db.AllSpells = {
 				end
 			end
 		]]},
-	{116705,"MONK,KICK",3,--Рука-копье
+	{116705,"MONK,KICK",3,
 		{116705,15,0},
 		isTalent=true},
-	{137639,"MONK,DPS",3,--Буря, земля и огонь
+	{137639,"MONK,DPS",3,
 		nil,nil,{137639,90,15},nil,
 		isTalent=true,hasCharges=1,cdDiff={296320,"*0.80"},hideWithTalent=152173,reduceCdAfterCast={{107428,280197},-1,{101546,280197},-0.5,{100784,280197},-0.5,{113656,280197},-1.5}},
-	{116680,"MONK",3,--Громовой чай
+	{116680,"MONK",3,
 		nil,nil,nil,{116680,30,0},
 		isTalent=true,startCdAfterAuraFade=116680,hasCharges=450892},
-	{322109,"MONK",3,--Смертельное касание
+	{322109,"MONK",3,
 		{322109,180,0},nil,nil,nil,
 		cdDiff={337296,-120,394123,-90}},
-	{122470,"MONK,DEF",3,--Закон кармы
+	{122470,"MONK,DEF",3,
 		nil,nil,{122470,90,10},nil,
 		isTalent=true,
 		CLEU_SPELL_DAMAGE=[[
@@ -13842,105 +13730,105 @@ module.db.AllSpells = {
 				end
 			end
 		]]},
-	{392983,"MONK",3,--Удар Владыки Ветра
+	{392983,"MONK",3,
 		nil,nil,{392983,40,0},nil,
 		isTalent=true,cdDiff={451576,-10}},
-	{101643,"MONK",4,--Трансцендентность
+	{101643,"MONK",4,
 		{101643,10,0},
 		isTalent=true},
-	{119996,"MONK,MOVE",4,--Трансцендентность: перенос
+	{119996,"MONK,MOVE",4,
 		{119996,45,0},nil,nil,nil,
 		cdDiff={216255,-15}},
-	{115176,"MONK,DEFTANK",4,--Дзен-медитация
+	{115176,"MONK,DEFTANK",4,
 		nil,{115176,300,8},nil,nil,
 		isTalent=true,cdDiff={387035,"*0.75",202200,"*0.50"},stopDurWithAuraFade=115176},
-	{126892,"MONK",3,--Духовное путешествие
+	{126892,"MONK",3,
 		{126892,60,0},nil,nil,nil},
-	{115399,"MONK",3,--Отвар Черного Быка
+	{115399,"MONK",3,
 		nil,{115399,120,0},nil,nil,
 		isTalent=true},
-	{123986,"MONK",3,--Выброс ци
+	{123986,"MONK",3,
 		{123986,30,0},
 		isTalent=true},
-	{122278,"MONK,DEF",3,--Смягчение удара
+	{122278,"MONK,DEF",3,
 		{122278,120,10},
 		isTalent=true},
-	{122783,"MONK,DEF",4,--Распыление магии
+	{122783,"MONK,DEF",4,
 		{122783,90,6},
 		isTalent=true},
-	{325153,"MONK",3,--Взрывной бочонок
+	{325153,"MONK",3,
 		nil,{325153,60,0},nil,nil,
 		isTalent=true},
-	{325197,"MONK,HEAL",3,--Призыв Чи-Цзи, Красного Журавля
+	{325197,"MONK,HEAL",3,
 		nil,nil,nil,{325197,120,25},
 		isTalent=true,cdDiff={388212,-120},durationDiff={388212,-12},reduceCdAfterCast={{115151,336773},-0.3,{116670,336773},-0.3,{322101,336773},-0.3,{124682,336773},-0.3,{115151,388031},-0.3,{116670,388031},-0.3,{322101,388031},-0.3,{124682,388031},-0.3}},
-	{116844,"MONK,UTIL",1,--Круг мира
+	{116844,"MONK,UTIL",1,
 		{116844,45,5},
 		isTalent=true,cdDiff={450448,-5}},
-	{198898,"MONK",3,--Песнь Чи-Цзи
+	{198898,"MONK",3,
 		nil,nil,nil,{198898,30,0},
 		isTalent=true},
-	{115315,"MONK",3,--Призыв статуи Черного Быка
+	{115315,"MONK",3,
 		{115315,10,0},
 		isTalent=true},
-	{115313,"MONK",3,--Призыв статуи Нефритовой Змеи
+	{115313,"MONK",3,
 		{115313,10,0},
 		isTalent=true},
-	{116841,"MONK,UTIL,RAIDSPEED",2,--Тигриное рвение
+	{116841,"MONK,UTIL,RAIDSPEED",2,
 		{116841,30,6},nil,nil,nil,
 		isTalent=true},
-	{152175,"MONK",3,--Удар крутящегося дракона
+	{152175,"MONK",3,
 		nil,nil,{152175,30,0},nil,
 		isTalent=true,changeCdWithHaste=true,cdDiff={451524,-5}},
-	{207025,"MONK,PVP",3,--Осуждение
+	{207025,"MONK,PVP",3,
 		nil,{207025,20,0},nil,nil,
 		isTalent=true},
-	{202162,"MONK,PVP",3,--Отведение ударов
+	{202162,"MONK,PVP",3,
 		nil,{202162,45,15},nil,nil,
 		isTalent=true},
-	{202335,"MONK,PVP",3,--Пара бочек
+	{202335,"MONK,PVP",3,
 		nil,{202335,45,0},nil,nil,
 		isTalent=true},
-	{233759,"MONK,PVP",3,--Захват оружия
+	{233759,"MONK,PVP",3,
 		{233759,45,6},
 		isTalent=true},
-	{202370,"MONK,PVP",3,--Удар могучего быка
+	{202370,"MONK,PVP",3,
 		nil,{202370,30,0},nil,{202370,30,0},
 		isTalent=true},
-	{388193,"MONK",3,--Волшебная линия
+	{388193,"MONK",3,
 		nil,nil,{388193,30,0},{388193,30,0},
 		isTalent=true,cdDiff={406888,-10}},
-	{354540,"MONK,PVP",3,--Nimble Brew
+	{354540,"MONK,PVP",3,
 		nil,{354540,90,0},
 		isTalent=true},
-	{443028,"MONK",3,--Celestial Conduit
+	{443028,"MONK",3,
 		nil,nil,nil,{443028,90,0},
 		isTalent=true},
-	{387184,"MONK",3,--Weapons of Order
+	{387184,"MONK",3,
 		nil,{387184,120,0},
 		isTalent=true},
 
 
 
-	{22812,	"DRUID,DEFTANK,DEF",4,--Дубовая кожа
+	{22812,	"DRUID,DEFTANK,DEF",4,
 		{22812,60,8},nil,nil,nil,nil,
 		durationDiff={329800,8,327993,4,393611,2},cdDiff={203965,{"*0.85","*0.7"},340529,{"*0.9","*0.89","*0.88","*0.87","*0.86","*0.85","*0.84","*0.83","*0.82","*0.81","*0.80","*0.79","*0.78","*0.76"}}},
-	{50334,	"DRUID,DPS",3,--Берсерк
+	{50334,	"DRUID,DPS",3,
 		nil,nil,nil,{50334,180,15},nil,
 		cdDiff={339062,-30,329802,-54},hideWithTalent=102558},
-	{106951,"DRUID,DPS",3,--Берсерк
+	{106951,"DRUID,DPS",3,
 		nil,nil,{106951,180,15},nil,nil,
 		isTalent=true,cdDiff={296320,"*0.80",329802,-54,391174,-60},hideWithTalent=102543,reduceCdAfterCast={{274837,340053,103},-0.2,{106785,340053,103},-0.2,{202028,340053,103},-0.2,{5221,340053,103},-0.2,{1822,340053,103},-0.2,{106830,340053,103},-0.2}},
-	{194223,"DRUID,DPS",3,--Парад планет
+	{194223,"DRUID,DPS",3,
 		nil,{194223,180,20},nil,nil,nil,
 		isTalent=true,durationDiff={340706,{5,5.5,6,6.5,7,7.5,8,8.5,9,9.5,10,10.5,11,11.5,12},468743,"*0.8"},cdDiff={468743,-80,329802,-54,434249,-15,296320,"*0.80",},hideWithTalent=102560,hasCharges=468743},
-	{391528,"DRUID,DPS",3,--Созыв духов
+	{391528,"DRUID,DPS",3,
 		{391528,120,0},
 		isTalent=true,cdDiff={391548,"*0.5",393991,"*0.5",393371,"*0.5",393414,"*0.5"}},
-	{1850,	"DRUID,MOVE",4,--Порыв
+	{1850,	"DRUID,MOVE",4,
 		{1850,120,10},nil,nil,nil,nil,
 		hideWithTalent=252216,ignoreUseWithAura=375230,changeCdWithAura={381746,"*0.85"}},
-	{22842,	"DRUID,DEFTANK",4,--Неистовое восстановление
+	{22842,	"DRUID,DEFTANK",4,
 		{22842,36,3},nil,nil,nil,nil,
 		isTalent=true,baseForSpec=104,hasCharges={273048,319454},changeCdWithHaste=true,cdDiff={372945,{"*0.8","*0.6"},50334,{"*0.001",50334,103211}},
 		CLEU_PREP=[[
@@ -13967,13 +13855,13 @@ module.db.AllSpells = {
 				end)
 			end
 		]]},
-	{6795,	"DRUID,TAUNT",5,--Рык
+	{6795,	"DRUID,TAUNT",5,
 		{6795,8,0},nil,nil,nil,nil,
 		hideWithTalent=207017,cdDiff={50334,{"*0.50",50334,103216}}},
-	{99,	"DRUID,CC",3,--Парализующий рык
+	{99,	"DRUID,CC",3,
 		{99,30,0},nil,nil,nil,nil,
 		isTalent=true},
-	{29166,	"DRUID,HEALUTIL",2,--Озарение
+	{29166,	"DRUID,HEALUTIL",2,
 		{29166,180,8},
 		isTalent=true,
 		CLEU_SPELL_HEAL=[[
@@ -13986,28 +13874,28 @@ module.db.AllSpells = {
 				end
 			end
 		]]},
-	{102342,"DRUID,DEFTAR",2,--Железная кора
+	{102342,"DRUID,DEFTAR",2,
 		nil,nil,nil,nil,{102342,90,12},
 		isTalent=true,cdDiff={382552,-20},durationDiff={392116,4}},
-	{22570,	"DRUID",3,--Калечение
+	{22570,	"DRUID",3,
 		{22570,30,0},
 		isTalent=true},
-	{88423,	"DRUID,DISPEL",5,--Природный целитель
+	{88423,	"DRUID,DISPEL",5,
 		nil,nil,nil,nil,{88423,8,0},
 		isDispel=true},
-	{132158,"DRUID",3,--Природная стремительность
+	{132158,"DRUID",3,
 		nil,nil,nil,nil,{132158,60,0},
 		isTalent=true,cdDiff={382550,-12,340550,{"*0.9","*0.89","*0.88","*0.87","*0.86","*0.85","*0.84","*0.83","*0.82","*0.81","*0.80","*0.79","*0.78","*0.76"}},startCdAfterAuraFade=132158},
-	{20484,	"DRUID,RES",1,--Возрождение
+	{20484,	"DRUID,RES",1,
 		{20484,600,0},nil,nil,nil,nil,
 		isBattleRes=true},
-	{2782,	"DRUID,DISPEL",5,--Снятие порчи
+	{2782,	"DRUID,DISPEL",5,
 		nil,{2782,8,0},{2782,8,0},{2782,8,0},nil,
 		isTalent=true,isDispel=true},
-	{106839,"DRUID,KICK",5,--Лобовая атака
+	{106839,"DRUID,KICK",5,
 		{106839,15,0},
 		isTalent=true},
-	{78675,	"DRUID,KICK",5,--Столп солнечного света
+	{78675,	"DRUID,KICK",5,
 		nil,{78675,60,8},nil,nil,nil,
 		isTalent=true,
 		CLEU_SPELL_CAST_SUCCESS=[[
@@ -14023,13 +13911,13 @@ module.db.AllSpells = {
 				end
 			end
 		]]},
-	{124974,"DRUID",3,--Природная чуткость
+	{124974,"DRUID",3,
 		{124974,90,30},
 		isTalent=true},
-	{2908,	"DRUID",5,--Умиротворение
+	{2908,	"DRUID",5,
 		{2908,10,0},nil,nil,nil,nil,
 		isTalent=true},
-	{106898,"DRUID,RAIDSPEED",1,--Тревожный рев
+	{106898,"DRUID,RAIDSPEED",1,
 		{106898,120,8},nil,nil,nil,nil,
 		isTalent=true,durationDiff={341450,{"*1.15","*1.165","*1.18","*1.195","*1.21","*1.225","*1.24","*1.255","*1.27","*1.285","*1.30","*1.315","*1.33","*1.345","*1.36"},441844,"*1.25"},cdDiff={288826,-60},sameSpell={106898,77764,77761},
 		CLEU_SPELL_INTERRUPT=[[
@@ -14040,7 +13928,7 @@ module.db.AllSpells = {
 				end
 			end
 		]]},
-	{61336,	"DRUID,DEFTANK,DEF",3,--Инстинкты выживания
+	{61336,	"DRUID,DEFTANK,DEF",3,
 		nil,nil,{61336,180,6},{61336,180,6},nil,
 		isTalent=true,hasCharges=328767,cdDiff={203965,"*0.67",296320,"*0.80"},
 		CLEU_SPELL_INTERRUPT=[[
@@ -14051,10 +13939,10 @@ module.db.AllSpells = {
 				end
 			end
 		]]},
-	{18562,	"DRUID",3,--Быстрое восстановление
+	{18562,	"DRUID",3,
 		nil,nil,nil,nil,{18562,15,0},
 		isTalent=true,hasCharges=200383,cdDiff={200383,-3}},
-	{5217,	"DRUID,DPS",3,--Тигриное неистовство
+	{5217,	"DRUID,DPS",3,
 		nil,nil,{5217,30,10},nil,nil,
 		isTalent=true,durationDiff={202021,5},
 		CLEU_SPELL_INTERRUPT=[[
@@ -14065,7 +13953,7 @@ module.db.AllSpells = {
 				end
 			end
 		]]},
-	{740,	"DRUID,RAID",1,--Спокойствие
+	{740,	"DRUID,RAID",1,
 		nil,nil,nil,nil,{740,180,8},
 		isTalent=true,cdDiff={197073,-30,329802,-54,296320,"*0.80"},changeDurWithHaste=true,
 		CLEU_SPELL_HEAL=[[
@@ -14083,144 +13971,144 @@ module.db.AllSpells = {
 				end
 			end
 		]]},
-	{132469,"DRUID,UTIL",3,--Тайфун
+	{132469,"DRUID,UTIL",3,
 		{61391,30,0},nil,nil,nil,nil,
 		isTalent=true,cdDiff={400140,-5}},
-	{102793,"DRUID,UTIL",3,--Вихрь Урсола
+	{102793,"DRUID,UTIL",3,
 		{102793,60,10},nil,nil,nil,nil,
 		isTalent=true},
-	{200851,"DRUID",3,--Ярость Спящего
+	{200851,"DRUID",3,
 		nil,nil,nil,{200851,60,10},nil,
 		isTalent=true},
-	{48438,	"DRUID",3,--Буйный рост
+	{48438,	"DRUID",3,
 		{48438,10,0},
 		isTalent=true},
-	{155835,"DRUID,DEFTANK",3,--Колючий мех
+	{155835,"DRUID,DEFTANK",3,
 		nil,nil,nil,{155835,40,0},nil,
 		isTalent=true},
-	{102351,"DRUID",3,--Щит Кенария
+	{102351,"DRUID",3,
 		nil,nil,nil,nil,{102351,30,0},
 		isTalent=true},
-	{274837,"DRUID",3,--Дикое бешенство
+	{274837,"DRUID",3,
 		nil,nil,{274837,45,0},nil,nil,
 		isTalent=true},
-	{197721,"DRUID,HEAL",3,--Расцвет
+	{197721,"DRUID,HEAL",3,
 		nil,nil,nil,nil,{197721,60,6},
 		isTalent=true},
-	{205636,"DRUID,UTIL",3,--Сила природы
+	{205636,"DRUID,UTIL",3,
 		nil,{205636,60,10},nil,nil,nil,
 		isTalent=true,cdDiff={428937,-15}},
-	{202770,"DRUID",3,--Ярость Элуны
+	{202770,"DRUID",3,
 		nil,{202770,60,8},nil,nil,nil,
 		isTalent=true,cdDiff={394121,-15}},
-	{319454,"DRUID",3,--Сердце дикой природы
+	{319454,"DRUID",3,
 		{108293,300,45},nil,nil,nil,nil,
 		isTalent=true,cdDiff={341451,{"*0.9","*0.89","*0.88","*0.87","*0.86","*0.85","*0.84","*0.83","*0.82","*0.81","*0.80","*0.79","*0.78","*0.76"}},sameSpell={108293,108291,319454}},
-	{102560,"DRUID,DPS",3,--Воплощение: избранный Элуны
+	{102560,"DRUID,DPS",3,
 		nil,{102560,180,30},nil,nil,nil,
 		isTalent=true,cdDiff={329802,-54}},
-	{102558,"DRUID,DEFTANK",3,--Воплощение: Страж Урсока
+	{102558,"DRUID,DEFTANK",3,
 		nil,nil,nil,{102558,180,30},nil,
 		isTalent=true,cdDiff={339062,-30,329802,-54},reduceCdAfterCast={{22842,393414},-0.4,{192081,393414},-1.6,{6807,393414},-1.6,{400254,393414},-1.6,{236716,393414},-1.6}},
-	{102543,"DRUID,DPS",3,--Воплощение: король джунглей
+	{102543,"DRUID,DPS",3,
 		nil,nil,{102543,180,30},nil,nil,
 		isTalent=true,cdDiff={329802,-54},reduceCdAfterCast={{274837,340053,103},-0.2,{106785,340053,103},-0.2,{202028,340053,103},-0.2,{5221,340053,103},-0.2,{1822,340053,103},-0.2,{106830,340053,103},-0.2}},
-	{33891,	"DRUID,HEAL",3,--Воплощение: древо жизни
+	{33891,	"DRUID,HEAL",3,
 		nil,nil,nil,nil,{33891,180,30},
 		isTalent=true,cdDiff={329802,-54},startCdAfterAuraApply=117679},
-	{102359,"DRUID,UTIL",3,--Массовое оплетение
+	{102359,"DRUID,UTIL",3,
 		{102359,30,0},nil,nil,nil,nil,
 		isTalent=true,cdDiff={341451,{"*0.9","*0.89","*0.88","*0.87","*0.86","*0.85","*0.84","*0.83","*0.82","*0.81","*0.80","*0.79","*0.78","*0.76"}}},
-	{5211,	"DRUID,CC",3,--Мощное оглушение
+	{5211,	"DRUID,CC",3,
 		{5211,60,0},nil,nil,nil,nil,
 		isTalent=true,cdDiff={341451,{"*0.9","*0.89","*0.88","*0.87","*0.86","*0.85","*0.84","*0.83","*0.82","*0.81","*0.80","*0.79","*0.78","*0.76"}}},
-	{203651,"DRUID",3,--Буйство природы
+	{203651,"DRUID",3,
 		nil,nil,nil,nil,{203651,60,0},
 		isTalent=true},
-	{391888,"DRUID",3,--Адаптивный рой
+	{391888,"DRUID",3,
 		{391888,25,0},
 		isTalent=true},
-	{80313,	"DRUID",3,--Раздавить
+	{80313,	"DRUID",3,
 		nil,nil,nil,{80313,45,0},nil,
 		isTalent=true,cdDiff={441846,-10}},
-	{108238,"DRUID,DEF",3,--Обновление
+	{108238,"DRUID,DEF",3,
 		{108238,90,0},nil,nil,nil,nil,
 		isTalent=true},
-	{252216,"DRUID,MOVE",3,--Рывок тигра
+	{252216,"DRUID,MOVE",3,
 		{252216,45,5},nil,nil,nil,nil,
 		isTalent=true,ignoreUseWithAura=375230,changeCdWithAura={381746,"*0.85"}},
-	{202425,"DRUID",3,--Воин Элуны
+	{202425,"DRUID",3,
 		nil,{202425,45,0},nil,nil,nil,
 		isTalent=true,startCdAfterAuraFade=202425},
-	{102401,"DRUID,MOVE",3,--Стремительный рывок
+	{102401,"DRUID,MOVE",3,
 		{102401,15,0},nil,nil,nil,nil,
 		isTalent=true},
-	{207017,"DRUID,PVP",3,--Вызов вожака
+	{207017,"DRUID,PVP",3,
 		nil,nil,nil,{207017,20,0},nil,
 		isTalent=true},
-	{201664,"DRUID,PVP",3,--Деморализующий рев
+	{201664,"DRUID,PVP",3,
 		nil,nil,nil,{201664,30,8},nil,
 		isTalent=true},
-	{209749,"DRUID,PVP",3,--Волшебный рой
+	{209749,"DRUID,PVP",3,
 		nil,{209749,30,5},nil,nil,nil,
 		isTalent=true},
-	{202246,"DRUID,PVP",3,--Накат
+	{202246,"DRUID,PVP",3,
 		nil,nil,nil,{202246,25,0},nil,
 		isTalent=true},
-	{329042,"DRUID,PVP",3,--Изумрудная дрема
+	{329042,"DRUID,PVP",3,
 		nil,nil,nil,{329042,120,0},nil,
 		isTalent=true},
-	{204066,"DRUID,PVP",3,--Lunar Beam
+	{204066,"DRUID,PVP",3,
 		nil,nil,nil,{204066,60,8},nil,
 		isTalent=true},
 
 
 
-	{188499,"DEMONHUNTER",3,--Танец клинков
+	{188499,"DEMONHUNTER",3,
 		nil,{188499,15,0},nil,
 		changeCdWithHaste=true,resetBy=191427},
-	{198589,"DEMONHUNTER,DEF",4,--Затуманивание
+	{198589,"DEMONHUNTER,DEF",4,
 		nil,{198589,60,10},nil,
 		cdDiff={338671,{-5,-6,-7,-8,-9,-10,-11,-12,-13,-14,-15,-16,-17,-18,-20}},startCdAfterAuraApply=212800},
-	{179057,"DEMONHUNTER,AOECC",3,--Кольцо Хаоса
+	{179057,"DEMONHUNTER,AOECC",3,
 		{179057,45,2},
 		isTalent=true,cdDiff={206477,"*0.8"}},
-	{278326,"DEMONHUNTER",5,--Поглощение магии
+	{278326,"DEMONHUNTER",5,
 		{278326,10,0},nil,nil,
 		isTalent=true},
-	{196718,"DEMONHUNTER,RAID",1,--Мрак
+	{196718,"DEMONHUNTER,RAID",1,
 		{196718,300,8},
 		isTalent=true,durationDiff={389781,3,357419,2},cdDiff={389783,-120}},
-	{203720,"DEMONHUNTER,DEFTANK",3,--Демонические шипы
+	{203720,"DEMONHUNTER,DEFTANK",3,
 		nil,nil,{203720,20,0},
 		hasCharges=1,changeCdWithHaste=true},
-	{183752,"DEMONHUNTER,KICK",5,--Прерывание
+	{183752,"DEMONHUNTER,KICK",5,
 		{183752,15,0},nil,nil},
-	{198013,"DEMONHUNTER",3,--Пронзающий взгляд
+	{198013,"DEMONHUNTER",3,
 		nil,{198013,40,0},nil,
 		isTalent=true,resetBy=191427,cdDiff={258887,-5}},
-	{212084,"DEMONHUNTER",3,--Опустошение Скверной
+	{212084,"DEMONHUNTER",3,
 		nil,nil,{212084,40,0},
 		isTalent=true},
-	{195072,"DEMONHUNTER,MOVE",3,--Рывок Скверны
+	{195072,"DEMONHUNTER,MOVE",3,
 		nil,{195072,10,0},nil,
 		hasCharges=320416,cdDiff={391397,{"*0.9","*0.8"},337685,"*0.7"},ignoreUseWithAura=375229,changeCdWithAura={381741,"*0.85"}},
-	{189110,"DEMONHUNTER,MOVE",3,--Инфернальный удар
+	{189110,"DEMONHUNTER,MOVE",3,
 		nil,nil,{189110,20,0},
 		hasCharges=320416,cdDiff={391397,{"*0.9","*0.8"}},ignoreUseWithAura=375229,changeCdWithAura={381741,"*0.85"}},
-	{204021,"DEMONHUNTER",3,--Огненное клеймо
+	{204021,"DEMONHUNTER",3,
 		nil,nil,{204021,60,10},
 		isTalent=true,hasCharges=389732,cdDiff={389732,-15,338671,{-5,-6,-7,-8,-9,-10,-11,-12,-13,-14,-15,-16,-17,-18,-20}}},
-	{258920,"DEMONHUNTER",3,--Обжигающий жар
+	{258920,"DEMONHUNTER",3,
 		{258920,30,0},nil,nil,
 		hasCharges=427775},
-	{217832,"DEMONHUNTER,CC",3,--Пленение
+	{217832,"DEMONHUNTER,CC",3,
 		{217832,45,0},nil,nil,
 		isTalent=true,cdDiff={205506,15}},
-	{191427,"DEMONHUNTER,DPS,DEFTANK",3,--Метаморфоза
+	{191427,"DEMONHUNTER,DPS,DEFTANK",3,
 		nil,{191427,180,20},{187827,180,15},
 		durationDiff={235893,-15},cdDiff={320421,{-30,-60},235893,-60,296320,"*0.80"},sameSpell={200166,191427}},
-	{204596,"DEMONHUNTER",3,--Печать огня
+	{204596,"DEMONHUNTER",3,
 		{204596,30,2},
 		isTalent=true,durationDiff={209281,-1},cdDiff={211489,"*0.75"},hasCharges=428557,
 		CLEU_PREP = [[
@@ -14248,7 +14136,7 @@ module.db.AllSpells = {
 				end
 			end
 		]]},
-	{207684,"DEMONHUNTER,AOECC",1,--Печать страдания
+	{207684,"DEMONHUNTER,AOECC",1,
 		{207684,120,2},
 		isTalent=true,durationDiff={209281,-1},cdDiff={320418,-30,211489,"*0.75"},
 		CLEU_PREP = [[
@@ -14276,7 +14164,7 @@ module.db.AllSpells = {
 				end
 			end
 		]]},
-	{202137,"DEMONHUNTER,UTIL",1,--Печать немоты
+	{202137,"DEMONHUNTER,UTIL",1,
 		nil,nil,{202137,90,2},
 		isTalent=true,durationDiff={209281,-1},cdDiff={211489,"*0.75"},
 		CLEU_PREP = [[
@@ -14304,41 +14192,41 @@ module.db.AllSpells = {
 				end
 			end
 		]]},
-	{188501,"DEMONHUNTER",3,--Призрачное зрение
+	{188501,"DEMONHUNTER",3,
 		{188501,30,10},nil,nil,
 		stopDurWithAuraFade=188501,cdDiff={391429,30,389849,-5}},
-	{185123,"DEMONHUNTER",3,--Бросок боевого клинка
+	{185123,"DEMONHUNTER",3,
 		{185123,9,0},nil,nil},
-	{185245,"DEMONHUNTER,TAUNT",5,--Мучение
+	{185245,"DEMONHUNTER,TAUNT",5,
 		{185245,8,0},nil,nil,
 		hideWithTalent=207029},
-	{370965,"DEMONHUNTER",3,--Охота
+	{370965,"DEMONHUNTER",3,
 		{370965,90,0},
 		isTalent=true},
-	{198793,"DEMONHUNTER",3,--Коварное отступление
+	{198793,"DEMONHUNTER",3,
 		{198793,25,0},
 		isTalent=true,cdDiff={389688,-5}},
-	{320341,"DEMONHUNTER",3,--Массовое извлечение
+	{320341,"DEMONHUNTER",3,
 		nil,nil,{320341,60,0},
 		isTalent=true},
-	{258860,"DEMONHUNTER",3,--Разрыв сущности
+	{258860,"DEMONHUNTER",3,
 		nil,{258860,40,0},nil,
 		isTalent=true},
-	{258925,"DEMONHUNTER",3,--Обстрел Скверны
+	{258925,"DEMONHUNTER",3,
 		nil,{258925,90,0},nil,
 		isTalent=true},
-	{211881,"DEMONHUNTER,CC",3,--Извержение Скверны
+	{211881,"DEMONHUNTER,CC",3,
 		nil,{211881,30,0},nil},
-	{232893,"DEMONHUNTER",3,--Клинок Скверны
+	{232893,"DEMONHUNTER",3,
 		{232893,15,0},nil,nil,
 		isTalent=true,changeCdWithHaste=true},
-	{342817,"DEMONHUNTER",3,--Буря клинков
+	{342817,"DEMONHUNTER",3,
 		nil,{342817,25,0},nil,
 		isTalent=true,changeCdWithHaste=true},
-	{196555,"DEMONHUNTER,DEF",3,--Путь Пустоты
+	{196555,"DEMONHUNTER,DEF",3,
 		nil,{196555,180,6},nil,
 		isTalent=true},
-	{202138,"DEMONHUNTER,UTIL",3,--Печать цепей
+	{202138,"DEMONHUNTER,UTIL",3,
 		nil,nil,{202138,60,2},
 		isTalent=true,cdDiff={211489,"*0.75"},
 		CLEU_PREP = [[
@@ -14366,10 +14254,10 @@ module.db.AllSpells = {
 				end
 			end
 		]]},
-	{263648,"DEMONHUNTER",3,--Призрачный барьер
+	{263648,"DEMONHUNTER",3,
 		nil,nil,{263648,30,0},
 		isTalent=true},
-	{390163,"DEMONHUNTER",3,--Элизийский декрет
+	{390163,"DEMONHUNTER",3,
 		nil,nil,{390163,60,2},
 		isTalent=true,
 		CLEU_PREP = [[
@@ -14397,534 +14285,534 @@ module.db.AllSpells = {
 				end
 			end
 		]]},
-	{205630,"DEMONHUNTER,PVP",3,--Хватка Иллидана
+	{205630,"DEMONHUNTER,PVP",3,
 		nil,nil,{205630,60,0},
 		isTalent=true},
-	{206803,"DEMONHUNTER,PVP",3,--Удар с небес
+	{206803,"DEMONHUNTER,PVP",3,
 		nil,{206803,90,0},nil,
 		isTalent=true},
-	{205604,"DEMONHUNTER,PVP",3,--Обращение магии
+	{205604,"DEMONHUNTER,PVP",3,
 		{205604,60,0},nil,nil,
 		isTalent=true},
-	{207029,"DEMONHUNTER,PVP",3,--Мучитель
+	{207029,"DEMONHUNTER,PVP",3,
 		nil,nil,{207029,20,0},
 		isTalent=true},
 
 
-	{358267,"EVOKER,MOVE",3,--Бреющий полет
+	{358267,"EVOKER,MOVE",3,
 		{358267,35,0},
 		hasCharges=365933,ignoreUseWithAura=375234,changeCdWithAura={381748,"*0.85"},resetBy={{357210,441257}},cdDiff={429483,-5}},
-	{357210,"EVOKER",3,--Глубокий вдох
+	{357210,"EVOKER",3,
 		{357210,120,0},
 		cdDiff={386348,-60}},
-	{364342,"EVOKER",3,--Дар бронзовых драконов
+	{364342,"EVOKER",3,
 		{364342,15,0},nil,nil},
-	{360995,"EVOKER",3,--Живительные объятия
+	{360995,"EVOKER",3,
 		nil,{360995,24,0},{360995,17,0},{360995,24,0},
 		isTalent=true},
-	{355913,"EVOKER",3,--Изумрудный цветок
+	{355913,"EVOKER",3,
 		{355913,30,0},nil,nil},
-	{365585,"EVOKER,DISPEL",5,--Нейтрализация
+	{365585,"EVOKER,DISPEL",5,
 		{365585,8,0},
 		isTalent=true,isDispel=true},
-	{374348,"EVOKER,DEF",3,--Обновляющее пламя
+	{374348,"EVOKER,DEF",3,
 		{374348,90,8},
 		isTalent=true,cdDiff={375577,-30}},
-	{363916,"EVOKER,DEF",3,--Обсидиановая чешуя
+	{363916,"EVOKER,DEF",3,
 		{363916,90,12},
 		isTalent=true,hasCharges=375406},
-	{357208,"EVOKER",3,--Огненное дыхание
+	{357208,"EVOKER",3,
 		{357208,30,0},nil,nil},
-	{351338,"EVOKER,KICK",5,--Подавление
+	{351338,"EVOKER,KICK",5,
 		{351338,40,0},
 		isTalent=true,cdDiff={371016,-20}},
-	{374251,"EVOKER",3,--Прижигающее пламя
+	{374251,"EVOKER",3,
 		{374251,60,0},
 		isTalent=true},
-	{368432,"EVOKER",3,--Разрушение магии
+	{368432,"EVOKER",3,
 		{368432,9,0},
 		isTalent=true},
-	{358385,"EVOKER,CC",3,--Сель
+	{358385,"EVOKER,CC",3,
 		{358385,90,0},
 		isTalent=true,cdDiff={375528,-30}},
-	{370553,"EVOKER",3,--Смещение равновесия
+	{370553,"EVOKER",3,
 		{370553,120,0},
 		isTalent=true,startCdAfterAuraFade=370553,cdDiff={{1236368,nil,38},-60}},
-	{370665,"EVOKER,UTIL,MOVE",2,--Спасение
+	{370665,"EVOKER,UTIL,MOVE",2,
 		{370665,60,0},
 		isTalent=true},
-	{374968,"EVOKER,RAIDSPEED",1,--Спираль времени
+	{374968,"EVOKER,RAIDSPEED",1,
 		{374968,120,10},
 		isTalent=true},
-	{372048,"EVOKER",3,--Угнетающий рык
+	{372048,"EVOKER",3,
 		{372048,120,0},
 		isTalent=true,cdDiff={374346,-30}},
-	{374227,"EVOKER,RAIDSPEED",3,--Южный ветер
+	{374227,"EVOKER,RAIDSPEED",3,
 		{374227,120,8},
 		isTalent=true},
-	{390386,"EVOKER",3,--Ярость Аспектов
+	{390386,"EVOKER",3,
 		{390386,300,0}},
-	{370452,"EVOKER",3,--Сокрушающая звезда
+	{370452,"EVOKER",3,
 		nil,{370452,20,0},nil,
 		isTalent=true},
-	{368847,"EVOKER",3,--Огненная буря
+	{368847,"EVOKER",3,
 		nil,{368847,20,0},nil,
 		isTalent=true},
-	{359073,"EVOKER",3,--Всплеск вечности
+	{359073,"EVOKER",3,
 		nil,{359073,30,0},nil,
 		isTalent=true,reduceCdAfterCast={{364343,375777},-1,{357211,375777},-1,{356995,375777},-1,{355913,375777},-1}},
-	{375087,"EVOKER,DPS",3,--Ярость дракона
+	{375087,"EVOKER,DPS",3,
 		nil,{375087,120,10},nil,
 		isTalent=true},
-	{355936,"EVOKER",3,--Изумрудное дыхание
+	{355936,"EVOKER",3,
 		nil,nil,{355936,30,0},
 		isTalent=true},
-	{363534,"EVOKER,DEFTAR",2,--Перемотка
+	{363534,"EVOKER,DEFTAR",2,
 		nil,nil,{363534,240,0},
 		isTalent=true,reduceCdAfterCast={{364343,376204},-2,{357211,376204},-2,{356995,376204},-2,{355913,376204},-2},hasCharges=376210,cdDiff={381922,-60}},
-	{370960,"EVOKER,HEAL",3,--Изумрудные грезы
+	{370960,"EVOKER,HEAL",3,
 		nil,nil,{370960,180,5},
 		isTalent=true},
-	{359816,"EVOKER,HEAL",3,--Изумрудный полет
+	{359816,"EVOKER,HEAL",3,
 		nil,nil,{359816,120,0},
 		isTalent=true},
-	{367226,"EVOKER",3,--Призрачный цветок
+	{367226,"EVOKER",3,
 		nil,nil,{367226,30,0},
 		isTalent=true,cdDiff={376150,-10}},
-	{357170,"EVOKER,DEFTAR",2,--Растяжение времени
+	{357170,"EVOKER,DEFTAR",2,
 		nil,nil,{357170,60,8},
 		isTalent=true,durationDiff={376204,-10,376240,{"*1.15","*1.3"}},hasCharges=376204},
-	{370537,"EVOKER",3,--Стазис
+	{370537,"EVOKER",3,
 		nil,nil,{370537,90,0},
 		isTalent=true},
-	{395152,"EVOKER",3,--Ebon Might
+	{395152,"EVOKER",3,
 		nil,nil,nil,{395152,30,10},
 		isTalent=true,increaseDurAfterCast={395160,1,396286,2,{355913,414969},1},cdDiff={412713,"*0.9"}},
-	{403631,"EVOKER",3,--Breath of Eons
+	{403631,"EVOKER",3,
 		nil,nil,nil,{403631,120,0},
 		isTalent=true,cdDiff={412713,"*0.9"}},
-	{396286,"EVOKER",3,--Upheaval
+	{396286,"EVOKER",3,
 		nil,nil,nil,{396286,40,0},
 		isTalent=true,reduceCdAfterCast={{395160,407876},-1},cdDiff={412713,"*0.9"}},
-	{360827,"EVOKER",2,--Blistering Scales
+	{360827,"EVOKER",2,
 		nil,nil,nil,{360827,30,0},
 		isTalent=true,cdDiff={412713,"*0.9"}},
-	{406732,"EVOKER",2,--Spatial Paradox
+	{406732,"EVOKER",2,
 		{406732,180,10},
 		isTalent=true,cdDiff={412713,"*0.9"}},
-	{409311,"EVOKER",3,--Prescience
+	{409311,"EVOKER",3,
 		nil,nil,nil,{409311,12,0},
 		isTalent=true,cdDiff={412713,"*0.9"},hasCharges=1},
-	{404977,"EVOKER",3,--Time Skip
+	{404977,"EVOKER",3,
 		nil,nil,nil,{404977,180,2},
 		isTalent=true,cdDiff={412713,"*0.9"},durationDiff={412723,1}},
-	{383005,"EVOKER,PVP",3,--Chrono Loop
+	{383005,"EVOKER,PVP",3,
 		{383005,45,0},
 		isTalent=true},
-	{370388,"EVOKER,PVP",3,--Swoop Up
+	{370388,"EVOKER,PVP",3,
 		{370388,90,0},
 		isTalent=true},
-	{443328,"EVOKER",3,--Spatial Paradox
+	{443328,"EVOKER",3,
 		nil,{443328,27,0},
 		isTalent=true,changeCdWithHaste=true},
-	{378441,"EVOKER,PVP",3,--Time Stop
+	{378441,"EVOKER,PVP",3,
 		{378441,45,0},
 		isTalent=true},
-	{408233,"EVOKER",3,--Bestow Weyrnstone
+	{408233,"EVOKER",3,
 		nil,nil,nil,{408233,60,0},
 		isTalent=true},
-	{378464,"EVOKER,PVP",3,--Nullifying Shroud
+	{378464,"EVOKER,PVP",3,
 		{378464,90,0},
 		isTalent=true},
-	{377509,"EVOKER,PVP",3,--Dream Projection
+	{377509,"EVOKER,PVP",3,
 		nil,nil,{377509,60,0},
 		isTalent=true},
 
 
-	{161642,"NO,RES",3,--Воскрешение
+	{161642,"NO,RES",3,
 		{161642,0,0},
 		afterCombatReset=true,isBattleRes=true},
 
 
-	{90355,	"PET,HUNTER,UTIL",3,--Древняя истерия
+	{90355,	"PET,HUNTER,UTIL",3,
 		{90355,360,40},
 		afterCombatNotReset=true},
-	{26064,	"PET,HUNTER",3,--Панцирный щит
+	{26064,	"PET,HUNTER",3,
 		{26064,60,12}},
-	{55709,	"PET,HUNTER",3,--Сердце феникса
+	{55709,	"PET,HUNTER",3,
 		{55709,480,0},
 		afterCombatNotReset=true},
-	{53478,	"PET,HUNTER",3,--Ни шагу назад
+	{53478,	"PET,HUNTER",3,
 		{53478,360,20},
 		afterCombatNotReset=true},
-	{61685,	"PET,HUNTER",3,--Рывок
+	{61685,	"PET,HUNTER",3,
 		{61685,25,0}},
-	{90361,	"PET,HUNTER",3,--Духовное лечение
+	{90361,	"PET,HUNTER",3,
 		{90361,30,0}},
-	{91802,	"PET,DEATHKNIGHT",5,--Неуклюжий рывок
+	{91802,	"PET,DEATHKNIGHT",5,
 		{91802,30,0}},
-	{91797,	"PET,DEATHKNIGHT",3,--Чудовищный удар
+	{91797,	"PET,DEATHKNIGHT",3,
 		{91797,90,0}},
-	{89751,	"PET,WARLOCK",3,--Буря Скверны
+	{89751,	"PET,WARLOCK",3,
 		{89751,30,6}},
-	{89766,	"PET,WARLOCK,CC,KICK",5,--Метание топора
+	{89766,	"PET,WARLOCK,CC,KICK",5,
 		{89766,30,0},
 		sameSpell={89766,119914}},
-	{115276,"PET,WARLOCK,DISPEL",5,--Обжигающая магия
+	{115276,"PET,WARLOCK,DISPEL",5,
 		{115276,10,0}},
-	{17767,	"PET,WARLOCK",3,--Оплот теней
+	{17767,	"PET,WARLOCK",3,
 		{17767,120,20},
 		sameSpell={119907,17767}},
-	{89808,	"PET,WARLOCK,DISPEL",5,--Опаляющая магия
+	{89808,	"PET,WARLOCK,DISPEL",5,
 		{89808,15,0},
 		sameSpell={119905,89808}},
-	{119899,"PET,WARLOCK",4,--Прижигание ран хозяина
+	{119899,"PET,WARLOCK",4,
 		{119899,30,12}},
-	{89792,	"PET,WARLOCK",3,--Бегство
+	{89792,	"PET,WARLOCK",3,
 		{89792,20,0}},
-	{115831,"PET,WARLOCK",3,--Буря гнева
+	{115831,"PET,WARLOCK",3,
 		{115831,45,6}},
-	{115268,"PET,WARLOCK,CC",3,--Очарование
+	{115268,"PET,WARLOCK,CC",3,
 		{115268,30,0}},
-	{6358,	"PET,WARLOCK,CC",3,--Соблазн
+	{6358,	"PET,WARLOCK,CC",3,
 		{6358,30,0},
 		sameSpell={119909,6358}},
-	{19647,	"PET,WARLOCK,KICK",5,--Запрет чар
+	{19647,	"PET,WARLOCK,KICK",5,
 		{19647,24,0},
 		sameSpell={119910,19647}},
-	{19505,	"PET,WARLOCK",3,--Пожирание магии
+	{19505,	"PET,WARLOCK",3,
 		{19505,15,0}},
-	{33395,	"PET,MAGE",3,--Холод
+	{33395,	"PET,MAGE",3,
 		{33395,25,0}},
 
 
-	{68992,	"RACIAL",3,--Легкость тьмы
+	{68992,	"RACIAL",3,
 		{68992,90,10},
 		isRacial="Worgen"},
-	{20589,	"RACIAL",3,--Мастер побега
+	{20589,	"RACIAL",3,
 		{20589,60,0},
 		isRacial="Gnome"},
-	{20594,	"RACIAL",3,--Каменная форма
+	{20594,	"RACIAL",3,
 		{20594,120,8},
 		isRacial="Dwarf",startCdAfterAuraApply=65116},
-	{121093,"RACIAL",3,--Дар наару
+	{121093,"RACIAL",3,
 		{121093,120,5},
 		sameSpell={121093,59545,59543,59548,59542,59544,59547,28880},isRacial="Draenei"},
-	{58984,	"RACIAL",3,--Слиться с тенью
+	{58984,	"RACIAL",3,
 		{58984,120,0},
 		isRacial="NightElf"},
-	{59752,	"RACIAL",3,--Воля к жизни
+	{59752,	"RACIAL",3,
 		{59752,180,0},
 		isRacial="Human"},
-	{69041,	"RACIAL",3,--Ракетный обстрел
+	{69041,	"RACIAL",3,
 		{69041,90,0},
 		sameSpell={69041,69070},isRacial="Goblin"},
-	{69070,	"RACIAL",3,--Реактивный прыжок
+	{69070,	"RACIAL",3,
 		{69070,90,0},
 		sameSpell={69041,69070},isRacial="Goblin"},
-	{7744,	"RACIAL",3,--Воля Отрекшихся
+	{7744,	"RACIAL",3,
 		{7744,120,0},
 		isRacial="Undead"},
-	{20577,	"RACIAL",3,--Каннибализм
+	{20577,	"RACIAL",3,
 		{20577,120,10},
 		isRacial="Undead"},
-	{20572,	"RACIAL",3,--Кровавое неистовство
+	{20572,	"RACIAL",3,
 		{20572,120,15},
 		isRacial="Orc"},
-	{20549,	"RACIAL",3,--Громовая поступь
+	{20549,	"RACIAL",3,
 		{20549,90,0},
 		isRacial="Tauren"},
-	{26297,	"RACIAL",3,--Берсерк
+	{26297,	"RACIAL",3,
 		{26297,180,12},
 		isRacial="Troll"},
-	{28730,	"RACIAL",3,--Волшебный поток
+	{28730,	"RACIAL",3,
 		{28730,120,0},
 		sameSpell={28730,69179,129597,80483,155145,25046,50613,202719,232633},isRacial="BloodElf"},
-	{107079,"RACIAL",3,--Сотрясающая ладонь
+	{107079,"RACIAL",3,
 		{107079,120,4},
 		isRacial="Pandaren"},
-	{256948,"RACIAL",3,--Пространственный разлом
+	{256948,"RACIAL",3,
 		{256948,180,0},
 		isRacial="VoidElf"},
-	{260364,"RACIAL",3,--Чародейский импульс
+	{260364,"RACIAL",3,
 		{260364,180,12},
 		isRacial="Nightborne"},
-	{255647,"RACIAL",3,--Правосудие Света
+	{255647,"RACIAL",3,
 		{255647,150,3},
 		isRacial="LightforgedDraenei"},
-	{255654,"RACIAL",3,--Бычий натиск
+	{255654,"RACIAL",3,
 		{255654,120,0},
 		isRacial="HighmountainTauren"},
-	{274738,"RACIAL",3,--Призыв предков
+	{274738,"RACIAL",3,
 		{274738,120,15},
 		isRacial="MagharOrc"},
-	{265221,"RACIAL",3,--Огненная кровь
+	{265221,"RACIAL",3,
 		{265221,120,8},
 		isRacial="DarkIronDwarf"},
-	{312924,"RACIAL",3,--Излучатель органического света
+	{312924,"RACIAL",3,
 		{312924,180,0},
 		isRacial="Mechagnome"},
-	{287712,"RACIAL",3,--Удар с размаху
+	{287712,"RACIAL",3,
 		{287712,150,3},
 		isRacial="KulTiran"},
-	{312411,"RACIAL",3,--Набор хитростей
+	{312411,"RACIAL",3,
 		{312411,90,0},
 		isRacial="Vulpera"},
-	{291944,"RACIAL",3,--Регенерация
+	{291944,"RACIAL",3,
 		{291944,180,6},
 		isRacial="ZandalariTroll"},
-	{357214,"RACIAL",3,--Взмах крыльями
+	{357214,"RACIAL",3,
 		{357214,180,0},
 		isRacial="Dracthyr",cdDiff={368838,-120}},
-	{368970,"RACIAL",3,--Взмах крыльями
+	{368970,"RACIAL",3,
 		{368970,180,0},
 		isRacial="Dracthyr",cdDiff={375443,-120}},
-	{436344,"RACIAL",3,--Azerite Surge
+	{436344,"RACIAL",3,
 		{436344,120,0},
 		isRacial="EarthenDwarf"},
 
 
-	{67826,	"ITEMS",3,--Дживс
+	{67826,	"ITEMS",3,
 		{67826,3600,0},
 		isTalent=true,afterCombatNotReset=true},
-	{201414,"ITEMS",3,--Оплот чистоты
+	{201414,"ITEMS",3,
 		{201414,60,0},
 		item=133598},
-	{201371,"ITEMS",3,--Божественное правосудие
+	{201371,"ITEMS",3,
 		{201371,60,0},
 		item=133585},
-	{90633,	"ITEMS",3,--Боевой штандарт гильдии
+	{90633,	"ITEMS",3,
 		{90633,600,0},
 		sameSpell={90633,90628},icon="Interface\\Icons\\inv_guild_standard_horde_c",startCdAfterUse={{90631,120},{90632,120}},item=64402},
-	{90632,	"ITEMS",3,--Боевой штандарт гильдии
+	{90632,	"ITEMS",3,
 		{90632,600,0},
 		sameSpell={90632,90626},icon="Interface\\Icons\\inv_guild_standard_horde_b",startCdAfterUse={{90633,120},{90631,120}},item=64401},
-	{90631,	"ITEMS",3,--Боевой штандарт гильдии
+	{90631,	"ITEMS",3,
 		{90631,600,0},
 		sameSpell={90631,89479},icon="Interface\\Icons\\inv_guild_standard_horde_a",startCdAfterUse={{90633,120},{90632,120}},item=64400},
-	{187614,"ITEMS",3,--Legendary DD
+	{187614,"ITEMS",3,
 		{187614,120,15},
 		item={124634,124636,124635}},	
-	{187612,"ITEMS",3,--Legendary Heal
+	{187612,"ITEMS",3,
 		{187612,120,15},
 		item=124638},
-	{187613,"ITEMS",3,--Legendary Tank
+	{187613,"ITEMS",3,
 		{187613,120,15},
 		item=124637},
-	{235169,"ITEMS",3,--Перерожденная ненависть Архимонда
+	{235169,"ITEMS",3,
 		{235169,75,10},
 		item=144249},
-	{235966,"ITEMS",3,--Предвидение Велена
+	{235966,"ITEMS",3,
 		{235966,75,10},
 		item=144258},
-	{235991,"ITEMS",3,--Пылкое желание Кил'джедена
+	{235991,"ITEMS",3,
 		{235991,75,0},
 		item=144259},
-	{251946,"ITEMS",3,--Пылающий бастион
+	{251946,"ITEMS",3,
 		{251946,120,3},
 		item=151978},
-	{295271,"ITEMS",3,--Темный панцирь
+	{295271,"ITEMS",3,
 		{295271,120,0},
 		icon=1003587,item=167865},
-	{344732,"ITEMS",3,--Сосуд жуткого огня
+	{344732,"ITEMS",3,
 		{344732,90,0},
 		item=184030},
-	{344231,"ITEMS",3,--Кровавый винтаж
+	{344231,"ITEMS",3,
 		{344231,60,0},
 		item=184031},
-	{344245,"ITEMS",3,--Зеркало маны
+	{344245,"ITEMS",3,
 		{344245,60,0},
 		item=184029},
-	{345251,"ITEMS",3,--Поджигание души
+	{345251,"ITEMS",3,
 		{345251,60,0},
 		item=184019},
-	{345019,"ITEMS",3,--Таящийся хищник
+	{345019,"ITEMS",3,
 		{345019,90,0},
 		item=184016},
-	{344916,"ITEMS",3,--Пучок огненных перьев
+	{344916,"ITEMS",3,
 		{344916,120,6},
 		item=184020},
-	{345432,"ITEMS",3,--Вальс крови
+	{345432,"ITEMS",3,
 		{345432,90,20},
 		item=184024},
-	{344662,"ITEMS",3,--Разбитая душа
+	{344662,"ITEMS",3,
 		{344662,120,0},
 		item=184025},
-	{334058,"ITEMS",3,--Гнилостный взрыв
+	{334058,"ITEMS",3,
 		{334058,90,10},
 		item=173069},
-	{333734,"ITEMS",3,--Паутина покоя
+	{333734,"ITEMS",3,
 		{333734,90,0},
 		icon=3717273,item=173078},
-	{311444,"ITEMS",3,--Колода Неукротимости
+	{311444,"ITEMS",3,
 		{311444,90,10},
 		item=173096},
-	{331624,"ITEMS",3,--Неутолимый голод
+	{331624,"ITEMS",3,
 		{331624,90,20},
 		icon=3717302,item=173087},
-	{345319,"ITEMS",3,--Символ ассимиляции
+	{345319,"ITEMS",3,
 		{345319,90,0},
 		item=184021},
-	{344384,"ITEMS",3,--Связь охотника
+	{344384,"ITEMS",3,
 		{344384,120,30},
 		item=184017},
-	{345228,"ITEMS",3,--Жетон гладиатора
+	{345228,"ITEMS",3,
 		{345228,60,15},
 		item={175921,185197}},
-	{345231,"ITEMS",3,--Эмблема гладиатора
+	{345231,"ITEMS",3,
 		{345231,90,15},
 		item={178447,185282}},
-	{336126,"ITEMS",3,--Медальон гладиатора
+	{336126,"ITEMS",3,
 		{336126,120,0},
 		item={181333,185304}},
-	{307192,"ITEMS",3,--Духовное зелье исцеления
+	{307192,"ITEMS",3,
 		{307192,300,0},
 		sameSpell={307192,213664,216431,216802,216468,338447,301308,431416}},
-	{6262,	"ITEMS",3,--Камень здоровья
+	{6262,	"ITEMS",3,
 		{6262,60,0}},
-	{355327,"ITEMS",3,--Зажим черной души
+	{355327,"ITEMS",3,
 		{355327,90,0},
 		item=186431},
-	{356212,"ITEMS",3,--Запретная некромантия
+	{356212,"ITEMS",3,
 		{356212,600,0},
 		icon=355498,item=186421},
-	{355321,"ITEMS",3,--Истязающее озарение
+	{355321,"ITEMS",3,
 		{355321,120,0},
 		item=186428},
-	{358712,"ITEMS",3,--Эгида Аннгильды
+	{358712,"ITEMS",3,
 		{358712,90,0},
 		item=186424},
-	{355303,"ITEMS",3,--Зов Повелителя Холода
+	{355303,"ITEMS",3,
 		{355303,60,0},
 		item=186437},
-	{355333,"ITEMS",3,--Трофейный катализатор синтеза
+	{355333,"ITEMS",3,
 		{355333,90,0},
 		item=186432},
-	{353692,"ITEMS",3,--Изучение
+	{353692,"ITEMS",3,
 		{353692,60,0},
 		item=186422},
-	{363481,"ITEMS",3,--Резонатор гладиатора
+	{363481,"ITEMS",3,
 		{363481,120,4},
 		item=188766},
-	{363117,"ITEMS",3,--Взыскательная решимость гладиатора
+	{363117,"ITEMS",3,
 		{363117,180,15},
 		item=188524},
-	{363557,"ITEMS",3,--Львиный рык
+	{363557,"ITEMS",3,
 		{363557,600,0},
 		item=188262},
-	{364152,"ITEMS",3,--Сердце роя
+	{364152,"ITEMS",3,
 		{364152,180,0},
 		icon=538518,item=188255},
-	{367236,"ITEMS",3,--Ореол дезинтеграции
+	{367236,"ITEMS",3,
 		{367236,90,0},
 		icon=610679,item=188272},
-	{367241,"ITEMS",3,--Первая печать
+	{367241,"ITEMS",3,
 		{367241,300,0},
 		icon=656542,item=188271},
-	{368203,"ITEMS",3,--Изобретательность архитектора
+	{368203,"ITEMS",3,
 		{368203,90,0},
 		item=188268},
-	{367802,"ITEMS",3,--Пульсирующий осколок
+	{367802,"ITEMS",3,
 		{367802,60,0},
 		item=188266},
-	{368894,"ITEMS",3,--Заряженный сердечник Возвращающего
+	{368894,"ITEMS",3,
 		{368894,90,0},
 		icon=463521,item=188263},
-	{367885,"ITEMS",3,--Клетка навязчивых идей
+	{367885,"ITEMS",3,
 		{367885,180,0},
 		icon=1559579,item=188261},
-	{370511,"ITEMS",3,--Refreshing Healing Potion
+	{370511,"ITEMS",3,
 		{370511,300,0},
 		item=191380},
-	{422146,"ITEMS",3,--Belor'relos
+	{422146,"ITEMS",3,
 		{422146,120,0},
 		item=207172},
-	{422441,"ITEMS",3,--Branch of the Tormented Ancient
+	{422441,"ITEMS",3,
 		{422441,150,0},
 		item=207169},
-	{422303,"ITEMS",3,--Bandolier of Twisted Blades
+	{422303,"ITEMS",3,
 		{422303,90,0},
 		item=207165},
-	{423611,"ITEMS",3,--Ashes of the Embersoul
+	{423611,"ITEMS",3,
 		{423611,120,0},
 		item=207167},
-	{422956,"ITEMS",3,--Nymue's Unraveling Spindle
+	{422956,"ITEMS",3,
 		{422956,120,18},
 		item=208615},
-	{422083,"ITEMS",3,--Smoldering Seedling
+	{422083,"ITEMS",3,
 		{422083,120,0},
 		item=207170},
-	{427113,"ITEMS",3,--Dreambinder
+	{427113,"ITEMS",3,
 		{427113,120,4},
 		item=208616},
-	{431416,"ITEMS",3,--Algari Healing Potion
+	{431416,"ITEMS",3,
 		{431416,300,0},
 		sameSpell={307192,213664,216431,216802,216468,338447,301308,431416,431418,1238009,1238009,1238009},icon=1385244},
 
 
-	{295373,"ESSENCES",3,--Сосредоточенный огонь
+	{295373,"ESSENCES",3,
 		{295373,30,0},
 		isTalent=true,sameSpell={295373,299349,299353}},
-	{295186,"ESSENCES",3,--Резонанс крови мира
+	{295186,"ESSENCES",3,
 		{295186,60,0},
 		isTalent=true,sameSpell={295186,298628,299334}},
-	{302731,"ESSENCES",3,--Пространственная рябь
+	{302731,"ESSENCES",3,
 		{302731,60,2},
 		isTalent=true,sameSpell={302731,302982,302983}},
-	{298357,"ESSENCES",3,--Воспоминания о снах наяву
+	{298357,"ESSENCES",3,
 		{298357,120,0},
 		isTalent=true,sameSpell={298357,299372,299374}},
-	{293019,"ESSENCES",3,--Дар жизни Азерот
+	{293019,"ESSENCES",3,
 		{293019,60,4},
 		isTalent=true,cdDiff={298080,-15},sameSpell={293019,298080,298081}},
-	{294926,"ESSENCES",3,--Сущность смерти
+	{294926,"ESSENCES",3,
 		{294926,150,0},
 		isTalent=true,cdDiff={300002,-30},sameSpell={294926,300002,300003}},
-	{298168,"ESSENCES",3,--Эгида глубин
+	{298168,"ESSENCES",3,
 		{298168,120,15},
 		isTalent=true,cdDiff={299273,-30},sameSpell={298168,299273,299275}},
-	{295746,"ESSENCES",3,--Усиленный нуль-щит
+	{295746,"ESSENCES",3,
 		{295746,180,0},
 		isTalent=true,cdDiff={300015,-42},sameSpell={295746,300015,300016}},
-	{293031,"ESSENCES",3,--Луч подавления
+	{293031,"ESSENCES",3,
 		{293031,60,0},
 		isTalent=true,cdDiff={300009,-15},sameSpell={293031,300009,300010}},
-	{296197,"ESSENCES",3,--Восполнение сил
+	{296197,"ESSENCES",3,
 		{296197,15,0},
 		isTalent=true,sameSpell={296197,299932,299933}},
-	{296094,"ESSENCES",3,--Застой
+	{296094,"ESSENCES",3,
 		{296094,180,0},
 		isTalent=true,sameSpell={296094,299882,299883}},
-	{293032,"ESSENCES",3,--Чары Хранительницы жизни
+	{293032,"ESSENCES",3,
 		{293032,120,0},
 		isTalent=true,sameSpell={293032,299943,299944}},
-	{296072,"ESSENCES",3,--Перегрузка маны
+	{296072,"ESSENCES",3,
 		{296072,30,8},
 		isTalent=true,sameSpell={296072,299875,299876}},
-	{296230,"ESSENCES",3,--Проводник жизненной силы
+	{296230,"ESSENCES",3,
 		{296230,60,0},
 		isTalent=true,cdDiff={299958,-15},sameSpell={296230,299958,299959}},
-	{295258,"ESSENCES",3,--Сосредоточенный азеритовый луч
+	{295258,"ESSENCES",3,
 		{295258,90,0},
 		isTalent=true,sameSpell={295258,299336,299338}},
-	{295840,"ESSENCES",3,--Защитник Азерот
+	{295840,"ESSENCES",3,
 		{295840,180,0},
 		isTalent=true,sameSpell={295840,299355,299358}},
-	{297108,"ESSENCES",3,--Кровь врага
+	{297108,"ESSENCES",3,
 		{297108,120,0},
 		isTalent=true,cdDiff={298273,-30},sameSpell={297108,298273,298277}},
-	{295337,"ESSENCES",3,--Очищающая вспышка
+	{295337,"ESSENCES",3,
 		{295337,60,0},
 		isTalent=true,sameSpell={295337,299345,299347}},
-	{298452,"ESSENCES",3,--Высвобожденная сила
+	{298452,"ESSENCES",3,
 		{298452,60,0},
 		isTalent=true,cdDiff={299376,-15},sameSpell={298452,299376,299378}},
 
 
-	{324739,"COVENANTS",3,--Призыв распорядителя
+	{324739,"COVENANTS",3,
 		{324739,300,240},
 		isTalent=true,isCovenant=1},
-	{323436,"COVENANTS",3,--Очищение души
+	{323436,"COVENANTS",3,
 		{323436,180,0},
 		isTalent=true,isCovenant=1,
 		CLEU_SPELL_HEAL=[[
@@ -14938,13 +14826,13 @@ module.db.AllSpells = {
 				end)
 			end
 		]]},
-	{324631,"COVENANTS",3,--Скульптор плоти
+	{324631,"COVENANTS",3,
 		{324631,120,4},
 		isTalent=true,isCovenant=4,stopDurWithAuraFade=324631},
-	{310143,"COVENANTS",3,--Облик души
+	{310143,"COVENANTS",3,
 		{310143,90,0},
 		isTalent=true,isCovenant=3,cdDiff={320658,-15,342789,-30}},
-	{300728,"COVENANTS",3,--Врата теней
+	{300728,"COVENANTS",3,
 		{300728,60,0},
 		isTalent=true,isCovenant=2,hasCharges=336147,durationDiff={331577,6},cdDiff={336147,30,342801,-6},
 		CLEU_SPELL_AURA_APPLIED_DOSE=[[
@@ -14952,19 +14840,19 @@ module.db.AllSpells = {
 				session_gGUIDs[destName] = {342801,"torghast",stack}
 			end
 		]]},
-	{307865,"COVENANTS,WARRIOR",3,--Копье Бастиона
+	{307865,"COVENANTS,WARRIOR",3,
 		{307865,60,4},
 		isTalent=true,isCovenant=1,durationDiff={357996,4}},
-	{312321,"COVENANTS,WARLOCK",3,--Очищающее пожертвование
+	{312321,"COVENANTS,WARLOCK",3,
 		{312321,40,0},
 		isTalent=true,isCovenant=1},
-	{324386,"COVENANTS,SHAMAN",3,--Тотем вечернего колокола
+	{324386,"COVENANTS,SHAMAN",3,
 		{324386,60,0},
 		isTalent=true,isCovenant=1,cdDiff={333261,-6,314278,-5}},
-	{323547,"COVENANTS,ROGUE",3,--Продолжительная отповедь
+	{323547,"COVENANTS,ROGUE",3,
 		{323547,45,0},
 		isTalent=true,isCovenant=1},
-	{325013,"COVENANTS,PRIEST",3,--Благословение перерожденных
+	{325013,"COVENANTS,PRIEST",3,
 		{325013,180,10},
 		isTalent=true,isCovenant=1,cdDiff={327468,-20},
 		CLEU_PREP=[[
@@ -14988,46 +14876,46 @@ module.db.AllSpells = {
 				priestBoon_var[sourceName] = nil
 			end
 		]]},
-	{304971,"COVENANTS,PALADIN",3,--Божественный благовест
+	{304971,"COVENANTS,PALADIN",3,
 		{304971,60,0},
 		isTalent=true,isCovenant=1},
-	{310454,"COVENANTS,MONK",3,--Оружие ордена
+	{310454,"COVENANTS,MONK",3,
 		{310454,120,30},
 		isTalent=true,isCovenant=1},
-	{307443,"COVENANTS,MAGE",3,--Сияющая искра
+	{307443,"COVENANTS,MAGE",3,
 		{307443,30,0},
 		isTalent=true,isCovenant=1},
-	{308491,"COVENANTS,HUNTER",3,--Резонирующая стрела
+	{308491,"COVENANTS,HUNTER",3,
 		{308491,60,0},
 		isTalent=true,isCovenant=1},
-	{326434,"COVENANTS,DRUID",3,--Родственные души
+	{326434,"COVENANTS,DRUID",3,
 		{326434,60,10},
 		isTalent=true,isCovenant=1,sameSpell={338142,338018,338035,326462,326446,326647,326434}},
-	{306830,"COVENANTS,DEMONHUNTER",3,--Элизийский декрет
+	{306830,"COVENANTS,DEMONHUNTER",3,
 		{306830,60,2},
 		isTalent=true,isCovenant=1},
-	{312202,"COVENANTS,DEATHKNIGHT",3,--Узы недостойных
+	{312202,"COVENANTS,DEATHKNIGHT",3,
 		{312202,60,0},
 		isTalent=true,isCovenant=1},
-	{324143,"COVENANTS,WARRIOR",3,--Знамя завоевателя
+	{324143,"COVENANTS,WARRIOR",3,
 		{324143,120,15},
 		isTalent=true,isCovenant=4},
-	{325289,"COVENANTS,WARLOCK",3,--Стрела опустошения
+	{325289,"COVENANTS,WARLOCK",3,
 		{325289,45,0},
 		isTalent=true,isCovenant=4},
-	{326059,"COVENANTS,SHAMAN",3,--Первозданная волна
+	{326059,"COVENANTS,SHAMAN",3,
 		{326059,45,0},
 		isTalent=true,isCovenant=4,hasCharges=333344},
-	{328547,"COVENANTS,ROGUE",3,--Зазубренный костяной шип
+	{328547,"COVENANTS,ROGUE",3,
 		{328547,30,0},
 		isTalent=true,isCovenant=4,hasCharges=354731},
-	{324724,"COVENANTS,PRIEST",3,--Нечестивое кольцо
+	{324724,"COVENANTS,PRIEST",3,
 		{324724,60,15},
 		isTalent=true,isCovenant=4,durationDiff={337979,2}},
-	{328204,"COVENANTS,PALADIN",3,--Молот покорителя
+	{328204,"COVENANTS,PALADIN",3,
 		{328204,30,0},
 		isTalent=true,isCovenant=4,cdDiff={336612,-3}},
-	{325216,"COVENANTS,MONK",3,--Отвар из костяной пыли
+	{325216,"COVENANTS,MONK",3,
 		{325216,60,10},
 		isTalent=true,isCovenant=4,
 		CLEU_PREP=[[
@@ -15049,64 +14937,64 @@ module.db.AllSpells = {
 				end
 			end
 		]]},
-	{324220,"COVENANTS,MAGE",3,--Дитя смерти
+	{324220,"COVENANTS,MAGE",3,
 		{324220,180,25},
 		isTalent=true,isCovenant=4,durationDiff={336999,{6,6.6,7.2,7.8,8.4,9,9.6,10.2,10.8,11.4,12,12.6,13.2,13.8,14.4}}},
-	{325028,"COVENANTS,HUNTER",3,--Шакрам смерти
+	{325028,"COVENANTS,HUNTER",3,
 		{325028,45,0},
 		isTalent=true,isCovenant=4},
-	{325727,"COVENANTS,DRUID",3,--Адаптивный рой
+	{325727,"COVENANTS,DRUID",3,
 		{325727,25,0},
 		isTalent=true,isCovenant=4},
-	{329554,"COVENANTS,DEMONHUNTER",3,--Подпитка для пламени
+	{329554,"COVENANTS,DEMONHUNTER",3,
 		{329554,120,30},
 		isTalent=true,isCovenant=4,durationDiff={340063,{1,2,3,4,5,6,7,8,9,10,11,12,13,14,15}}},
-	{315443,"COVENANTS,DEATHKNIGHT",3,--Рука поганища
+	{315443,"COVENANTS,DEATHKNIGHT",3,
 		{315443,120,12},
 		isTalent=true,isCovenant=4},
-	{325886,"COVENANTS,WARRIOR",3,--Повторный толчок Древних
+	{325886,"COVENANTS,WARRIOR",3,
 		{325886,90,0},
 		isTalent=true,isCovenant=3,cdDiff={339939,-15}},
-	{325640,"COVENANTS,WARLOCK",3,--Гниение души
+	{325640,"COVENANTS,WARLOCK",3,
 		{325640,60,0},
 		isTalent=true,isCovenant=3},
-	{328923,"COVENANTS,SHAMAN",3,--Волшебное переливание
+	{328923,"COVENANTS,SHAMAN",3,
 		{328923,120,3},
 		isTalent=true,isCovenant=3,cdDiff={339183,{-25,-26,-27,-28,-29,-30,-31,-33,-34,-35,-36,-37,-38,-39,-40},333348,-15}},
-	{328305,"COVENANTS,ROGUE",3,--Сепсис
+	{328305,"COVENANTS,ROGUE",3,
 		{328305,90,10},
 		isTalent=true,isCovenant=3,changeCdBeforeAuraFullDur={328305,-30}},
-	{327661,"COVENANTS,PRIEST",3,--Волшебные стражи
+	{327661,"COVENANTS,PRIEST",3,
 		{327661,90,20},
 		isTalent=true,isCovenant=3},
-	{328620,"COVENANTS,PALADIN",3,--Благословение лета
+	{328620,"COVENANTS,PALADIN",3,
 		{328620,45,0},
 		isTalent=true,isCovenant=3,sameSpell={328282,328622,328620,328281}},
-	{327104,"COVENANTS,MONK",3,--Волшебная линия
+	{327104,"COVENANTS,MONK",3,
 		{327104,30,0},
 		isTalent=true,isCovenant=3},
-	{314791,"COVENANTS,MAGE",3,--Переходящая сила
+	{314791,"COVENANTS,MAGE",3,
 		{314791,45,0},
 		isTalent=true,isCovenant=3},
-	{328231,"COVENANTS,HUNTER",3,--Дикие духи
+	{328231,"COVENANTS,HUNTER",3,
 		{328231,120,15},
 		isTalent=true,isCovenant=3,durationDiff={339109,3}},
-	{323764,"COVENANTS,DRUID",3,--Созыв духов
+	{323764,"COVENANTS,DRUID",3,
 		{323764,120,4},
 		isTalent=true,isCovenant=3,cdDiff={354118,"*0.5",335766,-20}},
-	{323639,"COVENANTS,DEMONHUNTER",3,--Охота
+	{323639,"COVENANTS,DEMONHUNTER",3,
 		{323639,90,0},
 		isTalent=true,isCovenant=3},
-	{324128,"COVENANTS,DEATHKNIGHT",3,--Дань смерти
+	{324128,"COVENANTS,DEATHKNIGHT",3,
 		{324128,30,10},
 		isTalent=true,isCovenant=3},
-	{317320,"COVENANTS,WARRIOR",3,--Порицание
+	{317320,"COVENANTS,WARRIOR",3,
 		{317320,0,0},
 		isTalent=true,isCovenant=2},
-	{321792,"COVENANTS,WARLOCK",3,--Неотвратимая катастрофа
+	{321792,"COVENANTS,WARLOCK",3,
 		{321792,60,0},
 		isTalent=true,isCovenant=2},
-	{320674,"COVENANTS,SHAMAN",3,--Цепная жатва
+	{320674,"COVENANTS,SHAMAN",3,
 		{320674,90,0},
 		isTalent=true,isCovenant=2,
 		CLEU_SPELL_DAMAGE=[[
@@ -15124,128 +15012,128 @@ module.db.AllSpells = {
 				end
 			end
 		]]},
-	{323654,"COVENANTS,ROGUE",3,--Флагелляция
+	{323654,"COVENANTS,ROGUE",3,
 		{323654,90,12},
 		isTalent=true,isCovenant=2},
-	{323673,"COVENANTS,PRIEST",3,--Игры разума
+	{323673,"COVENANTS,PRIEST",3,
 		{323673,45,5},
 		isTalent=true,isCovenant=2,durationDiff={338315,2},stopDurWithAuraFade=323673},
-	{316958,"COVENANTS,PALADIN",1,--Пепельное освящение
+	{316958,"COVENANTS,PALADIN",1,
 		{316958,240,30},
 		isTalent=true,isCovenant=2,durationDiff={355447,"*1.5"}},
-	{326860,"COVENANTS,MONK",3,--Павший орден
+	{326860,"COVENANTS,MONK",3,
 		{326860,180,24},
 		isTalent=true,isCovenant=2},
-	{314793,"COVENANTS,MAGE",3,--Истязающие зеркала
+	{314793,"COVENANTS,MAGE",3,
 		{314793,90,25},
 		isTalent=true,isCovenant=2},
-	{324149,"COVENANTS,HUNTER",3,--Выстрел свежевателя
+	{324149,"COVENANTS,HUNTER",3,
 		{324149,30,0},
 		isTalent=true,isCovenant=2},
-	{323546,"COVENANTS,DRUID",3,--Прожорливое бешенство
+	{323546,"COVENANTS,DRUID",3,
 		{323546,180,20},
 		isTalent=true,isCovenant=2,durationDiff={354109,2.5},stopDurWithAuraFade=323546},
-	{317009,"COVENANTS,DEMONHUNTER",3,--Клеймо греха
+	{317009,"COVENANTS,DEMONHUNTER",3,
 		{317009,60,8},
 		isTalent=true,isCovenant=2,cdDiff={340028,{-1,-2,-3,-4,-5,-6,-7,-8,-9,-10,-11,-12,-13,-14,-15}}},
-	{311648,"COVENANTS,DEATHKNIGHT",3,--Клубящийся туман
+	{311648,"COVENANTS,DEATHKNIGHT",3,
 		{311648,60,8},
 		isTalent=true,isCovenant=2},
 }
 
 if ExRT.isMoP then
 	module.db.AllSpells = {
-		{29166,	"DRUID",	1,	{29166,	180,	10}},	--Озарение
-		{20484,	"DRUID",	1,	{20484,	600,	0}},	--BR
-		{6795,	"DRUID",	1,	{6795,	8,	0}},	--Taunt
-		{740,	"DRUID",	1,	{740,	480,	8}},	--Tranq
-		{48505,	"DRUID",	1,	nil,{48505,	90,	10}},	--Звездопад
-		{102342,"DRUID",	1,	nil,nil,nil,nil,{102342,60,	12}},	--Железная кора
-		{106898,"DRUID",	1,	{106898,120,	8},	nil,			{77764,	120,	8},	{77761,	120,	8},	},	--Тревожный рев
+		{29166,	"DRUID",	1,	{29166,	180,	10}},	
+		{20484,	"DRUID",	1,	{20484,	600,	0}},	
+		{6795,	"DRUID",	1,	{6795,	8,	0}},	
+		{740,	"DRUID",	1,	{740,	480,	8}},	
+		{48505,	"DRUID",	1,	nil,{48505,	90,	10}},	
+		{102342,"DRUID",	1,	nil,nil,nil,nil,{102342,60,	12}},	
+		{106898,"DRUID",	1,	{106898,120,	8},	nil,			{77764,	120,	8},	{77761,	120,	8},	},	
 
-		{355,	"WARRIOR",	1,	{355,	8,	0}},	--Taunt
-		{12975,	"WARRIOR",	1,	{12975,	180,	20}},	--Last stand
-		{871,	"WARRIOR",	1,	{871,	180,	12}},	--SW
-		{676,	"WARRIOR",	1,	{676,	60,	8}},	--Disarm
-		{55694,	"WARRIOR",	1,	{55694,	60,	5}},	--Enraged Regeneration
-		{64382,	"WARRIOR",	1,	{64382,	300,	10}},	--Shattering Throw	
-		{97462,	"WARRIOR",	1,	{97462,	180,	10}},	--Rallying Cry	
-		{114203,"WARRIOR",	1,	{114203,180,	15}},	--Деморализующее знамя
-		{114030,"WARRIOR",	1,	{114030,120,	12}},	--Бдительность
-		{114207,"WARRIOR",	1,	{114207,180,	10}},	--Знамя с черепом
-		{118038,"WARRIOR",	1,	nil,	{118038,120,	8},	{118038,120,	8},	nil,			},	--Бой насмерть
-
-
-		{11958,	"MAGE",		1,	{11958,	180,	0}},	--Cold Snap
-		{12472,	"MAGE",		1,	nil,nil,nil,{12472,	180,	20}},	--IV
-		{45438,	"MAGE",		1,	{45438,	300,	10}},	--IB
-		{55342,	"MAGE",		1,	{55342,	180,	30}},	--Mirrors
-		{80353,	"MAGE",		1,	{80353,	300,	40}},	--Искажение времени
-
-		{642,	"PALADIN",	1,	{642,	300,	8}},	--DS
-		{633,	"PALADIN",	1,	{633,	600,	0}},	--LoH
-		{31884,	"PALADIN",	1,	{31884,	180,	20}},	--AW
-		{1022,	"PALADIN",	1,	{1022,	300,	10}},	--BoP
-		{1044,	"PALADIN",	1,	{1044,	25,	6}},	--Freedom
-		{1038,	"PALADIN",	1,	{1038,	120,	10}},	--Salv
-		{6940,	"PALADIN",	1,	{6940,	120,	12}},	--Sac
-		{62124,	"PALADIN",	1,	{62124,	8,	0}},	--Taunt
-		{31821,	"PALADIN",	1,	{31821,	180,	6}},	--Aura Mastery
-		{54428,	"PALADIN",	1,	{54428,	120,	9}},	--Divine Plea
-		{114039,"PALADIN",	1,	{114039,30,	6}},	--Длань очищения
-
-		{16190,	"SHAMAN",	1,	nil,nil,nil,{16190,	180,	12}},	--MTT
-		{98008,	"SHAMAN",	1,	nil,nil,nil,{98008,	180,	6}},	--SLT
-		{32182,	"SHAMAN",	1,	{32182,	300,	40},	specialCheck=function() if UnitFactionGroup('player')=="Alliance" then return true end end},	--BL [A]
-		{2825,	"SHAMAN",	1,	{2825,	300,	40},	specialCheck=function() if UnitFactionGroup('player')=="Horde" then return true end end},	--BL [H]
-		{20608,	"SHAMAN",	1,	{21169,	1800,	0}},	--Reincarnation
-		{2894, 	"SHAMAN",	1,	{2894,	300,	60}},	--FET
-		{2062, 	"SHAMAN",	1,	{2062, 	300,	60}},	--EET
-		{108280,"SHAMAN",	1,	{108280,180,	10}},	--Тотем целительного прилива
-		{108281,"SHAMAN",	1,	{108281,120,	10}},	--Наставления предков
-		{120668,"SHAMAN",	1,	{120668,300,	10}},	--Тотем порыва бури
+		{355,	"WARRIOR",	1,	{355,	8,	0}},	
+		{12975,	"WARRIOR",	1,	{12975,	180,	20}},	
+		{871,	"WARRIOR",	1,	{871,	180,	12}},	
+		{676,	"WARRIOR",	1,	{676,	60,	8}},	
+		{55694,	"WARRIOR",	1,	{55694,	60,	5}},	
+		{64382,	"WARRIOR",	1,	{64382,	300,	10}},	
+		{97462,	"WARRIOR",	1,	{97462,	180,	10}},	
+		{114203,"WARRIOR",	1,	{114203,180,	15}},	
+		{114030,"WARRIOR",	1,	{114030,120,	12}},	
+		{114207,"WARRIOR",	1,	{114207,180,	10}},	
+		{118038,"WARRIOR",	1,	nil,	{118038,120,	8},	{118038,120,	8},	nil,			},	
 
 
-		{20707,	"WARLOCK",	1,	{20707,	600,	0}},	--Soulstone
-		{110913,"WARLOCK",	1,	{110913,180,	8}},	--Темная сделка
+		{11958,	"MAGE",		1,	{11958,	180,	0}},	
+		{12472,	"MAGE",		1,	nil,nil,nil,{12472,	180,	20}},	
+		{45438,	"MAGE",		1,	{45438,	300,	10}},	
+		{55342,	"MAGE",		1,	{55342,	180,	30}},	
+		{80353,	"MAGE",		1,	{80353,	300,	40}},	
 
-		{34477, "HUNTER",	1,	{34477,	30,	0}},	--MD
-		{19577, "HUNTER",	1,	{19577,	60,	3}},	--MD
-		{5384, 	"HUNTER",	1,	{5384,	30,	0}},	--Feign Death
+		{642,	"PALADIN",	1,	{642,	300,	8}},	
+		{633,	"PALADIN",	1,	{633,	600,	0}},	
+		{31884,	"PALADIN",	1,	{31884,	180,	20}},	
+		{1022,	"PALADIN",	1,	{1022,	300,	10}},	
+		{1044,	"PALADIN",	1,	{1044,	25,	6}},	
+		{1038,	"PALADIN",	1,	{1038,	120,	10}},	
+		{6940,	"PALADIN",	1,	{6940,	120,	12}},	
+		{62124,	"PALADIN",	1,	{62124,	8,	0}},	
+		{31821,	"PALADIN",	1,	{31821,	180,	6}},	
+		{54428,	"PALADIN",	1,	{54428,	120,	9}},	
+		{114039,"PALADIN",	1,	{114039,30,	6}},	
 
-		{64843, "PRIEST",	1,	nil,nil,{64843,	180,	8}}, 	--Divine Hymn
-		{62618, "PRIEST",	1,	nil,{62618,	180,	10}}, 	--Слово силы: Барьер
-		{6346, 	"PRIEST",	1,	{6346,	180,	0}}, 	--Fear Ward
-		{10060, "PRIEST",	1,	{10060,	120,	15}},	--Power Infusion
-		{64901, "PRIEST",	1,	{64901,	360,	0}}, 	--Hymn of Hope
-		{47788, "PRIEST",	1,	nil,nil,{47788,	180,	10}}, 	--Guardian Spirit
-		{33206, "PRIEST",	1,	nil,{33206,	180,	8}}, 	--Pain Suppression
-		{15286,	"PRIEST",	1,	nil,nil,nil,{15286,	180,	15}},	--Объятия вампира
-		{73325,	"PRIEST",	1,	{73325,	90,	0}},	--Духовное рвение
-		{108968,"PRIEST",	1,	{108968,300,	0},	nil,			nil,			{142723,600,	0},	},	--Вхождение в Бездну
-		{109964,"PRIEST",	1,	nil,			{109964,60,	10},	nil,			nil,			},	--Щит души
-
-
-		{5277, 	"ROGUE",	1,	{5277,	120,	10}},	--Evasion
-		{57934, "ROGUE",	1,	{57934,	30,	6}},	--Tricks of the Trade
-		{76577,	"ROGUE",	1,	{76577,	180,	5}},	--Дымовая шашка
-
-
-		{49576,	"DEATHKNIGHT",	1,	{49576,	25,	0}},	--Grip
-		{48707,	"DEATHKNIGHT",	1,	{48707,	45,	5}},	--AMS
-		{42650,	"DEATHKNIGHT",	1,	{42650,	600,	0}},	--Army
-		{61999,	"DEATHKNIGHT",	1,	{61999,	600,	0}},	--Res
-		{56222,	"DEATHKNIGHT",	1,	{56222,	8,	0}},	--Taunt
-		{51052,	"DEATHKNIGHT",	1,	{51052,	120,	3}},	--AMZ
-		{49028,	"DEATHKNIGHT",	1,	nil,{49028,	90,	12}},	--DRW
-		{49016,	"DEATHKNIGHT",	1,	nil,nil,nil,{49016,	180,	30}},	--Unholy Frenzy
-		{108199,"DEATHKNIGHT",	1,	{108199,60,	0}},	--Хватка Кровожада
+		{16190,	"SHAMAN",	1,	nil,nil,nil,{16190,	180,	12}},	
+		{98008,	"SHAMAN",	1,	nil,nil,nil,{98008,	180,	6}},	
+		{32182,	"SHAMAN",	1,	{32182,	300,	40},	specialCheck=function() if UnitFactionGroup('player')=="Alliance" then return true end end},	
+		{2825,	"SHAMAN",	1,	{2825,	300,	40},	specialCheck=function() if UnitFactionGroup('player')=="Horde" then return true end end},	
+		{20608,	"SHAMAN",	1,	{21169,	1800,	0}},	
+		{2894, 	"SHAMAN",	1,	{2894,	300,	60}},	
+		{2062, 	"SHAMAN",	1,	{2062, 	300,	60}},	
+		{108280,"SHAMAN",	1,	{108280,180,	10}},	
+		{108281,"SHAMAN",	1,	{108281,120,	10}},	
+		{120668,"SHAMAN",	1,	{120668,300,	10}},	
 
 
-		{115213,"MONK",		1,	nil,			{115213,180,	6},	nil,			nil,			},	--Отведение ударов
-		{115310,"MONK",		1,	nil,			nil,			nil,			{115310,180,	0},	},	--Восстановление сил
-		{115176,"MONK",		1,	{115176,180,	8},	nil,			nil,			nil,			},	--Дзен-медитация
-		{116849,"MONK",		1,	nil,			nil,			nil,			{116849,120,	12},	},	--Исцеляющий кокон
+		{20707,	"WARLOCK",	1,	{20707,	600,	0}},	
+		{110913,"WARLOCK",	1,	{110913,180,	8}},	
+
+		{34477, "HUNTER",	1,	{34477,	30,	0}},	
+		{19577, "HUNTER",	1,	{19577,	60,	3}},	
+		{5384, 	"HUNTER",	1,	{5384,	30,	0}},	
+
+		{64843, "PRIEST",	1,	nil,nil,{64843,	180,	8}}, 	
+		{62618, "PRIEST",	1,	nil,{62618,	180,	10}}, 	
+		{6346, 	"PRIEST",	1,	{6346,	180,	0}}, 	
+		{10060, "PRIEST",	1,	{10060,	120,	15}},	
+		{64901, "PRIEST",	1,	{64901,	360,	0}}, 	
+		{47788, "PRIEST",	1,	nil,nil,{47788,	180,	10}}, 	
+		{33206, "PRIEST",	1,	nil,{33206,	180,	8}}, 	
+		{15286,	"PRIEST",	1,	nil,nil,nil,{15286,	180,	15}},	
+		{73325,	"PRIEST",	1,	{73325,	90,	0}},	
+		{108968,"PRIEST",	1,	{108968,300,	0},	nil,			nil,			{142723,600,	0},	},	
+		{109964,"PRIEST",	1,	nil,			{109964,60,	10},	nil,			nil,			},	
+
+
+		{5277, 	"ROGUE",	1,	{5277,	120,	10}},	
+		{57934, "ROGUE",	1,	{57934,	30,	6}},	
+		{76577,	"ROGUE",	1,	{76577,	180,	5}},	
+
+
+		{49576,	"DEATHKNIGHT",	1,	{49576,	25,	0}},	
+		{48707,	"DEATHKNIGHT",	1,	{48707,	45,	5}},	
+		{42650,	"DEATHKNIGHT",	1,	{42650,	600,	0}},	
+		{61999,	"DEATHKNIGHT",	1,	{61999,	600,	0}},	
+		{56222,	"DEATHKNIGHT",	1,	{56222,	8,	0}},	
+		{51052,	"DEATHKNIGHT",	1,	{51052,	120,	3}},	
+		{49028,	"DEATHKNIGHT",	1,	nil,{49028,	90,	12}},	
+		{49016,	"DEATHKNIGHT",	1,	nil,nil,nil,{49016,	180,	30}},	
+		{108199,"DEATHKNIGHT",	1,	{108199,60,	0}},	
+
+
+		{115213,"MONK",		1,	nil,			{115213,180,	6},	nil,			nil,			},	
+		{115310,"MONK",		1,	nil,			nil,			nil,			{115310,180,	0},	},	
+		{115176,"MONK",		1,	{115176,180,	8},	nil,			nil,			nil,			},	
+		{116849,"MONK",		1,	nil,			nil,			nil,			{116849,120,	12},	},	
 
 	}
 
@@ -15409,26 +15297,26 @@ if ExRT.isMoP then
 		[31884] = {53503,-60},
 	})
 
-	ExRT.F.table_add2(module.db.tierSetsSpells,{	--[specID.tierID.tierMark] = {2P Bonus Spell ID, 4P Bonus Spell ID}
-		[65161] = {nil,144613},		--> Paladin,Holy,T16
-		[65141] = {nil,123103},		--> Paladin,Holy,T14
-		[66141] = {123104,nil},		--> Paladin,Tank,T14
-		[71141] = {nil,123144},		--> Warrior,DPS,T14
-		[73141] = {123146,nil},		--> Warrior,Tank,T14
-		[250151] = {138195,nil},	--> DK,Tank,T15
-		[250141] = {123079,nil},	--> DK,Tank,T14
-		[62141] = {nil,123101},		--> Mage,DPS,T14
-		[62162] = {nil,131619},		--> Mage,DPS,A15
-		[256141] = {nil,123113},	--> Priest,Heal,T14
-		[262162] = {nil,131549},	--> Shaman,Elem,A15
-		[104141] = {123086,nil},	--> Druid,Tank,T14
-		[105141] = {nil,123089},	--> Druid,Heal,T14
-		[105162] = {38417,131739},	--> Druid,Heal,A15
-		[270151] = {nil,138289},	--> Monk,Heal,T15
-		[269141] = {123149,nil},	--> Monk,DPS,T14
-		[259141] = {nil,123122},	--> Rogue,DPS,T14
-		[11171] = {{165437},{166677}},	--> Druid T17
-		[7171] = {{165605},nil},	--> Shaman T17
+	ExRT.F.table_add2(module.db.tierSetsSpells,{	
+		[65161] = {nil,144613},		
+		[65141] = {nil,123103},		
+		[66141] = {123104,nil},		
+		[71141] = {nil,123144},		
+		[73141] = {123146,nil},		
+		[250151] = {138195,nil},	
+		[250141] = {123079,nil},	
+		[62141] = {nil,123101},		
+		[62162] = {nil,131619},		
+		[256141] = {nil,123113},	
+		[262162] = {nil,131549},	
+		[104141] = {123086,nil},	
+		[105141] = {nil,123089},	
+		[105162] = {38417,131739},	
+		[270151] = {nil,138289},	
+		[269141] = {123149,nil},	
+		[259141] = {nil,123122},	
+		[11171] = {{165437},{166677}},	
+		[7171] = {{165605},nil},	
 	})
 
 	ExRT.F.table_add2(module.db.tierSetsList, {
@@ -15559,77 +15447,77 @@ if ExRT.isMoP then
 
 elseif ExRT.isCata then
 	module.db.AllSpells = {
-		{29166,	"DRUID",	1,	{29166,	180,	10}},	--Озарение
-		{20484,	"DRUID",	1,	{20484,	600,	0}},	--BR
-		{6795,	"DRUID",	1,	{6795,	8,	0}},	--Taunt
-		{740,	"DRUID",	1,	{740,	480,	8}},	--Tranq
-		{5209,	"DRUID",	1,	{5209,	180,	6}},	--Challenging Roar
-		{33891,	"DRUID",	1,	{33891,	180,	25}},	--Tree of Life
-		{48505,	"DRUID",	1,	{48505,	90,	10}},	--Звездопад
-		{50334,	"DRUID",	1,	{50334,	180,	15}},	--Берсерк
+		{29166,	"DRUID",	1,	{29166,	180,	10}},	
+		{20484,	"DRUID",	1,	{20484,	600,	0}},	
+		{6795,	"DRUID",	1,	{6795,	8,	0}},	
+		{740,	"DRUID",	1,	{740,	480,	8}},	
+		{5209,	"DRUID",	1,	{5209,	180,	6}},	
+		{33891,	"DRUID",	1,	{33891,	180,	25}},	
+		{48505,	"DRUID",	1,	{48505,	90,	10}},	
+		{50334,	"DRUID",	1,	{50334,	180,	15}},	
 
-		{355,	"WARRIOR",	1,	{355,	8,	0}},	--Taunt
-		{12975,	"WARRIOR",	1,	{12975,	180,	20}},	--Last stand
-		{871,	"WARRIOR",	1,	{871,	300,	10}},	--SW
-		{1161,	"WARRIOR",	1,	{1161,	180,	6}},	--Challenging Shout
-		{12809,	"WARRIOR",	1,	{12809,	30,	5}},	--Concussion Blow
-		{676,	"WARRIOR",	1,	{676,	60,	10}},	--Disarm
-		{55694,	"WARRIOR",	1,	{55694,	180,	10}},	--Enraged Regeneration
-		{64382,	"WARRIOR",	1,	{64382,	300,	10}},	--Shattering Throw	
-		{97462,	"WARRIOR",	1,	{97462,	180,	10}},	--Rallying Cry	
+		{355,	"WARRIOR",	1,	{355,	8,	0}},	
+		{12975,	"WARRIOR",	1,	{12975,	180,	20}},	
+		{871,	"WARRIOR",	1,	{871,	300,	10}},	
+		{1161,	"WARRIOR",	1,	{1161,	180,	6}},	
+		{12809,	"WARRIOR",	1,	{12809,	30,	5}},	
+		{676,	"WARRIOR",	1,	{676,	60,	10}},	
+		{55694,	"WARRIOR",	1,	{55694,	180,	10}},	
+		{64382,	"WARRIOR",	1,	{64382,	300,	10}},	
+		{97462,	"WARRIOR",	1,	{97462,	180,	10}},	
 
-		{11958,	"MAGE",		1,	{11958,	480,	0}},	--Cold Snap
-		{12472,	"MAGE",		1,	{12472,	180,	20}},	--IV
-		{45438,	"MAGE",		1,	{45438,	300,	10}},	--IB
-		{55342,	"MAGE",		1,	{55342,	180,	30}},	--Mirrors
+		{11958,	"MAGE",		1,	{11958,	480,	0}},	
+		{12472,	"MAGE",		1,	{12472,	180,	20}},	
+		{45438,	"MAGE",		1,	{45438,	300,	10}},	
+		{55342,	"MAGE",		1,	{55342,	180,	30}},	
 
-		{642,	"PALADIN",	1,	{642,	300,	8}},	--DS
-		{633,	"PALADIN",	1,	{633,	600,	0}},	--LoH
-		{86150,	"PALADIN",	1,	{86150,	300,	0}},	--
-		{31884,	"PALADIN",	1,	{31884,	180,	20}},	--AW
-		{1022,	"PALADIN",	1,	{1022,	300,	10}},	--BoP
-		{1044,	"PALADIN",	1,	{1044,	25,	6}},	--Freedom
-		{1038,	"PALADIN",	1,	{1038,	120,	10}},	--Salv
-		{6940,	"PALADIN",	1,	{6940,	120,	12}},	--Sac
-		{62124,	"PALADIN",	1,	{62124,	8,	0}},	--Taunt
-		{31821,	"PALADIN",	1,	{31821,	120,	6}},	--Aura Mastery
-		{54428,	"PALADIN",	1,	{54428,	120,	9}},	--Divine Plea
-		{70940, "PALADIN", 	1, 	{70940, 180, 	6}}, 	--Divine Guardian
+		{642,	"PALADIN",	1,	{642,	300,	8}},	
+		{633,	"PALADIN",	1,	{633,	600,	0}},	
+		{86150,	"PALADIN",	1,	{86150,	300,	0}},	
+		{31884,	"PALADIN",	1,	{31884,	180,	20}},	
+		{1022,	"PALADIN",	1,	{1022,	300,	10}},	
+		{1044,	"PALADIN",	1,	{1044,	25,	6}},	
+		{1038,	"PALADIN",	1,	{1038,	120,	10}},	
+		{6940,	"PALADIN",	1,	{6940,	120,	12}},	
+		{62124,	"PALADIN",	1,	{62124,	8,	0}},	
+		{31821,	"PALADIN",	1,	{31821,	120,	6}},	
+		{54428,	"PALADIN",	1,	{54428,	120,	9}},	
+		{70940, "PALADIN", 	1, 	{70940, 180, 	6}}, 	
 
-		{16190,	"SHAMAN",	1,	{16190,	180,	12}},	--MTT
-		{98008,	"SHAMAN",	1,	{98008,	180,	6}},	--SLT
-		{32182,	"SHAMAN",	1,	{32182,	300,	40},	specialCheck=function() if UnitFactionGroup('player')=="Alliance" then return true end end},	--BL [A]
-		{2825,	"SHAMAN",	1,	{2825,	300,	40},	specialCheck=function() if UnitFactionGroup('player')=="Horde" then return true end end},	--BL [H]
-		{20608,	"SHAMAN",	1,	{21169,	1800,	0}},	--Reincarnation
-		{2894, 	"SHAMAN",	1,	{2894,	600,	120}},	--FET
-		{2062, 	"SHAMAN",	1,	{2062, 	600,	120}},	--EET
+		{16190,	"SHAMAN",	1,	{16190,	180,	12}},	
+		{98008,	"SHAMAN",	1,	{98008,	180,	6}},	
+		{32182,	"SHAMAN",	1,	{32182,	300,	40},	specialCheck=function() if UnitFactionGroup('player')=="Alliance" then return true end end},	
+		{2825,	"SHAMAN",	1,	{2825,	300,	40},	specialCheck=function() if UnitFactionGroup('player')=="Horde" then return true end end},	
+		{20608,	"SHAMAN",	1,	{21169,	1800,	0}},	
+		{2894, 	"SHAMAN",	1,	{2894,	600,	120}},	
+		{2062, 	"SHAMAN",	1,	{2062, 	600,	120}},	
 
-		{20707,	"WARLOCK",	1,	{20707,	900,	0}},	--Soulstone
+		{20707,	"WARLOCK",	1,	{20707,	900,	0}},	
 
-		{34477, "HUNTER",	1,	{34477,	30,	0}},	--MD
-		{19577, "HUNTER",	1,	{19577,	60,	3}},	--MD
-		{5384, 	"HUNTER",	1,	{5384,	30,	0}},	--Feign Death
+		{34477, "HUNTER",	1,	{34477,	30,	0}},	
+		{19577, "HUNTER",	1,	{19577,	60,	3}},	
+		{5384, 	"HUNTER",	1,	{5384,	30,	0}},	
 
-		{64843, "PRIEST",	1,	{64843,	480,	8}}, 	--Divine Hymn
-		{62618, "PRIEST",	1,	{62618,	180,	10}}, 	--Слово силы: Барьер
-		{724, 	"PRIEST",	1,	{724,	180,	0}}, 	--Lightwell
-		{6346, 	"PRIEST",	1,	{6346,	180,	0}}, 	--Fear Ward
-		{10060, "PRIEST",	1,	{10060,	120,	15}},	--Power Infusion
-		{64901, "PRIEST",	1,	{64901,	360,	0}}, 	--Hymn of Hope
-		{47788, "PRIEST",	1,	{47788,	180,	10}}, 	--Guardian Spirit
-		{33206, "PRIEST",	1,	{33206,	180,	8}}, 	--Pain Suppression
+		{64843, "PRIEST",	1,	{64843,	480,	8}}, 	
+		{62618, "PRIEST",	1,	{62618,	180,	10}}, 	
+		{724, 	"PRIEST",	1,	{724,	180,	0}}, 	
+		{6346, 	"PRIEST",	1,	{6346,	180,	0}}, 	
+		{10060, "PRIEST",	1,	{10060,	120,	15}},	
+		{64901, "PRIEST",	1,	{64901,	360,	0}}, 	
+		{47788, "PRIEST",	1,	{47788,	180,	10}}, 	
+		{33206, "PRIEST",	1,	{33206,	180,	8}}, 	
 
-		{5277, 	"ROGUE",	1,	{5277,	180,	15}},	--Evasion
-		{57934, "ROGUE",	1,	{57934,	30,	6}},	--Tricks of the Trade
+		{5277, 	"ROGUE",	1,	{5277,	180,	15}},	
+		{57934, "ROGUE",	1,	{57934,	30,	6}},	
 
-		{49576,	"DEATHKNIGHT",	1,	{49576,	35,	0}},	--Grip
-		{48707,	"DEATHKNIGHT",	1,	{48707,	45,	5}},	--AMS
-		{42650,	"DEATHKNIGHT",	1,	{42650,	600,	0}},	--Army
-		{61999,	"DEATHKNIGHT",	1,	{61999,	600,	0}},	--Res
-		{56222,	"DEATHKNIGHT",	1,	{56222,	8,	0}},	--Taunt
-		{51052,	"DEATHKNIGHT",	1,	{51052,	120,	10}},	--AMZ
-		{49028,	"DEATHKNIGHT",	1,	{49028,	90,	12}},	--DRW
-		{49016,	"DEATHKNIGHT",	1,	{49016,	180,	30}},	--Unholy Frenzy
+		{49576,	"DEATHKNIGHT",	1,	{49576,	35,	0}},	
+		{48707,	"DEATHKNIGHT",	1,	{48707,	45,	5}},	
+		{42650,	"DEATHKNIGHT",	1,	{42650,	600,	0}},	
+		{61999,	"DEATHKNIGHT",	1,	{61999,	600,	0}},	
+		{56222,	"DEATHKNIGHT",	1,	{56222,	8,	0}},	
+		{51052,	"DEATHKNIGHT",	1,	{51052,	120,	10}},	
+		{49028,	"DEATHKNIGHT",	1,	{49028,	90,	12}},	
+		{49016,	"DEATHKNIGHT",	1,	{49016,	180,	30}},	
 	}
 	module.db.spell_isTalent[GetSpellInfo(16190) or "spell:16190"] = true	module.db.spell_isTalent[16190] = true
 	module.db.spell_isTalent[GetSpellInfo(10060) or "spell:10060"] = true	module.db.spell_isTalent[10060] = true
@@ -15686,71 +15574,71 @@ elseif ExRT.isCata then
 	module.db.spell_sharingCD[GetSpellInfo(31884) or "spell:31884"] = {[GetSpellInfo(642) or "spell:642"]=30}
 elseif ExRT.isLK then
 	module.db.AllSpells = {
-		{29166,	"DRUID",	1,	{29166,	180,	20}},	--Озарение
-		{20748,	"DRUID",	1,	{20748,	600,	0}},	--BR
-		{6795,	"DRUID",	1,	{6795,	8,	0}},	--Taunt
-		{9863,	"DRUID",	1,	{9863,	480,	8}},	--Tranq
-		{5209,	"DRUID",	1,	{5209,	180,	6}},	--Challenging Roar
+		{29166,	"DRUID",	1,	{29166,	180,	20}},	
+		{20748,	"DRUID",	1,	{20748,	600,	0}},	
+		{6795,	"DRUID",	1,	{6795,	8,	0}},	
+		{9863,	"DRUID",	1,	{9863,	480,	8}},	
+		{5209,	"DRUID",	1,	{5209,	180,	6}},	
 
-		{355,	"WARRIOR",	1,	{355,	8,	0}},	--Taunt
-		{12975,	"WARRIOR",	1,	{12975,	180,	20}},	--Last stand
-		{871,	"WARRIOR",	1,	{871,	300,	10}},	--SW
-		{1161,	"WARRIOR",	1,	{1161,	180,	6}},	--Challenging Shout
-		{12809,	"WARRIOR",	1,	{12809,	30,	5}},	--Concussion Blow
-		{676,	"WARRIOR",	1,	{676,	60,	10}},	--Disarm
-		{55694,	"WARRIOR",	1,	{55694,	180,	10}},	--Enraged Regeneration
-		{64382,	"WARRIOR",	1,	{64382,	300,	10}},	--Shattering Throw	
+		{355,	"WARRIOR",	1,	{355,	8,	0}},	
+		{12975,	"WARRIOR",	1,	{12975,	180,	20}},	
+		{871,	"WARRIOR",	1,	{871,	300,	10}},	
+		{1161,	"WARRIOR",	1,	{1161,	180,	6}},	
+		{12809,	"WARRIOR",	1,	{12809,	30,	5}},	
+		{676,	"WARRIOR",	1,	{676,	60,	10}},	
+		{55694,	"WARRIOR",	1,	{55694,	180,	10}},	
+		{64382,	"WARRIOR",	1,	{64382,	300,	10}},	
 
-		{11958,	"MAGE",		1,	{11958,	480,	0}},	--Cold Snap
-		{12472,	"MAGE",		1,	{12472,	180,	20}},	--IV
-		{45438,	"MAGE",		1,	{45438,	300,	10}},	--IB
-		{55342,	"MAGE",		1,	{55342,	180,	30}},	--Mirrors
+		{11958,	"MAGE",		1,	{11958,	480,	0}},	
+		{12472,	"MAGE",		1,	{12472,	180,	20}},	
+		{45438,	"MAGE",		1,	{45438,	300,	10}},	
+		{55342,	"MAGE",		1,	{55342,	180,	30}},	
 
-		{642,	"PALADIN",	1,	{642,	300,	12}},	--DS
-		{10310,	"PALADIN",	1,	{10310,	1200,	0}},	--LoH
-		{19752,	"PALADIN",	1,	{19752,	600,	180}},	--DI
-		{31884,	"PALADIN",	1,	{31884,	180,	20}},	--AW
-		{10278,	"PALADIN",	1,	{10278,	300,	10}},	--BoP
-		{1044,	"PALADIN",	1,	{1044,	25,	6}},	--Freedom
-		{1038,	"PALADIN",	1,	{1038,	120,	10}},	--Salv
-		{6940,	"PALADIN",	1,	{6940,	120,	12}},	--Sac
-		{62124,	"PALADIN",	1,	{62124,	8,	0}},	--Taunt
-		{64205,	"PALADIN",	1,	{64205,	120,	10}},	--Divine Sacrifice
-		{31821,	"PALADIN",	1,	{31821,	120,	6}},	--Aura Mastery
+		{642,	"PALADIN",	1,	{642,	300,	12}},	
+		{10310,	"PALADIN",	1,	{10310,	1200,	0}},	
+		{19752,	"PALADIN",	1,	{19752,	600,	180}},	
+		{31884,	"PALADIN",	1,	{31884,	180,	20}},	
+		{10278,	"PALADIN",	1,	{10278,	300,	10}},	
+		{1044,	"PALADIN",	1,	{1044,	25,	6}},	
+		{1038,	"PALADIN",	1,	{1038,	120,	10}},	
+		{6940,	"PALADIN",	1,	{6940,	120,	12}},	
+		{62124,	"PALADIN",	1,	{62124,	8,	0}},	
+		{64205,	"PALADIN",	1,	{64205,	120,	10}},	
+		{31821,	"PALADIN",	1,	{31821,	120,	6}},	
 
-		{16190,	"SHAMAN",	1,	{16190,	300,	12}},	--MTT
-		{32182,	"SHAMAN",	1,	{32182,	300,	40},	specialCheck=function() if UnitFactionGroup('player')=="Alliance" then return true end end},	--BL [A]
-		{2825,	"SHAMAN",	1,	{2825,	300,	40},	specialCheck=function() if UnitFactionGroup('player')=="Horde" then return true end end},	--BL [H]
-		{20608,	"SHAMAN",	1,	{21169,	1800,	0}},	--Reincarnation
-		{2894, 	"SHAMAN",	1,	{2894,	600,	120}},	--FET
-		{2062, 	"SHAMAN",	1,	{2062, 	600,	120}},	--EET
+		{16190,	"SHAMAN",	1,	{16190,	300,	12}},	
+		{32182,	"SHAMAN",	1,	{32182,	300,	40},	specialCheck=function() if UnitFactionGroup('player')=="Alliance" then return true end end},	
+		{2825,	"SHAMAN",	1,	{2825,	300,	40},	specialCheck=function() if UnitFactionGroup('player')=="Horde" then return true end end},	
+		{20608,	"SHAMAN",	1,	{21169,	1800,	0}},	
+		{2894, 	"SHAMAN",	1,	{2894,	600,	120}},	
+		{2062, 	"SHAMAN",	1,	{2062, 	600,	120}},	
 
-		{20765,	"WARLOCK",	1,	{20765,	900,	0}},	--Soulstone
+		{20765,	"WARLOCK",	1,	{20765,	900,	0}},	
 
-		{19801, "HUNTER",	1,	{19801,	8,	0}},	--Tranq
-		{34477, "HUNTER",	1,	{34477,	30,	0}},	--MD
-		{19577, "HUNTER",	1,	{19577,	60,	3}},	--MD
-		{5384, 	"HUNTER",	1,	{5384,	30,	0}},	--Feign Death
+		{19801, "HUNTER",	1,	{19801,	8,	0}},	
+		{34477, "HUNTER",	1,	{34477,	30,	0}},	
+		{19577, "HUNTER",	1,	{19577,	60,	3}},	
+		{5384, 	"HUNTER",	1,	{5384,	30,	0}},	
 
-		{64843, "PRIEST",	1,	{64843,	480,	8}}, 	--Divine Hymn
-		{724, 	"PRIEST",	1,	{724,	180,	0}}, 	--Lightwell
-		{6346, 	"PRIEST",	1,	{6346,	180,	0}}, 	--Fear Ward
-		{10060, "PRIEST",	1,	{10060,	120,	15}},	--Power Infusion
-		{64901, "PRIEST",	1,	{64901,	360,	0}}, 	--Hymn of Hope
-		{47788, "PRIEST",	1,	{47788,	180,	10}}, 	--Guardian Spirit
-		{33206, "PRIEST",	1,	{33206,	180,	8}}, 	--Pain Suppression
+		{64843, "PRIEST",	1,	{64843,	480,	8}}, 	
+		{724, 	"PRIEST",	1,	{724,	180,	0}}, 	
+		{6346, 	"PRIEST",	1,	{6346,	180,	0}}, 	
+		{10060, "PRIEST",	1,	{10060,	120,	15}},	
+		{64901, "PRIEST",	1,	{64901,	360,	0}}, 	
+		{47788, "PRIEST",	1,	{47788,	180,	10}}, 	
+		{33206, "PRIEST",	1,	{33206,	180,	8}}, 	
 
-		{5277, 	"ROGUE",	1,	{5277,	180,	15}},	--Evasion
-		{57934, "ROGUE",	1,	{57934,	30,	6}},	--Tricks of the Trade
+		{5277, 	"ROGUE",	1,	{5277,	180,	15}},	
+		{57934, "ROGUE",	1,	{57934,	30,	6}},	
 
-		{49576,	"DEATHKNIGHT",	1,	{49576,	35,	0}},	--Grip
-		{48707,	"DEATHKNIGHT",	1,	{48707,	45,	5}},	--AMS
-		{42650,	"DEATHKNIGHT",	1,	{42650,	600,	0}},	--Army
-		{61999,	"DEATHKNIGHT",	1,	{61999,	600,	0}},	--Res
-		{56222,	"DEATHKNIGHT",	1,	{56222,	8,	0}},	--Taunt
-		{51052,	"DEATHKNIGHT",	1,	{51052,	120,	10}},	--AMZ
-		{49028,	"DEATHKNIGHT",	1,	{49028,	90,	12}},	--DRW
-		{49016,	"DEATHKNIGHT",	1,	{49016,	180,	30}},	--Unholy Frenzy
+		{49576,	"DEATHKNIGHT",	1,	{49576,	35,	0}},	
+		{48707,	"DEATHKNIGHT",	1,	{48707,	45,	5}},	
+		{42650,	"DEATHKNIGHT",	1,	{42650,	600,	0}},	
+		{61999,	"DEATHKNIGHT",	1,	{61999,	600,	0}},	
+		{56222,	"DEATHKNIGHT",	1,	{56222,	8,	0}},	
+		{51052,	"DEATHKNIGHT",	1,	{51052,	120,	10}},	
+		{49028,	"DEATHKNIGHT",	1,	{49028,	90,	12}},	
+		{49016,	"DEATHKNIGHT",	1,	{49016,	180,	30}},	
 	}
 	module.db.spell_isTalent[GetSpellInfo(16190) or "spell:16190"] = true	module.db.spell_isTalent[16190] = true
 	module.db.spell_isTalent[GetSpellInfo(10060) or "spell:10060"] = true	module.db.spell_isTalent[10060] = true
@@ -15798,52 +15686,52 @@ elseif ExRT.isLK then
 
 elseif ExRT.isBC then
 	module.db.AllSpells = {
-		{29166,	"DRUID",	1,	{29166,	360,	20}},	--Озарение
-		{20748,	"DRUID",	1,	{20748,	1200,	0}},	--BR
-		{6795,	"DRUID",	1,	{6795,	10,	0}},	--Taunt
-		{9863,	"DRUID",	1,	{9863,	600,	8}},	--Tranq
-		{5209,	"DRUID",	1,	{5209,	600,	6}},	--Challenging Roar
+		{29166,	"DRUID",	1,	{29166,	360,	20}},	
+		{20748,	"DRUID",	1,	{20748,	1200,	0}},	
+		{6795,	"DRUID",	1,	{6795,	10,	0}},	
+		{9863,	"DRUID",	1,	{9863,	600,	8}},	
+		{5209,	"DRUID",	1,	{5209,	600,	6}},	
 
-		{355,	"WARRIOR",	1,	{355,	10,	0}},	--Taunt
-		{12975,	"WARRIOR",	1,	{12975,	480,	20}},	--Last stand
-		{871,	"WARRIOR",	1,	{871,	1800,	10}},	--SW
-		{1161,	"WARRIOR",	1,	{1161,	600,	6}},	--Challenging Shout
-		{12809,	"WARRIOR",	1,	{12809,	45,	5}},	--Concussion Blow
-		{676,	"WARRIOR",	1,	{676,	60,	10}},	--Disarm
+		{355,	"WARRIOR",	1,	{355,	10,	0}},	
+		{12975,	"WARRIOR",	1,	{12975,	480,	20}},	
+		{871,	"WARRIOR",	1,	{871,	1800,	10}},	
+		{1161,	"WARRIOR",	1,	{1161,	600,	6}},	
+		{12809,	"WARRIOR",	1,	{12809,	45,	5}},	
+		{676,	"WARRIOR",	1,	{676,	60,	10}},	
 
-		{11958,	"MAGE",		1,	{11958,	480,	0}},	--Cold Snap
-		{12472,	"MAGE",		1,	{12472,	180,	20}},	--IV
-		{45438,	"MAGE",		1,	{45438,	300,	10}},	--IB
-		{12042,	"MAGE",		1,	{12042,	180,	15}},	--Arcane Power
+		{11958,	"MAGE",		1,	{11958,	480,	0}},	
+		{12472,	"MAGE",		1,	{12472,	180,	20}},	
+		{45438,	"MAGE",		1,	{45438,	300,	10}},	
+		{12042,	"MAGE",		1,	{12042,	180,	15}},	
 
-		{1020,	"PALADIN",	1,	{1020,	300,	12}},	--DS
-		{10310,	"PALADIN",	1,	{10310,	3600,	0}},	--LoH
-		{19752,	"PALADIN",	1,	{19752,	3600,	180}},	--DI
-		{31884,	"PALADIN",	1,	{31884,	180,	20}},	--AW
-		{10278,	"PALADIN",	1,	{10278,	300,	10}},	--BoP
+		{1020,	"PALADIN",	1,	{1020,	300,	12}},	
+		{10310,	"PALADIN",	1,	{10310,	3600,	0}},	
+		{19752,	"PALADIN",	1,	{19752,	3600,	180}},	
+		{31884,	"PALADIN",	1,	{31884,	180,	20}},	
+		{10278,	"PALADIN",	1,	{10278,	300,	10}},	
 
-		{16190,	"SHAMAN",	1,	{16190,	300,	12}},	--MTT
-		{32182,	"SHAMAN",	1,	{32182,	600,	40},	specialCheck=function() if UnitFactionGroup('player')=="Alliance" then return true end end},	--BL [A]
-		{2825,	"SHAMAN",	1,	{2825,	600,	40},	specialCheck=function() if UnitFactionGroup('player')=="Horde" then return true end end},	--BL [H]
-		{20608,	"SHAMAN",	1,	{21169,	3600,	0}},	--Reincarnation
-		{2894, 	"SHAMAN",	1,	{2894,	1200,	120}},	--FET
-		{2062, 	"SHAMAN",	1,	{2062, 	1200,	120}},	--EET
+		{16190,	"SHAMAN",	1,	{16190,	300,	12}},	
+		{32182,	"SHAMAN",	1,	{32182,	600,	40},	specialCheck=function() if UnitFactionGroup('player')=="Alliance" then return true end end},	
+		{2825,	"SHAMAN",	1,	{2825,	600,	40},	specialCheck=function() if UnitFactionGroup('player')=="Horde" then return true end end},	
+		{20608,	"SHAMAN",	1,	{21169,	3600,	0}},	
+		{2894, 	"SHAMAN",	1,	{2894,	1200,	120}},	
+		{2062, 	"SHAMAN",	1,	{2062, 	1200,	120}},	
 
-		{20765,	"WARLOCK",	1,	{20765,	1800,	0}},	--Soulstone
-		{29858,	"WARLOCK",	1,	{29858,	300,	0}},	--Soulshatter
+		{20765,	"WARLOCK",	1,	{20765,	1800,	0}},	
+		{29858,	"WARLOCK",	1,	{29858,	300,	0}},	
 
-		{19801, "HUNTER",	1,	{19801,	20,	0}},	--Tranq
-		{34477, "HUNTER",	1,	{34477,	120,	30}},	--MD
-		{19577, "HUNTER",	1,	{19577,	60,	3}},	--MD
-		{5384, 	"HUNTER",	1,	{5384,	30,	0}},	--Feign Death
+		{19801, "HUNTER",	1,	{19801,	20,	0}},	
+		{34477, "HUNTER",	1,	{34477,	120,	30}},	
+		{19577, "HUNTER",	1,	{19577,	60,	3}},	
+		{5384, 	"HUNTER",	1,	{5384,	30,	0}},	
 
-		{28275, "PRIEST",	1,	{28275,	360,	180}}, 	--Lightwell
-		{6346, 	"PRIEST",	1,	{6346,	180,	0}}, 	--Fear Ward
-		{32548, "PRIEST",	1,	{32548,	300,	15},	specialCheck=function(_,_,_,r) if r=="Draenei" then return true end end}, 	--Symbol of Hope
-		{10060, "PRIEST",	1,	{10060,	180,	15}},	--Power Infusion
-		{33206, "PRIEST",	1,	{33206,	120,	8}},	--Pain Suppression
+		{28275, "PRIEST",	1,	{28275,	360,	180}}, 	
+		{6346, 	"PRIEST",	1,	{6346,	180,	0}}, 	
+		{32548, "PRIEST",	1,	{32548,	300,	15},	specialCheck=function(_,_,_,r) if r=="Draenei" then return true end end}, 	
+		{10060, "PRIEST",	1,	{10060,	180,	15}},	
+		{33206, "PRIEST",	1,	{33206,	120,	8}},	
 
-		{5277, 	"ROGUE",	1,	{5277,	300,	15}},	--Evasion
+		{5277, 	"ROGUE",	1,	{5277,	300,	15}},	
 	}
 	module.db.spell_isTalent[GetSpellInfo(16190) or "spell:16190"] = true	module.db.spell_isTalent[16190] = true
 	module.db.spell_isTalent[GetSpellInfo(10060) or "spell:10060"] = true	module.db.spell_isTalent[10060] = true
@@ -15858,25 +15746,25 @@ elseif ExRT.isBC then
 
 elseif ExRT.isClassic then
 	module.db.AllSpells = {
-		{29166,	"DRUID",	1,	{29166,	360,	20}},	--Озарение
-		{20748,	"DRUID",	1,	{20748,	1800,	0}},	--BR
-		{6795,	"DRUID",	1,	{6795,	10,	0}},	--Taunt
-		{9863,	"DRUID",	1,	{9863,	300,	10}},	--Tranq
-		{5209,	"DRUID",	1,	{5209,	600,	6}},	--Challenging Roar
+		{29166,	"DRUID",	1,	{29166,	360,	20}},	
+		{20748,	"DRUID",	1,	{20748,	1800,	0}},	
+		{6795,	"DRUID",	1,	{6795,	10,	0}},	
+		{9863,	"DRUID",	1,	{9863,	300,	10}},	
+		{5209,	"DRUID",	1,	{5209,	600,	6}},	
 
-		{355,	"WARRIOR",	1,	{355,	10,	0}},	--Taunt
-		{12975,	"WARRIOR",	1,	{12975,	600,	20}},	--Last stand
-		{871,	"WARRIOR",	1,	{871,	1800,	10}},	--SW
-		{1161,	"WARRIOR",	1,	{1161,	600,	6}},	--Challenging Shout
+		{355,	"WARRIOR",	1,	{355,	10,	0}},	
+		{12975,	"WARRIOR",	1,	{12975,	600,	20}},	
+		{871,	"WARRIOR",	1,	{871,	1800,	10}},	
+		{1161,	"WARRIOR",	1,	{1161,	600,	6}},	
 
-		{11958,	"MAGE",		1,	{11958,	480,	40}},	--IB
+		{11958,	"MAGE",		1,	{11958,	480,	40}},	
 
-		{1020,	"PALADIN",	1,	{1020,	300,	12}},	--DS
-		{10310,	"PALADIN",	1,	{10310,	3600,	0}},	--LoH
-		{19752,	"PALADIN",	1,	{19752,	3600,	0}},	--DI
+		{1020,	"PALADIN",	1,	{1020,	300,	12}},	
+		{10310,	"PALADIN",	1,	{10310,	3600,	0}},	
+		{19752,	"PALADIN",	1,	{19752,	3600,	0}},	
 
-		{17359,	"SHAMAN",	1,	{17359,	300,	12}},	--MTT
+		{17359,	"SHAMAN",	1,	{17359,	300,	12}},	
 
-		{20765,	"WARLOCK",	1,	{20765,	1800,	0}},	--Soulstone
+		{20765,	"WARLOCK",	1,	{20765,	1800,	0}},	
 	}
 end

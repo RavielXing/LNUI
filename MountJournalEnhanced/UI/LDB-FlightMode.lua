@@ -75,7 +75,7 @@ ADDON.Events:RegisterCallback("OnLogin", function()
     local ldbName = ADDON_NAME.." Flight Mode"
     local ldbData = { type = "data source", tooltip = tooltipProxy }
     updateLDB(ldbData)
-    local label = ldbData.label -- Titan Panel uses label as entry name in its plugin list.
+    local label = ldbData.label 
     ldbData.label = ldbName
     local dataObject = ldb:NewDataObject( ldbName, ldbData)
     C_Timer.After(0, function()

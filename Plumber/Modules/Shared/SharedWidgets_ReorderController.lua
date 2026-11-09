@@ -1,4 +1,3 @@
---Drag Reorder Controller
 
 
 local _, addon = ...
@@ -71,7 +70,6 @@ function ReorderControllerMixin:Stop()
 end
 
 function ReorderControllerMixin:OnUpdate_PreDrag(elapsed)
-	--Horizontal
 	self.x, self.y = GetCursorPosition();
 	if (self.x - self.x0) ^ 2 + (self.y - self.y0) ^ 2 >= 8 then
 		self:DraggingStart();
@@ -145,7 +143,6 @@ function ReorderControllerMixin:DraggingStart()
 	self:RegisterEvent("GLOBAL_MOUSE_UP");
 	self:SetScript("OnEvent", self.OnEvent);
 
-	--debug
 	local left = self.draggedObject:GetLeft();
 	local bottom = self.draggedObject:GetBottom();
 	self.draggedObjectWidth, self.draggedObjectHeight = self.draggedObject:GetSize();
@@ -218,7 +215,6 @@ function ReorderControllerMixin:SetPlaceholder(placeholder)
 end
 
 function ReorderControllerMixin:SetBoundary(boundary)
-	--boundary is a frame
 	self.boundary = boundary;
 end
 
@@ -282,8 +278,6 @@ function ReorderControllerMixin:EvaluateObjectPositions()
 			obj = info.object;
 			newX = self.relativeX + offsetX;
 			if obj ~= self.draggedObject then
-				--obj:ClearAllPoints();
-				--obj:SetPoint("LEFT", self.relativeTo, self.relativePoint, newX, self.relativeY);
 				obj.x = relativeLeft + newX + 0.5*obj:GetWidth();
 			else
 				obj.x = self.x + self.dx + 0.5 * self.draggedObjectWidth;

@@ -4,7 +4,6 @@ if ExRT.locale ~= "zhTW" then
 	return
 end
 
--- 15:25 10.13.2020  補充翻譯:：三皈依-暗影之月
 
 local L = ExRT.L
 local PH = ExRT.L
@@ -443,7 +442,7 @@ L.cd2InspectCritGem = "此地區語言不可用"
 L.cd2InspectCritGemLegendary = "%+%]%](%d+) 致命一擊,"
 L.cd2InspectSpirit = "%+(%d+) 精神"
 L.cd2InspectInt = "%+(%d+) 智力"
-L.cd2InspectIntGem = "此地區語言不可用" -- Legendary
+L.cd2InspectIntGem = "此地區語言不可用" 
 L.cd2InspectStr = "%+(%d+) 力量"
 L.cd2InspectStrGem = "此地區語言不可用"
 L.cd2InspectAgi = "%+(%d+) 敏捷"
@@ -1048,7 +1047,7 @@ L.minimapmenu = "MRT 選單"
 L.minimapmenuset = "設定"
 L.minimapmenuclose = "離開"
 
-L.creatureNames = {	--> Used LibBabble-CreatureType and WowHead
+L.creatureNames = {	
 	Abyssal = "Abyssal",
 	Basilisk = "Basilisk",
 	Bat = "Bat",

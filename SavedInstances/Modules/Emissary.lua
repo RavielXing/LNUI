@@ -1,10 +1,8 @@
 local SI, L = unpack((select(2, ...)))
 local Module = SI:NewModule("Emissary", "AceEvent-3.0")
 
--- Lua functions
 local floor, ipairs, pairs, time = floor, ipairs, pairs, time
 
--- WoW API / Variables
 local C_QuestLog_GetBountiesForMapID = C_QuestLog.GetBountiesForMapID
 local C_QuestLog_GetQuestRewardCurrencies = C_QuestLog.GetQuestRewardCurrencies
 local C_QuestLog_GetTitleForQuestID = C_QuestLog.GetTitleForQuestID
@@ -30,17 +28,14 @@ local Emissaries = {
 
 SI.Emissaries = Emissaries
 
--- [Alliance] = Horde
 local _switching = {
-  [50605] = 50606, -- Alliance War Effort / Horde War Effort
-  [50601] = 50602, -- Storm's Wake / Talanji's Expedition
-  [50599] = 50598, -- Proudmoore Admiralty / Zandalari Empire
-  [50600] = 50603, -- Order of Embers / Voldunai
-  [56119] = 56120, -- The Waveblade Ankoan / The Unshackled
+  [50605] = 50606, 
+  [50601] = 50602, 
+  [50599] = 50598, 
+  [50600] = 50603, 
+  [56119] = 56120, 
 }
 
--- Switching Table
--- [questID] = { ["Alliance"] = questID, ["Horde"] = questID }
 local switching = {}
 for k, v in pairs(_switching) do
   local data = {
@@ -57,7 +52,6 @@ end
 
 function Module:QUEST_LOG_UPDATE()
   if SI.db.DailyResetTime < time() then
-    -- daily reset not run yet
     return
   end
 
@@ -96,8 +90,8 @@ function Module:QUEST_LOG_UPDATE()
         local numQuestRewards = GetNumQuestLogRewards(info.questID)
         local currencyRewards = C_QuestLog_GetQuestRewardCurrencies(info.questID)
         if title then
-          SI.db.Emissary.Cache[info.questID] = title -- cache quest name
-          local day = floor((timeleft - 1) / 1440) + 1 -- [1, 2, 3]
+          SI.db.Emissary.Cache[info.questID] = title 
+          local day = floor((timeleft - 1) / 1440) + 1 
           if not currExpansion[day] then
             currExpansion[day] = {}
           end
@@ -116,7 +110,6 @@ function Module:QUEST_LOG_UPDATE()
           store.isComplete = false
           store.isFinish = isFinish
           store.questDone = questDone
-          -- Update Emissary Reward
           if money > 0 or numQuestRewards > 0 or #currencyRewards > 0 then
             store.questReward = {}
             if money > 0 then

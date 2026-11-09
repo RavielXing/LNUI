@@ -1,4 +1,3 @@
--- Adapters/ActionBarAdapter.lua – Discovers Blizzard + third-party action bar cooldowns
 
 local _, addon = ...
 local C = addon.Constants
@@ -157,11 +156,6 @@ function Adapter:TryClaim(cooldown)
         return CATEGORY.Actionbar, subtype
     end
 
-    -- Special Blizzard buttons such as StanceButton1..10 own a standard
-    -- cooldown member but do not expose the numeric action slot or secure
-    -- action type used by ordinary action buttons. Restrict this fallback to
-    -- the exact configured Blizzard globals so unrelated cooldown owners are
-    -- not claimed as action bars.
     if (isCooldownMember or isChargeCooldownMember) and family then
         RegisterButton(parent, subtype)
         return CATEGORY.Actionbar, subtype

@@ -1,16 +1,11 @@
----@class BFBM
 local BFBM = select(2, ...)
 local L = BFBM.L
----@type AbstractFramework
 local AF = _G.AbstractFramework
 local LRI = LibStub("LibRealmInfoCN")
 
 local detailFrame
 local LoadData
 
----------------------------------------------------------------------
--- create frame
----------------------------------------------------------------------
 local function CreateDetailFrame()
     detailFrame = AF.CreateBorderedFrame(BFBMMainFrame, "BFBMDetailFrame", 350, 202)
     AF.SetPoint(detailFrame, "TOPLEFT", BFBMMainFrame, "TOPRIGHT", 5, -70)
@@ -19,7 +14,6 @@ local function CreateDetailFrame()
         detailFrame:Hide()
     end)
 
-    -- icon
     local iconBG = AF.CreateTexture(detailFrame, nil, "black", "BORDER")
     detailFrame.iconBG = iconBG
     AF.SetPoint(iconBG, "TOPLEFT", detailFrame, "TOPLEFT", 5, -5)
@@ -30,37 +24,29 @@ local function CreateDetailFrame()
     AF.ApplyDefaultTexCoord(icon)
     AF.SetOnePixelInside(icon, iconBG)
 
-    -- name
     local name = AF.CreateEditBox(detailFrame, nil, 215, 20)
     detailFrame.name = name
     AF.SetPoint(name, "TOPLEFT", iconBG, "TOPRIGHT", 5, 0)
     name:SetNotUserChangable(true)
 
-    -- id
     local id = AF.CreateEditBox(detailFrame, nil, 70, 20)
     detailFrame.id = id
     AF.SetPoint(id, "TOPLEFT", name, "TOPRIGHT", 5, 0)
     id:SetNotUserChangable(true)
 
-    -- close
     local closeBtn = AF.CreateCloseButton(detailFrame, nil, 20, 20)
     AF.SetPoint(closeBtn, "TOPLEFT", id, "TOPRIGHT", 5, 0)
 
-    -- list
     local list = AF.CreateScrollList(detailFrame, nil, 2, 2, 7, 20, 1)
     detailFrame.list = list
     AF.SetPoint(list, "TOPLEFT", iconBG, "BOTTOMLEFT", 0, -5)
     AF.SetPoint(list, "RIGHT", -5, 0)
 
-    -- status
     local status = AF.CreateFontString(detailFrame, nil, "gray")
     detailFrame.status = status
     AF.SetPoint(status, "TOPRIGHT", list, "BOTTOMRIGHT", 0, -5)
 end
 
----------------------------------------------------------------------
--- list widget
----------------------------------------------------------------------
 local function W_OnEnter(self)
     self:SetBackdropColor(AF.GetColorRGB("sheet_highlight"))
 end
@@ -74,7 +60,6 @@ local pool = AF.CreateObjectPool(function()
     w:SetOnEnter(W_OnEnter)
     w:SetOnLeave(W_OnLeave)
 
-    -- server
     local server = AF.CreateFontString(w)
     w.server = server
     AF.SetPoint(server, "LEFT", 5, 0)
@@ -82,7 +67,6 @@ local pool = AF.CreateObjectPool(function()
     server:SetJustifyH("LEFT")
     AF.SetWidth(server, 130)
 
-    -- current bid
     local currBid = AF.CreateFontString(w)
     w.currBid = currBid
     AF.SetPoint(currBid, "LEFT", server, "RIGHT", 5, 0)
@@ -90,7 +74,6 @@ local pool = AF.CreateObjectPool(function()
     currBid:SetJustifyH("LEFT")
     AF.SetWidth(currBid, 100)
 
-    -- last seen
     local lastSeenDate = AF.CreateFontString(w)
     w.lastSeenDate = lastSeenDate
     AF.SetPoint(lastSeenDate, "RIGHT", -5, 0)
@@ -100,9 +83,6 @@ local pool = AF.CreateObjectPool(function()
     return w
 end)
 
----------------------------------------------------------------------
--- merge
----------------------------------------------------------------------
 local function MergeConnectedRealmData(itemID)
     if BFBM_DB.data.items[itemID].lastMerge == BFBM_DB.data.items[itemID].lastUpdate then
         return
@@ -156,9 +136,6 @@ local function MergeConnectedRealmDataCN(itemID)
     BFBM_DB.data.items[itemID].history = merged
 end
 
----------------------------------------------------------------------
--- load
----------------------------------------------------------------------
 LoadData = function(itemID)
     local t = BFBM_DB.data.items[itemID]
     if not t then
@@ -187,7 +164,6 @@ LoadData = function(itemID)
     local today = AF.GetDateString()
     local count = 0
 
-    -- merge
     if AF.portal == "CN" then
         MergeConnectedRealmDataCN(itemID)
     else
@@ -236,9 +212,6 @@ LoadData = function(itemID)
     detailFrame:Show()
 end
 
----------------------------------------------------------------------
--- toggle
----------------------------------------------------------------------
 function BFBM.ShowDetailFrame(itemID)
     if not detailFrame then
         CreateDetailFrame()
@@ -246,9 +219,6 @@ function BFBM.ShowDetailFrame(itemID)
     LoadData(itemID)
 end
 
----------------------------------------------------------------------
--- callback
----------------------------------------------------------------------
 AF.RegisterCallback("BFBM_ITEM_HISTORY_UPDATE", function(_, server, lastUpdate, itemID)
     if detailFrame and detailFrame:IsShown() and detailFrame.itemID == itemID then
         LoadData(itemID)

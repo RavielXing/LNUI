@@ -1,20 +1,10 @@
--- * ------------------------------------------------------
--- * MCL Compare
--- * Request another MCL user's full collection and overlay
--- * it on the main addon window for side-by-side comparison.
--- * Features a modern MCL-themed UI for the full workflow.
--- * ------------------------------------------------------
 local _, MCLcore = ...
 
 MCLcore.Compare = {}
 local Compare = MCLcore.Compare
 local L = MCLcore.L or {}
 
--- ============================================================
--- STYLING CONSTANTS (MCL brand palette)
--- ============================================================
 local S = {
-    -- Backgrounds
     mainBg          = { 0.10, 0.10, 0.18 },
     headerBg        = { 0.08, 0.08, 0.12 },
     cardBg          = { 0.06, 0.06, 0.09, 0.9 },
@@ -23,15 +13,12 @@ local S = {
     btnBg           = { 0.12, 0.12, 0.16, 0.9 },
     btnHoverBg      = { 0.18, 0.22, 0.30, 1 },
     btnCloseBg      = { 0.6, 0.1, 0.1, 1 },
-    -- Borders
     mainBorder      = { 0.20, 0.20, 0.25, 0.8 },
     cardBorder      = { 0.20, 0.20, 0.25, 0.6 },
     btnBorder       = { 0.30, 0.30, 0.35, 0.8 },
     accentBorder    = { 0.30, 0.60, 0.90, 1.0 },
     btnCloseHover   = { 0.8, 0.2, 0.2, 1 },
-    -- Accent
     accentLine      = { 0.20, 0.60, 0.90, 0.6 },
-    -- Text
     titleText       = { 0.40, 0.78, 0.95, 1 },
     normalText      = { 0.70, 0.78, 0.88, 1 },
     hoverText       = { 0.50, 0.85, 1.00, 1 },
@@ -39,10 +26,8 @@ local S = {
     btnText         = { 0.65, 0.75, 0.85, 1 },
     greenText       = { 0.30, 0.85, 0.40, 1 },
     redText         = { 0.90, 0.40, 0.40, 1 },
-    -- Compare indicators
     greenDot        = { 0.10, 0.90, 0.10, 0.9 },
     redDot          = { 0.90, 0.15, 0.15, 0.9 },
-    -- Shared backdrop template
     backdrop = {
         bgFile   = "Interface\\Buttons\\WHITE8x8",
         edgeFile = "Interface\\Buttons\\WHITE8x8",
@@ -56,9 +41,6 @@ local S = {
     },
 }
 
--- ============================================================
--- PROTOCOL CONSTANTS
--- ============================================================
 local PREFIX       = "MCL_CMP"
 local MSG_SCAN     = "SCAN"
 local MSG_HERE     = "HERE"
@@ -67,9 +49,6 @@ local MSG_CHUNK    = "CHK"
 local MSG_DECLINE  = "DECL"
 local CHUNK_SIZE   = 230
 
--- ============================================================
--- STATE
--- ============================================================
 local scanResponses   = {}
 local scanPending     = false
 local scanTimer       = nil
@@ -85,11 +64,8 @@ Compare.collectedSet  = {}
 Compare.bannerFrame   = nil
 Compare.pickerFrame   = nil
 Compare.consentFrame  = nil
-local pendingConsent  = nil  -- { requester = "Name-Realm", channel = "PARTY" }
+local pendingConsent  = nil
 
--- ============================================================
--- HELPERS
--- ============================================================
 
 local function GetGroupChannel()
     if IsInRaid() then return "RAID"
@@ -113,13 +89,11 @@ local function ShortName(fullName)
     return fullName
 end
 
---- Get class colour for a unit by name (group member lookup)
 local function GetClassColorForPlayer(fullName)
-    -- Try each group unit
     local prefix, count
     if IsInRaid() then prefix, count = "raid", GetNumGroupMembers()
     elseif IsInGroup() then prefix, count = "party", GetNumGroupMembers() - 1
-    else return RAID_CLASS_COLORS["PRIEST"] end -- fallback white-ish
+    else return RAID_CLASS_COLORS["PRIEST"] end
 
     for i = 1, count do
         local unit = prefix .. i
@@ -138,7 +112,6 @@ local function GetClassColorForPlayer(fullName)
     return RAID_CLASS_COLORS["PRIEST"]
 end
 
---- Combat check: returns true if safe to proceed, prints a message if not
 local function CombatGuard(action)
     if InCombatLockdown() or UnitAffectingCombat("player") then
         print("|cff00CCFF[MCL]|r " .. string.format(L["Cannot %s during combat."], action or L["do that"]))
@@ -147,9 +120,6 @@ local function CombatGuard(action)
     return true
 end
 
--- ============================================================
--- SERIALIZE / DESERIALIZE
--- ============================================================
 
 local function SerializeMyCollection()
     local ids = {}
@@ -162,8 +132,6 @@ local function SerializeMyCollection()
             end
         end
     end
-    -- Delta-encode: sort IDs, send first value then differences.
-    -- This roughly halves the payload size (deltas are 1-2 digits vs 3-5).
     table.sort(ids)
     local parts = {}
     local prev = 0
@@ -171,14 +139,13 @@ local function SerializeMyCollection()
         parts[#parts + 1] = tostring(id - prev)
         prev = id
     end
-    return "D" .. table.concat(parts, ",")  -- "D" prefix marks delta format
+    return "D" .. table.concat(parts, ",")
 end
 
 local function DeserializeCollection(str)
     local set = {}
     if not str or str == "" then return set end
 
-    -- Check for delta-encoded format (starts with "D")
     if str:sub(1, 1) == "D" then
         local current = 0
         for deltaStr in str:sub(2):gmatch("([^,]+)") do
@@ -189,7 +156,6 @@ local function DeserializeCollection(str)
             end
         end
     else
-        -- Legacy comma-separated full IDs
         for idStr in str:gmatch("([^,]+)") do
             local id = tonumber(idStr)
             if id then set[id] = true end
@@ -198,18 +164,12 @@ local function DeserializeCollection(str)
     return set
 end
 
--- ============================================================
--- CHUNKED SENDING
--- ============================================================
 
 local function SendChunked(target, payload, channel)
     local chunks = {}
     for i = 1, #payload, CHUNK_SIZE do
         chunks[#chunks + 1] = payload:sub(i, i + CHUNK_SIZE - 1)
     end
-    -- Chain sends with retry: send one chunk, verify it was accepted,
-    -- retry up to 3 times with increasing delay if throttled, then
-    -- wait 0.4s before sending the next chunk.
     local function SendNext(idx)
         if idx > #chunks then return end
         local msg = MSG_CHUNK .. "|" .. idx .. "|" .. #chunks .. "|" .. chunks[idx]
@@ -217,10 +177,8 @@ local function SendChunked(target, payload, channel)
         local function TrySend(attempt)
             local ok = C_ChatInfo.SendAddonMessage(PREFIX, msg, channel)
             if not ok and attempt < 3 then
-                -- Throttled — retry after increasing backoff
                 C_Timer.After(0.5 * attempt, function() TrySend(attempt + 1) end)
             else
-                -- Success (or gave up) — schedule the next chunk
                 if idx < #chunks then
                     C_Timer.After(0.4, function() SendNext(idx + 1) end)
                 end
@@ -231,11 +189,7 @@ local function SendChunked(target, payload, channel)
     SendNext(1)
 end
 
--- ============================================================
--- UI BUILDER HELPERS
--- ============================================================
 
---- Apply MCL header-bar pattern to a frame region
 local function CreateHeader(parent, height, text)
     local header = CreateFrame("Frame", nil, parent, "BackdropTemplate")
     header:SetPoint("TOPLEFT", parent, "TOPLEFT", 0, 0)
@@ -244,14 +198,12 @@ local function CreateHeader(parent, height, text)
     header:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8" })
     header:SetBackdropColor(unpack(S.headerBg))
 
-    -- 1px accent line
     local accent = parent:CreateTexture(nil, "OVERLAY")
     accent:SetHeight(1)
     accent:SetPoint("BOTTOMLEFT", header, "BOTTOMLEFT", 0, 0)
     accent:SetPoint("BOTTOMRIGHT", header, "BOTTOMRIGHT", 0, 0)
     accent:SetColorTexture(unpack(S.accentLine))
 
-    -- Title
     local title = header:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     title:SetPoint("LEFT", header, "LEFT", 10, 0)
     title:SetTextColor(unpack(S.titleText))
@@ -261,12 +213,11 @@ local function CreateHeader(parent, height, text)
     return header
 end
 
---- Create an MCL-style close button
 local function CreateCloseButton(parent, onClick)
     local btn = CreateFrame("Button", nil, parent, "BackdropTemplate")
     btn:SetSize(22, 18)
     btn:SetPoint("RIGHT", parent, "RIGHT", -6, 0)
-    btn:SetBackdrop(S.backdropInset)
+    btn:SetBackdrop(MCL_PixelBackdrop(btn, S.backdropInset))
     btn:SetBackdropColor(unpack(S.btnBg))
     btn:SetBackdropBorderColor(unpack(S.btnBorder))
 
@@ -278,7 +229,7 @@ local function CreateCloseButton(parent, onClick)
     btn:SetScript("OnEnter", function(self)
         self:SetBackdropColor(unpack(S.btnCloseBg))
         self:SetBackdropBorderColor(unpack(S.btnCloseHover))
-        self.text:SetTextColor(1, 1, 1, 1)
+        self.text:SetTextColor(unpack(MCL_COLORS.TEXT_PRIMARY))
     end)
     btn:SetScript("OnLeave", function(self)
         self:SetBackdropColor(unpack(S.btnBg))
@@ -289,11 +240,10 @@ local function CreateCloseButton(parent, onClick)
     return btn
 end
 
---- Create an MCL-style action button
 local function CreateActionButton(parent, width, text, onClick)
     local btn = CreateFrame("Button", nil, parent, "BackdropTemplate")
     btn:SetSize(width, 26)
-    btn:SetBackdrop(S.backdropInset)
+    btn:SetBackdrop(MCL_PixelBackdrop(btn, S.backdropInset))
     btn:SetBackdropColor(unpack(S.btnBg))
     btn:SetBackdropBorderColor(unpack(S.btnBorder))
 
@@ -316,9 +266,6 @@ local function CreateActionButton(parent, width, text, onClick)
     return btn
 end
 
--- ============================================================
--- CONSENT POPUP — shown on the TARGET player's screen
--- ============================================================
 
 local function CreateConsentFrame()
     if Compare.consentFrame then return Compare.consentFrame end
@@ -331,18 +278,16 @@ local function CreateConsentFrame()
     f:SetMovable(true)
     f:EnableMouse(true)
     f:SetClampedToScreen(true)
-    f:SetBackdrop(S.backdrop)
+    f:SetBackdrop(MCL_PixelBackdrop(f, S.backdrop))
     f:SetBackdropColor(S.mainBg[1], S.mainBg[2], S.mainBg[3], 0.97)
     f:SetBackdropBorderColor(unpack(S.mainBorder))
 
-    -- Header
     local header = CreateHeader(f, 28, L["Compare Request"])
     header:EnableMouse(true)
     header:RegisterForDrag("LeftButton")
     header:SetScript("OnDragStart", function() f:StartMoving() end)
     header:SetScript("OnDragStop", function() f:StopMovingOrSizing() end)
 
-    -- MCL logo
     local logo = header:CreateTexture(nil, "OVERLAY")
     logo:SetSize(16, 16)
     logo:SetPoint("LEFT", header, "LEFT", 8, 0)
@@ -350,10 +295,8 @@ local function CreateConsentFrame()
     logo:SetTexCoord(0.08, 0.92, 0.08, 0.92)
     header.title:SetPoint("LEFT", logo, "RIGHT", 6, 0)
 
-    -- Close button (acts as decline)
     CreateCloseButton(header, function() Compare:DeclineConsent() end)
 
-    -- Body text
     f.bodyText = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     f.bodyText:SetPoint("TOP", f, "TOP", 0, -48)
     f.bodyText:SetWidth(260)
@@ -361,20 +304,18 @@ local function CreateConsentFrame()
     f.bodyText:SetTextColor(unpack(S.normalText))
     f.bodyText:SetText("")
 
-    -- Timer text
     f.timerText = f:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     f.timerText:SetPoint("TOP", f.bodyText, "BOTTOM", 0, -6)
     f.timerText:SetTextColor(unpack(S.mutedText))
 
-    -- Accept button (green accent on hover)
     local acceptBtn = CreateActionButton(f, 100, "Accept", function()
         Compare:AcceptConsent()
     end)
     acceptBtn:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 30, 14)
     acceptBtn:SetScript("OnEnter", function(self)
-        self:SetBackdropColor(0.12, 0.25, 0.15, 1)
-        self:SetBackdropBorderColor(0.20, 0.75, 0.30, 1)
-        self.label:SetTextColor(0.40, 1, 0.50, 1)
+        self:SetBackdropColor(MCL_SHADE("SURFACE_SUCCESS", 1))
+        self:SetBackdropBorderColor(MCL_SHADE("BORDER_SUCCESS", 1))
+        self.label:SetTextColor(unpack(MCL_COLORS.TEXT_SUCCESS))
     end)
     acceptBtn:SetScript("OnLeave", function(self)
         self:SetBackdropColor(unpack(S.btnBg))
@@ -383,15 +324,14 @@ local function CreateConsentFrame()
     end)
     f.acceptBtn = acceptBtn
 
-    -- Decline button (red accent on hover)
     local declineBtn = CreateActionButton(f, 100, "Decline", function()
         Compare:DeclineConsent()
     end)
     declineBtn:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -30, 14)
     declineBtn:SetScript("OnEnter", function(self)
-        self:SetBackdropColor(0.25, 0.10, 0.10, 1)
-        self:SetBackdropBorderColor(0.75, 0.20, 0.20, 1)
-        self.label:SetTextColor(1, 0.50, 0.50, 1)
+        self:SetBackdropColor(MCL_SHADE("SURFACE_DANGER", 1))
+        self:SetBackdropBorderColor(MCL_SHADE("BORDER_DANGER", 1))
+        self.label:SetTextColor(unpack(MCL_COLORS.TEXT_DANGER))
     end)
     declineBtn:SetScript("OnLeave", function(self)
         self:SetBackdropColor(unpack(S.btnBg))
@@ -407,7 +347,6 @@ local function CreateConsentFrame()
 end
 
 function Compare:ShowConsentPopup(requester, channel)
-    -- Auto-decline silently if in combat
     if InCombatLockdown() or UnitAffectingCombat("player") then
         C_ChatInfo.SendAddonMessage(PREFIX, MSG_DECLINE, channel)
         return
@@ -420,7 +359,6 @@ function Compare:ShowConsentPopup(requester, channel)
     local colorHex = string.format("|cFF%02x%02x%02x", cc.r * 255, cc.g * 255, cc.b * 255)
     f.bodyText:SetText(string.format(L["%s\nwants to compare mount collections."], colorHex .. ShortName(requester) .. "|r"))
 
-    -- 30-second auto-decline countdown
     local remaining = 30
     f.timerText:SetText(string.format(L["Auto-declining in %ds"], remaining))
     if f.consentTimer then f.consentTimer:Cancel() end
@@ -447,7 +385,6 @@ function Compare:AcceptConsent()
         f:Hide()
     end
 
-    -- Send our collection data to the requester
     local channel = GetGroupChannel()
     if channel then
         SendChunked(req.requester, SerializeMyCollection(), channel)
@@ -465,16 +402,12 @@ function Compare:DeclineConsent()
         f:Hide()
     end
 
-    -- Notify the requester that we declined
     local channel = GetGroupChannel()
     if channel then
         C_ChatInfo.SendAddonMessage(PREFIX, MSG_DECLINE, channel)
     end
 end
 
--- ============================================================
--- PICKER UI — the main compare dialog
--- ============================================================
 
 local PICKER_W, PICKER_H = 320, 340
 local HEADER_H = 30
@@ -483,7 +416,6 @@ local ROW_H    = 36
 local function CreatePickerFrame()
     if Compare.pickerFrame then return Compare.pickerFrame end
 
-    -- Main frame
     local f = CreateFrame("Frame", "MCLComparePickerFrame", UIParent, "BackdropTemplate")
     f:SetSize(PICKER_W, PICKER_H)
     f:SetPoint("CENTER", UIParent, "CENTER", 0, 80)
@@ -492,23 +424,19 @@ local function CreatePickerFrame()
     f:SetMovable(true)
     f:EnableMouse(true)
     f:SetClampedToScreen(true)
-    f:SetBackdrop(S.backdrop)
+    f:SetBackdrop(MCL_PixelBackdrop(f, S.backdrop))
     f:SetBackdropColor(S.mainBg[1], S.mainBg[2], S.mainBg[3], 0.97)
     f:SetBackdropBorderColor(unpack(S.mainBorder))
 
-    -- Header bar
     local header = CreateHeader(f, HEADER_H, L["Compare Collections"])
 
-    -- Make draggable from header
     header:EnableMouse(true)
     header:RegisterForDrag("LeftButton")
     header:SetScript("OnDragStart", function() f:StartMoving() end)
     header:SetScript("OnDragStop", function() f:StopMovingOrSizing() end)
 
-    -- Close button
     CreateCloseButton(header, function() f:Hide() end)
 
-    -- MCL logo/icon in header
     local logo = header:CreateTexture(nil, "OVERLAY")
     logo:SetSize(18, 18)
     logo:SetPoint("LEFT", header, "LEFT", 8, 0)
@@ -516,18 +444,15 @@ local function CreatePickerFrame()
     logo:SetTexCoord(0.08, 0.92, 0.08, 0.92)
     header.title:SetPoint("LEFT", logo, "RIGHT", 6, 0)
 
-    -- Content area
     local content = CreateFrame("Frame", nil, f)
     content:SetPoint("TOPLEFT", f, "TOPLEFT", 10, -(HEADER_H + 8))
     content:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -10, 10)
     f.content = content
 
-    ---- STATUS / SCANNING LAYER ----
     local statusPanel = CreateFrame("Frame", nil, content)
     statusPanel:SetAllPoints(content)
     f.statusPanel = statusPanel
 
-    -- Status icon (animated dots)
     local statusText = statusPanel:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
     statusText:SetPoint("CENTER", statusPanel, "CENTER", 0, 16)
     statusText:SetTextColor(unpack(S.titleText))
@@ -538,7 +463,6 @@ local function CreatePickerFrame()
     statusSub:SetTextColor(unpack(S.mutedText))
     f.statusSub = statusSub
 
-    -- Animated spinner (dots cycling)
     local spinnerDots = { ".", "..", "...", "....", "....." }
     local spinIdx = 0
     f.spinTimer = nil
@@ -560,20 +484,17 @@ local function CreatePickerFrame()
         if self.spinTimer then self.spinTimer:Cancel(); self.spinTimer = nil end
     end
 
-    ---- PLAYER LIST LAYER ----
     local listFrame = CreateFrame("Frame", nil, content)
     listFrame:SetAllPoints(content)
     listFrame:Hide()
     f.playerList = listFrame
 
-    -- Subtitle
     local listHeader = listFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     listHeader:SetPoint("TOPLEFT", listFrame, "TOPLEFT", 4, 0)
     listHeader:SetTextColor(unpack(S.mutedText))
     listHeader:SetText(L["Select a player to compare with:"])
     f.listHeader = listHeader
 
-    -- Scroll frame for player rows
     local sf = CreateFrame("ScrollFrame", nil, listFrame, "MinimalScrollFrameTemplate")
     sf:SetPoint("TOPLEFT", listHeader, "BOTTOMLEFT", -4, -8)
     sf:SetPoint("BOTTOMRIGHT", listFrame, "BOTTOMRIGHT", -6, 36)
@@ -584,7 +505,6 @@ local function CreatePickerFrame()
         self:SetVerticalScroll(newVal)
     end)
 
-    -- Style scrollbar MCL-style (slim 4px)
     if sf.ScrollBar then
         sf.ScrollBar:ClearAllPoints()
         sf.ScrollBar:SetPoint("TOPLEFT", sf, "TOPRIGHT", 2, -2)
@@ -592,7 +512,7 @@ local function CreatePickerFrame()
         sf.ScrollBar:SetWidth(4)
         local thumb = sf.ScrollBar:GetThumbTexture()
         if thumb then
-            thumb:SetColorTexture(0.25, 0.3, 0.4, 0.7)
+            thumb:SetColorTexture(MCL_SHADE("SURFACE_ACCENT_STRONG", 0.7))
             thumb:SetWidth(4)
             thumb:SetHeight(40)
         end
@@ -609,14 +529,12 @@ local function CreatePickerFrame()
     sf:SetScrollChild(scrollChild)
     f.scrollChild = scrollChild
 
-    -- Cancel / Rescan button at the bottom
     local rescanBtn = CreateActionButton(listFrame, 120, L["Rescan Group"], function()
         Compare:ScanGroup()
     end)
     rescanBtn:SetPoint("BOTTOM", listFrame, "BOTTOM", 0, 0)
     f.rescanBtn = rescanBtn
 
-    -- Storage for row frames
     f.rows = {}
 
     Compare.pickerFrame = f
@@ -624,12 +542,10 @@ local function CreatePickerFrame()
     return f
 end
 
---- Populate rows from scan results
 local function PopulatePlayerRows(users)
     local f = Compare.pickerFrame
     if not f then return end
 
-    -- Clear old rows
     for _, row in ipairs(f.rows) do
         row:Hide()
         row:SetParent(nil)
@@ -654,18 +570,16 @@ local function PopulatePlayerRows(users)
         local row = CreateFrame("Button", nil, f.scrollChild, "BackdropTemplate")
         row:SetSize(PICKER_W - 40, ROW_H)
         row:SetPoint("TOPLEFT", f.scrollChild, "TOPLEFT", 0, -yOff)
-        row:SetBackdrop(S.backdrop)
+        row:SetBackdrop(MCL_PixelBackdrop(row, S.backdrop))
         row:SetBackdropColor(unpack(S.rowBg))
         row:SetBackdropBorderColor(S.cardBorder[1], S.cardBorder[2], S.cardBorder[3], 0.3)
 
-        -- Class-colored name
         local cc = GetClassColorForPlayer(fullName)
         local nameText = row:CreateFontString(nil, "OVERLAY", "GameFontNormal")
         nameText:SetPoint("LEFT", row, "LEFT", 38, 1)
         nameText:SetTextColor(cc.r, cc.g, cc.b, 1)
         nameText:SetText(ShortName(fullName))
 
-        -- Realm sub-text
         local _, realm = fullName:match("^(.+)-(.+)$")
         if realm then
             local realmText = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
@@ -674,7 +588,6 @@ local function PopulatePlayerRows(users)
             realmText:SetText(realm)
         end
 
-        -- Class icon (character portrait placeholder — use class icon atlas)
         local _, cls
         local prefix, count
         if IsInRaid() then prefix, count = "raid", GetNumGroupMembers()
@@ -695,8 +608,8 @@ local function PopulatePlayerRows(users)
         local iconBg = CreateFrame("Frame", nil, row, "BackdropTemplate")
         iconBg:SetSize(28, 28)
         iconBg:SetPoint("LEFT", row, "LEFT", 4, 0)
-        iconBg:SetBackdrop(S.backdrop)
-        iconBg:SetBackdropColor(0, 0, 0, 0.4)
+        iconBg:SetBackdrop(MCL_PixelBackdrop(iconBg, S.backdrop))
+        iconBg:SetBackdropColor(MCL_SHADE("OVERLAY_SCRIM", 0.4))
         iconBg:SetBackdropBorderColor(cc.r, cc.g, cc.b, 0.6)
 
         local icon = iconBg:CreateTexture(nil, "ARTWORK")
@@ -713,13 +626,11 @@ local function PopulatePlayerRows(users)
             icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
         end
 
-        -- Right arrow indicator
         local arrow = row:CreateFontString(nil, "OVERLAY", "GameFontNormal")
         arrow:SetPoint("RIGHT", row, "RIGHT", -8, 0)
         arrow:SetTextColor(unpack(S.mutedText))
         arrow:SetText(">")
 
-        -- Hover effects
         row:SetScript("OnEnter", function(self)
             self:SetBackdropColor(unpack(S.rowHoverBg))
             self:SetBackdropBorderColor(unpack(S.accentBorder))
@@ -731,7 +642,6 @@ local function PopulatePlayerRows(users)
             arrow:SetTextColor(unpack(S.mutedText))
         end)
 
-        -- Click handler
         row:SetScript("OnClick", function()
             Compare:RequestCollection(fullName)
         end)
@@ -740,13 +650,9 @@ local function PopulatePlayerRows(users)
         yOff = yOff + ROW_H + 4
     end
 
-    -- Update scroll child height
     f.scrollChild:SetHeight(math.max(1, yOff))
 end
 
--- ============================================================
--- PHASE 1 — SCAN GROUP
--- ============================================================
 
 function Compare:ScanGroup()
     if not CombatGuard("compare") then return end
@@ -769,7 +675,6 @@ function Compare:ScanGroup()
         scanPending = false
         scanTimer = nil
 
-        -- Collect results excluding self
         local myName = GetMyFullName()
         local users = {}
         for name in pairs(scanResponses) do
@@ -783,23 +688,16 @@ function Compare:ScanGroup()
     end)
 end
 
--- ============================================================
--- PHASE 2 — SHOW PICKER (also callable via /mcl compare)
--- ============================================================
 
 function Compare:ShowUserPicker()
     Compare:ScanGroup()
 end
 
--- ============================================================
--- PHASE 3 — REQUEST COLLECTION
--- ============================================================
 
 function Compare:RequestCollection(nameOrIndex)
     if not CombatGuard("compare") then return end
     local target
 
-    -- Resolve target
     local idx = tonumber(nameOrIndex)
     if idx and Compare._lastScanUsers and Compare._lastScanUsers[idx] then
         target = Compare._lastScanUsers[idx]
@@ -826,7 +724,6 @@ function Compare:RequestCollection(nameOrIndex)
     requestTarget  = target
     incomingChunks[target] = { chunks = {}, expected = 0 }
 
-    -- Show loading state in picker
     local f = Compare.pickerFrame
     if f and f:IsShown() then
         f:StartSpinner(L["Requesting"], string.format(L["Waiting for %s to respond"], ShortName(target)))
@@ -834,8 +731,6 @@ function Compare:RequestCollection(nameOrIndex)
 
     C_ChatInfo.SendAddonMessage(PREFIX, MSG_REQDATA .. "|" .. target, channel)
 
-    -- Timeout that resets every time we receive a chunk (see OnAddonMessage).
-    -- Only fires if no data arrives for 12 seconds straight.
     local function StartOrResetTimeout()
         if requestTimer then requestTimer:Cancel() end
         requestTimer = C_Timer.NewTimer(12, function()
@@ -860,20 +755,15 @@ function Compare:RequestCollection(nameOrIndex)
     StartOrResetTimeout()
 end
 
--- ============================================================
--- PHASE 4 — ACTIVATE / DEACTIVATE
--- ============================================================
 
 function Compare:Activate(playerName, collectionSet)
     Compare.active       = true
     Compare.targetName   = playerName
     Compare.collectedSet = collectionSet
 
-    -- Count
     local count = 0
     for _ in pairs(collectionSet) do count = count + 1 end
 
-    -- Show success in picker briefly, then close
     local f = Compare.pickerFrame
     if f and f:IsShown() then
         f:StopSpinner()
@@ -888,8 +778,6 @@ function Compare:Activate(playerName, collectionSet)
         end)
     end
 
-    -- Full refresh: re-render all mount frames so backgrounds/pins are
-    -- up-to-date, then apply the compare overlay on the freshly built frames.
     Compare:RefreshAllFrames()
     Compare:ShowBanner()
 end
@@ -904,13 +792,9 @@ function Compare:Deactivate()
         Compare.pickerFrame:Hide()
     end
 
-    -- Refresh all frames to restore the normal (non-compare) rendering
     Compare:RefreshAllFrames()
 end
 
--- ============================================================
--- MOUNT FRAME OVERLAY — indicators on each mount icon
--- ============================================================
 
 local function ResolveMountJournalID(mountId)
     if not mountId then return nil end
@@ -925,14 +809,12 @@ end
 local function SetCompareIndicator(mountFrame, theyHaveIt)
     if not mountFrame then return end
     if not mountFrame.compareIndicator then
-        -- Dark outline border for a clean MCL-themed look
         local border = mountFrame:CreateTexture(nil, "OVERLAY", nil, 6)
         border:SetSize(14, 14)
         border:SetPoint("BOTTOMLEFT", mountFrame, "BOTTOMLEFT", 1, 1)
-        border:SetColorTexture(0, 0, 0, 0.9)
+        border:SetColorTexture(MCL_SHADE("OVERLAY_SCRIM", 0.9))
         mountFrame.compareBorder = border
 
-        -- Colored fill centered inside the border
         local indicator = mountFrame:CreateTexture(nil, "OVERLAY", nil, 7)
         indicator:SetSize(10, 10)
         indicator:SetPoint("CENTER", border, "CENTER")
@@ -944,9 +826,9 @@ local function SetCompareIndicator(mountFrame, theyHaveIt)
     local dot = mountFrame.compareIndicator
     dot:Show()
     if theyHaveIt then
-        dot:SetColorTexture(0.15, 0.85, 0.25, 1)
+        dot:SetColorTexture(MCL_SHADE("BORDER_SUCCESS", 1))
     else
-        dot:SetColorTexture(0.85, 0.18, 0.18, 1)
+        dot:SetColorTexture(MCL_SHADE("BORDER_DANGER", 1))
     end
 end
 
@@ -960,7 +842,6 @@ end
 function Compare:ApplyOverlay()
     if not Compare.active then return end
 
-    -- Path B: MCLcore.mounts (TableMounts populated)
     if MCLcore.mounts then
         for _, entry in pairs(MCLcore.mounts) do
             if entry.id and entry.frame then
@@ -969,7 +850,6 @@ function Compare:ApplyOverlay()
         end
     end
 
-    -- Path A: walk frame tree from scroll children
     if MCLcore.MCL_MF and MCLcore.MCL_MF.ScrollFrame then
         local sc = MCLcore.MCL_MF.ScrollFrame:GetScrollChild()
         if sc then Compare:WalkFrameTree(sc) end
@@ -1033,35 +913,22 @@ function Compare:ClearFrameTree(parent)
     end
 end
 
--- ============================================================
--- FULL FRAME REFRESH — ensures every mount frame is up-to-date
--- Called on Activate (with overlay) and Deactivate (clean state).
--- ============================================================
 
 function Compare:RefreshAllFrames()
-    -- 1. Re-run UpdateCollection so backgrounds, pins and stat bars
-    --    reflect the current collected state on every visible frame.
     if MCLcore.Function and MCLcore.Function.UpdateCollection then
         MCLcore.Function:UpdateCollection()
     end
 
-    -- 2. Recalculate section statistics (progress bars, counts).
     if MCLcore.Function and MCLcore.Function.CalculateSectionStats then
         MCLcore.Function:CalculateSectionStats()
     end
 
-    -- 3. If compare mode is active, apply the compare-indicator overlay
-    --    on top of the freshly rendered frames.
     if Compare.active then
         Compare:ApplyOverlay()
     end
 
-    -- 4. Kick a layout refresh so scroll children and content frames
-    --    are sized / anchored correctly after the rebuild.
     if MCLcore.Frames and MCLcore.Frames.RefreshLayout then
         MCLcore.Frames:RefreshLayout()
-        -- RefreshLayout calls SetTabs internally which rebuilds content
-        -- frames, so re-apply the overlay once more on the new frames.
         if Compare.active then
             C_Timer.After(0.15, function()
                 Compare:ApplyOverlay()
@@ -1070,9 +937,6 @@ function Compare:RefreshAllFrames()
     end
 end
 
--- ============================================================
--- BANNER — docked to the MCL main window header
--- ============================================================
 
 function Compare:ShowBanner()
     if not MCLcore.MCL_MF then return end
@@ -1080,29 +944,26 @@ function Compare:ShowBanner()
     if not Compare.bannerFrame then
         local banner = CreateFrame("Frame", nil, MCLcore.MCL_MF, "BackdropTemplate")
         banner:SetHeight(28)
-        banner:SetPoint("TOPLEFT", MCLcore.MCL_MF, "TOPLEFT", 0, -30) -- below main header
+        banner:SetPoint("TOPLEFT", MCLcore.MCL_MF, "TOPLEFT", 0, -30)
         banner:SetPoint("TOPRIGHT", MCLcore.MCL_MF, "TOPRIGHT", 0, -30)
         banner:SetFrameLevel(MCLcore.MCL_MF:GetFrameLevel() + 50)
-        banner:SetBackdrop(S.backdrop)
-        banner:SetBackdropColor(0.06, 0.12, 0.22, 0.97)
+        banner:SetBackdrop(MCL_PixelBackdrop(banner, S.backdrop))
+        banner:SetBackdropColor(MCL_SHADE("SURFACE_ACCENT", 0.97))
         banner:SetBackdropBorderColor(unpack(S.accentBorder))
 
-        -- 1px accent line at bottom
         local accent = banner:CreateTexture(nil, "OVERLAY")
         accent:SetHeight(1)
         accent:SetPoint("BOTTOMLEFT", banner, "BOTTOMLEFT")
         accent:SetPoint("BOTTOMRIGHT", banner, "BOTTOMRIGHT")
         accent:SetColorTexture(unpack(S.accentLine))
 
-        -- Main text (center)
         banner.text = banner:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
         banner.text:SetPoint("CENTER", banner, "CENTER", 0, 0)
 
-        -- MCL-style close button
         local closeBtn = CreateFrame("Button", nil, banner, "BackdropTemplate")
         closeBtn:SetSize(22, 18)
         closeBtn:SetPoint("RIGHT", banner, "RIGHT", -6, 0)
-        closeBtn:SetBackdrop(S.backdropInset)
+        closeBtn:SetBackdrop(MCL_PixelBackdrop(closeBtn, S.backdropInset))
         closeBtn:SetBackdropColor(unpack(S.btnBg))
         closeBtn:SetBackdropBorderColor(unpack(S.btnBorder))
 
@@ -1114,7 +975,7 @@ function Compare:ShowBanner()
         closeBtn:SetScript("OnEnter", function(self)
             self:SetBackdropColor(unpack(S.btnCloseBg))
             self:SetBackdropBorderColor(unpack(S.btnCloseHover))
-            self.text:SetTextColor(1, 1, 1, 1)
+            self.text:SetTextColor(unpack(MCL_COLORS.TEXT_PRIMARY))
             GameTooltip:SetOwner(self, "ANCHOR_TOP")
             GameTooltip:SetText(L["Exit comparison mode"])
             GameTooltip:Show()
@@ -1127,7 +988,6 @@ function Compare:ShowBanner()
         end)
         closeBtn:SetScript("OnClick", function() Compare:Deactivate() end)
 
-        -- Legend: red dot = Missing, green dot = Has
         local legendAnchor = banner.text
 
         local greenDot = banner:CreateTexture(nil, "OVERLAY")
@@ -1138,7 +998,7 @@ function Compare:ShowBanner()
         local greenLabel = banner:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
         greenLabel:SetPoint("LEFT", greenDot, "RIGHT", 3, 0)
         greenLabel:SetText(L["Has"])
-        greenLabel:SetTextColor(0.7, 1, 0.7, 1)
+        greenLabel:SetTextColor(unpack(MCL_COLORS.TEXT_SUCCESS))
 
         local redDot = banner:CreateTexture(nil, "OVERLAY")
         redDot:SetSize(8, 8)
@@ -1148,7 +1008,7 @@ function Compare:ShowBanner()
         local redLabel = banner:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
         redLabel:SetPoint("LEFT", redDot, "RIGHT", 3, 0)
         redLabel:SetText(L["Missing"])
-        redLabel:SetTextColor(1, 0.7, 0.7, 1)
+        redLabel:SetTextColor(unpack(MCL_COLORS.TEXT_DANGER))
 
         Compare.bannerFrame = banner
     end
@@ -1168,9 +1028,6 @@ function Compare:HideBanner()
     end
 end
 
--- ============================================================
--- INCOMING MESSAGE HANDLER
--- ============================================================
 
 local function OnAddonMessage(prefix, message, distribution, sender)
     if prefix ~= PREFIX then return end
@@ -1200,7 +1057,6 @@ local function OnAddonMessage(prefix, message, distribution, sender)
     end
 
     if message == MSG_DECLINE then
-        -- The target player declined our compare request
         local matchesTarget = false
         if requestTarget then
             if sender == requestTarget then
@@ -1232,17 +1088,12 @@ local function OnAddonMessage(prefix, message, distribution, sender)
     end
 
     if message:sub(1, #MSG_CHUNK) == MSG_CHUNK then
-        -- Only process chunks if WE made a request. This prevents the
-        -- target player from activating compare mode on their own screen
-        -- when they hear their own outgoing chunks on the group channel.
         if not requestPending then return end
 
         local _, seqStr, totalStr, data = strsplit("|", message, 4)
         local seq   = tonumber(seqStr) or 0
         local total = tonumber(totalStr) or 0
 
-        -- Match chunks to the right entry: sender name from CHAT_MSG_ADDON
-        -- may differ from requestTarget (e.g. realm suffix). Try both keys.
         local key = sender
         if requestTarget and not incomingChunks[sender] and incomingChunks[requestTarget] then
             key = requestTarget
@@ -1255,10 +1106,8 @@ local function OnAddonMessage(prefix, message, distribution, sender)
         entry.expected = total
         entry.chunks[seq] = data
 
-        -- Reset the "no response" timeout — data is still flowing
         if Compare._resetTimeout then Compare._resetTimeout() end
 
-        -- Progress update in picker
         local f = Compare.pickerFrame
         if f and f:IsShown() and f.statusSub then
             local received = 0
@@ -1291,9 +1140,6 @@ local function OnAddonMessage(prefix, message, distribution, sender)
     end
 end
 
--- ============================================================
--- HOOKS — re-apply overlay when the UI refreshes
--- ============================================================
 
 local originalUpdateCollection
 local function HookUpdateCollection()
@@ -1322,9 +1168,6 @@ local function HookSetTabs()
     end
 end
 
--- ============================================================
--- EVENT FRAME
--- ============================================================
 
 local eventFrame = CreateFrame("Frame")
 C_ChatInfo.RegisterAddonMessagePrefix(PREFIX)
@@ -1340,7 +1183,6 @@ eventFrame:SetScript("OnEvent", function(self, event, ...)
             HookSetTabs()
         end)
     elseif event == "PLAYER_REGEN_DISABLED" then
-        -- Combat started: dismiss open UI and cancel in-flight operations
         if Compare.pickerFrame and Compare.pickerFrame:IsShown() then
             Compare.pickerFrame:StopSpinner()
             Compare.pickerFrame:Hide()

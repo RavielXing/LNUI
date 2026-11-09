@@ -33,29 +33,23 @@ L["Dropdown.Texture.Arrows_Towards.Desc"] = "往內紅色箭頭"
 L["Dropdown.Texture.BlueArrow.Desc"] = "藍色向下箭頭"
 L["Dropdown.Texture.bluearrow1.Desc"] = "抽象藍色向下箭頭"
 L["Dropdown.Texture.circles_target.Desc"] = "紅色同心圓標靶"
---[[Translation missing --]]
 L["Dropdown.Texture.CyanChevronArrow.Desc"] = "Cyan inverted triple chevron"
 L["Dropdown.Texture.gearsofwar.Desc"] = "戰爭機器 logo"
 L["Dropdown.Texture.green_arrow_down_11384.Desc"] = "綠色向下箭頭"
 L["Dropdown.Texture.greenarrowtarget.Desc"] = "霓虹綠色箭頭和紅色標靶"
---[[Translation missing --]]
 L["Dropdown.Texture.GreenChevronArrow.Desc"] = "Green inverted triple chevron"
 L["Dropdown.Texture.Hunters_Mark.Desc"] = "紅色獵人標記箭頭"
 L["Dropdown.Texture.malthael.Desc"] = "瑪瑟爾 (暗黑破壞神) logo"
---[[Translation missing --]]
 L["Dropdown.Texture.NeonCyanArrow.Desc"] = "Neon cyan arrow pointing downwards"
 L["Dropdown.Texture.NeonGreenArrow.Desc"] = "霓虹紅色箭頭的綠色版"
---[[Translation missing --]]
 L["Dropdown.Texture.NeonPurpleArrow.Desc"] = "Neon purple arrow pointing downwards"
 L["Dropdown.Texture.NeonRedArrow.Desc"] = "紅色箭頭的霓虹版"
 L["Dropdown.Texture.NeonReticule.Desc"] = "準心的霓虹版"
---[[Translation missing --]]
 L["Dropdown.Texture.NeonYellowArrow.Desc"] = "Neon yellow arrow pointing downwards"
 L["Dropdown.Texture.NewRedArrow.Desc"] = "紅色向下箭頭"
 L["Dropdown.Texture.NewSkull.Desc"] = "骷髏和防毒面具"
 L["Dropdown.Texture.PaleRedChevronArrow.Desc"] = "淡紅色軍階"
 L["Dropdown.Texture.PurpleArrow.Desc"] = "抽象紫色向下箭頭"
---[[Translation missing --]]
 L["Dropdown.Texture.PurpleChevronArrow.Desc"] = "Purple inverted triple chevron"
 L["Dropdown.Texture.Q_FelFlamingSkull.Desc"] = "綠色火焰骷髏"
 L["Dropdown.Texture.Q_GreenGPS.Desc"] = "綠色地圖/GPS 符號"
@@ -72,7 +66,6 @@ L["Dropdown.Texture.RedChevronArrow.Desc"] = "漸層紅色軍階"
 L["Dropdown.Texture.Reticule.Desc"] = "紅色準心"
 L["Dropdown.Texture.Shield.Desc"] = "聖盾與劍"
 L["Dropdown.Texture.skull.Desc"] = "骷髏和交叉骨頭"
---[[Translation missing --]]
 L["Dropdown.Texture.YellowChevronArrow.Desc"] = "Yellow inverted triple chevron"
 L["Group.focus.friendly.Desc"] = "專注目標為友方時的選項"
 L["Group.focus.hostile.Desc"] = "專注目標為敵方時的選項"
@@ -86,15 +79,10 @@ L["Group.mouseover.hostile.Desc"] = "滑鼠指向敵方時的選項"
 L["Group.mouseover.Name"] = "滑鼠指向"
 L["Group.mouseover.self.Desc"] = "滑鼠指向自己時的選項"
 L["Group.self.Name"] = "自己"
---[[Translation missing --]]
 L["Group.softenemy.hostile.Desc"] = "These options are used for hostile soft targets"
---[[Translation missing --]]
 L["Group.softenemy.Name"] = "Soft Target (Hostile)"
---[[Translation missing --]]
 L["Group.softfriend.friendly.Desc"] = "These options are used for friendly soft targets"
---[[Translation missing --]]
 L["Group.softfriend.Name"] = "Soft Target (Friendly)"
---[[Translation missing --]]
 L["Group.softfriend.self.Desc"] = "These options are used when soft-targeting yourself"
 L["Group.target.friendly.Desc"] = "選取目標為友方時的選項"
 L["Group.target.hostile.Desc"] = "選取目標為敵方時的選項"

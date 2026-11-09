@@ -4,6 +4,8 @@ local _V = addon.variables;
 local _M = addon.mixins;
 local WQT_ObjectiveTrackerIndex = {};
 
+local indexTexts = setmetatable({}, { __mode = "k" });
+
 local function IsQuestTrackerModule(moduleFrame)
 	return (type(moduleFrame) == "table")
 		and moduleFrame.GetObjectType
@@ -26,11 +28,12 @@ local function IsWorldQuest(questId)
 end
 
 local function GetOrCreatePOIIndexText(poiButton)
-	if (poiButton.WQTIndexText) then
-		return poiButton.WQTIndexText;
+	local text = indexTexts[poiButton];
+	if (text) then
+		return text;
 	end
 
-	local text = poiButton:CreateFontString(nil, "OVERLAY", "GameFontNormal");
+	text = poiButton:CreateFontString(nil, "OVERLAY", "GameFontNormal");
 	local font, size = GameFontNormal:GetFont();
 	text:SetFont(font, size, "OUTLINE");
 	text:SetTextColor(1, 0.82, 0, 1);
@@ -38,7 +41,7 @@ local function GetOrCreatePOIIndexText(poiButton)
 	text:SetPoint("CENTER", poiButton, "CENTER", 0, 0);
 	text:Hide();
 
-	poiButton.WQTIndexText = text;
+	indexTexts[poiButton] = text;
 	return text;
 end
 
@@ -83,8 +86,9 @@ end
 local function ResetPOIIndex(poiButton)
 	if (not poiButton) then return; end
 
-	if (poiButton.WQTIndexText) then
-		poiButton.WQTIndexText:Hide();
+	local text = indexTexts[poiButton];
+	if (text) then
+		text:Hide();
 	end
 
 	if (poiButton.UpdateButtonStyle and poiButton.NormalTexture) then
@@ -180,7 +184,7 @@ local function ResetQuestLogRows()
 	if (not questContents) then return; end
 
 	for _, child in ipairs({questContents:GetChildren()}) do
-		if (child.WQTIndexText) then
+		if (indexTexts[child]) then
 			ResetPOIIndex(child);
 		end
 	end
@@ -215,26 +219,27 @@ local function UpdateQuestLogIndexes(questsOnMapFound)
 end
 
 local function GetOrCreateIndexText(poiButton)
-	if (poiButton.WQTIndexText) then
-		return poiButton.WQTIndexText;
+	local text = indexTexts[poiButton];
+	if (text) then
+		return text;
 	end
 
-	local text = poiButton:CreateFontString(nil, "OVERLAY", "GameFontNormal");
+	text = poiButton:CreateFontString(nil, "OVERLAY", "GameFontNormal");
 	local font, size = GameFontNormal:GetFont();
 	text:SetFont(font, size, "OUTLINE");
 	text:SetTextColor(1, 0.82, 0, 1);
 	text:ClearAllPoints();
-	-- 参照物改为按钮本体 poiButton；原先锚 display 中心，display 相对按钮有偏移导致数字左偏
 	text:SetPoint("CENTER", poiButton, "CENTER", 1, 0);
 	text:Hide();
 
-	poiButton.WQTIndexText = text;
+	indexTexts[poiButton] = text;
 	return text;
 end
 
 local function HideIndexText(poiButton)
-	if (poiButton and poiButton.WQTIndexText) then
-		poiButton.WQTIndexText:Hide();
+	local text = poiButton and indexTexts[poiButton];
+	if (text) then
+		text:Hide();
 	end
 	if (poiButton and poiButton.Display and poiButton.Display.Icon) then
 		poiButton.Display.Icon:Show();

@@ -1,53 +1,25 @@
---[[
-
-	This file is part of 'Masque', an add-on for World of Warcraft. For bug reports,
-	suggestions and license information, please visit https://github.com/SFX-WoW/Masque.
-
-	* File...: Core\Regions\Gloss.lua
-	* Author.: StormFX
-
-	'Gloss' Region
-
-]]
 
 local _, Core = ...
 
-----------------------------------------
--- Lua API
----
 
 local error, type = error, type
 
-----------------------------------------
--- Internal
----
 
--- @ Skins\Defaults
 local SkinRoot = Core.SKIN_BASE
 
--- @ Core\Utility
 local GetColor, GetTexCoords, SetSkinPoint = Core.GetColor, Core.GetTexCoords, Core.SetSkinPoint
 
-----------------------------------------
--- Locals
----
 
 local SkinBase = SkinRoot.Gloss
 
--- Skin Defaults
-local BASE_BLEND = SkinRoot.BlendMode -- "BLEND"
-local BASE_LAYER = SkinBase.DrawLayer -- "OVERLAY"
-local BASE_LEVEL = SkinBase.DrawLevel -- 1
-local BASE_SIZE = SkinRoot.Size -- 36
+local BASE_BLEND = SkinRoot.BlendMode 
+local BASE_LAYER = SkinBase.DrawLayer 
+local BASE_LEVEL = SkinBase.DrawLevel 
+local BASE_SIZE = SkinRoot.Size 
 
--- Type Strings
 local TYPE_TABLE = "table"
 
-----------------------------------------
--- Helpers
----
 
--- Skins or creates the 'Gloss' region of a button.
 local function Add_Gloss(Button, Skin, Color)
 	local _mcfg = Button._MSQ_CFG
 	local Region = _mcfg.Gloss
@@ -81,7 +53,6 @@ local function Add_Gloss(Button, Skin, Color)
 	end
 end
 
--- Removes the 'Gloss' region from a button.
 local function Remove_Gloss(Button)
 	local _mcfg = Button._MSQ_CFG
 	local Region = _mcfg.Gloss
@@ -92,11 +63,7 @@ local function Remove_Gloss(Button)
 	Region:Hide()
 end
 
-----------------------------------------
--- Core
----
 
--- Internal color handler for the `Gloss` region.
 function Core.SetColor_Gloss(Region, Button, Skin, Color)
 	local _mcfg = Button._MSQ_CFG
 
@@ -108,7 +75,6 @@ function Core.SetColor_Gloss(Region, Button, Skin, Color)
 	end
 end
 
--- Internal skin handler for the `Gloss` region.
 function Core.Skin_Gloss(Enabled, Button, Skin, Color)
 	local _mcfg = Button._MSQ_CFG
 
@@ -121,11 +87,7 @@ function Core.Skin_Gloss(Enabled, Button, Skin, Color)
 	end
 end
 
-----------------------------------------
--- API
----
 
--- Retrieves the 'Gloss' region of a button.
 function Core.API:GetGloss(Button)
 	if type(Button) ~= TYPE_TABLE then
 		if Core.Debug then

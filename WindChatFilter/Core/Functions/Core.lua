@@ -17,11 +17,6 @@ local unpack = unpack
 
 local GetClassColor = GetClassColor
 
---[[
-    从数据库设定字体颜色
-    @param {object} text FontString 型对象
-    @param {table} db 字体颜色数据库
-]]
 function F.SetFontColorWithDB(text, db)
 	if not text or not text.GetFont then
 		F.Developer.LogDebug("Functions.SetFontColorWithDB: text not found")
@@ -35,12 +30,6 @@ function F.SetFontColorWithDB(text, db)
 	text:SetTextColor(db.r, db.g, db.b, db.a)
 end
 
---[[
-    更换窗体内部字体描边为轮廓
-    @param {object} frame 窗体
-    @param {string} [font] 字型路径
-    @param {number|string} [size] 字体尺寸或是尺寸变化量字符串
-]]
 function F.SetFrameFontOutline(frame, font, size)
 	if not frame or not frame.GetRegions then
 		F.Developer.LogDebug("Functions.SetFrameFontOutline: frame not found")
@@ -53,10 +42,6 @@ function F.SetFrameFontOutline(frame, font, size)
 	end
 end
 
---[[
-    打印信息
-    @param {string} text 文本
-]]
 function F.Print(text)
 	if not text then
 		return
@@ -89,7 +74,6 @@ do
 		local g = (color.complete.g - color.start.g) * progress + color.start.g
 		local b = (color.complete.r - color.start.b) * progress + color.start.b
 
-		-- algorithm to let the color brighter
 		local addition = 0.35
 		r = min(r + abs(0.5 - progress) * addition, r)
 		g = min(g + abs(0.5 - progress) * addition, g)

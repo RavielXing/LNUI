@@ -30,13 +30,11 @@ local settings = {
     database = "ItemInfoOverlayDB",
     settings = {
         {
-            -- 预览
             controlType = CONTROL_TYPE.CUSTOM_FRAME,
             name = PREVIEW,
             template = "IIOItemInfoOverlaySettingPreviewTemplate"
         },
         {
-            -- 编辑按钮
             controlType = CONTROL_TYPE.BUTTON,
             buttonText = L["itemInfoOverlay.editButton"],
             execute = function()
@@ -44,13 +42,11 @@ local settings = {
             end
         },
         {
-            -- 预览
             controlType = CONTROL_TYPE.CUSTOM_FRAME,
             name = PREVIEW,
             template = "IIOCharacterFrameItemInfoOverlaySettingPreviewTemplate"
         },
         {
-            -- 编辑角色面板按钮
             controlType = CONTROL_TYPE.BUTTON,
             buttonText = L["characterFrame.editButton"],
             execute = function()
@@ -62,7 +58,6 @@ local settings = {
             name = L["other.title"]
         },
         {
-            -- 鼠标提示装等
             controlType = CONTROL_TYPE.CHECKBOX,
             settingType = SETTING_TYPE.ADDON_VARIABLE,
             name = L["tooltip.itemLevel.title"],
@@ -71,7 +66,6 @@ local settings = {
             default = false,--lnui
         },
         {
-            -- 聊天链接增强
             controlType = CONTROL_TYPE.CHECKBOX,
             settingType = SETTING_TYPE.ADDON_VARIABLE,
             name = L["chatLink.hyperlinkEnhance.title"],
@@ -83,7 +77,6 @@ local settings = {
             end,
             subSettings = {
                 {
-                    -- 显示图标
                     controlType = CONTROL_TYPE.CHECKBOX,
                     settingType = SETTING_TYPE.ADDON_VARIABLE,
                     name = L["chatLink.hyperlinkEnhance.displayIcon.title"],
@@ -95,7 +88,6 @@ local settings = {
                     end
                 },
                 {
-                    -- 显示物品等级
                     controlType = CONTROL_TYPE.CHECKBOX,
                     settingType = SETTING_TYPE.ADDON_VARIABLE,
                     name = L["chatLink.hyperlinkEnhance.displayItemLevel.title"],
@@ -107,7 +99,6 @@ local settings = {
                     end
                 },
                 {
-                    -- 显示物品分类
                     controlType = CONTROL_TYPE.CHECKBOX,
                     settingType = SETTING_TYPE.ADDON_VARIABLE,
                     name = L["chatLink.hyperlinkEnhance.displayItemType.title"],
@@ -119,7 +110,6 @@ local settings = {
                     end
                 },
                 {
-                    -- 显示插槽
                     controlType = CONTROL_TYPE.CHECKBOX,
                     settingType = SETTING_TYPE.ADDON_VARIABLE,
                     name = L["chatLink.hyperlinkEnhance.displaySockets.title"],
@@ -131,7 +121,6 @@ local settings = {
                     end
                 },
                 {
-                    -- 应用于公会新闻
                     controlType = CONTROL_TYPE.CHECKBOX,
                     settingType = SETTING_TYPE.ADDON_VARIABLE,
                     name = L["chatLink.hyperlinkEnhance.applyToGuildNews.title"],
@@ -145,7 +134,6 @@ local settings = {
             }
         },
         {
-            -- 低保栏位遮挡
             controlType = CONTROL_TYPE.CHECKBOX,
             settingType = SETTING_TYPE.ADDON_VARIABLE,
             name = L["weeklyRewards.obstruction.title"],
@@ -159,7 +147,6 @@ local settings = {
             name = L["itemInfoOverlay.title"],
             settings = {
                 {
-                    -- 预览
                     controlType = CONTROL_TYPE.CUSTOM_FRAME,
                     name = PREVIEW,
                     template = "IIOItemInfoOverlaySettingPreviewTemplate"
@@ -183,7 +170,6 @@ local settings = {
                     canSearch = false,
                 },
                 {
-                    -- 物品等级
                     controlType = CONTROL_TYPE.CHECKBOX_AND_DROPDOWN,
                     settingType = SETTING_TYPE.ADDON_VARIABLE,
                     name = L["itemInfoOverlay.itemLevel.title"],
@@ -194,7 +180,6 @@ local settings = {
                         ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
                     end,
                     dropdown = {
-                        -- 物品等级锚点
                         settingType = SETTING_TYPE.ADDON_VARIABLE,
                         key = "itemInfoOverlay.itemLevel.point",
                         default = 3,--lnui
@@ -240,7 +225,6 @@ local settings = {
                             end
                         },
                         {
-                            -- 物品等级字体
                             controlType = CONTROL_TYPE.LIB_SHARED_MEDIA_DROPDOWN,
                             settingType = SETTING_TYPE.ADDON_VARIABLE,
                             name = L["itemInfoOverlay.itemLevel.font"],
@@ -255,7 +239,6 @@ local settings = {
                             end
                         },
                         {
-                            -- 物品等级文字大小
                             controlType = CONTROL_TYPE.SLIDER,
                             settingType = SETTING_TYPE.ADDON_VARIABLE,
                             name = L["itemInfoOverlay.itemLevel.fontSize"],
@@ -274,7 +257,6 @@ local settings = {
                     }
                 },
                 {
-                    -- 物品分类
                     controlType = CONTROL_TYPE.CHECKBOX_AND_DROPDOWN,
                     settingType = SETTING_TYPE.ADDON_VARIABLE,
                     name = L["itemInfoOverlay.itemType.title"],
@@ -285,7 +267,6 @@ local settings = {
                         ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
                     end,
                     dropdown = {
-                        -- 物品分类锚点
                         settingType = SETTING_TYPE.ADDON_VARIABLE,
                         key = "itemInfoOverlay.itemType.point",
                         default = 8,
@@ -331,7 +312,6 @@ local settings = {
                             end
                         },
                         {
-                            -- 物品分类字体
                             controlType = CONTROL_TYPE.LIB_SHARED_MEDIA_DROPDOWN,
                             settingType = SETTING_TYPE.ADDON_VARIABLE,
                             name = L["itemInfoOverlay.itemType.font"],
@@ -346,7 +326,6 @@ local settings = {
                             end
                         },
                         {
-                            -- 物品分类文字大小
                             controlType = CONTROL_TYPE.SLIDER,
                             settingType = SETTING_TYPE.ADDON_VARIABLE,
                             name = L["itemInfoOverlay.itemType.fontSize"],
@@ -365,7 +344,6 @@ local settings = {
                     }
                 },
                 {
-                    -- 绑定类型
                     controlType = CONTROL_TYPE.CHECKBOX,
                     settingType = SETTING_TYPE.ADDON_VARIABLE,
                     name = L["itemInfoOverlay.extraInfo.title"],
@@ -380,7 +358,6 @@ local settings = {
                     end,
                     subSettings = {
                         {
-                            -- 显示绑定类型
                             controlType = CONTROL_TYPE.CHECKBOX,
                             settingType = SETTING_TYPE.ADDON_VARIABLE,
                             name = L["itemInfoOverlay.extraInfo.bondingType"],
@@ -395,7 +372,6 @@ local settings = {
                             end
                         },
                         {
-                            -- 显示PvP物品等级
                             controlType = CONTROL_TYPE.CHECKBOX,
                             settingType = SETTING_TYPE.ADDON_VARIABLE,
                             name = L["itemInfoOverlay.extraInfo.pvpItemLevel"],
@@ -409,7 +385,6 @@ local settings = {
                             end
                         },
                         {
-                            -- 额外信息独立锚点
                             controlType = CONTROL_TYPE.CHECKBOX_AND_DROPDOWN,
                             settingType = SETTING_TYPE.ADDON_VARIABLE,
                             name = L["itemInfoOverlay.customAnchor"],
@@ -422,7 +397,6 @@ local settings = {
                                 return Settings.GetSetting("ItemInfoOverlay.itemInfoOverlay.selector"):GetValue() == "other" or SettingsPanel.SearchBox:GetText() ~= ""
                             end,
                             dropdown = {
-                                -- 绑定类型锚点
                                 settingType = SETTING_TYPE.ADDON_VARIABLE,
                                 key = "itemInfoOverlay.extraInfo.point",
                                 default = 5,--lnui
@@ -465,7 +439,6 @@ local settings = {
                             end
                         },
                         {
-                            -- 额外信息字体
                             controlType = CONTROL_TYPE.LIB_SHARED_MEDIA_DROPDOWN,
                             settingType = SETTING_TYPE.ADDON_VARIABLE,
                             name = L["itemInfoOverlay.extraInfo.font"],
@@ -480,7 +453,6 @@ local settings = {
                             end
                         },
                         {
-                            -- 额外信息字体大小
                             controlType = CONTROL_TYPE.SLIDER,
                             settingType = SETTING_TYPE.ADDON_VARIABLE,
                             name = L["itemInfoOverlay.extraInfo.fontSize"],
@@ -500,11 +472,10 @@ local settings = {
                 }
             }
         },
-        {   -- 角色与观察面板
+        {   
             name = L["characterFrame.title"],
             settings = {
                 {
-                    -- 预览
                     controlType = CONTROL_TYPE.CUSTOM_FRAME,
                     name = PREVIEW,
                     template = "IIOCharacterFrameItemInfoOverlaySettingPreviewTemplate"
@@ -528,7 +499,6 @@ local settings = {
                     canSearch = false
                 },
                 {
-                    -- 物品等级
                     controlType = CONTROL_TYPE.CHECKBOX,
                     settingType = SETTING_TYPE.ADDON_VARIABLE,
                     name = L["characterFrame.itemLevel.title"],
@@ -543,7 +513,6 @@ local settings = {
                     end,
                     subSettings = {
                         {
-                            -- 物品等级锚点至物品图标
                             controlType = CONTROL_TYPE.CHECKBOX_AND_DROPDOWN,
                             settingType = SETTING_TYPE.ADDON_VARIABLE,
                             name = L["characterFrame.itemLevel.anchorToIcon"],
@@ -553,7 +522,6 @@ local settings = {
                                 ItemInfoOverlay.Modules.characterFrame:UpdateAllAppearance()
                             end,
                             dropdown = {
-                                -- 物品等级锚点
                                 settingType = SETTING_TYPE.ADDON_VARIABLE,
                                 key = "characterFrame.itemLevel.point",
                                 default = 3,--lnui
@@ -599,7 +567,6 @@ local settings = {
                             end
                         },
                         {
-                            -- 物品等级字体
                             controlType = CONTROL_TYPE.LIB_SHARED_MEDIA_DROPDOWN,
                             settingType = SETTING_TYPE.ADDON_VARIABLE,
                             name = L["characterFrame.itemLevel.font"],
@@ -614,7 +581,6 @@ local settings = {
                             end
                         },
                         {
-                            -- 物品等级文字大小
                             controlType = CONTROL_TYPE.SLIDER,
                             settingType = SETTING_TYPE.ADDON_VARIABLE,
                             name = L["characterFrame.itemLevel.fontSize"],
@@ -633,7 +599,6 @@ local settings = {
                     }
                 },
                 {
-                    -- PvP物品等级
                     controlType = CONTROL_TYPE.CHECKBOX,
                     settingType = SETTING_TYPE.ADDON_VARIABLE,
                     name = L["characterFrame.pvpItemLevel.title"],
@@ -648,7 +613,6 @@ local settings = {
                     end,
                     subSettings = {
                         {
-                            -- PvP物品等级锚点至物品图标
                             controlType = CONTROL_TYPE.CHECKBOX_AND_DROPDOWN,
                             settingType = SETTING_TYPE.ADDON_VARIABLE,
                             name = L["itemInfoOverlay.customAnchor"],
@@ -658,7 +622,6 @@ local settings = {
                                 ItemInfoOverlay.Modules.characterFrame:UpdateAllAppearance()
                             end,
                             dropdown = {
-                                -- PvP物品等级锚点
                                 settingType = SETTING_TYPE.ADDON_VARIABLE,
                                 key = "characterFrame.pvpItemLevel.point",
                                 default = 2,
@@ -704,7 +667,6 @@ local settings = {
                             end
                         },
                         {
-                            -- PvP物品等级字体
                             controlType = CONTROL_TYPE.LIB_SHARED_MEDIA_DROPDOWN,
                             settingType = SETTING_TYPE.ADDON_VARIABLE,
                             name = L["characterFrame.pvpItemLevel.font"],
@@ -719,7 +681,6 @@ local settings = {
                             end
                         },
                         {
-                            -- PvP物品等级文字大小
                             controlType = CONTROL_TYPE.SLIDER,
                             settingType = SETTING_TYPE.ADDON_VARIABLE,
                             name = L["characterFrame.pvpItemLevel.fontSize"],
@@ -738,7 +699,6 @@ local settings = {
                     }
                 },
                 {
-                    -- 附魔
                     controlType = CONTROL_TYPE.CHECKBOX,
                     settingType = SETTING_TYPE.ADDON_VARIABLE,
                     name = L["characterFrame.enchant.title"],
@@ -753,7 +713,6 @@ local settings = {
                     end,
                     subSettings = {
                         {
-                            -- 显示缺少的附魔
                             controlType = CONTROL_TYPE.CHECKBOX,
                             settingType = SETTING_TYPE.ADDON_VARIABLE,
                             name = L["characterFrame.enchant.displayMissing"],
@@ -780,7 +739,6 @@ local settings = {
                             end
                         },
                         {
-                            -- 附魔字体
                             controlType = CONTROL_TYPE.LIB_SHARED_MEDIA_DROPDOWN,
                             settingType = SETTING_TYPE.ADDON_VARIABLE,
                             name = L["characterFrame.enchant.font"],
@@ -795,7 +753,6 @@ local settings = {
                             end
                         },
                         {
-                            -- 附魔文字大小
                             controlType = CONTROL_TYPE.SLIDER,
                             settingType = SETTING_TYPE.ADDON_VARIABLE,
                             name = L["characterFrame.enchant.fontSize"],
@@ -814,7 +771,6 @@ local settings = {
                     }
                 },
                 {
-                    -- 插槽
                     controlType = CONTROL_TYPE.CHECKBOX,
                     settingType = SETTING_TYPE.ADDON_VARIABLE,
                     name = L["characterFrame.socket.title"],
@@ -829,7 +785,6 @@ local settings = {
                     end,
                     subSettings = {
                         {
-                            -- 显示可打孔
                             controlType = CONTROL_TYPE.CHECKBOX,
                             settingType = SETTING_TYPE.ADDON_VARIABLE,
                             name = L["characterFrame.socket.displayMaxSockets"],
@@ -856,7 +811,6 @@ local settings = {
                             end
                         },
                         {
-                            -- 插槽图标尺寸
                             controlType = CONTROL_TYPE.SLIDER,
                             settingType = SETTING_TYPE.ADDON_VARIABLE,
                             name = L["characterFrame.socket.iconSize"],
@@ -875,7 +829,6 @@ local settings = {
                     }
                 },
                 {
-                    -- 耐久度
                     controlType = CONTROL_TYPE.CHECKBOX_AND_DROPDOWN,
                     settingType = SETTING_TYPE.ADDON_VARIABLE,
                     name = L["characterFrame.durability.title"],
@@ -889,7 +842,6 @@ local settings = {
                         return Settings.GetSetting("ItemInfoOverlay.characterFrame.selector"):GetValue() == "other" or SettingsPanel.SearchBox:GetText() ~= ""
                     end,
                     dropdown = {
-                        -- 耐久度锚点
                         settingType = SETTING_TYPE.ADDON_VARIABLE,
                         key = "characterFrame.durability.point",
                         default = 8,
@@ -932,7 +884,6 @@ local settings = {
                             end
                         },
                         {
-                            -- 耐久度字体
                             controlType = CONTROL_TYPE.LIB_SHARED_MEDIA_DROPDOWN,
                             settingType = SETTING_TYPE.ADDON_VARIABLE,
                             name = L["characterFrame.durability.font"],
@@ -947,7 +898,6 @@ local settings = {
                             end
                         },
                         {
-                            -- 耐久度文字大小
                             controlType = CONTROL_TYPE.SLIDER,
                             settingType = SETTING_TYPE.ADDON_VARIABLE,
                             name = L["characterFrame.durability.fontSize"],
@@ -967,11 +917,10 @@ local settings = {
                 }
             }
         },
-        {   -- 装备总览
+        {   
             name = L["equipmentSummary.title"],
             settings = {
                 {
-                    -- 显示玩家装备总览
                     controlType = CONTROL_TYPE.CHECKBOX,
                     settingType = SETTING_TYPE.ADDON_VARIABLE,
                     name = L["equipmentSummary.player.title"],
@@ -980,7 +929,6 @@ local settings = {
                     default = true
                 },
                 {
-                    -- 观察时显示装备总览
                     controlType = CONTROL_TYPE.CHECKBOX,
                     settingType = SETTING_TYPE.ADDON_VARIABLE,
                     name = L["equipmentSummary.inspect.title"],
@@ -989,7 +937,6 @@ local settings = {
                     default = true
                 },
                 {
-                    -- 风格
                     controlType = CONTROL_TYPE.DROPDOWN,
                     settingType = SETTING_TYPE.ADDON_VARIABLE,
                     name = L["equipmentSummary.style.title"],
@@ -1024,7 +971,6 @@ local settings = {
                     end
                 },
                 {
-                    -- 背景透明度
                     controlType = CONTROL_TYPE.SLIDER,
                     settingType = SETTING_TYPE.ADDON_VARIABLE,
                     name = L["equipmentSummary.backdrop.alpha"],
@@ -1039,7 +985,6 @@ local settings = {
                     end
                 },
                 {
-                    -- 标题字体
                     controlType = CONTROL_TYPE.LIB_SHARED_MEDIA_DROPDOWN,
                     settingType = SETTING_TYPE.ADDON_VARIABLE,
                     name = L["equipmentSummary.title.font"],
@@ -1052,7 +997,6 @@ local settings = {
                     end
                 },
                 {
-                    -- 标题文本尺寸
                     controlType = CONTROL_TYPE.SLIDER,
                     settingType = SETTING_TYPE.ADDON_VARIABLE,
                     name = L["equipmentSummary.title.fontSize"],
@@ -1067,7 +1011,6 @@ local settings = {
                     end
                 },
                 {
-                    -- 内容字体
                     controlType = CONTROL_TYPE.LIB_SHARED_MEDIA_DROPDOWN,
                     settingType = SETTING_TYPE.ADDON_VARIABLE,
                     name = L["equipmentSummary.font"],
@@ -1080,7 +1023,6 @@ local settings = {
                     end
                 },
                 {
-                    -- 内容文本尺寸
                     controlType = CONTROL_TYPE.SLIDER,
                     settingType = SETTING_TYPE.ADDON_VARIABLE,
                     name = L["equipmentSummary.fontSize"],
@@ -1095,7 +1037,6 @@ local settings = {
                     end
                 },
                 {
-                    -- 显示部位名称
                     controlType = CONTROL_TYPE.CHECKBOX,
                     settingType = SETTING_TYPE.ADDON_VARIABLE,
                     name = L["equipmentSummary.slotName.title"],
@@ -1108,7 +1049,6 @@ local settings = {
                     end
                 },
                 {
-                    -- 显示属性图标
                     controlType = CONTROL_TYPE.CHECKBOX_AND_DROPDOWN,
                     settingType = SETTING_TYPE.ADDON_VARIABLE,
                     name = L["equipmentSummary.statIcon.title"],
@@ -1120,7 +1060,6 @@ local settings = {
                         IIOEquipmentSummaryInspectFrame:UpdateAppearance()
                     end,
                     dropdown = {
-                        -- 属性图标风格
                         settingType = SETTING_TYPE.ADDON_VARIABLE,
                         key = "equipmentSummary.statIcon.style",
                         default = "GearStatSummary",--lnui
@@ -1165,7 +1104,6 @@ local settings = {
                     },
                     subSettings = {
                         {
-                            -- 属性图标文字偏移
                             controlType = CONTROL_TYPE.SLIDER,
                             settingType = SETTING_TYPE.ADDON_VARIABLE,
                             name = L["point.offsetX"],
@@ -1186,7 +1124,6 @@ local settings = {
                             end
                         },
                         {
-                            -- 属性图标文字偏移
                             controlType = CONTROL_TYPE.SLIDER,
                             settingType = SETTING_TYPE.ADDON_VARIABLE,
                             name = L["point.offsetY"],
@@ -1209,7 +1146,6 @@ local settings = {
                     }
                 },
                 {
-                    -- 物品等级
                     controlType = CONTROL_TYPE.DROPDOWN,
                     settingType = SETTING_TYPE.ADDON_VARIABLE,
                     name = L["equipmentSummary.itemLevel.style.title"],
@@ -1223,13 +1159,11 @@ local settings = {
                     }
                 },
                 {
-                    -- 预览
                     controlType = CONTROL_TYPE.CUSTOM_FRAME,
                     name = PREVIEW,
                     template = "IIOEquipmentSummarySettingPreviewTemplate"
                 },
                 {
-                    -- 使用物品等级颜色
                     controlType = CONTROL_TYPE.CHECKBOX,
                     settingType = SETTING_TYPE.ADDON_VARIABLE,
                     name = L["color.itemLevel.title"],
@@ -1241,7 +1175,6 @@ local settings = {
                     end
                 },
                 {
-                    -- 显示物品升级路线
                     controlType = CONTROL_TYPE.CHECKBOX_AND_DROPDOWN,
                     settingType = SETTING_TYPE.ADDON_VARIABLE,
                     name = L["equipmentSummary.itemUpgradeTrack.title"],
@@ -1268,7 +1201,6 @@ local settings = {
                     },
                     subSettings = {
                         {
-                            -- 移除括号
                             controlType = CONTROL_TYPE.CHECKBOX,
                             settingType = SETTING_TYPE.ADDON_VARIABLE,
                             name = L["equipmentSummary.itemUpgradeTrack.removeBrackets"],
@@ -1283,7 +1215,6 @@ local settings = {
                     }
                 },
                 {
-                    -- 检查附魔与插槽
                     controlType = CONTROL_TYPE.CHECKBOX,
                     settingType = SETTING_TYPE.ADDON_VARIABLE,
                     name = L["equipmentSummary.enchantAndSockets.title"],
@@ -1295,7 +1226,6 @@ local settings = {
                     end
                 },
                 {
-                    -- 显示套装内容
                     controlType = CONTROL_TYPE.CHECKBOX,
                     settingType = SETTING_TYPE.ADDON_VARIABLE,
                     name = L["equipmentSummary.itemSets.title"],
@@ -1320,7 +1250,6 @@ local settings = {
                     }
                 },
                 {
-                    -- 显示属性统计
                     controlType = CONTROL_TYPE.CHECKBOX,
                     settingType = SETTING_TYPE.ADDON_VARIABLE,
                     name = L["equipmentSummary.itemStats.title"],
@@ -1333,11 +1262,10 @@ local settings = {
                 }
             }
         },
-        {   -- 颜色
+        {   
             name = L["color.title"],
             settings = {
                 {
-                    -- 物品等级颜色
                     controlType = CONTROL_TYPE.DROPDOWN,
                     settingType = SETTING_TYPE.ADDON_VARIABLE,
                     name = L["color.itemLevel.title"],
@@ -1354,7 +1282,6 @@ local settings = {
                     end,
                     subSettings = {
                         {
-                            -- 自定义颜色
                             controlType = CONTROL_TYPE.COLOR,
                             settingType = SETTING_TYPE.ADDON_VARIABLE,
                             name = L["color.itemLevel.custom.title"],
@@ -1368,7 +1295,6 @@ local settings = {
                     }
                 },
                 {
-                    -- 使用物品升级等级颜色
                     controlType = CONTROL_TYPE.CHECKBOX,
                     settingType = SETTING_TYPE.ADDON_VARIABLE,
                     name = L["color.itemLevel.itemUpgrade.title"],
@@ -1381,7 +1307,6 @@ local settings = {
                     end,
                     subSettings = {
                         {
-                            -- 忽略过时的物品
                             controlType = CONTROL_TYPE.CHECKBOX,
                             settingType = SETTING_TYPE.ADDON_VARIABLE,
                             name = L["color.itemLevel.itemUpgrade.ignoreLegacy.title"],
@@ -1394,7 +1319,6 @@ local settings = {
                             end
                         },
                         {
-                            -- 神话
                             controlType = CONTROL_TYPE.COLOR,
                             settingType = SETTING_TYPE.ADDON_VARIABLE,
                             name = L["color.itemLevel.itemUpgrade.myth"],
@@ -1408,7 +1332,6 @@ local settings = {
                             template = "IIOSettingsColorControlTemplate"
                         },
                         {
-                            -- 英雄
                             controlType = CONTROL_TYPE.COLOR,
                             settingType = SETTING_TYPE.ADDON_VARIABLE,
                             name = L["color.itemLevel.itemUpgrade.hero"],
@@ -1422,7 +1345,6 @@ local settings = {
                             template = "IIOSettingsColorControlTemplate"
                         },
                         {
-                            -- 勇士
                             controlType = CONTROL_TYPE.COLOR,
                             settingType = SETTING_TYPE.ADDON_VARIABLE,
                             name = L["color.itemLevel.itemUpgrade.champion"],
@@ -1436,7 +1358,6 @@ local settings = {
                             template = "IIOSettingsColorControlTemplate"
                         },
                         {
-                            -- 老兵
                             controlType = CONTROL_TYPE.COLOR,
                             settingType = SETTING_TYPE.ADDON_VARIABLE,
                             name = L["color.itemLevel.itemUpgrade.veteran"],
@@ -1449,7 +1370,6 @@ local settings = {
                             template = "IIOSettingsColorControlTemplate"
                         },
                         {
-                            -- 冒险者和探索者
                             controlType = CONTROL_TYPE.COLOR,
                             settingType = SETTING_TYPE.ADDON_VARIABLE,
                             name = L["color.itemLevel.itemUpgrade.explorerAndAdventurer"],
@@ -1464,7 +1384,6 @@ local settings = {
                     }
                 },
                 {
-                    -- 低等级物品颜色
                     controlType = CONTROL_TYPE.CHECKBOX,
                     settingType = SETTING_TYPE.ADDON_VARIABLE,
                     name = L["color.itemLevel.lowLevel.title"],
@@ -1477,7 +1396,6 @@ local settings = {
                     end,
                     subSettings = {
                         {
-                            -- 低等级物品阈值
                             controlType = CONTROL_TYPE.SLIDER,
                             settingType = SETTING_TYPE.ADDON_VARIABLE,
                             name = L["color.itemLevel.lowLevel.threshold.title"],
@@ -1493,7 +1411,6 @@ local settings = {
                             template = "IIOSettingsColorControlTemplate"
                         },
                         {
-                            -- 低等级物品颜色
                             controlType = CONTROL_TYPE.COLOR,
                             settingType = SETTING_TYPE.ADDON_VARIABLE,
                             name = L["color.itemLevel.lowLevel.color.title"],
@@ -1516,7 +1433,6 @@ local settings = {
                     name = L["itemInfoOverlay.frames.blizzard.title"]
                 },
                 {
-                    -- 背包
                     controlType = CONTROL_TYPE.CHECKBOX,
                     settingType = SETTING_TYPE.ADDON_VARIABLE,
                     name = L["itemInfoOverlay.frames.blizzard.container.title"],
@@ -1530,7 +1446,6 @@ local settings = {
                     end
                 },
                 {
-                    -- 银行
                     controlType = CONTROL_TYPE.CHECKBOX,
                     settingType = SETTING_TYPE.ADDON_VARIABLE,
                     name = L["itemInfoOverlay.frames.blizzard.bank.title"],
@@ -1544,7 +1459,6 @@ local settings = {
                     end
                 },
                 {
-                    -- 装备选择器
                     controlType = CONTROL_TYPE.CHECKBOX,
                     settingType = SETTING_TYPE.ADDON_VARIABLE,
                     name = L["itemInfoOverlay.frames.blizzard.equipmentFlyout.title"],
@@ -1558,7 +1472,6 @@ local settings = {
                     end
                 },
                 {
-                    -- 商人界面
                     controlType = CONTROL_TYPE.CHECKBOX,
                     settingType = SETTING_TYPE.ADDON_VARIABLE,
                     name = L["itemInfoOverlay.frames.blizzard.merchant.title"],
@@ -1579,7 +1492,6 @@ local settings = {
                     end
                 },
                 {
-                    -- NDui
                     controlType = CONTROL_TYPE.CHECKBOX,
                     settingType = SETTING_TYPE.ADDON_VARIABLE,
                     name = "NDui",
@@ -1595,7 +1507,6 @@ local settings = {
                     end
                 },
                 {
-                    -- Baganator
                     controlType = CONTROL_TYPE.CHECKBOX,
                     settingType = SETTING_TYPE.ADDON_VARIABLE,
                     name = "Baganator",
@@ -1617,7 +1528,6 @@ local settings = {
                     name = L["itemInfoOverlay.frames.other.title"]
                 },
                 {
-                    -- 其他
                     controlType = CONTROL_TYPE.CHECKBOX,
                     settingType = SETTING_TYPE.ADDON_VARIABLE,
                     name = L["itemInfoOverlay.frames.other.title"],

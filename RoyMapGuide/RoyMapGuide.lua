@@ -1,9 +1,6 @@
 local addonName, ns = ...
 local L = ns.L
 
--- ========================================================================
--- 【地图缩放】
--- ========================================================================
 do
     local function ApplyScale()
         if not RoyMapGuideDB then return end
@@ -35,9 +32,6 @@ do
     end)
 end
 
--- ========================================================================
--- 【地图ID显示】
--- ========================================================================
 do
     local frame = nil
     local mapIDText = nil
@@ -151,9 +145,6 @@ do
     end)
 end
 
--- ========================================================================
--- 【坐标显示】
--- ========================================================================
 do
     local PLAYER_INTERVAL = 0.3
     local WATCHDOG_INTERVAL = 0.2
@@ -183,9 +174,6 @@ do
     local cachedCoordsColor = {r = 1, g = 1, b = 1}
     local coordFmt = "%.1f丨%.1f"
 
-    -- ----------------------------------------------------------------
-    -- 格式
-    -- ----------------------------------------------------------------
     local function RebuildCoordFmt()
         if not RoyMapGuideDB then return end
         local places = RoyMapGuideDB.coordsDecimalPlaces or 1
@@ -194,18 +182,12 @@ do
         else coordFmt = "%.1f丨%.1f" end
     end
 
-    -- ----------------------------------------------------------------
-    -- 移动状态判断
-    -- ----------------------------------------------------------------
     local function IsInTravelState()
         local speed = GetUnitSpeed("player")
         local moving = speed and not issecretvalue(speed) and speed > 0
         return moving or UnitOnTaxi("player") or IsFlying() or IsFalling()
     end
 
-    -- ----------------------------------------------------------------
-    -- 鼠标坐标计算
-    -- ----------------------------------------------------------------
     local function GetNormalizedCursorPosition()
         local sc = WorldMapFrame.ScrollContainer
         if not sc then return nil, nil end
@@ -218,9 +200,6 @@ do
         return nil, nil
     end
 
-    -- ----------------------------------------------------------------
-    -- 更新函数
-    -- ----------------------------------------------------------------
     local function UpdatePlayerCoords()
         if not playerText or not RoyMapGuideDB or not RoyMapGuideDB.isCoords then return end
         local mapID = WorldMapFrame:GetMapID()
@@ -256,9 +235,6 @@ do
         return true
     end
 
-    -- ----------------------------------------------------------------
-    -- Ticker 管理
-    -- ----------------------------------------------------------------
     local StopWatchdog
     local StopPlayerTicker
 
@@ -383,9 +359,6 @@ do
         end)
     end
 
-    -- ----------------------------------------------------------------
-    -- 样式与位置
-    -- ----------------------------------------------------------------
     local function UpdateCoordsColor()
         if not RoyMapGuideDB then return end
         local color = CreateColorFromHexString(RoyMapGuideDB.coordsTextColor or "FFFFFFFF")
@@ -416,9 +389,6 @@ do
         mouseText:SetPoint("LEFT", sc, "CENTER", 30 + cX, cY)
     end
 
-    -- ----------------------------------------------------------------
-    -- UI 创建
-    -- ----------------------------------------------------------------
     local function CreateCoordsUI()
         if frame then return end
         local sc = WorldMapFrame.ScrollContainer
@@ -446,9 +416,6 @@ do
         end)
     end
 
-    -- ----------------------------------------------------------------
-    -- 启用 / 禁用
-    -- ----------------------------------------------------------------
     local function EnableCoords()
         if not frame then CreateCoordsUI() end
         frame:Show()
@@ -470,9 +437,6 @@ do
         if frame then frame:Hide() end
     end
 
-    -- ----------------------------------------------------------------
-    -- 事件
-    -- ----------------------------------------------------------------
     local eventFrame = CreateFrame("Frame")
     eventFrame:RegisterEvent("PLAYER_STARTED_MOVING")
     eventFrame:RegisterEvent("PLAYER_STOPPED_MOVING")
@@ -493,9 +457,6 @@ do
         RefreshPlayerTrackingState(armWatchdog)
     end)
 
-    -- ----------------------------------------------------------------
-    -- 初始化
-    -- ----------------------------------------------------------------
     EventUtil.ContinueOnAddOnLoaded(addonName, function()
         WorldMapFrame:HookScript("OnShow", function()
             if RoyMapGuideDB and RoyMapGuideDB.isCoords then EnableCoords() end
@@ -525,9 +486,6 @@ do
         end
     end)
 
-    -- ----------------------------------------------------------------
-    -- 外部接口
-    -- ----------------------------------------------------------------
     function ns.OnCoordsChanged()
         if not RoyMapGuideDB then return end
         RebuildCoordFmt()
@@ -552,9 +510,6 @@ do
     end
 end
 
--- ========================================================================
--- 【全地图NPC标记】
--- ========================================================================
 do
     local floor = math.floor
 
@@ -583,10 +538,10 @@ do
     }
 
     local INFO_COLORS = {
-        n = "|cFFFFD100",  -- NPC名称颜色
-        i = "|cFF00FF00",  -- 特殊说明颜色
-        c = "|cFF4499FF",  -- 货币颜色
-        a = "|cFFEE8800",  -- 作者描述颜色
+        n = "|cFFFFD100",  
+        i = "|cFF00FF00",  
+        c = "|cFF4499FF",  
+        a = "|cFFEE8800",  
     }
 
     local function FormatInfo(str)
@@ -628,9 +583,6 @@ do
     local DB = RoyMapGuide_MAP_DATA or {}
     local TEMPLATES = RoyMapGuide_MAP_DATA_TEMPLATES or {}
 
-    -- ----------------------------------------------------------------
-    -- 核心对象
-    -- ----------------------------------------------------------------
     local Markers = {
         active = {},
         pool = {},
@@ -640,9 +592,6 @@ do
         dynamic = {},
     }
 
-    -- ----------------------------------------------------------------
-    -- 工具函数
-    -- ----------------------------------------------------------------
     local function GetXY(coord)
         local x = floor(coord / 10000) / 10000
         local y = (coord % 10000) / 10000
@@ -737,9 +686,6 @@ do
         return floor(x * 10000) * 10000 + floor(y * 10000)
     end
 
-    -- ----------------------------------------------------------------
-    -- 过滤函数
-    -- ----------------------------------------------------------------
     local function UpdatePlayerProfessions()
         local newProfs = {}
         local prof1, prof2, arch, fish, cook = GetProfessions()
@@ -811,9 +757,6 @@ do
         return CheckColorSwitch(marker.color)
     end
 
-    -- ----------------------------------------------------------------
-    -- 路径点
-    -- ----------------------------------------------------------------
     local function CreateWaypoint(mapID, x, y)
         if not C_Map.CanSetUserWaypointOnMap(mapID) then return end
         C_Map.ClearUserWaypoint()
@@ -821,9 +764,6 @@ do
         C_SuperTrack.SetSuperTrackedUserWaypoint(true)
     end
 
-    -- ----------------------------------------------------------------
-    -- 鼠标交互
-    -- ----------------------------------------------------------------
     local function SetupMouseInteraction(frame, marker)
         local hasTooltip = marker.title and RoyMapGuideDB and RoyMapGuideDB.isMapMarkersTooltip
         local hasWaypoint = marker.icon and RoyMapGuideDB and RoyMapGuideDB.isMapMarkersWaypoint
@@ -876,9 +816,6 @@ do
         end
     end
 
-    -- ----------------------------------------------------------------
-    -- 对象池
-    -- ----------------------------------------------------------------
     local function GetFromPool()
         return table.remove(Markers.pool)
     end
@@ -906,9 +843,6 @@ do
         table.insert(Markers.pool, frame)
     end
 
-    -- ----------------------------------------------------------------
-    -- 标记渲染
-    -- ----------------------------------------------------------------
     local function CreateTextMarker(canvas, marker, mapW, mapH, cityScale)
         local frame = GetFromPool()
         if not frame or not frame.fontString then
@@ -1048,9 +982,6 @@ do
         return CreateTextMarker(canvas, marker, mapW, mapH, cityScale)
     end
 
-    -- ----------------------------------------------------------------
-    -- 动态标记捕获
-    -- ----------------------------------------------------------------
     local function ProcessDynamicPin(pin, nameTable, defaultColor)
         if not RoyMapGuideDB or not RoyMapGuideDB.isMapMarkers then return end
         if not nameTable then return end
@@ -1099,9 +1030,6 @@ do
         end
     end
 
-    -- ----------------------------------------------------------------
-    -- 标记管理
-    -- ----------------------------------------------------------------
     local function ClearAllMarkers()
         for _, frame in ipairs(Markers.active) do
             ReturnToPool(frame)
@@ -1186,9 +1114,6 @@ do
         RenderMarkers()
     end
 
-    -- ----------------------------------------------------------------
-    -- 外部接口
-    -- ----------------------------------------------------------------
     function ns.OnMapMarkersChanged()
         RebuildColorTable()
         if WorldMapFrame and WorldMapFrame:IsShown() then
@@ -1196,9 +1121,6 @@ do
         end
     end
 
-    -- ----------------------------------------------------------------
-    -- 初始化
-    -- ----------------------------------------------------------------
     EventUtil.ContinueOnAddOnLoaded(addonName, function()
         if not next(DB) then
             print("|cFF33FF99BF|r丨|cFFEE8800" .. L["地图标记数据库加载失败"] .. "|r")
@@ -1295,9 +1217,6 @@ do
     end)
 end
 
--- ========================================================================
--- 【地图标记开关按钮】
--- ========================================================================
 do
     local button = nil
     local label = nil

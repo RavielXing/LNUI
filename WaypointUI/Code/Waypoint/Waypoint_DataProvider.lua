@@ -108,7 +108,7 @@ do
         return clamped, Waypoint_Cache.Get("clamped") ~= clamped
     end
 
-    do -- Context Icon
+    do 
         local HOUSING_ATLAS_MAP = {
             [Enum.HousingPlotOwnerType.None]     = "housing-map-plot-unoccupied",
             [Enum.HousingPlotOwnerType.Self]     = "housing-map-plot-player-house",
@@ -207,7 +207,7 @@ do
     end
 end
 
-do -- Nav frame
+do 
     local function GetNavFrame()
         local navFrame = GetNavigationFrame()
         if navFrame then

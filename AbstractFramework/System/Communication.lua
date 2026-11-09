@@ -1,4 +1,3 @@
----@class AbstractFramework
 local AF = select(2, ...)
 
 local Comm = AF.Libs.Comm
@@ -11,11 +10,6 @@ local IsInGroup = IsInGroup
 local IsInRaid = IsInRaid
 local ChatFrame_RemoveChannel = ChatFrame_RemoveChannel
 
----------------------------------------------------------------------
--- register/unregister addon prefix
----------------------------------------------------------------------
----@param prefix string max 16 characters
----@param callback fun(data: any?, sender: string, channel: string)
 function AF.RegisterComm(prefix, callback)
     local _self = AF.GetAddon() or "AF_COMM_SELF"
     Comm.RegisterComm(_self, prefix, function(prefix, encoded, channel, sender)
@@ -24,36 +18,16 @@ function AF.RegisterComm(prefix, callback)
     end)
 end
 
----@param prefix string
 function AF.UnregisterComm(prefix)
     local _self = AF.GetAddon() or "AF_COMM_SELF"
     Comm.UnregisterComm(_self, prefix)
 end
 
----------------------------------------------------------------------
--- send addon message (whisper)
----------------------------------------------------------------------
----@param prefix string max 16 characters
----@param data any
----@param target string
----@param priority string "BULK", "NORMAL", "ALERT".
----@param callbackFn fun(callbackArg: any?, sentBytes: number, totalBytes: number, didSend: boolean)
----@param callbackArg any? any data you want to pass to the callback function
----@param isSerializedData boolean if true, data is already serialized
 function AF.SendCommMessage_Whisper(prefix, data, target, priority, callbackFn, callbackArg, isSerializedData)
     local encoded = isSerializedData and data or AF.Serialize(data, true)
     Comm:SendCommMessage(prefix, encoded, "WHISPER", target, priority, callbackFn, callbackArg)
 end
 
----------------------------------------------------------------------
--- send addon message (group)
----------------------------------------------------------------------
----@param prefix string max 16 characters
----@param data any
----@param priority string "BULK", "NORMAL", "ALERT".
----@param callbackFn fun(callbackArg: any?, sentBytes: number, totalBytes: number, didSend: boolean)
----@param callbackArg any? any data you want to pass to the callback function
----@param isSerializedData boolean if true, data is already serialized
 function AF.SendCommMessage_Group(prefix, data, priority, callbackFn, callbackArg, isSerializedData)
     local channel
     if IsInGroup(LE_PARTY_CATEGORY_INSTANCE) then
@@ -71,16 +45,6 @@ function AF.SendCommMessage_Group(prefix, data, priority, callbackFn, callbackAr
     end
 end
 
----------------------------------------------------------------------
--- send addon message (guild)
----------------------------------------------------------------------
----@param prefix string max 16 characters
----@param data any
----@param isOfficer boolean if true, send to officer chat, otherwise guild chat
----@param priority string "BULK", "NORMAL", "ALERT".
----@param callbackFn fun(callbackArg: any?, sentBytes: number, totalBytes: number, didSend: boolean)
----@param callbackArg any? any data you want to pass to the callback function
----@param isSerializedData boolean if true, data is already serialized
 function AF.SendCommMessage_Guild(prefix, data, isOfficer, priority, callbackFn, callbackArg, isSerializedData)
     if not IsInGuild() then
         AF.Debug(AF.GetColorStr("lightred") .. "SendCommMessage_Guild, not in a guild")
@@ -90,16 +54,6 @@ function AF.SendCommMessage_Guild(prefix, data, isOfficer, priority, callbackFn,
     end
 end
 
----------------------------------------------------------------------
--- send addon message (channel)
----------------------------------------------------------------------
----@param prefix string max 16 characters
----@param data any
----@param channelName string
----@param priority string "BULK", "NORMAL", "ALERT".
----@param callbackFn? fun(callbackArg: any?, sentBytes: number, totalBytes: number, didSend: boolean)
----@param callbackArg? any any data you want to pass to the callback function
----@param isSerializedData? boolean if true, data is already serialized
 function AF.SendCommMessage_Channel(prefix, data, channelName, priority, callbackFn, callbackArg, isSerializedData)
     local channelId = GetChannelName(channelName)
     if channelId == 0 then
@@ -110,26 +64,20 @@ function AF.SendCommMessage_Channel(prefix, data, channelName, priority, callbac
     end
 end
 
----------------------------------------------------------------------
--- join temporary channel
----------------------------------------------------------------------
 local registeredChannels = {
-    -- [channelName] = id = (number)
 }
 AF.registeredChannels = registeredChannels
 
--- join
 local function DoJoin(channelName)
     local channelID = GetChannelName(channelName)
     if channelID == 0 then
         JoinTemporaryChannel(channelName)
         C_Timer.After(1, function()
-            DoJoin(channelName) -- check if joined
+            DoJoin(channelName) 
         end)
     elseif registeredChannels[channelName] ~= channelID then
         registeredChannels[channelName] = channelID
         AF.Fire("AF_JOIN_TEMP_CHANNEL", channelName, channelID)
-        -- disable channel message
         for i = 1, 10 do
             if _G["ChatFrame" .. i] then
                 ChatFrame_RemoveChannel(_G["ChatFrame" .. i], channelName)
@@ -138,9 +86,6 @@ local function DoJoin(channelName)
     end
 end
 
--- will fire AF_JOIN_TEMP_CHANNEL(channelName, channelID) when the channel is joined
----@param channelName string
----@param joinNow boolean if true, join the channel immediately; otherwise, wait for PLAYER_ENTERING_WORLD event
 function AF.RegisterTemporaryChannel(channelName, joinNow)
     assert(type(channelName) == "string", "channelName must be a string")
     if not registeredChannels[channelName] or registeredChannels[channelName] == -1 then
@@ -151,13 +96,12 @@ function AF.RegisterTemporaryChannel(channelName, joinNow)
     end
 end
 
--- leave
 local function DoLeave(channelName)
     local channelID = GetChannelName(channelName)
     if channelID ~= 0 then
         LeaveChannelByName(channelName)
         C_Timer.After(1, function()
-            DoLeave(channelName) -- check if left
+            DoLeave(channelName) 
         end)
     else
         registeredChannels[channelName] = nil
@@ -165,9 +109,6 @@ local function DoLeave(channelName)
     end
 end
 
--- will fire AF_LEAVE_TEMP_CHANNEL(channelName) when the channel is left
----@param channelName string
----@param leaveNow boolean if true, leave the channel immediately; otherwise, wait for PLAYER_ENTERING_WORLD event
 function AF.UnregisterChannel(channelName, leaveNow)
     assert(type(channelName) == "string", "channelName must be a string")
     registeredChannels[channelName] = -1
@@ -187,12 +128,8 @@ local function CheckAllRegisteredChannels()
     end
 end
 
--- check all "registered" temp channels
 AF.CreateBasicEventHandler(AF.GetDelayedInvoker(9, CheckAllRegisteredChannels), "PLAYER_ENTERING_WORLD")
 
----------------------------------------------------------------------
--- block ChatConfigFrame widgets interaction
----------------------------------------------------------------------
 local blockedChannels = {}
 
 local tip = CHAT_CONFIG_CHANNEL_SETTINGS_TITLE_WITH_DRAG_INSTRUCTIONS
@@ -227,9 +164,6 @@ function AF.BlockChatConfigFrameInteractionForChannel(channelName)
     blockedChannels[channelName] = true
 end
 
----------------------------------------------------------------------
--- send to chat
----------------------------------------------------------------------
 local MSG_INTERVAL = 0.5
 local MSG_MAX_LENGTH = 255
 
@@ -276,34 +210,27 @@ local function EnqueueLine(lineText, chatType, target)
 
     local byteLen = #lineText
     if byteLen <= MSG_MAX_LENGTH then
-        -- 整行可以发送
         messageQueue:push({text = lineText, chatType = chatType, target = target})
     else
-        -- 需要分块，按字节数分割但避免截断 UTF-8 字符和英文单词
         local startByte = 1
         while startByte <= byteLen do
             local endByte = min(startByte + MSG_MAX_LENGTH - 1, byteLen)
 
-            -- 检查是否在 UTF-8 字符中间
             if endByte < byteLen then
                 local nextByte = lineText:byte(endByte + 1)
-                -- 如果下一个字节是后续字节 [\128-\191]，说明当前位置在字符中间
                 while endByte > startByte and nextByte and nextByte >= 128 and nextByte <= 191 do
                     endByte = endByte - 1
                     nextByte = lineText:byte(endByte + 1)
                 end
             end
 
-            -- 尝试在空白字符处分割，避免截断英文单词
             if endByte < byteLen then
                 local originalEndByte = endByte
                 local char = lineText:sub(endByte, endByte)
                 local nextChar = lineText:sub(endByte + 1, endByte + 1)
 
-                -- 如果当前位置和下一个位置都不是空白字符，尝试向前查找空白字符
                 if not char:match("%s") and not nextChar:match("%s") then
                     local found = false
-                    -- 向前最多查找 30 个字节（避免过度回退）
                     for i = endByte, max(startByte, endByte - 30), -1 do
                         local c = lineText:sub(i, i)
                         if c:match("%s") then
@@ -312,7 +239,6 @@ local function EnqueueLine(lineText, chatType, target)
                             break
                         end
                     end
-                    -- 如果没找到空白字符，保持原位置（避免单词过长导致无法分割）
                     if not found then
                         endByte = originalEndByte
                     end
@@ -326,8 +252,6 @@ local function EnqueueLine(lineText, chatType, target)
     end
 end
 
----@param message string
----@param chatType "PARTY"|"RAID"|"RAID_WARNING"|"INSTANCE_CHAT"|"GUILD"|"OFFICER"|"WHISPER"
 function AF.SendChatMessage(message, chatType, target)
     assert(not AF.IsBlank(message), "message cannot be blank")
     chatType = type(chatType) == "string" and chatType or "RAID"
@@ -335,7 +259,6 @@ function AF.SendChatMessage(message, chatType, target)
 
     if chatType == "RAID" then
         if IsInRaid() then
-            -- ok
         elseif IsInGroup() then
             chatType = "PARTY"
         else

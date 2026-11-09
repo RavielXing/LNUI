@@ -1,14 +1,3 @@
--- =============================================================
--- GuideZonePanel.lua    Compact icon strip on the World Map
---
--- Shows mount icons for the currently viewed zone along the
--- edge of the map.  Hover any icon for full details;
--- click to place a waypoint.  A small tab toggles the strip.
---
--- Ctrl+Drag  the tab to reposition.
--- Alt+Click   the tab to cycle flyout direction (↓ ↑ → ←).
--- Shift+Click the tab to toggle child-map mount visibility.
--- =============================================================
 
 local _, MCLcore = ...
 local L = MCLcore.L or {}
@@ -17,14 +6,12 @@ local Guide = MCL_GUIDE
 Guide.ZonePanel = Guide.ZonePanel or {}
 local Panel = Guide.ZonePanel
 
--- Layout
 local ICON_SIZE    = 34
 local ICON_PAD     = 3
-local STRIDE       = ICON_SIZE + ICON_PAD   -- 37px per icon
+local STRIDE       = ICON_SIZE + ICON_PAD
 local TAB_SIZE     = 24
 local COLOR_HEADER = { r = 0.12, g = 0.72, b = 0.92 }
 
--- Flyout direction: DOWN, UP, RIGHT, LEFT
 local FLYOUT_ORDER = { "DOWN", "UP", "RIGHT", "LEFT" }
 local FLYOUT_ARROWS = {
     DOWN  = { expand = "<<", collapse = ">>" },
@@ -36,16 +23,13 @@ local FLYOUT_ARROWS = {
 local panelExpanded = true
 local scrollOffset  = 0
 
--- Icon pool
 local iconPool    = {}
 local activeIcons = {}
 local mountList   = {}
 
--- Pin toggle button
 local pinToggleButton
 local rareToggleButton
 
--- ─── Flyout helper ──────────────────────────────────────────
 local function GetFlyout()
     return MCL_GUIDE_SETTINGS and MCL_GUIDE_SETTINGS.zonePanelFlyout or "DOWN"
 end
@@ -78,17 +62,15 @@ local function AcquireIcon(parent)
         btn.tex:SetAllPoints()
         btn.tex:SetTexCoord(0.08, 0.92, 0.08, 0.92)
 
-        -- collected check
         btn.check = btn:CreateTexture(nil, "OVERLAY")
         btn.check:SetSize(14, 14)
         btn.check:SetPoint("BOTTOMRIGHT", 2, -2)
         btn.check:SetAtlas("Tracker-Check")
         btn.check:Hide()
 
-        -- highlight
         btn.hl = btn:CreateTexture(nil, "HIGHLIGHT")
         btn.hl:SetAllPoints()
-        btn.hl:SetColorTexture(1, 1, 1, 0.25)
+        btn.hl:SetColorTexture(MCL_SHADE("HIGHLIGHT_WHITE", 0.25))
 
         btn:SetScript("OnEnter", function(self)
             if self.mountData then
@@ -99,10 +81,8 @@ local function AcquireIcon(parent)
         btn:SetScript("OnClick", function(self)
             if not self.mountData then return end
             if IsControlKeyDown() then
-                -- Ctrl+Click: preview mount with DressUpMount
                 DressUpMount(self.mountData.mountID)
             else
-                -- Left-click: place map pin / waypoint
                 if Guide.MapPins then
                     Guide.MapPins:PinMount(self.mountData)
                 end
@@ -129,7 +109,6 @@ local function ReleaseAllIcons()
     end
 end
 
--- Frames
 local panelFrame, tabButton
 
 local function GetMaxVisible()
@@ -204,7 +183,6 @@ local function TogglePanel()
     end
 end
 
--- ─── Anchor the panel frame + pin toggle relative to the tab ─
 local function AnchorPanelToTab()
     if not panelFrame or not tabButton then return end
     panelFrame:ClearAllPoints()
@@ -219,15 +197,11 @@ local function AnchorPanelToTab()
         panelFrame:SetPoint("TOPRIGHT", tabButton, "TOPLEFT", -4, 0)
     end
 
-    -- Keep the toggle buttons anchored beside the tab, in a row that
-    -- runs the same way the tab strip does.
     if pinToggleButton then
         pinToggleButton:ClearAllPoints()
         if dir == "DOWN" or dir == "UP" then
-            -- Tab is vertical strip → place toggle to the right of tab
             pinToggleButton:SetPoint("LEFT", tabButton, "RIGHT", 2, 0)
         else
-            -- Tab is horizontal strip → place toggle below the tab
             pinToggleButton:SetPoint("TOP", tabButton, "BOTTOM", 0, -2)
         end
     end
@@ -241,7 +215,6 @@ local function AnchorPanelToTab()
     end
 end
 
--- ─── Apply saved (or default) anchor to the tab button ──────
 local function ApplyTabAnchor()
     if not tabButton then return end
     local anchor = WorldMapFrame.ScrollContainer or WorldMapFrame
@@ -254,38 +227,30 @@ local function ApplyTabAnchor()
     end
 end
 
--- ─── Save tab position after drag ───────────────────────────
 local function SaveTabAnchor()
     if not tabButton then return end
     local anchor = WorldMapFrame.ScrollContainer or WorldMapFrame
-    -- Get tab center in anchor-relative coords
     local aL, aB, aW, aH = anchor:GetRect()
     local tL, tB, tW, tH = tabButton:GetRect()
     if not aL or not tL then return end
 
-    -- Relative position (0-1)
     local relX = (tL - aL) / aW
     local relY = (tB - aB) / aH
 
-    -- Choose nearest corner/edge anchor point
     local point, offX, offY
     if relX < 0.5 and relY >= 0.5 then
-        -- top-left quadrant
         point = "TOPLEFT"
         offX = tL - aL
         offY = (tB + tH) - (aB + aH)
     elseif relX >= 0.5 and relY >= 0.5 then
-        -- top-right quadrant
         point = "TOPRIGHT"
         offX = (tL + tW) - (aL + aW)
         offY = (tB + tH) - (aB + aH)
     elseif relX < 0.5 and relY < 0.5 then
-        -- bottom-left quadrant
         point = "BOTTOMLEFT"
         offX = tL - aL
         offY = tB - aB
     else
-        -- bottom-right quadrant
         point = "BOTTOMRIGHT"
         offX = (tL + tW) - (aL + aW)
         offY = tB - aB
@@ -300,7 +265,6 @@ local function GetPanelFrame()
 
     local anchor = WorldMapFrame.ScrollContainer or WorldMapFrame
 
-    -- ── Tab button (toggle / drag handle / flyout cycle) ────
     tabButton = CreateFrame("Button", "MCL_GuideTab", WorldMapFrame, "BackdropTemplate")
     tabButton:SetSize(TAB_SIZE, TAB_SIZE)
     tabButton:SetFrameStrata("HIGH")
@@ -311,7 +275,7 @@ local function GetPanelFrame()
         tile = true, tileSize = 16, edgeSize = 10,
         insets = { left = 2, right = 2, top = 2, bottom = 2 },
     })
-    tabButton:SetBackdropColor(0.05, 0.05, 0.08, 0.95)
+    tabButton:SetBackdropColor(MCL_SHADE("SURFACE_SUNKEN", 0.95))
     tabButton:SetBackdropBorderColor(COLOR_HEADER.r, COLOR_HEADER.g, COLOR_HEADER.b, 0.8)
 
     tabButton.arrow = tabButton:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
@@ -319,10 +283,8 @@ local function GetPanelFrame()
     tabButton.arrow:SetText(GetArrowText())
     tabButton.arrow:SetTextColor(COLOR_HEADER.r, COLOR_HEADER.g, COLOR_HEADER.b)
 
-    -- Apply saved position
     ApplyTabAnchor()
 
-    -- ── Ctrl+Drag to reposition ─────────────────────────────
     tabButton:SetMovable(true)
     tabButton:SetClampedToScreen(true)
     tabButton:RegisterForDrag("LeftButton")
@@ -338,12 +300,11 @@ local function GetPanelFrame()
             self:StopMovingOrSizing()
             self._dragging = false
             SaveTabAnchor()
-            ApplyTabAnchor()   -- re-anchor with computed offsets
+            ApplyTabAnchor()
             AnchorPanelToTab()
         end
     end)
 
-    -- ── Click handler: normal=toggle, alt=cycle flyout, shift=child maps ──
     tabButton:SetScript("OnClick", function(self, button)
         if IsAltKeyDown() then
             local newDir = CycleFlyout()
@@ -377,7 +338,6 @@ local function GetPanelFrame()
     end)
     tabButton:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
-    -- ── Map Icons toggle button ─────────────────────────────
     pinToggleButton = CreateFrame("Button", nil, WorldMapFrame, "BackdropTemplate")
     pinToggleButton:SetSize(TAB_SIZE, TAB_SIZE)
     pinToggleButton:SetFrameStrata("HIGH")
@@ -392,13 +352,13 @@ local function GetPanelFrame()
     local function UpdatePinToggleVisual()
         local on = MCL_GUIDE_SETTINGS.showMapPins ~= false
         if on then
-            pinToggleButton:SetBackdropColor(0.05, 0.15, 0.08, 0.95)
-            pinToggleButton:SetBackdropBorderColor(0.2, 0.8, 0.3, 0.8)
+            pinToggleButton:SetBackdropColor(unpack(MCL_COLORS.SURFACE_SUCCESS))
+            pinToggleButton:SetBackdropBorderColor(unpack(MCL_COLORS.BORDER_SUCCESS))
             pinToggleButton.icon:SetDesaturated(false)
             pinToggleButton.icon:SetAlpha(1.0)
         else
-            pinToggleButton:SetBackdropColor(0.12, 0.05, 0.05, 0.95)
-            pinToggleButton:SetBackdropBorderColor(0.6, 0.2, 0.2, 0.8)
+            pinToggleButton:SetBackdropColor(MCL_SHADE("SURFACE_WINDOW", 0.95))
+            pinToggleButton:SetBackdropBorderColor(unpack(MCL_COLORS.BORDER_DANGER))
             pinToggleButton.icon:SetDesaturated(true)
             pinToggleButton.icon:SetAlpha(0.5)
         end
@@ -427,9 +387,6 @@ local function GetPanelFrame()
     end)
     pinToggleButton:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
-    -- ── Rare pins toggle button ─────────────────────────────
-    -- A zone's rare pool is a dozen-plus pins that stay on the map all
-    -- day; this hides just those without touching the rest.
     rareToggleButton = CreateFrame("Button", nil, WorldMapFrame, "BackdropTemplate")
     rareToggleButton:SetSize(TAB_SIZE, TAB_SIZE)
     rareToggleButton:SetFrameStrata("HIGH")
@@ -444,13 +401,13 @@ local function GetPanelFrame()
     local function UpdateRareToggleVisual()
         local on = MCL_GUIDE_SETTINGS.showRarePins ~= false
         if on then
-            rareToggleButton:SetBackdropColor(0.05, 0.15, 0.08, 0.95)
-            rareToggleButton:SetBackdropBorderColor(0.2, 0.8, 0.3, 0.8)
+            rareToggleButton:SetBackdropColor(unpack(MCL_COLORS.SURFACE_SUCCESS))
+            rareToggleButton:SetBackdropBorderColor(unpack(MCL_COLORS.BORDER_SUCCESS))
             rareToggleButton.icon:SetDesaturated(false)
             rareToggleButton.icon:SetAlpha(1.0)
         else
-            rareToggleButton:SetBackdropColor(0.12, 0.05, 0.05, 0.95)
-            rareToggleButton:SetBackdropBorderColor(0.6, 0.2, 0.2, 0.8)
+            rareToggleButton:SetBackdropColor(MCL_SHADE("SURFACE_WINDOW", 0.95))
+            rareToggleButton:SetBackdropBorderColor(unpack(MCL_COLORS.BORDER_DANGER))
             rareToggleButton.icon:SetDesaturated(true)
             rareToggleButton.icon:SetAlpha(0.5)
         end
@@ -459,7 +416,6 @@ local function GetPanelFrame()
     rareToggleButton.icon = rareToggleButton:CreateTexture(nil, "ARTWORK")
     rareToggleButton.icon:SetPoint("CENTER")
     rareToggleButton.icon:SetSize(TAB_SIZE - 8, TAB_SIZE - 8)
-    -- The skull vignette players already read as "rare" on the map.
     if not rareToggleButton.icon:SetAtlas("VignetteKill") then
         rareToggleButton.icon:SetTexture("Interface\\TargetingFrame\\UI-RaidTargetingIcon_8")
     end
@@ -482,7 +438,6 @@ local function GetPanelFrame()
     end)
     rareToggleButton:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
-    -- ── Icon container ──────────────────────────────────────
     panelFrame = CreateFrame("Frame", "MCL_GuideZonePanel", WorldMapFrame)
     panelFrame:SetSize(ICON_SIZE, ICON_SIZE)
     panelFrame:SetFrameStrata("HIGH")
@@ -496,14 +451,12 @@ local function GetPanelFrame()
     return panelFrame
 end
 
--- Rich tooltip: Blizzard item/mount tooltip + MCL extras
 function Panel:ShowIconTooltip(btn)
     local data = btn.mountData
     if not data then return end
 
     GameTooltip:SetOwner(btn, "ANCHOR_RIGHT")
 
-    -- Try Blizzard's native tooltip: item first, then mount spell
     local usedBlizzard = false
     if data.itemId then
         GameTooltip:SetItemByID(data.itemId)
@@ -513,15 +466,13 @@ function Panel:ShowIconTooltip(btn)
         usedBlizzard = true
     end
 
-    -- If Blizzard tooltip failed (e.g. unknown ID), fallback to plain name
     if not usedBlizzard or GameTooltip:NumLines() == 0 then
         GameTooltip:ClearLines()
         GameTooltip:AddLine(data.mountName or data.name, 1, 1, 1)
     end
 
-    -- ── MCL source data ──
     GameTooltip:AddLine(" ")
-    GameTooltip:AddLine("|cFF1FB7EB" .. L["--- MCL Guide ---"] .. "|r")
+    GameTooltip:AddLine(MCL_HEX("TEXT_ACCENT") .. L["--- MCL Guide ---"] .. "|r")
 
     if data.method then
         GameTooltip:AddLine(L["Source:"] .. " " .. Guide:GetMethodText(data.method), COLOR_HEADER.r, COLOR_HEADER.g, COLOR_HEADER.b)
@@ -559,7 +510,6 @@ function Panel:ShowIconTooltip(btn)
         GameTooltip:AddLine(label .. ": " .. text, 0.6, 0.8, 1.0)
     end
 
-    -- Vendor / Quartermaster location
     if data.vendorInfo then
         local vi = data.vendorInfo
         local vendorText = vi.npc or L["Vendor"]
@@ -582,7 +532,6 @@ function Panel:ShowIconTooltip(btn)
         GameTooltip:AddLine(L["Black Market AH:"] .. " |cFF00FF00" .. L["Yes"] .. "|r", 0.8, 0.8, 0.8)
     end
 
-    -- Section + Category from MCL data
     if Guide.MapPins then
         local sec, cat = Guide.MapPins:GetSectionInfo(data.mountID)
         if sec then
@@ -595,7 +544,6 @@ function Panel:ShowIconTooltip(btn)
     local hasCoords = false
     if data.coords then
         for _, wp in ipairs(data.coords) do
-            -- Spent locations can't be waypointed, so don't promise it
             if wp.x and wp.y and Guide:IsWaypointActive(wp) then hasCoords = true; break end
         end
     end
@@ -608,7 +556,6 @@ function Panel:ShowIconTooltip(btn)
     GameTooltip:Show()
 end
 
--- Refresh
 function Panel:Refresh()
     if not Guide.ready then return end
 
@@ -637,7 +584,6 @@ function Panel:Refresh()
             if parentInfo then zoneName = zoneName .. " (" .. parentInfo.name .. ")" end
         end
 
-        -- Flyout only shows uncollected mounts
         local filtered = {}
         for _, rec in ipairs(mountList) do
             if not (rec.isCollected == true) then
@@ -665,7 +611,6 @@ function Panel:Refresh()
     end
 end
 
--- Map hooks
 function Panel:OnMapShow()
     if MCL_GUIDE_SETTINGS.showZonePanel then
         if tabButton then tabButton:Show() end
@@ -699,12 +644,9 @@ hookFrame:SetScript("OnEvent", function()
     end)
 end)
 
--- Slash
 SLASH_MCLGUIDE1 = "/mclguide"
 SLASH_MCLGUIDE2 = "/mcg"
 SlashCmdList["MCLGUIDE"] = function(msg)
-    -- Kept unlowered as well: a rare's name is worth storing the way it
-    -- is actually spelled, for when the list is read back.
     local raw = (msg or ""):trim()
     msg = raw:lower()
 

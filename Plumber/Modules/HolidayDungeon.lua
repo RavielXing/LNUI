@@ -1,6 +1,3 @@
--- Auto set holiday dungeon as the default selection when opening the PVE frame for the first time
--- We don't check event quest completion or the rewards, dynamically changing the default option is more confusing
--- [TODO] Check if supporting Turbulent Timeways
 
 
 local _, addon = ...
@@ -11,22 +8,21 @@ local SCRIPT_HOOKED = false;
 
 
 local SpecialDungeons = {
-	--[lfgDungeonID] = {condition (questID = number)}
 
-	[288] = true,   --Love is in the Air, The Crown Chemical Co.
-	[286] = true,   --Midsummer Fire Festival, The Frost Lord Ahune
-	[287] = true,   --Brewfest, Coren Direbrew
-	[285] = true,   --Hallow's End, The Headless Horseman
+	[288] = true,   
+	[286] = true,   
+	[287] = true,   
+	[285] = true,   
 
-	[744] = true,      --Random Timewalking Dungeon (Burning Crusade)
-	[995] = true,      --Random Timewalking Dungeon (Wrath of the Lich King)
-	[1146] = true,     --Random Timewalking Dungeon (Cataclysm)
-	[1453] = true,     --Random Timewalking Dungeon (Mists of Pandaria)
-	[1971] = true,     --Random Timewalking Dungeon (Warlords of Draenor)
-	[2274] = true,     --Random Timewalking Dungeon (Legion)
-	[2634] = true,     --Random Timewalking Dungeon (Classic)
-	[2874] = true,     --Random Timewalking Dungeon (Battle for Azeroth)
-	[3076] = true,     --Random Timewalking Dungeon (Shadowlands)
+	[744] = true,      
+	[995] = true,      
+	[1146] = true,     
+	[1453] = true,     
+	[1971] = true,     
+	[2274] = true,     
+	[2634] = true,     
+	[2874] = true,     
+	[3076] = true,     
 };
 
 

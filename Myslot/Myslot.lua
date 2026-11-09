@@ -1,5 +1,3 @@
-local IsAddOnLoaded = IsAddOnLoaded or C_AddOns.IsAddOnLoaded
-local GetAddOnMetadata = GetAddOnMetadata or C_AddOns.GetAddOnMetadata
 local _, MySlot = ...
 
 local L = MySlot.L
@@ -15,30 +13,21 @@ local MYSLOT_AUTHOR = "Boshi Lian <farmer1992@gmail.com>"
 
 local MYSLOT_VER = 42
 
--- TWW Beta Compat code (fix and cleanup below later)
 local PickupSpell = C_Spell and C_Spell.PickupSpell or _G.PickupSpell
 local PickupItem = C_Item and C_Item.PickupItem or _G.PickupItem
 local GetSpellInfo = C_Spell and C_Spell.GetSpellName or _G.GetSpellInfo
 local GetSpellLink = C_Spell and C_Spell.GetSpellLink or _G.GetSpellLink
 local PickupSpellBookItem = C_SpellBook and C_SpellBook.PickupSpellBookItem or _G.PickupSpellBookItem
 local GetAddOnMetadata = (C_AddOns and C_AddOns.GetAddOnMetadata) and C_AddOns.GetAddOnMetadata or _G.GetAddOnMetadata
--- GetFlyoutInfo is retail-only (nil on Classic 2.5.x); fall back to a no-op so
--- importing a retail profile's flyout slot degrades to "ignore unlearned skill"
--- instead of throwing the generic "unknown error" inside RecoverData.
 local GetFlyoutInfo = _G.GetFlyoutInfo or function() return nil end
--- TWW Beta Compat End
--- Polyfill for deprecated Blizzard Macro Globals in Midnight 12.1
 local MacroConsts = _G.Constants and _G.Constants.MacroConsts
 local MAX_ACCOUNT_MACROS = _G.MAX_ACCOUNT_MACROS
     or (MacroConsts and MacroConsts.MAX_ACCOUNT_MACROS) or 120
 local MAX_CHARACTER_MACROS = _G.MAX_CHARACTER_MACROS
     or (MacroConsts and MacroConsts.MAX_CHARACTER_MACROS) or 30
--- Polyfill for deprecated Blizzard Macro Globals in Midnight 12.1 END
--- local MYSLOT_IS_DEBUG = true
 local MYSLOT_LINE_SEP = IsWindowsClient() and "\r\n" or "\n"
 local MYSLOT_MAX_ACTIONBAR = 180
 
--- {{{ SLOT TYPE
 local MYSLOT_SPELL = _MySlot.Slot.SlotType.SPELL
 local MYSLOT_COMPANION = _MySlot.Slot.SlotType.COMPANION
 local MYSLOT_ITEM = _MySlot.Slot.SlotType.ITEM
@@ -65,37 +54,18 @@ MySlot.SLOT_TYPE = {
     ["outfit"] = MYSLOT_OUTFIT,
     [MYSLOT_NOTFOUND] = MYSLOT_EMPTY,
 }
--- }}}
 
 local MYSLOT_BIND_CUSTOM_FLAG = 0xFFFF
 
--- WoW provides geterrorhandler(); plain Lua (CI / standalone harness) does not.
--- Resolve it once with a print-based fallback so RunAsync's error paths never
--- raise "attempt to call a nil value" and mask the original error.
 local geterrorhandler = _G.geterrorhandler or function() return print end
 
--- Yield back to the WoW runtime when running inside a coroutine (e.g. the test
--- harness, or any future async import/export driver). This lets the per-script
--- watchdog ("script ran too long") reset between heavy phases. It is a no-op on
--- the main thread, so synchronous callers (the GUI import path) are unaffected.
 local function MaybeYield(progress)
-    -- coroutine.running() returns nil on the main thread in Lua 5.1, but
-    -- (thread, true) on the main thread in LuaJIT. The second return value tells
-    -- the two apart so this stays a true no-op when not actually in a coroutine.
-    -- The optional `progress` (0..1) is forwarded to the async runner so callers
-    -- like RecoverData can drive a progress bar; synchronous callers ignore it.
     local co, isMain = coroutine.running()
     if co and not isMain then
         coroutine.yield(progress)
     end
 end
 
--- Run fn() inside a coroutine, pumping it one step per frame with C_Timer so
--- heavy work (e.g. importing a large profile) yields back to the WoW runtime and
--- never trips the "script ran too long" watchdog. Values yielded by fn (a 0..1
--- progress fraction, via MaybeYield) are forwarded to onProgress; onDone(ok) is
--- called when the coroutine finishes or errors. Falls back to a synchronous call
--- when no frame scheduler is available (CI / very old clients).
 function MySlot:RunAsync(fn, onProgress, onDone)
     if not (C_Timer and C_Timer.After) then
         local ok, err = pcall(fn)
@@ -128,8 +98,6 @@ function MySlot:RunAsync(fn, onProgress, onDone)
     step()
 end
 
--- {{{ MergeTable
--- return item count merge into target
 local function MergeTable(target, source)
     if source then
         assert(type(target) == 'table' and type(source) == 'table')
@@ -147,9 +115,7 @@ local function MergeTable(target, source)
         return 0
     end
 end
--- }}}
 
--- fix unpack stackoverflow
 local function StringToTable(s)
     if type(s) ~= 'string' then
         return {}
@@ -184,7 +150,6 @@ local function CreateSpellOverrideMap()
     local spellOverride = {}
 
     if C_SpellBook and C_SpellBook.GetNumSpellBookSkillLines then
-        -- 11.0 only
         for skillLineIndex = 1, C_SpellBook.GetNumSpellBookSkillLines() do
             local skillLineInfo = C_SpellBook.GetSpellBookSkillLineInfo(skillLineIndex)
             for i = 1, skillLineInfo.numSpellBookItems do
@@ -207,9 +172,6 @@ local function CreateSpellOverrideMap()
             end
         end
 
-        -- WoW Forever (toc 16001) runs the 12.1 engine, so it reaches this
-        -- branch, but with vanilla content: it defines no MAX_TALENT_TIERS /
-        -- NUM_TALENT_COLUMNS, and the PvP talent API can't be assumed either.
         if GetNumSpecGroups and GetTalentInfo and MAX_TALENT_TIERS and NUM_TALENT_COLUMNS then
             local isInspect = false
             for specIndex = 1, GetNumSpecGroups(isInspect) do
@@ -252,9 +214,7 @@ function MySlot:Print(msg)
     DEFAULT_CHAT_FRAME:AddMessage("|CFFFF0000<|r|CFFFFD100Myslot|r|CFFFF0000>|r" .. (msg or "nil"))
 end
 
--- {{{ GetMacroInfo
 function MySlot:GetMacroInfo(macroId)
-    -- {macroId ,icon high 8, icon low 8 , namelen, ..., bodylen, ...}
 
     local name, iconTexture, body  = GetMacroInfo(macroId)
 
@@ -273,14 +233,11 @@ function MySlot:GetMacroInfo(macroId)
     return msg
 end
 
--- }}}
 
--- {{{ GetActionInfo
 function MySlot:GetActionInfo(slotId)
     local slotType, index, subType = GetActionInfo(slotId)
     local strindexOverride = nil
     if MySlot.SLOT_TYPE[slotType] == MYSLOT_EQUIPMENTSET then
-        -- i starts from 0 https://github.com/tg123/myslot/issues/10 weird blz
         for i = 0, C_EquipmentSet.GetNumEquipmentSets() do
             if C_EquipmentSet.GetEquipmentSetInfo(i) == index then
                 index = i
@@ -288,9 +245,6 @@ function MySlot:GetActionInfo(slotId)
             end
         end
     elseif MySlot.SLOT_TYPE[slotType] == MYSLOT_OUTFIT then
-        -- `index` is the account-wide outfitID. Also record the outfit name so
-        -- Import can fall back to matching by name when the id doesn't exist
-        -- (e.g. importing someone else's export). https://github.com/tg123/myslot/issues/110
         if C_TransmogOutfitInfo and C_TransmogOutfitInfo.GetOutfitInfo then
             local outfitInfo = C_TransmogOutfitInfo.GetOutfitInfo(index)
             if outfitInfo then
@@ -327,7 +281,6 @@ function MySlot:GetActionInfo(slotId)
     return msg
 end
 
--- }}}
 
 function MySlot:GetPetActionInfo(slotId)
     local name, _, isToken, _, _, _, spellID = GetPetActionInfo(slotId)
@@ -351,10 +304,7 @@ function MySlot:GetPetActionInfo(slotId)
     return msg
 end
 
--- {{{ GetBindingInfo
--- {{{ Serialzie Key
 local function KeyToByte(key, command)
-    -- {mod , key , command high 8, command low 8}
     if not key then
         return nil
     end
@@ -383,11 +333,30 @@ local function KeyToByte(key, command)
 
     return msg
 end
--- }}}
 
-function MySlot:GetBindingInfo(index)
-    -- might more than 1
-    local _command, _, key1, key2 = GetBinding(index)
+function MySlot:GetBindingKind(key)
+    local gamepad
+    if IsBindingForGamePad then
+        gamepad = IsBindingForGamePad(key)
+    else
+        gamepad = key:find("^PAD") or key:find("%-PAD")
+    end
+    return gamepad and "GAMEPAD" or "KEYBOARD"
+end
+
+function MySlot:IsBindingKeyIgnored(opt, key)
+    if not opt then
+        return false
+    end
+    if opt.ignoreBinding then
+        return true
+    end
+    return opt.ignoreBindings ~= nil and opt.ignoreBindings[self:GetBindingKind(key)] == true
+end
+
+function MySlot:GetBindingInfo(index, opt)
+    local _command = GetBinding(index, true)
+    local allKeys = { select(3, GetBinding(index, true)) }
 
     if not _command then
         return
@@ -404,41 +373,47 @@ function MySlot:GetBindingInfo(index)
 
     msg.id = command
 
-    msg.key1 = KeyToByte(key1)
-    msg.key2 = KeyToByte(key2)
+    local kept = {}
+    for i = 1, table.maxn(allKeys) do
+        local key = allKeys[i]
+        if key and not self:IsBindingKeyIgnored(opt, key) then
+            local k = KeyToByte(key)
+            if k then
+                kept[#kept + 1] = k
+            end
+        end
+    end
 
-    if msg.key1 or msg.key2 then
+    msg.key1 = kept[1]
+    msg.key2 = kept[2]
+    for i = 3, #kept do
+        msg.keys = msg.keys or {}
+        table.insert(msg.keys, kept[i])
+    end
+
+    if msg.key1 or msg.key2 or msg.keys then
         return msg
     else
         return nil
     end
 end
 
--- }}}
 
--- Talent string of the current character: the retail loadout export string, or
--- the "x/y/z" talent tab point spread on classic. nil when the client has no
--- talents (yet).
 function MySlot:GetTalentString()
-    -- maybe classic
     if GetTalentTabInfo then
 
-        -- wlk
         if tonumber(select(3, GetTalentTabInfo(1)), 10) then
             return select(3, GetTalentTabInfo(1)) ..  "/" .. select(3, GetTalentTabInfo(2)) .. "/" .. select(3, GetTalentTabInfo(3))
         end
 
-        -- other
         if tonumber(select(5, GetTalentTabInfo(1)), 10) then
             return select(5, GetTalentTabInfo(1)) ..  "/" .. select(5, GetTalentTabInfo(2)) .. "/" .. select(5, GetTalentTabInfo(3))
         end
     end
 
-    -- 11.0
     if PlayerSpellsFrame_LoadUI then
         PlayerSpellsFrame_LoadUI()
 
-        -- no talent yet
         if not PlayerSpellsFrame.TalentsFrame:GetConfigID() then
             return nil
         end
@@ -452,31 +427,17 @@ function MySlot:GetTalentString()
     return nil
 end
 
--- Talent loadout strings, which the talent window can import, came with the
--- Dragonflight talent rework (10.0) and only exist on retail. Classic flavors
--- export "x/y/z" points per tree, which nothing can import. WoW Forever runs
--- the modern engine but reports its vanilla content interface (16001), so the
--- version, not the presence of the retail talent UI, is the reliable signal.
 local TALENT_STRING_MIN_INTERFACE = 100000
 function MySlot:IsTalentStringSupported()
     return (select(4, GetBuildInfo()) or 0) >= TALENT_STRING_MIN_INTERFACE
 end
 
--- Shortest value we accept as a loadout string. Every other header value
--- Myslot writes (name, class, spec, level, versions) stays well below this
--- once values containing spaces or punctuation are ruled out.
 local MYSLOT_TALENT_STRING_MIN_LEN = 20
 
 local function IsLoadoutString(value)
     return #value >= MYSLOT_TALENT_STRING_MIN_LEN and value:match("^[%w%+/=]+$") ~= nil
 end
 
--- Pulls the talent loadout string back out of an exported profile's
--- "# Talents: ..." header so it can be copied into the talent window or
--- compared against the player's own build. The header label is localized, so a
--- profile exported by a client running another language falls back to the
--- first header value that looks like a loadout string. Returns nil when the
--- profile carries none, including the "x/y/z" point spread of classic exports.
 function MySlot:ParseTalentString(text)
     if type(text) ~= "string" then
         return nil
@@ -497,7 +458,6 @@ function MySlot:ParseTalentString(text)
                 guess = guess or value
             end
         elseif first ~= "@" and strtrim(line) ~= "" then
-            -- headers all sit above the base64 payload, no need to scan further
             break
         end
     end
@@ -505,21 +465,8 @@ function MySlot:ParseTalentString(text)
     return guess
 end
 
--- {{{ Apply talent string (issue #129)
--- Talents are loaded the same way Blizzard's own "Import Loadout" dialog does
--- it: the string is decoded into loadout entries and saved as a new loadout
--- with C_ClassTalents.ImportLoadout. Once the server has created (and
--- populated) that loadout, the talent window is opened with it selected but
--- not applied, so the player reviews it and clicks "Apply Changes" to commit.
---
--- Decoding reuses Blizzard's codec (ClassTalentImportExportMixin) through a
--- private copy, so none of PlayerSpellsFrame's own state is touched (and
--- tainted); its decode helpers only ever call each other through self.
 
--- One stable name, so applying again replaces the previous loadout instead of
--- filling up the limited list of saved loadouts.
 local MYSLOT_TALENT_LOADOUT_NAME = "Myslot"
--- Seconds to wait for the server to create the loadout.
 local MYSLOT_TALENT_APPLY_TIMEOUT = 30
 
 local talentCodec
@@ -540,13 +487,9 @@ local function CurrentSpecID()
     return index and GetSpecializationInfo(index) or nil
 end
 
--- In-flight apply: { specID, hasRanks, entries, importString, onDone,
--- configID?, opening? }
 local pendingTalentApply
--- In-flight delete: { configIDs, index, current, deleted, failed, onDone }
 local pendingTalentDelete
 
--- One frame for the events of both; each flow only registers what it waits on.
 local talentEventFrame
 local OnTalentEvent
 local function GetTalentEventFrame()
@@ -571,13 +514,6 @@ local function FinishTalentApply(ok, err)
     end
 end
 
--- {{{ Deleting loadouts
--- Deleting in bulk from the game failed for every loadout by DeleteConfig's
--- reply, although addons that bulk-delete loadouts ignore that reply and go by
--- TRAIT_CONFIG_DELETED. So assume the request completes later, and don't pile
--- up requests (more deletes, or ImportLoadout) before it has: delete one
--- loadout at a time, count it by its TRAIT_CONFIG_DELETED, and count one that
--- doesn't report back within the timeout as not deleted.
 local MYSLOT_TALENT_DELETE_TIMEOUT = 2
 
 local function FinishTalentDelete()
@@ -612,10 +548,8 @@ local function DeleteNextTalentLoadout(job)
                     DeleteNextTalentLoadout(job)
                 end
             end)
-            -- Continued by TRAIT_CONFIG_DELETED or the timeout.
             return
         elseif requested then
-            -- No timers to wait with: all there is to go by is the reply.
             job.deleted = job.deleted + 1
         else
             job.failed = job.failed + 1
@@ -633,7 +567,6 @@ local function OnTalentLoadoutDeleted(configID)
     DeleteNextTalentLoadout(job)
 end
 
--- The "Myslot" loadouts saved for the given specs.
 local function FindMyslotTalentLoadouts(specIDs)
     local configIDs = {}
     local active = C_ClassTalents.GetActiveConfigID()
@@ -648,7 +581,6 @@ local function FindMyslotTalentLoadouts(specIDs)
     return configIDs
 end
 
--- Deletes configIDs one at a time, then calls onDone(deleted, failed).
 local function StartTalentDelete(configIDs, onDone)
     local job = {
         configIDs = configIDs,
@@ -661,7 +593,6 @@ local function StartTalentDelete(configIDs, onDone)
     GetTalentEventFrame():RegisterEvent("TRAIT_CONFIG_DELETED")
     DeleteNextTalentLoadout(job)
 end
--- }}}
 
 local function ShowCreatedTalentLoadout(pending)
     if pendingTalentApply ~= pending then
@@ -676,11 +607,6 @@ local function ShowCreatedTalentLoadout(pending)
         ShowUIPanel(PlayerSpellsFrame)
     end
 
-    -- On show, the window only switches to the last selected loadout when it
-    -- has no valid selection yet. Otherwise select it here, the way picking it
-    -- from the loadout dropdown does: loaded without applying, so "Apply
-    -- Changes" commits it into the "Myslot" loadout and not the one that was
-    -- selected before.
     local talentsFrame = PlayerSpellsFrame and PlayerSpellsFrame.TalentsFrame
     local loadSystem = talentsFrame and talentsFrame.LoadSystem
     if loadSystem and talentsFrame.SetSelectedSavedConfigID
@@ -698,9 +624,6 @@ local function OnTalentLoadoutReady(pending)
     end
     pending.opening = true
 
-    -- The talent window starts listening for TRAIT_CONFIG_CREATED when it is
-    -- shown, and auto-applies every new loadout it hears of. Open it on the
-    -- next frame, once this event has been dispatched.
     if C_Timer and C_Timer.After then
         C_Timer.After(0, function()
             ShowCreatedTalentLoadout(pending)
@@ -731,8 +654,6 @@ OnTalentEvent = function(_, event, ...)
         end
 
         pending.configID = configInfo.ID
-        -- A loadout with purchased ranks may still be empty right after being
-        -- created; TRAIT_CONFIG_UPDATED follows once it is populated.
         if not pending.hasRanks or C_ClassTalents.IsConfigPopulated(pending.configID) then
             OnTalentLoadoutReady(pending)
         end
@@ -744,20 +665,6 @@ OnTalentEvent = function(_, event, ...)
     end
 end
 
--- Decodes and validates a loadout string for the current spec. Returns the
--- loadout entries, the spec ID and, when the string was saved from another
--- version of the talent tree, the warning "outdated" (see below). Returns nil,
--- nil, a localized error message and a reason when it can't be used: "format"
--- (saved by another loadout string format), "spec" (for another
--- specialization) or "invalid".
---
--- Blizzard's import refuses strings whose tree hash doesn't match the current
--- tree, which also refuses every string saved before a patch that merely tuned
--- talents. Nodes are stored in tree order, so such a string still decodes
--- fine unless nodes were added or removed; the result only ever gets loaded
--- into the talent window for the player to review before applying it, so we
--- accept it with a warning. (Talent calculator sites write an empty hash to
--- skip the same check.)
 local function DecodeTalentString(str)
     local codec = GetTalentCodec()
     if not (codec and ExportUtil and C_Traits and C_ClassTalents) then
@@ -782,7 +689,6 @@ local function DecodeTalentString(str)
     end
 
     local configID = C_ClassTalents.GetActiveConfigID()
-    -- The same tree the talent window (and so every exported string) hashes.
     local configInfo = configID and C_Traits.GetConfigInfo(configID)
     local treeID = configInfo and configInfo.treeIDs and configInfo.treeIDs[1]
         or (configID and C_ClassTalents.GetTraitTreeForSpec(specID))
@@ -790,12 +696,9 @@ local function DecodeTalentString(str)
         return nil, nil, LOADOUT_ERROR_IMPORT_FAILED, "invalid"
     end
 
-    -- Third-party sites may leave the hash empty to skip this check.
     local outdated = not codec:IsHashEmpty(treeHash)
         and not codec:HashEquals(treeHash, C_Traits.GetTreeHash(treeID))
 
-    -- A string for an older tree may run out of bits or point at entries that
-    -- no longer exist.
     local ok, entries = pcall(function()
         local content = codec:ReadLoadoutContent(stream, treeID)
         return codec:ConvertToImportLoadoutEntryInfo(configID, treeID, content)
@@ -807,11 +710,6 @@ local function DecodeTalentString(str)
     return entries, specID, outdated and "outdated" or nil
 end
 
--- Whether ApplyTalentString can load this loadout string right now, as far as
--- the string itself is concerned (spec, format, ...). Returns true, plus a
--- localized message and the reason "outdated" when it was saved from another
--- version of the talent tree and may load imperfectly; or false, a localized
--- message and the reason code of DecodeTalentString when it can't be loaded.
 function MySlot:CheckTalentString(str)
     if not self:IsTalentStringSupported() or type(str) ~= "string" or str == "" then
         return false, LOADOUT_ERROR_BAD_STRING, "invalid"
@@ -827,10 +725,6 @@ function MySlot:CheckTalentString(str)
     return true
 end
 
--- Deletes the "Myslot" talent loadouts that "Apply talents" created, in every
--- specialization of the player's class. Talents in use are kept, only the
--- saved loadouts go. Returns how many it found and calls onDone(deleted,
--- failed) when done; or returns false and a localized error message.
 function MySlot:DeleteTalentLoadouts(onDone)
     if not self:IsTalentStringSupported() or not (C_ClassTalents and C_Traits) then
         return false, L["Talent loadouts are not supported by this game version"]
@@ -852,7 +746,6 @@ function MySlot:DeleteTalentLoadouts(onDone)
     return #configIDs
 end
 
--- Creates the "Myslot" loadout of a pending apply, once the old ones are gone.
 local function ImportPendingTalentLoadout(pending)
     if pendingTalentApply ~= pending then
         return
@@ -863,8 +756,6 @@ local function ImportPendingTalentLoadout(pending)
         return
     end
 
-    -- While shown, the talent window auto-applies every new loadout itself;
-    -- close it so it doesn't, it is reopened once the loadout exists.
     if PlayerSpellsFrame and PlayerSpellsFrame:IsShown() and HideUIPanel then
         HideUIPanel(PlayerSpellsFrame)
     end
@@ -889,12 +780,6 @@ local function ImportPendingTalentLoadout(pending)
     end
 end
 
--- Saves the talents of a loadout string (retail only) as the "Myslot" loadout,
--- replacing the previous one, and opens the talent window with it selected so
--- the player commits it with "Apply Changes". Returns true once started, with
--- onDone(ok, err) called when the window has been opened or it failed (which
--- may happen before this returns); returns false and a localized error
--- message when it cannot be started.
 function MySlot:ApplyTalentString(str, onDone)
     if not self:IsTalentStringSupported() or type(str) ~= "string" or str == "" then
         return false, LOADOUT_ERROR_BAD_STRING
@@ -924,8 +809,6 @@ function MySlot:ApplyTalentString(str, onDone)
         specID = specID,
         entries = entries,
         hasRanks = #entries > 0,
-        -- Blizzard passes the import string along with the entries; leave it
-        -- out for an outdated one, in case its tree hash gets checked.
         importString = warningOrErr ~= "outdated" and str or nil,
         onDone = onDone,
     }
@@ -940,10 +823,134 @@ function MySlot:ApplyTalentString(str, onDone)
 
     return true
 end
--- }}}
+
+do
+    local names = {
+        "autoLootDefault", "deselectOnClick", "interactOnLeftClick", "autoClearAFK",
+        "autointeract", "cameraSmoothTrackingStyle", "cameraWaterCollision", "cameraSmoothStyle",
+        "autoSelfCast", "enableMouseoverCast", "empowerTapControls", "ActionButtonUseKeyHeldSpell",
+        "showTargetOfTarget", "doNotFlashLowHealthWarning", "lossOfControl",
+        "lockActionBars", "countdownForCooldowns",
+        "spellActivationOverlayOpacity", "displaySpellActivationOverlays",
+        "statusTextDisplay", "statusText", "showInGameNavigation",
+        "chatBubbles", "chatBubblesParty", "chatBubblesRaid",
+        "nameplateShowSelf", "nameplateShowAll", "nameplateShowEnemies",
+        "nameplateShowEnemyMinions", "nameplateShowEnemyMinus", "nameplateShowFriendlyPlayers",
+        "nameplateShowFriendlyPlayerMinions", "nameplateShowFriendlyNpcs",
+        "nameplateShowFriendlyClassColor", "nameplateShowClassColor",
+    }
+    local allowed = {}
+    for _, name in ipairs(names) do allowed[name:lower()] = name end
+
+    local function APIs()
+        local info = (C_CVar and C_CVar.GetCVarInfo) or _G.GetCVarInfo
+        local set = (C_CVar and C_CVar.SetCVar) or _G.SetCVar
+        return info, set
+    end
+
+    function MySlot:IsCVarSupported()
+        local info, set = APIs()
+        return type(info) == "function" and type(set) == "function"
+    end
+
+    local function Pack(...)
+        return select("#", ...), { ... }
+    end
+
+    local function Read(name)
+        local info = APIs()
+        if type(info) ~= "function" then return nil, L["CVar API unavailable"] end
+        local count, r = Pack(pcall(info, name))
+        local ok, value = r[1], r[2]
+        if not ok then return nil, tostring(value), true end
+        if type(value) ~= "string" then return nil, L["CVar not available on this client"] end
+        local returned = count - 1
+        local locked, secure, readOnly = r[6], r[7], r[8]
+        if returned == 6 then readOnly = false end
+        if returned < 6 or locked ~= false or secure ~= false or readOnly ~= false then
+            return nil, L["CVar is protected or its permissions are unavailable"]
+        end
+        return value
+    end
+
+    function MySlot:GetCVars()
+        if not self:IsCVarSupported() then
+            self:Print(L["CVar API unavailable"])
+            return nil
+        end
+        local entries = {}
+        for _, name in ipairs(names) do
+            local value, reason, failed = Read(name)
+            if failed then
+                self:Print(L["Could not read CVar %s: %s"]:format(name, reason))
+                return nil
+            end
+            if value ~= nil then
+                local entry = _MySlot.CVar()
+                entry.name, entry.value = name, value
+                entries[#entries + 1] = entry
+            end
+        end
+        return entries
+    end
+
+    function MySlot:ApplyCVars(entries)
+        local applied, skipped, failed = 0, 0, 0
+        local pending = {}
+        for _, entry in ipairs(entries or {}) do
+            local name = type(entry) == "table" and entry.name
+            local canonical = type(name) == "string" and allowed[name:lower()]
+            local reason
+            if not canonical then
+                reason = L["CVar is not in the gameplay/UI allowlist"]
+            elseif type(entry.value) ~= "string" or entry.value:find("\0", 1, true) then
+                reason = L["Invalid CVar value"]
+            elseif pending[canonical] ~= nil then
+                reason = L["Duplicate CVar entry"]
+            end
+            if reason then
+                skipped = skipped + 1
+                self:Print(L["Skipped CVar %s: %s"]:format(tostring(name or "?"), reason))
+            else
+                pending[canonical] = entry.value
+            end
+        end
+
+        for _, name in ipairs(names) do
+            local value = pending[name]
+            if value ~= nil then
+                local current, reason = Read(name)
+                local _, set = APIs()
+                if InCombatLockdown() then
+                    reason = L["Import is not allowed when you are in combat"]
+                elseif type(set) ~= "function" then
+                    reason = L["CVar API unavailable"]
+                end
+                if reason then
+                    skipped = skipped + 1
+                    self:Print(L["Skipped CVar %s: %s"]:format(name, reason))
+                elseif current == value then
+                    applied = applied + 1
+                else
+                    local ok, result = pcall(set, name, value)
+                    local actual, readReason = Read(name)
+                    if not ok or result == false or actual ~= value then
+                        failed = failed + 1
+                        local detail = not ok and tostring(result)
+                            or readReason or L["CVar value was not accepted"]
+                        self:Print(L["Could not apply CVar %s: %s"]:format(name, detail))
+                    else
+                        applied = applied + 1
+                    end
+                end
+            end
+        end
+        self:Print(L["CVars: %d applied, %d skipped, %d failed."]:format(applied, skipped, failed))
+        return applied, skipped, failed
+    end
+end
 
 function MySlot:Export(opt)
-    -- ver nop nop nop crc32 crc32 crc32 crc32
 
     local msg = _MySlot.Charactor()
 
@@ -971,7 +978,6 @@ function MySlot:Export(opt)
     end
 
     msg.slot = {}
-    -- TODO move to GetActionInfo
     local spellOverride = CreateSpellOverrideMap()
 
     for i = 1, MYSLOT_MAX_ACTIONBAR do
@@ -987,8 +993,6 @@ function MySlot:Export(opt)
             end
         end
 
-        -- Yield once per action bar (12 slots) so scanning all 180 slots can't
-        -- trip the "script ran too long" watchdog. No-op outside a coroutine.
         if i % 12 == 0 then
             MaybeYield()
         end
@@ -997,7 +1001,7 @@ function MySlot:Export(opt)
     msg.bind = {}
     if not opt.ignoreBinding then
         for i = 1, GetNumBindings() do
-            local m = self:GetBindingInfo(i)
+            local m = self:GetBindingInfo(i, opt)
             if m then
                 msg.bind[#msg.bind + 1] = m
             end
@@ -1036,20 +1040,21 @@ function MySlot:Export(opt)
         end
     end
 
+    if opt.ignoreCVars == false then
+        msg.cvar = self:GetCVars()
+        if not msg.cvar then return nil end
+    end
+
     local ct = msg:Serialize()
     local t = { MYSLOT_VER, 86, 04, 22, 0, 0, 0, 0 }
     MergeTable(t, StringToTable(ct))
 
-    -- {{{ CRC32
-    -- crc
     local crc = crc32.enc(t)
     t[5] = bit.rshift(crc, 24)
     t[6] = bit.band(bit.rshift(crc, 16), 255)
     t[7] = bit.band(bit.rshift(crc, 8), 255)
     t[8] = bit.band(crc, 255)
-    -- }}}
 
-    -- {{{ OUTPUT
     local talent = MySlot:GetTalentString()
 
     local s = ""
@@ -1088,16 +1093,12 @@ function MySlot:Export(opt)
     s = s .. MYSLOT_LINE_SEP .. "# END OF MYSLOT"
 
     return s
-    -- }}}
 end
 
 local function IsEmptyTable(t)
     return (t == nil) or (next(t) == nil)
 end
 
--- Strip comments, base64-decode and verify the CRC32 of an export string.
--- Returns the decoded byte table (CRC bytes zeroed) and whether the CRC
--- matched, or nil when the text is too short to be a Myslot export.
 local function DecodeImportText(text)
     local s = text or ""
     s = string.gsub(s, "(@.[^\n]*\n*)", "")
@@ -1113,13 +1114,9 @@ local function DecodeImportText(text)
     local crc = s[5] * 2 ^ 24 + s[6] * 2 ^ 16 + s[7] * 2 ^ 8 + s[8]
     s[5], s[6], s[7], s[8] = 0, 0, 0, 0
 
-    -- `% 2 ^ 32` rather than bit.band: some bit libraries (luabitop/LuaJIT)
-    -- return signed results, WoW's returns unsigned; this matches both.
     return s, crc == crc32.enc(s) % 2 ^ 32
 end
 
--- True when text is a well-formed Myslot export (decodes and passes CRC32).
--- Does not parse or apply anything, so it is safe to call on untrusted input.
 function MySlot:IsValidExportText(text)
     local s, crcOk = DecodeImportText(text)
     return s ~= nil and crcOk
@@ -1159,6 +1156,7 @@ function MySlot:Import(text, opt)
 
     if IsEmptyTable(msg.slot) and IsEmptyTable(msg.bind) and IsEmptyTable(msg.macro)
         and IsEmptyTable(msg.clickBinding)
+        and IsEmptyTable(msg.cvar)
         and (msg.cooldownManager == nil or msg.cooldownManager == "") and not force then
         MySlot:Print(L["Nothing to import"])
         return
@@ -1172,10 +1170,6 @@ local function UnifyCRLF(text)
     return strtrim(text)
 end
 
--- Build a lookup of the character's current macros keyed by both "name_body"
--- and "body". Scanning all 138 macro slots is expensive, so callers that do
--- many lookups (RecoverData) should build this once and reuse it instead of
--- rebuilding per lookup.
 function MySlot:BuildMacroIndex()
     local localMacro = {}
     for i = 1, MAX_ACCOUNT_MACROS + MAX_CHARACTER_MACROS do
@@ -1192,8 +1186,6 @@ function MySlot:BuildMacroIndex()
     return localMacro
 end
 
--- Find macro by index/name/body. Pass a prebuilt localMacro index (see
--- BuildMacroIndex) to avoid rescanning every macro slot on each call.
 function MySlot:FindMacro(macroInfo, localMacro)
     if not macroInfo then
         return
@@ -1205,11 +1197,9 @@ function MySlot:FindMacro(macroInfo, localMacro)
     local body = macroInfo["body"]
     body = UnifyCRLF(body)
 
-    -- Return index if found or nil
     return localMacro[name .. "_" .. body] or localMacro[body]
 end
 
--- {{{ FindOrCreateMacro
 function MySlot:FindOrCreateMacro(macroInfo, localMacro)
     if not macroInfo then
         return
@@ -1230,26 +1220,17 @@ function MySlot:FindOrCreateMacro(macroInfo, localMacro)
         local numglobal, numperchar = GetNumMacros()
         local perchar = id > MAX_ACCOUNT_MACROS and 2 or 1
 
-        --[[
-            perchar    G = 01 P = 10
-            testallow  allow 01 | allow 10 = 00 , 01 , 10 , 11
-            perchar & testallow = 01 , 10 , 00
-            perchar = testallow when not allow
-        ]]
         local testallow = bit.bor(numglobal < MAX_ACCOUNT_MACROS and 1 or 0, numperchar < MAX_CHARACTER_MACROS and 2 or 0)
         perchar = bit.band(perchar, testallow)
         perchar = perchar == 0 and testallow or perchar
 
         if perchar ~= 0 then
-            -- fix icon using #showtooltip
 
             if strsub(body, 0, 12) == '#showtooltip' then
                 icon = 'INV_Misc_QuestionMark'
             end
             local newid = CreateMacro(name, icon, body, perchar >= 2)
             if newid then
-                -- Keep the shared index in sync so later lookups in the same
-                -- recovery pass find this macro instead of creating a duplicate.
                 localMacro[name .. "_" .. body] = newid
                 localMacro[body] = newid
                 return newid
@@ -1260,7 +1241,6 @@ function MySlot:FindOrCreateMacro(macroInfo, localMacro)
         return nil
     end
 end
--- }}}
 
 
 local function CreateFlyoutSpellbookMap()
@@ -1299,7 +1279,6 @@ local function CreateFlyoutSpellbookMap()
         end
     end
 
-    -- 11.0 only
     if C_SpellBook and C_SpellBook.GetNumSpellBookSkillLines then
         for skillLineIndex = 1, C_SpellBook.GetNumSpellBookSkillLines() do
             local skillLineInfo = C_SpellBook.GetSpellBookSkillLineInfo(skillLineIndex)
@@ -1316,21 +1295,7 @@ local function CreateFlyoutSpellbookMap()
     return flyouts
 end
 
--- Blizzard_CooldownViewer keeps the live Cooldown Manager state (layout manager,
--- data provider, serializer cache, viewer frames) in plain Lua tables. Any value
--- MySlot writes into those tables is tainted, and that taint sticks until /reload:
--- every later secure read -- UNIT_AURA handling, Edit Mode, "Copy to Clipboard" --
--- then runs tainted and trips over the viewers' DisallowTaintedAccess aura map or a
--- protected call (see #130, #133). Blizzard only reads the datastore once, at login,
--- and offers no event to re-read it (unlike Edit Mode's EDIT_MODE_LAYOUTS_UPDATED).
---
--- So MySlot never touches that live state. It writes the persisted blob through
--- C_CooldownViewer.SetLayoutData, which Blizzard loads untainted on the next login or
--- /reload. Until then the blob is "pending": Blizzard's automatic saves (e.g. on a
--- spec change) would serialize its stale in-memory layouts over it, so those get
--- reverted. To apply the layout right away, the user can paste a single-layout
--- string into Blizzard's own Import Layout dialog (see GetCooldownLayoutImportString).
-local cooldownPendingBlob     -- blob MySlot wrote that Blizzard has not loaded yet
+local cooldownPendingBlob
 local cooldownAnnouncePending = false
 local cooldownWriting = false
 local cooldownHookInstalled = false
@@ -1340,20 +1305,17 @@ local function IsCooldownSettingsShown()
     return settings and settings.IsShown and settings:IsShown() and true or false
 end
 
--- Runs after every C_CooldownViewer.SetLayoutData call, including Blizzard's own.
 local function OnCooldownLayoutDataSet(data)
     if cooldownWriting or not cooldownPendingBlob or data == cooldownPendingBlob then
         return
     end
 
     if IsCooldownSettingsShown() then
-        -- The user saved something in the Cooldown Manager panel; that wins.
         cooldownPendingBlob = nil
         MySlot:Print(L["You saved changes in the Cooldown Manager, so the layout Myslot saved earlier will not be applied."])
         return
     end
 
-    -- An automatic save of Blizzard's stale in-memory layouts; keep the import.
     cooldownWriting = true
     C_CooldownViewer.SetLayoutData(cooldownPendingBlob)
     cooldownWriting = false
@@ -1379,10 +1341,6 @@ local function WriteCooldownLayoutData(blob, quiet)
     return true
 end
 
--- Saves `blob` as-is as the pending Cooldown Manager data (applied on next login or
--- /reload), replacing every layout, without announcing it or prompting for a reload
--- (used to restore a snapshot). Use this instead of C_CooldownViewer.SetLayoutData,
--- whose writes are reverted while an import is pending.
 function MySlot:SetCooldownManagerLayout(blob)
     if not (C_CooldownViewer and C_CooldownViewer.GetLayoutData and C_CooldownViewer.SetLayoutData) then
         return false
@@ -1393,12 +1351,6 @@ function MySlot:SetCooldownManagerLayout(blob)
     return true
 end
 
--- Build a private copy of Blizzard's Cooldown Manager settings objects, loaded from
--- `blob`. Only tables MySlot owns are written, so nothing Blizzard reads later
--- becomes tainted. The data provider's Init is skipped (it registers game events),
--- and the layout manager's notifications are silenced: the stock versions broadcast
--- CooldownViewerSettings.OnPendingChanges / OnDataChanged, which would run
--- Blizzard's listeners (tainted) against the live state.
 local function CreateCooldownLayoutSandbox(blob)
     if not (CreateFromMixins and CooldownViewerLayoutManagerMixin
         and CooldownViewerSettingsDataProviderMixin
@@ -1428,7 +1380,6 @@ local function CreateCooldownLayoutSandbox(blob)
     dataProvider:SetLayoutManager(layoutManager)
     layoutManager:SetHasPendingChanges(false)
 
-    -- SwitchToBestLayoutForSpec is a no-op until the display data exists.
     dataProvider:GetOrderedCooldownIDs()
     dataProvider:SwitchToBestLayoutForSpec()
 
@@ -1437,13 +1388,6 @@ end
 
 local MYSLOT_COOLDOWN_LAYOUT_NAME = "Myslot"
 
--- Like the "Myslot" talent loadout, an imported profile does not replace the
--- player's own Cooldown Manager layouts. For each of the player's class specs the
--- profile has a layout for, that layout is added as "Myslot" (replacing an earlier
--- "Myslot" layout of that spec) and made the spec's active layout. A spec the
--- profile set to Blizzard's default layout is switched to the default. The current
--- spec goes first, since Blizzard allows only a few layouts per character.
--- Returns the merged blob plus the number of specs imported and skipped (full).
 local function MergeCooldownLayouts(currentBlob, profileBlob)
     local source = CreateCooldownLayoutSandbox(profileBlob)
     local target, _, store, serializer = CreateCooldownLayoutSandbox(currentBlob)
@@ -1457,7 +1401,6 @@ local function MergeCooldownLayouts(currentBlob, profileBlob)
         return classID and math.floor(specTag / 10) == classID
     end
 
-    -- The profile's layout per spec: the one last active there, else any of them.
     local chosen, useDefault = {}, {}
     for specTag, layoutID in source:EnumeratePreviouslyActiveLayoutIDs() do
         if source:IsDefaultLayoutID(layoutID) then
@@ -1522,8 +1465,6 @@ local function MergeCooldownLayouts(currentBlob, profileBlob)
     return store.data, imported, skipped
 end
 
--- Imports a profile's Cooldown Manager data as "Myslot" layouts (see
--- MergeCooldownLayouts). Applied on the next login or /reload.
 function MySlot:ImportCooldownManagerLayout(profileBlob)
     if not (C_CooldownViewer and C_CooldownViewer.GetLayoutData and C_CooldownViewer.SetLayoutData) then
         return false
@@ -1549,12 +1490,6 @@ function MySlot:ImportCooldownManagerLayout(profileBlob)
     return true
 end
 
--- Simulate dragging every cooldown into the "Not Displayed" section of the
--- Cooldown Manager, mirroring CooldownViewerSettings drag-to-category behavior.
--- SetLayoutData("") only resets to the Blizzard default layout (which still shows
--- the default cooldowns), so to actually empty the bars we move each cooldown into
--- the hidden pseudo-categories (HiddenSpell / HiddenAura) on a private copy of the
--- settings objects and write the re-serialized layouts back to the datastore.
 local function MoveAllCooldownsToNotDisplayed()
     if not (C_CooldownViewer and C_CooldownViewer.GetLayoutData and C_CooldownViewer.SetLayoutData) then
         return false
@@ -1600,11 +1535,6 @@ local function MoveAllCooldownsToNotDisplayed()
     return true
 end
 
--- The current spec's layout from the pending blob, encoded the way Blizzard's
--- "Copy to Clipboard" does, so it can be pasted into the Cooldown Manager's own
--- Import Layout dialog. That import runs from the user's click on Blizzard's UI,
--- so it is untainted and applies immediately. Nil when nothing is pending or the
--- profile has no layout for the current spec.
 function MySlot:GetCooldownLayoutImportString()
     if not cooldownPendingBlob then
         return nil
@@ -1620,9 +1550,6 @@ function MySlot:GetCooldownLayoutImportString()
     return ok and result or nil
 end
 
--- Tell the user once that the Cooldown Manager layout was saved and applies on the
--- next login or /reload: a chat line with a link to apply the current spec's layout
--- now, and a prompt offering to reload right away.
 function MySlot:AnnounceCooldownManagerPending()
     if not cooldownAnnouncePending then
         return
@@ -1640,14 +1567,6 @@ function MySlot:AnnounceCooldownManagerPending()
     end
 end
 
--- Cooldown Manager (Cooldown Viewer) is retail-only in practice. Its
--- Blizzard_CooldownViewer addon carries "## AllowLoadGameType: standard", so it
--- only loads on retail. The C_CooldownViewer C-namespace (incl. GetLayoutData,
--- SetLayoutData and even IsCooldownViewerAvailable) is ALSO present on Classic
--- clients where that addon never loads, so neither a namespace check nor
--- IsCooldownViewerAvailable() can tell the two apart. Detect the addon actually
--- being loaded (which also guarantees the Cooldown Manager settings mixins that
--- Clear uses).
 local IsAddOnLoaded = (C_AddOns and C_AddOns.IsAddOnLoaded) or _G.IsAddOnLoaded
 function MySlot:IsCooldownManagerSupported()
     return IsAddOnLoaded
@@ -1659,10 +1578,6 @@ function MySlot:IsCooldownManagerSupported()
         or false
 end
 
--- Click Cast Bindings (C_ClickBindings) are retail-only. Unlike C_CooldownViewer,
--- the namespace is genuinely ABSENT on Classic (Blizzard's own SecureTemplates
--- notes "If Classic has ClickBindings someday, remove this"), so a namespace
--- check is sufficient and correct here.
 function MySlot:IsClickBindingSupported()
     return C_ClickBindings
         and C_ClickBindings.GetProfileInfo
@@ -1671,19 +1586,11 @@ function MySlot:IsClickBindingSupported()
         or false
 end
 
--- The pet action bar exists on every client, but only some classes can ever
--- control a pet (and thus have a pet action bar). The player's class is fixed
--- for the session, so this is a stable signal for hiding the pet option for
--- classes that can never have a pet (unlike HasPetUI, which tracks whether a
--- pet is currently out).
 local PET_CAPABLE_CLASSES = {
     HUNTER = true,
     WARLOCK = true,
     DEATHKNIGHT = true,
 }
--- Mages only gain a controllable pet (Water Elemental) with its own pet action
--- bar on WotLK and later; on Vanilla/TBC-era clients a mage never has a pet
--- action bar, so gate them on the client's interface version.
 local MAGE_PET_MIN_INTERFACE = 30000
 function MySlot:IsPetActionBarSupported()
     local _, class = UnitClass("player")
@@ -1699,21 +1606,6 @@ function MySlot:IsPetActionBarSupported()
     return false
 end
 
--- Builds the display order for the saved-loadout list (issue #102). Pure helper
--- so it can be unit tested; the GUI feeds it the saved exports plus the user's
--- sort/filter prefs and renders the returned rows.
---
---   exports     array of { name, value, class? } loadout entries (storage order)
---   sort        "date" (newest first, default), "name" (A-Z), or
---               "class" (grouped by class token, then name)
---   filterClass when true, hide entries whose class differs from myClass; entries
---               with no stored class (legacy) are always shown
---   myClass     the english class token to filter against (e.g. "DRUID")
---
--- Returns an array of rows preserving the ORIGINAL exports index as identity:
---   { index = i }      a loadout entry (exports[i])
---   { header = token } a class group header (only in "class" sort); token is the
---                      class token, or false for the legacy/unknown group
 function MySlot:OrderLoadouts(exports, sort, filterClass, myClass)
     sort = sort or "date"
 
@@ -1728,8 +1620,6 @@ function MySlot:OrderLoadouts(exports, sort, filterClass, myClass)
     local function byName(a, b)
         local na, nb = (exports[a].name or ""):lower(), (exports[b].name or ""):lower()
         if na == nb then
-            -- table.sort is not stable; break ties by storage index so the order
-            -- stays deterministic across openings.
             return a < b
         end
         return na < nb
@@ -1741,7 +1631,6 @@ function MySlot:OrderLoadouts(exports, sort, filterClass, myClass)
         table.sort(order, function(a, b)
             local ca, cb = exports[a].class, exports[b].class
             if ca ~= cb then
-                -- Unknown/legacy (no class) sorts last; otherwise alpha by token.
                 if not ca then return false end
                 if not cb then return true end
                 return ca < cb
@@ -1749,8 +1638,6 @@ function MySlot:OrderLoadouts(exports, sort, filterClass, myClass)
             return byName(a, b)
         end)
     else
-        -- "date": newest first. Entries are appended on create, so a higher
-        -- storage index means more recent -- reverse the ascending order.
         for i = 1, math.floor(#order / 2) do
             order[i], order[#order - i + 1] = order[#order - i + 1], order[i]
         end
@@ -1772,11 +1659,8 @@ function MySlot:OrderLoadouts(exports, sort, filterClass, myClass)
 end
 
 function MySlot:RecoverData(msg, opt)
-    -- {{{ Cache Spells
-    --cache spells
     local spellOverride = CreateSpellOverrideMap()
     local flyouts = CreateFlyoutSpellbookMap()
-    -- }}}
 
     local mounts = {}
     if C_MountJournal then
@@ -1791,9 +1675,6 @@ function MySlot:RecoverData(msg, opt)
 
     local slotBucket = {}
 
-    -- Progress accounting for the async runner / progress bar. Total work is the
-    -- number of macros + action slots to restore + the clear-unused sweep. Each
-    -- yield below reports the running fraction; nil-safe when fields are empty.
     local numMacro = msg.macro and #msg.macro or 0
     local numSlot  = msg.slot and #msg.slot or 0
     local totalWork = numMacro + numSlot + MYSLOT_MAX_ACTIONBAR
@@ -1802,18 +1683,10 @@ function MySlot:RecoverData(msg, opt)
         return done / totalWork
     end
 
-    -- {{{ Macro
     local macro = {}
 
-    -- Maps an exported macro id (source character slot index) to the macro id
-    -- it resolved to on this character. Click bindings of type Macro reference a
-    -- macro by index, so they need this remap to survive import.
     local macroIdMap = {}
 
-    -- Build the local macro index once and reuse it for every lookup below.
-    -- Rebuilding it per FindMacro/FindOrCreateMacro call scans all 138 macro
-    -- slots each time, which on large payloads trips WoW's "script ran too long"
-    -- watchdog and can leave duplicate macros behind.
     local localMacro = MySlot:BuildMacroIndex()
 
     for _, s in pairs(msg.slot or {}) do
@@ -1871,7 +1744,6 @@ function MySlot:RecoverData(msg, opt)
         macroProcessed = macroProcessed + 1
         MaybeYield(pct(macroProcessed))
     end
-    -- }}} Macro
 
 
     local slotProcessed = 0
@@ -1895,14 +1767,12 @@ function MySlot:RecoverData(msg, opt)
                     if slotType == MYSLOT_SPELL then
                         PickupSpell(index)
 
-                        -- try if override
                         if not GetCursorInfo() then
                             if spellOverride[index] then
                                 PickupSpell(spellOverride[index])
                             end
                         end
 
-                        -- this fallback should not happen, only to workaround some old export
                         if not GetCursorInfo() then
                             local spellName = GetSpellInfo(index)
                             if spellName then
@@ -1910,7 +1780,6 @@ function MySlot:RecoverData(msg, opt)
                             end
                         end
 
-                        -- another fallback option - try to get base spell
                         if not GetCursorInfo() and FindBaseSpellByID then
                             local baseSpellId = FindBaseSpellByID(index)
                             if baseSpellId then
@@ -1928,9 +1797,6 @@ function MySlot:RecoverData(msg, opt)
                         end
 
                         if not GetCursorInfo() then
-                            -- GetFlyoutInfo can be absent (Classic) or throw on an
-                            -- unknown id (TBC) for a flyout learned only on retail;
-                            -- guard it so this stays a friendly skip, not a hard error.
                             local ok, fname = pcall(GetFlyoutInfo, index)
                             MySlot:Print(L["Ignore unlearned skill [flyoutid=%s], %s"]:format(index, (ok and fname) or ""))
                         end
@@ -1945,7 +1811,7 @@ function MySlot:RecoverData(msg, opt)
                         PickupItem(index)
 
                         if not GetCursorInfo() then
-                            MySlot:Print(L["Ignore missing item [id=%s]"]:format(index)) -- TODO add item link
+                            MySlot:Print(L["Ignore missing item [id=%s]"]:format(index))
                         end
                     elseif slotType == MYSLOT_SUMMONPET and strindex and strindex ~= curIndex then
                         C_PetJournal.PickupPet(strindex, false)
@@ -1982,8 +1848,6 @@ function MySlot:RecoverData(msg, opt)
                         if C_TransmogOutfitInfo and C_TransmogOutfitInfo.PickupOutfit then
                             C_TransmogOutfitInfo.PickupOutfit(index)
 
-                            -- id may not exist on this character/account; fall
-                            -- back to matching the saved outfit by name.
                             if not GetCursorInfo() and strindex and strindex ~= ""
                                 and C_TransmogOutfitInfo.GetOutfitInfoByName then
                                 local outfitInfo = C_TransmogOutfitInfo.GetOutfitInfoByName(strindex)
@@ -2037,33 +1901,28 @@ function MySlot:RecoverData(msg, opt)
                 command = MySlot.R_BINDS[b.id]
             end
 
-            if b.key1 then
-                local mod, key = MySlot.R_MOD_KEYS[b.key1.mod], MySlot.R_KEYS[b.key1.key]
-                if key == "KEYCODE" then
-                    key = b.key1.keycode
-                end
-                key = (mod ~= "NONE" and (mod .. "-") or "") .. key
-                local bindingContext = 1
-
-                if C_KeyBindings and C_KeyBindings.GetBindingContextForAction then
-                     bindingContext = C_KeyBindings.GetBindingContextForAction(command)
-                end
-
-                SetBinding(key, command, bindingContext)
+            local bindingContext = 1
+            if C_KeyBindings and C_KeyBindings.GetBindingContextForAction then
+                bindingContext = C_KeyBindings.GetBindingContextForAction(command)
             end
 
-            if b.key2 then
-                local mod, key = MySlot.R_MOD_KEYS[b.key2.mod], MySlot.R_KEYS[b.key2.key]
-                if key == "KEYCODE" then
-                    key = b.key2.keycode
-                end
-                key = (mod ~= "NONE" and (mod .. "-") or "") .. key
-                local bindingContext = 1
+            local keys = { b.key1, b.key2 }
+            for _, k in ipairs(b.keys or {}) do
+                table.insert(keys, k)
+            end
 
-                if C_KeyBindings and C_KeyBindings.GetBindingContextForAction then
-                     bindingContext = C_KeyBindings.GetBindingContextForAction(command)
+            for i = 1, table.maxn(keys) do
+                local k = keys[i]
+                if k then
+                    local mod, key = MySlot.R_MOD_KEYS[k.mod], MySlot.R_KEYS[k.key]
+                    if key == "KEYCODE" then
+                        key = k.keycode
+                    end
+                    key = (mod ~= "NONE" and (mod .. "-") or "") .. key
+                    if not self:IsBindingKeyIgnored(opt.actionOpt, key) then
+                        SetBinding(key, command, bindingContext)
+                    end
                 end
-                SetBinding(key, command, bindingContext)
             end
 
             bindProcessed = bindProcessed + 1
@@ -2110,8 +1969,6 @@ function MySlot:RecoverData(msg, opt)
 
     if not opt.actionOpt.ignoreClickBindings and not IsEmptyTable(msg.clickBinding)
         and self:IsClickBindingSupported() then
-        -- Enum.ClickBindingType.Macro; macros are referenced by index, which the
-        -- macro restore above may have relocated, so remap through macroIdMap.
         local MACRO_TYPE = (Enum and Enum.ClickBindingType and Enum.ClickBindingType.Macro) or 2
         local profile = {}
         for _, c in ipairs(msg.clickBinding) do
@@ -2133,6 +1990,10 @@ function MySlot:RecoverData(msg, opt)
         C_ClickBindings.SetProfileByInfo(profile)
     end
 
+
+    if opt.actionOpt.ignoreCVars == false and not IsEmptyTable(msg.cvar) then
+        self:ApplyCVars(msg.cvar)
+    end
 
     MySlot:Print(L["All slots were restored"])
     MySlot:AnnounceCooldownManagerPending()
@@ -2160,10 +2021,10 @@ function MySlot:Clear(what, opt)
         end
     elseif what == "BINDING" then
         for i = 1, GetNumBindings() do
-            local action, _, key1, key2 = GetBinding(i)
+            local action = GetBinding(i, true)
 
-            for _, key in pairs({ key1, key2 }) do
-                if key then
+            for _, key in pairs({ select(3, GetBinding(i, true)) }) do
+                if key and opt and opt[self:GetBindingKind(key)] then
                     local bindingContext = 1
 
                     if C_KeyBindings and C_KeyBindings.GetBindingContextForAction then
@@ -2179,15 +2040,10 @@ function MySlot:Clear(what, opt)
             self:Print(L["Could not clear the Cooldown Manager layout"])
         end
     elseif what == "CLICKBINDING" then
-        -- Remove all click bindings by committing an empty profile.
-        -- (ResetCurrentProfile reverts to the Blizzard default, which isn't "remove
-        -- all"; SetProfileByInfo is the real save/commit API.)
-        -- SetProfileByInfo is protected in combat, so skip while in combat lockdown.
         if self:IsClickBindingSupported() and not InCombatLockdown() then
             C_ClickBindings.SetProfileByInfo({})
         end
     elseif what == "TALENTLOADOUT" then
-        -- Only the "Myslot" loadouts "Apply talents" created, in every spec.
         local found, err = self:DeleteTalentLoadouts(function(deleted, failed)
             self:Print(L["Deleted %d 'Myslot' talent loadout(s)"]:format(deleted))
             if failed > 0 then
@@ -2197,7 +2053,6 @@ function MySlot:Clear(what, opt)
         if not found then
             self:Print(err)
         elseif found > 0 and pendingTalentDelete then
-            -- Still waiting on the game, one loadout at a time.
             self:Print(L["Deleting %d 'Myslot' talent loadout(s)..."]:format(found))
         end
     end

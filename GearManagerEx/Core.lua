@@ -1,15 +1,5 @@
 local GetAddOnMetadata = GetAddOnMetadata or C_AddOns.GetAddOnMetadata
------------------------------------------------------------
--- Core.lua
---
--- Abin
--- 2013-10-04
------------------------------------------------------------
 
--- ============================================
--- 12.0 兼容修复：背包相关全局函数已被移除，改用 C_Container
--- （原 Deprecated_10_0.lua 中的兼容代码，移植到这里以便独立运行）
--- ============================================
 if not GetContainerItemInfo then
     PickupContainerItem = PickupContainerItem or C_Container.PickupContainerItem
     GetContainerNumSlots = GetContainerNumSlots or C_Container.GetContainerNumSlots
@@ -25,7 +15,6 @@ if not GetContainerItemInfo then
     ContainerIDToInventoryID = ContainerIDToInventoryID or C_Container.ContainerIDToInventoryID
     UseContainerItem = UseContainerItem or C_Container.UseContainerItem
 end
--- ============================================
 
 
 local InCombatLockdown = InCombatLockdown
@@ -45,7 +34,6 @@ local format = format
 local tostring = tostring
 local tinsert = tinsert
 local StaticPopup_Show = StaticPopup_Show
--- 7.2
 function GMGetEquipmentSetInfoByName(name)
     local equipmentSetID = C_EquipmentSet.GetEquipmentSetID(name);
     if equipmentSetID then
@@ -59,66 +47,52 @@ local EquipmentManager_EquipSet = EquipmentManager_EquipSet
 
 local DEFAULT_CHAT_FRAME = DEFAULT_CHAT_FRAME
 
--- ============================================
--- 12.0 兼容修复：手动实现 EquipmentManager_UnpackLocation
--- 原函数在 FrameXML/EquipmentManager.lua 中定义，12.0 版本被移除
--- ============================================
 if not EquipmentManager_UnpackLocation then
     function EquipmentManager_UnpackLocation(location)
         if not location or location <= 0 then
             return nil, nil, nil, nil, nil, nil, nil, nil
         end
         
-        -- 使用 bit32 或 bit 库（WoW 12.0 主要使用 bit32）
         local bitlib = bit32 or bit
         if not bitlib then
             return nil, nil, nil, nil, nil, nil, nil, nil
         end
         
-        -- 位掩码定义（基于 FrameXML/EquipmentManager.lua）
         local ITEM_INVENTORY_LOCATION_PLAYER = 0x1
         local ITEM_INVENTORY_LOCATION_BANK = 0x2
         local ITEM_INVENTORY_LOCATION_BAGS = 0x4
         local ITEM_INVENTORY_LOCATION_VOIDSTORAGE = 0x8
         
-        -- 解析标志位（低4位）
         local player = bitlib.band(location, ITEM_INVENTORY_LOCATION_PLAYER) ~= 0
         local bank = bitlib.band(location, ITEM_INVENTORY_LOCATION_BANK) ~= 0
         local bags = bitlib.band(location, ITEM_INVENTORY_LOCATION_BAGS) ~= 0
         local voidStorage = bitlib.band(location, ITEM_INVENTORY_LOCATION_VOIDSTORAGE) ~= 0
         
-        -- 解析 slot (bits 4-15) - 12位
         local slot = bitlib.band(bitlib.rshift(location, 4), 0xFFF)
         if slot == 0 then slot = nil end
         
-        -- 解析 bag (bits 16-23) - 8位
         local bag = bitlib.band(bitlib.rshift(location, 16), 0xFF)
         if bag == 0 then bag = nil end
         
-        -- 解析 void tab (bits 24-29) - 6位
         local voidTab = bitlib.band(bitlib.rshift(location, 24), 0x3F)
         if voidTab == 0 then voidTab = nil end
         
-        -- 解析 void slot (bits 30-35) - 6位
         local voidSlot = bitlib.band(bitlib.rshift(location, 30), 0x3F)
         if voidSlot == 0 then voidSlot = nil end
         
-        -- 返回：player, bank, bags, voidStorage, slot, bag, voidTab, voidSlot
         return player, bank, bags, voidStorage, slot, bag, voidTab, voidSlot
     end
 end
--- ============================================
 
 local addonName, addon = ...
 _G["GearManagerEx"] = addon
 addon.version = GetAddOnMetadata(addonName, "Version") or "1.0"
 addon.name = LOCALE_zhCN and "一键换装" or "一鍵換裝"
-addon.db = { stripped = {}, showHelms = {}, showCloaks = {}, toolbar = {} } -- Mapped to GearManagerExDB
+addon.db = { stripped = {}, showHelms = {}, showCloaks = {}, toolbar = {} } 
 
 local L = addon.L
 local callbacks = {}
 
--- Extracts item id
 local function GetItemId(bag, slot)
     local lnk
     if slot then
@@ -133,7 +107,6 @@ local function GetItemId(bag, slot)
     end
 end
 
--- Use a container item by id
 local function UseContainerItemById(containers, itemId)
 	if (itemId or 0) <= 0 or InCombatLockdown() then
         return
@@ -144,7 +117,6 @@ local function UseContainerItemById(containers, itemId)
         for slot = 1, GetContainerNumSlots(bag) do
             local id = GetItemId(bag, slot)
             if id == itemId then
-                -- No taint will occur while the bank is open
                 UseContainerItem(bag, slot)
                 return bag, slot
             end
@@ -152,7 +124,6 @@ local function UseContainerItemById(containers, itemId)
     end
 end
 
--- Check whether a set is currently equipped
 local function CheckSetEquipped(name)
     if not name then
         return false
@@ -170,7 +141,6 @@ local function UpdateWornSet(silent)
         equipped[i] = GetItemId(i) or 0
     end
 
-    -- DONEY MOD begin 7.2
     local ids = C_EquipmentSet.GetEquipmentSetIDs()
     for i,id in ipairs(ids) do
         local setName = C_EquipmentSet.GetEquipmentSetInfo(id)
@@ -179,7 +149,6 @@ local function UpdateWornSet(silent)
             break
         end
     end
-    -- DONEY MOD end
 
     if name ~= addon.activeSet then
 		HideDropDownMenu(1)
@@ -188,18 +157,15 @@ local function UpdateWornSet(silent)
         if name then
             local show = addon.db.showHelms[name]
             if type(show) == "number" then
-                --ShowHelm(show == 1)
             end
 
             show = addon.db.showCloaks[name]
             if type(show) == "number" then
-                --ShowCloak(show == 1)
             end
 
             if not silent then addon:Print(format(L["wore set"], name)) end
         end
 
-        -- Notify other addons, if any interested
         addon:OnActiveSetChanged(name, prevName)
     end
 end
@@ -239,7 +205,6 @@ function addon:OnActiveSetChanged(name, prevName)
     end
 end
 
--- Get the current active set info: index, name, icon
 function addon:GetActiveSet()
     if addon.activeId then
         local name, icon = C_EquipmentSet.GetEquipmentSetInfo(addon.activeId)
@@ -247,9 +212,8 @@ function addon:GetActiveSet()
     end
 end
 
--- Moves a set into bank, or take it out of bank
-local BANKS = { -1, 5, 6, 7, 8, 9, 10, 11 } -- Bag id's for bank
-local BAGS = { 0, 1, 2, 3, 4 } -- Bag id's for container
+local BANKS = { -1, 5, 6, 7, 8, 9, 10, 11 } 
+local BAGS = { 0, 1, 2, 3, 4 } 
 function addon:BankSet(name, deposit)
     if addon.bankOpened and type(name) == "string" then
         local setids = GetEquipmentSetItemIDs(name)
@@ -268,7 +232,6 @@ function addon:BankSet(name, deposit)
     end
 end
 
--- Bind a set to a talent group
 function addon:BindSetToTalent(setId, talentId)
 	local numSpecs = GetNumSpecializations();
 	if talentId < 1 or talentId > numSpecs then
@@ -286,7 +249,6 @@ function addon:BindSetToTalent(setId, talentId)
     end
 end
 
--- Directly save a set
 function addon:ResaveSet(setID)
     if type(setID) == "number" then
         local name, icon = C_EquipmentSet.GetEquipmentSetInfo(setID)
@@ -380,7 +342,6 @@ function addon:DeleteSet(setID)
     end
 end
 
--- Equip a set by index
 function addon:EquipSetByIndex(id)
 	if not InCombatLockdown() and type(id) == "number" then
         local ids = C_EquipmentSet.GetEquipmentSetIDs()
@@ -402,7 +363,6 @@ function addon:IsCloakShownForSet(name)
     end
 end
 
--- Toggle show/hide helm of a set
 function addon:ToggleShowHelm(name)
     if type(name) ~= "string" or not GetEquipmentSetInfoByName(name) then
         return
@@ -416,7 +376,6 @@ function addon:ToggleShowHelm(name)
     end
 end
 
--- Toggle show/hide cloak of a set
 function addon:ToggleShowCloak(name)
     if type(name) ~= "string" or not GetEquipmentSetInfoByName(name) then
         return
@@ -430,7 +389,6 @@ function addon:ToggleShowCloak(name)
     end
 end
 
--- The background message handler frame
 local needEquipSet, needCheck, updateElapsed
 local frame = CreateFrame("Frame")
 addon.frame = frame
@@ -440,8 +398,6 @@ frame:RegisterEvent("PLAYER_LOGIN")
 frame:RegisterEvent("PLAYER_ENTERING_WORLD")
 frame:RegisterEvent("BANKFRAME_OPENED")
 frame:RegisterEvent("BANKFRAME_CLOSED")
---frame:RegisterEvent("ACTIVE_TALENT_GROUP_CHANGED")
---frame:RegisterEvent("PLAYER_SPECIALIZATION_CHANGED")
 frame:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
 frame:RegisterEvent("EQUIPMENT_SETS_CHANGED")
 
@@ -453,9 +409,6 @@ frame:SetScript("OnEvent", function(self, event, id)
 
         addon.db = GearManagerExDB
 
-        --if type(addon.db.talentBind) ~= "table" then
-        --    addon.db.talentBind = {}
-        --end
 
         if type(addon.db.showHelms) ~= "table" then
             addon.db.showHelms = {}
@@ -479,7 +432,6 @@ frame:SetScript("OnEvent", function(self, event, id)
         addon.bankOpened = nil
 		HideDropDownMenu(1)
     elseif event == "PLAYER_ENTERING_WORLD" then
-        -- 检测是否转换原来的配置
         if addon.db.talentBind then
             local specs = GetNumSpecializations()
             local found
@@ -504,7 +456,7 @@ frame:SetScript("OnEvent", function(self, event, id)
         needCheck = "login"
         self:Show()
     elseif event == "PLAYER_EQUIPMENT_CHANGED" then
-        needCheck = 1 -- Highly concurrent events, use post-processing to avoid performance drop...
+        needCheck = 1 
     elseif event == "EQUIPMENT_SETS_CHANGED" then
         local name
         for name in pairs(addon.db.showHelms) do
@@ -536,7 +488,6 @@ frame:SetScript("OnUpdate", function(self, elapsed)
     end
 end)
 
--- Prompt the player that he can right-click a set for more operations
 hooksecurefunc("GearSetButton_OnEnter", function(self)
     if type(self.name) == "string" and self.name ~= "" and GameTooltipTextLeft1:GetText() == self.name then
         GameTooltip:AddLine(L["tooltip prompt"], 0, 1, 0, 1)
@@ -544,9 +495,6 @@ hooksecurefunc("GearSetButton_OnEnter", function(self)
     end
 end)
 
-------------------------------------------------------------
--- Binding texts
-------------------------------------------------------------
 
 BINDING_HEADER_GEARMANAGEREX_TITLE = addon.name
 BINDING_NAME_GEARMANAGEREX_QUICKSTRIP = L["quick strip"]
@@ -562,12 +510,10 @@ BINDING_NAME_GEARMANAGEREX_WEARSET9 = L["wear set"].." 9"
 BINDING_NAME_GEARMANAGEREX_WEARSET10 = L["wear set"].." 10"
 
 function GearManagerEx_Toggle(noCreate)
-    -- 关闭
     if PaperDollFrame.EquipmentManagerPane:IsVisible() then
         ToggleCharacter("PaperDollFrame")
         return
     end
-    -- 打开
     if not PaperDollFrame:IsVisible() then
         ToggleCharacter("PaperDollFrame");
     end
@@ -577,29 +523,22 @@ function GearManagerEx_Toggle(noCreate)
     RunOnNextFrame(function()
         PaperDollFrame_SetSidebar(PaperDollSidebarTab3, PaperDollSidebarTab3:GetID())
         if not noCreate then
-            --from GearSetButton_OnClick
             GearManagerPopupFrame:Show();
             PaperDollFrame.EquipmentManagerPane.selectedSetName = nil;
             PaperDollFrame_ClearIgnoredSlots();
             PaperDollEquipmentManagerPane_Update(true);
-            -- Ignore shirt and tabard by default
             PaperDollFrame_IgnoreSlot(4);
             PaperDollFrame_IgnoreSlot(19);
-            --PaperDollFrame_IgnoreSlot(16); --7.0 ignore weapons
-            --PaperDollFrame_IgnoreSlot(17);
             StaticPopup_Hide("CONFIRM_SAVE_EQUIPMENT_SET");
             StaticPopup_Hide("CONFIRM_OVERWRITE_EQUIPMENT_SET");
-            --GearSetButton_OnClick(_empty_table); --taint?
         end
     end)
 end
 
---绑定专精到套装时，从惩戒或神圣切换防护时，不是把双手武器与盾牌交换，而是放到第一个位置，很烦
 do
     local curr, avail, rev = {}, {}, {}
     local slots = {16, 17}
 
-    -- 用 GetInventoryItemsForSlot 查找主手副手可能的装备位置
     local function findLocationsForSlots()
         wipe(avail)
         wipe(rev)
@@ -610,7 +549,6 @@ do
             local player, bank, bags, void, slot, bag = EquipmentManager_UnpackLocation(loc);
             if bags and slot and bag then
                 local link = GetContainerItemLink(bag, slot)
-                -- 12.0 修复：添加 nil 检查，防止空槽位导致 table index is nil
                 if link then
                     rev[link] = loc
                 end
@@ -618,7 +556,6 @@ do
         end
     end
 
-    -- 在背包里查找被换下来的装备
     local function findInBag()
         for bag = 0, NUM_BAG_SLOTS do
             for slot = 1, GetContainerNumSlots(bag) do
@@ -631,22 +568,18 @@ do
         end
     end
 
-    -- 查看被换上去的装备的原来位置是否有空位
     local function findAndSwapItem()
         for _, invSlot in ipairs(slots) do
             local link = GetInventoryItemLink("player", invSlot)
             local loc = link and rev[link]
             if loc then
                 local player, bank, bags, void, slot, bag = EquipmentManager_UnpackLocation(loc);
-                -- 换上来的装备原来在背包里，看看那个位置现在是不是空的
                 if bags and bag and slot then
                     if GetContainerItemLink(bag, slot) == nil then
-                        --print(link .. "'s spot is empty")
-                        local cbag, cslot, foundlink = findInBag(curr) --从背包里找第一个被换下来的装备，无论 GetInsertItemsLeftToRight 如何都是从前往后放的
+                        local cbag, cslot, foundlink = findInBag(curr) 
                         if cbag and cslot then
                             PickupContainerItem(cbag, cslot)
                             PickupContainerItem(bag, slot)
-                            --U1Message(format("put %s from %d, %d to %d, %d", link, cbag, cslot, bag, slot))
                             break
                         end
                     end

@@ -1,9 +1,3 @@
--- a labeled slider with a number box. holding shift while changing the number
--- goes past the limits of controls that have softLimits.
---
--- sliderWithCheck is the same control with a check box in place of the label's
--- left edge. the check has its own get and set under def.check. while it is off
--- the slider is dimmed, and keeps its value for when it is turned back on
 
 local _, Addon = ...
 
@@ -13,8 +7,6 @@ local function readLimits(control)
     return menu:Resolve(def.min) or 0, menu:Resolve(def.max) or 100
 end
 
--- a slider can't be changed while its check is off, or when its limits leave
--- nothing to choose between
 local function isEnabled(control)
     if control.CheckButton and not control.checked then
         return false
@@ -52,7 +44,6 @@ local function refresh(control)
         refreshChecked(control)
     end
 
-    -- never rewrite the number while it is being typed
     if control.ValueInput:HasFocus() then
         return
     end
@@ -68,11 +59,9 @@ local function refresh(control)
     control.value = value
     control.limitMin, control.limitMax = minValue, maxValue
 
-    -- a soft limit can be passed with shift, so there is still a choice
     control.noRange = not control.def.softLimits and maxValue <= minValue
     updateEnabled(control)
 
-    -- a value past a soft limit was put there on purpose, so show it
     if control.def.softLimits then
         minValue = math.min(minValue, value)
         maxValue = math.max(maxValue, value)
@@ -93,8 +82,6 @@ local function setValue(control, value)
 
         control.Slider:SetValue(value)
 
-        -- typing a number one digit at a time passes through values that get
-        -- limited, so leave the box alone until the user is done with it
         if not control.ValueInput:HasFocus() then
             control.ValueInput:SetText(value)
         end
@@ -110,12 +97,12 @@ local function setMinMaxValues(control, minValue, maxValue)
     control.Slider:SetValue(Clamp(control.Slider:GetValue(), minValue, maxValue))
 end
 
-local function trySetValue(control, value)
+local function trySetValue(control, value, limitBreak)
     if not isEnabled(control) then
         return
     end
 
-    if control.def.softLimits and IsShiftKeyDown() then
+    if control.def.softLimits and limitBreak then
         if value < control.minValue then
             setMinMaxValues(control, value, control.maxValue)
         elseif value > control.maxValue then
@@ -128,7 +115,9 @@ end
 
 local function step(control, direction)
     if control.def then
-        trySetValue(control, control.value + direction * (control.def.step or 1))
+        local value = control.value + direction * (control.def.step or 1)
+
+        trySetValue(control, tonumber(format('%.4f', value)), IsShiftKeyDown())
     end
 end
 
@@ -139,7 +128,6 @@ end
 local function onEnter(region)
     local control = region.control
 
-    -- the bar may have changed since the menu last looked
     if control.def then
         refresh(control)
     end
@@ -167,7 +155,6 @@ local function hitbox_OnClick(hitbox)
     hitbox.control.CheckButton:Click()
 end
 
--- the hitbox covers the check box, so highlight it by hand
 local function hitbox_OnEnter(hitbox)
     hitbox.control.CheckButton:LockHighlight()
     onEnter(hitbox)
@@ -228,7 +215,7 @@ local function input_OnTextChanged(input, isUserInput)
         local value = tonumber(input:GetText())
 
         if value ~= nil then
-            trySetValue(control, value)
+            trySetValue(control, value, true)
         end
     end
 end
@@ -283,8 +270,6 @@ local function createInput(control)
     return input
 end
 
--- the label, number box and, for controls with a check, the check box and the
--- hitbox over it
 local function createHeader(control, withCheck)
     local label = control:CreateFontString(nil, 'ARTWORK', 'GameFontHighlight')
     label:SetJustifyH('LEFT')
@@ -292,7 +277,6 @@ local function createHeader(control, withCheck)
 
     if not withCheck then
         label:SetJustifyV('BOTTOM')
-        -- the height comes from one line of text, so measure it before there is any
         label:SetText('X')
         label:SetHeight(label:GetStringHeight())
         label:SetPoint('TOPLEFT', 2, -4)
@@ -313,14 +297,10 @@ local function createHeader(control, withCheck)
     label:SetPoint('LEFT', checkbox, 'RIGHT', 3, 0)
 
     control.ValueInput = createInput(control)
-    -- centered on the check box, which is taller than the number
     control.ValueInput:SetPoint('RIGHT', control, 'TOPRIGHT', -4, -checkbox:GetHeight() / 2)
 
-    -- the label ends where the number starts
     label:SetPoint('RIGHT', control.ValueInput, 'LEFT', -4, 0)
 
-    -- an invisible button over the check box and label, so the label is
-    -- clickable too
     local hitbox = CreateFrame('Button', nil, control)
     hitbox:SetPoint('TOPLEFT', checkbox)
     hitbox:SetPoint('BOTTOM', checkbox)
@@ -383,7 +363,6 @@ local function release(control)
 end
 
 local function getEditBox(control)
-    -- a disabled number can't take focus
     if not isEnabled(control) then
         return nil
     end

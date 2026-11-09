@@ -1,38 +1,16 @@
---[[
 
-	This file is part of 'AceGUI-3.0: SFX Widgets', an add-on for World of Warcraft. For bug reports,
-	documentation and license information, visit https://github.com/SFX-WoW/AceGUI-3.0_SFX-Widgets.
-
-	* File...: SFX-Info-URL.lua
-	* Author.: StormFX
-
-]]
-
-----------------------------------------
--- Locals
----
 
 local Type, Version = "SFX-Info-URL", 2
 local AceGUI = LibStub and LibStub("AceGUI-3.0", true)
 
--- Exit if a current or newer version is loaded.
 if not AceGUI or (AceGUI:GetWidgetVersion(Type) or 0) >= Version then return end
 
-----------------------------------------
--- Lua API
----
 
 local max, pairs = math.max, pairs
 
-----------------------------------------
--- WoW API
----
 
 local CreateFrame, UIParent = CreateFrame, UIParent
 
-----------------------------------------
--- Locales
----
 
 local L = {
 	["Click to select this text."] = "Click to select this text.",
@@ -47,47 +25,28 @@ local L = {
 local Locale = GetLocale()
 
 if Locale == "deDE" then
---@localization(locale="deDE", format="lua_additive_table", namespace="Info-URL", handle-unlocalized="ignore")@
 elseif Locale == "esES" or Locale == "esMX" then
---@localization(locale="esES", format="lua_additive_table", namespace="Info-URL", handle-unlocalized="ignore")@
 elseif Locale == "frFR" then
---@localization(locale="frFR", format="lua_additive_table", namespace="Info-URL", handle-unlocalized="ignore")@
 elseif Locale == "itIT" then
---@localization(locale="itIT", format="lua_additive_table", namespace="Info-URL", handle-unlocalized="ignore")@
 elseif Locale == "koKR" then
---@localization(locale="koKR", format="lua_additive_table", namespace="Info-URL", handle-unlocalized="ignore")@
 elseif Locale == "ptBR" then
---@localization(locale="ptBR", format="lua_additive_table", namespace="Info-URL", handle-unlocalized="ignore")@
 elseif Locale == "ruRU" then
---@localization(locale="ruRU", format="lua_additive_table", namespace="Info-URL", handle-unlocalized="ignore")@
 elseif Locale == "zhCN" then
---@localization(locale="zhCN", format="lua_additive_table", namespace="Info-URL", handle-unlocalized="ignore")@
 elseif Locale == "zhTW" then
---@localization(locale="zhTW", format="lua_additive_table", namespace="Info-URL", handle-unlocalized="ignore")@
 end
 
-----------------------------------------
--- Strings
----
 
 local KEY_COPY = "|cffffcc00"..L["CTRL+C"].."|r"
 local KEY_EXIT = "|cffffcc00"..L["ESC"].."|r"
 local TXT_COPY = (L["Press %s to copy."]):format(KEY_COPY)
 local TXT_EXIT = (L["Press %s to cancel."]):format(KEY_EXIT)
 
-----------------------------------------
--- Tooltip
----
 
 local Tooltip = CreateFrame("GameTooltip", "SFX-Widgets-Tooltip", UIParent, "GameTooltipTemplate")
 
-----------------------------------------
--- EditBox
----
 
 local EditBox
 
--- EditBox:OnEnter()
 local function EditBox_OnEnter(self)
 	Tooltip:SetOwner(self, "ANCHOR_TOPRIGHT")
 	Tooltip:SetText(L["Copy"])
@@ -96,18 +55,15 @@ local function EditBox_OnEnter(self)
 	Tooltip:Show()
 end
 
--- EditBox:OnLeave()
 local function EditBox_OnLeave()
 	Tooltip:Hide()
 end
 
--- EditBox:OnFocusGained()
 local function EditBox_OnFocusGained(self)
 	self:HighlightText()
 	self:SetCursorPosition(0)
 end
 
--- EditBox:OnFocusLost()
 local function EditBox_OnFocusLost(self)
 	if self.obj then
 		self.obj.Info:Show()
@@ -117,7 +73,6 @@ local function EditBox_OnFocusLost(self)
 	self:Hide()
 end
 
--- EditBox:OnTextChanged()
 local function EditBox_OnTextChanged(self)
 	local Text = (self:GetParent()).Value or ""
 
@@ -125,14 +80,9 @@ local function EditBox_OnTextChanged(self)
 	EditBox_OnFocusGained(self)
 end
 
-----------------------------------------
--- Button
----
 
--- Storage
 local Buttons = {}
 
--- Button:OnEnter()
 local function Button_OnEnter(self)
 	Tooltip:SetOwner(self, "ANCHOR_TOPRIGHT")
 	Tooltip:SetText(L["Select"])
@@ -140,14 +90,11 @@ local function Button_OnEnter(self)
 	Tooltip:Show()
 end
 
--- Button:OnLeave()
 local function Button_OnLeave()
 	Tooltip:Hide()
 end
 
--- Button:OnClick()
 local function Button_OnClick(self)
-	-- Explicit Call
 	EditBox:ClearFocus()
 	EditBox:SetParent(self)
 
@@ -171,16 +118,10 @@ local function Button_OnClick(self)
 	Info:Hide()
 end
 
-----------------------------------------
--- Widget Methods
----
 
 local Methods = {
 
-	-- Widget:OnAcquire()
-	-- Fires when the widget is initialized.
 	OnAcquire = function(self)
-		-- Reset the widget.
 		self:SetDisabled(true)
 		self:SetLabel()
 		self:SetColon()
@@ -188,15 +129,11 @@ local Methods = {
 		self:SetFullWidth(true)
 	end,
 
-	-- Widget:SetDisabled()
-	-- Toggles the ability to copy the right text.
 	SetDisabled = function(self, Disabled)
 		self.disabled = Disabled
 		local Info = self.Info
 
-		-- Disable Copy
 		if Disabled then
-			-- Cache the button.
 			local Button = self.Button
 
 			if Button then
@@ -210,9 +147,7 @@ local Methods = {
 
 			Info:SetTextColor(1, 1, 1)
 
-		-- Enable Copy
 		else
-			-- Set up the EditBox.
 			if not EditBox then
 				EditBox = CreateFrame("EditBox", "AceGUI-3.0_SFX-InfoRow_EditBox", self.frame, "BackdropTemplate")
 				EditBox:SetAutoFocus(true)
@@ -240,7 +175,6 @@ local Methods = {
 				EditBox:Hide()
 			end
 
-			-- Set up a Button.
 			local Button = self.Button
 
 			if not Button then
@@ -268,8 +202,6 @@ local Methods = {
 		end
 	end,
 
-	-- Widget:SetLabel()
-	-- Sets the text of the Label field.
 	SetLabel = function(self, Text)
 		Text = Text or ""
 		self.Label:SetText(Text)
@@ -279,20 +211,14 @@ local Methods = {
 		end
 	end,
 
-	-- :Widget:SetColon()
-	-- Sets the column separator.
 	SetColon = function(self, Text)
 		self.Colon:SetText(Text or ":")
 	end,
 
-	-- Widget:GetText()
-	-- Returns the text of the Info field.
 	GetText = function(self)
 		return self.Info:GetText() or ""
 	end,
 
-	-- Widget:SetText()
-	-- Sets the text of the Info field.
 	SetText = function(self, Text)
 		Text = Text or ""
 
@@ -303,21 +229,12 @@ local Methods = {
 		self:SetHeight(Height)
 	end,
 
-	-- Unused Methods
-	-- OnRelease = nil,
-	-- OnHeightSet = nil,
-	-- OnWidthSet = nil,
 }
 
-----------------------------------------
--- Constructor
----
 
 local function Constructor()
-	-- Container Frame
 	local Frame = CreateFrame("Frame", nil, UIParent)
 
-	-- Label: Left Text
 	local Label = Frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 	Label:SetPoint("TOPLEFT", Frame, "TOPLEFT")
 	Label:SetPoint("BOTTOM", Frame, "BOTTOM")
@@ -325,7 +242,6 @@ local function Constructor()
 	Label:SetJustifyH("RIGHT")
 	Label:SetJustifyV("TOP")
 
-	-- Colon: Column Separator
 	local Colon = Frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 	Colon:SetPoint("TOPLEFT", Label, "TOPRIGHT")
 	Colon:SetPoint("BOTTOM", Frame, "BOTTOM")
@@ -333,7 +249,6 @@ local function Constructor()
 	Colon:SetJustifyH("LEFT")
 	Colon:SetJustifyV("TOP")
 
-	-- Info: Right Text
 	local Info = Frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 	Info:SetPoint("TOPLEFT", Colon, "TOPRIGHT")
 	Info:SetPoint("BOTTOMRIGHT", Frame, "BOTTOMRIGHT")
@@ -343,7 +258,6 @@ local function Constructor()
 	local Widget = {
 		type  = Type,
 		frame = Frame,
-		--num = AceGUI:GetNextWidgetNum(Type),
 
 		Label = Label,
 		Colon = Colon,

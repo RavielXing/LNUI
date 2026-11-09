@@ -1,34 +1,15 @@
-﻿-- Pawn by Vger-Azjol-Nerub
--- www.vgermods.com
--- © 2006-2026 Travis Spomer.  This mod is released under the Creative Commons Attribution-NonCommercial-NoDerivs 3.0 license.
--- See Readme.md for more information.
-
---
--- UI strings
-------------------------------------------------------------
+﻿
 
 local L
 
 
-------------------------------------------------------------
--- Master table of stats
-------------------------------------------------------------
 
--- For conciseness
 L = PawnLocal.Stats
 
 PawnStatNormal = 1
 PawnStatUnignorable = 2
 PawnStatItemType = 3
 
--- The master list of all stats that Pawn supports.
--- First column is the friendly translated name of the stat.
--- Second column is the Pawn name of the stat; this can't be translated.
--- Third column is the description of the stat; if not present, then it won't show up on the Values tab.
--- Fourth column is true if the stat can't be ignored.
--- Fifth column is an optional chunk of text instead of the "1 ___ is worth:" prompt.
--- Sixth column is optional, and determines which versions of WoW the stat shows up in.
--- If only a name is present, the row becomes an uneditable header in the UI and is otherwise ignored.
 local PawnStatsUnfiltered =
 {
 	{STAT_CATEGORY_ATTRIBUTES},
@@ -44,10 +25,10 @@ local PawnStatsUnfiltered =
 	{ITEM_MOD_HIT_SPELL_RATING_SHORT, "SpellHitRating", L.SpellHitInfo, PawnStatNormal, nil, { PawnStatClassic = true, PawnStatBurningCrusade = true }},
 	{L.Crit, "CritRating", L.CritInfo},
 	{ITEM_MOD_CRIT_SPELL_RATING_SHORT, "SpellCritRating", L.SpellCritInfo, PawnStatNormal, nil, { PawnStatClassic = true, PawnStatBurningCrusade = true }},
-	{STAT_HASTE, "HasteRating", L.HasteInfo, PawnStatNormal}, -- Classic is SoD only
-	{ITEM_MOD_HASTE_SPELL_RATING_SHORT or (STAT_HASTE .. " (" .. PLAYERSTAT_SPELL_COMBAT .. ")"), "SpellHasteRating", L.HasteInfo, PawnStatNormal, nil, { PawnStatClassic = true, PawnStatBurningCrusade = true }}, -- Classic is SoD only
+	{STAT_HASTE, "HasteRating", L.HasteInfo, PawnStatNormal}, 
+	{ITEM_MOD_HASTE_SPELL_RATING_SHORT or (STAT_HASTE .. " (" .. PLAYERSTAT_SPELL_COMBAT .. ")"), "SpellHasteRating", L.HasteInfo, PawnStatNormal, nil, { PawnStatClassic = true, PawnStatBurningCrusade = true }}, 
 	{ITEM_MOD_ARMOR_PENETRATION_RATING_SHORT, "ArmorPenetration", L.ArmorPenetrationInfo, PawnStatNormal, nil, { PawnStatBurningCrusade = true, PawnStatWrath = true }},
-	{ITEM_MOD_EXPERTISE_RATING_SHORT, "ExpertiseRating", L.ExpertiseInfo, PawnStatNormal, nil, { PawnStatClassic = true, PawnStatForever = true, PawnStatBurningCrusade = true, PawnStatWrath = true, PawnStatCataclysm = true, PawnStatMists = true }}, -- Classic is SoD only
+	{ITEM_MOD_EXPERTISE_RATING_SHORT, "ExpertiseRating", L.ExpertiseInfo, PawnStatNormal, nil, { PawnStatClassic = true, PawnStatForever = true, PawnStatBurningCrusade = true, PawnStatWrath = true, PawnStatCataclysm = true, PawnStatMists = true }}, 
 	{ITEM_MOD_SPELL_PENETRATION_SHORT, "SpellPenetration", L.SpellPenetrationInfo, PawnStatNormal, nil, { PawnStatClassic = true, PawnStatForever = true, PawnStatBurningCrusade = true, PawnStatWrath = true, PawnStatCataclysm = true }},
 	{STAT_MASTERY, "MasteryRating", L.MasteryInfo, PawnStatNormal, nil, { PawnStatCataclysm = true, PawnStatMists = true, PawnStatDraenor = true, PawnStatLegion = true, PawnStatBattle = true, PawnStatMainline = true }},
 	{ITEM_MOD_CR_MULTISTRIKE_SHORT, "Multistrike", L.MultistrikeInfo, PawnStatNormal, nil, { PawnStatDraenor = true }},
@@ -63,7 +44,7 @@ local PawnStatsUnfiltered =
 	{ITEM_MOD_PARRY_RATING_SHORT , "ParryRating", L.ParryInfo, PawnStatNormal, nil, { PawnStatClassic = true, PawnStatForever = true, PawnStatBurningCrusade = true, PawnStatWrath = true, PawnStatCataclysm = true, PawnStatMists = true }},
 	{ITEM_MOD_BLOCK_RATING_SHORT, "BlockRating", L.BlockRatingInfo, PawnStatNormal, nil, { PawnStatClassic = true, PawnStatForever = true, PawnStatBurningCrusade = true, PawnStatWrath = true, PawnStatCataclysm = true }},
 	{ITEM_MOD_BLOCK_VALUE_SHORT, "BlockValue", L.BlockValueInfo, PawnStatNormal, nil, { PawnStatClassic = true, PawnStatForever = true, PawnStatBurningCrusade = true, PawnStatWrath = true }},
-	{ITEM_MOD_PVP_POWER_SHORT, "SpellPenetration", L.PvPPowerInfo, PawnStatNormal, nil, { PawnStatMists = true }}, -- SpellPenetration isn't a typo; that's how Pawn tracked PVP power in Mists
+	{ITEM_MOD_PVP_POWER_SHORT, "SpellPenetration", L.PvPPowerInfo, PawnStatNormal, nil, { PawnStatMists = true }}, 
 	{ITEM_MOD_RESILIENCE_RATING_SHORT, "ResilienceRating", L.ResilienceInfo, PawnStatNormal, nil, { PawnStatBurningCrusade = true, PawnStatWrath = true, PawnStatCataclysm = true, PawnStatMists = true }},
 
 	{L.Sockets, nil, nil, nil, nil, { PawnStatBurningCrusade = true, PawnStatWrath = true, PawnStatCataclysm = true, PawnStatMists = true }},
@@ -150,7 +131,6 @@ local PawnStatsUnfiltered =
 	{L.SpeedBaseline, "SpeedBaseline", L.SpeedBaselineInfo, PawnStatUnignorable, L.SpeedBaselineIs},
 }
 
--- Filter this list based on expansion level.
 local i, Stat
 PawnStats = {}
 
@@ -172,20 +152,12 @@ for i, Stat in pairs(PawnStatsUnfiltered) do
 end
 
 
-------------------------------------------------------------
--- UI strings
-------------------------------------------------------------
 
--- For conciseness
 L = PawnLocal.UI
 
 
--- Translation note: All of the strings ending in _Text should be translated; those will show up in the UI.  The strings ending
--- in _Tooltip are only used in tooltips, and can be safely left out.  If you don't want to translate them right now, delete those
--- lines or set them to nil, and Pawn won't show tooltips for those UI elements.
 
 
--- Configuration UI
 PawnUITabLabels =
 {
 	L.ScaleTab,
@@ -197,25 +169,23 @@ PawnUITabLabels =
 	L.AboutTab,
 }
 
-PawnUIHeaders = -- (%s is the name of the current scale)
+PawnUIHeaders = 
 {
-	L.ScaleHeader, -- Scale tab
-	L.ValuesHeader, -- Values tab
-	L.CompareHeader, -- Compare tab
-	L.GemsHeader, -- Gems tab
-	L.OptionsHeader, -- Options tab
-	L.HelpHeader, -- Getting Started tab
-	L.AboutHeader, -- About tab
+	L.ScaleHeader, 
+	L.ValuesHeader, 
+	L.CompareHeader, 
+	L.GemsHeader, 
+	L.OptionsHeader, 
+	L.HelpHeader, 
+	L.AboutHeader, 
 }
 
--- Configuration UI, Scale selector
 PawnUIFrame_ScaleSelector_Header_Text = L.ScaleSelectorHeader
 PawnUIFrame_ScaleSelector_NoneWarning_Text = L.ScaleSelectorNoneWarning
 PawnUIFrame_ShowScaleCheck_Label_Text = L.ScaleSelectorShowScale
 PawnUIFrame_ShowScaleCheck_Tooltip = L.ScaleSelectorShowScaleTooltip
 PawnUIFrame_ScaleSelector_ShowingSuggestionsFor_Text = L.ScaleSelectorShowingSuggestionsFor
 
--- Configuration UI, Scale tab
 PawnUIFrame_ScalesWelcomeLabel_Text = L.ScaleWelcome
 
 PawnUIFrame_RenameScaleButton_Text = L.ScaleRename
@@ -252,7 +222,6 @@ PawnUIFrame_AutoSelectScalesOffButton_Text = L.ScaleAutoOff
 PawnUIFrame_AutoSelectScalesOffButton_Subtext = L.ScaleAutoOff2
 PawnUIFrame_AutoSelectScalesOffButton_Tooltip = L.ScaleAutoOffTooltip
 
--- Configuration UI, Values tab
 PawnUIFrame_ValuesWelcomeLabel_NormalText = L.ValuesWelcome
 PawnUIFrame_ValuesWelcomeLabel_NoScalesText = L.ValuesWelcomeNoScales
 PawnUIFrame_ValuesWelcomeLabel_ReadOnlyScaleText = L.ValuesWelcomeReadOnly
@@ -267,9 +236,8 @@ PawnUIFrame_NoUpgradesCheck_Tooltip = L.ValuesDoNotShowUpgradesTooltip
 PawnUIFrame_NormalizeValuesCheck_Text = L.ValuesNormalize
 PawnUIFrame_NormalizeValuesCheck_Tooltip = L.ValuesNormalizeTooltip
 
--- Configuration UI, Compare tab
-PawnUIFrame_VersusHeader_Text = L.CompareVersus -- Short for "versus."  Appears between the names of the two items.
-PawnUIFrame_VersusHeader_NoItem = L.CompareSlotEmpty -- Text displayed next to empty item slots.
+PawnUIFrame_VersusHeader_Text = L.CompareVersus 
+PawnUIFrame_VersusHeader_NoItem = L.CompareSlotEmpty 
 
 PawnUIFrame_CompareMissingItemInfo_TextRight = L.CompareWelcomeRight
 
@@ -281,7 +249,6 @@ PawnUIFrame_BestItemsHeader_Text = L.CompareYourBest
 PawnUIFrame_CompareSwapButton_Text = L.CompareSwap
 PawnUIFrame_CompareSwapButton_Tooltip = L.CompareSwapTooltip
 
--- Configuration UI, Gems tab
 PawnUIFrame_GemsHeaderLabel_Text = L.GemsWelcome
 
 PawnUIFrame_BestGemsRadio_Text = L.GemsShowBest
@@ -291,7 +258,6 @@ PawnUIFrame_GemsForItemLevelRadio_Tooltip = L.GemsShowForItemLevelTooltip
 PawnUIFrame_GemQualityLevelBox_Label = L.GemsQualityLevel
 PawnUIFrame_GemQualityLevelBox_Tooltip = L.GemsQualityLevelTooltip
 
--- Configuration UI, Options tab
 PawnUIFrame_OptionsHeaderLabel_Text = L.OptionsWelcome
 
 PawnUIFrame_TooltipOptionsHeaderLabel_Text = L.OptionsTooltipHeader
@@ -323,8 +289,8 @@ PawnUIFrame_UpgradeTrackingOnRadio_Text = L.OptionsUpgradeTrackingOn
 PawnUIFrame_UpgradeTrackingOnRadio_Tooltip = L.OptionsUpgradeTrackingOnTooltip
 PawnUIFrame_IgnoreGemsWhileLevelingCheck_Text = L.OptionsIgnoreGemsWhileLevelingCheck
 PawnUIFrame_IgnoreGemsWhileLevelingCheck_Tooltip = L.OptionsIgnoreGemsWhileLevelingCheckTooltip
-PawnUIFrame_IgnoreItemUpgradesCheck_Text = L.OptionsIgnoreItemUpgradesCheck -- unused currently
-PawnUIFrame_IgnoreItemUpgradesCheck_Tooltip = L.OptionsIgnoreItemUpgradesCheckTooltip -- unused currently
+PawnUIFrame_IgnoreItemUpgradesCheck_Text = L.OptionsIgnoreItemUpgradesCheck 
+PawnUIFrame_IgnoreItemUpgradesCheck_Tooltip = L.OptionsIgnoreItemUpgradesCheckTooltip 
 
 PawnUIFrame_AdvisorOptionsHeaderLabel_Text = L.OptionsAdvisorHeader
 PawnUIFrame_ShowBagUpgradeAdvisorCheck_Text = L.OptionsBagUpgradeAdvisor
@@ -357,26 +323,22 @@ PawnUIFrame_ShowItemIDsCheck_Tooltip = L.OptionsItemIDsTooltip
 PawnUIFrame_ResetUpgradesButton_Text = L.OptionsResetUpgrades
 PawnUIFrame_ResetUpgradesButton_Tooltip = L.OptionsResetUpgradesTooltip
 
--- Configuration UI, Help tab
 PawnUIFrame_GettingStartedLabel_Text = L.HelpText
 
--- Configuration UI, About tab
 PawnUIFrame_AboutHeaderLabel_Text = format(PETITION_CREATOR, "Vger-Azjol-Nerub")
 PawnUIFrame_AboutVersionLabel_Text = L.AboutVersion
-PawnUIFrame_AboutTranslationLabel_Text = L.AboutTranslation -- Translators: credit yourself here... "Klingon translation by Stovokor"
+PawnUIFrame_AboutTranslationLabel_Text = L.AboutTranslation 
 PawnUIFrame_ReadmeLabel_Text = L.AboutReadme
 PawnUIFrame_WebsiteLabel_Text = L.AboutWebsite
 PawnUIFrame_MrRobotLabel_Text = L.AboutMrRobot
 
--- Interface Options page
 PawnInterfaceOptionsFrame_OptionsHeaderLabel_Text = L.InterfaceOptionsWelcome
 PawnInterfaceOptionsFrame_OptionsSubHeaderLabel_Text = L.InterfaceOptionsBody
 
--- Bindings UI
 BINDING_HEADER_PAWN = "Pawn"
-BINDING_NAME_PAWN_TOGGLE_UI = L.KeyBindingShowUI -- Show or hide the Pawn UI
-PAWN_TOGGLE_UI_DEFAULT_KEY = "P" -- Default key to assign to this command
-BINDING_NAME_PAWN_COMPARE_LEFT = L.KeyBindingCompareItemLeft -- Set the currently hovered item to be the left-side Compare item
-PAWN_COMPARE_LEFT_DEFAULT_KEY = "[" -- Default key to assign to this command
-BINDING_NAME_PAWN_COMPARE_RIGHT = L.KeyBindingCompareItemRight -- Set the currently hovered item to be the right-side Compare item
-PAWN_COMPARE_RIGHT_DEFAULT_KEY = "]" -- Default key to assign to this command
+BINDING_NAME_PAWN_TOGGLE_UI = L.KeyBindingShowUI 
+PAWN_TOGGLE_UI_DEFAULT_KEY = "P" 
+BINDING_NAME_PAWN_COMPARE_LEFT = L.KeyBindingCompareItemLeft 
+PAWN_COMPARE_LEFT_DEFAULT_KEY = "[" 
+BINDING_NAME_PAWN_COMPARE_RIGHT = L.KeyBindingCompareItemRight 
+PAWN_COMPARE_RIGHT_DEFAULT_KEY = "]" 

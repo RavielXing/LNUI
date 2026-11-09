@@ -3,23 +3,20 @@ local L = rematch.localization
 local C = rematch.constants
 local settings = rematch.settings
 
-local updates = {} -- functions indexed by button name to update button's state/content
-local preClicks = {} -- functions indexed by button name to modify attributes/behavior before a click
-local tooltips = {} -- functions indexed by button name to show a tooltip
+local updates = {} 
+local preClicks = {} 
+local tooltips = {} 
 
--- for heal and bandage buttons to determine if any pet needs healed
 local function isAnyPetInjured()
     for petID in rematch.roster:AllOwnedPets() do
         local petInfo = rematch.petInfo:Fetch(petID)
-        if petInfo.isDead or petInfo.isInjured then -- at least one pet is injured
+        if petInfo.isDead or petInfo.isInjured then 
             return true
         end
     end
     return false
 end
 
--- generic function for Bandage, LesserPetTreat, PetTreat (and at end of LevelingStone/RarityStone) buttons
--- to update the item count and dim when it's at 0
 local function itemUpdate(self)
     local count = C_Item.GetItemCount(self:GetAttribute("item"))
     self.Count:SetText(count)
@@ -30,19 +27,16 @@ local function itemUpdate(self)
     end
 end
 
--- called by a timer, to rerun a tooltip
 local function repeatTooltip(self)
     if type(tooltips[self.button])=="function" then
         tooltips[self.button](self)
     end
 end
 
--- stops any pending tooltip waiting to be shown
 local function stopTooltip()
     rematch.timer:Stop(repeatTooltip)
 end
 
--- call before filling a toolbar tooltip, returns false if a tooltip shouldn't be shown
 local function preTooltip(self)
     stopTooltip()
     if settings.HideToolbarTooltips then
@@ -54,7 +48,6 @@ local function preTooltip(self)
     end
 end
 
--- call after filling a toolbar tooltip to actually show and anchor the tooltip
 local function postTooltip(self,repeatDelay)
     if rematch.tooltip:GetNumLines()>0 then
         local corner,opposite = rematch.utils:GetCorner(rematch.frame,UIParent)
@@ -66,7 +59,6 @@ local function postTooltip(self,repeatDelay)
     end
 end
 
---[[ updates ]]
 
 function updates:SafariHatButton()
     local buffName = rematch.utils:GetItemBuff(C.SAFARI_HAT_ITEM_ID)
@@ -75,19 +67,17 @@ function updates:SafariHatButton()
         self:SetAttribute("type","cancelaura")
         self:SetAttribute("unit","player")
         self:SetAttribute("spell",buffName)
-    else -- safari hat is not active, set attributes to use it
+    else 
         self.Cancel:Hide()
         self:SetAttribute("type","item")
         self:SetAttribute("item","item:"..C.SAFARI_HAT_ITEM_ID)
     end
-    -- if they don't have a safari hat, then dim the button
     local hasHat = PlayerHasToy(C.SAFARI_HAT_ITEM_ID)
     if not hasHat then
         self.Icon:SetVertexColor(0.5,0.5,0.5)
     else
         self.Icon:SetVertexColor(1,1,1)
     end
-    -- Safari Hat Reminder
     if settings.SafariHatShine and hasHat and not buffName and rematch.loadouts:NotAllMaxLevel() then
         self.Shine:Show()
     else
@@ -104,7 +94,7 @@ function updates:SummonPetButton()
     if self.petID~=petID then
         self.petID = petID
         local petInfo = rematch.petInfo:Fetch(petID)
-        if petInfo.isValid then -- a pet is summoned
+        if petInfo.isValid then 
             self.Icon:SetTexture(petInfo.icon)
             self.Cancel:Show()
         else
@@ -115,8 +105,6 @@ function updates:SummonPetButton()
 end
 
 function updates:RandomTeamButton()
---    self.Icon:SetDesaturated(true)
-    --self.Icon:SetVertexColor(0.5,0.5,0.5)
 end
 
 function updates:FindBattleButton()
@@ -137,7 +125,6 @@ function updates:RarityStoneButton()
     itemUpdate(self)
 end
 
---[[ preClicks ]]
 
 function preClicks:PetSatchelButton(button)
     settings.PetSatchelIndex = settings.PetSatchelIndex%#rematch.toolbar.petSatchelButtons + 1
@@ -148,30 +135,30 @@ end
 
 function preClicks:SummonPetButton(button)
     local petID = C_PetJournal.GetSummonedPetGUID()
-    if petID then -- pet was out, dismiss it
+    if petID then 
         C_PetJournal.SummonPetByGUID(petID)
-    else -- pet not out, true=random favorites, false=random all (unless ToolbarDismiss enabled)
+    else 
         C_PetJournal.SummonRandomPet(settings.ToolbarDismiss or button~="RightButton")
     end
 end
 
 function preClicks:HealButton(button)
     if isAnyPetInjured() then
-        self:SetAttribute("type","spell") -- something needs healed, turn on the spell
+        self:SetAttribute("type","spell") 
     else
-        self:SetAttribute("type",nil) -- all pets healed, turn off the spell
+        self:SetAttribute("type",nil) 
         self.tooltipNotice = L["All pets are at full health."]
-        tooltips.HealButton(self) -- refresh tooltip immediately
+        tooltips.HealButton(self) 
     end
 end
 
 function preClicks:BandageButton(button)
     if isAnyPetInjured() then
-        self:SetAttribute("type","item") -- something needs healed, turn on the item
+        self:SetAttribute("type","item") 
     else
-        self:SetAttribute("type",nil) -- all pets healed, turn off the item
+        self:SetAttribute("type",nil) 
         self.tooltipNotice = L["All pets are at full health."]
-        tooltips.BandageButton(self) -- refresh tooltip immediately
+        tooltips.BandageButton(self) 
     end
 end
 
@@ -192,12 +179,10 @@ function preClicks:RandomTeamButton(button)
     PlaySound(C.SOUND_TEAM_LOAD)
 end
 
--- clicking the Save As toolbar button should behave identically to clicking the bottombar SaveAsButton
 function preClicks:SaveAsButton(button)
     rematch.bottombar.SaveAsButton:OnClick()
 end
 
--- export button for loaded teams will sideline the loaded pets with the current team if one loaded
 function preClicks:ExportTeamButton(button)
     rematch.saveDialog:SidelineLoadouts(newTeam)
     rematch.dialog:ShowDialog("ExportSingleTeam",{teamID="sideline"})
@@ -207,20 +192,19 @@ function preClicks:ImportTeamButton(button)
     rematch.dialog:ShowDialog("ImportTeams")
 end
 
---[[ tooltips ]]
 
 function tooltips:SummonPetButton()
     if preTooltip(self) then
         local tooltipTitle,tooltipBody
         local petInfo = rematch.petInfo:Fetch(C_PetJournal.GetSummonedPetGUID())
-        if petInfo.isValid then -- a pet is summoned
+        if petInfo.isValid then 
             rematch.tooltip:AddLine(petInfo.name,petInfo.color.r,petInfo.color.g,petInfo.color.b)
             if petInfo.customName then
                 rematch.tooltip:AddLine(petInfo.speciesName,1,1,1)
             end
             rematch.tooltip:AddLine(format(L["Pet Level %d %s"],petInfo.level,petInfo.petTypeName),1,1,1)
             rematch.tooltip:AddLine(format(L["%s Dismiss Pet"],C.LMB_TEXT_ICON))
-        else -- a pet isn't summoned
+        else 
             rematch.tooltip:AddLine(L["Summon Random Pet"])
             if settings.ToolbarDismiss then
                 rematch.tooltip:AddLine(format("%s %s",C.LMB_TEXT_ICON,L["Random favorite pet"]))
@@ -232,7 +216,6 @@ function tooltips:SummonPetButton()
     end
 end
 
--- for buttons with onlya tooltipTitle and tooltipBody
 function tooltips:SimpleTooltip()
     if preTooltip(self) then
         rematch.tooltip:AddLine(_G[self.tooltipTitle] or L[self.tooltipTitle])
@@ -256,16 +239,16 @@ function tooltips:HealButton()
         end
         local cooldown = C_Spell.GetSpellCooldown(C.REVIVE_SPELL_ID)
         local repeatDelay = (cooldown and cooldown.startTime and cooldown.startTime>0) and 1 or nil
-        postTooltip(self,repeatDelay) -- repeat tooltip every second if it's on cooldown
+        postTooltip(self,repeatDelay) 
     end
 end
 
 function tooltips:SafariHatButton()
     if preTooltip(self) then
         local _,spellID = rematch.utils:GetItemBuff(C.SAFARI_HAT_ITEM_ID)
-        if spellID then -- safari hat is active, set buff tooltip
+        if spellID then 
             rematch.tooltip:SetUnitBuff("player",rematch.utils:GetBuffIndex(spellID))
-        else -- safari hat is not active, set toy tooltip
+        else 
             rematch.tooltip:SetToyByItemID(C.SAFARI_HAT_ITEM_ID)
         end
         postTooltip(self)
@@ -277,13 +260,13 @@ function tooltips:ItemTooltip()
         local repeatDelay
         local itemID = self:GetAttribute("item")
         local _,spellID = rematch.utils:GetItemBuff(itemID)
-        if spellID then -- if the item grants a buff, display buff tooltip if it's up
+        if spellID then 
             rematch.tooltip:SetUnitBuff("player",rematch.utils:GetBuffIndex(spellID))
-            repeatDelay = 1 -- if tooltip for a buff, update it every second
-        else -- display item tooltip otherwise
+            repeatDelay = 1 
+        else 
             rematch.tooltip:SetItemByID(itemID)
             if not C_Item.IsItemDataCachedByID(itemID) or rematch.tooltip:GetNumLines()<=2 then
-                repeatDelay = 0.2 -- if tooltip for an item that's not cached or fully loaded, update again in 0.2 seconds
+                repeatDelay = 0.2 
             end
         end
         if self.tooltipNotice then
@@ -298,7 +281,6 @@ tooltips.LesserPetTreatButton = tooltips.ItemTooltip
 tooltips.LevelingStoneButton = tooltips.ItemTooltip
 tooltips.RarityStoneButton = tooltips.ItemTooltip
 
---[[ button mixin ]]
 
 RematchToolbarButtonMixin = {}
 
@@ -321,7 +303,7 @@ function RematchToolbarButtonMixin:OnLeave()
     stopTooltip()
     rematch.textureHighlight:Hide()
     rematch.tooltip:Hide()
-    self.tooltipNotice = nil -- remove any notice added to tooltip
+    self.tooltipNotice = nil 
 end
 
 function RematchToolbarButtonMixin:OnMouseDown()
@@ -355,7 +337,6 @@ function RematchToolbarButtonMixin:OnDragStart()
     end
 end
 
--- all buttons share this Update which calls the updates[] function indexed by button parentKey (self.button)
 function RematchToolbarButtonMixin:Update(fromEvent)
     local button = self.button
     if (not fromEvent or self.needsUpdate or self.alwaysUpdate) and button and rematch.toolbar[button] and updates[button] then

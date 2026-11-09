@@ -1,6 +1,3 @@
--------------------------------------------------------------------------------
----------------------------------- NAMESPACE ----------------------------------
--------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 local Map = ns.Map
 local L = ns.locale
@@ -14,13 +11,9 @@ local Mount = ns.reward.Mount
 
 local POI = ns.poi.POI
 
--------------------------------------------------------------------------------
 
 local map = Map({id = 120, settings = true})
 
--------------------------------------------------------------------------------
------------------------------------- RARES ------------------------------------
--------------------------------------------------------------------------------
 
 local tlpd = Rare({
     id = 32491,
@@ -28,10 +21,10 @@ local tlpd = Rare({
     fgroup = 'tlpd',
     rewards = {
         Mount({item = 44168, id = 265}),
-        Achievement({id = 2257, criteria = 8120}), -- Frostbitten
-        Transmog({item = 44732, slot = L['leather']}) -- Azure Dragonleather Helm
+        Achievement({id = 2257, criteria = 8120}), 
+        Transmog({item = 44732, slot = L['leather']}) 
     }
-}) -- Time-Lost Proto-Drake, Vyragosa
+}) 
 
 map.nodes[31457000] = tlpd
 map.nodes[35277688] = tlpd
@@ -42,12 +35,12 @@ local Dirkee = Rare({
     id = 32500,
     fgroup = 'dirkee',
     rewards = {
-        Achievement({id = 2257, criteria = 8121}), -- Frostbitten
-        Transmog({item = 44708, slot = L['2h_mace']}) -- Dirkee's Superstructure
+        Achievement({id = 2257, criteria = 8121}), 
+        Transmog({item = 44708, slot = L['2h_mace']}) 
     }
-}) -- Dirkee
+}) 
 
-map.nodes[68204760] = Dirkee -- confirmed
+map.nodes[68204760] = Dirkee 
 map.nodes[64904100] = Dirkee
 map.nodes[41604060] = Dirkee
 map.nodes[41005160] = Dirkee
@@ -56,16 +49,13 @@ map.nodes[37805860] = Dirkee
 local Skoll = Rare({
     id = 35189,
     fgroup = 'skoll',
-    rewards = {Transmog({item = 49227, type = L['dagger']})} -- Skoll's Fang
-}) -- Skoll
+    rewards = {Transmog({item = 49227, type = L['dagger']})} 
+}) 
 
 map.nodes[27805080] = Skoll
 map.nodes[30206460] = Skoll
 map.nodes[46206480] = Skoll
 
--------------------------------------------------------------------------------
------------------------------------- SAFARI -----------------------------------
--------------------------------------------------------------------------------
 
 map.nodes[41008120] = Safari.ArcticFoxKit({
     pois = {
@@ -85,7 +75,7 @@ map.nodes[41008120] = Safari.ArcticFoxKit({
             67204740, 67404760
         })
     }
-}) -- Arctic Fox Kit
+}) 
 
 map.nodes[30404920] = Safari.ArcticHare({
     pois = {
@@ -100,7 +90,7 @@ map.nodes[30404920] = Safari.ArcticHare({
             63204320, 65204900, 65205120
         })
     }
-}) -- Arctic Hare
+}) 
 
 map.nodes[26604100] = Safari.MountainSkunk({
     pois = {
@@ -109,4 +99,4 @@ map.nodes[26604100] = Safari.MountainSkunk({
             43806160, 46206040, 46206080
         })
     }
-}) -- Mountain Skunk
+}) 

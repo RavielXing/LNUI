@@ -3,9 +3,6 @@ local WQT = addon.WQT;
 local _V = addon.variables;
 local _M = addon.mixins;
 
-------------------------
--- Debug Tooltip
-------------------------
 local debugTimestamp = 0;
 
 function WQT:StartDebugTime()
@@ -61,7 +58,6 @@ function WQT:AddDebugToTooltip(tooltip, questInfo, level)
 	level = level or -1;
 	local color = LIGHTBLUE_FONT_COLOR;
 
-	-- First all non table values;
 	local sortedKeys = {}
 	for key, value in pairs(questInfo) do
 		if ((type(value) ~= "table" or value.GetRGBA) and type(value) ~= "function") then
@@ -74,7 +70,6 @@ function WQT:AddDebugToTooltip(tooltip, questInfo, level)
 	end
 	wipe(sortedKeys);
 
-	-- Actual tables
 	for key, value in pairs(questInfo) do
 		if (type(value) == "table" and not value.GetRGBA and key ~= "debug") then
 			tinsert(sortedKeys, key);
@@ -97,7 +92,6 @@ function WQT:AddFunctionDebugToTooltip(tooltip, questInfo, level)
 	AddIndentedDoubleLine(tooltip, "difficultyLevel", difficultyLevel, 0, color);
 	local expLevel = GetQuestExpansion(questInfo.questID);
 	AddIndentedDoubleLine(tooltip, "expansion", expLevel, 0, color);
-	-- Time
 	local seconds, timeString, timeColor, timeStringShort = WQT_Utils:GetQuestTimeString(questInfo, true, true);
 	AddIndentedDoubleLine(tooltip, "time", "", 0, color);
 	AddIndentedDoubleLine(tooltip, "seconds", seconds, 1, color);
@@ -105,14 +99,12 @@ function WQT:AddFunctionDebugToTooltip(tooltip, questInfo, level)
 	AddIndentedDoubleLine(tooltip, "color", timeColor, 1, color);
 	AddIndentedDoubleLine(tooltip, "timeStringShort", timeStringShort, 1, color);
 	AddIndentedDoubleLine(tooltip, "isExpired", questInfo:IsExpired(), 1, color);
-	-- Faction
 	local factionInfo = _V:GetFactionData(questInfo.factionID);
 	AddIndentedDoubleLine(tooltip, "faction", "", 0, color);
 	AddIndentedDoubleLine(tooltip, "name", factionInfo.name, 1, color);
 	AddIndentedDoubleLine(tooltip, "playerFaction", factionInfo.playerFaction, 1, color);
 	AddIndentedDoubleLine(tooltip, "texture", factionInfo.texture, 1, color);
 	AddIndentedDoubleLine(tooltip, "expansion", factionInfo.expansion, 1, color);
-	-- MapInfo
 	local mapInfo = _V:GetCachedMapInfo(questInfo.mapID);
 	AddIndentedDoubleLine(tooltip, "mapInfo", "", 0, color);
 	if (mapInfo) then
@@ -142,9 +134,6 @@ function WQT:HideDebugTooltip()
 	WQT_DebugTooltip:Hide();
 end
 
-------------------------
--- Debug Panel
-------------------------
 
 local function GetPayloadString(payload)
 	if (payload == nil or not type(payload) == "table" or #payload == 0) then

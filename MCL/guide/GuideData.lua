@@ -1,7 +1,6 @@
 MCL_GUIDE_DATA = MCL_GUIDE_DATA or {}
 
 MCL_GUIDE_DATA.mounts = {
-	-- Patch 12.0.7 mounts
 	[1284973] = {
 		name = "Luminous Sporeglider",
 		method = "BOSS",
@@ -1009,7 +1008,7 @@ MCL_GUIDE_DATA.mounts = {
 		chance = 3000,
 		lockBossName = "Rukhmar",
 		coords = {
-			{ m = 542, x = 37.4, y = 38.6 },   -- Rukhmar, Skyreach (Spires of Arak)
+			{ m = 542, x = 37.4, y = 38.6 },
 		},
 	},
 	[171829] = {
@@ -2296,7 +2295,6 @@ MCL_GUIDE_DATA.mounts = {
 		itemId = 174641,
 		chance = 33,
 		coords = {
-			-- Amathet assault, present-day (N'Zoth) Uldum = UiMapID 1527, not Cata Uldum (249)
 			{ m = 1527, x = 73.8, y = 83.4 },
 		},
 	},
@@ -2315,8 +2313,6 @@ MCL_GUIDE_DATA.mounts = {
 		itemId = 174753,
 		chance = 33,
 		coords = {
-			-- Rotfeaster, up only during the Amathet assault.  Present-day
-			-- (N'Zoth) Uldum = UiMapID 1527, not Cata Uldum (249)
 			{ m = 1527, x = 68.2, y = 32.0 },
 		},
 	},
@@ -2331,7 +2327,6 @@ MCL_GUIDE_DATA.mounts = {
 		itemId = 174769,
 		chance = 100,
 		coords = {
-			-- Aqir assault, present-day (N'Zoth) Uldum = UiMapID 1527, not Cata Uldum (249)
 			{ m = 1527, x = 30.4, y = 49.4 },
 		},
 	},
@@ -3735,11 +3730,6 @@ MCL_GUIDE_DATA.mounts = {
 		method = "",
 		itemId = 246734,
 	},
-	-- Rootstalker Grimlynx / Vibrant Petalwing both drop from any of the
-	-- 15 Harandar rares, so they share the same rare coordinates.
-	-- dq = the rare's per-day kill credit (the "Leaf None Behind"
-	-- criteria quests).  It resets at daily reset, so a killed rare keeps
-	-- its pin (greyed out) rather than losing it.
 	[1243597] = {
 		name = "Rootstalker Grimlynx",
 		method = "NPC",
@@ -4063,11 +4053,6 @@ MCL_GUIDE_DATA.mounts = {
 		method = "",
 		itemId = 260696,
 	},
-	-- Treasures of Harandar — all 9 hidden treasures (map 2413).
-	-- Same shape as the Coiled Isle set: q retires a looted pin, steps
-	-- carry the unlock chain for the four that need one.  Two of these
-	-- treasures also hand out mounts of their own — Peculiar Cauldron
-	-- and Sporespawned Cache — so those entries repeat the chain.
 	[1270673] = {
 		name = "Vivacious Chloroceros",
 		method = "Treasure",
@@ -4158,9 +4143,6 @@ MCL_GUIDE_DATA.mounts = {
 		},
 	},
 
-	-- ── Patch 12.1 — The Curse of Ula'tek ──────────────────────
-	-- Map IDs: 2512 = The Coiled Isle, 2509 = Vaults of Atal'Utek
-	-- (a child of 2512), 2393 = Silvermoon City.
 	[1266211] = {
 		name = "Venomous Gladiator's Goredrake",
 		method = "SPECIAL",
@@ -4171,10 +4153,6 @@ MCL_GUIDE_DATA.mounts = {
 		method = "QUEST",
 		itemId = 273838,
 		coords = {
-			-- Six time-gated quests, one a day, so the tracker is mostly
-			-- here to answer "which day am I on".  Only the first and last
-			-- quest IDs are published; the four in between are ticked by
-			-- hand until someone datamines them.
 			{ m = 2509, x = 50.5, y = 63.9, n = "Du'gal",
 				steps = {
 					{ t = "Reach Renown 10 with Zul'jarra's Forces." },
@@ -4221,21 +4199,6 @@ MCL_GUIDE_DATA.mounts = {
 			{ m = 2509, x = 47.2, y = 21.7, n = "The Venomous Abyss", v = 8032, i = true },
 		},
 	},
-	-- Treasures of the Coiled Isle — all 22 hidden treasures.
-	-- q = the treasure's hidden tracking quest; once looted the pin is
-	-- retired, since a one-time treasure never comes back.
-	-- steps = the unlock chain for the seven that can't just be clicked,
-	-- as an ordered list.  Each step is:
-	--   t     = what to do
-	--   x/y/n = where, if it sends you somewhere.  Drawn as a numbered
-	--           map marker and click-to-waypoint in the step tracker.
-	--   spots = extra candidate locations for the same step (the clams)
-	--   item  = item ID whose presence means the step is done
-	--   count = how many of `item` are needed (default 1)
-	--   aura  = spell ID (or list) whose buff means the step is done
-	--   quest = quest ID (or list) whose completion means the step is done
-	-- Steps with no trigger are conversation-only: nothing in the API
-	-- exposes them, so the tracker lets you tick those off by hand.
 	[1297224] = {
 		name = "Auriferous Venomfang",
 		method = "Treasure",
@@ -4365,11 +4328,6 @@ MCL_GUIDE_DATA.mounts = {
 			{ m = 2393, x = 52.5, y = 78.8, n = "Telemancer Astrandis" },
 		},
 	},
-	-- Topaz Skyfang / Ruby Writhe both drop from any of the 12
-	-- Coiled Isle rares, so they share the same rare coordinates.
-	-- dq = the rare's per-day kill credit.  It resets at daily reset, so
-	-- a killed rare keeps its pin (greyed out) rather than losing it —
-	-- the location still matters for tomorrow's route.
 	[1299961] = {
 		name = "Topaz Skyfang",
 		method = "NPC",
@@ -4415,8 +4373,6 @@ MCL_GUIDE_DATA.mounts = {
 			{ m = 2509, x = 47.2, y = 67.6, n = "Altar of Fangs", i = true },
 		},
 	},
-	-- Assault the Vault meta — the 12 Funerary Inscriptions are the
-	-- only fixed-location component of the meta.
 	[1300777] = {
 		name = "Venomous Coiler",
 		method = "SPECIAL",
@@ -4505,7 +4461,7 @@ MCL_GUIDE_DATA.zones = {
 	[198] = { 97493, 101542 },
 	[205] = { 98718 },
 	[207] = { 88718, 88746 },
-	[249] = { 88742, 88744 },   -- Cata Uldum: Throne of the Four Winds / Vortex Pinnacle raid drakes
+	[249] = { 88742, 88744 },
 	[310] = { 1218013 },
 	[348] = { 1265784 },
 	[376] = { 130965 },
@@ -4538,7 +4494,7 @@ MCL_GUIDE_DATA.zones = {
 	[1355] = { 275623, 294038, 300149, 300150 },
 	[1462] = { 290718, 291492, 297157 },
 	[1525] = { 332882, 332905 },
-	[1527] = { 315847, 316275, 316337 },   -- Present-day (N'Zoth) Uldum: Amathet/Aqir assault mounts
+	[1527] = { 315847, 316275, 316337 },
 	[1530] = { 312751, 315014, 315427, 316722, 316723 },
 	[1533] = { 312765 },
 	[1536] = { 327405, 332457, 332466, 332478, 332480, 336042, 336045, 344228, 344574, 344575, 344576 },
@@ -4612,18 +4568,6 @@ MCL_GUIDE_DATA.instanceToZone = {
 	[2303] = 2214,
 }
 
--- ─── Equivalent (alias) map IDs ──────────────────────────────
--- Some zones exist as several UiMapIDs — typically an older version and a
--- later, re-themed version (e.g. a Cataclysm/Zidormi "past" map and the
--- present-day map).  When these share the same physical terrain and
--- coordinate space, a mount indexed under one ID should also appear when
--- the World Map resolves to the sibling ID.  This matters because the map
--- can land on either ID depending on how the player navigated to it
--- (GetBestMapForUnit while standing in the zone vs. clicking in from the
--- continent map), which would otherwise make the visible pin set flip.
---
--- Each entry is a group of UiMapIDs that share the same coordinate space.
--- Only include IDs whose (x, y) coordinates line up 1:1.
 MCL_GUIDE_DATA.mapEquivalents = {
-	{ 249, 1527 },   -- Uldum: 249 = Cataclysm/Zidormi past, 1527 = BfA N'Zoth present
+	{ 249, 1527 },
 }

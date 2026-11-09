@@ -1,12 +1,9 @@
 local IsAddOnLoaded = IsAddOnLoaded or C_AddOns.IsAddOnLoaded
 local O = tdDropDown_Option
 
-O.Menu = false		-- 列表边框设置				(true:圆角  nil:默认)
+O.Menu = false		
 O.MAX = 25
 
---[[------------------------------------------------------------
-邮箱收件人
----------------------------------------------------------------]]
 do
     local mail = {}
     function tdHookSendMail(recipient, subject, body) tdInsertValueIfNotExist("SendMailNameEditBox", recipient); end
@@ -20,9 +17,6 @@ do
     tdCreateDropDown(mail)
 end
 
---[[------------------------------------------------------------
-拍卖行搜索
----------------------------------------------------------------]]
 do
     function tdHookAuctionSearch(...) if AuctionHouseFrame.SearchBar.SearchBox:IsVisible() then tdInsertValueIfNotExist("BrowseName", AuctionHouseFrame.SearchBar.SearchBox:GetText()); end end
     local ah = {
@@ -38,9 +32,6 @@ do
     tdCreateDropDown(ah)
 end
 
---[[------------------------------------------------------------
-冒险指南搜索装备
----------------------------------------------------------------]]
 do
     local ej = {}
     ej.profile = "EncounterJournalSearchBox"
@@ -62,9 +53,6 @@ do
     tdCreateDropDown(ej)
 end
 
---[[------------------------------------------------------------
-成就搜索
----------------------------------------------------------------]]
 do
     local achieve = {
         profile = "AchievementFrame.SearchBox",
@@ -75,9 +63,6 @@ do
     tdCreateDropDown(achieve)
 end
 
---[[------------------------------------------------------------
-背包搜索
----------------------------------------------------------------]]
 do
     tdCreateDropDown({
         profile = "BagItemSearchBox",
@@ -85,9 +70,6 @@ do
     })
 end
 
---[[------------------------------------------------------------
-战网状态
----------------------------------------------------------------]]
 do
     local friends = {}
     friends.profile = "FriendsFrameBattlenetFrame.BroadcastFrame.EditBox"
@@ -98,9 +80,6 @@ do
     tdCreateDropDown(friends)
 end
 
---[[------------------------------------------------------------
-收藏界面
----------------------------------------------------------------]]
 do
     local collectionLoaded = function(arg1) return arg1 == "Blizzard_Collections" or IsAddOnLoaded("Blizzard_Collections") end
     tdCreateDropDown({

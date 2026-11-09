@@ -8,11 +8,10 @@ local MODULE_ENABLED = false;
 local PreyTargetListAchivements = {42701, 42702, 42703};
 
 local PreyQuestXAchievement = {
-	-- New prey target that isn't on the original target list
-	[95021] = 63452, -- Janoa the Fang
-	[95022] = 63452, -- Kursak the Coiled
-	[95023] = 63451, -- Batani the Scaled
-	[95024] = 63451, -- Kadani the Claw
+	[95021] = 63452, 
+	[95022] = 63452, 
+	[95023] = 63451, 
+	[95024] = 63451, 
 };
 
 local S2_INTRO_QUEST_ID = 96004;
@@ -58,7 +57,6 @@ local function SetupPin(pin)
 		if PreyQuestXAchievement[questID] then
 			rootQuestID = S2_INTRO_QUEST_ID;
 			if C_QuestLog.IsOnQuest(S2_INTRO_QUEST_ID) and not C_QuestLog.ReadyForTurnIn(S2_INTRO_QUEST_ID) then
-				-- Display Important Quest Icon for these targets
 				t, b = 0.25, 0.5;
 				l, r = 0.75, 1;
 			end
@@ -106,7 +104,6 @@ end
 local function ResetPinTexture(pin)
 	SetupIcon(pin, "SetTexture", nil);
 	SetupIcon(pin, "SetTexCoord", 0, 1, 0, 1);
-	--SetupIcon(pin, "SetSize", Def.IconSize, Def.IconSize);
 end
 
 local function RestoreAllPins()
@@ -127,8 +124,6 @@ local function Callback_RefreshAllData(dataProvider, fromOnShow)
 	end
 end
 
---local function Callback_RemoveAllData(dataProvider)
---end
 
 local function OnBlizzardUILoaded(CovenantMissionFrame)
 	if not Def.loaded then
@@ -146,7 +141,6 @@ local function OnBlizzardUILoaded(CovenantMissionFrame)
 			if dataProvider.AddQuest and dataProvider.RefreshAllData and dataProvider.RemoveAllData then
 				found = true;
 				hooksecurefunc(dataProvider, "RefreshAllData", Callback_RefreshAllData);
-				--hooksecurefunc(dataProvider, "RemoveAllData", Callback_RemoveAllData);
 
 				function EnumeratePins()
 					return map:EnumeratePinsByTemplate("AdventureMap_QuestOfferPinTemplate");

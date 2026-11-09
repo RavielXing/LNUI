@@ -1,20 +1,9 @@
----@class AbstractFramework
 local AF = select(2, ...)
 
 local strmatch, strsub, strgsub, strfind, strlower = string.match, string.sub, string.gsub, string.find, string.lower
 
----------------------------------------------------------------------
--- edit box
----------------------------------------------------------------------
----@class AF_EditBox:EditBox,AF_BaseWidgetMixin
 local AF_EditBoxMixin = {}
 
----@param func? fun(value: any) function to call when confirm button is clicked
----@param text string|nil if nil then use a tick icon
----@param position "RIGHT_INSIDE"|"RIGHT_OUTSIDE"|"BOTTOM"|"BOTTOMLEFT"|"BOTTOMRIGHT"|"NONE"|nil default "RIGHT_INSIDE".
----@param width number|nil default is 30, but use editbox width if position is "BOTTOM".
----@param height number|nil default is 20.
----@return AF_Button confirmBtn
 function AF_EditBoxMixin:SetConfirmButton(func, text, position, width, height)
     self.confirmBtn = self.confirmBtn or AF.CreateButton(self, text, self.accentColor, width or 30, height or 20)
     self.confirmBtn:Hide()
@@ -40,7 +29,6 @@ function AF_EditBoxMixin:SetConfirmButton(func, text, position, width, height)
     elseif position == "RIGHT_INSIDE" then
         AF.SetPoint(self.confirmBtn, "TOPRIGHT")
     else
-        -- NONE, do nothing
     end
 
     self.confirmBtn:SetScript("OnHide", function()
@@ -52,7 +40,7 @@ function AF_EditBoxMixin:SetConfirmButton(func, text, position, width, height)
 
         if func then func(value) end
 
-        self.value = value -- update value
+        self.value = value 
         self.confirmBtn:Hide()
         self:ClearFocus()
     end)
@@ -60,27 +48,22 @@ function AF_EditBoxMixin:SetConfirmButton(func, text, position, width, height)
     return self.confirmBtn
 end
 
----@param func fun(self: AF_EditBox)
 function AF_EditBoxMixin:SetOnEditFocusGained(func)
     self.onEditFocusGained = func
 end
 
----@param func fun(self: AF_EditBox)
 function AF_EditBoxMixin:SetOnEditFocusLost(func)
     self.onEditFocusLost = func
 end
 
----@param func fun(value: any, self: AF_EditBox)
 function AF_EditBoxMixin:SetOnEnterPressed(func)
     self.onEnterPressed = func
 end
 
----@param func fun(self: AF_EditBox)
 function AF_EditBoxMixin:SetOnEscapePressed(func)
     self.onEscapePressed = func
 end
 
----@param func fun(value: any, userChanged: boolean, self: AF_EditBox)
 function AF_EditBoxMixin:SetOnTextChanged(func)
     self.onTextChanged = func
 end
@@ -95,7 +78,6 @@ function AF_EditBoxMixin:GetBytes()
     return #value
 end
 
----@param mode string|nil "multiline"|"number"|"decimal"|"trim".
 function AF_EditBoxMixin:SetMode(mode)
     self:SetMultiLine(false)
     self:SetNumeric(false)
@@ -120,7 +102,7 @@ function AF_EditBoxMixin:SetMode(mode)
     elseif mode == "number" then
         self:SetNumeric(true)
         self.GetValue = function(self)
-            return tonumber(self:GetText()) -- or 0
+            return tonumber(self:GetText()) 
         end
     elseif mode == "decimal" then
         self.GetValue = function(self)
@@ -135,7 +117,7 @@ function AF_EditBoxMixin:SetMode(mode)
                 text = strsub(text, 1, firstDecimal) ..
                     strgsub(strsub(text, firstDecimal + 1), "%.", "")
             end
-            return tonumber(text) -- or 0
+            return tonumber(text) 
         end
     elseif mode == "trim" then
         self.GetValue = function(self)
@@ -152,7 +134,6 @@ function AF_EditBoxMixin:SetNotUserChangable(notUserChangable)
     self.notUserChangable = notUserChangable
 end
 
----@param color string|table
 function AF_EditBoxMixin:SetBorderColor(color)
     if type(color) == "string" then
         color = AF.GetColorTable(color)
@@ -167,13 +148,10 @@ function AF_EditBoxMixin:SetBorderColor(color)
     end
 end
 
----@param label string
 function AF_EditBoxMixin:SetLabel(label)
     self.label:SetText(label or "")
 end
 
---- an outside label (title), just like dropdowns
----@param label string
 function AF_EditBoxMixin:SetLabelAlt(label)
     if not self.labelAlt then
         self.labelAlt = AF.CreateFontString(self)
@@ -233,9 +211,6 @@ local function AF_EditBox_OnLeave(self)
 end
 
 local function AF_EditBox_OnTextChanged(self, userChanged)
-    -- NOTE: this is weird
-    -- OnTextChanged seems to be invoked immediately after this script is set & OnShow (if is hidden before)
-    --! be careful when using on a dialog
 
     if self:GetText() == "" then
         self.label:Show()
@@ -251,7 +226,7 @@ local function AF_EditBox_OnTextChanged(self, userChanged)
 
     if userChanged then
         if self.notUserChangable then
-            self:SetText(self.value or "") -- restore
+            self:SetText(self.value or "") 
             self:SetCursorPosition(0)
             return
         end
@@ -264,21 +239,14 @@ local function AF_EditBox_OnTextChanged(self, userChanged)
             end
         end
     else
-        self.value = value -- update value
+        self.value = value 
     end
 end
 
 local function AF_EditBox_OnHide(self)
-    self:SetText(self.value or "") -- restore
+    self:SetText(self.value or "") 
 end
 
----@param parent Frame
----@param label? string
----@param width? number
----@param height? number
----@param mode? "multiline"|"number"|"trim"|nil
----@param font? string|Font
----@return AF_EditBox
 function AF.CreateEditBox(parent, label, width, height, mode, font)
     local eb = CreateFrame("EditBox", nil, parent, "BackdropTemplate")
 
@@ -311,7 +279,7 @@ function AF.CreateEditBox(parent, label, width, height, mode, font)
     AF.SetPoint(eb.highlight, "BOTTOMRIGHT", -1, 1)
     eb.highlight:Hide()
 
-    eb.value = "" -- init value
+    eb.value = "" 
 
     eb:SetScript("OnTextChanged", AF_EditBox_OnTextChanged)
     eb:SetScript("OnEditFocusGained", AF_EditBox_OnEditFocusGained)
@@ -329,10 +297,6 @@ function AF.CreateEditBox(parent, label, width, height, mode, font)
     return eb
 end
 
----------------------------------------------------------------------
--- scroll edit box
----------------------------------------------------------------------
----@class AF_ScrollEditBox:AF_ScrollFrame
 local AF_ScrollEditBoxMixin = {}
 
 function AF_ScrollEditBoxMixin:SetText(text)
@@ -355,7 +319,6 @@ function AF_ScrollEditBoxMixin:Clear()
     self.eb:SetCursorPosition(0)
 end
 
----@param position number
 function AF_ScrollEditBoxMixin:SetCursorPosition(position)
     self.eb:SetCursorPosition(position)
 end
@@ -398,17 +361,10 @@ function AF_ScrollEditBoxMixin:SetOnEscapePressed(func)
     self.eb:SetOnEscapePressed(func)
 end
 
----@param func fun(value: string, userChanged: boolean)
 function AF_ScrollEditBoxMixin:SetOnTextChanged(func)
     self.eb:SetOnTextChanged(func)
 end
 
----@param func fun(value: any)
----@param text string|nil if nil then use a tick icon
----@param position "BOTTOM"|"BOTTOMLEFT"|"BOTTOMRIGHT"|"NONE"|nil default "BOTTOMLEFT".
----@param width number|nil default is 30, but use editbox width if position is "BOTTOM".
----@param height number|nil default is 20.
----@return AF_Button confirmBtn
 function AF_ScrollEditBoxMixin:SetConfirmButton(func, text, position, width, height)
     local confirmBtn = self.eb:SetConfirmButton(func, text, nil, width, height)
 
@@ -425,7 +381,6 @@ function AF_ScrollEditBoxMixin:SetConfirmButton(func, text, position, width, hei
     elseif position == "BOTTOMRIGHT" then
         AF.SetPoint(confirmBtn, "TOPRIGHT", self.scrollFrame, "BOTTOMRIGHT", 0, 1)
     else
-        -- NONE, do nothing
     end
 
     return confirmBtn
@@ -475,23 +430,18 @@ function AF_ScrollEditBoxMixin:SetTextColor(...)
     self.eb:SetTextColor(...)
 end
 
----@param start? number
----@param stop? number
 function AF_ScrollEditBoxMixin:HighlightText(start, stop)
     self.eb:HighlightText(start, stop)
 end
 
----@param label string
 function AF_ScrollEditBoxMixin:SetLabel(label)
     self.eb:SetLabel(label)
 end
 
----@param label string
 function AF_ScrollEditBoxMixin:SetLabelAlt(label)
     self.eb.SetLabelAlt(self, label)
 end
 
---! NOTE: this may cause strange cursor and text misalignment issues
 function AF_ScrollEditBoxMixin:SetSpacing(spacing)
     self.eb:SetSpacing(spacing)
 end
@@ -500,7 +450,6 @@ function AF_ScrollEditBoxMixin:Insert(text)
     self.eb:Insert(text)
 end
 
---! Blizzard's EditBox totally sucks!
 function AF_ScrollEditBoxMixin:EnableCodeIndentation()
     if not self.gutter then
         self.gutter = AF.CreateFrame(self)
@@ -546,7 +495,6 @@ function AF_ScrollEditBoxMixin:EnableCodeIndentation()
                     linetext = count .. "\n"
                     count = count + 1
 
-                    -- WowLua
                     self.eb.lineTest:SetText(line:gsub("|", "||"))
                     local testwidth = self.eb.lineTest:GetWidth()
                     if testwidth >= width then
@@ -589,7 +537,6 @@ local function AF_ScrollEditBox_OnEnterPressed(eb)
 end
 
 local function AF_ScrollEditBox_OnCursorChanged(eb, x, y, arg, lineHeight)
-    -- https://warcraft.wiki.gg/wiki/UIHANDLER_OnCursorChanged
     local frame = eb:GetParent():GetParent():GetParent()
     if not frame:IsEnabled() then return end
 
@@ -600,11 +547,8 @@ local function AF_ScrollEditBox_OnCursorChanged(eb, x, y, arg, lineHeight)
     local h  = frame.scrollFrame:GetHeight()
 
     if vs + y > 0 then
-        -- cursor above current view
         frame.scrollFrame:SetVerticalScroll(-y)
     elseif vs + y - lineHeight + h < 0 then
-        -- cursor below current view
-        -- insets + cursorHeight
         local offset = AF.ConvertPixelsForRegion(4, eb) * 2 + lineHeight - y - h
         if offset > frame.scrollFrame:GetVerticalScrollRange() then
             frame:ScrollToBottom()
@@ -623,12 +567,6 @@ local function AF_ScrollEditBox_OnTextChanged(eb)
     frame:EnableScroll(frame:CanScroll())
 end
 
----@param parent Frame
----@param name string
----@param label? string
----@param width? number
----@param height? number
----@return AF_ScrollEditBox frame
 function AF.CreateScrollEditBox(parent, name, label, width, height)
     local frame = AF.CreateScrollFrame(parent, name, width, height, "none", "none")
     AF.ApplyDefaultBackdropWithColors(frame.scrollFrame, "widget")
@@ -636,7 +574,6 @@ function AF.CreateScrollEditBox(parent, name, label, width, height)
 
     frame.accentColor = AF.GetAddonAccentColorName()
 
-    -- highlight
     local highlight = AF.CreateTexture(frame.scrollFrame, nil, AF.GetColorTable(frame.accentColor, 0.07))
     frame.scrollFrame.highlight = highlight
     AF.SetPoint(highlight, "TOPLEFT", 1, -1)
@@ -646,7 +583,6 @@ function AF.CreateScrollEditBox(parent, name, label, width, height)
     frame.scrollFrame:SetScript("OnEnter", AF_ScrollEditBox_ScrollFrame_OnEnter)
     frame.scrollFrame:SetScript("OnLeave", AF_ScrollEditBox_ScrollFrame_OnLeave)
 
-    -- edit box
     local eb = AF.CreateEditBox(frame.scrollContent, label, 10, 20, "multiline")
     frame.eb = eb
     eb.UpdatePixels = function() end
@@ -669,9 +605,6 @@ function AF.CreateScrollEditBox(parent, name, label, width, height)
     return frame
 end
 
----------------------------------------------------------------------
--- transient edit box
----------------------------------------------------------------------
 local editBoxPool
 
 local function EditBox_OnEscapePressed(self)
@@ -698,7 +631,6 @@ local function EditBox_OnHide(self)
     self:Clear()
     AF.ClearPoints(self)
 
-    -- reset
     self.onEditFocusGained = nil
     self.onEditFocusLost = nil
     self.onEnterPressed = nil
@@ -729,7 +661,6 @@ editBoxPool = AF.CreateObjectPool(function()
     hooksecurefunc(eb, "HookScript", EditBox_OnHookScript)
     return eb
 end, function(_, eb)
-    -- reset
     eb:SetOnEscapePressed(nil)
     eb:SetOnEnterPressed(nil)
     eb:SetOnEditFocusGained(nil)
@@ -738,16 +669,6 @@ end, function(_, eb)
     eb:SetText("")
 end)
 
--- this is a transient edit box, it will be created on demand and released when not needed.
--- please DO NOT use this for dialogs or other persistent edit boxes,
--- and DO NOT modify its script handlers besides "SetOnEnter/EscapePressed", "SetOnEditFocusGained/Lost", "SetOnTextChanged".
----@param parent Frame
----@param label? string
----@param width? number
----@param height? number
----@param mode? string "multiline"|"number"|"trim"|nil
----@param font? string|Font
----@return AF_EditBox
 function AF.GetEditBox(parent, label, width, height, mode, font)
     local eb = editBoxPool:Acquire()
 

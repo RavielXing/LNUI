@@ -400,19 +400,19 @@ function module.options:Load()
 	end
 
 	local splitClassPrio = {
-		[1]=15,--WARRIOR
-		[2]=14,--PALADIN
-		[4]=13,--ROGUE
-		[6]=12,--DEATHKNIGHT
-		[12]=11,--DEMONHUNTER
-		[7]=10,--SHAMAN
-		[10]=9,--MONK
-		[11]=8,--DRUID
-		[3]=7,--HUNTER
-		[5]=6,--PRIEST
-		[8]=5,--MAGE
-		[9]=4,--WARLOCK
-		[13]=3,--EVOKER
+		[1]=15,
+		[2]=14,
+		[4]=13,
+		[6]=12,
+		[12]=11,
+		[7]=10,
+		[10]=9,
+		[11]=8,
+		[3]=7,
+		[5]=6,
+		[8]=5,
+		[9]=4,
+		[13]=3,
 		[14]=1,
 		[15]=2,
 	}
@@ -478,7 +478,6 @@ function module.options:Load()
 			end
 		end
 
-		--DevTools_Dump(splits)
 
 		local pos = 1
 		for i=1,groups_opted_num*5 do
@@ -1140,7 +1139,6 @@ function module:ApplyGroups(list)
 		end
 	end
 
-	--reports saying that too many swap events can trigger disconnect on classic, unconfirmed cause: other addons or pure swap events
 	if ExRT.isClassic and not VMRT.RaidGroups.KeepPosInGroup then
 		wipe(needPosInGroup)
 	end
@@ -1212,7 +1210,6 @@ function module:ProcessRoster()
 		currentPos[name] = groupSize[subgroup]
 	end
 
-	--Debug(currentGroup,currentPos,needGroup,needPosInGroup)
 
 	if not module.db.groupsReady then
 		local WaitForGroup = false

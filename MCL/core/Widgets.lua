@@ -1,31 +1,17 @@
--- * ------------------------------------------------------
--- * Widgets.lua
--- * Reusable widget factories for the MCL house-style UI.
--- * Eliminates duplicated checkbox, progress-bar, and
--- * waypoint-button creation code.
--- * Requires: Constants.lua loaded first.
--- * ------------------------------------------------------
 local _, MCLcore = ...
 
 MCLcore.Widgets = {}
 local W = MCLcore.Widgets
 local C = MCLcore.C
-local L   -- Will be set when locales are available
+local L
 
--- Lazy-init the locale reference (locales.lua loads after this file)
 local function GetL()
     if not L then L = MCLcore.L or {} end
     return L
 end
 
--- =========================================================
--- Helper: Resolve the StatusBar texture from settings
--- (single source of truth for the 4-copy pattern)
--- =========================================================
 function W:GetStatusBarTexture()
     local tex = C.TEXTURES.STATUS_BAR
-    -- Lazy-load LibSharedMedia: the settings panel was the only place that did
-    -- this, so frames built before the user opened settings reverted to default.
     if not MCLcore.media then
         local ok, media = pcall(LibStub, "LibSharedMedia-3.0", true)
         if ok and media then MCLcore.media = media end
@@ -37,30 +23,11 @@ function W:GetStatusBarTexture()
     return tex
 end
 
--- =========================================================
--- CHECKBOX  (house-style toggle)
--- =========================================================
--- Creates a styled checkbox with label.
--- opts = {
---   parent       : Frame        (required)
---   anchorPoint  : table        { point, relTo, relPt, xOff, yOff } or nil (defaults to TOPLEFT parent)
---   x            : number       x offset from parent TOPLEFT (shorthand, ignored if anchorPoint set)
---   y            : number       y offset from parent TOPLEFT (shorthand, ignored if anchorPoint set)
---   label        : string       display text
---   labelColor   : table        RGBA (default: C.COLORS.LABEL)
---   settingKey   : string       key into MCL_SETTINGS (auto-wired OnClick)
---   defaultOn    : boolean      whether default is "checked" when key is nil (default true)
---   invertLogic  : boolean      if true, setting stores the inverse of checked state
---   onClick      : function(self, checked) -- additional callback after setting write
--- }
--- Returns: checkbox frame, label fontstring
--- =========================================================
 function W:CreateCheckbox(opts)
     local parent = opts.parent
     local cb = CreateFrame("CheckButton", nil, parent)
     cb:SetSize(C.DIMS.CB_SIZE, C.DIMS.CB_SIZE)
 
-    -- Anchoring
     if opts.anchorPoint then
         cb:SetPoint(unpack(opts.anchorPoint))
     else
@@ -69,7 +36,6 @@ function W:CreateCheckbox(opts)
         cb:SetPoint("TOPLEFT", parent, "TOPLEFT", x, y)
     end
 
-    -- Determine initial checked state
     local settingKey = opts.settingKey
     local defaultOn = opts.defaultOn
     if defaultOn == nil then defaultOn = true end
@@ -86,7 +52,6 @@ function W:CreateCheckbox(opts)
         cb:SetChecked(defaultOn)
     end
 
-    -- Wire the click handler to write MCL_SETTINGS
     cb.originalOnClick = function(self)
         local checked = self:GetChecked()
         if settingKey then
@@ -95,10 +60,8 @@ function W:CreateCheckbox(opts)
         if opts.onClick then opts.onClick(self, checked) end
     end
 
-    -- Style the checkbox (house style)
     self:StyleCheckbox(cb)
 
-    -- Label
     local lbl = parent:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     lbl:SetPoint("LEFT", cb, "RIGHT", C.DIMS.CB_LABEL_OFFSET, 0)
     lbl:SetText(GetL()[opts.label] or opts.label or "")
@@ -107,11 +70,6 @@ function W:CreateCheckbox(opts)
     return cb, lbl
 end
 
--- =========================================================
--- Style an existing CheckButton to house style.
--- Can be called standalone when a checkbox already exists.
--- Returns: updateVisuals function
--- =========================================================
 function W:StyleCheckbox(checkbox)
     checkbox:SetNormalTexture("")
     checkbox:SetPushedTexture("")
@@ -125,7 +83,7 @@ function W:StyleCheckbox(checkbox)
     local border = CreateFrame("Frame", nil, checkbox, "BackdropTemplate")
     border:SetPoint("TOPLEFT", -1, 1)
     border:SetPoint("BOTTOMRIGHT", 1, -1)
-    border:SetBackdrop(C.BACKDROP.BORDER_ONLY)
+    border:SetBackdrop(MCL_PixelBackdrop(border, C.BACKDROP.BORDER_ONLY))
     border:SetBackdropBorderColor(unpack(C.COLORS.CB_BORDER_OFF))
     checkbox.borderFrame = border
 
@@ -165,31 +123,14 @@ function W:StyleCheckbox(checkbox)
     return updateVisuals
 end
 
--- =========================================================
--- PROGRESS BAR  (house-style StatusBar)
--- =========================================================
--- opts = {
---   parent           : Frame        (required)
---   width            : number       (nil = fill parent via SetAllPoints)
---   height           : number       (default C.DIMS.PB_HEIGHT)
---   anchor           : table        { point, relTo, relPt, xOff, yOff }
---   showText         : boolean      (default true)
---   registerGlobal   : boolean      insert into MCLcore.statusBarFrames (default true)
---   total            : number       initial total
---   collected        : number       initial collected
--- }
--- Returns: StatusBar frame
--- =========================================================
 function W:CreateProgressBar(opts)
     local parent = opts.parent
     local pBar = CreateFrame("StatusBar", nil, parent, "BackdropTemplate")
 
-    -- Backdrop
-    pBar:SetBackdrop(C.BACKDROP.PANEL)
+    pBar:SetBackdrop(MCL_PixelBackdrop(pBar, C.BACKDROP.PANEL))
     pBar:SetBackdropColor(unpack(C.COLORS.PB_BG))
     pBar:SetBackdropBorderColor(unpack(C.COLORS.PB_BORDER))
 
-    -- Texture
     local tex = self:GetStatusBarTexture()
     pBar:SetStatusBarTexture(tex)
     local barTex = pBar:GetStatusBarTexture()
@@ -201,7 +142,6 @@ function W:CreateProgressBar(opts)
     pBar:SetMinMaxValues(0, 100)
     pBar:SetValue(0)
 
-    -- Size / anchor
     if opts.width then
         pBar:SetWidth(opts.width)
     end
@@ -210,24 +150,20 @@ function W:CreateProgressBar(opts)
     if opts.anchor then
         pBar:SetPoint(unpack(opts.anchor))
     elseif not opts.width then
-        -- Fill parent if no explicit width given
         pBar:SetAllPoints(parent)
     end
 
-    -- Text overlay
     if opts.showText ~= false then
         pBar.Text = pBar:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
         pBar.Text:SetPoint("CENTER", pBar, "CENTER", 0, 0)
         pBar.Text:SetTextColor(unpack(C.COLORS.PB_TEXT))
     end
 
-    -- Register in the global statusBarFrames array for batch texture/color updates
     if opts.registerGlobal ~= false then
         MCLcore.statusBarFrames = MCLcore.statusBarFrames or {}
         table.insert(MCLcore.statusBarFrames, pBar)
     end
 
-    -- Initialize values if provided
     if opts.total and opts.collected then
         self:UpdateProgressBar(pBar, opts.total, opts.collected)
     end
@@ -235,10 +171,6 @@ function W:CreateProgressBar(opts)
     return pBar
 end
 
--- =========================================================
--- Update a progress bar's value, text, and color.
--- Replaces the old global UpdateProgressBar().
--- =========================================================
 function W:UpdateProgressBar(frame, total, collected)
     if not frame then return frame end
     if total == nil and collected == nil then return frame end
@@ -258,9 +190,6 @@ function W:UpdateProgressBar(frame, total, collected)
     local pct = (collected / total) * 100
     frame.val = pct
 
-    -- Ease the fill toward its new value instead of snapping. The first
-    -- paint of a bar has no previous value to travel from, so it snaps -
-    -- only real progress animates, which is what makes it read as progress.
     if MCLcore.Anim and previousPct ~= nil and MCLcore.Anim:CanAnimateBar(frame) then
         MCLcore.Anim:BarTo(frame, pct)
         if pct > previousPct + 0.01 then
@@ -275,10 +204,8 @@ function W:UpdateProgressBar(frame, total, collected)
         frame.Text:SetText(collected .. "/" .. total .. " (" .. math.floor(pct) .. "%)")
     end
 
-    -- Color based on percentage
     local colors = MCL_SETTINGS and MCL_SETTINGS.progressColors
     if not colors then
-        -- Fallback colors
         if pct < C.PROGRESS_THRESHOLDS.LOW then
             frame:SetStatusBarColor(unpack(C.PROGRESS_FALLBACK.LOW))
         elseif pct < C.PROGRESS_THRESHOLDS.MEDIUM then
@@ -300,7 +227,6 @@ function W:UpdateProgressBar(frame, total, collected)
         end
     end
 
-    -- Ensure correct texture
     local tex = self:GetStatusBarTexture()
     frame:SetStatusBarTexture(tex)
     local barTex = frame:GetStatusBarTexture()
@@ -312,25 +238,6 @@ function W:UpdateProgressBar(frame, total, collected)
     return frame
 end
 
--- =========================================================
--- WAYPOINT BUTTON  (house-style, TomTom + Blizzard fallback)
--- =========================================================
--- Creates a compact "Waypoint" button that sets a TomTom or
--- Blizzard user waypoint when clicked, with flash feedback.
---
--- opts = {
---   parent   : Frame        (required)
---   mapID    : number       (required)
---   x        : number       coordinate 0-100 scale (required)
---   y        : number       coordinate 0-100 scale (required)
---   title    : string       waypoint name (default "Mount")
---   anchor   : table        { point, relTo, relPt, xOff, yOff }
---   style    : string       "blue" (default) or "quest" (gold)
---   width    : number       button width (default auto-size or 80)
---   showIcon : boolean      show pin icon (default true)
--- }
--- Returns: Button frame
--- =========================================================
 function W:CreateWaypointButton(opts)
     local parent = opts.parent
     local mapID  = opts.mapID
@@ -339,7 +246,6 @@ function W:CreateWaypointButton(opts)
     local title  = opts.title or "Mount"
     local style  = opts.style or "blue"
 
-    -- Determine color scheme
     local borderColor, borderHover, iconColor, textColor, textFlash
     if style == "quest" then
         borderColor = C.COLORS.WP_QUEST_BORDER
@@ -357,16 +263,14 @@ function W:CreateWaypointButton(opts)
 
     local btn = CreateFrame("Button", nil, parent, "BackdropTemplate")
     btn:SetSize(opts.width or C.DIMS.WP_BUTTON_WIDTH, C.DIMS.WP_BUTTON_HEIGHT)
-    btn:SetBackdrop(C.BACKDROP.PANEL)
+    btn:SetBackdrop(MCL_PixelBackdrop(btn, C.BACKDROP.PANEL))
     btn:SetBackdropColor(unpack(C.COLORS.WP_BG))
     btn:SetBackdropBorderColor(unpack(borderColor))
 
-    -- Anchor
     if opts.anchor then
         btn:SetPoint(unpack(opts.anchor))
     end
 
-    -- Pin icon
     if opts.showIcon ~= false then
         local icon = btn:CreateTexture(nil, "ARTWORK")
         icon:SetSize(C.DIMS.WP_ICON_SIZE, C.DIMS.WP_ICON_SIZE)
@@ -376,7 +280,6 @@ function W:CreateWaypointButton(opts)
         btn.icon = icon
     end
 
-    -- Label
     local wpText = btn:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     if btn.icon then
         wpText:SetPoint("LEFT", btn.icon, "RIGHT", 3, 0)
@@ -387,7 +290,6 @@ function W:CreateWaypointButton(opts)
     wpText:SetTextColor(unpack(textColor))
     btn.label = wpText
 
-    -- Hover effects
     btn:SetScript("OnEnter", function(self)
         self:SetBackdropBorderColor(unpack(borderHover))
         self:SetBackdropColor(unpack(C.COLORS.WP_BG_HOVER))
@@ -397,7 +299,6 @@ function W:CreateWaypointButton(opts)
         self:SetBackdropColor(unpack(C.COLORS.WP_BG))
     end)
 
-    -- Click: set waypoint
     btn:SetScript("OnClick", function()
         local normX = wx / 100
         local normY = wy / 100
@@ -414,7 +315,6 @@ function W:CreateWaypointButton(opts)
             C_SuperTrack.SetSuperTrackedUserWaypoint(true)
         end
         OpenWorldMap(mapID)
-        -- Flash confirmation
         wpText:SetTextColor(unpack(textFlash))
         wpText:SetText(GetL()["Set!"] or "Set!")
         C_Timer.After(C.TIMING.WAYPOINT_FLASH, function()
@@ -428,23 +328,11 @@ function W:CreateWaypointButton(opts)
     return btn
 end
 
--- =========================================================
--- SETTINGS CARD  (house-style container with header)
--- =========================================================
--- opts = {
---   parent   : Frame         (required)
---   title    : string        header text
---   yOffset  : number        vertical offset from parent TOPLEFT
---   height   : number        card height
---   width    : number        nil = fill parent width with 15px margin
--- }
--- Returns: card Frame
--- =========================================================
 function W:CreateSettingsCard(opts)
     local parent = opts.parent
     local card = CreateFrame("Frame", nil, parent, "BackdropTemplate")
     card:SetHeight(opts.height or 120)
-    card:SetBackdrop(C.BACKDROP.PANEL)
+    card:SetBackdrop(MCL_PixelBackdrop(card, C.BACKDROP.PANEL))
     card:SetBackdropColor(unpack(C.COLORS.CARD_BG))
     card:SetBackdropBorderColor(unpack(C.COLORS.BORDER_DIM))
 
@@ -456,7 +344,6 @@ function W:CreateSettingsCard(opts)
         card:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -15, opts.yOffset or 0)
     end
 
-    -- Header bar
     local header = card:CreateTexture(nil, "ARTWORK")
     header:SetColorTexture(unpack(C.COLORS.HEADER_BG))
     header:SetHeight(24)

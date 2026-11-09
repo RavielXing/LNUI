@@ -1,137 +1,128 @@
----@class addonTableBaganator
 local addonTable = select(2, ...)
 
--- Translate from a base item info to get information hidden behind further API
--- calls
--- Function stored on the sort key's corresponding field returns nil if the item
--- information isn't ready yet - which will cause the sort to try again later
--- when the information is hopefully ready
 local keysMapping = {}
 addonTable.sortItemFieldMap = keysMapping
 
--- Custom ordering of classIDs, subClassIDs and inv[entory]SlotIDs. Original
--- configuration supplied by Phraxik
 local sorted = {
   classID = {
-    18, -- wowtoken
-    0, -- consumable
-    5, -- reagent
-    6, -- projectile (obsolete)
-    2, -- weapon
-    4, -- armor
-    11, -- quiver (obsolete)
-    3, -- gem
-    8, -- item enhancement
-    16, -- glyph
-    1, -- container
-    7, -- tradegoods
-    19, -- profession
-    9, -- recipe
-    10, -- money (obsolete)
-    12, -- quest
-    13, -- key
-    14, -- permanent (obsolete)
-    15, -- misc
-    17, -- battle pet
+    18,
+    0,
+    5,
+    6,
+    2,
+    4,
+    11,
+    3,
+    8,
+    16,
+    1,
+    7,
+    19,
+    9,
+    10,
+    12,
+    13,
+    14,
+    15,
+    17,
   },
   weaponSubClassID = {
-    0, -- 1h axe
-    4, -- 1h mace
-    7, -- 1h sword
-    9, -- warglaives
-    15, -- dagger
-    13, -- fist weapons
-    11, -- bear claws
-    12, -- cat claws
-    19, -- wands
-    1, -- 2h axe
-    5, -- 2h mace
-    8, -- 2h sword
-    6, -- polearm
-    10, -- staff
-    2, -- bows
-    18, -- crossbows
-    3, -- guns
-    16, -- thrown
-    17, -- spears
-    14, -- misc
-    20, -- fishing pole
+    0,
+    4,
+    7,
+    9,
+    15,
+    13,
+    11,
+    12,
+    19,
+    1,
+    5,
+    8,
+    6,
+    10,
+    2,
+    18,
+    3,
+    16,
+    17,
+    14,
+    20,
   },
   armorSubClassID = {
-    6, -- shields
-    7, -- librams
-    8, -- idols
-    9, -- totems
-    10, -- sigils
-    11, -- relic
-    4, -- plate
-    3, -- mail
-    2, -- leather
-    1, -- cloth
-    0, -- generic
-    5, -- cosmetic
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    4,
+    3,
+    2,
+    1,
+    0,
+    5,
   },
   invSlotID = {
-    17, -- 2h weapon
-    13, -- weapon
-    21, -- weapon main
-    14, -- shield
-    23, -- holdable
-    26, -- ranged right
-    22, -- weapon off
-    15, -- ranged
-    25, -- thrown
-    24, -- ammo
-    27, -- quiver
-    28, -- relic
-    1, -- head
-    3, -- shoulder
-    16, -- cloak
-    5, -- chest
-    20, -- robe
-    9, -- wrist
-    10, -- hand
-    6, -- waist
-    7, -- legs
-    8, -- feet
-    2, -- neck
-    11, -- finger
-    12, -- trinket
-    4, -- body/shirt
-    19, -- tabard
-    29, -- prof tool
-    30, -- prof gear
-    18, -- bag
-    31, -- spell offensive
-    32, -- spell utility
-    33, -- spell defensive
-    34, -- spell weapon
-    0, -- non equipable
+    17,
+    13,
+    21,
+    14,
+    23,
+    26,
+    22,
+    15,
+    25,
+    24,
+    27,
+    28,
+    1,
+    3,
+    16,
+    5,
+    20,
+    9,
+    10,
+    6,
+    7,
+    8,
+    2,
+    11,
+    12,
+    4,
+    19,
+    29,
+    30,
+    18,
+    31,
+    32,
+    33,
+    34,
+    0,
   },
   tradegoodSubClassID = {
-    18, -- optional reagents
-    1, -- parts
-    4, -- jewelcrafting
-    7, -- metal and stone
-    6, -- leather
-    5, -- cloth
-    12, -- enchanting
-    16, -- inscription
-    10, -- elemental
-    9, -- herb
-    8, -- cooking
-    11, -- other
-    0, -- trade goods (obsolete)
-    2, -- explosives (obsolete)
-    3, -- devices (obsolete)
-    13, -- materials (obsolete)
-    14, -- item enchantment (obsolete)
-    15, -- weapon enchantment (obsolete)
-    17, -- explosives and devices (obsolete)
+    18,
+    1,
+    4,
+    7,
+    6,
+    5,
+    12,
+    16,
+    10,
+    9,
+    8,
+    11,
+    0,
+    2,
+    3,
+    13,
+    14,
+    15,
+    17,
   },
 }
 
--- Fast lookup to find ordering of a given detail
 local sortedMap = {}
 for key, list in pairs(sorted) do
   local map = {}
@@ -184,7 +175,6 @@ else
   end
 end
 
--- Dragonflight crafting reagent quality
 if C_TradeSkillUI and C_TradeSkillUI.GetItemReagentQualityByItemInfo then
   keysMapping["craftingQuality"] = function(self)
     return C_TradeSkillUI.GetItemReagentQualityByItemInfo(self.itemID) or -1
@@ -228,7 +218,6 @@ keysMapping["sortedClassID"] = function(self)
 end
 
 keysMapping["sortedSubClassID"] = function(self)
-  -- Reorder some subclass items so that the order makes more sense
   if self.classID == Enum.ItemClass.Weapon then
     return sortedMap.weaponSubClassID[self.subClassID] or (self.subClassID + 200)
   elseif self.classID == Enum.ItemClass.Armor then

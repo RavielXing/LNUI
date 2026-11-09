@@ -12,6 +12,7 @@
 ## Notes: Progress bars of all sorts
 ## Notes-zhCN: 各种进度条
 ## Author: Tuller
+## Dependencies: Dominos
 
 localization\default.lua
 localization\enUS.lua

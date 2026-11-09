@@ -1,9 +1,8 @@
----@class addonTableBaganator
 local addonTable = select(2, ...)
 local sounds = {
-  567422, -- SOUNDKIT.IG_CHARACTER_INFO_TAB
-  567507, -- SOUNDKIT.IG_CHARACTER_INFO_OPEN
-  567433, -- SOUNDKIT.IG_CHARACTER_INFO_CLOSE
+  567422,
+  567507,
+  567433,
 }
 local function Mute()
   for _, s in ipairs(sounds) do
@@ -370,7 +369,6 @@ function BaganatorCurrencyPanelMixin:SetupRow(row, details)
     row.rightIcon:SetTexture(details.icon)
     row.rightIcon:SetTexCoord(0.08, 0.96, 0.08, 0.96)
     if GameTooltip.SetCurrencyByID then
-      -- Show retail currency tooltip
       row:SetScript("OnEnter", function()
         row.warbandIcon:SetShown(details.isWarband or details.isWarbandTransfer)
         row.UpdateTooltip = function()
@@ -407,8 +405,6 @@ function BaganatorCurrencyPanelMixin:SetupRow(row, details)
         end
       end)
     else
-      -- SetCurrencyByID doesn't exist on classic, but we want to show the
-      -- other characters info via the tooltip anyway
       row:SetScript("OnEnter", function()
         GameTooltip:SetOwner(row, "ANCHOR_LEFT")
         GameTooltip:SetText(details.name, 1, 1, 1)
@@ -491,7 +487,6 @@ function BaganatorCurrencyPanelMixin:GetTransferButton(parent)
     local tokenVisible = TokenFrame:IsVisible()
     HideUIPanel(CharacterFrame)
     HideUIPanel(TokenFrame)
-    -- Weird SetParent to work around UI overhauls no-op-ing it out.
     self.SetParent(CharacterFrame, UIParent)
     self.SetParent(TokenFrame, CharacterFrame)
     Unmute()
@@ -517,8 +512,6 @@ function BaganatorCurrencyPanelMixin:GetTransferButton(parent)
         end
       end
       TokenFrame.ScrollBox:ClearAllPoints()
-      -- 30 is slightly larger than the tallest possible row in the currency
-      -- panel
       TokenFrame.ScrollBox:SetHeight(30 * C_CurrencyInfo.GetCurrencyListSize())
       TokenFrame.ScrollBox:SetWidth(200)
       TokenFrame.ScrollBox:SetPoint("TOPLEFT", UIParent)

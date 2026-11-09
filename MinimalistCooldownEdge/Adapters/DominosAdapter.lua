@@ -1,4 +1,3 @@
--- Adapters/DominosAdapter.lua – Dedicated Dominos action bar cooldown registration
 
 local _, addon = ...
 local C = addon.Constants

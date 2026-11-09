@@ -1,4 +1,3 @@
--- Copyright (c) 2010, Robert G. Jakabosky <bobby@sharedrealm.com> All rights reserved.
 
 local _, ADDONSELF = ...
 ADDONSELF.luapb.unknown = {}
@@ -42,7 +41,6 @@ function mt:addGroup(tag)
 	return field
 end
 
---module(...)
 
 _M.new = new
 

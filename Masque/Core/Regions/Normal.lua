@@ -1,64 +1,32 @@
---[[
-
-	This file is part of 'Masque', an add-on for World of Warcraft. For bug reports,
-	suggestions and license information, please visit https://github.com/SFX-WoW/Masque.
-
-	* File...: Core\Regions\Normal.lua
-	* Author.: StormFX
-
-	'Normal' Region
-
-]]
 
 local _, Core = ...
 
-----------------------------------------
--- Lua API
----
 
 local error, type = error, type
 
-----------------------------------------
--- WoW API
----
 
 local hooksecurefunc, random = hooksecurefunc, random
 
-----------------------------------------
--- Internal
----
 
--- @ Skins\Defaults
 local SkinRoot = Core.SKIN_BASE
 
--- @ Core\Utility
 local GetColor, GetTexCoords, SetSkinPoint = Core.GetColor, Core.GetTexCoords, Core.SetSkinPoint
 
-----------------------------------------
--- Locals
----
 
 local SkinBase = SkinRoot.Normal
 
--- Skin Defaults
-local BASE_BLEND = SkinRoot.BlendMode -- "BLEND"
-local BASE_LAYER = SkinBase.DrawLayer -- "ARTWORK"
-local BASE_LEVEL = SkinBase.DrawLevel -- 0
-local BASE_SIZE = SkinRoot.Size -- 36
-local BASE_TEXTURE = SkinBase.Texture -- [[Interface\Buttons\UI-Quickslot2]]
+local BASE_BLEND = SkinRoot.BlendMode 
+local BASE_LAYER = SkinBase.DrawLayer 
+local BASE_LEVEL = SkinBase.DrawLevel 
+local BASE_SIZE = SkinRoot.Size 
+local BASE_TEXTURE = SkinBase.Texture 
 
--- String Constants
 local STR_SETATLAS = "SetNormalAtlas"
 local STR_SETTEXTURE = "SetNormalTexture"
 
--- Type Strings
 local TYPE_TABLE = "table"
 
-----------------------------------------
--- Helpers
----
 
--- Updates the 'Normal' texture of a region.
 local function Update_Normal(Button, IsEmpty)
 	local _mcfg = Button._MSQ_CFG
 	IsEmpty = IsEmpty or _mcfg.IsEmpty
@@ -94,17 +62,7 @@ local function Update_Normal(Button, IsEmpty)
 	end
 end
 
-----------------------------------------
--- Hook
----
 
--- Counters changes to a button's 'Normal' texture.
--- * The behavior of changing the texture when a button is empty is only used
---   by the UI in Classic in the case of Pet buttons. Some add-ons still use this behavior
---   for other button types, so it needs to be countered.
--- * In Retail, the UpdateButtonArt method swaps the `Normal` atlas for one with
---   Edit Mode indicators, so we need to counter that, too.
--- * See `Update_Normal` above.
 local function Hook_SetNormal(Button, Texture)
 	local _mcfg = Button._MSQ_CFG
 	local Skin = _mcfg and _mcfg.Skin_Normal
@@ -114,13 +72,11 @@ local function Hook_SetNormal(Button, Texture)
 	local Normal = Button:GetNormalTexture()
 	local Region = _mcfg and _mcfg.Normal
 
-	-- Hide the original texture if using a custom texture.
 	if Normal and (Normal ~= Region) then
 		Normal:SetTexture()
 		Normal:Hide()
 	end
 
-	-- Counter changes to the region being hidden.
 	if Skin.Hide then
 		Region:SetTexture()
 		Region:Hide()
@@ -129,11 +85,7 @@ local function Hook_SetNormal(Button, Texture)
 	Update_Normal(Button)
 end
 
-----------------------------------------
--- Core
----
 
--- Internal color handler for the `Normal` region.
 function Core.SetColor_Normal(Region, Button, Skin, Color)
 	local _mcfg = Button._MSQ_CFG
 
@@ -147,7 +99,6 @@ function Core.SetColor_Normal(Region, Button, Skin, Color)
 	end
 end
 
--- Internal skin handler for the `Normal` region.
 function Core.Skin_Normal(Region, Button, Skin, Color)
 	local _mcfg = Button._MSQ_CFG
 	local IsButton = Button.GetNormalTexture
@@ -155,7 +106,6 @@ function Core.Skin_Normal(Region, Button, Skin, Color)
 	local New_Normal = _mcfg.Normal_Custom
 	local Old_Normal = IsButton and Button:GetNormalTexture()
 
-	-- Catch add-ons using a custom `Normal` texture.
 	if (Region and Old_Normal) and (Region ~= Old_Normal) then
 		Old_Normal:SetTexture()
 		Old_Normal:Hide()
@@ -166,7 +116,6 @@ function Core.Skin_Normal(Region, Button, Skin, Color)
 
 	Skin = _mcfg:GetTypeSkin(Skin)
 
-	-- States Enabled
 	if Skin.UseStates then
 		if New_Normal then
 			New_Normal:SetTexture()
@@ -175,10 +124,8 @@ function Core.Skin_Normal(Region, Button, Skin, Color)
 
 		if not Region then return end
 
-	-- States Disabled
 	else
 		if Region then
-			-- Fix for BT4's Pet buttons.
 			Region:SetAlpha(0)
 			Region:SetTexture()
 			Region:Hide()
@@ -210,7 +157,6 @@ function Core.Skin_Normal(Region, Button, Skin, Color)
 
 	_mcfg.Normal_Random = Random_Texture
 
-	-- Counter the BT4 fix above.
 	Region:SetAlpha(1)
 
 	Update_Normal(Button)
@@ -248,11 +194,7 @@ end
 
 Core.Update_Normal = Update_Normal
 
-----------------------------------------
--- API
----
 
--- Retrieves the 'Normal' region of a button.
 function Core.API:GetNormal(Button)
 	if type(Button) ~= TYPE_TABLE then
 		if Core.Debug then

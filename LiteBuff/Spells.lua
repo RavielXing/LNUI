@@ -1,11 +1,3 @@
-------------------------------------------------------------
--- Spells.lua
---
--- Abin
--- 2011/11/13
---
--- 法术/光环/单位查询: 法术名缓存、冲突列表、光环剩余时间、形态、队伍
-------------------------------------------------------------
 
 local type = type
 local tinsert = tinsert
@@ -23,7 +15,6 @@ local RAID_CLASS_COLORS = RAID_CLASS_COLORS
 local C_Spell = C_Spell
 local C_UnitAuras = C_UnitAuras
 
--- secret值当nil或默认值, 不往上层传
 local function SafeAuraValue(v, default)
 	if issecretvalue and issecretvalue(v) then
 		return default
@@ -33,12 +24,10 @@ end
 
 local _, addon = ...
 
--- Cache for spell name -> spell ID conversion
 local spellNameToIdCache = {}
 addon._spellNameToIdCache = spellNameToIdCache
 local CACHE_MAX_SIZE = addon.TUNING.spellCacheMax
 
--- 满了淘汰最老的, 不要整表清空(那样每满一次就集中重算一遍)
 local spellNameOrder = {}
 
 local function RememberSpellName(name, id)
@@ -54,7 +43,6 @@ local function RememberSpellName(name, id)
 	end
 end
 
--- Player spells
 local LPS = _G["LibPlayerSpells-1.0"]
 function addon:PlayerHasSpell(spell)
 	return LPS:PlayerHasSpell(spell)
@@ -68,7 +56,6 @@ function addon:PlayerHasGlyph(glyph)
 	return LPS:PlayerHasGlyph(glyph)
 end
 
--- Builds a spell list using given spell id and conflicts list
 local LAG = _G["LibBuffGroups-1.0"]
 function addon:BuildSpellList(spellList, spellId, group, ...)
 	if not spellId then return end
@@ -85,10 +72,8 @@ function addon:BuildSpellList(spellList, spellId, group, ...)
 		tinsert(spellList, data)
 	end
 
-	-- Cache name -> ID
 	RememberSpellName(spellName, spellId)
 
-	-- Build conflicts list
 	local conflicts = {}
 	local conflictsById = {}
 	local conflictsCount = 0
@@ -148,8 +133,6 @@ function addon:UpdateSpellListIcons(spellList)
 	end
 end
 
--- 法术名/ID解析: 数字原样返回, 字符串走名字缓存(未命中查一次并记住)
--- 供GetUnitBuffTimer与模板(FindAura等)共用, 避免各处重复实现
 function addon:ResolveSpellID(buff)
 	if type(buff) == "number" then
 		return buff
@@ -167,7 +150,6 @@ function addon:ResolveSpellID(buff)
 	end
 end
 
--- 取buff剩余时间: 用GetAuraDataByIndex逐条取, 避免每次扫描都建一大张光环表
 function addon:GetUnitBuffTimer(unit, buff, mine)
 	if not unit or not buff then
 		return
@@ -179,7 +161,6 @@ function addon:GetUnitBuffTimer(unit, buff, mine)
 		return
 	end
 
-	-- Fast path: GetPlayerAuraBySpellID for player unit
 	if unit == "player" then
 		local aura = C_UnitAuras.GetPlayerAuraBySpellID(spellID)
 		if aura then
@@ -191,16 +172,13 @@ function addon:GetUnitBuffTimer(unit, buff, mine)
 		return
 	end
 
-	-- Secret状态下不要扫描其他单位的光环, 避免报错
 	if unit ~= "player" and C_Secrets and C_Secrets.ShouldAurasBeSecret and C_Secrets.ShouldAurasBeSecret() then
 		return
 	end
 
-	-- 退回逐条扫, 不建表
 	for i = 1, addon.TUNING.auraScanMax do
 		local aura = C_UnitAuras.GetAuraDataByIndex(unit, i, "HELPFUL")
 		if not aura then break end
-		-- 解封secret number, 避免taint导致的比较错误
 		local auraSpellId = aura.spellId
 		if issecretvalue and issecretvalue(auraSpellId) then
 			auraSpellId = nil

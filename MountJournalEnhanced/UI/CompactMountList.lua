@@ -31,7 +31,6 @@ local function ModifyButton(button)
     button.icon:SetPoint("RIGHT", button, "LEFT", -2, 0)
 
     if button.IsSkinned then
-        -- ElvUI customization
         button.icon:SetSize(MOUNT_BUTTON_HEIGHT - 2, MOUNT_BUTTON_HEIGHT - 2)
     end
 
@@ -53,7 +52,6 @@ local function UpdateButton(button, elementData)
         local isSteadyFlight = select(13, ADDON.Api:GetMountInfoByID(mountID))
 
         if button.name:GetNumLines() > 1 then
-            -- name region might have been stretched in height before. so we reset it's size here.
             local text = button.name:GetText()
             button.name:SetText("")
             button.name:SetSize(button:GetWidth() - 20, 0)
@@ -116,7 +114,5 @@ end)
 ADDON.Events:RegisterCallback("loadUI", function()
     ADDON:ApplySetting('compactMountList', ADDON.settings.ui.compactMountList)
 
-    -- MountJournal_InitMountButton() is also called directly within MountJournal_SetSelected().
-    -- So we can't just use a scrollbox event.
     hooksecurefunc("MountJournal_InitMountButton", UpdateButton)
 end, "compact")

@@ -70,13 +70,11 @@ local function GetBestSpecForItems(items, classId, lootTable, lootSpecId, favoSp
                 bestPoolSize = poolSize;
                 bestSpec = specId;
             elseif (poolSize == bestPoolSize and bestSpec and specId == favoSpecId) then
-                -- Prefer favoSpecId as tiebreaker so no arrow shows unnecessarily
                 bestSpec = favoSpecId;
             end
         end
     end
 
-    -- If best spec equals favoSpec and lootSpec is eligible, no switch needed
     if (bestSpec == favoSpecId and eligibleSpecs[lootSpecId]) then
         return nil;
     end
@@ -204,7 +202,6 @@ function Keystone:GetLootReminderItemList(challengeModeId)
     local classId = Character:GetCurrentClassId();
     local numSpecs = GetNumSpecializations();
 
-    -- Collect all specs that have at least one favorited item
     local specHasFavorite = {};
     for i = 1, numSpecs do
         local specId = GetSpecializationInfo(i);
@@ -213,7 +210,6 @@ function Keystone:GetLootReminderItemList(challengeModeId)
         end
     end
 
-    -- Collect all favorited items across all specs (deduplicated)
     local favoriteItems = {};
     for specId in pairs(specHasFavorite) do
         for itemId in pairs(sourceFavorites[specId]) do
@@ -223,7 +219,6 @@ function Keystone:GetLootReminderItemList(challengeModeId)
         end
     end
 
-    -- Build item list per favo-spec based on drop specs
     local rawItemList = {};
     local allSpecItems = {};
     for itemId, icon in pairs(favoriteItems) do
@@ -231,7 +226,6 @@ function Keystone:GetLootReminderItemList(challengeModeId)
         if (item) then
             local dropSpecs = item.classes[classId];
             if (not dropSpecs) then
-                -- skip
             elseif (#dropSpecs == numSpecs) then
                 allSpecItems[itemId] = { itemId = itemId, icon = icon };
             else
@@ -245,11 +239,8 @@ function Keystone:GetLootReminderItemList(challengeModeId)
         end
     end
 
-    -- Resolve current loot spec
     local lootSpecId = Character:GetLootSpecId()
 
-    -- Subset check: remove specs whose item list is fully covered by another spec
-    -- Never remove the loot spec, it is the baseline
     local toRemove = {};
     for specIdA, itemsA in pairs(rawItemList) do
         if (specIdA ~= lootSpecId) then
@@ -286,7 +277,6 @@ function Keystone:GetLootReminderItemList(challengeModeId)
                         end
 
                         if (bIsSubsetOfA and specIdA > specIdB and specIdB ~= lootSpecId) then
-                            -- Equal sets: keep the lower specId, unless specIdB is the loot spec
                         else
                             toRemove[specIdA] = true;
                         end
@@ -300,7 +290,6 @@ function Keystone:GetLootReminderItemList(challengeModeId)
         rawItemList[specId] = nil;
     end
 
-    -- Get dungeon loot table for pool size calculations
     local dungeonLootTable = nil;
     for _, dungeon in ipairs(Query:GetDungeons()) do
         if (dungeon.challengeModeId == challengeModeId) then
@@ -309,7 +298,6 @@ function Keystone:GetLootReminderItemList(challengeModeId)
         end
     end
 
-    -- If all favorited items drop for every spec, find the spec with the smallest pool
     if (not next(rawItemList)) then
         if (not next(allSpecItems) or not dungeonLootTable) then
             return {}, allSpecItems;
@@ -349,8 +337,6 @@ function Keystone:GetLootReminderItemList(challengeModeId)
         }, allSpecItems;
     end
 
-    -- For each favo-spec group, find the spec with the smallest loot pool
-    -- that can still drop all the favorited items
     local itemList = {};
 
     for favoSpecId, items in pairs(rawItemList) do
@@ -372,7 +358,6 @@ function Keystone:GetLootReminderItemList(challengeModeId)
         };
     end
 
-    -- If all display specs already match the current loot spec, no reminder needed
     local needsReminder = false;
 
     for _, entry in pairs(itemList) do

@@ -1,9 +1,5 @@
--- Overlay for Adventure Guide loot.
 
 
-----------------------------
--- UpdateIcon functions   --
-----------------------------
 
 
 function EncounterJournalFrame_CIMIUpdateIcon(self)
@@ -19,9 +15,6 @@ function EncounterJournalFrame_CIMIUpdateIcon(self)
 end
 
 
-------------------------
--- Function hooks     --
-------------------------
 
 
 function EncounterJournalFrame_CIMIOnValueChanged(_, elapsed)
@@ -38,16 +31,11 @@ function EncounterJournalFrame_CIMIOnValueChanged(_, elapsed)
 end
 
 
-----------------------------
--- Begin adding to frames --
-----------------------------
 
 
 local encounterJournalLoaded = false
 
--- Function to set up the hooks when the EncounterJournal is loaded
 local function SetupEncounterJournalHooks()
-    -- Don't set up twice
     if encounterJournalLoaded then return end
     encounterJournalLoaded = true
 
@@ -55,7 +43,6 @@ local function SetupEncounterJournalHooks()
     encounterJournalLootFrame:HookScript("OnUpdate", EncounterJournalFrame_CIMIOnValueChanged)
 end
 
--- Main handler for when the addon is loaded
 local function OnEncounterJournalLoaded(event, addonName, ...)
     if event ~= "ADDON_LOADED" then return end
     if addonName ~= "Blizzard_EncounterJournal" then return end
@@ -64,8 +51,6 @@ end
 
 CanIMogIt.eventFrame:AddSmartEvent(OnEncounterJournalLoaded, {"ADDON_LOADED"})
 
--- Fail-safe: Check if the EncounterJournal is already loaded
--- This helps when addon loading order is changed by other addons
 C_Timer.After(1, function()
     local _, loaded = C_AddOns.IsAddOnLoaded("Blizzard_EncounterJournal")
     if loaded and not encounterJournalLoaded then
@@ -73,7 +58,6 @@ C_Timer.After(1, function()
     end
 end)
 
--- Additional fail-safe: Check again after a longer delay
 C_Timer.After(5, function()
     local _, loaded = C_AddOns.IsAddOnLoaded("Blizzard_EncounterJournal")
     if loaded and not encounterJournalLoaded then
@@ -82,19 +66,14 @@ C_Timer.After(5, function()
 end)
 
 
-------------------------
--- Event functions    --
-------------------------
 
 
 local function EncounterJournalOverlayEvents(event, ...)
-    -- First try setting up if not yet done - for cases where event order changed
     local _, loaded = C_AddOns.IsAddOnLoaded("Blizzard_EncounterJournal")
     if loaded and not encounterJournalLoaded then
         SetupEncounterJournalHooks()
     end
 
-    -- Now update icons if loaded
     if encounterJournalLoaded then
         EncounterJournalFrame_CIMIOnValueChanged()
     end

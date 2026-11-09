@@ -2,7 +2,7 @@ local MAJOR, MINOR = "LibSerialize", 5
 local LibSerialize
 if LibStub then
     LibSerialize = LibStub:NewLibrary(MAJOR, MINOR)
-    if not LibSerialize then return end -- This version is already loaded.
+    if not LibSerialize then return end 
 else
     LibSerialize = {}
 end
@@ -37,7 +37,6 @@ local tonumber = tonumber
 local tostring = tostring
 local type = type
 
--- Compatibility shim to allow the library to work on Lua 5.4
 local unpack = unpack or table.unpack
 local frexp = math.frexp or function(num)
     if num == math_huge then return num end
@@ -70,9 +69,7 @@ if require and _ENV then
 end
 
 
---[[---------------------------------------------------------------------------
-    Library defaults.
---]]---------------------------------------------------------------------------
+
 
 local defaultYieldCheck = function(self)
     self._currentObjectCount = self._currentObjectCount or 0
@@ -131,50 +128,33 @@ local function GetValueByKeyOrDefault(object, key, default)
     end
 end
 
--- Returns whether the value (a number) is NaN.
 local function IsNaN(value)
-    -- With floating point optimizations enabled all comparisons involving
-    -- NaNs will return true. Without them, these will both return false.
     return (value < 0) == (value >= 0)
 end
 
--- Returns whether the value (a number) is finite, as opposed to being a
--- NaN or infinity.
 local function IsFinite(value)
     return value > -math_huge and value < math_huge and not IsNaN(value)
 end
 
--- Returns whether the value (a number) is fractional,
--- as opposed to a whole number.
 local function IsFractional(value)
     local _, fract = math_modf(value)
     return fract ~= 0
 end
 
--- Returns whether the value (a number) needs to be represented as a floating
--- point number due to either being fractional or non-finite.
 local function IsFloatingPoint(value)
     return IsFractional(value) or not IsFinite(value)
 end
 
--- Returns true if the given table key is an integer that can reside in the
--- array section of a table (keys 1 through arrayCount).
 local function IsArrayKey(k, arrayCount)
     return type(k) == "number" and k >= 1 and k <= arrayCount and not IsFloatingPoint(k)
 end
 
--- Portable no-op function that does absolutely nothing, and pushes no returns
--- onto the stack.
 local function Noop()
 end
 
--- Sort compare function which is used to sort table keys to ensure that the
--- serialization of maps is stable. We arbitrarily put strings first, then
--- numbers, and finally booleans.
 local function StableKeySort(a, b)
     local aType = type(a)
     local bType = type(b)
-    -- Put strings first
     if aType == "string" and bType == "string" then
         return a < b
     elseif aType == "string" then
@@ -182,7 +162,6 @@ local function StableKeySort(a, b)
     elseif bType == "string" then
         return false
     end
-    -- Put numbers next
     if aType == "number" and bType == "number" then
         return a < b
     elseif aType == "number" then
@@ -190,7 +169,6 @@ local function StableKeySort(a, b)
     elseif bType == "number" then
         return false
     end
-    -- Put booleans last
     if aType == "boolean" and bType == "boolean" then
         return (a and 1 or 0) < (b and 1 or 0)
     else
@@ -214,7 +192,6 @@ local function Writer_FlushWriter(self)
     return self.flushWriter(self.writer)
 end
 
--- Functions for a writer that will lazily construct a string over multiple writes.
 local function BufferedWriter_WriteString(self, str)
     self.bufferSize = self.bufferSize + 1
     self.buffer[self.bufferSize] = str
@@ -236,7 +213,6 @@ local function CreateWriter(opts)
     local writeString = GetValueByKeyOrDefault(opts.writer, "WriteString", nil)
 
     if writeString == nil then
-        -- Configure the object for the BufferedWriter approach.
         object.writer = object
         object.buffer = {}
         object.bufferSize = 0
@@ -251,7 +227,6 @@ local function CreateWriter(opts)
     return object, Writer_WriteString, Writer_FlushWriter
 end
 
--- Generic reader functions that defer their work to previously defined helpers.
 local function Reader_ReadBytes(self, bytelen)
     if self.opts.async and self.opts.yieldCheck(self.asyncScratch) then
         coroutine_yield()
@@ -285,7 +260,7 @@ local function CreateReader(input, opts)
 end
 
 local function FloatToString(n)
-    if IsNaN(n) then -- nan
+    if IsNaN(n) then 
         return string_char(0xFF, 0xF8, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00)
     end
 
@@ -296,14 +271,13 @@ local function FloatToString(n)
     end
     local mant, expo = frexp(n)
 
-    -- If n is infinity, mant will be infinity inside WoW, but NaN elsewhere.
     if (mant == math_huge or IsNaN(mant)) or expo > 0x400 then
-        if sign == 0 then -- inf
+        if sign == 0 then 
             return string_char(0x7F, 0xF0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00)
-        else -- -inf
+        else 
             return string_char(0xFF, 0xF0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00)
         end
-    elseif (mant == 0.0 and expo == 0) or expo < -0x3FE then -- zero
+    elseif (mant == 0.0 and expo == 0) or expo < -0x3FE then 
         return string_char(sign, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00)
     else
         expo = expo + 0x3FE
@@ -397,17 +371,13 @@ local LibSerializeInt = {}
 local function CreateSerializer(opts, ...)
     local ser = {}
 
-    -- Copy the state from LibSerializeInt.
     for k, v in pairs(LibSerializeInt) do
         ser[k] = v
     end
 
-    -- Initialize string/table reference storage.
     ser._stringRefs = {}
     ser._tableRefs = {}
 
-    -- Create a combined options table, starting with the defaults
-    -- and then overwriting any user-supplied keys.
     ser._opts = {}
     for k, v in pairs(defaultSerializeOptions) do
         ser._opts[k] = v
@@ -416,10 +386,8 @@ local function CreateSerializer(opts, ...)
         ser._opts[k] = v
     end
 
-    -- Create the writer.
     ser._writer, ser._writeString, ser._flushWriter = CreateWriter(ser._opts)
 
-    -- If the input was passed to this function, stash it away.
     if select("#", ...) ~= 0 then
         ser._input = {...}
         ser._inputLen = select("#", ...)
@@ -429,7 +397,6 @@ local function CreateSerializer(opts, ...)
 end
 
 local function Serialize(ser, ...)
-    -- If the input was previously stashed away, use that instead.
     if ser._input then
         assert(select("#", ...) == 0, "Input args should only be passed one way")
         local input = ser._input
@@ -442,9 +409,6 @@ local function Serialize(ser, ...)
     for i = 1, select("#", ...) do
         local input = select(i, ...)
         if not ser:_WriteObject(input) then
-            -- An unserializable object was passed as an argument.
-            -- Write nil into its slot so that we deserialize a
-            -- consistent number of objects from the resulting string.
             ser:_WriteObject(nil)
         end
     end
@@ -465,17 +429,13 @@ end
 local function CreateDeserializer(input, opts)
     local deser = {}
 
-    -- Copy the state from LibSerializeInt.
     for k, v in pairs(LibSerializeInt) do
         deser[k] = v
     end
 
-    -- Initialize string/table reference storage.
     deser._stringRefs = {}
     deser._tableRefs = {}
 
-    -- Create a combined options table, starting with the defaults
-    -- and then overwriting any user-supplied keys.
     deser._opts = {}
     for k, v in pairs(defaultDeserializeOptions) do
         deser._opts[k] = v
@@ -484,21 +444,15 @@ local function CreateDeserializer(input, opts)
         deser._opts[k] = v
     end
 
-    -- Create the reader.
     deser._reader, deser._readBytes, deser._readerAtEnd = CreateReader(input, deser._opts)
 
     return deser
 end
 
 local function Deserialize(deser)
-    -- Since there's only one compression version currently,
-    -- no extra work needs to be done to decode the data.
     local version = deser:_ReadByte()
     assert(version <= DESERIALIZATION_VERSION, "Unknown serialization version!")
 
-    -- Since the objects we read may be nil, we need to explicitly
-    -- track the number of results and assign by index so that we
-    -- can call unpack() successfully at the end.
     local output = {}
     local outputSize = 0
 
@@ -530,25 +484,18 @@ function LibSerializeInt:_ReadObject()
     local value = self:_ReadByte()
 
     if value % 2 == 1 then
-        -- Number embedded in the top 7 bits.
         local num = (value - 1) / 2
-        -- DebugPrint("Found embedded number (1byte):", value, num)
         return num
     end
 
     if value % 4 == 2 then
-        -- Type with embedded count. Extract both.
-        -- The type is in bits 3-4, count in 5-8.
         local typ = (value - 2) / 4
         local count = (typ - typ % 4) / 4
         typ = typ % 4
-        -- DebugPrint("Found type with embedded count:", value, typ, count)
         return self._EmbeddedReaderTable[typ](self, count)
     end
 
     if value % 8 == 4 then
-        -- Number embedded in the top 4 bits, plus an additional byte's worth (so 12 bits).
-        -- If bit 4 is set, the number is negative.
         local packed = self:_ReadByte() * 256 + value
         local num
         if value % 16 == 12 then
@@ -556,18 +503,14 @@ function LibSerializeInt:_ReadObject()
         else
             num = (packed - 4) / 16
         end
-        -- DebugPrint("Found embedded number (2bytes):", value, packed, num)
         return num
     end
 
-    -- Otherwise, the type index is embedded in the upper 5 bits.
     local typ = value / 8
-    -- DebugPrint("Found type:", value, typ)
     return self._ReaderTable[typ](self)
 end
 
 function LibSerializeInt:_ReadTable(entryCount, value)
-    -- DebugPrint("Extracting keys/values for table:", entryCount)
 
     if value == nil then
         value = {}
@@ -583,7 +526,6 @@ function LibSerializeInt:_ReadTable(entryCount, value)
 end
 
 function LibSerializeInt:_ReadArray(entryCount, value)
-    -- DebugPrint("Extracting values for array:", entryCount)
 
     if value == nil then
         value = {}
@@ -598,7 +540,6 @@ function LibSerializeInt:_ReadArray(entryCount, value)
 end
 
 function LibSerializeInt:_ReadMixed(arrayCount, mapCount)
-    -- DebugPrint("Extracting values for mixed table:", arrayCount, mapCount)
 
     local value = {}
     self:_AddReference(self._tableRefs, value)
@@ -610,7 +551,6 @@ function LibSerializeInt:_ReadMixed(arrayCount, mapCount)
 end
 
 function LibSerializeInt:_ReadString(len)
-    -- DebugPrint("Reading string,", len)
 
     local value = self._readBytes(self._reader, len)
     if len > 2 then
@@ -620,13 +560,11 @@ function LibSerializeInt:_ReadString(len)
 end
 
 function LibSerializeInt:_ReadByte()
-    -- DebugPrint("Reading byte")
 
     return self:_ReadInt(1)
 end
 
 function LibSerializeInt:_ReadInt(required)
-    -- DebugPrint("Reading int", required)
 
     return StringToInt(self._readBytes(self._reader, required), required)
 end
@@ -649,7 +587,6 @@ LibSerializeInt._EmbeddedReaderTable = {
     [LibSerializeInt._EmbeddedIndex.STRING] = function(self, c) return self:_ReadString(c) end,
     [LibSerializeInt._EmbeddedIndex.TABLE] =  function(self, c) return self:_ReadTable(c) end,
     [LibSerializeInt._EmbeddedIndex.ARRAY] =  function(self, c) return self:_ReadArray(c) end,
-    -- For MIXED, the 4-bit count contains two 2-bit counts that are one less than the true count.
     [LibSerializeInt._EmbeddedIndex.MIXED] =  function(self, c) return self:_ReadMixed((c % 4) + 1, math_floor(c / 4) + 1) end,
 }
 
@@ -697,10 +634,8 @@ LibSerializeInt._ReaderIndex = {
     TABLEREF_24 = 31,
 }
 LibSerializeInt._ReaderTable = {
-    -- Nil
     [LibSerializeInt._ReaderIndex.NIL]  = function(self) return nil end,
 
-    -- Numbers (ones requiring <=12 bits are handled separately)
     [LibSerializeInt._ReaderIndex.NUM_16_POS] = function(self) return self:_ReadInt(2) end,
     [LibSerializeInt._ReaderIndex.NUM_16_NEG] = function(self) return -self:_ReadInt(2) end,
     [LibSerializeInt._ReaderIndex.NUM_24_POS] = function(self) return self:_ReadInt(3) end,
@@ -713,36 +648,29 @@ LibSerializeInt._ReaderTable = {
     [LibSerializeInt._ReaderIndex.NUM_FLOATSTR_POS]  = function(self) return tonumber(self._readBytes(self._reader, self:_ReadByte())) end,
     [LibSerializeInt._ReaderIndex.NUM_FLOATSTR_NEG]  = function(self) return -tonumber(self._readBytes(self._reader, self:_ReadByte())) end,
 
-    -- Booleans
     [LibSerializeInt._ReaderIndex.BOOL_T] = function(self) return true end,
     [LibSerializeInt._ReaderIndex.BOOL_F] = function(self) return false end,
 
-    -- Strings (encoded as size + buffer)
     [LibSerializeInt._ReaderIndex.STR_8]  = function(self) return self:_ReadString(self:_ReadByte()) end,
     [LibSerializeInt._ReaderIndex.STR_16] = function(self) return self:_ReadString(self:_ReadInt(2)) end,
     [LibSerializeInt._ReaderIndex.STR_24] = function(self) return self:_ReadString(self:_ReadInt(3)) end,
 
-    -- Tables (encoded as count + key/value pairs)
     [LibSerializeInt._ReaderIndex.TABLE_8]  = function(self) return self:_ReadTable(self:_ReadByte()) end,
     [LibSerializeInt._ReaderIndex.TABLE_16] = function(self) return self:_ReadTable(self:_ReadInt(2)) end,
     [LibSerializeInt._ReaderIndex.TABLE_24] = function(self) return self:_ReadTable(self:_ReadInt(3)) end,
 
-    -- Arrays (encoded as count + values)
     [LibSerializeInt._ReaderIndex.ARRAY_8]  = function(self) return self:_ReadArray(self:_ReadByte()) end,
     [LibSerializeInt._ReaderIndex.ARRAY_16] = function(self) return self:_ReadArray(self:_ReadInt(2)) end,
     [LibSerializeInt._ReaderIndex.ARRAY_24] = function(self) return self:_ReadArray(self:_ReadInt(3)) end,
 
-    -- Mixed arrays/maps (encoded as arrayCount + mapCount + arrayValues + key/value pairs)
     [LibSerializeInt._ReaderIndex.MIXED_8]  = function(self) return self:_ReadMixed(self:_ReadPair(self._ReadByte)) end,
     [LibSerializeInt._ReaderIndex.MIXED_16] = function(self) return self:_ReadMixed(self:_ReadPair(self._ReadInt, 2)) end,
     [LibSerializeInt._ReaderIndex.MIXED_24] = function(self) return self:_ReadMixed(self:_ReadPair(self._ReadInt, 3)) end,
 
-    -- Previously referenced strings
     [LibSerializeInt._ReaderIndex.STRINGREF_8]  = function(self) return self._stringRefs[self:_ReadByte()] end,
     [LibSerializeInt._ReaderIndex.STRINGREF_16] = function(self) return self._stringRefs[self:_ReadInt(2)] end,
     [LibSerializeInt._ReaderIndex.STRINGREF_24] = function(self) return self._stringRefs[self:_ReadInt(3)] end,
 
-    -- Previously referenced tables
     [LibSerializeInt._ReaderIndex.TABLEREF_8]  = function(self) return self._tableRefs[self:_ReadByte()] end,
     [LibSerializeInt._ReaderIndex.TABLEREF_16] = function(self) return self._tableRefs[self:_ReadInt(2)] end,
     [LibSerializeInt._ReaderIndex.TABLEREF_24] = function(self) return self._tableRefs[self:_ReadInt(3)] end,
@@ -833,7 +761,6 @@ local tableRefIndices = {
 
 LibSerializeInt._WriterTable = {
     ["nil"] = function(self)
-        -- DebugPrint("Serializing nil")
         self:_WriteByte(readerIndexShift * self._ReaderIndex.NIL)
     end,
     ["number"] = function(self, num)
@@ -854,13 +781,9 @@ LibSerializeInt._WriterTable = {
                 self._writeString(self._writer, FloatToString(num))
             end
         elseif num > -4096 and num < 4096 then
-            -- The type byte supports two modes by which a number can be embedded:
-            -- A 1-byte mode for 7-bit numbers, and a 2-byte mode for 12-bit numbers.
             if num >= 0 and num < 128 then
-                -- DebugPrint("Serializing embedded number (1byte):", num)
                 self:_WriteByte(num * 2 + 1)
             else
-                -- DebugPrint("Serializing embedded number (2bytes):", num)
                 local sign = 0
                 if num < 0 then
                     sign = 8
@@ -872,7 +795,6 @@ LibSerializeInt._WriterTable = {
                 self:_WriteByte(upper)
             end
         else
-            -- DebugPrint("Serializing number:", num)
             local sign = 0
             if num < 0 then
                 num = -num
@@ -884,13 +806,11 @@ LibSerializeInt._WriterTable = {
         end
     end,
     ["boolean"] = function(self, bool)
-        -- DebugPrint("Serializing bool:", bool)
         self:_WriteByte(readerIndexShift * (bool and self._ReaderIndex.BOOL_T or self._ReaderIndex.BOOL_F))
     end,
     ["string"] = function(self, str)
         local ref = self._stringRefs[str]
         if ref then
-            -- DebugPrint("Serializing string ref:", str)
             local required = GetRequiredBytes(ref)
             self:_WriteByte(readerIndexShift * stringRefIndices[required])
             self:_WriteInt(self._stringRefs[str], required)
@@ -913,7 +833,6 @@ LibSerializeInt._WriterTable = {
     ["table"] = function(self, tab)
         local ref = self._tableRefs[tab]
         if ref then
-            -- DebugPrint("Serializing table ref:", tab)
             local required = GetRequiredBytes(ref)
             self:_WriteByte(readerIndexShift * tableRefIndices[required])
             self:_WriteInt(self._tableRefs[tab], required)
@@ -959,7 +878,6 @@ LibSerializeInt._WriterTable = {
             end
 
             if mapCount == 0 then
-                -- The table is an array. We can avoid writing the keys.
                 if arrayCount < 16 then
                     self:_WriteByte(embeddedCountShift * arrayCount + embeddedIndexShift * self._EmbeddedIndex.ARRAY + 2)
                 else
@@ -1013,7 +931,6 @@ LibSerializeInt._WriterTable = {
                     end
                 else
                     for k, v in pairs(tab) do
-                        -- Exclude keys that have already been written via the previous loop.
                         if not IsArrayKey(k, arrayCount) and (entireMapSerializable or self:_ShouldSerialize(tab, k, v, filter)) then
                             self:_WriteObject(k)
                             self:_WriteObject(v)
@@ -1071,7 +988,6 @@ function LibSerialize:SerializeEx(opts, ...)
         local inputSize = select("#", ...)
         local input = {...}
 
-        -- return coroutine handler
         return function()
             return CheckSerializationProgress(thread, coroutine_resume(thread, ser))
         end

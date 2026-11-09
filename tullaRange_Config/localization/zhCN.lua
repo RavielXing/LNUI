@@ -1,5 +1,4 @@
-﻿-- tullaRange localized strings - zhCN by Masini
-local AddonName, Addon = ...
+﻿local AddonName, Addon = ...
 local L = Addon.L
 
 L.Blue = '蓝'

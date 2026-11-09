@@ -252,7 +252,7 @@ do
 
     local Getters = {
         ['name'] =  function (plateFrame) return (UnitName(LNR_Private:GetUnitTokenFromPlate(plateFrame))) end,
-        ['reaction'] = LNR_Private.RawGetPlateType, -- 1st
+        ['reaction'] = LNR_Private.RawGetPlateType, 
         ['type'] = function (plateFrame) return select(2, LNR_Private.RawGetPlateType(plateFrame)); end,
         ['GUID'] = IsGUIDValid,
     };
@@ -401,7 +401,7 @@ function LNR_Private:UPDATE_MOUSEOVER_UNIT()
 
     local unitName = "";
     local mouseoverNameplate, data;
-    if  GetMouseFocus and GetMouseFocus() == WorldFrame or GetMouseFoci and GetMouseFoci()[1] == WorldFrame then -- the cursor is either on a name plate or on a 3d model (ie: not on a unit-frame)
+    if  GetMouseFocus and GetMouseFocus() == WorldFrame or GetMouseFoci and GetMouseFoci()[1] == WorldFrame then 
 
         if UnitExists("mouseover") then
             mouseoverNameplate = GetNamePlateForUnit("mouseover");

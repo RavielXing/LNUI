@@ -197,7 +197,7 @@ Database:AddChain(Chain.OldHatreds, {
     },
 })
 Database:AddChain(Chain.ReturnToTheReach, {
-    name = { -- Return to the Reach
+    name = { 
         type = "quest",
         id = 73076,
     },
@@ -479,7 +479,7 @@ Database:AddChain(Chain.ZskeraVaults, {
     },
 })
 Database:AddChain(Chain.AcademicAcquisitions, {
-    name = { -- Academic Acquisitions
+    name = { 
         type = "quest",
         id = 72547,
     },

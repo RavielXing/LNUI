@@ -9,21 +9,17 @@ local loopSlots = SELFAQ.loopSlots
 local chatInfo = SELFAQ.chatInfo
 
 
--- 注入按键设置页面
 for k,v in pairs(SELFAQ.gearSlots) do
     _G["BINDING_NAME_GEARBAR_BUTTON"..v] = SELFAQ.slotToName[v]
 end
 
 _G.BINDING_HEADER_GEARBAR_INVENTORYBAR_BUTTON = L["Equipment Bar Button"]
 
--- 按键绑定分类头（对应 bindings.xml 中 category="GearBar"）
 _G.BINDING_HEADER_GEARBAR = "GearBar"
 
--- 注册事件
 SELFAQ.main = CreateFrame("Frame")
 
 
--- 斜杠命令
 function SELFAQ.mainInit()
 
     SLASH_GEARBARCMD1 = "/gearbar";
@@ -34,7 +30,6 @@ function SELFAQ.mainInit()
 
 end
 
--- 注册事件
 SELFAQ.main:RegisterEvent("ADDON_LOADED")
 SELFAQ.main:RegisterEvent("UNIT_INVENTORY_CHANGED")
 SELFAQ.main:RegisterEvent("UPDATE_BINDINGS")

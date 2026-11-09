@@ -17,42 +17,42 @@ local timeToKillEnabled = nil
 
 module.db.classNames = ExRT.GDB.ClassList
 local defaultSpecTimers = {
-	[62] = 10,    -- Mage: Arcane
-	[63] = 10,    -- Mage: Fire
-	[64] = 10,    -- Mage: Frost
-	[65] = 10,    -- Paladin: Holy
-	[66] = 10,    -- Paladin: Protection
-	[70] = 10,    -- Paladin: Retribution
-	[71] = 10,    -- Warrior: Arms
-	[72] = 10,    -- Warrior: Fury
-	[73] = 10,    -- Warrior: Protection
-	[102] = 10,   -- Druid: Balance
-	[103] = 10, -- Druid: Feral
-	[104] = 10, -- Druid: Guardian
-	[105] = 10, -- Druid: Restoration
-	[250] = 10, -- Death Knight: Blood
-	[251] = 10, -- Death Knight: Frost
-	[252] = 10, -- Death Knight: Unholy
-	[253] = 10, -- Hunter: Beast Mastery
-	[254] = 10, -- Hunter: Marksmanship
-	[255] = 10, -- Hunter: Survival
-	[256] = 10, -- Priest: Discipline
-	[257] = 10, -- Priest: Holy
-	[258] = 10, -- Priest: Shadow
-	[259] = 10, -- Rogue: Assassination
-	[260] = 10, -- Rogue: Combat
-	[261] = 25, -- Rogue: Subtlety
-	[262] = 16, -- Shaman: Elemental
-	[263] = 10, -- Shaman: Enhancement
-	[264] = 10, -- Shaman: Restoration
-	[265] = 22, -- Warlock: Affliction
-	[266] = 10, -- Warlock: Demonology
-	[267] = 10, -- Warlock: Destruction
-	[268] = 10, -- Monk: Brewmaster
-	[269] = 10, -- Monk: Windwalker
-	[270] = 10, -- Monk: Mistweaver
-	[577] = 10, -- Demon Hunter: Havoc
-	[581] = 10, -- Demon Hunter: Vengeance	
+	[62] = 10,    
+	[63] = 10,    
+	[64] = 10,    
+	[65] = 10,    
+	[66] = 10,    
+	[70] = 10,    
+	[71] = 10,    
+	[72] = 10,    
+	[73] = 10,    
+	[102] = 10,   
+	[103] = 10, 
+	[104] = 10, 
+	[105] = 10, 
+	[250] = 10, 
+	[251] = 10, 
+	[252] = 10, 
+	[253] = 10, 
+	[254] = 10, 
+	[255] = 10, 
+	[256] = 10, 
+	[257] = 10, 
+	[258] = 10, 
+	[259] = 10, 
+	[260] = 10, 
+	[261] = 25, 
+	[262] = 16, 
+	[263] = 10, 
+	[264] = 10, 
+	[265] = 22, 
+	[266] = 10, 
+	[267] = 10, 
+	[268] = 10, 
+	[269] = 10, 
+	[270] = 10, 
+	[577] = 10, 
+	[581] = 10, 
 	[1467] = 10,
 	[1468] = 10,
 	[1473] = 10,
@@ -286,7 +286,6 @@ function module:slash(arg,msgDeformatted)
 			CreateTimers(time_needed,L.timerattack)
 		end
 	elseif arg:find("^cleutimer ") then
-		--/rt cleutimer UNIT_DIED 177286 240 sound
 		local u_event,filter,time = msgDeformatted:match("^cleutimer ([^ ]+) (%d+) (%d+)")
 		if time then
 			filter = tonumber(filter)
@@ -483,7 +482,7 @@ function module.options:Load()
 
 	local function dropDownFontButtonClick(self,arg1,arg2)
 		ELib:DropDownClose()
-		VMRT.Timers.Font = arg1 --fontName
+		VMRT.Timers.Font = arg1 
 		module.frame:UpdateFont()
 	end
 
@@ -801,7 +800,6 @@ do
 				local currHp,maxHP = UnitHealth('target'),UnitHealthMax('target')
 				local targetGUID = UnitGUID('target')
 				if guidSnapshot ~= targetGUID then
-					--wipe(hpSnapshots)
 					for i=1,MAX_SEGMENTS do
 						if not hpSnapshots[i] then
 							break
@@ -869,7 +867,6 @@ do
 				local currHp,maxHP = UnitHealth('target'),UnitHealthMax('target')
 				local targetGUID = UnitGUID('target')
 				if guidSnapshot ~= targetGUID then
-					--wipe(hpSnapshots)
 					for i=1,MAX_SEGMENTS do
 						if not hpSnapshots[i] then
 							break

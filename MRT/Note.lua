@@ -109,10 +109,10 @@ local frameStrataList = {"BACKGROUND","LOW","MEDIUM","HIGH","DIALOG","FULLSCREEN
 module.db.msgindex = -1
 module.db.lasttext = ""
 
-module.db.encounter_time_p = {}	--phases
-module.db.encounter_pd = {}	--phases done
-module.db.encounter_time_c = {}	--custom
-module.db.encounter_time_wa_uids = {}	--wa custom events
+module.db.encounter_time_p = {}	
+module.db.encounter_pd = {}	
+module.db.encounter_time_c = {}	
+module.db.encounter_time_wa_uids = {}	
 module.db.encounter_id = {}
 
 local encounter_time_p = module.db.encounter_time_p
@@ -121,7 +121,7 @@ local encounter_time_c = module.db.encounter_time_c
 local encounter_time_wa_uids = module.db.encounter_time_wa_uids
 local encounter_id = module.db.encounter_id
 
-local predefSpellIcons = {	--some talents can replace icons for basic spells
+local predefSpellIcons = {	
 	[47536] = 237548,
 	[1022] = 135964,
 }
@@ -353,15 +353,6 @@ local function GSUB_Group(anti,groups,msg)
 	end
 end
 
---[[
-formats:
-{time:75}
-{time:1:15}
-{time:2:30,p2}	--start on phase 2, works only with bigwigs
-{time:0:30,SCC:17:2}	--start on combat log event. format "event:spellID:counter", events: SCC (SPELL_CAST_SUCCESS), SCS (SPELL_CAST_START), SAA (SPELL_AURA_APPLIED), SAR (SPELL_AURA_REMOVED)
-{time:0:30,e,customevent}	--start on MRT.F.Note_Timer(customevent) function or "/rt note starttimer customevent" 
-{time:2:30,wa:nzoth_hs1}	--run weakauras custom event MRT_NOTE_TIME_EVENT with arg1 = nzoth_hs1, arg2 = time left (event runs every second when timer has 5 seconds or lower), arg3 = note line text
-]]
 
 local mynamelowered = MRT.SDB.charName:lower()
 local function GSUB_Time_hideOtherNames(name)
@@ -405,7 +396,6 @@ local function GSUB_Time(preText,t,msg,newlinesym)
 				local customEventStart = encounter_time_c[optNow]
 				if customEventStart then
 					time = customEventStart + time - now
-					--prefixText = "C "
 					anyType = 1
 				else
 					anyType = 2
@@ -442,7 +432,6 @@ local function GSUB_Time(preText,t,msg,newlinesym)
 				local eventStart = module.db.encounter_counters_time[optNow]
 				if eventStart then
 					time = eventStart + time - now
-					--prefixText = "E "
 					anyType = 1
 				else
 					anyType = 2
@@ -475,7 +464,6 @@ local function GSUB_Time(preText,t,msg,newlinesym)
 		return ""
 	end
 
-	--remove all names in line format: 0:00 - Name1 {spell:0}  Name2 {spell:0}
 	if VMRT.Note.TimerOnlyMy and not VMRT.Note.TimerOnlyMyEnableAllNames and msg:find("^%d+:%d+.-%- ") then
 		msg = msg:gsub("([^ %-]+) |T.-|t *",GSUB_Time_hideOtherNames)
 	end
@@ -588,10 +576,8 @@ do
 				:gsub("{(!?)[Pp]([^}:][^}]*)}(.-){/[Pp]}",GSUB_Phase)
 				:gsub("{icon:([^}]+)}","|T%1:16|t")
 				:gsub("{spell:(%d+):?(%d*)}",GSUB_Icon)
-				--:gsub("%b{}",GSUB_RaidIcon)
 				:gsub("%b{}",allIcons)
 				:gsub("||([cr])","|%1")
-				--:gsub("[^ \n,]+",GSUB_AutoColor)
 				:gsub("[^ \n,%(%)%[%]_%$#@!&]+",GSUB_AutoColor_Data)
 				:gsub("\n+$", "")
 	
@@ -778,7 +764,6 @@ function module.options:Load()
 			GMRT.F:Export2(RES)
 		end
 	end
-	--/run GMRT.A.Note.options:DebugGetIcons(true)
 
 	if not (MRT.isClassic or MRT.isFE) then
 		module.db.encountersList = MRT.F.GetEncountersList(true,false,true)
@@ -796,7 +781,6 @@ function module.options:Load()
 	end
 
 	module.db.mapToEncounter = {
-		--BfD
 		[1358] = {2265,2263,2266},
 		[1352] = {2276,2280},
 		[1353] = 2271,
@@ -804,7 +788,6 @@ function module.options:Load()
 		[1357] = 2272,
 		[1364] = 2281,
 
-		--Uldir
 		[1148] = 2144,
 		[1149] = 2141,
 		[1151] = 2136,
@@ -813,7 +796,6 @@ function module.options:Load()
 		[1154] = {2145,2135},
 		[1155] = 2122,
 
-		--5ppl
 		[1010] = -1012,
 		[934] = -968,	[935] = -968,
 		[1004] = -1041,
@@ -826,7 +808,6 @@ function module.options:Load()
 		[1039] = -1036,	[1040] = -1036,
 		[1015] = -1021,	[1016] = -1021,	[1017] = -1021,	[1018] = -1021,	[1029] = -1021,
 
-		--nyalotha
 		[1581] = {2329,2327,2334},
 		[1592] = 2328,
 		[1593] = 2336,
@@ -837,7 +818,6 @@ function module.options:Load()
 		[1596] = 2345,
 		[1597] = {2337,2344},
 
-		--5ppl
 		[1666] = -1182,	[1667] = -1182,	[1668] = -1182,
 		[1674] = -1183,	[1697] = -1183,
 		[1669] = -1184,
@@ -847,7 +827,6 @@ function module.options:Load()
 		[1677] = -1188,	[1678] = -1188,	[1679] = -1188,	[1680] = -1188,
 		[1675] = -1189,	[1676] = -1189,
 
-		--nathria
 		[1735] = {2398,2418,2383,2399},
 		[1744] = 2406,
 		[1745] = 2405,
@@ -856,14 +835,12 @@ function module.options:Load()
 		[1748] = 2407,
 		[1750] = 2412,
 
-		--sod
 		[1998] = 2423,
 		[1999] = {2433,2429},
 		[2000] = {2432,2434,2430},
 		[2001] = {2436,2431,2422},
 		[2002] = 2435,
 
-		--sotfo
 		[2047] = 2512,
 		[2048] = 2540,
 		[2049] = {2544,2539},
@@ -872,7 +849,6 @@ function module.options:Load()
 		[2052] = {2543,2549},
 		[2051] = 2537,
 
-		--a
 		[2166] = {2688,2693,2680,2689,2683},
 		[2167] = 2687,
 		[2168] = 2682,
@@ -1100,7 +1076,6 @@ function module.options:Load()
 
 		if index == 1 then
 			module.options.NoteEditBox.EditBox:SetText(VMRT.Note.Text1 or "")
-			--module.options.DraftName:SetText( L.messageTab1 )
 
 			module.options.IsMainNoteNow = true
 
@@ -1129,7 +1104,6 @@ function module.options:Load()
 		else
 			index = index - 2
 			if IsShiftKeyDown() then
-			--	VMRT.Note.Black[index] = VMRT.Note.Text1
 			end
 			module.options.NoteEditBox.EditBox:SetText(VMRT.Note.Black[index] or "")
 
@@ -1157,7 +1131,6 @@ function module.options:Load()
 				if VMRT.Note.BlackLastUpdateName[i] then
 					GameTooltip:AddLine(L.NoteLastUpdate..": "..VMRT.Note.BlackLastUpdateName[i].." ("..date("%d.%m.%Y %H:%M",VMRT.Note.BlackLastUpdateTime[i] or 0)..")")
 				end
-				--GameTooltip:AddLine(L.NoteTabCopyTooltip)
 			end
 			GameTooltip:Show()
 		end
@@ -1260,7 +1233,7 @@ function module.options:Load()
 			BlackNoteNow = BlackNoteNow - 1
 		end
 		module.options.NotesList:SetListValue(2+BlackNoteNow)
-		module.options.NotesList.selected = 2+(BlackNoteNow or 0)	--blacknote_id can be nil if all blacks are removed
+		module.options.NotesList.selected = 2+(BlackNoteNow or 0)	
 		module.options.NotesList:Update()
 	end)
 	self.RemoveDraft:HideBorders()
@@ -1437,9 +1410,7 @@ function module.options:Load()
 	self.NoteEditBox.EditBox._SetText = self.NoteEditBox.EditBox.SetText
 	function self.NoteEditBox.EditBox:SetText(text)
 		if IsFormattingOn then
-			--wipe(IconsFormattingList)
 			text = text:gsub("||([cr])","|%1")
-				--:gsub("({spell:(%d+):?(%d*)})",GSUB_Icon_Options)
 		end
 		return self:_SetText(text)
 	end
@@ -1451,7 +1422,6 @@ function module.options:Load()
 		local text = self:GetText()
 		if IsFormattingOn then
 			text = text:gsub("|([cr])","||%1")
-				--:gsub("|T.-|t",IconsFormattingList)
 		end
 		if NoteIsSelfNow then
 			VMRT.Note.SelfText = text
@@ -1499,7 +1469,7 @@ function module.options:Load()
 	self.NoteEditBox.EditBox:SetScript("OnKeyUp",function(self,key)
 		if IsFormattingOn_Saved and key == "LCTRL" then
 			MRT.F:AddCoroutine(function()
-				coroutine.yield("await")	--wait for redraw from wow engine to recognize all updated text.
+				coroutine.yield("await")	
 				local text = module.options.NoteEditBox.EditBox:GetText()
 				local h_start,h_end = module.options.NoteEditBox:GetTextHighlight()
 				local h_cursor = self:GetCursorPosition()
@@ -1563,7 +1533,7 @@ function module.options:Load()
 					return ""
 				end
 			end)
-			if MRT.isBC and MRT.locale == "ruRU" then	--fix bug for icons on ru client
+			if MRT.isBC and MRT.locale == "ruRU" then	
 				text = text:gsub("%b{}",function(p)
 					if p and p:match("^{rt%d}$") then
 						return module.db.iconsLocalizatedNames[tonumber(p:match("%d+") or "") or 0]
@@ -1871,7 +1841,6 @@ function module.options:Load()
 	local roleToIcon = {
 		TANK = "|A:roleicon-tiny-tank:0:0|a",
 		HEALER = "|A:roleicon-tiny-healer:0:0|a",
-		--DAMAGER = "|A:roleicon-tiny-dps:0:0|a",
 	}
 	if MRT.isClassic then wipe(roleToIcon) end
 	
@@ -2697,7 +2666,6 @@ function module.options:Load()
 
 
 
-	--> Profiles
 
 	local profilesTab = self.tab.tabs[3]
 
@@ -3136,7 +3104,6 @@ function module.options:Load()
 	):Point("TOPLEFT",10,-20):Point("TOPRIGHT",-10,-20):Color()
 
 	self.advancedHelp = ELib:Button(self.tab.tabs[4],L.NoteHelpAdvanced):Size(400,20):Point("TOP",self.textHelp,"BOTTOM",0,-20):OnClick(function() 
-		--module.options.textHelpAdv:SetShown(not module.options.textHelpAdv:IsShown())
 		module.options.advancedScroll:SetShown(not module.options.advancedScroll:IsShown())
 	end)
 
@@ -4133,7 +4100,6 @@ local SubzoneTextToBossID = MRT.Data.SubzoneTextToBossID
 local locale = GetLocale()
 SubzoneTextToBossID = SubzoneTextToBossID[locale or "enUS"] or SubzoneTextToBossID.enUS
 
---SubzoneTextToBossID['"Сломанный клык"']=2922
 local SubzoneBossIDInctanceReq = MRT.Data.SubzoneBossIDInctanceReq
 
 local function CheckSubZone()
@@ -4144,15 +4110,12 @@ local function CheckSubZone()
 	
 	if zoneText then
 		local bossID = SubzoneTextToBossID[zoneText]
-		--if not bossID and locale == "enUS" then
-		--	bossID = SubzoneTextToBossID["The "..zoneText]
-		--end
 		if bossID then
 			if SubzoneBossIDInctanceReq[bossID] and select(8,GetInstanceInfo()) ~= SubzoneBossIDInctanceReq[bossID] then
 				return
 			end
 
-			if not VMRT.Note.BossAutoLoadPersonal and VMRT.Note.AutoLoad[0] == bossID then	--some note already here
+			if not VMRT.Note.BossAutoLoadPersonal and VMRT.Note.AutoLoad[0] == bossID then	
 				return
 			end
 			local noteID
@@ -4246,7 +4209,7 @@ do
 		if type(BigWigsLoader)=='table' and BigWigsLoader.RegisterMessage then
 			BigWigsLoader.RegisterMessage({}, "BigWigs_SetStage", function(event, addon, stage)
 				if stage then
-					if module.db.encounter_time and GetTime() - module.db.encounter_time < 2 then return end	--pull poss
+					if module.db.encounter_time and GetTime() - module.db.encounter_time < 2 then return end	
 
 					module.main:SetPhase(stage)
 				end
@@ -4515,7 +4478,7 @@ do
 
 		module:ReloadProfile()
 
-		VMRT.Note.Profiles.List[name] = nil	--remove data only if reload is successful
+		VMRT.Note.Profiles.List[name] = nil	
 
 		return true
 	end
@@ -4630,4 +4593,3 @@ function module:GetText(removeColors,removeExtraSpaces)
 	return text
 end
 MRT.F.GetNote = module.GetText
---- you can use to get note text GMRT.F:GetNote()

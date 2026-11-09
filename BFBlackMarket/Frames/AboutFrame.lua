@@ -1,14 +1,9 @@
----@class BFBM
 local BFBM = select(2, ...)
 local L = BFBM.L
----@type AbstractFramework
 local AF = _G.AbstractFramework
 
 local aboutFrame
 
----------------------------------------------------------------------
--- create
----------------------------------------------------------------------
 local function CreateAboutFrame()
     aboutFrame = AF.CreateBorderedFrame(BFBMMainFrame, "BFBMAboutFrame", nil, 200, nil, "accent")
     AF.SetPoint(aboutFrame, "TOPLEFT", BFBMMainFrame, 10, -10)
@@ -25,12 +20,10 @@ local function CreateAboutFrame()
         aboutFrame:Hide()
     end)
 
-    -- close
     local closeBtn = AF.CreateCloseButton(aboutFrame, nil, 20, 20)
     AF.SetPoint(closeBtn, "TOPRIGHT")
     closeBtn:SetBorderColor("accent")
 
-    -- feedback (Cn)
     local feedbackCnEditBox = AF.CreateEditBox(aboutFrame, nil, nil, 20)
     AF.SetPoint(feedbackCnEditBox, "TOPLEFT", 10, -35)
     AF.SetPoint(feedbackCnEditBox, "RIGHT", -10, 0)
@@ -41,7 +34,6 @@ local function CreateAboutFrame()
     AF.SetPoint(feedbackCnText, "BOTTOMLEFT", feedbackCnEditBox, "TOPLEFT", 2, 2)
     feedbackCnText:SetColor("accent")
 
-    -- feedback (En)
     local feedbackEnEditBox = AF.CreateEditBox(aboutFrame, nil, nil, 20)
     AF.SetPoint(feedbackEnEditBox, "TOPLEFT", feedbackCnEditBox, "BOTTOMLEFT", 0, -35)
     AF.SetPoint(feedbackEnEditBox, "RIGHT", feedbackCnEditBox)
@@ -52,16 +44,13 @@ local function CreateAboutFrame()
     AF.SetPoint(feedbackEnText, "BOTTOMLEFT", feedbackEnEditBox, "TOPLEFT", 2, 2)
     feedbackEnText:SetColor("accent")
 
-    -- author
     local authorText = AF.CreateFontString(aboutFrame, AF.WrapTextInColor(AF.L["Author"] .. ": ", "accent") .. "enderneko")
     AF.SetPoint(authorText, "TOPLEFT", feedbackEnEditBox, "BOTTOMLEFT", 0, -20)
 
-    -- version
     local versionText = AF.CreateFontString(aboutFrame, AF.WrapTextInColor(AF.L["Version"] .. ": ", "accent") .. AF.GetAddOnMetadata("Version"))
     AF.SetPoint(versionText, "LEFT", aboutFrame, "BOTTOM", 10, 0)
     AF.SetPoint(versionText, "BOTTOM", authorText)
 
-    -- translators
     local translatorsText = AF.CreateFontString(aboutFrame, AF.WrapTextInColor(AF.L["Translators"], "accent"))
     AF.SetPoint(translatorsText, "TOPLEFT", authorText, "BOTTOMLEFT", 0, -20)
     translatorsText:SetJustifyH("LEFT")
@@ -69,9 +58,6 @@ local function CreateAboutFrame()
     translatorsText:AppendText("  ruRU: ZamestoTV")
 end
 
----------------------------------------------------------------------
--- show
----------------------------------------------------------------------
 function BFBM.ToggleAboutFrame()
     if not aboutFrame then
         CreateAboutFrame()

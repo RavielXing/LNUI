@@ -22,8 +22,6 @@ function DataProvider:GetRaidDifficultyID()
 	return GetRaidDifficultyID(), GetLegacyRaidDifficultyID()
 end
 
--- Some difficulty can only be selected via Blizzard's DifficultyPicker
--- Such as "World" for Lair "The Tidebound Grotto"
 function DataProvider:IsDiffultySelectable(difficultyID)
-	return difficultyID and difficultyID ~= 250; -- DifficultyUtil.ID.RaidWorld
+	return difficultyID and difficultyID ~= 250; 
 end

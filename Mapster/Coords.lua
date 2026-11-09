@@ -1,7 +1,3 @@
---[[
-Copyright (c) 2009-2016, Hendrik "Nevcairiel" Leppkes < h.leppkes@gmail.com >
-All rights reserved.
-]]
 
 local Mapster = LibStub("AceAddon-3.0"):GetAddon("Mapster")
 local L = LibStub("AceLocale-3.0"):GetLocale("Mapster")
@@ -113,7 +109,6 @@ function Coords:OnEnable()
 		tinsert(Mapster.elementsToHide, display)
 	end
 
-	-- disable built in coordinates
 	C_CVar.SetCVar("worldMapShowPlayerCoords", nil)
 	C_CVar.SetCVar("worldMapShowCursorCoords", nil)
 
@@ -147,7 +142,7 @@ function MouseXY()
 	local left, top = WorldMapScrollChild:GetLeft(), WorldMapScrollChild:GetTop()
 	local width, height = WorldMapScrollChild:GetWidth(), WorldMapScrollChild:GetHeight()
 	local scale = WorldMapScrollChild:GetEffectiveScale()
-	if not left or not top then return end -- this can occur while the map is being moved
+	if not left or not top then return end 
 
 	local x, y = GetCursorPosition()
 	local cx = (x/scale - left) / width

@@ -1,24 +1,5 @@
----@class Auctionator.Search.SearchTerm
----@field searchString string
----@field categoryKey string?
----@field isExact boolean?
----@field minLevel number?
----@field maxLevel number?
----@field minPrice number?
----@field maxPrice number?
----@field minItemLevel number?
----@field maxItemLevel number?
----@field minCraftedLevel number?
----@field maxCraftedLevel number?
----@field quality number?
----@field tier number? -- dragonflight crafted reagent quality ([1,5])
----@field expansion string?
----@field quantity number?
 
 
----@param callerID string
----@param term Auctionator.Search.SearchTerm
----@return string searchString
 function Auctionator.API.v1.ConvertToSearchString(callerID, term)
   if not term or not term.searchString or type(term.searchString) ~= "string" then
     Auctionator.API.ComposeError(
@@ -29,9 +10,6 @@ function Auctionator.API.v1.ConvertToSearchString(callerID, term)
   return Auctionator.Search.ReconstituteAdvancedSearch(term)
 end
 
----@param callerID string
----@param searchString string
----@return Auctionator.Search.SearchTerm searchTerm
 function Auctionator.API.v1.ConvertFromSearchString(callerID, searchString)
   if not searchString or type(searchString) ~= "string" then
     Auctionator.API.ComposeError(
@@ -42,9 +20,6 @@ function Auctionator.API.v1.ConvertFromSearchString(callerID, searchString)
   return Auctionator.Search.SplitAdvancedSearch(searchString)
 end
 
----@param callerID string
----@param shoppingListName string
----@return string[]
 function Auctionator.API.v1.GetShoppingListItems(callerID, shoppingListName)
   Auctionator.API.InternalVerifyID(callerID)
 
@@ -69,10 +44,6 @@ function Auctionator.API.v1.GetShoppingListItems(callerID, shoppingListName)
   return shoppingList:GetAllItems()
 end
 
---- Creates an Auctionator Shopping List and if at the AH, starts searching immediately. If a shopping list with the given name already exists it will be replaced
----@param callerID string
----@param name string
----@param searchStrings string[]
 function Auctionator.API.v1.CreateShoppingList(callerID, name, searchStrings)
   Auctionator.API.InternalVerifyID(callerID)
 
@@ -97,9 +68,6 @@ function Auctionator.API.v1.CreateShoppingList(callerID, name, searchStrings)
     :Fire(Auctionator.API.v1.CreateShoppingList, Auctionator.Shopping.Events.ListImportFinished, name)
 end
 
----@param callerID string
----@param shoppingListName string
----@param itemSearchString string
 function Auctionator.API.v1.DeleteShoppingListItem(callerID, shoppingListName, itemSearchString)
   Auctionator.API.InternalVerifyID(callerID)
 
@@ -126,10 +94,6 @@ function Auctionator.API.v1.DeleteShoppingListItem(callerID, shoppingListName, i
   end
 end
 
----@param callerID string
----@param shoppingListName string
----@param oldItemSearchString string
----@param newItemSearchString string
 function Auctionator.API.v1.AlterShoppingListItem(callerID, shoppingListName, oldItemSearchString, newItemSearchString)
   Auctionator.API.InternalVerifyID(callerID)
 
@@ -161,7 +125,6 @@ function Auctionator.API.v1.AlterShoppingListItem(callerID, shoppingListName, ol
   end
 end
 
---- Very Simple Testing of API
 function Auctionator.API.v1.ShoppingListAPITests()
   local callerID = "APITest"
   local shoppingListName = "APITestShoppingList"

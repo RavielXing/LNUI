@@ -915,7 +915,7 @@ Database:AddChain(Chain.MisfitDragons, {
     },
 })
 Database:AddChain(Chain.TempChain01, {
-    name = { -- Dreaming of Crests
+    name = { 
         type = "quest",
         id = 78271,
     },
@@ -968,7 +968,7 @@ Database:AddChain(Chain.TempChain01, {
     }
 })
 Database:AddChain(Chain.TempChain02, {
-    name = { -- Burning Out
+    name = { 
         type = "quest",
         id = 77948,
     },
@@ -1012,7 +1012,7 @@ Database:AddChain(Chain.TempChain02, {
     },
 })
 Database:AddChain(Chain.TempChain03, {
-    name = { -- A Worthy Ally: Dream Wardens
+    name = { 
         type = "quest",
         id = 78444,
     },
@@ -1057,7 +1057,7 @@ Database:AddChain(Chain.TempChain03, {
     },
 })
 Database:AddChain(Chain.TempChain04, {
-    name = { -- Dreams Unified
+    name = { 
         type = "quest",
         id = 78381,
     },
@@ -1102,7 +1102,7 @@ Database:AddChain(Chain.TempChain04, {
     },
 })
 Database:AddChain(Chain.TempChain05, {
-    name = { -- Blooming Dreamseeds
+    name = { 
         type = "quest",
         id = 78821,
     },
@@ -1147,7 +1147,7 @@ Database:AddChain(Chain.TempChain05, {
     },
 })
 Database:AddChain(Chain.TempChain06, {
-    name = { -- Great Crates!
+    name = { 
         type = "quest",
         id = 78427,
     },
@@ -1165,7 +1165,7 @@ Database:AddChain(Chain.TempChain06, {
             upto = 76326,
             completed = {
                 type = "quest",
-                id = 77887, -- or maybe 77572
+                id = 77887, 
             }
         },
     },
@@ -1203,7 +1203,7 @@ Database:AddChain(Chain.TempChain06, {
     }
 })
 Database:AddChain(Chain.TempChain07, {
-    name = { -- A Passed Torch
+    name = { 
         type = "quest",
         id = 77978,
     },
@@ -1253,7 +1253,7 @@ Database:AddChain(Chain.TempChain07, {
     },
 })
 Database:AddChain(Chain.TempChain08, {
-    name = { -- Trouble at the Tree
+    name = { 
         type = "quest",
         id = 77316,
     },
@@ -1317,7 +1317,7 @@ Database:AddChain(Chain.TempChain08, {
     },
 })
 Database:AddChain(Chain.TempChain09, {
-    name = { -- Sleepy Druid in Emerald Dream
+    name = { 
         type = "quest",
         id = 77958,
     },
@@ -1396,7 +1396,7 @@ Database:AddChain(Chain.TempChain09, {
     },
 })
 Database:AddChain(Chain.TempChain11, {
-    name = { -- A Better Future, Together
+    name = { 
         type = "quest",
         id = 77675,
     },
@@ -1492,7 +1492,7 @@ Database:AddChain(Chain.TempChain11, {
     },
 })
 Database:AddChain(Chain.TempChain12, {
-    name = { -- Memory of the Dreamer
+    name = { 
         type = "quest",
         id = 77310,
     },
@@ -1579,7 +1579,7 @@ Database:AddChain(Chain.TempChain12, {
     },
 })
 Database:AddChain(Chain.TempChain13, {
-    name = { -- The Superbloom
+    name = { 
         type = "quest",
         id = 78319,
     },
@@ -1597,7 +1597,7 @@ Database:AddChain(Chain.TempChain13, {
             upto = 76326,
             completed = {
                 type = "quest",
-                id = 77887, -- or maybe 77572
+                id = 77887, 
             }
         },
     },
@@ -1627,7 +1627,7 @@ Database:AddChain(Chain.TempChain13, {
     },
 })
 Database:AddChain(Chain.TempChain15, {
-    name = { -- A Poisonous Promotion
+    name = { 
         type = "quest",
         id = 76572,
     },
@@ -1726,7 +1726,7 @@ Database:AddChain(Chain.TempChain15, {
     }
 })
 Database:AddChain(Chain.TempChain10, {
-    name = { -- The Q'onzu Query
+    name = { 
         type = "quest",
         id = 78065,
     },
@@ -1806,7 +1806,7 @@ Database:AddChain(Chain.TempChain10, {
     },
 })
 Database:AddChain(Chain.TempChain16, {
-    name = { -- Overseer Oversight
+    name = { 
         type = "quest",
         id = 78046,
     },
@@ -1902,7 +1902,7 @@ Database:AddChain(Chain.TempChain16, {
     }
 })
 Database:AddChain(Chain.TempChain14, {
-    name = { -- Emerald Reawakening
+    name = { 
         type = "quest",
         id = 78386,
     },
@@ -1966,7 +1966,7 @@ Database:AddChain(Chain.TempChain14, {
     }
 })
 Database:AddChain(Chain.TempChain17, {
-    name = { -- Emerald Bounty
+    name = { 
         type = "quest",
         id = 78206,
     },
@@ -1984,7 +1984,7 @@ Database:AddChain(Chain.TempChain17, {
             upto = 76326,
             completed = {
                 type = "quest",
-                id = 77887, -- or maybe 77572
+                id = 77887, 
             }
         },
     },
@@ -2047,7 +2047,7 @@ Database:AddChain(Chain.TempChain17, {
     }
 })
 Database:AddChain(Chain.TempChain18, {
-    name = { -- Burning Out
+    name = { 
         type = "quest",
         id = 77948,
     },

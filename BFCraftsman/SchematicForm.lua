@@ -1,7 +1,5 @@
----@class BFC
 local BFC = select(2, ...)
 local L = BFC.L
----@type AbstractFramework
 local AF = _G.AbstractFramework
 
 local GetCraftingReagentCount = ItemUtil.GetCraftingReagentCount
@@ -13,9 +11,6 @@ local function SetCurrentForm(frame)
     currentForm = frame
 end
 
----------------------------------------------------------------------
--- unlock button
----------------------------------------------------------------------
 local unlockButton
 
 local function UpdateUnlockState(trigger)
@@ -57,9 +52,6 @@ local function UpdateUnlockButton(frame)
     end
 end
 
----------------------------------------------------------------------
--- setup schematic simulation
----------------------------------------------------------------------
 function BFC.SetupSchematicSimulation()
     forms = {
         _G.ProfessionsFrame.CraftingPage.SchematicForm,
@@ -72,7 +64,6 @@ function BFC.SetupSchematicSimulation()
         if not form._BFCHooked then
             form._BFCHooked = true
             form:HookScript("OnShow", SetCurrentForm)
-            -- form:HookScript("OnHide", UpdateUnlockState)
             if form.Reagents then
                 form.Reagents:HookScript("OnShow", UpdateUnlockButton)
             end

@@ -3,21 +3,6 @@ local L = Cell.L
 local F = Cell.funcs
 local P = Cell.pixelPerfectFuncs
 
--------------------------------------------------
--- 除錯主控台
---
--- F.Log(category, ...) 把一行記進環狀緩衝；/cell debug 或一般頁「其他」的按鈕開視窗看。
---
--- 規矩：
--- * 預設就在記錄（bug 發生當下玩家不會剛好開著開關），所以呼叫點只能放在低頻路徑
---   ——事件等級的狀態變化、玩家指令、脫戰回報。UNIT_AURA／UNIT_HEALTH／OnUpdate／
---   每顆按鈕的刷新迴圈一律不准接。
--- * 分類由呼叫點明確指定，不拿訊息文字去猜。
--- * logger 自己絕不能拋錯：秘密值只換成 "<secret>"，不 tostring、不比較、不串接；
---   格式化整段包在 pcall 裡。
--- * 視窗沒開就不做任何 UI 工作；開著時刷新節流到每 0.2 秒最多一次。
--- * 記錄存在獨立的 CellDebugLog，不放 CellDB（CellDB 會整包進設定匯出／備份）。
--------------------------------------------------
 
 local issecretvalue = issecretvalue or function() return false end
 local type, tostring, select, pcall = type, tostring, select, pcall
@@ -34,19 +19,15 @@ local CATEGORY_LABELS = {
     ["misc"] = L["Misc"],
 }
 
-local MAX_LINES = 500           -- 環狀緩衝
-local SAVE_LINES = 200          -- 登出／reload 時存幾行
-local MAX_LEN = 500             -- 單行字數上限，避免一次把整段程式碼塞進來
-local RATE_LIMIT = 100          -- 每秒最多記幾行，超過的只計數
+local MAX_LINES = 500           
+local SAVE_LINES = 200          
+local MAX_LEN = 500             
+local RATE_LIMIT = 100          
 local REFRESH_INTERVAL = 0.2
 
--------------------------------------------------
--- 環狀緩衝：固定陣列＋head 索引（不用 table.remove(t, 1) 的 O(n) 搬移）
--------------------------------------------------
 local ringText, ringCat = {}, {}
-local head, count = 1, 0        -- head＝下一筆要寫的位置
+local head, count = 1, 0        
 
--- 上次 reload 前存下來的記錄（純文字）
 local prevText, prevCat = {}, {}
 local prevSavedAt
 
@@ -62,7 +43,6 @@ local function Push(cat, text)
     if consoleFrame and consoleFrame:IsShown() then RequestRefresh() end
 end
 
--- 單一值轉字串。秘密值先擋；table（含 frame）不 dump；其他才 tostring。
 local function ToText(v)
     if issecretvalue(v) then return "<secret>" end
     local t = type(v)
@@ -72,7 +52,6 @@ local function ToText(v)
     return tostring(v)
 end
 
--- 去掉色碼、貼圖、超連結外殼，只留可以直接複製貼出去的純文字
 local function StripEscapes(s)
     s = s:gsub("|c%x%x%x%x%x%x%x%x", "")
     s = s:gsub("|r", "")
@@ -92,7 +71,6 @@ local function Format(...)
     end
     local s = StripEscapes(tconcat(parts, " ", 1, n))
     if #s > MAX_LEN then
-        -- 往回退到 UTF-8 字元邊界，不要切在中文字中間
         local cut = MAX_LEN
         while cut > 1 do
             local b = s:byte(cut + 1)
@@ -110,7 +88,6 @@ local function Stamp(cat, msg)
 end
 
 function F.Log(category, ...)
-    -- 速率上限：先於格式化判斷，被擋掉的一行不花任何格式化成本
     local now = GetTime()
     if now - rateWindow >= 1 then
         if rateDropped > 0 then
@@ -135,9 +112,6 @@ function F.Log(category, ...)
     Push(category, stamped)
 end
 
--------------------------------------------------
--- 暴雪回報「插件動作被擋」：只記 Cell 自己的
--------------------------------------------------
 local eventFrame = CreateFrame("Frame")
 eventFrame:RegisterEvent("ADDON_LOADED")
 eventFrame:RegisterEvent("PLAYER_LOGOUT")
@@ -155,7 +129,6 @@ local function IsShownCategory(cat)
 end
 
 local function SaveLog()
-    -- 上次的＋這次的，接起來取最後 SAVE_LINES 行
     local allText, allCat = {}, {}
     for i = 1, #prevText do
         allText[#allText + 1] = prevText[i]
@@ -207,16 +180,12 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, arg2)
         if type(CellDebugLog) ~= "table" then return end
         pcall(SaveLog)
 
-    else -- ADDON_ACTION_BLOCKED / ADDON_ACTION_FORBIDDEN
-        -- arg1＝插件名、arg2＝函式名；比較前先確認不是秘密值
+    else 
         if issecretvalue(arg1) or arg1 ~= "Cell" then return end
         F.Log("error", event, arg2)
     end
 end)
 
--------------------------------------------------
--- 視窗
--------------------------------------------------
 local refreshTimer
 local showingText = ""
 local pendingWhileFocused
@@ -229,7 +198,6 @@ local function HeaderLines(out)
     local gameVersion, build, _, toc = GetBuildInfo()
     out[#out + 1] = "Cell " .. v(version) .. "  |  WoW " .. v(gameVersion) .. " (" .. v(build) .. ", " .. v(toc) .. ")  |  " .. v(GetLocale())
 
-    -- 標頭是給貼出去的人看的，欄名固定英文，不跟語系走
     local vars = Cell.vars
     out[#out + 1] = "class: " .. v(vars.playerClass) .. "  |  "
         .. "spec: " .. v(vars.playerSpecName) .. " (" .. v(vars.playerSpecID) .. ")  |  "
@@ -276,7 +244,6 @@ local function Refresh(forceBottom)
     refreshTimer = nil
     if not (consoleFrame and consoleFrame:IsShown()) then return end
 
-    -- 玩家正在選取／複製：不要把選取範圍洗掉，等失去焦點再補刷
     if textArea.eb:HasFocus() then
         pendingWhileFocused = true
         return
@@ -289,7 +256,6 @@ local function Refresh(forceBottom)
     showingText = BuildText()
     textArea.eb:SetText(showingText)
 
-    -- 內容高度要等 EditBox 重排後才準，下一幀再決定捲軸位置
     C_Timer.After(0, function()
         if not textArea then return end
         local sf = textArea.scrollFrame
@@ -304,8 +270,6 @@ end
 
 RequestRefresh = function()
     if refreshTimer then return end
-    -- C_Timer.After 回 nil，當防重入 handle 永遠無效；要拿 handle 得用 NewTimer
-    -- 包一層：計時器會把自己當第一個參數傳進來，直接給 Refresh 會被當成 forceBottom
     refreshTimer = C_Timer.NewTimer(REFRESH_INTERVAL, function() Refresh() end)
 end
 
@@ -314,7 +278,6 @@ local function CreateDebugConsole()
     Cell.frames.debugConsoleFrame = consoleFrame
     consoleFrame:SetToplevel(true)
 
-    -- 右上：清除、全選
     local clearBtn = Cell.CreateButton(consoleFrame, L["Clear"], "red-hover", {60, 20})
     clearBtn:SetPoint("TOPRIGHT", -8, -8)
     clearBtn:SetScript("OnClick", function()
@@ -335,7 +298,6 @@ local function CreateDebugConsole()
         textArea.eb:HighlightText()
     end)
 
-    -- 左上：分類勾選
     local prev
     for _, cat in ipairs(CATEGORIES) do
         local cb = Cell.CreateCheckButton(consoleFrame, CATEGORY_LABELS[cat], function(checked)
@@ -352,10 +314,8 @@ local function CreateDebugConsole()
         prev = cb
     end
 
-    -- 記錄內容：唯讀的捲動文字框
     textArea = Cell.CreateScrollEditBox(consoleFrame, function(eb, userChanged)
         if userChanged then
-            -- 唯讀：玩家打的字一律還原
             eb:SetText(showingText)
         end
     end)
@@ -365,7 +325,6 @@ local function CreateDebugConsole()
     local eb = textArea.eb
     eb:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
 
-    -- 游標移動時捲到游標處只在玩家自己操作（有焦點）時才做，刷新內容時不要搶捲軸
     local followCursor = eb:GetScript("OnCursorChanged")
     eb:SetScript("OnCursorChanged", function(self, ...)
         if self:HasFocus() and followCursor then followCursor(self, ...) end

@@ -2,7 +2,7 @@ local _, ns = ...
 local HandyNotes = LibStub("AceAddon-3.0"):GetAddon("HandyNotes", true)
 if not HandyNotes then return end
 local L = LibStub("AceLocale-3.0"):GetLocale("HandyNotes_DungeonLocations")
-local version, build, date, tocversion = GetBuildInfo() -- 11.2.0
+local version, build, date, tocversion = GetBuildInfo() 
 
 icons = { }
 icons["Dungeon"] = "Interface\\MINIMAP\\Dungeon"
@@ -12,10 +12,10 @@ icons["Locked"] = "Interface\\Addons\\HandyNotes_DungeonLocations\\images\\gray.
 
 local db
 local nodes = { }
-local minimap = { } -- For nodes that need precise minimap locations but would look wrong on zone or continent maps
+local minimap = { } 
 local alterName = { }
 local extraInfo = { }
-local legionInstancesDiscovered = { } -- Extrememly bad juju, needs fixing in BfA
+local legionInstancesDiscovered = { } 
 
 local LOCKOUTS = { }
 local function updateLockouts()
@@ -23,7 +23,6 @@ local function updateLockouts()
  for i=1,GetNumSavedInstances() do
   local name, _, _, _, locked, _, _, _, _, difficultyName, numEncounters, encounterProgress = GetSavedInstanceInfo(i)
   if (locked) then
-   --print(name, difficultyName, numEncounters, encounterProgress)
    if (not LOCKOUTS[name]) then
     LOCKOUTS[name] = { }
    end
@@ -34,7 +33,6 @@ end
 
 local pluginHandler = { }
 function pluginHandler:OnEnter(uiMapId, coord)
- -- Maybe check for situations where minimap and node coord overlaps (Would that even matter)
     local nodeData = nil
 
 	if (minimap[uiMapId] and minimap[uiMapId][coord]) then
@@ -47,7 +45,7 @@ function pluginHandler:OnEnter(uiMapId, coord)
 	if (not nodeData) then return end
 	
 	local tooltip = self:GetParent() == WorldMapButton and WorldMapTooltip or GameTooltip
-	if ( self:GetCenter() > UIParent:GetCenter() ) then -- compare X coordinate
+	if ( self:GetCenter() > UIParent:GetCenter() ) then 
 		tooltip:SetOwner(self, "ANCHOR_LEFT")
 	else
 		tooltip:SetOwner(self, "ANCHOR_RIGHT")
@@ -61,18 +59,14 @@ function pluginHandler:OnEnter(uiMapId, coord)
 	updateLockouts()
 	
 	for i, v in pairs(instances) do
-	 --print(i, v)
 	 if (db.lockouts and (LOCKOUTS[v] or (alterName[v] and LOCKOUTS[alterName[v]]))) then
  	  if (LOCKOUTS[v]) then
-	   --print("Dungeon/Raid is locked")
 	   for a,b in pairs(LOCKOUTS[v]) do
-		--tooltip:AddLine(v .. ": " .. a .. " " .. b, nil, nil, nil, false)
 		tooltip:AddDoubleLine(v, a .. " " .. b, 1, 1, 1, 1, 1, 1)
  	   end
 	  end
 	  if (alterName[v] and LOCKOUTS[alterName[v]]) then
 	   for a,b in pairs(LOCKOUTS[alterName[v]]) do
-		--tooltip:AddLine(v .. ": " .. a .. " " .. b, nil, nil, nil, false)
 		tooltip:AddDoubleLine(v, a .. " " .. b, 1, 1, 1, 1, 1, 1)
  	   end
 	  end
@@ -119,7 +113,6 @@ do
 		local state, value = next(data, prestate)
 
 		while value do
-			--print(t.minimapUpdate, value.showInZone)
 			local alpha
 			
 			local allLocked = true
@@ -134,7 +127,6 @@ do
 				end
 			end
 			local icon = icons[value.type]
-			-- I feel like this inverted lockout thing could be done far better
 			if ((anyLocked and db.invertlockout) or (allLocked and not db.invertlockout) and db.lockoutgray) then   
 				icon = icons["Locked"]
 			end
@@ -144,7 +136,6 @@ do
 				alpha = db.zoneAlpha
 			end
 			
-			--print('Minimap', t.minimapUpdate, legionInstancesDiscovered[value.id])
 			if t.minimapUpdate or value.showInZone then
 			 return state, nil, icon, db.zoneScale, alpha
 			end
@@ -155,8 +146,6 @@ do
 	end
 
 
-	-- This is a funky custom iterator we use to iterate over every zone's nodes
-	-- in a given continent + the continent itself
 	local function iterCont(t, prestate)
 		if not t then return end
 		if not db.continent then return end
@@ -164,9 +153,9 @@ do
 		local data = nodes[zone]
 		local state, value
 		while zone do
-			if data then -- Only if there is data for this zone
+			if data then 
 				state, value = next(data, prestate)
-				while state do -- Have we reached the end of this zone?
+				while state do 
 					local icon, alpha
 
 					icon = icons[value.type]
@@ -181,7 +170,6 @@ do
 						end
 					end
 
-					-- I feel like this inverted lockout thing could be done far better
 					if ((anyLocked and db.invertlockout) or (allLocked and not db.invertlockout) and db.lockoutgray) then   
 						icon = icons["Locked"]
 					end
@@ -190,15 +178,12 @@ do
 					else
 						alpha = db.continentAlpha
 					end
-					--print(not value.hideOnContinent,db.continent, db.show[value.type], zone == t.contId)
-					-- or zone == t.contId
-					if not value.hideOnContinent and db.continent and db.show[value.type] then -- Show on continent?
+					if not value.hideOnContinent and db.continent and db.show[value.type] then 
 						return state, zone, icon, db.continentScale, alpha
 					end
-					state, value = next(data, state) -- Get next data
+					state, value = next(data, state) 
 				end
 			end
-			-- Get next zone
 			t.Z = next(t.C, t.Z)
 			zone = t.C[t.Z]
 			data = nodes[zone]
@@ -209,9 +194,7 @@ do
 	end
 
 	function pluginHandler:GetNodes2(uiMapId, isMinimapUpdate)
-		--print(uiMapId)
-		local C = deepCopy(HandyNotes:GetContinentZoneList(uiMapId)) -- Is this a continent?
-		-- I copy the table so I can add in the continent map id
+		local C = deepCopy(HandyNotes:GetContinentZoneList(uiMapId)) 
 		if C then
 			table.insert(C, uiMapId)
 			local tbl = next(tablepool) or {}
@@ -220,12 +203,10 @@ do
 			tbl.Z = next(C)
 			tbl.contId = uiMapId
 			return iterCont, tbl, nil
-		else -- It is a zone
-			if (nodes[uiMapId] == nil) then return iter end -- Throws error if I don't do this
-			--print('zone')
+		else 
+			if (nodes[uiMapId] == nil) then return iter end 
 			local tbl = next(tablepool) or {}
 			tablepool[tbl] = nil
-			--print(isMinimapUpdate)
 			tbl.minimapUpdate = isMinimapUpdate
 			if (isMinimapUpdate and minimap[uiMapId]) then
 				tbl.data = minimap[uiMapId]
@@ -248,7 +229,6 @@ local function setWaypoint(mapFile, coord)
 
 	local title = dungeon.name
 	local x, y = HandyNotes:getXY(coord)
-	--print(x, y)
 	waypoints[dungeon] = TomTom:AddWaypoint(mapFile, x, y, {
 		title = dungeon.name,
 		persistent = nil,
@@ -282,7 +262,7 @@ function pluginHandler:OnClick(button, pressed, uiMapId, coord)
   local difficulty = string.match(link, 'journal:.-:.-:(.-)|h') 
   if (not dungeonID or not difficulty) then return end
   EncounterJournal_OpenJournal(difficulty, dungeonID)
-  _G.EncounterJournal:SetScript("OnShow", FixEncounterJournal_OnShow) --line to fix Blizzard error on EncounterJournal
+  _G.EncounterJournal:SetScript("OnShow", FixEncounterJournal_OnShow) 
  end
 end
 
@@ -333,7 +313,6 @@ end
 function Addon:PLAYER_ENTERING_WORLD()
  if (not self.faction) then
   self.faction = UnitFactionGroup("player")
-  --print("Faction", self.faction)
   self:PopulateTable()
   self:PopulateMinimap()
   self:ProcessTable()
@@ -579,22 +558,17 @@ ns.Addon = Addon
  self.db = LibStub("AceDB-3.0"):New("HandyNotes_DungeonLocationsDB", defaults, true)
  db = self.db.profile
  
- Addon:RegisterEvent("PLAYER_ENTERING_WORLD") -- Check for any lockout changes when we zone
+ Addon:RegisterEvent("PLAYER_ENTERING_WORLD") 
 end
 
--- I only put a few specific nodes on the minimap, so if the minimap is used in a zone then I need to add all zone nodes to it except for the specific ones
--- This could also probably be done better maybe
--- Looks like this function used to rely on the map id, changed so it doesn't error but needs further testing
-function Addon:PopulateMinimap() -- This use to ignore duplicate dungeon's but now it doesn't
- --print('Populating minimap')
+function Addon:PopulateMinimap() 
  local temp = { }
  for k,v in pairs(nodes) do
   if (minimap[k]) then
-	--print('Minimap already exists')
-   for a,b in pairs(minimap[k]) do -- Looks at the nodes we already have on the minimap and marks them down in a temp table
+   for a,b in pairs(minimap[k]) do 
 	temp[a] = true
    end
-   for c,d in pairs(v) do -- Looks at the nodes in the normal node table and if they are also not in the temp table then add them to the minimap
+   for c,d in pairs(v) do 
     if (not temp[c] and not d.hideOnMinimap) then
 	 minimap[k][c] = d
 	end
@@ -607,112 +581,100 @@ function Addon:PopulateTable()
 table.wipe(nodes)
 table.wipe(minimap)
 
--- [COORD] = { Dungeonname/ID, Type(Dungeon/Raid/Mixed), hideOnContinent(Bool), LFGDungeonID if Applicable, nil placeholder for id later, other dungeons }
--- I feel like I should change all this to something like:
--- [COORD] = {
---  name = "Dungeon Name", -- after processing, wouldn't exist before
---  ids = { }, -- Either one id for single or multiple id's in table for merged ones
---  hideOnContinent = true/false
---  hideOnMinimap = true/false, since I've redid some things, the function that puts nodes on the minimap only considers nodes to be the same if the have the same coordinates
---  lfgid = { }, Either one id for single or multiple id's in table; though I don't know if tables gaurantee order
     
--- },
 
--- VANILLA
 if (not self.db.profile.hideVanilla) then
 
-nodes[12] = { -- Kalimdor
-   [58324232] = { id = 226, type = "Dungeon" }, -- Ragefire 
-   [43913301] = { id = 227, type = "Dungeon" }, -- Blackfathom Deeps 
-   [52215315] = { id = 240, type = "Dungeon" }, -- Wailing Caverns  
-   [38395594] = { id = 232, type = "Dungeon" }, -- Maraudon 
-   [44006850] = { id = 230, type = "Dungeon" }, -- 	 Maul
-   [45929663] = { id = 74, type = "Raid" }, -- Throne of the Four Winds
-   [54243397] = { id = 78, type = "Raid" }, -- Firelands 
-   [56526946] = { id = 760, type = "Raid" }, -- Onyxia's Lair 
-   [42068358] = { id = 743, type = "Raid" },-- Ruins of Ahn'Qiraj 
-   [40678358] = { id = 744, type = "Raid" }, -- Temple of Ahn'Qiraj
-   [53146914] = { id = 233, type = "Dungeon" }, -- Razorfen Downs 
-   [42726722] = { id = 230, lfgid = 36, type = "Dungeon" }, -- Dire Maul - Warpwood Quarter 
-   [54187774] = { id = 241, type = "Dungeon" }, -- Zul'Farrak
-   [50916837] = { id = 234, type = "Dungeon" }, -- Razorfen Kraul 
-   [52519670] = { id = 68, type = "Dungeon" }, -- The Vortex Pinnacle 
-   [49699341] = { id = 69, type = "Dungeon" }, -- Lost City of Tol'Vir 
-   [51579122] = { id = 70, type = "Dungeon" }, -- Halls of Origination
-   [51102882] = { id = 67, type = "Dungeon" }, -- The Stonecore
+nodes[12] = { 
+   [58324232] = { id = 226, type = "Dungeon" }, 
+   [43913301] = { id = 227, type = "Dungeon" }, 
+   [52215315] = { id = 240, type = "Dungeon" }, 
+   [38395594] = { id = 232, type = "Dungeon" }, 
+   [44006850] = { id = 230, type = "Dungeon" }, 
+   [45929663] = { id = 74, type = "Raid" }, 
+   [54243397] = { id = 78, type = "Raid" }, 
+   [56526946] = { id = 760, type = "Raid" }, 
+   [42068358] = { id = 743, type = "Raid" },
+   [40678358] = { id = 744, type = "Raid" }, 
+   [53146914] = { id = 233, type = "Dungeon" }, 
+   [42726722] = { id = 230, lfgid = 36, type = "Dungeon" }, 
+   [54187774] = { id = 241, type = "Dungeon" }, 
+   [50916837] = { id = 234, type = "Dungeon" }, 
+   [52519670] = { id = 68, type = "Dungeon" }, 
+   [49699341] = { id = 69, type = "Dungeon" }, 
+   [51579122] = { id = 70, type = "Dungeon" }, 
+   [51102882] = { id = 67, type = "Dungeon" }, 
    [59228331] = { id = { 187, 750, 279, 255, 251, 184, 185, 186 }, type = "Mixed" }
 }
 
--- Vanilla Continent, For things that should be shown or merged only at the continent level
-nodes[13] = { -- Eastern Kingdoms
-   [55223303] = { id = 1292, type = "Dungeon" }, -- Stratholme Service Entrance 
-   [56740242] = { id = 249, type = "Dungeon" }, -- Magisters' Terrace 
-   [58882853] = { id = 77, type = "Dungeon" }, -- Zul'Aman 
-   [32616515] = { id = 65, type = "Dungeon" }, -- Throne of Tides 
-   [48458754] = { id = 76, type = "Dungeon" }, -- Zul'Gurub 
-   [41724548] = { id = 64, type = "Dungeon" }, -- Shadowfang Keep 
-   [51704002] = { id = 246, type = "Dungeon" }, -- Scholomance
-   [53643238] = { id = 236, lfgid = 40, type = "Dungeon" }, -- Stratholme 
-   [53815924] = { id = 71, type = "Dungeon" }, -- Grim Batol
-   [43547624] = { id = 238, type = "Dungeon" }, -- The Stockade 
-   [55160370] = { id = 752, type = "Raid" }, -- Sunwell Plateau 
-   [55696223] = { id = 72, type = "Raid"  }, -- The Bastion of Twilight 
-   [36695446] = { id = 75, type = "Raid"  }, -- Baradin Hold
-   [54708221] = { id = 237, type = "Dungeon" }, -- The Temple of Atal'hakkar 
-   [41868451] = { id = 63, type = "Dungeon"  }, -- Deadmines
-   [44086328] = { id = 231, type = "Dungeon" }, -- Gnomeregan 
-   [48367175] = { id = { 73, 741, 742, 66, 228, 229, 559 }, type = "Mixed"   }, -- Molten Core, Blackwing Lair, Blackrock Caverns, Blackrock Depths, Lower Blackrock Spire, Upper Blackrock Spire 
-   [50338464] = { id = { 745, 860 }, type = "Mixed" }, -- Karazhan, Return to Karazhan
-   [47173426] = { id = { 311, 316 }, type = "Mixed" }, -- Scarlet Halls, Monastery 
-   [53166646] = { id = { 1197, 239 }, type = "Mixed" }, --  Legacy of Tyr Dragonflight Dungeon & Vanilla Uldaman 
+nodes[13] = { 
+   [55223303] = { id = 1292, type = "Dungeon" }, 
+   [56740242] = { id = 249, type = "Dungeon" }, 
+   [58882853] = { id = 77, type = "Dungeon" }, 
+   [32616515] = { id = 65, type = "Dungeon" }, 
+   [48458754] = { id = 76, type = "Dungeon" }, 
+   [41724548] = { id = 64, type = "Dungeon" }, 
+   [51704002] = { id = 246, type = "Dungeon" }, 
+   [53643238] = { id = 236, lfgid = 40, type = "Dungeon" }, 
+   [53815924] = { id = 71, type = "Dungeon" }, 
+   [43547624] = { id = 238, type = "Dungeon" }, 
+   [55160370] = { id = 752, type = "Raid" }, 
+   [55696223] = { id = 72, type = "Raid"  }, 
+   [36695446] = { id = 75, type = "Raid"  }, 
+   [54708221] = { id = 237, type = "Dungeon" }, 
+   [41868451] = { id = 63, type = "Dungeon"  }, 
+   [44086328] = { id = 231, type = "Dungeon" }, 
+   [48367175] = { id = { 73, 741, 742, 66, 228, 229, 559 }, type = "Mixed"   }, 
+   [50338464] = { id = { 745, 860 }, type = "Mixed" }, 
+   [47173426] = { id = { 311, 316 }, type = "Mixed" }, 
+   [53166646] = { id = { 1197, 239 }, type = "Mixed" }, 
 
-   [58260280] = { id = 1300, type = "Dungeon" }, -- Terrasse der Magisters
-   [53132565] = { id = 1299, type = "Dungeon" }, -- Windläuferturm
-   [57591336] = { id = 1304, type = "Dungeon" }, -- Mördergasse
-   [63622304] = { id = 1315, type = "Dungeon" }, -- Maisarakavernen
-   [66390419] = { id = 1313, type = "Dungeon" }, -- Arena der Leerennarbe
-   [67291205] = { id = 1316, type = "Dungeon" }, -- Nexupunkt Xenas
-   [72881155] = { id = 1309, type = "Dungeon" }, -- Das blendende Tal
-   [61503275] = { id = 1311, type = "Dungeon" }, -- Nalorakks Bau   
-   [56560795] = { id = 1308, type = "Raid" }, -- Marsch auf Quel'Danas
-   [64941164] = { id = 1307, type = "Raid" }, -- Die Leerenspitze
-   [74890897] = { id = 1314, type = "Raid" }, -- Der Traumriss
-   [76371281] = { id = 1305, type = "Raid" }, -- Sporfall
-   [71302560] = { id = { 1320, 1322 }, type = "Mixed" }, -- Fangs, Posion
+   [58260280] = { id = 1300, type = "Dungeon" }, 
+   [53132565] = { id = 1299, type = "Dungeon" }, 
+   [57591336] = { id = 1304, type = "Dungeon" }, 
+   [63622304] = { id = 1315, type = "Dungeon" }, 
+   [66390419] = { id = 1313, type = "Dungeon" }, 
+   [67291205] = { id = 1316, type = "Dungeon" }, 
+   [72881155] = { id = 1309, type = "Dungeon" }, 
+   [61503275] = { id = 1311, type = "Dungeon" }, 
+   [56560795] = { id = 1308, type = "Raid" }, 
+   [64941164] = { id = 1307, type = "Raid" }, 
+   [74890897] = { id = 1314, type = "Raid" }, 
+   [76371281] = { id = 1305, type = "Raid" }, 
+   [71302560] = { id = { 1320, 1322 }, type = "Mixed" }, 
 }
 
 if self.db.profile.Zone then
 
-nodes[327] = { -- AhnQirajTheFallenKingdom
+nodes[327] = { 
  [59001430] = {
   id = 743,
   type = "Raid",
   hideOnContinent = true,
   showInZone = true,
- }, -- Ruins of Ahn'Qiraj Silithus 36509410, World 42308650
+ }, 
  [46800750] = { id = 744,
   type = "Raid",
   hideOnContinent = true,
   showInZone = true,
- }, -- Temple of Ahn'Qiraj Silithus 24308730, World 40908570
+ }, 
 }
-nodes[63] = { -- Ashenvale
- --[16501100] = { 227,  type = "Dungeon" }, -- Blackfathom Deeps 14101440 May look more accurate
+nodes[63] = { 
  [14001310] = {
   id = 227,
   type = "Dungeon",
   hideOnContinent = true,
   showInZone = true,
- }, -- Blackfathom Deeps, not at portal but look
+ }, 
 }
-nodes[15] = { -- Badlands
+nodes[15] = { 
  [41801130] = { 
   id = 1197,
   type = "Dungeon",
   hideOnMinimap = true,
   showInZone = true,
   hideOnContinent = true,
- }, -- Uldaman & Legacy of Tyr Dragonflight Dungeon
+ }, 
  [58463690] = { 
   id = 239,
   name = "Uldaman back entrance",
@@ -720,134 +682,132 @@ nodes[15] = { -- Badlands
   hideOnMinimap = true,
   showInZone = true,
   hideOnContinent = true,
- }, -- Uldaman (Secondary Entrance)
+ }, 
 }
-minimap[15] = { -- Badlands
+minimap[15] = { 
  [60683744] = {
   id = 239,
   type = "Dungeon",
   hideOnContinent = true,
   showInZone = true,
- }, -- Uldaman (Secondary Entrance)
+ }, 
 }
-nodes[10] = { -- Barrens
+nodes[10] = { 
 [42106660] = {
  id = 240,
  type = "Dungeon",
  hideOnContinent = true,
  showInZone = true,
- }, -- Wailing Caverns
+ }, 
 }
-nodes[36] = { -- BurningSteppes
+nodes[36] = { 
  [20303260] = {
   id = { 66, 228, 229, 559, 741, 742 },
   type = "Mixed", 
   hideOnContinent = true, 
   showInZone = true,
- }, -- Blackrock mountain dungeons and raids
+ }, 
  [23202630] = {
   id = 73,
   type = "Raid",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Blackwind Descent
+ }, 
 }
-nodes[42] = { -- DeadwindPass
+nodes[42] = { 
  [46907470] = {
   id = 745,
   type = "Raid",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Karazhan
+ }, 
  [46707020] = {
   id = 860,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Return to Karazhan
+ }, 
 }
-nodes[66] = { -- Desolace
+nodes[66] = { 
  [29106250] = {
   id = 232,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Maraudon 29106250 Door at beginning
+ }, 
 }
-nodes[27] = { -- DunMorogh
+nodes[27] = { 
  [29903560] = {
   id = 231,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Gnomeregan
+ }, 
 }
-nodes[70] = { -- Dustwallow
+nodes[70] = { 
  [52117581] = {
   id = 760,
   type = "Raid",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Onyxia's Lair
+ }, 
 }
-nodes[23] = { -- EasternPlaguelands
+nodes[23] = { 
  [27201160] = {
   id = 236,
   lfgid = 40,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Stratholme World 52902870
+ }, 
  [43401940] = {
   id = 236,
   lfgid = 274,
-  type = "Dungeon", -- Stratholme Service Entrance
+  type = "Dungeon", 
   hideOnContinent = true, 
   showInZone = true,
  }
 }
-nodes[69] = { -- Feralas
+nodes[69] = { 
  [65503530] = {
   id = 230,
   lfgid = 34,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Dire Maul, probably dire maul east
+ }, 
  [60403070] = {
   id = 230,
   lfgid = 36,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Dire Maul West (probably) One spot between the two actual entrances
- -- Captial Gardens, 60.3 31.3; 60.4 30.7; 60.3 30.1; 429
- -- North Maybe?, 62.5 24.9; 
+ }, 
  [62502490] = {
   id = 230,
   lfgid = 38,
   type = "Dungeon",
   hideOnContinent = true,
   showInZone = true,
- }, -- Dire Maul, probaly dire maul north
+ }, 
  [77053693] = {
   id = 230,
   lfgid = 34,
   type = "Dungeon",
   hideOnContinent = true,
   showInZone = true,
- }, -- Dire Maul (at Lariss Pavillion)
+ }, 
 }
 
-nodes[85] = { -- Orgrimmar
+nodes[85] = { 
  [51685848] = {
   id = 226,
   type = "Dungeon",
   hideOnContinent = true,
   showInZone = true,
- }, -- Ragefire Chasm Cleft of Shadow 70104880
+ }, 
 }
-nodes[32] = { -- SearingGorge
+nodes[32] = { 
  [41708580] = {
   id = { 66, 228, 229, 559, 741, 742 },
   type = "Mixed",
@@ -859,280 +819,270 @@ nodes[32] = { -- SearingGorge
   type = "Raid",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Blackwind Descent
+ }, 
 }
 
-nodes[81] = { -- Silithus
+nodes[81] = { 
  [36509380] = {
   id = 743,
   type = "Raid",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Ruins of Ahn'Qiraj
+ }, 
  [24108698] =  {
   id = 744,
   type = "Raid",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Temple of Ahn'Qiraj
+ }, 
 }
-nodes[21] = { -- Silverpine
+nodes[21] = { 
  [44806780] = {
   id = 64,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Shadowfang Keep
+ }, 
 }
-nodes[199] = { -- SouthernBarrens
+nodes[199] = { 
  [40909450] = {
   id = 234,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Razorfen Kraul
+ }, 
 }
-nodes[84] = { -- StormwindCity
+nodes[84] = { 
  [50406640] = {
   id = 238,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- The Stockade
+ }, 
 }
-nodes[50] = { -- StranglethornJungle
+nodes[50] = { 
  [72203290] = {
   id = 76,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Zul'Gurub
+ }, 
 }
-nodes[224] = { -- StranglethornVale Jungle and Cape are subzones of this zone (weird)
+nodes[224] = { 
  [63402180] = {
   id = 76,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Zul'Gurub
+ }, 
 }
-nodes[51] = { -- SwampOfSorrows
+nodes[51] = { 
  [69505250] = {
   id = 237,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- The Temple of Atal'hakkar
+ }, 
 }
-nodes[71] = { --Tanaris
+nodes[71] = { 
  [65604870] = {
   id = { 279, 255, 251, 750, 184, 185, 186, 187 },
   type = "Mixed",
   hideOnContinent = true,
   showInZone = true,
  },
- --[[[61006210] = { "The Culling of Stratholme",
-  type = "Dungeon" },  --65604870 May look more accurate and merge all CoT dungeons/raids
- [57006230] = { "The Black Morass",  type = "Dungeon" },
- [54605880] = { 185,  type = "Dungeon" }, -- Well of Eternity
- [55405350] = { "The Escape from Durnholde",  type = "Dungeon" },
- [57004990] = { "The Battle for Mount Hyjal",  type = "Raid" },
- [60905240] = { 184,  type = "Dungeon" }, -- End Time
- [61705190] = { 187,  type = "Raid" }, -- Dragon Soul
- [62705240] = { 186,  type = "Dungeon" }, -- Hour of Twilight Merge END ]]--
+ 
  [39202130] = {
   id = 241,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Zul'Farrak
+ }, 
 }
-nodes[18] = { -- Tirisfal
+nodes[18] = { 
  [85303220] = {
   id = 311,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Scarlet Halls
+ }, 
  [84903060] = {
   id = 316,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Scarlet Monastery
+ }, 
 }
-nodes[64] = { -- ThousandNeedles
+nodes[64] = { 
  [47402360] = {
   id = 233,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Razorfen Downs
+ }, 
 }
-nodes[22] = { -- WesternPlaguelands
+nodes[22] = { 
  [69007290] = { 
   id = 246,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Scholomance World 50903650m
+ }, 
 }
-nodes[52] = { -- Westfall
- --[38307750] = { 63,  type = "Dungeon" }, -- Deadmines 43707320  May look more accurate
+nodes[52] = { 
  [43107390] = {
   id = 63,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Deadmines
+ }, 
 }
 
- minimap[69] = { -- Feralas
+ minimap[69] = { 
   [65503530] = {
    id = 230,
    lfgid = 34,
    type = "Dungeon",
    hideOnContinent = true, 
    showInZone = true,
-  }, -- Dire Maul - Warpwood Quarter
+  }, 
   [62502490] = {
    id = 230,
    lfgid = 38,
    type = "Dungeon",
    hideOnContinent = true, showInZone = true,
-  }, -- Dire Maul, probaly dire maul north
+  }, 
   [60303130] = {
    id = 230,
    lfgid = 36,
    type = "Dungeon",
    hideOnContinent = true, 
    showInZone = true,
-  }, -- Dire Maul, probably dire maul west, two entrances to same dungeon
+  }, 
   [60303010] = {
    id = 230,
    lfgid = 36,
    type = "Dungeon",
    hideOnContinent = true, 
    showInZone = true,
-  }, -- Dire Maul, probably dire maul west
+  }, 
  }
 
--- Vanilla Subzone maps
-nodes[33] = { -- BlackrockMountain
+nodes[33] = { 
  [71305340] = {
   id = 66,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Blackrock Caverns
+ }, 
  [38701880] = {
   id = 228,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Blackrock Depths
+ }, 
  [80504080] = {
   id = 229,
  type = "Dungeon",
  hideOnContinent = true, 
  showInZone = true,
- }, -- Lower Blackrock Spire
+ }, 
  [79003350] = {
   id = 559,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Upper Blackrock Spire
+ }, 
  [54208330] = {
   id = 741,
   type = "Raid",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Molten Core
+ }, 
  [64207110] = {
   id = 742,
   type = "Raid",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Blackwing Lair
+ }, 
 }
-nodes[75] = { -- CavernsofTime
+nodes[75] = { 
  [57608260] = {
   id = 279,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- The Culling of Stratholme
+ }, 
  [36008400] = {
   id = 255,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- The Black Morass
+ }, 
  [26703540] = {
   id = 251,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Old Hillsbrad Foothills
+ }, 
  [35601540] = {
   id = 750,
   type = "Raid",
   hideOnContinent = true, 
   showInZone = true,
- }, -- The Battle for Mount Hyjal
+ }, 
  [57302920] = {
   id = 184,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- End Time
+ }, 
  [22406430] = {
   id = 185,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Well of Eternity
+ }, 
  [67202930] = {
   id = 186,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Hour of Twilight
+ }, 
  [61702640] = {
   id = 187,
   type = "Raid",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Dragon Soul
+ }, 
 }
 
 
-nodes[55] = { -- DeadminesWestfall
+nodes[55] = { 
  [25505090] = {
   id = 63,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Deadmines
+ }, 
 }
-nodes[67] = { -- MaraudonOutside Wicked Grotto I swapped the lfgid for this one and the 26 one to better match map name
+nodes[67] = { 
  [78605600] = {
   id = 232,
   lfgid = 272,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Maraudon 36006430
+ }, 
 }
-nodes[68] = { -- Maraudon Foulspore Cavern
+nodes[68] = { 
  [52102390] = {
   id = 232,
   lfgid = 26,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Maraudon 30205450 
+ }, 
 
  [44307680] = {
   id = 232,
@@ -1140,43 +1090,43 @@ nodes[68] = { -- Maraudon Foulspore Cavern
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- },  -- Maraudon
+ },  
 }
-nodes[469] = { -- NewTinkertownStart
+nodes[469] = { 
  [31703450] = {
   id = 231,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Gnomeregan
+ }, 
 }
-nodes[30] = { -- New Tinker Town
+nodes[30] = { 
  [30167457] = {
   id = 231,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Gnomeregan
+ }, 
  [44631377] = {
   id = 231,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Gnomeregan
+ }, 
 }
-nodes[19] = { -- Internal Zone ScarletMonasteryEntrance
+nodes[19] = { 
  [68802420] = {
   id = 316,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Scarlet Monastery
+ }, 
  [78905920] = {
   id = 311,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Scarlet Halls
+ }, 
 }
 nodes[11] = {
  [55106640] = {
@@ -1184,235 +1134,224 @@ nodes[11] = {
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Wailing Caverns
+ }, 
 }
 
 end
 
 end
 
--- OUTLAND
 if (not self.db.profile.hideOutland) then
 
-nodes[101] = { -- Outland
-   [44487857] = { id = 247, type = "Dungeon" }, -- Auchenai Crypts 
-   [46027626] = { id = 250, type = "Dungeon" }, -- Mana-Tombs 
-   [47577861] = { id = 252, type = "Dungeon" }, -- Sethekk Halls 
-   [46028099] = { id = 253, type = "Dungeon" }, -- Shadow Labyrinth 
-   [65842044] = { id = 257, type = "Dungeon" }, -- The Botanica 
-   [65542528] = { id = 258, type = "Dungeon" }, -- The Mechanar  
-   [66722143] = { id = 254, type = "Dungeon" }, -- The Arcatraz
-   [66452335] = { id = 749, type = "Raid" }, -- The Eye  
-   [72298069] = { id = 751, type = "Raid" }, -- Black Temple 
-   [45131901] = { id = 746, type = "Raid" }, -- Gruul's Lairend
-   [56695240] = { id = { 747, 248, 256, 259 }, type = "Mixed" }, -- Hellfire Ramparts, The Blood Furnace, The Shattered Halls, Magtheridon's Lair 
-   [34624490] = { id = { 748, 260, 261, 262 }, type = "Mixed" }, -- Slave Pens, The Steamvault, The Underbog, Serpentshrine Cavern
+nodes[101] = { 
+   [44487857] = { id = 247, type = "Dungeon" }, 
+   [46027626] = { id = 250, type = "Dungeon" }, 
+   [47577861] = { id = 252, type = "Dungeon" }, 
+   [46028099] = { id = 253, type = "Dungeon" }, 
+   [65842044] = { id = 257, type = "Dungeon" }, 
+   [65542528] = { id = 258, type = "Dungeon" }, 
+   [66722143] = { id = 254, type = "Dungeon" }, 
+   [66452335] = { id = 749, type = "Raid" }, 
+   [72298069] = { id = 751, type = "Raid" }, 
+   [45131901] = { id = 746, type = "Raid" }, 
+   [56695240] = { id = { 747, 248, 256, 259 }, type = "Mixed" }, 
+   [34624490] = { id = { 748, 260, 261, 262 }, type = "Mixed" }, 
 }
 
 if self.db.profile.Zone then
-nodes[105] = { -- BladesEdgeMountains
+nodes[105] = { 
  [69302370] = {
   id = 746,
   type = "Raid",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Gruul's Lair World 45301950
+ }, 
 }
-nodes[95] = { -- Ghostlands
+nodes[95] = { 
  [85206430] = {
   id = 77,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Zul'Aman World 58302480
+ }, 
 }
-nodes[100] = { -- Hellfire
- --[47505210] = { 747,type = "Raid" }, -- Magtheridon's Lair World 56705270
- --[47605360] = { 248,  type = "Dungeon" }, -- Hellfire Ramparts World 56805310 Stone 48405240 World 57005280
- --[47505200] = { 259,  type = "Dungeon" }, -- The Shattered Halls World 56705270
- --[46005180] = { 256,  type = "Dungeon" }, -- The Blood Furnace World 56305260
+nodes[100] = { 
  [47205220] = {
   id = { 248, 256, 259, 747 },
   type = "Mixed",
   hideOnMinimap = true,
   hideOnContinent = true, 
   showInZone = true,
- }, -- Hellfire Ramparts, The Blood Furnace, The Shattered Halls, Magtheridon's Lair
+ }, 
 }
-nodes[109] = { -- Netherstorm
+nodes[109] = { 
  [71705500] = {
   id = 257,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- The Botanica
+ }, 
  [70606980] = {
   id = 258,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- The Mechanar World 65602540
+ }, 
  [74405770] = {
   id = 254,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- The Arcatraz World 66802160
+ }, 
  [73806380] = {
   id = 749,
   type = "Raid",
   hideOnContinent = true, 
   showInZone = true,
- }, -- The Eye World 66602350
+ }, 
 }
-nodes[108] = { -- TerokkarForest
+nodes[108] = { 
  [34306560] = {
   id = 247,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Auchenai Crypts World 44507890
+ }, 
  [39705770] = {
   id = 250,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Mana-Tombs World 46107640
+ }, 
  [44906560] = {
   id = 252,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Sethekk Halls World 47707890  Summoning Stone For Auchindoun 39806470, World: 46207860 
+ }, 
  [39607360] = {
   id = 253,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Shadow Labyrinth World 46108130
+ }, 
 }
-nodes[104] = { -- ShadowmoonValley
+nodes[104] = { 
  [71004660] = {
   id = 751,
   type = "Raid",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Black Temple World 72608410
+ }, 
 }
-nodes[122] = { -- Sunwell, Isle of Quel'Danas
+nodes[122] = { 
  [61303090] = {
   id = 249,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Magisters' Terrace
+ }, 
  [44304570] = {
   id = 752,
   type = "Raid",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Sunwell Plateau World 55300380
+ }, 
 }
-nodes[102] = { -- Zangarmarsh
- --[54203450] = { 262,  type = "Dungeon" }, -- Underbog World 35804330
- --[48903570] = { 260,  type = "Dungeon" }, -- Slave Pens World 34204370
- --[51903280] = { 748,  type = "Raid" }, -- Serpentshrine Cavern World 35104280
+nodes[102] = { 
  [50204100] = {
   id = { 260, 261, 262, 748 },
   type = "Mixed",
   hideOnMinimap = true,
   hideOnContinent = true, 
   showInZone = true,
- }, -- Mixed Location
+ }, 
 }
-minimap[100] = { -- Hellfire
+minimap[100] = { 
  [47605360] = {
   id = 248,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Hellfire Ramparts World 56805310 Stone 48405240 World 57005280
+ }, 
  [46005180] = {
   id = 256,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- The Blood Furnace World 56305260
+ }, 
  [48405180] = {
   id = 259,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- The Shattered Halls World 56705270, Old 47505200.  Adjusted for clarity
+ }, 
  [46405290] = {
   id = 747,
   type = "Raid",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Magtheridon's Lair World 56705270, Old 47505210.  Adjusted for clarity
+ }, 
 }
-minimap[102] = { -- Zangarmarsh
+minimap[102] = { 
  [48903570] = {
   id = 260,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Slave Pens World 34204370
+ }, 
  [50303330] = {
   id = 261,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- The Steamvault
+ }, 
  [54203450] = {
   id = 262,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Underbog World 35804330
+ }, 
  [51903280] = {
   id = 748,
   type = "Raid",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Serpentshrine Cavern World 35104280
+ }, 
 }
 end
 end
 
--- NORTHREND (16 Dungeons, 9 Raids)
 if (not self.db.profile.hideNorthrend) then
 
-nodes[113] = { -- Northrend
-   [77707945] = { id = 285, type = "Dungeon" }, -- Utgarde Keep, at doorway entrance 
-   [77557824] = { id = 286, type = "Dungeon" }, -- Utgarde Pinnacle 
-   [59091507] = { id = 275, type = "Dungeon" }, -- Halls of Lightning 
-   [56911729] = { id = 277, type = "Dungeon" }, -- Halls of Stone 
-   [62405001] = { id = 273, type = "Dungeon" }, -- Drak'Tharon Keep 
-   [75113259] = { id = 274, type = "Dungeon" }, -- Gundrak Left Entrance 
-   [76533471] = { id = 274, type = "Dungeon" }, -- Gundrak Right Entrance 
-   [49134292] = { id = 283, type = "Dungeon" }, -- Violet Hold
-   [58415888] = { id = 754, type = "Raid" }, -- Naxxramas 
-   [40794199] = { id = 758, type = "Raid" }, -- Icecrown Citadel 
-   [57721389] = { id = 759, type = "Raid" }, -- Ulduar
-   [36624457] = { id = 753, type = "Raid" }, -- Vault of Archavon
-   [40595892] = { mnID = 115, id = { 271, 272 }, type = "Mixed" }, -- Ahn'kahet The Old Kingdom, Azjol-Nerub        
-   [41154408] = { mnID = 118, id = { 276, 278, 280 }, type = "Mixed" }, -- The Forge of Souls, Halls of Reflection, Pit of Saron         
-   [47652029] = { mnID = 118, id = { 757, 284 }, type = "Mixed" }, -- Trial of the Crusader, Trial of the Champion 
-   [14725757] = { mnID = 114, id = { 756, 282, 281 }, type = "Mixed" }, -- The Eye of Eternity, The Nexus, The Oculus
-   [50346038] = { mnID = 115, id = { 755, 761 }, type = "Mixed" }, -- The Ruby Sanctum, The Obsidian Sanctum 
+nodes[113] = { 
+   [77707945] = { id = 285, type = "Dungeon" }, 
+   [77557824] = { id = 286, type = "Dungeon" }, 
+   [59091507] = { id = 275, type = "Dungeon" }, 
+   [56911729] = { id = 277, type = "Dungeon" }, 
+   [62405001] = { id = 273, type = "Dungeon" }, 
+   [75113259] = { id = 274, type = "Dungeon" }, 
+   [76533471] = { id = 274, type = "Dungeon" }, 
+   [49134292] = { id = 283, type = "Dungeon" }, 
+   [58415888] = { id = 754, type = "Raid" }, 
+   [40794199] = { id = 758, type = "Raid" }, 
+   [57721389] = { id = 759, type = "Raid" }, 
+   [36624457] = { id = 753, type = "Raid" }, 
+   [40595892] = { mnID = 115, id = { 271, 272 }, type = "Mixed" }, 
+   [41154408] = { mnID = 118, id = { 276, 278, 280 }, type = "Mixed" }, 
+   [47652029] = { mnID = 118, id = { 757, 284 }, type = "Mixed" }, 
+   [14725757] = { mnID = 114, id = { 756, 282, 281 }, type = "Mixed" }, 
+   [50346038] = { mnID = 115, id = { 755, 761 }, type = "Mixed" }, 
 }
 
 if self.db.profile.Zone then
-nodes[114] = { --"BoreanTundra"
+nodes[114] = { 
  [27602660] = {
   id = { 282, 756, 281 },
   type = "Mixed",
   hideOnContinent = true, 
   showInZone = true,
  },
- -- Oculus same as eye of eternity
- --[27502610] = { "The Nexus",  type = "Dungeon" },
 }
 nodes[125] = {
  [66726812] = {
@@ -1420,7 +1359,7 @@ nodes[125] = {
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- The Violet Hold
+ }, 
 }
 nodes[127] = {
  [28203640] = {
@@ -1428,551 +1367,539 @@ nodes[127] = {
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- The Violet Hold
+ }, 
 }
-nodes[115] = { -- Dragonblight
+nodes[115] = { 
  [28505170] = {
   id = 271,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Ahn'kahet: The Old Kingdom
+ }, 
  [26005090] = {
   id = 272,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Azjol-Nerub
+ }, 
  [87305100] = {
   id = 754,
   type = "Raid",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Naxxramas
+ }, 
  [61305260] = {
   id = 761,
   type = "Raid",
   hideOnContinent = true, 
   showInZone = true,
- }, -- The Ruby Sanctum
+ }, 
  [60005690] = {
   id = 755,
   type = "Raid",
   hideOnContinent = true, 
   showInZone = true,
- }, -- The Obsidian Sanctum
+ }, 
 }
-nodes[117] = { -- HowlingFjord
- --[57304680] = { 285,  type = "Dungeon" }, -- Utgarde Keep, more accurate but right underneath Utgarde Pinnacle
+nodes[117] = { 
  [58005000] = {
   id = 285,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Utgarde Keep, at doorway entrance
+ }, 
  [57204660] = {
   id = 286,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Utgarde Pinnacle
+ }, 
 }
-nodes[118] = { -- IcecrownGlacier
+nodes[118] = { 
  [54409070] = {
   id = { 276, 278, 280 },
   type = "Dungeon",
   hideOnMinimap = true,
   hideOnContinent = true, 
   showInZone = true,
- }, -- The Forge of Souls, Halls of Reflection, Pit of Saron
+ }, 
  [74202040] = {
   id = 284,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Trial of the Champion
+ }, 
  [75202180] = {
   id = 757,
   type = "Raid",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Trial of the Crusader
+ }, 
  [53808720] = {
   id = 758,
   type = "Raid",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Icecrown Citadel
+ }, 
 }
-nodes[123] = { -- LakeWintergrasp
+nodes[123] = { 
  [50001160] = {
   id = 753,
   type = "Raid",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Vault of Archavon
+ }, 
 }
-nodes[120] = { -- TheStormPeaks
+nodes[120] = { 
  [45302140] = {
   id = 275,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Halls of Lightning
+ }, 
  [39602690] = {
   id = 277,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Halls of Stone
+ }, 
  [41601770] = {
   id = 759,
   type = "Raid",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Ulduar
+ }, 
 }
-nodes[121] = { -- ZulDrak
+nodes[121] = { 
  [28508700] = {
   id = 273,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
-}, -- Drak'Tharon Keep 17402120 Grizzly Hills
+}, 
 [76202110] = {
  id = 274,
  type = "Dungeon",
  hideOnContinent = true, 
  showInZone = true,
- }, -- Gundrak Left Entrance
+ }, 
  [81302900] = {
   id = 274,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Gundrak Right Entrance
+ }, 
 }
 
--- NORTHREND MINIMAP, For things that would be too crowded on the continent or zone maps but look correct on the minimap
-minimap[118] = { -- IcecrownGlacier
+minimap[118] = { 
  [54908980] = {
   id = 280,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- The Forge of Souls
+ }, 
  [55409080] = {
   id = 276,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Halls of Reflection
+ }, 
  [54809180] = {
   id = 278,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Pit of Saron 54409070 Summoning stone in the middle of last 3 dungeons
+ }, 
 }
 
 end
 end
 
--- CATACLYSM
 if (not self.db.profile.hideCata) then
 
 if self.db.profile.Zone then
 
-nodes[948] = { -- Deepholm
+nodes[948] = { 
  [51102835] = {
   id = 67,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- The Stonecore (Maelstrom: 51002790)
+ }, 
 }
 
-nodes[207] = { -- Deepholm
+nodes[207] = { 
  [47405210] = {
   id = 67,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- The Stonecore (Maelstrom: 51002790)
+ }, 
 }
-nodes[198] = { -- Hyjal
+nodes[198] = { 
  [47307810] = {
   id = 78,
   type = "Raid",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Firelands
+ }, 
 }
-nodes[244] = { -- TolBarad
+nodes[244] = { 
  [46104790] = {
   id = 75,
   type = "Raid",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Baradin Hold
+ }, 
 }
-nodes[241] = { -- TwilightHighlands
+nodes[241] = { 
  [19105390] = {
   id = 71,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Grim Batol World 53105610
+ }, 
  [34007800] = {
   id = 72,
   type = "Raid",
   hideOnContinent = true, 
   showInZone = true,
- }, -- The Bastion of Twilight World 55005920
+ }, 
 }
-nodes[249] = { -- Uldum
+nodes[249] = { 
  [76808450] = {
   id = 68,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- The Vortex Pinnacle
+ }, 
  [60506430] = {
   id = 69,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Lost City of Tol'Vir
+ }, 
  [69105290] = {
   id = 70,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Halls of Origination
+ }, 
  [38308060] = {
   id = 74,
   type = "Raid",
   hideOnContinent = true,
   showInZone = true,
- }, -- Throne of the Four Winds
+ }, 
 }
-nodes[1527] = { -- Uldum
+nodes[1527] = { 
  [76808450] = {
   id = 68,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- The Vortex Pinnacle
+ }, 
  [60506430] = {
   id = 69,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Lost City of Tol'Vir
+ }, 
  [69105290] = {
   id = 70,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Halls of Origination
+ }, 
 [38308060] = {
   id = 74,
   type = "Raid",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Throne of the Four Winds
+ }, 
 }
-nodes[203] = { -- Vashjir
+nodes[203] = { 
  [48204040] =  {
   id = 65,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Throne of Tides
+ }, 
 }
-nodes[204] = { -- VashjirDepths
+nodes[204] = { 
  [69302550] = {
   id = 65,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Throne of Tides
+ }, 
 }
 
 end
 end
 
--- PANDARIA
 if (not self.db.profile.hidePandaria) then
 
-nodes[424] = { -- Pandaria
-   [72275515] = { id = 313, type = "Dungeon" }, -- Temple of the Jade Serpent 
-   [48117132] = { id = 302, type = "Dungeon" }, -- Stormstout Brewery
-   [40002920] = { id = 312, type = "Dungeon" }, -- Shado-Pan Monastery
-   [23575057] = { id = 324, type = "Dungeon" }, -- Siege of Niuzao Temple 
-   [42975779] = { id = 303, type = "Dungeon" }, -- Gate of the Setting Sun 
-   [53745257] = { id = 321, type = "Dungeon" }, -- Mogu'shan Palace (moved location cause of the LFR position)
-   [49152606] = { id = 317, type = "Raid" }, -- Mogu'shan Vaults 
-   [52355265] = { id = 369, type = "Raid" }, -- Siege of Orgrimmar 
-   [30076296] = { id = 330, type = "Raid" }, -- Heart of Fear 
-   [23100860] = { id = 362, type = "Raid" }, -- Throne of Thunder
-   [56685529] = { id = 320, type = "Raid" }, -- Terrace of Endless Spring  
-   [47015340] = { id = 1180, type = "Raid" } -- Ny'Alotha, The Waking City
+nodes[424] = { 
+   [72275515] = { id = 313, type = "Dungeon" }, 
+   [48117132] = { id = 302, type = "Dungeon" }, 
+   [40002920] = { id = 312, type = "Dungeon" }, 
+   [23575057] = { id = 324, type = "Dungeon" }, 
+   [42975779] = { id = 303, type = "Dungeon" }, 
+   [53745257] = { id = 321, type = "Dungeon" }, 
+   [49152606] = { id = 317, type = "Raid" }, 
+   [52355265] = { id = 369, type = "Raid" }, 
+   [30076296] = { id = 330, type = "Raid" }, 
+   [23100860] = { id = 362, type = "Raid" }, 
+   [56685529] = { id = 320, type = "Raid" }, 
+   [47015340] = { id = 1180, type = "Raid" } 
 }
 
 if self.db.profile.Zone then
 
-nodes[422] = { -- DreadWastes
+nodes[422] = { 
  [38803500] = {
   id = 330,
   type = "Raid",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Heart of Fear
+ }, 
 }
-nodes[504] = { -- IsleoftheThunderKing
+nodes[504] = { 
  [63603230] = {
   id = 362,
   type = "Raid",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Throne of Thunder
+ }, 
 }
-nodes[379] = { -- KunLaiSummit
+nodes[379] = { 
  [59503920] = {
   id = 317,
   type = "Raid",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Mogu'shan Vaults
+ }, 
  [36704740] = {
   id = 312,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Shado-Pan Monastery
+ }, 
 }
-nodes[433] = { -- TheHiddenPass
+nodes[433] = { 
  [48306130] = {
   id = 320,
   type = "Raid",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Terrace of Endless Spring
+ }, 
 }
-nodes[371] = { -- TheJadeForest
+nodes[371] = { 
  [56205790] = {
   id = 313,
   type = "Dungeon",
   hideOnContinent = true,
   showInZone = true,
- }, -- Temple of the Jade Serpent
+ }, 
 }
-nodes[388] = { -- TownlongWastes
+nodes[388] = { 
  [34708150] = {
   id = 324,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Siege of Niuzao Temple
+ }, 
 }
-nodes[390] = { -- ValeofEternalBlossoms
+nodes[390] = { 
  [15907410] = {
   id = 303,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Gate of the Setting Sun
+ }, 
  [80803270] = {
   id = 321,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Mogu'shan Palace
+ }, 
  [74104200] = {
   id = 369,
   type = "Raid",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Siege of Orgrimmar
+ }, 
 }
-nodes[1530] = { -- ValeofEternalBlossoms New Map
+nodes[1530] = { 
  [15907410] = {
   id = 303,
   type = "Dungeon",
   hideOnContinent = true,
   showInZone = true,
- }, -- Gate of the Setting Sun
+ }, 
  [80803270] = {
   id = 321,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Mogu'shan Palace
- --[[[74104200] = {
-  id = 369,
-  type = "Raid",
- }, -- Siege of Orgrimmar ]]--
+ }, 
+ 
 }
-nodes[376] = { -- ValleyoftheFourWinds
+nodes[376] = { 
  [36106920] = {
   id = 302,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Stormstout Brewery
+ }, 
 }
 
 end
 end
 
--- DRAENOR
 if (not self.db.profile.hideDraenor) then
 
-nodes[572] = { -- Draenor
-   [34102566] = { id = 385, type = "Dungeon" }, -- Bloodmaul Slag Mines
-   [51322183] = { id = 536, type = "Dungeon" }, -- Grimrail Depot
-   [52932678] = { id = 556, type = "Dungeon" }, -- The Everbloom
-   [47961477] = { id = 558, type = "Dungeon" }, -- Iron Docks
-   [53196866] = { id = 537, type = "Dungeon" }, -- Shadowmoon Burial Grounds
-   [42607342] = { id = 476, type = "Dungeon" }, -- Skyreach
-   [40256374] = { id = 547, type = "Dungeon" }, -- Auchindoun
-   [56854685] = { id = 669, type = "Raid" }, -- Hellfire Citadel
-   [49992014] = { id = 457, type = "Raid" }, -- Blackrock Foundry
-   [21125032] = { id = 477, type = "Raid" }, -- Highmaul
+nodes[572] = { 
+   [34102566] = { id = 385, type = "Dungeon" }, 
+   [51322183] = { id = 536, type = "Dungeon" }, 
+   [52932678] = { id = 556, type = "Dungeon" }, 
+   [47961477] = { id = 558, type = "Dungeon" }, 
+   [53196866] = { id = 537, type = "Dungeon" }, 
+   [42607342] = { id = 476, type = "Dungeon" }, 
+   [40256374] = { id = 547, type = "Dungeon" }, 
+   [56854685] = { id = 669, type = "Raid" }, 
+   [49992014] = { id = 457, type = "Raid" }, 
+   [21125032] = { id = 477, type = "Raid" }, 
 }
 
 if self.db.profile.Zone then
 
-nodes[525] = { -- FrostfireRidge
+nodes[525] = { 
  [49902470] = {
   id = 385,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Bloodmaul Slag Mines
+ }, 
 }
-nodes[543] = { -- Gorgrond
+nodes[543] = { 
  [51502730] = {
   id = 457,
   type = "Raid",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Blackrock Foundry
+ }, 
  [55103160] = {
   id = 536,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Grimrail Depot
+ }, 
  [59604560] = {
   id = 556,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- The Everbloom
+ }, 
  [45401350] = {
   id = 558,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Iron Docks
+ }, 
 }
-nodes[550] = { -- NagrandDraenor
+nodes[550] = { 
  [32903840] = {
   id = 477,
   type = "Raid",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Highmaul
+ }, 
 }
-nodes[539] = { -- ShadowmoonValleyDR
+nodes[539] = { 
  [31904260] = {
   id = 537,
   type = "Dungeon",
   hideOnContinent = true,
    showInZone = true,
- }, -- Shadowmoon Burial Grounds
+ }, 
 }
-nodes[542] = { -- SpiresOfArak
+nodes[542] = { 
  [35603360] = {
   id = 476,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Skyreach
+ }, 
 }
-nodes[535] = { -- Talador
+nodes[535] = { 
  [46307390] = {
   id = 547,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Auchindoun
+ }, 
 }
-nodes[534] = { -- TanaanJungle
+nodes[534] = { 
  [45605360] = {
   id = 669,
   type = "Raid",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Hellfire Citadel
+ }, 
 }
 
 end
 end
 
--- BROKEN ISLES
-if (not self.db.profile.hideBrokenIsles) then -- FIX ME
+if (not self.db.profile.hideBrokenIsles) then 
 
-nodes[619] = { -- Broken Isles
-   [47076690] = { id = 777, type = "Dungeon" }, -- Assault on Violet Hold
-   [38805780] = { id = 716, type = "Dungeon" }, -- Eye of Azshara
-   [34207210] = { id = 707, type = "Dungeon" }, -- Vault of the Wardens
-   [89551352] = { id = 945, type = "Dungeon" }, -- The Seat of the Triumvirate
-   [29403300] = { id = 740, type = "Dungeon" }, -- Black Rook Hold
-   [59003060] = { id = 727, type = "Dungeon" }, -- Maw of Souls
-   [47302810] = { id = 767, type = "Dungeon" }, -- Neltharion's Lair
-   [49104970] = { id = 800, type = "Dungeon" }, -- Court of Stars
-   [46004883] = { id = 726, type = "Dungeon" }, -- The Arcway
-   [56416109] = { id = 900, type = "Dungeon" }, -- Cathedral of the Night
-   [65573821] = { id = 721, type = "Dungeon" }, -- Halls of Valor
-   [35792725] = { id = 762, type = "Dungeon" }, -- Darkheart Thicket
-   [86262011] = { id = 946, type = "Raid" }, -- Antorus, the Burning Throne
-   [46864732] = { id = 786, type = "Raid" }, -- The Nighthold
-   [56506240] = { id = 875, type = "Raid" }, -- Tomb of Sargeras
-   [64553903] = { id = 861, type = "Raid" }, -- Trial of Valor
-   [34982901] = { id = 768, type = "Raid" }, -- The Emerald Nightmare
+nodes[619] = { 
+   [47076690] = { id = 777, type = "Dungeon" }, 
+   [38805780] = { id = 716, type = "Dungeon" }, 
+   [34207210] = { id = 707, type = "Dungeon" }, 
+   [89551352] = { id = 945, type = "Dungeon" }, 
+   [29403300] = { id = 740, type = "Dungeon" }, 
+   [59003060] = { id = 727, type = "Dungeon" }, 
+   [47302810] = { id = 767, type = "Dungeon" }, 
+   [49104970] = { id = 800, type = "Dungeon" }, 
+   [46004883] = { id = 726, type = "Dungeon" }, 
+   [56416109] = { id = 900, type = "Dungeon" }, 
+   [65573821] = { id = 721, type = "Dungeon" }, 
+   [35792725] = { id = 762, type = "Dungeon" }, 
+   [86262011] = { id = 946, type = "Raid" }, 
+   [46864732] = { id = 786, type = "Raid" }, 
+   [56506240] = { id = 875, type = "Raid" }, 
+   [64553903] = { id = 861, type = "Raid" }, 
+   [34982901] = { id = 768, type = "Raid" }, 
 }
 
-nodes[905] = { -- Argus
-   [32896084] = { id = 946, type = "Raid" }, -- Antorus, the Burning Throne
-   [52513071] = { id = 945, type = "Dungeon" }, -- The Seat of the Triumvirate
+nodes[905] = { 
+   [32896084] = { id = 946, type = "Raid" }, 
+   [52513071] = { id = 945, type = "Dungeon" }, 
 }
 
--- Legion Dungeons/Raids for minimap and continent map for consistency
--- This seems to be the only legion dungeon/raid that isn't shown at all
--- I have made this into an ugly abomination
 
 if self.db.profile.Zone then 
 
-nodes[627] = { -- Dalaran70
+nodes[627] = { 
  [66406850] = {
   id = 777,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Assault on Violet Hold
+ }, 
 }
 
 if (not legionInstancesDiscovered[946]) then
-nodes[885] = { -- ArgusCore
+nodes[885] = { 
  [54786241] = {
   id = 946,
   type = "Raid",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Antorus, the burning throne
+ }, 
 }
 else
  minimap[885] = {
@@ -1981,32 +1908,30 @@ else
    type = "Raid",
    hideOnContinent = true,
     showInZone = true,
-  }, -- Antorus, the burning throne
+  }, 
  }
 end
 if (not legionInstancesDiscovered[945]) then
-nodes[882] = { -- ArgusMacAree
- -- 22.20 55.84
+nodes[882] = { 
  [22205584] = {
   id = 945,
   type = "Dungeon",
   hideOnContinent = true,
   showInZone = true,
- }, -- Seat of the Triumvirate
+ }, 
 }
 else
 minimap[882] = {
- -- 22.20 55.84
  [22205584] = {
   id = 945,
   type = "Dungeon",
   hideOnContinent = true, 
   showInZone = true,
- }, -- Seat of the Triumvirate
+ }, 
 }
 end
 if (not legionInstancesDiscovered[716]) then
- nodes[630] = { } -- Azsuna
+ nodes[630] = { } 
  nodes[630][61204110] = {
   id = 716,
   type = "Dungeon",
@@ -2023,7 +1948,7 @@ else
  }
 end
 if (not legionInstancesDiscovered[707]) then
- if (not nodes[630]) then -- Azsuna
+ if (not nodes[630]) then 
   nodes[630] = { }
  end
  nodes[630][48308030] = {
@@ -2061,7 +1986,7 @@ end
  }
 
 if (not legionInstancesDiscovered[900]) then
- if (not nodes[646]) then -- BrokenShore
+ if (not nodes[646]) then 
   nodes[646] = { }
  end
  nodes[646][64701660] = {
@@ -2082,7 +2007,7 @@ else
  }
 end
 if (not legionInstancesDiscovered[767]) then
- nodes[650] = { -- Highmountain
+ nodes[650] = { 
   [49606860] = {
    id = 767,
    type = "Dungeon",
@@ -2101,7 +2026,7 @@ else
  }
 end
 if (not legionInstancesDiscovered[861]) then
- nodes[634] = { } -- Stormheim
+ nodes[634] = { } 
  nodes[634][71107280] = {
   id = 861,
   type = "Raid",
@@ -2161,7 +2086,7 @@ else
  }
 end
 if (not legionInstancesDiscovered[726]) then
- nodes[680] = { -- Suramar
+ nodes[680] = { 
   [41106170] = {
    id = 726,
    type = "Dungeon",
@@ -2222,7 +2147,7 @@ else
  }
 end
 if (not legionInstancesDiscovered[740]) then
- nodes[641] = { -- Valsharah
+ nodes[641] = { 
   [37205020] = {
    id = 740,
    type = "Dungeon",
@@ -2287,56 +2212,55 @@ end
 end
 end
 
--- BFA
 if (not self.db.profile.hideBfA) then
-nodes[862] = { } -- Zuldazar
-nodes[863] = { } -- Nazmir
-nodes[864] = { } -- Vol'Dun
-nodes[895] = { } -- Tiragarde Sound
-nodes[896] = { } -- Drustvar
-nodes[942] = { } -- Stormsong Valley
-nodes[1165] = { } -- Dazar'alor
-nodes[1169] = { } -- Tol Dagor
-nodes[875] = { } -- Zandalar
-nodes[876] = { } --Kul'Tiras
-nodes[1355] = {} -- Nazjatar
+nodes[862] = { } 
+nodes[863] = { } 
+nodes[864] = { } 
+nodes[895] = { } 
+nodes[896] = { } 
+nodes[942] = { } 
+nodes[1165] = { } 
+nodes[1169] = { } 
+nodes[875] = { } 
+nodes[876] = { } 
+nodes[1355] = {} 
 
 
-nodes[875] = { -- Zandalar   
-   [45457850] = { name = "ALLIANCE", id = 1012, type = "Dungeon" }, -- The MOTHERLODE Alliance
-   [57757046] = { name = "HORDE", id = 1012, type = "Dungeon" }, -- The MOTHERLODE HORDE
-   [56005350] = { id = 1176, type = "Raid" }, -- Battle of Dazar'alor
-   [48865880] = { id = 968, type = "Dungeon" }, -- Atal'Dazar
-   [45205880] = { id = 1041, type = "Dungeon" }, -- Kings' Rest
-   [58243603] = { id = 1022, type = "Dungeon" }, -- The Underrot
-   [40781425] = { id = 1030, type = "Dungeon" }, -- Temple of Sethraliss
-   [59413469] = { id = 1031, type = "Raid" }, -- Uldir
-   [86731430] = {  id = 1179, type = "Raid" }, -- The Eternal Palace 
+nodes[875] = { 
+   [45457850] = { name = "ALLIANCE", id = 1012, type = "Dungeon" }, 
+   [57757046] = { name = "HORDE", id = 1012, type = "Dungeon" }, 
+   [56005350] = { id = 1176, type = "Raid" }, 
+   [48865880] = { id = 968, type = "Dungeon" }, 
+   [45205880] = { id = 1041, type = "Dungeon" }, 
+   [58243603] = { id = 1022, type = "Dungeon" }, 
+   [40781425] = { id = 1030, type = "Dungeon" }, 
+   [59413469] = { id = 1031, type = "Raid" }, 
+   [86731430] = {  id = 1179, type = "Raid" }, 
 }
 
-nodes[876] = { -- Kul Tiras
-   [70406468] = { id = 1023, type = "Dungeon" }, -- Siege of Boralus Horde
-   [61865000] = { id = 1023, type = "Dungeon" }, -- Siege of Boralus Alliance
-   [61645308] = { id = 1176, type = "Raid" }, -- Battle of Dazar'alorend Alliance
-   [19872697] = { id = 1178, type = "Dungeon" }, -- Operation: Mechagon 
-   [67018056] = { id = 1001, type = "Dungeon" }, -- Freehold 
-   [31675333] = { id = 1021, type = "Dungeon" }, -- Waycrest Manor 
-   [66051501] = { id = 1036, type = "Dungeon" }, -- Shrine of Storm 
-   [77566206] = { id = 1002, type = "Dungeon" }, -- Tol Dagor
-   [68262354] = { id = 1177, type = "Raid" }, -- Crucible of Storms
-   [86261171] = { id = 1179, type = "Raid" }, -- The Eternal Palace
+nodes[876] = { 
+   [70406468] = { id = 1023, type = "Dungeon" }, 
+   [61865000] = { id = 1023, type = "Dungeon" }, 
+   [61645308] = { id = 1176, type = "Raid" }, 
+   [19872697] = { id = 1178, type = "Dungeon" }, 
+   [67018056] = { id = 1001, type = "Dungeon" }, 
+   [31675333] = { id = 1021, type = "Dungeon" }, 
+   [66051501] = { id = 1036, type = "Dungeon" }, 
+   [77566206] = { id = 1002, type = "Dungeon" }, 
+   [68262354] = { id = 1177, type = "Raid" }, 
+   [86261171] = { id = 1179, type = "Raid" }, 
 }
 
 if self.db.profile.Zone then
 
-nodes[875][86261305] = { -- The Eternal Palace
+nodes[875][86261305] = { 
 	id = 1179,
 	type = "Raid",
    hideOnContinent = true, 
    showInZone = true,
 } 
 
-nodes[1355][50431199] = { -- The Eternal Palace
+nodes[1355][50431199] = { 
 	id = 1179,
 	type = "Raid",
    hideOnContinent = true, 
@@ -2356,7 +2280,7 @@ nodes[862][39227137] = {
  type = "Dungeon",
  hideOnContinent = true, 
  showInZone = true,
-} -- The MOTHERLODE ALLIANCE
+} 
 end
 
 if (self.faction == "Horde") then
@@ -2365,7 +2289,7 @@ nodes[862][55995989] = {
  type = "Dungeon",
  hideOnContinent = true, 
  showInZone = true,
-} -- The MOTHERLODE HORDE
+} 
 end
 
 nodes[862][37463948] = {
@@ -2380,21 +2304,21 @@ nodes[862][54242984] = {
    type = "Raid",
    hideOnContinent = true, 
    showInZone = true,
-} -- Battle of Dazar Alor
+} 
 
 nodes[863][51386483] = {
  id = 1022,
  type = "Dungeon",
  hideOnContinent = true, 
  showInZone = true,
-} -- The Underrot
+} 
 
 nodes[863][53886268] = {
  id = 1031,
  type = "Raid",
  hideOnContinent = true, 
  showInZone = true,
-} -- Uldir
+} 
 
 if (self.faction == "Horde") then
 nodes[1165][38920289] = {
@@ -2402,7 +2326,7 @@ nodes[1165][38920289] = {
    type = "Raid",
    hideOnContinent = true,
    showInZone = true,
-} -- Battle of Dazar Alor
+} 
 end
 
 nodes[864][51932484] = {
@@ -2410,35 +2334,35 @@ nodes[864][51932484] = {
  type = "Dungeon",
  hideOnContinent = true, 
  showInZone = true,
-} -- Temple of Sethraliss
+} 
 
 nodes[895][84457887] = {
  id = 1001,
  type = "Dungeon",
  hideOnContinent = true, 
  showInZone = true,
-} -- Freehold
+} 
 
 nodes[1165][44049256] = {
  id = 1012,
  type = "Dungeon",
  hideOnContinent = true, 
  showInZone = true,
-} -- The MOTHERLODE HORDE
+} 
 
 nodes[1169][39576833] = {
  id = 1002,
  type = "Dungeon",
  hideOnContinent = true, 
  showInZone = true,
-} -- Tol Dagor
+} 
 
 nodes[896][33681233] = {
  id = 1021,
  type = "Dungeon",
  hideOnContinent = true, 
  showInZone = true,
-} -- Waycrest Manor
+} 
 
 
 nodes[942][78932647] = {
@@ -2446,21 +2370,21 @@ nodes[942][78932647] = {
  type = "Dungeon",
  hideOnContinent = true, 
  showInZone = true,
-} -- Shrine of Storm
+} 
 
 nodes[942][83934677] = {
  id = 1177,
  type = "Raid",
  hideOnContinent = true, 
  showInZone = true,
-} -- Crucible of Storms
+} 
 	if (self.faction == "Alliance") then
 		nodes[895][74752350] = {
-		 id = 1023, -- LFG 1700, 1701
+		 id = 1023, 
 		 type = "Dungeon",
        hideOnContinent = true, 
        showInZone = true,
-		} -- Siege of Boralus
+		} 
 	end
 	if (self.faction == "Horde") then
 		nodes[895][88305105] = {
@@ -2468,50 +2392,48 @@ nodes[942][83934677] = {
 		 type = "Dungeon",
        hideOnContinent = true, 
        showInZone = true,
-		} -- Siege of Boralus
+		} 
 		nodes[875][56005350] = {
 		 id = 1176,
 		 type = "Raid",
        hideOnContinent = true, 
        showInZone = true,
-		} -- Battle of Dazar'alor
+		} 
    end
 
 end
 
-nodes[1161] = { } -- Boralus
+nodes[1161] = { } 
 nodes[1161][71961540] = {
-		 id = 1023, -- LFG 1700, 1701
+		 id = 1023, 
 		 type = "Dungeon",
        showInZone = true,
-		} -- Siege of Boralus
---	end
+		} 
 end
 
--- Shadowlands
 if (not self.db.profile.hideSL) then
-nodes[1533] = { } -- Bastion
-nodes[1536] = { } -- Maldraxxus
-nodes[1565] = { } -- Ardenweald
-nodes[1525] = { } -- Revendreth
-nodes[1533] = { } -- Bastion for Zereth Mortis - Sepulcher of the First Ones
-nodes[1565] = { } -- Ardenweald for Tazavesh, the Veiled Market
-nodes[1543] = { } -- The Maw
-nodes[1550] = { } -- Shadowlands
+nodes[1533] = { } 
+nodes[1536] = { } 
+nodes[1565] = { } 
+nodes[1525] = { } 
+nodes[1533] = { } 
+nodes[1565] = { } 
+nodes[1543] = { } 
+nodes[1550] = { } 
 
-nodes[1550]= { -- Shadowlands
-   [69025977] = { id = 1182, type = "Dungeon" }, -- The Necrotic Wake
-   [74085251] = { id = 1186, type = "Dungeon" }, -- Spires of Ascension
-   [64912620] = { id = 1183, type = "Dungeon" }, -- Plaguefall
-   [63372312] = { id = 1187, type = "Dungeon" }, -- Theater of Pain
-   [44698228] = { id = 1184, type = "Dungeon" }, -- Mists of Tirna Scithe
-   [54378591] = { id = 1188, type = "Dungeon" }, -- De Other Side
-   [31335274] = { id = 1185, type = "Dungeon" }, -- Halls of Atonement
-   [24984833] = { id = 1189, type = "Dungeon" }, -- Sanguine Depths
-   [31957638] = { id = 1194, type = "Dungeon" }, -- Tazavesh, the Veiled Market
-   [89067983] = { id = 1195, type = "Raid" }, -- Sepulcher of the First Ones
-   [27081359] = { id = 1193, type = "Raid" }, -- Sanctum of Domination
-   [23795072] = { id = 1190, type = "Raid" }, -- Castle Nathria
+nodes[1550]= { 
+   [69025977] = { id = 1182, type = "Dungeon" }, 
+   [74085251] = { id = 1186, type = "Dungeon" }, 
+   [64912620] = { id = 1183, type = "Dungeon" }, 
+   [63372312] = { id = 1187, type = "Dungeon" }, 
+   [44698228] = { id = 1184, type = "Dungeon" }, 
+   [54378591] = { id = 1188, type = "Dungeon" }, 
+   [31335274] = { id = 1185, type = "Dungeon" }, 
+   [24984833] = { id = 1189, type = "Dungeon" }, 
+   [31957638] = { id = 1194, type = "Dungeon" }, 
+   [89067983] = { id = 1195, type = "Raid" }, 
+   [27081359] = { id = 1193, type = "Raid" }, 
+   [23795072] = { id = 1190, type = "Raid" }, 
 }
 
 if self.db.profile.Zone then
@@ -2521,110 +2443,109 @@ nodes[1533][40145521] = {
    type = "Dungeon",
    hideOnContinent = true, 
    showInZone = true,
-} -- The Necrotic Wake
+} 
    
 nodes[1533][58472870] = {
    id = 1186,
    type = "Dungeon",
    hideOnContinent = true, 
    showInZone = true,
-  } -- Spires of Ascension
+  } 
    
 nodes[1536][59306484] = {
    id = 1183,
    type = "Dungeon",
    hideOnContinent = true, 
    showInZone = true,
-} -- Plaguefall
+} 
 
 nodes[1536][53215314] = {
    id = 1187,
    type = "Dungeon",
    hideOnContinent = true, 
    showInZone = true,
-} -- Theater of Pain
+} 
 
 nodes[1565][35715421] = {
    id = 1184,
    type = "Dungeon",
    hideOnContinent = true, 
    showInZone = true,
-} -- Mists of Tirna Scithe
+} 
 
 nodes[1565][68606598] = {
    id = 1188,
    type = "Dungeon",
    hideOnContinent = true,
    showInZone = true,
-} -- De Other Side
+} 
 
 nodes[1525][77964852] = {
    id = 1185,
    type = "Dungeon",
    hideOnContinent = true, 
    showInZone = true,
- } -- Halls of Atonement
+ } 
 
 nodes[1525][51093007] = {
    id = 1189,
    type = "Dungeon",
    hideOnContinent = true, 
    showInZone = true,
-} -- Sanguine Depths
+} 
 
 nodes[1565][00003200] = {
    id = 1194,
    type = "Dungeon",
    hideOnContinent = true, 
    showInZone = true,
-} -- Tazavesh, the Veiled Market
+} 
 
 nodes[1533][99999999] = {
    id = 1195,
    type = "Raid",
    hideOnContinent = true, 
    showInZone = true,
-} -- 	Sepulcher of the First Ones
+} 
 
 nodes[1525][45764149] = {
    id = 1190,
    type = "Raid",
    hideOnContinent = true, 
    showInZone = true,
-} -- 	Castle Nathria 
+} 
 
 nodes[1543][68688540] = {
    id = 1193,
    type = "Raid",
    hideOnContinent = true, 
    showInZone = true,
-} -- 	Sanctum of Domination
+} 
    end
 end
 
--- Dragonflight
 if (not self.db.profile.hideDF) then
 
-nodes[2022] = { } -- The Waking Shores
-nodes[2023] = { } -- Ohn'ahran Plains
-nodes[2024] = { } -- The Azure Span
-nodes[2025] = { } -- Thaldraszus
-nodes[2026] = { } -- The Forbidden Reach
-nodes[2133] = { } -- Zaralek Cavern
-nodes[1978] = { } -- Dragon Isles
-nodes[2200] = { } -- The Emerald Dream
+nodes[2022] = { } 
+nodes[2023] = { } 
+nodes[2024] = { } 
+nodes[2025] = { } 
+nodes[2026] = { } 
+nodes[2133] = { } 
+nodes[1978] = { } 
+nodes[2200] = { } 
 
-nodes[1978] = { -- Dragon Isles
-   [52884168] = { id = 1202, type = "Dungeon" }, -- Ruby Life Pools
-   [42163601] = { id = 1199, type = "Dungeon" }, -- Neltharus
-   [43635285] = { id = 1198, type = "Dungeon" }, -- The Nokhud Offensive
-   [35407585] = { id = 1196, type = "Dungeon" }, -- Brackenhide Hollow
-   [47408261] = { id = 1203, type = "Dungeon" }, -- The Azure Vault
-   [63114151] = { id = 1201, type = "Dungeon" }, -- Algeth'ar Academy
-   [63614887] = { id = 1204, type = "Dungeon" }, -- Halls of Infusion
-   [64415841] = { id = 1209, type = "Dungeon" }, -- Dawn of the Infinite
-   [69074677] = { id = 1200, type = "Raid" }, -- Vault of the Incarnates
-   [86737309] = { id = 1208, type = "Raid" }, -- Aberrus, the Shadowed Crucible
+nodes[1978] = { 
+   [52884168] = { id = 1202, type = "Dungeon" }, 
+   [42163601] = { id = 1199, type = "Dungeon" }, 
+   [43635285] = { id = 1198, type = "Dungeon" }, 
+   [35407585] = { id = 1196, type = "Dungeon" }, 
+   [47408261] = { id = 1203, type = "Dungeon" }, 
+   [63114151] = { id = 1201, type = "Dungeon" }, 
+   [63614887] = { id = 1204, type = "Dungeon" }, 
+   [64415841] = { id = 1209, type = "Dungeon" }, 
+   [69074677] = { id = 1200, type = "Raid" }, 
+   [86737309] = { id = 1208, type = "Raid" }, 
 }
 
 if self.db.profile.Zone then
@@ -2634,127 +2555,126 @@ nodes[2022][60007577] = {
 	type = "Dungeon",
    hideOnContinent = true, 
    showInZone = true,
-} -- Ruby Life Pools 
+} 
 
 nodes[2022][25735629] = {
    id = 1199,
    type = "Dungeon",
    hideOnContinent = true,
    showInZone = true,
-} -- Neltharus
+} 
 
 nodes[2023][60853900] = {
 	id = 1198,
 	type = "Dungeon",
    hideOnContinent = true, 
    showInZone = true,
-} -- The Nokhud Offensive
+} 
 
 nodes[2024][11574878] = {
 	id = 1196,
 	type = "Dungeon",
    hideOnContinent = true,
    showInZone = true,
-} -- Brackenhide Hollow
+} 
 
 nodes[2024][38896476] = {
 	id = 1203,
 	type = "Dungeon",
    hideOnContinent = true, 
    showInZone = true,
-} -- The Azure Vault
+} 
 
 nodes[2025][58284235] = {
 	id = 1201,
 	type = "Dungeon",
    hideOnContinent = true, 
    showInZone = true,
-} -- Algeth'ar Academy
+} 
 
 nodes[2025][59246064] = {
 	id = 1204,
 	type = "Dungeon",
    hideOnContinent = true, 
    showInZone = true,
-} -- Halls of Infusion
+} 
 
 nodes[2025][61118443] = {
 	id = 1209,
 	type = "Dungeon",
    hideOnContinent = true, 
    showInZone = true,
-} -- Dawn of the Infinite
+} 
 
 nodes[2025][73145560] = {
 	id = 1200,
 	type = "Raid",
    hideOnContinent = true, 
    showInZone = true,
-} -- Vault of the Incarnates
+} 
 
 nodes[2133][48461004] = {
 	id = 1208,
 	type = "Raid",
    hideOnContinent = true, 
    showInZone = true,
-} -- Aberrus, the Shadowed Crucible
+} 
 
 nodes[1978][87047386] = {
 	id = 1208,
 	type = "Raid",
    hideOnContinent = true, 
    showInZone = true,
-} -- Aberrus, the Shadowed Crucible Dragon Isles Map
+} 
 
 nodes[2200][27243078] = {
    id = 1207,
    type = "Raid",
    hideOnContinent = true, 
    showInZone = true,
-} --Amirdrassil, the Dream's Hope
+} 
 
 nodes[1978][31015550] = {
    id = 1207,
    type = "Raid",
    hideOnContinent = true, 
    showInZone = true,
-} --Amirdrassil, the Dream's Hope
+} 
 
    end
 
 end
 
--- The War Within
 if (not self.db.profile.hideTWW) then
 
-nodes[2339] = { } -- Dornogal
-nodes[2248] = { } -- Isle of Dorn
-nodes[2274] = { } -- Khaz Algar
-nodes[2255] = { } -- Azj-Kahet
-nodes[2256] = { } -- Azj-Kathet_Lower
-nodes[2215] = { } -- Hallowfall
-nodes[2213] = { } -- Nerub'ar
-nodes[2216] = { } -- Nerub'ar_Lower
-nodes[2214] = { } -- The Ringing Deeps
-nodes[2346] = { } -- Undermine
-nodes[2371] = { } -- K'aresh
-nodes[2472] = { } -- Tazavesh
+nodes[2339] = { } 
+nodes[2248] = { } 
+nodes[2274] = { } 
+nodes[2255] = { } 
+nodes[2256] = { } 
+nodes[2215] = { } 
+nodes[2213] = { } 
+nodes[2216] = { } 
+nodes[2214] = { } 
+nodes[2346] = { } 
+nodes[2371] = { } 
+nodes[2472] = { } 
 
    nodes[2274] = {
-      [56904935] = { id = 1210, type = "Dungeon" }, -- Darkflame Cleft
-      [35095289] = { id = 1267, type = "Dungeon" }, -- Priory of the Sacred Flame
-      [40465803] = { id = 1270, type = "Dungeon" }, -- The Dawnbreaker
-      [52514448] = { id = 1269, type = "Dungeon" }, -- The Stonevault
-      [52655545] = { id = 1298, type = "Dungeon" }, -- The Floodgate
-      [70301908] = { id = 1268, type = "Dungeon" }, -- The Rookery
-      [84362059] = { id = 1272, type = "Dungeon" }, -- Cinderbrew Meadery
-      [43337984] = { id = 1274, type = "Dungeon" }, -- City of Threads
-      [44338372] = { id = 1271, type = "Dungeon" }, -- Ara-Kara, City of Echoes
-      [42188673] = { id = 1273, type = "Raid" },  -- Nerub-ar Palace
-      [82357267] = { id = 1296, type = "Raid" },  -- Liberation of Undermine
-      [14632798] = { id = 1303, type = "Dungeon" },  -- Eco-Dome Al'dani
-      [20372798] = { id = 1194, type = "Dungeon" },  -- Tazavesh, the Veiled Market
-      [17361571] = { id = 1302, type = "Raid" },  -- Manaforge Omega
+      [56904935] = { id = 1210, type = "Dungeon" }, 
+      [35095289] = { id = 1267, type = "Dungeon" }, 
+      [40465803] = { id = 1270, type = "Dungeon" }, 
+      [52514448] = { id = 1269, type = "Dungeon" }, 
+      [52655545] = { id = 1298, type = "Dungeon" }, 
+      [70301908] = { id = 1268, type = "Dungeon" }, 
+      [84362059] = { id = 1272, type = "Dungeon" }, 
+      [43337984] = { id = 1274, type = "Dungeon" }, 
+      [44338372] = { id = 1271, type = "Dungeon" }, 
+      [42188673] = { id = 1273, type = "Raid" },  
+      [82357267] = { id = 1296, type = "Raid" },  
+      [14632798] = { id = 1303, type = "Dungeon" },  
+      [20372798] = { id = 1194, type = "Dungeon" },  
+      [17361571] = { id = 1302, type = "Raid" },  
    }
 
 if self.db.profile.Zone then
@@ -2764,13 +2684,13 @@ if self.db.profile.Zone then
       id = 1271, type = "Dungeon", 
       showInZone = true, 
       hideOnContinent = true, 
-   }, -- Ara-Kara, City of Echoes
+   }, 
    [35047242] = { 
       id = 1273, 
       type = "Raid", 
       showInZone = true, 
       hideOnContinent = true, 
-   } -- Nerub-ar Palace 
+   } 
    }
 
    nodes[2214] = {
@@ -2778,19 +2698,19 @@ if self.db.profile.Zone then
       id = 1269, type = "Dungeon", 
       showInZone = true, 
       hideOnContinent = true, 
-   }, -- The Stonevault
+   }, 
    [55452162] = { 
       id = 1210, 
       type = "Dungeon", 
       showInZone = true,
       hideOnContinent = true,
-   }, -- Darkflame Cleft
+   }, 
    [42083948] = { 
       id = 1298, 
       type = "Dungeon", 
       showInZone = true, 
       hideOnContinent = true,
-   }, -- Operation: Floodgate
+   }, 
    }
 
    nodes[2215] = { 
@@ -2799,13 +2719,13 @@ if self.db.profile.Zone then
          type = "Dungeon", 
          showInZone = true, 
          hideOnContinent = true 
-      }, -- Priory of the Sacred Flame
+      }, 
       [54906313] = { 
          id = 1270, 
          type = "Dungeon", 
          showInZone = true, 
          hideOnContinent = true 
-      }, -- The Dawnbreaker
+      }, 
    }
 
    nodes[2248] = {
@@ -2814,12 +2734,12 @@ if self.db.profile.Zone then
          type = "Dungeon", 
          showInZone = true, 
          hideOnContinent = true 
-      }, -- The Rookery
+      }, 
       [76584378] = { 
          id = 1272, type = "Dungeon", 
          showInZone = true, 
          hideOnContinent = true 
-      }, -- Cinderbrew Meadery
+      }, 
    }
 
    nodes[2255] = {
@@ -2828,19 +2748,19 @@ if self.db.profile.Zone then
          type = "Dungeon", 
          showInZone = true, 
          hideOnContinent = true 
-      }, -- City of Threads
+      }, 
       [49538100] = { 
          id = 1271, 
          type = "Dungeon", 
          showInZone = true, 
          hideOnContinent = true 
-      }, -- Ara-Kara, City of Echoes
+      }, 
       [43559029] = { 
          id = 1273, 
          type = "Raid", 
          showInZone = true, 
          hideOnContinent = true
-       } -- Nerub-ar Palace
+       } 
    }
 
    nodes[2256] = {
@@ -2849,20 +2769,20 @@ if self.db.profile.Zone then
          type = "Dungeon", 
          showInZone = true, 
          hideOnContinent = true 
-      }, -- City of Threads
+      }, 
       [49538100] = { 
          id = 1271, 
          type = "Dungeon", 
          showInZone = true, 
          hideOnContinent = true 
-      }, -- Ara-Kara, City of Echoes
+      }, 
       [43559029] = { 
          id = 1273, 
          type = "Raid", 
          showInZone = true, 
          hideOnContinent = true, 
          showOnMinimap = false 
-      } -- Nerub-ar Palace
+      } 
    }
 
    nodes[2213] = { 
@@ -2870,12 +2790,12 @@ if self.db.profile.Zone then
          type = "Dungeon", 
          showInZone = true, 
          hideOnContinent = true
-   }, -- Ara-Kara, City of Echoes
+   }, 
       [35047242] = { id = 1273, 
          type = "Raid", 
          showInZone = true, 
          hideOnContinent = true
-    } -- Nerub-ar Palace
+    } 
    }
 
    nodes[2346] = {
@@ -2884,7 +2804,7 @@ if self.db.profile.Zone then
          type = "Raid", 
          showInZone = true, 
          hideOnContinent = true,
-       }, -- Liberation of Undermine
+       }, 
    }
 
    nodes[2472] = {
@@ -2893,13 +2813,13 @@ if self.db.profile.Zone then
          type = "Dungeon", 
          showInZone = true, 
          hideOnContinent = true,
-       }, -- Eco-Dome Al'dani
+       }, 
       [36481206] = { 
          id = 1194, 
          type = "Dungeon", 
          showInZone = true, 
          hideOnContinent = true,
-      }, -- Tazavesh, the Veiled Market
+      }, 
    }
 
    nodes[2371] = {
@@ -2908,19 +2828,19 @@ if self.db.profile.Zone then
          type = "Dungeon", 
          showInZone = true, 
          hideOnContinent = true,
-      }, -- Eco-Dome Al'dani
+      }, 
       [63587021] = { 
          id = 1194, 
          type = "Dungeon", 
          showInZone = true, 
          hideOnContinent = true,
-      }, -- Tazavesh, the Veiled Market
+      }, 
       [41662151] = { 
          id = 1302, 
          type = "Raid", 
          showInZone = true, 
          hideOnContinent = true,
-      } -- Manaforge Omega
+      } 
    }
 
 end
@@ -2928,34 +2848,33 @@ end
 end
 
 
--- Midnight
 if (not self.db.profile.hideMN) then
-nodes[2537] = { } -- Quel'Thalas
-nodes[2395] = { } -- Eversong Woods
-nodes[2437] = { } -- Zul'Aman
-nodes[2424] = { } -- Isle of Quel'Danas
-nodes[2405] = { } -- Void Tempest
-nodes[2413] = { } -- Harandar
-nodes[2536] = { } -- Atal'Aman
-nodes[2393] = { } -- Silvermoon
-nodes[2444] = { } -- Schlächteranhöhe
-nodes[2576] = { } -- Rootlands
-nodes[2512] = { } -- Isle
+nodes[2537] = { } 
+nodes[2395] = { } 
+nodes[2437] = { } 
+nodes[2424] = { } 
+nodes[2405] = { } 
+nodes[2413] = { } 
+nodes[2536] = { } 
+nodes[2393] = { } 
+nodes[2444] = { } 
+nodes[2576] = { } 
+nodes[2512] = { } 
 
    nodes[2537] = {
-      [29240810] = { id = 1300, type = "Dungeon" }, -- Terrasse der Magisters
-      [17817053] = { id = 1299, type = "Dungeon" }, -- Windläuferturm
-      [29093727] = { id = 1304, type = "Dungeon" }, -- Mördergasse
-      [46086345] = { id = 1315, type = "Dungeon" }, -- Maisarakavernen
-      [53541263] = { id = 1313, type = "Dungeon" }, -- Arena der Leerennarbe
-      [56112716] = { id = 1316, type = "Dungeon" }, -- Nexupunkt Xenas
-      [77562414] = { id = 1309, type = "Dungeon" }, -- Das blendende Tal
-      [38008953] = { id = 1311, type = "Dungeon" }, -- Nalorakks Bau      
-      [27022260] = { id = 1308, type = "Raid" }, -- Marsch auf Quel'Danas
-      [52812948] = { id = 1307, type = "Raid" }, -- Die Leerenspitze
-      [86572200] = { id = 1305, type = "Raid" }, -- Sporfall
-      [83141931] = { id = 1314, type = "Raid" }, -- Der Traumriss
-      [70017231] = { id = { 1320, 1322 }, type = "Mixed" }, -- Fangs, Posion
+      [29240810] = { id = 1300, type = "Dungeon" }, 
+      [17817053] = { id = 1299, type = "Dungeon" }, 
+      [29093727] = { id = 1304, type = "Dungeon" }, 
+      [46086345] = { id = 1315, type = "Dungeon" }, 
+      [53541263] = { id = 1313, type = "Dungeon" }, 
+      [56112716] = { id = 1316, type = "Dungeon" }, 
+      [77562414] = { id = 1309, type = "Dungeon" }, 
+      [38008953] = { id = 1311, type = "Dungeon" }, 
+      [27022260] = { id = 1308, type = "Raid" }, 
+      [52812948] = { id = 1307, type = "Raid" }, 
+      [86572200] = { id = 1305, type = "Raid" }, 
+      [83141931] = { id = 1314, type = "Raid" }, 
+      [70017231] = { id = { 1320, 1322 }, type = "Mixed" }, 
    }
 
    if self.db.profile.Zone then
@@ -2966,7 +2885,7 @@ nodes[2512] = { } -- Isle
          type = "Dungeon",
          showInZone = true,
          hideOnContinent = true,
-      }, -- Mördergasse
+      }, 
       }
 
       nodes[2395] = {
@@ -2975,13 +2894,13 @@ nodes[2512] = { } -- Isle
          type = "Dungeon",
          showInZone = true,
          hideOnContinent = true,
-      }, -- Windläuferturm
+      }, 
       [54002432] = { 
          id = 1304, 
          type = "Dungeon",
          showInZone = true,
          hideOnContinent = true,
-      } -- Mördergasse
+      } 
       }
 
       nodes[2424] = {
@@ -2990,13 +2909,13 @@ nodes[2512] = { } -- Isle
          type = "Dungeon", 
          showInZone = true, 
          hideOnContinent = true, 
-      }, -- Terrasse der Magister
+      }, 
       [52608529] = { 
          id = 1308, 
          type = "Raid", 
          showInZone = true, 
          hideOnContinent = true, 
-      } -- Marsch auf Quel'Danas
+      } 
       }
 
       nodes[2437] = {
@@ -3005,13 +2924,13 @@ nodes[2512] = { } -- Isle
          type = "Dungeon", 
          showInZone = true, 
          hideOnContinent = true, 
-      }, -- Maisarakavernen
+      }, 
       [29838450] = { 
          id = 1311, 
          type = "Dungeon", 
          showInZone = true, 
          hideOnContinent = true, 
-      } -- Nalorakks Bau
+      } 
       }
 
       nodes[2405] = {
@@ -3020,19 +2939,19 @@ nodes[2512] = { } -- Isle
          type = "Dungeon", 
          showInZone = true, 
          hideOnContinent = true, 
-      }, -- Nexuspunkt Xenas
+      }, 
       [51661874] = { 
          id = 1313, 
          type = "Raid", 
          showInZone = true, 
          hideOnContinent = true, 
-      }, -- Arena der Leerennarbe
+      }, 
       [45246483] = { 
          id = 1307, 
          type = "Raid", 
          showInZone = true, 
          hideOnContinent = true, 
-      } -- Leerenspitze
+      } 
       }
 
       nodes[2444] = {
@@ -3041,7 +2960,7 @@ nodes[2512] = { } -- Isle
          type = "Dungeon", 
          showInZone = true, 
          hideOnContinent = true, 
-      }, -- Arena der Leerennarbe
+      }, 
       }
 
       nodes[2413] = {
@@ -3050,19 +2969,19 @@ nodes[2512] = { } -- Isle
          type = "Dungeon", 
          showInZone = true, 
          hideOnContinent = true, 
-      }, -- Das blendende Tal
+      }, 
       [61386289] = { 
          id = 1314, 
          type = "Raid", 
          showInZone = true, 
          hideOnContinent = true, 
-      }, -- Der Traumriss
+      }, 
       [73556635] = { 
          id = 1305, 
          type = "Raid", 
          showInZone = true, 
          hideOnContinent = true, 
-      } -- Sporefall
+      } 
       }
 
       nodes[2512] = {
@@ -3071,31 +2990,31 @@ nodes[2512] = { } -- Isle
          type = "Raid",
          showInZone = true,
          hideOnContinent = true,
-      }, -- Poison
+      }, 
       [88678730] = { 
          id = 1322, 
          type = "Dungeon", 
          showInZone = true, 
          hideOnContinent = true, 
-      }, -- Fangs
+      }, 
       [46866487] = {
         id = { 1322, 1320 },
         type = "Mixed",
         hideOnContinent = true, 
         showInZone = true,
-      }, -- Fangs, Poison
+      }, 
       [30206475] = {
         id = { 1322, 1320 },
         type = "Mixed",
         hideOnContinent = true, 
         showInZone = true,
-      }, --Fangs, Poison
+      }, 
       [44374421] = {
         id = { 1322, 1320 },
         type = "Mixed",
         hideOnContinent = true, 
         showInZone = true,
-      }, -- Fangs, Poison
+      }, 
       }
 
    end
@@ -3108,127 +3027,123 @@ end
 function Addon:ProcessTable()
 table.wipe(alterName)
 
--- These are the same on the english client, I put them here cause maybe they change in other locales.  This list was somewhat automatically generated
--- I may be over thinking this
-alterName[321] = 1467 -- Mogu'shan Palace
-alterName[758] = 280 -- Icecrown Citadel
-alterName[476] = 1010 -- Skyreach
-alterName[233] = 20 -- Razorfen Downs
-alterName[751] = 196 -- Black Temple
-alterName[536] = 1006 -- Grimrail Depot
-alterName[861] = 1439 -- Trial of Valor
-alterName[756] = 1423 -- The Eye of Eternity
-alterName[716] = 1175 -- Eye of Azshara
-alterName[76] = 334 -- Zul'Gurub
-alterName[77] = 340 -- Zul'Aman
-alterName[757] = 248 -- Trial of the Crusader
-alterName[236] = 1458 -- Stratholme
-alterName[745] = 175 -- Karazhan
-alterName[271] = 1016 -- Ahn'kahet: The Old Kingdom
-alterName[330] = 534 -- Heart of Fear
-alterName[186] = 439 -- Hour of Twilight
-alterName[229] = 32 -- Lower Blackrock Spire
-alterName[279] = 210 -- The Culling of Stratholme
-alterName[385] = 1005 -- Bloodmaul Slag Mines
-alterName[253] = 181 -- Shadow Labyrinth
-alterName[276] = 256 -- Halls of Reflection
-alterName[69] = 1151 -- Lost City of the Tol'vir
-alterName[187] = 448 -- Dragon Soul
-alterName[274] = 1017 -- Gundrak
-alterName[252] = 180 -- Sethekk Halls
-alterName[65] = 1150 -- Throne of the Tides
-alterName[70] = 321 -- Halls of Origination
-alterName[707] = 1044 -- Vault of the Wardens
---alterName[283] = 1297 -- The Violet Hold (This likely points to the hunter scenario within)
-alterName[283] = 221 -- The Violet Hold -> Violet Hold
-alterName[875] = 1527 -- Tomb of Sargeras
-alterName[75] = 329 -- Baradin Hold
-alterName[800] = 1319 -- Court of Stars
-alterName[64] = 327 -- Shadowfang Keep
-alterName[760] = 257 -- Onyxia's Lair
-alterName[777] = 1209 -- Assault on Violet Hold
-alterName[311] = 473 -- Scarlet Halls
-alterName[755] = 238 -- The Obsidian Sanctum
-alterName[726] = 1190 -- The Arcway
-alterName[275] = 1018 -- Halls of Lightning
-alterName[277] = 213 -- Halls of Stone
-alterName[241] = 24 -- Zul'Farrak
-alterName[762] = 1202 -- Darkheart Thicket
-alterName[786] = 1353 -- The Nighthold
-alterName[727] = 1192 -- Maw of Souls
-alterName[362] = 634 -- Throne of Thunder
-alterName[759] = 244 -- Ulduar
-alterName[317] = 532 -- Mogu'shan Vaults
-alterName[272] = 241 -- Azjol-Nerub
-alterName[558] = 1007 -- Iron Docks
-alterName[247] = 178 -- Auchenai Crypts
-alterName[273] = 215 -- Drak'Tharon Keep
-alterName[324] = 1465 -- Siege of Niuzao Temple
-alterName[754] = 227 -- Naxxramas
-alterName[753] = 240 -- Vault of Archavon
-alterName[286] = 1020 -- Utgarde Pinnacle
-alterName[280] = 252 -- The Forge of Souls
-alterName[67] = 1148 -- The Stonecore
-alterName[747] = 176 -- Magtheridon's Lair
-alterName[258] = 192 -- The Mechanar
-alterName[281] = 1019 -- The Nexus
-alterName[369] = 766 -- Siege of Orgrimmar
-alterName[184] = 1152 -- End Time
-alterName[740] = 1205 -- Black Rook Hold
-alterName[742] = 50 -- Blackwing Lair
-alterName[457] = 900 -- Blackrock Foundry
-alterName[313] = 1469 -- Temple of the Jade Serpent
-alterName[556] = 1003 -- The Everbloom
-alterName[248] = 188 -- Hellfire Ramparts
-alterName[768] = 1350 -- The Emerald Nightmare
-alterName[721] = 1473 -- Halls of Valor
-alterName[231] = 14 -- Gnomeregan
-alterName[900] = 1488 -- Cathedral of Eternal Night
-alterName[257] = 191 -- The Botanica
-alterName[302] = 1466 -- Stormstout Brewery
-alterName[669] = 989 -- Hellfire Citadel
-alterName[559] = 1004 -- Upper Blackrock Spire
-alterName[741] = 48 -- Molten Core
-alterName[78] = 362 -- Firelands
-alterName[547] = 1008 -- Auchindoun
-alterName[537] = 1009 -- Shadowmoon Burial Grounds
-alterName[477] = 897 -- Highmaul
-alterName[261] = 185 -- The Steamvault
-alterName[746] = 177 -- Gruul's Lair
-alterName[303] = 1464 -- Gate of the Setting Sun
-alterName[66] = 323 -- Blackrock Caverns
-alterName[249] = 1154 -- Magisters' Terrace
-alterName[278] = 1153 -- Pit of Saron
-alterName[73] = 314 -- Blackwing Descent
-alterName[316] = 474 -- Scarlet Monastery
-alterName[246] = 472 -- Scholomance
-alterName[226] = 4 -- Ragefire Chasm
-alterName[63] = 326 -- Deadmines
-alterName[227] = 10 -- Blackfathom Deeps
-alterName[285] = 242 -- Utgarde Keep
-alterName[185] = 437 -- Well of Eternity
-alterName[250] = 1013 -- Mana-Tombs
-alterName[312] = 1468 -- Shado-Pan Monastery
-alterName[748] = 194 -- Serpentshrine Cavern
-alterName[320] = 834 -- Terrace of Endless Spring
-alterName[284] = 249 -- Trial of the Champion
-alterName[234] = 16 -- Razorfen Kraul
-alterName[240] = 1 -- Wailing Caverns
-alterName[68] = 1147 -- The Vortex Pinnacle
-alterName[74] = 318 -- Throne of the Four Winds
-alterName[767] = 1207 -- Neltharion's Lair
-alterName[72] = 316 -- The Bastion of Twilight
-alterName[239] = 22 -- Uldaman
-alterName[282] = 1296 -- The Oculus
-alterName[71] = 1149 -- Grim Batol
-alterName[254] = 1011 -- The Arcatraz
+alterName[321] = 1467 
+alterName[758] = 280 
+alterName[476] = 1010 
+alterName[233] = 20 
+alterName[751] = 196 
+alterName[536] = 1006 
+alterName[861] = 1439 
+alterName[756] = 1423 
+alterName[716] = 1175 
+alterName[76] = 334 
+alterName[77] = 340 
+alterName[757] = 248 
+alterName[236] = 1458 
+alterName[745] = 175 
+alterName[271] = 1016 
+alterName[330] = 534 
+alterName[186] = 439 
+alterName[229] = 32 
+alterName[279] = 210 
+alterName[385] = 1005 
+alterName[253] = 181 
+alterName[276] = 256 
+alterName[69] = 1151 
+alterName[187] = 448 
+alterName[274] = 1017 
+alterName[252] = 180 
+alterName[65] = 1150 
+alterName[70] = 321 
+alterName[707] = 1044 
+alterName[283] = 221 
+alterName[875] = 1527 
+alterName[75] = 329 
+alterName[800] = 1319 
+alterName[64] = 327 
+alterName[760] = 257 
+alterName[777] = 1209 
+alterName[311] = 473 
+alterName[755] = 238 
+alterName[726] = 1190 
+alterName[275] = 1018 
+alterName[277] = 213 
+alterName[241] = 24 
+alterName[762] = 1202 
+alterName[786] = 1353 
+alterName[727] = 1192 
+alterName[362] = 634 
+alterName[759] = 244 
+alterName[317] = 532 
+alterName[272] = 241 
+alterName[558] = 1007 
+alterName[247] = 178 
+alterName[273] = 215 
+alterName[324] = 1465 
+alterName[754] = 227 
+alterName[753] = 240 
+alterName[286] = 1020 
+alterName[280] = 252 
+alterName[67] = 1148 
+alterName[747] = 176 
+alterName[258] = 192 
+alterName[281] = 1019 
+alterName[369] = 766 
+alterName[184] = 1152 
+alterName[740] = 1205 
+alterName[742] = 50 
+alterName[457] = 900 
+alterName[313] = 1469 
+alterName[556] = 1003 
+alterName[248] = 188 
+alterName[768] = 1350 
+alterName[721] = 1473 
+alterName[231] = 14 
+alterName[900] = 1488 
+alterName[257] = 191 
+alterName[302] = 1466 
+alterName[669] = 989 
+alterName[559] = 1004 
+alterName[741] = 48 
+alterName[78] = 362 
+alterName[547] = 1008 
+alterName[537] = 1009 
+alterName[477] = 897 
+alterName[261] = 185 
+alterName[746] = 177 
+alterName[303] = 1464 
+alterName[66] = 323 
+alterName[249] = 1154 
+alterName[278] = 1153 
+alterName[73] = 314 
+alterName[316] = 474 
+alterName[246] = 472 
+alterName[226] = 4 
+alterName[63] = 326 
+alterName[227] = 10 
+alterName[285] = 242 
+alterName[185] = 437 
+alterName[250] = 1013 
+alterName[312] = 1468 
+alterName[748] = 194 
+alterName[320] = 834 
+alterName[284] = 249 
+alterName[234] = 16 
+alterName[240] = 1 
+alterName[68] = 1147 
+alterName[74] = 318 
+alterName[767] = 1207 
+alterName[72] = 316 
+alterName[239] = 22 
+alterName[282] = 1296 
+alterName[71] = 1149 
+alterName[254] = 1011 
 
--- This is a list of the ones that absolutely do not match in the english client
-alterName[743] = 160 -- Ruins of Ahn'Qiraj -> Ahn'Qiraj Ruins
-alterName[749] = 193 -- The Eye -> Tempest Keep
+alterName[743] = 160 
+alterName[749] = 193 
 
-alterName[761] = 1502 -- The Ruby Sanctum -> Ruby Sanctum
-alterName[744] = 161 -- Temple of Ahn'Qiraj -> Ahn'Qiraj Temple
+alterName[761] = 1502 
+alterName[744] = 161 
 
 for i,v in pairs(nodes) do
   for j,u in pairs(v) do
@@ -3238,14 +3153,13 @@ for i,v in pairs(nodes) do
  
  for i,v in pairs(minimap) do
   for j,u in pairs(v) do
-   if (not u.name) then -- Don't process if node was already handled above
+   if (not u.name) then 
 	self:UpdateInstanceNames(u)
    end
   end
  end
 end
 
--- Takes ids and fetchs and stores data to node.name
 function Addon:UpdateInstanceNames(node)
  local dungeonInfo = EJ_GetInstanceInfo
  local id = node.id
@@ -3271,32 +3185,23 @@ function Addon:UpdateInstanceNames(node)
 end
 
 
--- The goal here is to have a table of IDs that correspond between the GetLFGDungeonInfo and EJ_GetInstanceInfo functions
--- I check if the names are different and if so then use both when checking for lockouts
--- This can probably be done better but I don't know how
--- I'm putting this in because on the english client, certain raids have a different lockout name than their journal counterpart e.g The Eye and Tempest Keep
--- If it's messed up in english then it's probably messed up elsewhere and I don't even know if this will help
 function Addon:UpdateAlter(id, name)
  if (alterName[id]) then
   local alternativeName, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, alternativeName2 = GetLFGDungeonInfo(alterName[id])
-  --local alternativeName = GetLFGDungeonInfo(alterName[id])
   if (alternativeName2 and alternativeName == name) then
 	alternativeName = alternativeName2
   end
   if (alternativeName) then
    if (alternativeName == name) then
-    --print("EJ and LFG names both match, removing", name, "from table")
-	--alterName[id] = nil
    else
     alterName[id] = nil
     alterName[name] = alternativeName
-    --print("Changing",id,"to",name,"and setting alter value to",alternativeName)
    end
   end
  end
 end
 
-function Addon:ProcessExtraInfo() -- Could use this to add required levels and things, may do later or not
+function Addon:ProcessExtraInfo() 
  table.wipe(extraInfo)
  if (true) then return end
 end
@@ -3305,13 +3210,11 @@ function Addon:FullUpdate()
  self:PopulateTable()
  self:PopulateMinimap()
  self:ProcessTable()
- --self:ProcessExtraInfo()
 end
 
--- Looks through the legions maps and checks if the default blizzard thingies are visible.
 function Addon:CheckForPOIs()
- if (not db.checkForPOI) then return end -- The Pin enumeration seems to cause taint so disabled by default fo rnow
- if (WorldMapFrame:IsVisible()) then return end -- This function will interrupt the user if map is open while we do stuff
+ if (not db.checkForPOI) then return end 
+ if (WorldMapFrame:IsVisible()) then return end 
  local needsUpdate = false
  local LegionBfaInstanceMapIDs = { 627, 630, 634, 641, 646, 650, 680, 862, 863, 864, 895, 896, 942, 1169 }
  for k,v in pairs(LegionBfaInstanceMapIDs) do
@@ -3319,7 +3222,6 @@ function Addon:CheckForPOIs()
   for pin in WorldMapFrame:EnumeratePinsByTemplate("DungeonEntrancePinTemplate") do
    local instanceId = pin.journalInstanceID
    if not legionInstancesDiscovered[instanceId] then
-    --print(pin.name, 'Discovered')
     legionInstancesDiscovered[instanceId] = true
     needsUpdate = true
   end

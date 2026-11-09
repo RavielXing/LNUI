@@ -1,11 +1,7 @@
 local type = "subgroup"
---[[------------------------------------------------------------
-插件的自定义方法
----------------------------------------------------------------]]
 local methods = {}
 function methods:CtlPlace(parent, addonName, last)
     self:SetSize(parent:GetWidth()-CTL_SUBGROUP_PADDING*2,1)
-    --TODO: LDB按钮
     local info = U1GetAddonInfo(addonName);
     if(info.ldbIcon)then
         self.check.icon:Show();
@@ -15,13 +11,13 @@ function methods:CtlPlace(parent, addonName, last)
     end
     self.check:SetIcon(info.ldbIcon);
     CtlRegularAnchor(self, parent, addonName, last);
-    self.check:SetText(U1GetAddonTitle(addonName), 2); --在search的时候会设置
+    self.check:SetText(U1GetAddonTitle(addonName), 2);
     self.check:SetChecked(U1IsAddonEnabled(addonName));
     self:CtlSetEnabled(U1IsAddonEnabled(info.parent) and info.installed and not U1IsAddonCombatLockdown(addonName));
     if(info.protected) then
         TplCheckButtonForceChecked(self.check, 1);
     end
-    CoreUIShowOrHide(self.border, #info>1 and info.parent and U1GetAddonInfo(info.parent).dummy) --如果父插件是dummy而且有两行以上的配置则显示
+    CoreUIShowOrHide(self.border, #info>1 and info.parent and U1GetAddonInfo(info.parent).dummy)
 end
 
 function methods:CtlDisable()
@@ -39,7 +35,6 @@ end
 
 function methods:CtlAfterPlaced()
     local _,_,_,h = self:GetBoundsRect()
-    --TODO: 临时解决的方案
     if(h<2) then
         RunOnNextFrame(self.CtlAfterPlaced, self);
     else
@@ -52,9 +47,6 @@ function methods:CtlAfterPlaced()
     end
 end
 
---[[------------------------------------------------------------
-生成初始化
----------------------------------------------------------------]]
 function CtlSubGroupCheckOnClick(self)
     local scroll = _G[U1_FRAME_NAME].right.scroll;
     local group = self:GetParent()
@@ -66,7 +58,6 @@ end
 
 local creator = function()
     local group = WW:Frame(nil,nil,"BackdropTemplate")
-    --group:Backdrop([[Interface\QUESTFRAME\UI-TextBackground-BackdropBackground]],[[Interface\AddOns\!!!163UI!!!\Textures\SubGroupBorder]],8,8);
     CtlExtend(group);
     CtlExtend(group, methods);
     local check = CoreUICreateCheckButtonWithIcon(group, nil, 18, 16):Key("check"):Set3Fonts(UUI.FONT_PANEL_BUTTON):TOPLEFT(0, 0):un();

@@ -1,4 +1,3 @@
-local IsAddOnLoaded = IsAddOnLoaded or C_AddOns.IsAddOnLoaded
 local env = select(2, ...)
 local Config = env.Config
 local LazyTimer = env.modules:Import("packages\\lazy-timer")
@@ -1129,7 +1128,7 @@ do
     end)
 end
 
-do --Automatically clear supertracking and navigation data when the user waypoint is removed
+do 
     local f = CreateFrame("Frame")
     f:RegisterEvent("USER_WAYPOINT_UPDATED")
     f:SetScript("OnEvent", function()

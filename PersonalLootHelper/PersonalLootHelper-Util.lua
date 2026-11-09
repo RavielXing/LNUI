@@ -1,48 +1,10 @@
--- Keys for the waitFrames and waitTables arrays
 PLH_WAIT_FOR_ENABLE_OR_DISABLE = 1
 PLH_WAIT_FOR_INSPECT = 2
 
 local waitFrames = {}
 local waitTables = {}
 
---[[
-informational - possible tooltip item type row arrangements
 
-Ranged				Bow
-Ranged				Crossbow
-Ranged				Gun
-Ranged				Wand
-
-One-Hand			Dagger
-One-Hand			Fist Weapon
-One-Hand			Axe
-One-Hand			Mace
-One-Hand			Sword
-
-Two-Hand			Polearm
-Two-Hand			Staff
-Two-Hand			Axe
-Two-Hand			Mace
-Two-Hand			Sword
-
-Off Hand			Shield
-
-Held In Off-hand	nil
-
-Head				[Cloth/Leather/Mail/Plate]
-Neck				nil
-Shoulder			[Cloth/Leather/Mail/Plate]
-Back				nil
-Chest				[Cloth/Leather/Mail/Plate]
-ALSO SHIRT AND TABARAD
-Wrist				[Cloth/Leather/Mail/Plate]
-Hands				[Cloth/Leather/Mail/Plate]
-Waist				[Cloth/Leather/Mail/Plate]
-Legs				[Cloth/Leather/Mail/Plate]
-Feet				[Cloth/Leather/Mail/Plate]
-Finger				nil
-Trinket				nil
-]]--
 
 
 local function GetNameWithoutSpacesInRealm(name)
@@ -59,7 +21,6 @@ function PLH_GetFullName(name)
 	if name == nil then
 		return nil
 	elseif not canaccessvalue(name) then
-		-- 12.0 can return a secret name here
 		return nil
 	elseif string.find(name, '-') ~= nil then
 		return GetNameWithoutSpacesInRealm(name)
@@ -109,16 +70,16 @@ local function GetBroadcastChannel(isHighPriority)
 			channel = 'PARTY'
 		end
 	else
-		channel = 'EMOTE'  -- for testing purposes
+		channel = 'EMOTE'  
 	end
 	return channel
 end
 
 local function GetColoredMessage(message, color)
 	if message ~= nil then
-		message = color .. message   							-- set desired color at the start
-		message = string.gsub(message, '|r', '|r' .. color)		-- set to our color if the message sets color to default (ex: end of an item link)
-		message = message .. _G.FONT_COLOR_CODE_CLOSE			-- set color back to default
+		message = color .. message   							
+		message = string.gsub(message, '|r', '|r' .. color)		
+		message = message .. _G.FONT_COLOR_CODE_CLOSE			
 	end
 	return message
 end
@@ -145,7 +106,6 @@ function PLH_SendDebugMessage(message)
 	end		
 end	
 
--- Returns the message that would be whispered when player requests an item
 function PLH_GetWhisperMessage(itemLink, message)
 	if message == nil then
 		message = PLH_PREFS[PLH_PREFS_WHISPER_MESSAGE]
@@ -153,8 +113,6 @@ function PLH_GetWhisperMessage(itemLink, message)
 	return message:gsub('%%item', itemLink)
 end
 
--- Waits for delay seconds before executing func
--- the waitType parameter allows us to have multiple wait loops going on at once; pass in a unique ID for each possible type of wait loop
 function PLH_wait(waitType, delay, func, ...)
 	if (type(delay) == 'number' and type(func) == 'function') then
 		if waitTables[waitType] == nil then
@@ -192,9 +150,4 @@ function PLH_PreemptWait(waitType)
 	return waiting
 end
 
---[[
--- not used, but keeping for educational purposes
-function GetEscapedItemLink(item)
-	return string.gsub(item, '|', '||')
-end
-]]--
+

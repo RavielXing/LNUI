@@ -1,56 +1,16 @@
--------------------------------------------------
--- https://github.com/kikito/md5.lua
--- compatible with WoW Lua
--- edit by enderneko
--- 2025-04-15
--------------------------------------------------
 local MAJOR_VERSION = "AF_MD5"
 local MINOR_VERSION = 1
 if not LibStub then error(MAJOR_VERSION .. " requires LibStub.") end
 local md5, oldversion = LibStub:NewLibrary(MAJOR_VERSION, MINOR_VERSION)
 if not md5 then return end
 
--- local md5 = {
---     _VERSION = "md5.lua 1.1.0",
---     _DESCRIPTION = "MD5 computation in Lua (5.1-3, LuaJIT)",
---     _URL = "https://github.com/kikito/md5.lua",
---     _LICENSE = [[
---       MIT LICENSE
 
---       Copyright (c) 2013 Enrique García Cota + Adam Baldwin + hanzao + Equi 4 Software
 
---       Permission is hereby granted, free of charge, to any person obtaining a
---       copy of this software and associated documentation files (the
---       "Software"), to deal in the Software without restriction, including
---       without limitation the rights to use, copy, modify, merge, publish,
---       distribute, sublicense, and/or sell copies of the Software, and to
---       permit persons to whom the Software is furnished to do so, subject to
---       the following conditions:
 
---       The above copyright notice and this permission notice shall be included
---       in all copies or substantial portions of the Software.
 
---       THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
---       OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
---       MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
---       IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
---       CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
---       TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
---       SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
---     ]]
--- }
 
--- local md5_as_data  = md5.sum(message)       -- returns raw bytes
--- local md5_as_hex   = md5.sumhexa(message)   -- returns a hex string
--- local md5_as_hex2  = md5.tohex(md5_as_data) -- returns the same string as md5_as_hex
 
--- local m = md5.new()
--- m:update('some bytes')
--- m:update('some more bytes')
--- m:update('etc')
--- return md5.tohex(m:finish())
 
--- bit lib implementions
 
 local char, byte, format, rep, sub =
     string.char, string.byte, string.format, string.rep, string.sub
@@ -92,13 +52,12 @@ else
             if (#big < #small) then
                 big, small = small, big
             end
-            -- expand small
             for i = #small + 1, #big do
                 small[i] = 0
             end
         end
 
-        local to_bits -- needs to be declared before bit_not
+        local to_bits 
 
         bit_not = function(n)
             local tbl = to_bits(n)
@@ -113,13 +72,10 @@ else
             return tbl2number(tbl)
         end
 
-        -- defined as local above
         to_bits = function(n)
             if (n < 0) then
-                -- negative
                 return to_bits(bit_not(math.abs(n)) + 1)
             end
-            -- to bits table
             local tbl = {}
             local cnt = 1
             local last
@@ -187,7 +143,6 @@ else
         bit_rshift = function(n, bits)
             local high_bit = 0
             if (n < 0) then
-                -- negative
                 n = bit_not(math.abs(n)) + 1
                 high_bit = 0x80000000
             end
@@ -203,7 +158,6 @@ else
 
         bit_lshift = function(n, bits)
             if (n < 0) then
-                -- negative
                 n = bit_not(math.abs(n)) + 1
             end
 
@@ -215,9 +169,7 @@ else
     end
 end
 
--- convert little-endian 32-bit int to a 4-char string
 local lei2str
--- function is defined this way to allow full jit compilation (removing UCLO instruction in LuaJIT)
 if ok_ffi then
     local ct_IntType = ffi.typeof("int[1]")
     lei2str = function(i) return ffi.string(ct_IntType(i), 4) end
@@ -230,7 +182,6 @@ end
 
 
 
--- convert raw string to big-endian int
 local function str2bei(s)
     local v = 0
     for i = 1, #s do
@@ -239,7 +190,6 @@ local function str2bei(s)
     return v
 end
 
--- convert raw string to little-endian int
 local str2lei
 
 if ok_ffi then
@@ -260,7 +210,6 @@ else
 end
 
 
--- cut up a string in little-endian ints of given size
 local function cut_le_str(s)
     return {
         str2lei(sub(s, 1, 4)),
@@ -282,8 +231,6 @@ local function cut_le_str(s)
     }
 end
 
--- An MD5 mplementation in Lua, requires bitlib (hacked to use LuaBit from above, ugh)
--- 10/02/2001 jcw@equi4.com
 
 local CONSTS = {
     0xd76aa478, 0xe8c7b756, 0x242070db, 0xc1bdceee,
@@ -311,7 +258,6 @@ local h = function(x, y, z) return bit_xor(x, bit_xor(y, z)) end
 local i = function(x, y, z) return bit_xor(y, bit_or(x, -z - 1)) end
 local z = function(ff, a, b, c, d, x, s, ac)
     a = bit_and(a + ff(b, c, d) + x + ac, 0xFFFFFFFF)
-    -- be *very* careful that left shift does not cause rounding!
     return bit_or(bit_lshift(bit_and(a, bit_rshift(0xFFFFFFFF, s)), s), bit_rshift(a, 32 - s)) + b
 end
 
@@ -391,7 +337,6 @@ local function transform(A, B, C, D, X)
         bit_and(C + c, 0xFFFFFFFF), bit_and(D + d, 0xFFFFFFFF)
 end
 
-----------------------------------------------------------------
 
 local function md5_update(self, s)
     s = tostring(s)
@@ -400,7 +345,7 @@ local function md5_update(self, s)
     for ii = 1, #s - 63, 64 do
         local X = cut_le_str(sub(s, ii, ii + 63))
         assert(#X == 16)
-        X[0] = table.remove(X, 1) -- zero based!
+        X[0] = table.remove(X, 1) 
         self.a, self.b, self.c, self.d = transform(self.a, self.b, self.c, self.d, X)
     end
     self.buf = sub(s, math.floor(#s / 64) * 64 + 1, #s)
@@ -422,7 +367,6 @@ local function md5_finish(self)
     return lei2str(self.a) .. lei2str(self.b) .. lei2str(self.c) .. lei2str(self.d)
 end
 
-----------------------------------------------------------------
 
 function md5.new()
     return {

@@ -2,9 +2,6 @@ local ADDON_NAME, ns = ...
 local L = ns.NewLocale('zhCN')
 if not L then return end
 
--------------------------------------------------------------------------------
---------------------------------- ACROSS ZONES --------------------------------
--------------------------------------------------------------------------------
 
 L['edge_of_reality'] = '现世边界'
 L['edge_of_reality_note'] = '{object:现世边界} 传送门将你带到一个场景，可以拾取 {item:121815}。'
@@ -23,15 +20,9 @@ L['options_icons_squirrels_desc'] = '显示 {achievement:14728} 成就中小动�
 L['options_icons_GarrFollower'] = '要塞追随者'
 L['options_icons_GarrFollower_desc'] = '显示要塞追随者的位置。'
 
--------------------------------------------------------------------------------
------------------------------------- ASHRAN -----------------------------------
--------------------------------------------------------------------------------
 
 L['fen_tao_follower_note'] = '与他交谈招募为追随者。'
 
--------------------------------------------------------------------------------
-------------------------------- FROSTFIRE RIDGE -------------------------------
--------------------------------------------------------------------------------
 
 L['borrok_the_devourer_note'] = '{note:不要杀死！}\n\n相反，杀死附近的食人魔并将它们喂给 {npc:72156}。在10个食人魔之后他会咳出一个可拾取的 {object:吞噬者的结石}。'
 L['gibblette_the_cowardly_note'] = '打断 {spell:175415} 否则他会逃离战斗并消失。'
@@ -103,9 +94,6 @@ L['options_icons_breaker_of_chains_desc'] = '显示 {achievement:9533} 成就中
 L['options_icons_delectable_ogre_delicacies'] = '{achievement:9534}'
 L['options_icons_delectable_ogre_delicacies_desc'] = '显示 {achievement:9534} 成就中美食的位置。'
 
--------------------------------------------------------------------------------
------------------------------------ GORGROND ----------------------------------
--------------------------------------------------------------------------------
 
 L['poundfist_note'] = '刷新时间非常长，在50到90小时之间。'
 L['trophy_of_glory_note'] = '必须完成建造 {location:戈尔隆德} {location:要塞哨站} 让任务物品掉落。'
@@ -159,9 +147,6 @@ L['options_icons_fight_the_power_desc'] = '显示 {achievement:9655} 成就中�
 L['options_icons_prove_your_strength'] = '{achievement:9402}'
 L['options_icons_prove_your_strength_desc'] = '显示 {achievement:9402} 成就中掉落的位置。'
 
--------------------------------------------------------------------------------
------------------------------------ NAGRAND -----------------------------------
--------------------------------------------------------------------------------
 
 L['fangler_note'] = '使用钓鱼竿。'
 L['berserk_t_300_series_mark_ii_note'] = '使用开关。'
@@ -282,9 +267,6 @@ L['options_icons_the_stable_master_desc'] = '显示 {achievement:9539} 和 {achi
 L['options_icons_making_the_cut'] = '{achievement:9617}'
 L['options_icons_making_the_cut_desc'] = '显示 {achievement:9617} 成就中 {npc:88207} 的位置。'
 
--------------------------------------------------------------------------------
------------------------------- SHADOWMOON VALLEY ------------------------------
--------------------------------------------------------------------------------
 
 L['voidseer_kalurg_note'] = '击杀全部 {npc:78135}。'
 
@@ -336,9 +318,6 @@ L['artificer_romuul_follower_note'] = '完成水晶防御事件招募他为随�
 L['options_icons_you_have_been_rylakinated'] = '{achievement:9481}'
 L['options_icons_you_have_been_rylakinated_desc'] = '显示 {achievement:9481} 成就中 {npc:85357} 的位置。'
 
--------------------------------------------------------------------------------
--------------------------------- SPIRES OF ARAK -------------------------------
--------------------------------------------------------------------------------
 
 L['abandoned_mining_pick_treasure'] = '被遗弃的采矿锄'
 L['admiral_taylors_coffer_note'] = '使用 {item:116020} 解锁 {location:海军上将泰勒的要塞议政厅} 的 {object:海军上将泰勒的保险箱}。'
@@ -421,9 +400,6 @@ L['options_icons_would_you_like_a_pamplet_desc'] = '显示 {achievement:9432} �
 L['options_icons_king_of_the_monsters'] = '{achievement:9601}'
 L['options_icons_king_of_the_monsters_desc'] = '显示 {achievement:9601} 成就中稀有的位置。'
 
--------------------------------------------------------------------------------
------------------------------------ TALADOR -----------------------------------
--------------------------------------------------------------------------------
 
 L['wandering_vindicator_note'] = '击败他后，需要从石头中拾取宝剑。'
 L['legion_vanguard_note'] = '从传送门中召唤 {npc:88494}。击杀传送门周围 {npc:83023} 及其它，会把他召唤出来。'
@@ -508,9 +484,6 @@ L['options_icons_cut_off_the_head_desc'] = '显示 {achievement:9633} 成就中�
 L['options_icons_wingmen'] = '{achievement:9499}'
 L['options_icons_wingmen_desc'] = '显示 {achievement:9499} 成就中刷怪的位置。'
 
--------------------------------------------------------------------------------
--------------------------------- TANAAN JUNGLE --------------------------------
--------------------------------------------------------------------------------
 
 L['deathtalon_note'] = '{yell:暗影领主艾斯卡喊道：在彼岸，你能找到的只有死亡！}'
 L['doomroller_note'] = '{yell:攻城大师玛塔克喊道：哈哈！狠狠践踏他们的尸体吧！}'

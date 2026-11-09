@@ -23,7 +23,6 @@ local locale = GetLocale()
 
 L["prefix"] = "|cFFBF6B31<|r|cFFFFFF00GearBar|r|cFFBF6B31>|r"
 
--- 英文 (默认/回退)
 if locale == 'enUS' or locale == 'enGB' then
 
 	L["Loaded"] = "Loaded"
@@ -65,7 +64,6 @@ if locale == 'enUS' or locale == 'enGB' then
 	L["Show Equipment Tooltip"] = "Show Equipment Tooltip"
 end
 
--- 中文
 if locale == 'zhCN' then
 
 	L["Loaded"] = "加载完毕"
@@ -107,7 +105,6 @@ if locale == 'zhCN' then
 	L["Show Equipment Tooltip"] = "显示装备鼠标提示"
 end
 
--- 繁体
 if locale == 'zhTW' then
 
 	L["Loaded"] = "加載完畢"

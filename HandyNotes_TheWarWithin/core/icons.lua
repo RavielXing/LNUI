@@ -1,11 +1,5 @@
--------------------------------------------------------------------------------
----------------------------------- NAMESPACE ----------------------------------
--------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 
--------------------------------------------------------------------------------
--------------------------------- ICONS & GLOWS --------------------------------
--------------------------------------------------------------------------------
 
 local ICONS = 'Interface\\Addons\\' .. ADDON_NAME .. '\\core\\artwork\\icons'
 local GLOWS = 'Interface\\Addons\\' .. ADDON_NAME .. '\\core\\artwork\\glows'
@@ -16,11 +10,10 @@ local function Glow(name) return GLOWS .. '\\' .. name .. '.blp' end
 local DEFAULT_ICON = 454046
 local DEFAULT_GLOW = Glow('square_icon')
 
-ns.icons = { -- name => path
+ns.icons = {
 
     bag = {Icon('bag'), Glow('bag')},
 
-    -- Red, Blue, Yellow, Purple, Green, Pink, Lime, Navy, Teal
     chest_bk = {Icon('chest_black'), Glow('chest')},
     chest_bl = {Icon('chest_blue'), Glow('chest')},
     chest_bn = {Icon('chest_brown'), Glow('chest')},
@@ -75,13 +68,13 @@ ns.icons = { -- name => path
     star_chest_y = {Icon('star_chest_yellow'), Glow('star_chest')},
 
     star_skull_b = {Icon('star_skull_blue'), Glow('star_skull')},
+    star_skull_g = {Icon('star_skull_gold'), Glow('star_skull')},
     star_skull_p = {Icon('star_skull_purple'), Glow('star_skull')},
     star_skull_w = {Icon('star_skull_white'), Glow('star_skull')},
 
     war_mode_flags = {Icon('war_mode_flags'), nil},
     war_mode_swords = {Icon('war_mode_swords'), nil},
 
-    ------------------------------ MISCELLANEOUS ------------------------------
 
     alliance = {Icon('alliance'), nil},
     horde = {Icon('horde'), nil},
@@ -101,9 +94,6 @@ ns.icons = { -- name => path
     check_yw = {Icon('check_yellow'), nil}
 }
 
--------------------------------------------------------------------------------
-------------------------------- HELPER FUNCTIONS ------------------------------
--------------------------------------------------------------------------------
 
 local function GetIconPath(name)
     if type(name) == 'number' then return name end
@@ -113,7 +103,7 @@ end
 
 local function GetIconLink(name, size, offsetX, offsetY)
     local link = '|T' .. GetIconPath(name) .. ':' .. (size or 0) .. ':' ..
-                     (size or 0) -- if size is nil icon will be textHeight
+                     (size or 0)
     if offsetX and offsetY then
         link = link .. ':' .. offsetX .. ':' .. offsetY
     end

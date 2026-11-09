@@ -1,9 +1,7 @@
----@class addonTableSyndicator
 local addonTable = select(2, ...)
 
 SyndicatorEquippedCacheMixin = {}
 
--- Assumed to run after PLAYER_LOGIN
 function SyndicatorEquippedCacheMixin:OnLoad()
   self:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
   self:RegisterUnitEvent("UNIT_INVENTORY_CHANGED", "player")
@@ -32,7 +30,6 @@ end
 function SyndicatorEquippedCacheMixin:OnEvent(eventName, ...)
   if eventName == "PLAYER_EQUIPMENT_CHANGED" then
     local slot = ...
-    -- Ignore bags
     if slot >= C_Container.ContainerIDToInventoryID(1) then
       return
     end

@@ -1,4 +1,3 @@
--- the war within specific states
 local _, Addon = ...
 
 Addon.BarStates:LoadClass{

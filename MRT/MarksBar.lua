@@ -278,7 +278,6 @@ do
 		frame.but:SetScript("OnLeave", MainFramePingButtonOnLeave)
 	
 		frame.but:RegisterForClicks("RightButtonDown","LeftButtonDown")
-		--frame.but:SetScript("OnClick", MainFramePingButtonOnClick)
 
 		frame.but:RegisterForClicks("AnyDown", "AnyUp")
 		frame.but:SetAttribute("type", "macro")
@@ -304,10 +303,8 @@ if ExRT.isMN then
 	mainFrame.start:SetAttribute("type", "macro")
 	local macrotext = ""
 	for i=1,9 do
-	--	macrotext = macrotext .. format(SLASH_TARGET_MARKER1.." %d", i < 9 and i or 0) .. (i < 9 and "\n" or "")
 	end
 	mainFrame.start:SetAttribute("macrotext", format(SLASH_TARGET_MARKER1.." %d", 0))
-	--mainFrame.start:SetAttribute("macrotext", macrotext)
 else
 	mainFrame.start:SetScript("OnClick", function(self)    
 		module.db.clearnum = GetTime()
@@ -391,7 +388,7 @@ mainFrame.wmarksbuts.bnum = MAX_WM_BUTTONS
 do
 	local wmarksbuts_backdrop = {bgFile = "",edgeFile = ExRT.F.defBorder,tile = false,edgeSize = 6}
 	for i=1,MAX_WM_BUTTONS do
-		local frame = CreateFrame("Button","MRT_MarksBar_WorldMarkers_Kind1_"..i,mainFrame.wmarksbuts,BackdropTemplateMixin and "SecureActionButtonTemplate,BackdropTemplate" or "SecureActionButtonTemplate")	--FrameStack Fix
+		local frame = CreateFrame("Button","MRT_MarksBar_WorldMarkers_Kind1_"..i,mainFrame.wmarksbuts,BackdropTemplateMixin and "SecureActionButtonTemplate,BackdropTemplate" or "SecureActionButtonTemplate")	
 		mainFrame.wmarksbuts[i] = frame
 		frame:SetSize(14,13)
 		frame:SetBackdrop(wmarksbuts_backdrop)
@@ -465,7 +462,7 @@ mainFrame.wmarksbuts.b:SetScript("OnLeave",function()
 end)
 
 for i=1,MAX_WM_BUTTONS do
-	local frame = CreateFrame("Button","MRT_MarksBar_WorldMarkers_Kind2_"..i,mainFrame.wmarksbuts.b,"SecureActionButtonTemplate")	--FrameStack Fix
+	local frame = CreateFrame("Button","MRT_MarksBar_WorldMarkers_Kind2_"..i,mainFrame.wmarksbuts.b,"SecureActionButtonTemplate")	
 	mainFrame.wmarksbuts.b[i] = frame
 	frame:SetSize(18,18)
 	frame.t = frame:CreateTexture(nil, "BACKGROUND")
@@ -603,7 +600,6 @@ end
 local function modifymarkbars()
 	local mainFrame = module.frame
 	if not VMRT.MarksBar.Vertical then
-		--Horizontal
 		for i=1,8 do
 			mainFrame.markbuts[i]:SetPoint("TOPLEFT", mainFrame.edges[1], VMRT.MarksBar.MarksReverse and (8-i)*28 or (i-1)*28, -4)		
 		end
@@ -644,7 +640,6 @@ local function modifymarkbars()
 		mainFrame.readyCheck:SetPoint("TOPLEFT",mainFrame.edges[4],0,-4)
 		mainFrame.pull:SetSize(40,12)
 		mainFrame.pull:SetPoint("TOPLEFT",mainFrame.edges[4],0, -18)
-		--/Horizontal
 	
 		local posX = 4
 		local totalWidth = 8
@@ -659,9 +654,6 @@ local function modifymarkbars()
 				mainFrame.markbuts[i]:Show()
 			end
 			local showExtraMarks = false
-			--for i=9,16 do
-			--	mainFrame.markbuts[i]:SetShown(showExtraMarks)
-			--end
 			
 			posX = posX + 222 + (showExtraMarks and 224 or 0)
 			totalWidth = totalWidth + 222 + (showExtraMarks and 224 or 0)
@@ -750,7 +742,6 @@ local function modifymarkbars()
 	
 		mainFrame:SetSize(totalWidth,34)
 	else
-		--Vertical
 		for i=1,8 do
 			mainFrame.markbuts[i]:SetPoint("TOPLEFT", mainFrame.edges[1], 4, -( VMRT.MarksBar.MarksReverse and (8-i)*28 or (i-1)*28 ))		
 		end
@@ -791,7 +782,6 @@ local function modifymarkbars()
 		mainFrame.readyCheck:SetPoint("TOPLEFT",mainFrame.edges[4],4,0)
 		mainFrame.pull:SetSize(26,12)
 		mainFrame.pull:SetPoint("TOPLEFT",mainFrame.edges[4],4, -14)
-		--/Vertical
 	
 		local posX = 4
 		local totalWidth = 8
@@ -806,9 +796,6 @@ local function modifymarkbars()
 				mainFrame.markbuts[i]:Show()
 			end
 			local showExtraMarks = false
-			--for i=9,16 do
-			--	mainFrame.markbuts[i]:SetShown(showExtraMarks)
-			--end
 			
 			posX = posX + 224 + (showExtraMarks and 224 or 0)
 			totalWidth = totalWidth + 224 + (showExtraMarks and 224 or 0)

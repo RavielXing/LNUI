@@ -33,7 +33,6 @@ Masque:AddSkin("kenzo", {
 		Height = 64,
 		Static = true,
 		BlendMode = "BLEND",
-		--Color = {0.5, 0.5, 0.5, 1},
 		Texture = [[Interface\AddOns\Masque_kenzo\Textures\Normal]],
 	},
 	Gloss = {

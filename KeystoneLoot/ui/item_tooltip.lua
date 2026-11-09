@@ -6,12 +6,10 @@ local Query = KeystoneLoot.Query;
 local Character = KeystoneLoot.Character;
 
 local function GetSourceInfo(itemId)
-    -- Check catalyst first — no tooltip for catalyst items
     if (KeystoneLoot.CatalystDatabase[itemId]) then
         return;
     end
 
-    -- Check dungeons
     for _, dungeon in ipairs(Query:GetDungeons()) do
         for _, lootItemId in ipairs(dungeon.lootTable) do
             if (lootItemId == itemId) then
@@ -25,7 +23,6 @@ local function GetSourceInfo(itemId)
         end
     end
 
-    -- Check raids
     for _, raid in ipairs(Query:GetRaids()) do
         for _, boss in ipairs(raid.bossList) do
             for _, lootTable in pairs(boss.lootTable) do
@@ -47,12 +44,10 @@ local function GetSourceInfo(itemId)
 end
 
 local function OnTooltipSetItem(Tooltip)
-    -- GameTooltip and ItemRefTooltip only
     if (Tooltip ~= GameTooltip and Tooltip ~= ItemRefTooltip) then
         return;
     end
 
-    -- Check if feature is enabled
     if (not DB:Get("settings.favoriteTooltip")) then
         return;
     end
@@ -61,7 +56,6 @@ local function OnTooltipSetItem(Tooltip)
         return;
     end
 
-    -- Get item link from tooltip
     local _, itemLink = Tooltip:GetItem();
     if (not itemLink) then
         return;
@@ -72,7 +66,6 @@ local function OnTooltipSetItem(Tooltip)
         return;
     end
 
-    -- Catalyst items: no tooltip
     if (KeystoneLoot.CatalystDatabase[itemId]) then
         return;
     end
@@ -108,7 +101,6 @@ local function OnTooltipSetItem(Tooltip)
         sourceName = "|A:questlog-questtypeicon-raid:16:16:0:0|a " .. string.format("%s - %s", sourceInfo.name, sourceInfo.bossName);
     end
 
-    -- Check if player is currently in the correct instance
     local _, _, _, _, _, _, _, currentInstanceId = GetInstanceInfo();
     local inCorrectInstance = currentInstanceId == sourceInfo.instanceId;
 
@@ -129,5 +121,4 @@ local function OnTooltipSetItem(Tooltip)
     Tooltip:Show();
 end
 
--- Register tooltip hook
 TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, OnTooltipSetItem);

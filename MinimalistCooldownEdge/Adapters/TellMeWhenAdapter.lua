@@ -1,12 +1,3 @@
--- Adapters/TellMeWhenAdapter.lua - TellMeWhen cooldown discovery
---
--- TellMeWhen 12.1 has two cooldown implementations:
---   Legacy icon types: IconModule_CooldownSweep cooldowns parented to the icon.
---   Combat-ready auras: an anonymous button.tmwCooldown parented to a Blizzard
---                       AuraButton owned by IconModule_AuraContainer.
--- AuraButtons become inaccessible to addon code after their initialization
--- callback when aura data is secret, so native cooldowns must also be claimed
--- and styled from SetDurationCooldown while that callback is still running.
 
 local _, addon = ...
 local C = addon.Constants
@@ -327,7 +318,4 @@ function Adapter:GetTimerOption(cooldown, optionKey)
     return nil
 end
 
--- The ordinary Cooldown option hooks and Rebuild discover TMW's public output
--- cooldowns. Their genuine owner buttons then bootstrap the shared AuraButton
--- hook without creating a restricted Blizzard template.
 InstallTimerOptionHooks()

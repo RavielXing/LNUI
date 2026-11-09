@@ -277,12 +277,9 @@ function module.options:Load()
 	self.main.C:SetWidth(790-2)
 	self.main.ScrollBar:Hide()
 
-	-----------------------
-	--- Select tools ------
-	-----------------------
 
 	function self:SetTool(data)
-		if tool_selected == 7 then	--Hard fix
+		if tool_selected == 7 then	
 			LockedImgHideAll()
 		end
 
@@ -726,9 +723,6 @@ function module.options:Load()
 
 	self.tool_select_brush:Click()
 
-	---------------------
-	--- Background ------
-	---------------------
 
 	local function GetBackground()
 		local dot
@@ -807,19 +801,17 @@ function module.options:Load()
 	end
 
 	local maps = {
-		--1-10
 		{"None",{}},
-		{L.S_ZoneT22Uldir..": "..L.bossName[2141],{1149,0.51,0.3,2}},	--MOTHER
-		{L.S_ZoneT22Uldir..": "..L.bossName[2144],{1148,0.5,0.3,1.8}},	--Taloc
-		{L.S_ZoneT22Uldir..": "..L.bossName[2136],{1151,0.47,0.5,1.6}},	--Zek'voz
-		{L.S_ZoneT22Uldir..": "..L.bossName[2134],{1152,0.51,0.45,1.5}},	--Vectis
-		{L.S_ZoneT22Uldir..": "..L.bossName[2128],{1153,0.53,0.5,1.5}},	--Fetid Devourer
-		{L.S_ZoneT22Uldir..": "..L.bossName[2145],{1154,0.5,0.53,1.5}},	--Zul
-		{L.S_ZoneT22Uldir..": "..L.bossName[2135],{1155,0.52,0.85,3}},	--Mythrax
-		{L.S_ZoneT22Uldir..": "..L.bossName[2122],{1155,0.52,0.27,2.2}},	--G'huun
+		{L.S_ZoneT22Uldir..": "..L.bossName[2141],{1149,0.51,0.3,2}},	
+		{L.S_ZoneT22Uldir..": "..L.bossName[2144],{1148,0.5,0.3,1.8}},	
+		{L.S_ZoneT22Uldir..": "..L.bossName[2136],{1151,0.47,0.5,1.6}},	
+		{L.S_ZoneT22Uldir..": "..L.bossName[2134],{1152,0.51,0.45,1.5}},	
+		{L.S_ZoneT22Uldir..": "..L.bossName[2128],{1153,0.53,0.5,1.5}},	
+		{L.S_ZoneT22Uldir..": "..L.bossName[2145],{1154,0.5,0.53,1.5}},	
+		{L.S_ZoneT22Uldir..": "..L.bossName[2135],{1155,0.52,0.85,3}},	
+		{L.S_ZoneT22Uldir..": "..L.bossName[2122],{1155,0.52,0.27,2.2}},	
 		{ICON_TAG_RAID_TARGET_SKULL3 or "white",{"Interface/Buttons/WHITE8X8"}},
 
-		--11-20
 		{L.S_ZoneT22Uldir..": "..L.bossName[2135].." [S]",{"Interface/AddOns/"..GlobalAddonName.."/mediamodern/Uldir7"}},
 		{L.EJInstanceName[968],{934,0.54}},
 		{L.EJInstanceName[1001],{936,nil,nil,0.9}},
@@ -829,58 +821,53 @@ function module.options:Load()
 		{L.EJInstanceName[1022],{1041,nil,nil,0.9}},
 		{L.EJInstanceName[1036],{1039,nil,nil,0.9}},
 		{L.EJInstanceName[1030],{1038,nil,nil,0.8}},
-		{L.S_ZoneT23Siege..": "..L.bossName[2265].." [H]",{1358,0.29,0.37,6}},	--Frida H
+		{L.S_ZoneT23Siege..": "..L.bossName[2265].." [H]",{1358,0.29,0.37,6}},	
 
-		--21-30
-		{L.S_ZoneT23Siege..": "..L.bossName[2265].." [A]",{1352,0.49,0.70,6}},	--Frida A
-		{L.S_ZoneT23Siege..": "..L.bossName[2263].." [H]",{1358,0.41,0.65,6}},	--Grong H
-		{L.S_ZoneT23Siege..": "..L.bossName[2284].." [A]",{1352,0.49,0.52,6}},	--Grong A
-		{L.S_ZoneT23Siege..": "..L.bossName[2266].." [H]",{1358,0.49,0.65,6}},	--Flamefist H
-		{L.S_ZoneT23Siege..": "..L.bossName[2285].." [A]",{1352,0.49,0.33,6}},	--Flamefist A
-		{L.S_ZoneT23Siege..": "..L.bossName[2271],{1353,0.42,0.67,1.5}},	--Treasure Guardian
-		{L.S_ZoneT23Siege..": "..L.bossName[2268],{1354,0.475,0.67,2.5}},	--Loa Council
-		{L.S_ZoneT23Siege..": "..L.bossName[2272],{1357,0.475,0.48,3}},		--King Rastakhan
-		{L.S_ZoneT23Siege..": "..L.bossName[2276],{1352,0.49,0.32,6}},		--Mekkatorque
-		{L.S_ZoneT23Siege..": "..L.bossName[2281],{1364,0.5,0.49}},		--Jaina
+		{L.S_ZoneT23Siege..": "..L.bossName[2265].." [A]",{1352,0.49,0.70,6}},	
+		{L.S_ZoneT23Siege..": "..L.bossName[2263].." [H]",{1358,0.41,0.65,6}},	
+		{L.S_ZoneT23Siege..": "..L.bossName[2284].." [A]",{1352,0.49,0.52,6}},	
+		{L.S_ZoneT23Siege..": "..L.bossName[2266].." [H]",{1358,0.49,0.65,6}},	
+		{L.S_ZoneT23Siege..": "..L.bossName[2285].." [A]",{1352,0.49,0.33,6}},	
+		{L.S_ZoneT23Siege..": "..L.bossName[2271],{1353,0.42,0.67,1.5}},	
+		{L.S_ZoneT23Siege..": "..L.bossName[2268],{1354,0.475,0.67,2.5}},	
+		{L.S_ZoneT23Siege..": "..L.bossName[2272],{1357,0.475,0.48,3}},		
+		{L.S_ZoneT23Siege..": "..L.bossName[2276],{1352,0.49,0.32,6}},		
+		{L.S_ZoneT23Siege..": "..L.bossName[2281],{1364,0.5,0.49}},		
 
-		--31-40
-		{L.S_ZoneT23Storms..": "..L.bossName[2269],{1345,0.51,0.37,3}},		--Cabal
-		{L.S_ZoneT23Storms..": "..L.bossName[2273],{1346,0.27,0.53,3}},		--Uunat
+		{L.S_ZoneT23Storms..": "..L.bossName[2269],{1345,0.51,0.37,3}},		
+		{L.S_ZoneT23Storms..": "..L.bossName[2273],{1346,0.27,0.53,3}},		
 
-		{L.S_ZoneT24Eternal..": "..L.bossName[2298],{1512,0.49,0.48,3}},	--Abyssal Commander Sivara
-		{L.S_ZoneT24Eternal..": "..L.bossName[2305],{1513,0.47,0.19,6}},	--Radiance of Azshara
-		{L.S_ZoneT24Eternal..": "..L.bossName[2289],{1514,0.5,0.5,1}},		--Blackwater Behemoth
-		{L.S_ZoneT24Eternal..": "..L.bossName[2304],{1513,0.47,0.69,6}},	--Lady Ashvane
-		{L.S_ZoneT24Eternal..": "..L.bossName[2303],{1517,0.74,0.47,2.5}},	--Orgozoa
-		{L.S_ZoneT24Eternal..": "..L.bossName[2311],{1518,0.34,0.48,1.5}},	--The Queen's Court
-		{L.S_ZoneT24Eternal..": "..L.bossName[2293],{1519,0.17,0.48,4}},	--Za'qul
-		{L.S_ZoneT24Eternal..": "..L.bossName[2299],{1520,0.47,0.53,1.1}},	--Queen Azshara
+		{L.S_ZoneT24Eternal..": "..L.bossName[2298],{1512,0.49,0.48,3}},	
+		{L.S_ZoneT24Eternal..": "..L.bossName[2305],{1513,0.47,0.19,6}},	
+		{L.S_ZoneT24Eternal..": "..L.bossName[2289],{1514,0.5,0.5,1}},		
+		{L.S_ZoneT24Eternal..": "..L.bossName[2304],{1513,0.47,0.69,6}},	
+		{L.S_ZoneT24Eternal..": "..L.bossName[2303],{1517,0.74,0.47,2.5}},	
+		{L.S_ZoneT24Eternal..": "..L.bossName[2311],{1518,0.34,0.48,1.5}},	
+		{L.S_ZoneT24Eternal..": "..L.bossName[2293],{1519,0.17,0.48,4}},	
+		{L.S_ZoneT24Eternal..": "..L.bossName[2299],{1520,0.47,0.53,1.1}},	
 
-		--41-50
 		{L.EJInstanceName[1178].." [1]",{1490,0.6,nil,0.3}},
 		{L.EJInstanceName[1178].." [2]",{1491,nil,nil,0.9}},
 		{L.EJInstanceName[1178].." [3]",{1494,nil,nil,0.9}},
 		{L.EJInstanceName[1178].." [4]",{1497,nil,nil,0.9}},
-		{L.S_ZoneT25Nyalotha..": "..L.bossName[2329],{1581,0.51,0.83,5}},	--Wrathion
-		{L.S_ZoneT25Nyalotha..": "..L.bossName[2327],{1581,0.22,0.60,5}},	--Maut
-		{L.S_ZoneT25Nyalotha..": "..L.bossName[2334],{1581,0.78,0.60,4}},	--Prophet Skitra
-		{L.S_ZoneT25Nyalotha..": "..L.bossName[2328],{1592,0.48,0.47,2.3}},	--Dark Inquisitor Xanesh
-		{L.S_ZoneT25Nyalotha..": "..L.bossName[2336],{1593,0.39,0.55,1.7}},	--Vexiona
-		{L.S_ZoneT25Nyalotha..": "..L.bossName[2333],{1590,0.55,0.58,2.5}},	--The Hivemind
+		{L.S_ZoneT25Nyalotha..": "..L.bossName[2329],{1581,0.51,0.83,5}},	
+		{L.S_ZoneT25Nyalotha..": "..L.bossName[2327],{1581,0.22,0.60,5}},	
+		{L.S_ZoneT25Nyalotha..": "..L.bossName[2334],{1581,0.78,0.60,4}},	
+		{L.S_ZoneT25Nyalotha..": "..L.bossName[2328],{1592,0.48,0.47,2.3}},	
+		{L.S_ZoneT25Nyalotha..": "..L.bossName[2336],{1593,0.39,0.55,1.7}},	
+		{L.S_ZoneT25Nyalotha..": "..L.bossName[2333],{1590,0.55,0.58,2.5}},	
 
-		--51-60
-		{L.S_ZoneT25Nyalotha..": "..L.bossName[2331],{1591,0.61,0.64,1.7}},	--Ra-den the Despoiled
-		{L.S_ZoneT25Nyalotha..": "..L.bossName[2335],{1594,0.52,0.73,3}},	--Shad'har the Insatiable
-		{L.S_ZoneT25Nyalotha..": "..L.bossName[2343],{1595,0.33,0.57,1.5}},	--Drest'agath
-		{L.S_ZoneT25Nyalotha..": "..L.bossName[2345],{1596,0.48,0.31,3}},	--Il'gynoth, Corruption Reborn
-		{L.S_ZoneT25Nyalotha..": "..L.bossName[2337],{1597,0.48,0.5,1.2}},	--Carapace of N'Zoth
-		{L.S_ZoneT25Nyalotha..": "..L.bossName[2344],{1597,0.48,0.26,4}},	--N'Zoth the Corruptor
+		{L.S_ZoneT25Nyalotha..": "..L.bossName[2331],{1591,0.61,0.64,1.7}},	
+		{L.S_ZoneT25Nyalotha..": "..L.bossName[2335],{1594,0.52,0.73,3}},	
+		{L.S_ZoneT25Nyalotha..": "..L.bossName[2343],{1595,0.33,0.57,1.5}},	
+		{L.S_ZoneT25Nyalotha..": "..L.bossName[2345],{1596,0.48,0.31,3}},	
+		{L.S_ZoneT25Nyalotha..": "..L.bossName[2337],{1597,0.48,0.5,1.2}},	
+		{L.S_ZoneT25Nyalotha..": "..L.bossName[2344],{1597,0.48,0.26,4}},	
 		{"Razorgore the Untamed",{"Interface/AddOns/"..GlobalAddonName.."/mediaclassic/bwl_razorgore"}},
 		{"Vaelastrasz the Corrupt",{"Interface/AddOns/"..GlobalAddonName.."/mediaclassic/bwl_vaelastrasz"}},
 		{"Broodlord Laylash",{"Interface/AddOns/"..GlobalAddonName.."/mediaclassic/bwl_broodlord"}},
 		{"Firemaw",{"Interface/AddOns/"..GlobalAddonName.."/mediaclassic/bwl_firemaw"}},
 
-		--61-70
 		{"Ebonroc",{"Interface/AddOns/"..GlobalAddonName.."/mediaclassic/bwl_ebonroc"}},
 		{"Flamegor",{"Interface/AddOns/"..GlobalAddonName.."/mediaclassic/bwl_flamegor"}},
 		{"Chromaggus",{"Interface/AddOns/"..GlobalAddonName.."/mediaclassic/bwl_chromaggus"}},
@@ -892,31 +879,28 @@ function module.options:Load()
 		{"Entrance",{"Interface/AddOns/"..GlobalAddonName.."/mediaclassic/aq40_entrance"}},
 		{"C'Thun",{"Interface/AddOns/"..GlobalAddonName.."/mediaclassic/aq40_cthun"}},
 
-		--71-80
 		{"Map",{"Interface/AddOns/"..GlobalAddonName.."/mediaclassic/naxx"}},
 		{"Arachnid Quarter",{"Interface/AddOns/"..GlobalAddonName.."/mediaclassic/naxx_arachnid"}},
 		{"Construct Quarter",{"Interface/AddOns/"..GlobalAddonName.."/mediaclassic/naxx_construct"}},
 		{"Militairy Quarter",{"Interface/AddOns/"..GlobalAddonName.."/mediaclassic/naxx_militairy"}},
 		{"Plague Quarter",{"Interface/AddOns/"..GlobalAddonName.."/mediaclassic/naxx_plague"}},
 		{"Sapphiron / Kel'thuzad",{"Interface/AddOns/"..GlobalAddonName.."/mediaclassic/naxx_sapp_kel"}},
-		{L.S_ZoneT26CastleNathria..": "..L.bossName[2398],{1735,0.59,0.80,5}},	--Shriekwing
-		{L.S_ZoneT26CastleNathria..": "..L.bossName[2418],{1735,0.67,0.50,5}},	--Huntsman Altimor
-		{L.S_ZoneT26CastleNathria..": "..L.bossName[2402],{1746,0.53,0.53,1.5}},--Kael'thas
-		{L.S_ZoneT26CastleNathria..": "..L.bossName[2383],{1735,0.36,0.35,5}},	--Hungering Destroyer
+		{L.S_ZoneT26CastleNathria..": "..L.bossName[2398],{1735,0.59,0.80,5}},	
+		{L.S_ZoneT26CastleNathria..": "..L.bossName[2418],{1735,0.67,0.50,5}},	
+		{L.S_ZoneT26CastleNathria..": "..L.bossName[2402],{1746,0.53,0.53,1.5}},
+		{L.S_ZoneT26CastleNathria..": "..L.bossName[2383],{1735,0.36,0.35,5}},	
 
-		--81-90
-		{L.S_ZoneT26CastleNathria..": "..L.bossName[2399],{1735,0.59,0.80,5}},	--Sludgefist
-		{L.S_ZoneT26CastleNathria..": "..L.bossName[2405],{1745,0.65,0.24,5}},	--Broker Curator
-		{L.S_ZoneT26CastleNathria..": "..L.bossName[2406],{1744,0.44,0.44,3}},	--Lady Inerva Darkvein
-		{L.S_ZoneT26CastleNathria..": "..L.bossName[2412],{1750,0.56,0.54,2}},--The Council of Blood
-		{L.S_ZoneT26CastleNathria..": "..L.bossName[2417],{1747,0.29,0.51,3}},	--Stone Legion Generals
-		{L.S_ZoneT26CastleNathria..": "..L.bossName[2407].." 1",{1747,0.52,0.52,2.5}},	--Sire Denathrius
-		{L.S_ZoneT26CastleNathria..": "..L.bossName[2407].." 2",{1748,0.49,0.53,1}},	--Sire Denathrius
+		{L.S_ZoneT26CastleNathria..": "..L.bossName[2399],{1735,0.59,0.80,5}},	
+		{L.S_ZoneT26CastleNathria..": "..L.bossName[2405],{1745,0.65,0.24,5}},	
+		{L.S_ZoneT26CastleNathria..": "..L.bossName[2406],{1744,0.44,0.44,3}},	
+		{L.S_ZoneT26CastleNathria..": "..L.bossName[2412],{1750,0.56,0.54,2}},
+		{L.S_ZoneT26CastleNathria..": "..L.bossName[2417],{1747,0.29,0.51,3}},	
+		{L.S_ZoneT26CastleNathria..": "..L.bossName[2407].." 1",{1747,0.52,0.52,2.5}},	
+		{L.S_ZoneT26CastleNathria..": "..L.bossName[2407].." 2",{1748,0.49,0.53,1}},	
 		{L.S_ZoneT26CastleNathria..": "..L.bossName[2407].." 2",{"Interface/AddOns/"..GlobalAddonName.."/mediamodern/nathria102"}},
 		{L.S_ZoneT26CastleNathria..": "..L.bossName[2407].." 1",{"Interface/AddOns/"..GlobalAddonName.."/mediamodern/nathria101"}},
 		{L.S_ZoneT26CastleNathria..": "..L.bossName[2417],{"Interface/AddOns/"..GlobalAddonName.."/mediamodern/nathria9"}},
 
-		--91-100
 		{L.S_ZoneT26CastleNathria..": "..L.bossName[2412],{"Interface/AddOns/"..GlobalAddonName.."/mediamodern/nathria8"}},
 		{L.S_ZoneT26CastleNathria..": "..L.bossName[2405],{"Interface/AddOns/"..GlobalAddonName.."/mediamodern/nathria6"}},
 		{L.S_ZoneT26CastleNathria..": "..L.bossName[2402],{"Interface/AddOns/"..GlobalAddonName.."/mediamodern/nathria7"}},
@@ -926,24 +910,22 @@ function module.options:Load()
 		{L.NoteColorRed:lower(),{{1,.5,.5,1}}},
 		{L.NoteColorBlue:lower(),{{.5,.5,1,1}}},
 		{L.NoteColorYellow:lower(),{{1,1,.5,1}}},
-		{L.S_ZoneT26CastleNathria..": "..L.bossName[2398].."/"..L.bossName[2399],{"Interface/AddOns/"..GlobalAddonName.."/mediamodern/nathria1"}},	--Shriekwing/Sludgefist
+		{L.S_ZoneT26CastleNathria..": "..L.bossName[2398].."/"..L.bossName[2399],{"Interface/AddOns/"..GlobalAddonName.."/mediamodern/nathria1"}},	
 
-		--101-110
-		{ZoneNameFromMap(1339),{1339,nil,nil,0.8}},	--Warsong Gulch
-		{ZoneNameFromMap(1366),{1366,nil,nil,0.9}},	--Arathi Basin
-		{ZoneNameFromMap(1537),{1537,nil,nil,0.9}},	--Alterac Valley
-		{ZoneNameFromMap(397),{397,nil,nil,0.9}},	--Eye of the Storm
-		{ZoneNameFromMap(169),{169,nil,nil,0.9}},	--Isle of Conquest
-		{ZoneNameFromMap(275),{275,nil,nil,0.9}},	--The Battle for Gilneas
-		{ZoneNameFromMap(1334),{1334,nil,nil,0.9}},	--Wintergrasp
-		{ZoneNameFromMap(1478),{1478,nil,nil,0.9}},	--Ashran
-		{ZoneNameFromMap(206),{206,nil,nil,0.9}},	--Twin Peaks
-		{ZoneNameFromMap(423),{423,nil,nil,0.9}},	--Silvershard Mines
+		{ZoneNameFromMap(1339),{1339,nil,nil,0.8}},	
+		{ZoneNameFromMap(1366),{1366,nil,nil,0.9}},	
+		{ZoneNameFromMap(1537),{1537,nil,nil,0.9}},	
+		{ZoneNameFromMap(397),{397,nil,nil,0.9}},	
+		{ZoneNameFromMap(169),{169,nil,nil,0.9}},	
+		{ZoneNameFromMap(275),{275,nil,nil,0.9}},	
+		{ZoneNameFromMap(1334),{1334,nil,nil,0.9}},	
+		{ZoneNameFromMap(1478),{1478,nil,nil,0.9}},	
+		{ZoneNameFromMap(206),{206,nil,nil,0.9}},	
+		{ZoneNameFromMap(423),{423,nil,nil,0.9}},	
 
-		--111-120
-		{ZoneNameFromMap(417),{417,nil,nil,0.9}},	--Temple of Kotmogu
-		{ZoneNameFromMap(907),{907,nil,nil,0.9}},	--Seething Shore
-		{ZoneNameFromMap(1576),{1576,nil,nil,0.9}},	--Deepwind Gorge
+		{ZoneNameFromMap(417),{417,nil,nil,0.9}},	
+		{ZoneNameFromMap(907),{907,nil,nil,0.9}},	
+		{ZoneNameFromMap(1576),{1576,nil,nil,0.9}},	
 		{L.S_ZoneT27SoD..": "..L.bossName[2435].." 1",{"Interface/AddOns/"..GlobalAddonName.."/mediamodern/sod10a"}},
 		{L.S_ZoneT27SoD..": "..L.bossName[2435].." 2",{"Interface/AddOns/"..GlobalAddonName.."/mediamodern/sod10b"}},
 		{L.S_ZoneT27SoD..": "..L.bossName[2435].." 3",{"Interface/AddOns/"..GlobalAddonName.."/mediamodern/sod10c"}},
@@ -952,7 +934,6 @@ function module.options:Load()
 		{L.S_ZoneT27SoD..": "..L.bossName[2429],{"Interface/AddOns/"..GlobalAddonName.."/mediamodern/sod3"}},
 		{L.S_ZoneT27SoD..": "..L.bossName[2432],{"Interface/AddOns/"..GlobalAddonName.."/mediamodern/sod4"}},
 
-		--121-130
 		{L.S_ZoneT27SoD..": "..L.bossName[2434],{"Interface/AddOns/"..GlobalAddonName.."/mediamodern/sod5"}},
 		{L.S_ZoneT27SoD..": "..L.bossName[2430],{"Interface/AddOns/"..GlobalAddonName.."/mediamodern/sod6"}},
 		{L.S_ZoneT27SoD..": "..L.bossName[2436],{"Interface/AddOns/"..GlobalAddonName.."/mediamodern/sod7"}},
@@ -964,7 +945,6 @@ function module.options:Load()
 		{"Black Temple 4",{"Interface/AddOns/"..GlobalAddonName.."/mediaclassic/bt4"}},
 		{"Black Temple 5",{"Interface/AddOns/"..GlobalAddonName.."/mediaclassic/bt5"}},
 
-		--131-140
 		{"Black Temple 6",{"Interface/AddOns/"..GlobalAddonName.."/mediaclassic/bt6"}},
 		{"Black Temple 7",{"Interface/AddOns/"..GlobalAddonName.."/mediaclassic/bt7"}},
 		{"Black Temple 8",{"Interface/AddOns/"..GlobalAddonName.."/mediaclassic/bt8"}},
@@ -976,7 +956,6 @@ function module.options:Load()
 		{"Sunwell Plateau 1",{"Interface/AddOns/"..GlobalAddonName.."/mediaclassic/sw1"}},
 		{"Sunwell Plateau 2",{"Interface/AddOns/"..GlobalAddonName.."/mediaclassic/sw2"}},
 
-		--141-150
 		{L.S_ZoneT28SFO..": "..L.bossName[2512],{"Interface/AddOns/"..GlobalAddonName.."/mediamodern/sotfo1"}},
 		{L.S_ZoneT28SFO..": "..L.bossName[2542],{"Interface/AddOns/"..GlobalAddonName.."/mediamodern/sotfo2"}},
 		{L.S_ZoneT28SFO..": "..L.bossName[2553],{"Interface/AddOns/"..GlobalAddonName.."/mediamodern/sotfo3"}},
@@ -988,7 +967,6 @@ function module.options:Load()
 		{L.S_ZoneT28SFO..": "..L.bossName[2543],{"Interface/AddOns/"..GlobalAddonName.."/mediamodern/sotfo9"}},
 		{L.S_ZoneT28SFO..": "..L.bossName[2549],{"Interface/AddOns/"..GlobalAddonName.."/mediamodern/sotfo10"}},
 
-		--151-160
 		{L.S_ZoneT28SFO..": "..L.bossName[2537],{"Interface/AddOns/"..GlobalAddonName.."/mediamodern/sotfo11"}},
 		{"Ulduar 1",{147,nil,nil,0.8}},
 		{"Ulduar 2",{148,nil,nil,0.8}},
@@ -1000,7 +978,6 @@ function module.options:Load()
 		{"Trial of the Crusader 2",{173,nil,nil,0.8}},
 		{"Icecrown Citadel 1",{186,nil,nil,0.8}},
 
-		--161-170
 		{"Icecrown Citadel 2",{187,nil,nil,0.8}},
 		{"Icecrown Citadel 3",{188,nil,nil,0.8}},
 		{"Icecrown Citadel 4",{189,nil,nil,0.8}},
@@ -1012,7 +989,6 @@ function module.options:Load()
 		{"Onyxia's Lair",{"Interface/AddOns/"..GlobalAddonName.."/mediaclassic/ony"}},
 		{"The Eye of Eternity",{141,nil,nil,0.8}},
 
-		--171-180
 		{"The Obsidian Sanctum",{155,nil,nil,0.8}},
 		{"Naxxramas 1",{166,nil,nil,0.8}},
 		{"Naxxramas 2",{162,nil,nil,0.8}},
@@ -1024,7 +1000,6 @@ function module.options:Load()
 		{L.S_ZoneT29VotI..": "..L.bossName[2590],{2120,0.43,0.69,4}},
 		{L.S_ZoneT29VotI..": "..L.bossName[2635],{2121,0.55,0.51,0.9}},
 
-		--181-190
 		{L.S_ZoneT29VotI..": "..L.bossName[2592],{2122,0.27,0.33,3}},
 		{L.S_ZoneT29VotI..": "..L.bossName[2639],{2122,0.21,0.75,3}},
 		{L.S_ZoneT29VotI..": "..L.bossName[2614],{2126,0.51,0.51,1.5}},
@@ -1036,7 +1011,6 @@ function module.options:Load()
 		{"Assembly of Iron",{"Interface/AddOns/"..GlobalAddonName.."/mediaclassic/uld4"}},
 		{"Kologarn",{"Interface/AddOns/"..GlobalAddonName.."/mediaclassic/uld5"}},
 
-		--191-200
 		{"Auriaya",{"Interface/AddOns/"..GlobalAddonName.."/mediaclassic/uld6"}},
 		{"Hodir",{"Interface/AddOns/"..GlobalAddonName.."/mediaclassic/uld7"}},
 		{"Thorim",{"Interface/AddOns/"..GlobalAddonName.."/mediaclassic/uld8"}},
@@ -1048,7 +1022,6 @@ function module.options:Load()
 		{"Yogg-Saron room 2",{"Interface/AddOns/"..GlobalAddonName.."/mediaclassic/uld14"}},
 		{"Yogg-Saron room 3",{"Interface/AddOns/"..GlobalAddonName.."/mediaclassic/uld15"}},
 
-		--201-210
 		{L.S_ZoneT30..": "..L.bossName[2688],{2166,0.51,0.72,6}},
 		{L.S_ZoneT30..": "..L.bossName[2687],{2167,0.49,0.62,3}},
 		{L.S_ZoneT30..": "..L.bossName[2693],{2166,0.35,0.23,5}},
@@ -1060,7 +1033,6 @@ function module.options:Load()
 		{L.S_ZoneT30..": "..L.bossName[2685],{2170,0.49,0.71,4}},
 		{"Lord Marrowgar",{"Interface/AddOns/"..GlobalAddonName.."/mediaclassic/icc1"}},
 
-		--211-220
 		{"Lady Deathwhisper",{"Interface/AddOns/"..GlobalAddonName.."/mediaclassic/icc2"}},
 		{"Gunship Battle",{"Interface/AddOns/"..GlobalAddonName.."/mediaclassic/icc3"}},
 		{"Deathbringer Saurfang",{"Interface/AddOns/"..GlobalAddonName.."/mediaclassic/icc4"}},
@@ -1072,7 +1044,6 @@ function module.options:Load()
 		{"Valithria Dreamwalker",{"Interface/AddOns/"..GlobalAddonName.."/mediaclassic/icc10"}},
 		{"Sindragosa",{"Interface/AddOns/"..GlobalAddonName.."/mediaclassic/icc11"}},
 
-		--221-230
 		{"The Lich King",{"Interface/AddOns/"..GlobalAddonName.."/mediaclassic/icc12"}},
 		{"The Lich King [Frostmourne]",{"Interface/AddOns/"..GlobalAddonName.."/mediaclassic/icc13"}},
 		{"The Lich King",{"Interface/AddOns/"..GlobalAddonName.."/mediaclassic/icc14"}},
@@ -1084,7 +1055,6 @@ function module.options:Load()
 		{L.S_ZoneT31..": "..L.bossName[2824],{2233,0.50,0.33,4.5}},
 		{L.S_ZoneT31..": "..L.bossName[2786],{2237,0.49,0.52,1}},
 
-		--231-240
 		{L.S_ZoneT31..": "..L.bossName[2677],{2238,0.45,0.53,1}},
 		{L.S_ZoneT11_ToB..": "..L.bossName[1030],{294,0.53,0.20,4.5}},
 		{L.S_ZoneT11_ToB..": "..L.bossName[1032],{294,0.53,0.78,4}},
@@ -1096,7 +1066,6 @@ function module.options:Load()
 		{L.S_ZoneT11_BD..": "..L.bossName[1023],{286,0.24,0.70,5}},
 		{L.S_ZoneT11_BD..": "..L.bossName[1022],{286,0.47,0.31,3.5}},
 
-		--241-250
 		{L.S_ZoneT11_BD..": "..L.bossName[1025],{286,0.70,0.70,5}},
 		{L.S_ZoneT11_BD..": "..L.bossName[1026],{286,0.47,0.70,3.5}},
 		{L.S_ZoneT11_TotFW..": "..L.bossName[1035],{328,0.47,0.50,1.3}},
@@ -1108,7 +1077,6 @@ function module.options:Load()
 		{L.S_ZoneT12..": "..L.bossName[1205],{367,0.48,0.52,1.5}},
 		{L.S_ZoneT12..": "..L.bossName[1200],{367,0.49,0.35,4}},
 
-		--251-260
 		{L.S_ZoneT12..": "..L.bossName[1185],{369,0.51,0.78,4}},
 		{L.S_ZoneT12..": "..L.bossName[1203],{369,0.50,0.19,5}},
 		{L.S_ZoneT13..": "..L.bossName[1294],{410,0.51,0.53,0.9}},
@@ -1120,7 +1088,6 @@ function module.options:Load()
 		{L.S_ZoneT32..": "..L.bossName[2918],{2292,0.38,0.60,2}},
 		{L.S_ZoneT32..": "..L.bossName[2919],{2294,0.55,0.75,4}},
 
-		--261-270
 		{L.S_ZoneT32..": "..L.bossName[2920],{2294,0.25,0.47,4}},
 		{L.S_ZoneT32..": "..L.bossName[2921],{2294,0.42,0.49,4}},
 		{L.S_ZoneT32..": "..L.bossName[2922],{2295,0.48,0.54,2}},
@@ -1132,7 +1099,6 @@ function module.options:Load()
 		{L.S_ZoneT33..": "..L.bossName[3014],{2408,0.48,0.48,2}},
 		{L.S_ZoneT33..": "..L.bossName[3015],{2411,0.50,0.75,3}},
 
-		--271-280
 		{L.S_ZoneT33..": "..L.bossName[3016],{2409,0.52,0.77,3}},
 		{L.EJInstanceName[317]..": "..L.bossName[1500],{473,0.20,0.51,2.5}},
 		{L.EJInstanceName[317]..": "..L.bossName[1407],{473,0.68,0.82,2.5}},
@@ -1144,7 +1110,6 @@ function module.options:Load()
 		{L.S_ZoneT34..": "..L.bossName[3132],{2464,0.61,0.48,3}},
 		{L.S_ZoneT34..": "..L.bossName[3133],{2465,0.53,0.37,4}},
 
-		--281-290
 		{L.S_ZoneT34..": "..L.bossName[3122],{2465,0.35,0.71,3}},
 		{L.S_ZoneT34..": "..L.bossName[3134],{2466,0.49,0.55,5}},
 		{L.S_ZoneT34..": "..L.bossName[3135],{2467,0.76,0.49,1.5}},
@@ -1156,7 +1121,6 @@ function module.options:Load()
 		{L.EJInstanceName[362]..": "..L.bossName[1572],{512,0.71,0.33,4}},
 		{L.EJInstanceName[362]..": "..L.bossName[1574],{512,0.57,0.78,4}},
 
-		--291-300
 		{L.EJInstanceName[362]..": "..L.bossName[1576],{512,0.42,0.58,4}},
 		{L.EJInstanceName[362]..": "..L.bossName[1559],{513,0.25,0.60,2}},
 		{L.EJInstanceName[362]..": "..L.bossName[1579],{514,0.50,0.51,2}},
@@ -1168,7 +1132,6 @@ function module.options:Load()
 		{L.EJInstanceName[369]..": "..L.bossName[1604],{558,0.30,0.67,2}},
 		{L.EJInstanceName[369]..": "..L.bossName[1606],{560,0.47,0.61,2}},
 
-		--301-310
 		{L.EJInstanceName[369]..": "..L.bossName[1603],{562,0.65,0.72,2.5}},
 		{L.EJInstanceName[369]..": "..L.bossName[1594],{564,0.52,0.29,3}},
 		{L.EJInstanceName[369]..": "..L.bossName[1599],{564,0.51,0.74,2}},
@@ -1180,7 +1143,6 @@ function module.options:Load()
 		{L.EJInstanceName[369]..": "..L.bossName[1623],{570,0.58,0.54,1.5}},
 		{L.S_ZoneT35S..": "..L.bossName[3181],{2427,0.73,0.72,2}},
 
-		--311-320
 		{L.S_ZoneT36RG..": "..L.bossName[3379],{2632,0.51,0.54,2}},
 		{L.S_ZoneT36VA..": "..L.bossName[3470],{2606,0.5,0.5,4}},
 		{L.S_ZoneT36VA..": "..L.bossName[3421],{2607,0.5,0.58,2}},
@@ -1324,9 +1286,6 @@ function module.options:Load()
 	end
 
 
-	---------------------
-	--- DOTS (BRUSH) ----
-	---------------------
 
 	local function GetDot()
 		local dot
@@ -1423,9 +1382,6 @@ function module.options:Load()
 	end
 
 
-	---------------------
-	------- LINE --------
-	---------------------
 
 	local function GetLine()
 		local line
@@ -1445,9 +1401,6 @@ function module.options:Load()
 	end
 
 
-	---------------------
-	---- LOCKED IMG -----
-	---------------------
 
 	local function LockedImgSetState(self,state)
 		if state then
@@ -1513,9 +1466,6 @@ function module.options:Load()
 		end
 	end
 
-	---------------------
-	--- ICONS -----------
-	---------------------
 
 	local function GetIcon()
 		local icon
@@ -1596,9 +1546,6 @@ function module.options:Load()
 		curr_icon = a
 	end
 
-	---------------------
-	--- TEXT ------------
-	---------------------
 
 	local function GetText()
 		local text
@@ -1676,9 +1623,6 @@ function module.options:Load()
 		curr_color = b
 	end
 
-	---------------------
-	--- OBJECTS ---------
-	---------------------
 
 	local function GetDotObj()
 		local dot
@@ -1796,7 +1740,6 @@ function module.options:Load()
 					lr:SetStartPoint("TOPLEFT",self.main.C,rotatedX,-rotatedY)
 				end
 			elseif curr_object == 6 then
-				--l:SetHorizTile(true)
 				l:SetTexture("Interface/AddOns/"..GlobalAddonName.."/media/lineGapped","REPEAT")
 				l:SetVertexColor(unpack(colors[curr_color]))
 
@@ -1890,9 +1833,6 @@ function module.options:Load()
 		curr_trans = d
 	end
 
-	---------------------
-	------ IMAGES -------
-	---------------------
 
 	local function GetImage()
 		local image
@@ -1946,7 +1886,6 @@ function module.options:Load()
 		end
 		if IsShiftKeyDown() then
 			if width == height then
-				--nothing
 			elseif width < height then
 				toY = fromY + (revVer and -1 or 1)*abs(toX - fromX)
 				height = max(2,abs(fromY - toY))
@@ -2045,9 +1984,6 @@ function module.options:Load()
 		curr_trans = b
 	end
 
-	---------------------
-	------ MOVE ---------
-	---------------------
 
 	local movePrevX,movePrevY
 	local moveObjects = {}
@@ -2242,7 +2178,6 @@ function module.options:Load()
 		local diffX,diffY = toX - fromX, toY - fromY
 		for group,data in pairs(moveObjects) do
 			if lockedGroups[group] then
-				--do nothing
 			elseif data.type == 1 then
 				local a_data = data
 				for i=1,#a_data do
@@ -2301,9 +2236,6 @@ function module.options:Load()
 		end
 	end
 
-	---------------------------------
-	--- OnUpdate, OnClick funcs -----
-	---------------------------------
 
 	local CheckAlpha
 
@@ -2381,10 +2313,10 @@ function module.options:Load()
 	local groups_alpha_now,groups_alpha_pending = {},{}
 
 	function IsDotIn(pX,pY,point1x,point2x,point3x,point4x,point1y,point2y,point3y,point4y)
-		local D1 = (pX - point1x) * (point2y - point1y) - (pY - point1y) * (point2x - point1x)	--1,2
-		local D2 = (pX - point2x) * (point3y - point2y) - (pY - point2y) * (point3x - point2x)	--2,3
-		local D3 = (pX - point3x) * (point4y - point3y) - (pY - point3y) * (point4x - point3x)	--3,4
-		local D4 = (pX - point4x) * (point1y - point4y) - (pY - point4y) * (point1x - point4x)	--4,1
+		local D1 = (pX - point1x) * (point2y - point1y) - (pY - point1y) * (point2x - point1x)	
+		local D2 = (pX - point2x) * (point3y - point2y) - (pY - point2y) * (point3x - point2x)	
+		local D3 = (pX - point3x) * (point4y - point3y) - (pY - point3y) * (point4x - point3x)	
+		local D4 = (pX - point4x) * (point1y - point4y) - (pY - point4y) * (point1x - point4x)	
 
 		return (D1 < 0 and D2 < 0 and D3 < 0 and D4 < 0) or (D1 > 0 and D2 > 0 and D3 > 0 and D4 > 0)
 	end
@@ -2815,9 +2747,6 @@ function module.options:Load()
 		self:SetVerticalScroll(0)
 	end
 
-	----------------------------
-	--- Sync & data funcs ------
-	----------------------------
 
 	local function ConvertMapIDToString(n)
 		local res={} 
@@ -2849,20 +2778,6 @@ function module.options:Load()
 			module.options.lastUpdate:SetText( L.NoteLastUpdate..": "..syncData.sender.." ("..date("%H:%M:%S %d.%m.%Y",syncData.time)..")" )
 		end
 
-		--[[
-		Header:
-		byte254 - info header
-		byte1 - 1st info header
-		byte: data version
-		byte: length of note uid
-		note uid
-		byte: length of note name
-		note name (max 50 bytes)
-
-		byte254 - info header
-		byte2 - 2st info header
-		byte: map number
-		]]
 
 		local str = live and "" or (string.char(254)..string.char(1)..string.char(DATA_VERSION)..string.char(#curr_data[1])..curr_data[1]..string.char(#(curr_data.name or "")+1)..(curr_data.name or "")..string.char(254)..string.char(2)..ConvertMapIDToString(curr_map))
 		local prevGroup,prevX,prevY,prevDiffX,prevDiffY
@@ -3043,7 +2958,6 @@ function module.options:Load()
 
 		local parts = ceil(#encoded / 252)
 
-		--Hard to get to disconnect limit
 		for i=1,parts do
 			local msg = encoded:sub( (i-1)*252+1 , i*252 )
 			ExRT.F.SendExMsg("VN",msg)
@@ -3564,7 +3478,6 @@ function module:UnpackString(str,sender)
 			c = 0
 			for i=1,#mapIDstr do
 				c = c * 253 + mapIDstr:sub(i,i):byte() + (i > 1 and -1 or 0)
-				--function Convert(n)local res={} repeat table.insert(res,1,n%253) n=floor(n/253) until n==0 for i=2,#res do res[i]=res[i]+1 end return unpack(res) end
 			end
 			module.db.await[2] = c
 			str = str:sub(2+#mapIDstr+1)

@@ -73,7 +73,7 @@ local function CheckOne(frame, parent, context, recurse)
     end
   end
   if recurse and (frame:GetNumChildren() ~= 0) then
-     local ok = pcall(CheckHelper,frame,context,frame:GetChildren()) -- pcall in case of stack overflow
+     local ok = pcall(CheckHelper,frame,context,frame:GetChildren()) 
      if not ok and lib.debug then
         debug("Skipped recursive check on "..name(frame).." in "..(context or "nil"))
      end

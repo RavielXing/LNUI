@@ -13,7 +13,7 @@ header:SetAttribute("template", "CellUnitButtonTemplate")
 function header:UpdateButtonUnit(bName, unit)
     if not unit then return end
 
-    _G[bName].unit = unit -- OmniCD
+    _G[bName].unit = unit 
 
     local petUnit, targetUnit
     if unit == "player" then
@@ -26,23 +26,12 @@ function header:UpdateButtonUnit(bName, unit)
     Cell.unitButtons.party.units[unit] = _G[bName]
     Cell.unitButtons.party.units[petUnit] = _G[bName].petButton
 
-    -- fix from MiliUI: same bookkeeping for the target button, so F.GetUnitButtonByUnit
-    -- (and through it LibGetFrame) can find the frame that is drawing "party2target".
-    -- Piggy-backs on the branch above rather than testing `unit` again: on 12.1 a unit
-    -- token can be a secret string, and each comparison against a literal is a chance to
-    -- feed `if` a secret boolean.
     if _G[bName].targetButton then
         Cell.unitButtons.party.units[targetUnit] = _G[bName].targetButton
     end
 end
 
--- header:SetAttribute("initialConfigFunction", [[
---     RegisterUnitWatch(self)
 
---     local header = self:GetParent()
---     self:SetWidth(header:GetAttribute("buttonWidth") or 66)
---     self:SetHeight(header:GetAttribute("buttonHeight") or 46)
--- ]])
 
 header:SetAttribute("_initialAttributeNames", "refreshUnitChange")
 header:SetAttribute("_initialAttribute-refreshUnitChange", [[
@@ -96,69 +85,40 @@ header:SetAttribute("unitsPerColumn", 5)
 header:SetAttribute("showPlayer", true)
 header:SetAttribute("showParty", true)
 
---! to make needButtons == 5 cheat configureChildren in SecureGroupHeaders.lua
 header:SetAttribute("startingIndex", -4)
 header:Show()
 header:SetAttribute("startingIndex", 1)
 
--- init pet buttons
 for i, playerButton in ipairs(header) do
-    -- playerButton.type = "main" -- layout setup
 
     local petButton = CreateFrame("Button", playerButton:GetName().."Pet", playerButton, "CellUnitButtonTemplate")
-    -- petButton.type = "pet" -- layout setup
     petButton:SetIgnoreParentAlpha(true)
 
-    --! button for pet/vehicle only, toggleForVehicle MUST be false
     petButton:SetAttribute("toggleForVehicle", false)
 
     playerButton.petButton = petButton
     SecureHandlerSetFrameRef(playerButton, "petButton", petButton)
 
-    -- fix from MiliUI: party targets -- one full unit button per slot, showing that
-    -- member's target. A plain CellUnitButtonTemplate on purpose: health, name, class
-    -- colour, the 12.1 secret-value handling and click-casting all come with it, and
-    -- left-click-to-target is already Cell's default click-cast.
     local targetButton = CreateFrame("Button", playerButton:GetName().."Target", playerButton, "CellUnitButtonTemplate")
     targetButton:SetIgnoreParentAlpha(true)
-    --! the token is always "<member>target", never a vehicle of one
     targetButton:SetAttribute("toggleForVehicle", false)
-    --! borrowed from the Spotlight buttons: a target button does NOT own the unit it is
-    --! showing. Letting it write Cell.vars.guids / Cell.vars.names would point the shared
-    --! guid->unit map at "party2target" the moment somebody targets a party member, and
-    --! every guid-routed update (CLEU health, comms, nicknames) would follow it there.
     targetButton.isSpotlight = true
-    --! read in UnitButton.lua: no role icon, raid marker always on, health bar coloured by
-    --! reaction instead of Cell's flat "friendly NPC" green
     targetButton.isPartyTarget = true
 
     playerButton.targetButton = targetButton
     SecureHandlerSetFrameRef(playerButton, "targetButton", targetButton)
 
-    -- for IterateAllUnitButtons
     Cell.unitButtons.party["player"..i] = playerButton
     Cell.unitButtons.party["pet"..i] = petButton
     Cell.unitButtons.partyTarget[i] = targetButton
 
-    -- OmniCD
     _G["CellPartyFrameMember"..i] = playerButton
 end
 
--------------------------------------------------
--- fix from MiliUI: party targets
---
--- Geometry only. WHICH unit each button shows is decided in the secure snippet above --
--- never here -- because the roster changes in combat and Lua may not touch a protected
--- frame's attributes then.
--------------------------------------------------
 local function GetPartyTargetsDB()
     return CellDB and CellDB["tools"] and CellDB["tools"]["partyTargets"]
 end
 
---! Which side of a member the target column hangs on, in screen terms, or nil while the
---! tool is off: "left" / "right" when the party frame runs down the screen, "top" /
---! "bottom" when it runs across -- the setting rotated the way SetPartyTargetPoint rotates
---! it. Read by the NPC frame, which has to step over the column when it shares the side.
 function F.GetPartyTargetsSide(layout)
     local db = GetPartyTargetsDB()
     if not (db and db["enabled"]) then return end
@@ -172,8 +132,6 @@ end
 local function SetPartyTargetSize(b, layout)
     local db = GetPartyTargetsDB()
     local width, height = unpack(layout["main"]["size"])
-    -- 0 means "same as the main button"; height always follows the main button, so a
-    -- target sits level with the member it belongs to whatever the width is set to
     local w = db and db["width"] or 0
     P.Size(b, w > 0 and w or width, height)
 end
@@ -191,8 +149,6 @@ local function SetPartyTargetPoint(b, playerButton, orientation)
             b:SetPoint("TOPLEFT", playerButton, "TOPRIGHT", spacing, 0)
         end
     else
-        --! the party frame itself runs sideways here, so left/right would land on the
-        --! neighbouring slot. Same setting, rotated: "left" reads as above, "right" as below.
         if side == "left" then
             b:SetPoint("BOTTOMLEFT", playerButton, "TOPLEFT", 0, spacing)
         else
@@ -201,16 +157,6 @@ local function SetPartyTargetPoint(b, playerButton, orientation)
     end
 end
 
---! The pet button and the target button both hang off the side of a member. When the
---! target column takes the side the layout anchor hands to the pets, the pets step
---! OUTWARD and hang off the target instead: member | target | pet. The target stays next
---! to the member it belongs to, and the other side of the party frame stays free.
---!
---! ⚠ Not the other way round -- the first version of this tool flipped the pets over to
---! the free side, and that side is exactly where the click-casting hints park by default
---! (ClickCastingHints.lua: to the left of the raid frames), so a hunter joining put a pet
---! on top of the hints. The NPC frame chains behind the pets the same way (NPCFrame.lua).
---! Returns true when the pets are to hang off the targets.
 local function WantPetChain(layout)
     local side = F.GetPartyTargetsSide(layout)
     if not side then return false end
@@ -218,15 +164,11 @@ local function WantPetChain(layout)
 
     local anchor = layout["main"]["anchor"]
     if layout["main"]["orientation"] == "vertical" then
-        -- an anchor ending in LEFT puts the pet on the member's right (see the table below)
         return side == (strfind(anchor, "LEFT$") and "right" or "left")
     end
-    -- an anchor starting with BOTTOM puts the pet above the member
     return side == (strfind(anchor, "^BOTTOM") and "top" or "bottom")
 end
 
---! what the last arrangement pass actually applied, so the tool knows when the pets need
---! moving and can leave them alone the rest of the time
 local petChainApplied = false
 
 local PartyFrame_UpdateLayout
@@ -237,14 +179,6 @@ partyTargetsDelay:SetScript("OnEvent", function(self)
     F.UpdatePartyTargets()
 end)
 
---! Every line below is a protected action on a protected frame -- SetSize, SetPoint,
---! SetAttribute, Register/UnregisterUnitWatch -- and all of them are refused in combat.
---! Cell's own F.UpdateLayout defers the same way; this needs its own because the tool can
---! be switched on from the options pane, which opens in combat.
---!
---! Exported rather than reached through Cell.Fire("UpdateLayout", ..., "partyTargets"):
---! three of the UpdateLayout listeners ignore `which` and rebuild their preview button on
---! every fire, and the spacing/width sliders fire once per step while being dragged.
 function F.UpdatePartyTargets()
     local layout = Cell.vars.currentLayoutTable
     if not layout then return end
@@ -263,11 +197,7 @@ function F.UpdatePartyTargets()
         local b = playerButton.targetButton
         SetPartyTargetSize(b, layout)
         SetPartyTargetPoint(b, playerButton, orientation)
-        -- NOTE: SetOrientation BEFORE SetPowerSize
         B.SetOrientation(b, layout["barOrientation"][1], layout["barOrientation"][2])
-        --! no power bar: this row is health and nothing else (see PARTY_TARGET_INDICATORS
-        --! in UnitButton.lua). Most of what a group hits has no power worth a bar, and the
-        --! strip is narrow enough that one more stripe costs more than it says.
         B.SetPowerSize(b, 0)
 
         if not enabled then
@@ -279,33 +209,18 @@ function F.UpdatePartyTargets()
         end
     end
 
-    --! LAST, and this is what actually turns the tool on: any attribute set on a visible
-    --! SecureGroupHeader re-runs configureChildren, which re-runs refreshUnitChange for
-    --! every displayed slot -- the snippet then hands out the unit tokens and the unit
-    --! watches. There is no Lua path that could do that job: reading a slot's unit back
-    --! from Lua would mean comparing a possibly-secret token against "player".
-    --! ⚠ Only on a real change. A full secure-header reconfigure (every button repositioned,
-    --! the snippet re-run five times) is not what dragging the spacing slider should cost,
-    --! and the roster events already re-run it whenever the group actually moves.
     if header:GetAttribute("showPartyTargets") ~= enabled then
         header:SetAttribute("showPartyTargets", enabled)
     end
 
-    --! and if the pets now belong behind the targets (or back next to the member), re-run
-    --! the arrangement that places them. Gated on a real change for the same reason as
-    --! the attribute above: this is a full re-anchor of every button and the width slider
-    --! must not pay for it.
     if Cell.vars.groupType == "party" and WantPetChain(layout) ~= petChainApplied then
         PartyFrame_UpdateLayout(Cell.vars.currentLayout, "pet-arrangement")
     end
 
-    --! and the friendly NPC frame, which hangs off the same side as the pets, steps over
-    --! the column (NPCFrame.lua). Gated on a real change in there for the same reason.
     if F.UpdateNPCFrameAnchor then F.UpdateNPCFrameAnchor() end
 end
 
 function PartyFrame_UpdateLayout(layout, which)
-    -- visibility
     if Cell.vars.groupType ~= "party" or Cell.vars.isHidden then
         UnregisterAttributeDriver(partyFrame, "state-visibility")
         partyFrame:Hide()
@@ -314,10 +229,8 @@ function PartyFrame_UpdateLayout(layout, which)
         RegisterAttributeDriver(partyFrame, "state-visibility", "[@raid1,exists] hide;[@party1,exists] show;[group:party] show;hide")
     end
 
-    -- update
     layout = CellDB["layouts"][layout]
 
-    -- anchor
     if not which or which == "main-arrangement" or which == "pet-arrangement" then
         local orientation = layout["main"]["orientation"]
         local anchor = layout["main"]["anchor"]
@@ -353,7 +266,6 @@ function PartyFrame_UpdateLayout(layout, which)
             header:SetAttribute("xOffset", 0)
             header:SetAttribute("yOffset", P.Scale(playerSpacing))
         else
-            -- anchor
             if anchor == "BOTTOMLEFT" then
                 point, playerAnchorPoint, petAnchorPoint = "BOTTOMLEFT", "BOTTOMRIGHT", "TOPLEFT"
                 headerPoint = "LEFT"
@@ -384,15 +296,10 @@ function PartyFrame_UpdateLayout(layout, which)
         header:SetPoint(point)
         header:SetAttribute("point", headerPoint)
 
-        --! force update unitbutton's point
-        -- fix from MiliUI: when the target column took the pets' side, the pet hangs off
-        -- the TARGET button (member | target | pet) -- same point, same spacing, one frame
-        -- further out. See WantPetChain.
         petChainApplied = WantPetChain(layout)
 
         for j = 1, 5 do
             header[j]:ClearAllPoints()
-            -- update petButton's point
             header[j].petButton:ClearAllPoints()
             local petRel = petChainApplied and header[j].targetButton or header[j]
             if orientation == "vertical" then
@@ -400,7 +307,6 @@ function PartyFrame_UpdateLayout(layout, which)
             else
                 header[j].petButton:SetPoint(point, petRel, petAnchorPoint, 0, P.Scale(petSpacing))
             end
-            -- fix from MiliUI: the target button rides the main orientation, not the pet anchor
             SetPartyTargetPoint(header[j].targetButton, header[j], orientation)
         end
         header:SetAttribute("unitsPerColumn", 5)
@@ -410,7 +316,6 @@ function PartyFrame_UpdateLayout(layout, which)
         for i, playerButton in ipairs(header) do
             local petButton = playerButton.petButton
 
-            -- fix from MiliUI: party targets
             local targetButton = playerButton.targetButton
 
             if not which or strfind(which, "size$") then
@@ -426,7 +331,6 @@ function PartyFrame_UpdateLayout(layout, which)
                 SetPartyTargetSize(targetButton, layout)
             end
 
-            -- NOTE: SetOrientation BEFORE SetPowerSize
             if not which or which == "barOrientation" then
                 B.SetOrientation(playerButton, layout["barOrientation"][1], layout["barOrientation"][2])
                 B.SetOrientation(petButton, layout["barOrientation"][1], layout["barOrientation"][2])
@@ -440,7 +344,7 @@ function PartyFrame_UpdateLayout(layout, which)
                 else
                     B.SetPowerSize(petButton, layout["pet"]["powerSize"])
                 end
-                B.SetPowerSize(targetButton, 0) -- fix from MiliUI: health only
+                B.SetPowerSize(targetButton, 0) 
             end
         end
     end
@@ -460,7 +364,6 @@ function PartyFrame_UpdateLayout(layout, which)
         end
     end
 
-    -- fix from MiliUI: party targets
     if not which then
         F.UpdatePartyTargets()
     end
@@ -484,30 +387,5 @@ function PartyFrame_UpdateLayout(layout, which)
 end
 Cell.RegisterCallback("UpdateLayout", "PartyFrame_UpdateLayout", PartyFrame_UpdateLayout)
 
--- local function PartyFrame_UpdateVisibility(which)
---     if not which or which == "party" then
---         header:SetAttribute("showParty", CellDB["general"]["showParty"])
---         if CellDB["general"]["showParty"] then
---             --! [group] won't fire during combat
---             -- RegisterAttributeDriver(partyFrame, "state-visibility", "[group:raid] hide; [group:party] show; hide")
---             -- NOTE: [group:party] show: fix for premade, only player in party, but party1 not exists
---             RegisterAttributeDriver(partyFrame, "state-visibility", "[@raid1,exists] hide;[@party1,exists] show;[group:party] show;hide")
---         else
---             UnregisterAttributeDriver(partyFrame, "state-visibility")
---             partyFrame:Hide()
---         end
---     end
--- end
--- Cell.RegisterCallback("UpdateVisibility", "PartyFrame_UpdateVisibility", PartyFrame_UpdateVisibility)
 
--- local f = CreateFrame("Frame", nil, CellParent, "SecureFrameTemplate")
--- RegisterAttributeDriver(f, "state-group", "[@raid1,exists] raid;[@party1,exists] party; solo")
--- SecureHandlerWrapScript(f, "OnAttributeChanged", f, [[
---     print(name, value)
---     if name ~= "state-group" then return end
--- ]])
 
--- RegisterStateDriver(f, "groupstate", "[group:raid] raid; [group:party] party; solo")
--- f:SetAttribute("_onstate-groupstate", [[
---     print(stateid, newstate)
--- ]])

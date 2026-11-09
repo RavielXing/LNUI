@@ -1,13 +1,7 @@
 local ActionButton_GetOverlayGlow, ActionButton_ShowOverlayGlow, ActionButton_HideOverlayGlow, ActionButton_OverlayGlowAnimOutFinished, ActionButton_OverlayGlowOnUpdate
---[[------------------------------------------------------------
-copy from ActionButton, abyuiActionButtonOverlay(N) self.overlay -> self.abyui_overlay
-Masque 没有效果
----------------------------------------------------------------]]
 
--- 12.1 兼容性修复：AnimateTexCoords 已移至 TextureUtil 命名空间
 local AnimateTexCoords = TextureUtil and TextureUtil.AnimateTexCoords or AnimateTexCoords or function() end
 
---Overlay stuff
 local unusedOverlayGlows = {};
 local numOverlays = 0;
 function ActionButton_GetOverlayGlow()
@@ -30,7 +24,6 @@ function ActionButton_ShowOverlayGlow(self)
 		local frameWidth, frameHeight = self:GetSize();
 		self.abyui_overlay:SetParent(self);
 		self.abyui_overlay:ClearAllPoints();
-		--Make the height/width available before the next frame:
 		self.abyui_overlay:SetSize(frameWidth * 1.4, frameHeight * 1.4);
 		self.abyui_overlay:SetPoint("TOPLEFT", self, "TOPLEFT", -frameWidth * 0.2, frameHeight * 0.2);
 		self.abyui_overlay:SetPoint("BOTTOMRIGHT", self, "BOTTOMRIGHT", frameWidth * 0.2, -frameHeight * 0.2);
@@ -46,7 +39,7 @@ function ActionButton_HideOverlayGlow(self)
 		if ( self:IsVisible() ) then
 			self.abyui_overlay.animOut:Play();
 		else
-			ActionButton_OverlayGlowAnimOutFinished(self.abyui_overlay.animOut);	--We aren't shown anyway, so we'll instantly hide it.
+			ActionButton_OverlayGlowAnimOutFinished(self.abyui_overlay.animOut);
 		end
 	end
 end
@@ -62,8 +55,6 @@ end
 function ActionButton_OverlayGlowOnUpdate(self, elapsed)
 	AnimateTexCoords(self.ants, 256, 256, 48, 48, 22, elapsed, 0.01);
 	local cooldown = self:GetParent().cooldown;
-	-- we need some threshold to avoid dimming the glow during the gdc
-	-- (using 1500 exactly seems risky, what if casting speed is slowed or something?)
 	if(cooldown and cooldown:IsShown() and cooldown:GetCooldownDuration() > 3000) then
 		self:SetAlpha(0.5);
 	else
@@ -71,9 +62,6 @@ function ActionButton_OverlayGlowOnUpdate(self, elapsed)
 	end
 end
 
---[[------------------------------------------------------------
-export
----------------------------------------------------------------]]
 CoreUIShowOverlayGlow = ActionButton_ShowOverlayGlow
 CoreUIHideOverlayGlow = ActionButton_HideOverlayGlow
 CoreUIOverlayGlowAnimOutFinished = ActionButton_OverlayGlowAnimOutFinished

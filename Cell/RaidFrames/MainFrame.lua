@@ -7,21 +7,17 @@ local P = Cell.pixelPerfectFuncs
 Cell.unitButtons = {
     ["solo"] = {},
     ["party"] = {
-        ["units"] = {}, -- NOTE: update in PartyFrame _initialAttribute-refreshUnitChange
+        ["units"] = {}, 
     },
-    -- fix from MiliUI: the "party targets" tool. One button per party slot, showing that
-    -- member's target. Kept OUT of unitButtons.party because everything that walks that
-    -- table treats its entries as group members -- these are not, they follow whatever the
-    -- member happens to be looking at. Created in PartyFrame.lua next to the pet buttons.
     ["partyTarget"] = {},
     ["raid"] = {
-        ["units"] = {}, -- NOTE: update in UnitButton_OnAttributeChanged
+        ["units"] = {}, 
     },
     ["pet"] = {
-        ["units"] = {}, -- NOTE: update in _initialAttribute-refreshUnitChange
+        ["units"] = {}, 
     },
     ["npc"] = {
-        ["units"] = {}, -- NOTE: update on creation
+        ["units"] = {}, 
     },
     ["arena"] = {},
     ["spotlight"] = {},
@@ -30,16 +26,11 @@ Cell.unitButtons = {
     },
 }
 
--- local hoverTop, hoverBottom, hoverLeft, hoverRight
 local tooltipPoint, tooltipRelativePoint, tooltipX, tooltipY
--------------------------------------------------
--- CellMainFrame
--------------------------------------------------
 local cellMainFrame = CreateFrame("Frame", "CellMainFrame", CellParent, "SecureFrameTemplate")
 Cell.frames.mainFrame = cellMainFrame
 
 local hoverFrame = CreateFrame("Frame", "CellMenuHoverDetector", cellMainFrame, "BackdropTemplate")
--- Cell.StylizeFrame(hoverFrame, {1,0,0,0.3}, {0,0,0,0})
 
 local anchorFrame = CreateFrame("Frame", "CellAnchorFrame", cellMainFrame)
 Cell.frames.anchorFrame = anchorFrame
@@ -49,7 +40,6 @@ anchorFrame:SetMovable(true)
 anchorFrame:SetClampedToScreen(true)
 
 local function RegisterButtonEvents(frame)
-    -- frame:RegisterForDrag("LeftButton")
     frame:SetScript("OnDragStart", function()
         F.StartAnchorMoving(anchorFrame, function()
             P.SavePosition(anchorFrame, Cell.vars.currentLayoutTable["main"]["position"])
@@ -61,19 +51,12 @@ local function RegisterButtonEvents(frame)
 
     frame:HookScript("OnEnter", function()
         hoverFrame:GetScript("OnEnter")(hoverFrame)
-        -- Cell.frames.menuFrame:SetFrameStrata("HIGH")
-        -- Cell.frames.menuFrame:SetToplevel(true)
     end)
     frame:HookScript("OnLeave", function()
         hoverFrame:GetScript("OnLeave")(hoverFrame)
-        -- Cell.frames.menuFrame:SetFrameStrata(CellDB["appearance"]["strata"])
-        -- Cell.frames.menuFrame:SetToplevel(false)
     end)
 end
 
--------------------------------------------------
--- buttons
--------------------------------------------------
 local menuFrame = CreateFrame("Frame", "CellMenuFrame", cellMainFrame)
 Cell.frames.menuFrame = menuFrame
 menuFrame:SetAllPoints(anchorFrame)
@@ -88,9 +71,6 @@ options:SetScript("OnClick", function(self, button)
         F.ShowOptionsFrame()
     elseif button == "RightButton" then
         F.IterateAllUnitButtons(B.UpdateAll, true)
-        -- UpdateAll covers the manually-driven widgets only; the AuraContainers' parse
-        -- is engine-side and only the host bounce re-reads it (in combat it marks and
-        -- replays on regen -- see AuraDisplay.GateRefresh).
         if Cell.AuraDisplay and Cell.AuraDisplay.BounceAll then
             Cell.AuraDisplay.BounceAll()
         end
@@ -113,71 +93,15 @@ options:HookScript("OnLeave", function()
 end)
 
 local raid = Cell.CreateButton(menuFrame, "", "blue", {20, 10}, false, true)
-menuFrame.raidButton = raid -- fix from MiliUI: the click-casting hints bar steps around it
+menuFrame.raidButton = raid 
 P.Point(raid, "LEFT", options, "RIGHT", 1, 0)
 RegisterButtonEvents(raid)
 raid:SetScript("OnClick", function()
     F.ShowRaidRosterFrame()
 end)
 
--- local tools = Cell.CreateButton(menuFrame, "", "chartreuse", {20, 10}, false, true, nil, nil, "SecureHandlerAttributeTemplate,SecureHandlerClickTemplate")
--- tools:SetSize(20, 10)
--- tools:EnableMouse(true)
--- P.Point(tools, "LEFT", raid, "RIGHT", 1, 0)
--- RegisterButtonEvents(tools)
--- tools:SetAttribute("_onclick", [[
---     print(self:GetFrameRef("main"))
---     print(self:GetAttribute("main"))
--- ]])
--- SecureHandlerSetFrameRef(tools, "main", cellMainFrame)
 
--- REVIEW: raid tool button
---[===[
-local frame = CreateFrame("Frame", nil, cellMainFrame, "BackdropTemplate")
-Cell.StylizeFrame(frame)
-frame:SetSize(100, 100)
-frame:SetPoint("BOTTOMLEFT", cellMainFrame, "TOPLEFT", 0, 30)
-frame:Hide()
 
-local mark = Cell.CreateButton(frame, "", "accent-hover", {20, 20}, false, false, nil, nil, "SecureActionButtonTemplate")
-mark:SetPoint("CENTER")
-mark:SetSize(20, 20)
-mark.texture = mark:CreateTexture(nil, "ARTWORK")
-mark.texture:SetColorTexture(1, 0, 0, 0.4)
-mark.texture:SetAllPoints(mark)
-mark:SetAttribute("type", "worldmarker")
-mark:SetAttribute("marker", 1)
-
--- local tools = Cell.CreateButton(menuFrame, "", "chartreuse", {20, 10}, false, true, nil, nil, "SecureHandlerAttributeTemplate,SecureHandlerClickTemplate")
-local tools = CreateFrame("Frame", nil, menuFrame, "BackdropTemplate,SecureHandlerMouseUpDownTemplate")
-Cell.StylizeFrame(tools)
-tools:SetSize(20, 10)
-tools:EnableMouse(true)
-P.Point(tools, "LEFT", raid, "RIGHT", 1, 0)
-tools:SetFrameStrata("MEDIUM")
-RegisterButtonEvents(tools)
--- tools:SetScript("_onclick", function()
---     print(frame:IsShown())
--- end)
-tools:SetFrameRef("frame", frame)
-
-tools:SetAttribute("_onmousedown", [=[
-    -- self, button
-    local frame = self:GetFrameRef("frame")
-    local raidMarksFrame = self:GetFrameRef("raidMarksFrame")
-    if frame:IsShown() then
-        frame:Hide()
-        raidMarksFrame:Hide()
-    else
-        frame:Show()
-        raidMarksFrame:Show()
-    end
-]=])
-]===]
-
--------------------------------------------------
--- LoadingBar
--------------------------------------------------
 local loadingBar = CreateFrame("StatusBar", "CellLoadingBar", options)
 loadingBar:Hide()
 loadingBar:SetStatusBarTexture(Cell.vars.whiteTexture)
@@ -186,28 +110,7 @@ P.Height(loadingBar, 1)
 P.Point(loadingBar, "BOTTOMLEFT", options, 1, 1)
 P.Point(loadingBar, "BOTTOMRIGHT", options, -1, 1)
 
--------------------------------------------------
--- MemoryUsage
--------------------------------------------------
---@debug@
--- local memUsage = CreateFrame("Frame", nil, cellMainFrame)
--- memUsage:SetSize(10, 10)
--- memUsage:SetPoint("LEFT", raid, "RIGHT", 5, 0)
--- memUsage.text = memUsage:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
--- memUsage.text:SetPoint("LEFT")
--- memUsage:SetScript("OnUpdate", function(self, elapsed)
---     self.elapsed = (self.elapsed or 0) + elapsed
---     if self.elapsed > 1 then
---         UpdateAddOnMemoryUsage()
---         memUsage.text:SetFormattedText("%.2fMB", GetAddOnMemoryUsage("Cell")/1024)
---         self.elapsed = 0
---     end
--- end)
---@end-debug@
 
--------------------------------------------------
--- fadeIn & fadeOut
--------------------------------------------------
 local fadingIn, fadedIn, fadingOut, fadedOut
 menuFrame.fadeIn = menuFrame:CreateAnimationGroup()
 menuFrame.fadeIn.alpha = menuFrame.fadeIn:CreateAnimation("alpha")
@@ -285,48 +188,32 @@ local function UpdateHoverFrame()
         if strfind(anchor, "LEFT$") then
             left = anchorFrame
             right = raid:IsShown() and raid or anchorFrame
-        else -- RIGHT$
+        else 
             left = raid:IsShown() and raid or anchorFrame
             right = anchorFrame
         end
-    else -- left_right
+    else 
         left, right = anchorFrame, anchorFrame
         if strfind(anchor, "^TOP") then
             top = anchorFrame
             bottom = raid:IsShown() and raid or anchorFrame
-        else -- ^BOTTOM
+        else 
             top = raid:IsShown() and raid or anchorFrame
             bottom = anchorFrame
         end
     end
 
     hoverFrame:ClearAllPoints()
-    -- hoverFrame:SetPoint("TOP", top, 0, hoverTop)
-    -- hoverFrame:SetPoint("BOTTOM", bottom, 0, hoverBottom)
-    -- hoverFrame:SetPoint("LEFT", left, hoverLeft, 0)
-    -- hoverFrame:SetPoint("RIGHT", right, hoverRight, 0)
     hoverFrame:SetPoint("TOP", top, 0, 1)
     hoverFrame:SetPoint("BOTTOM", bottom, 0, -1)
     hoverFrame:SetPoint("LEFT", left, -1, 0)
     hoverFrame:SetPoint("RIGHT", right, 1, 0)
 end
 
--------------------------------------------------
--- raid setup
--------------------------------------------------
 local tankIcon = F.GetDefaultRoleIconEscapeSequence("TANK")
 local healerIcon = F.GetDefaultRoleIconEscapeSequence("HEALER")
 local damagerIcon = F.GetDefaultRoleIconEscapeSequence("DAMAGER")
 
--- local GetGroupMemberCountsForDisplay = GetGroupMemberCountsForDisplay
--- if not GetGroupMemberCountsForDisplay then
---     GetGroupMemberCountsForDispla = function()
---         local data = GetGroupMemberCounts()
---         data.DAMAGER = data.DAMAGER + data.NOROLE --People without a role count as damager
---         data.NOROLE = 0
---         return data
---     end
--- end
 
 local function GetRaidSetupDetail(role)
     local line = "  "
@@ -385,9 +272,6 @@ function F.UpdateRaidSetup()
     end
 end
 
--------------------------------------------------
--- group type changed
--------------------------------------------------
 local function MainFrame_GroupTypeChanged(groupType)
     if groupType == "raid" then
         raid:Show()
@@ -398,25 +282,7 @@ local function MainFrame_GroupTypeChanged(groupType)
 end
 Cell.RegisterCallback("GroupTypeChanged", "MainFrame_GroupTypeChanged", MainFrame_GroupTypeChanged)
 
--------------------------------------------------
--- event
--------------------------------------------------
--- cellMainFrame:RegisterEvent("PET_BATTLE_OPENING_START")
--- cellMainFrame:RegisterEvent("PET_BATTLE_OVER")
--- cellMainFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
--- cellMainFrame:SetScript("OnEvent", function(self, event, ...)
---     if event == "PET_BATTLE_OPENING_START" then
---         cellMainFrame:Hide()
---     elseif event == "PET_BATTLE_OVER" then
---         cellMainFrame:Show()
---     -- elseif event == "PLAYER_ENTERING_WORLD" then
---     --     tools:SetFrameRef("raidMarksFrame", Cell.frames.raidMarksFrame)
---     end
--- end)
 
--------------------------------------------------
--- load & update
--------------------------------------------------
 local function UpdatePosition()
     if not Cell.vars.currentLayoutTable then return end
     local anchor = Cell.vars.currentLayoutTable["main"]["anchor"]
@@ -434,27 +300,23 @@ local function UpdatePosition()
             cellMainFrame:SetPoint("BOTTOMLEFT", anchorFrame, "TOPLEFT", 0, 4)
             P.Point(raid, "BOTTOMLEFT", options, "BOTTOMRIGHT", 1, 0)
             tooltipPoint, tooltipRelativePoint, tooltipX, tooltipY = "TOPLEFT", "BOTTOMLEFT", 0, -3
-            -- hoverTop, hoverBottom, hoverLeft, hoverRight = 5, -20, -20, 20
 
         elseif anchor == "BOTTOMRIGHT" then
             cellMainFrame:SetPoint("BOTTOMRIGHT", anchorFrame, "TOPRIGHT", 0, 4)
             P.Point(raid, "BOTTOMRIGHT", options, "BOTTOMLEFT", -1, 0)
             tooltipPoint, tooltipRelativePoint, tooltipX, tooltipY = "TOPRIGHT", "BOTTOMRIGHT", 0, -3
-            -- hoverTop, hoverBottom, hoverLeft, hoverRight = 5, -20, -20, 20
 
         elseif anchor == "TOPLEFT" then
             cellMainFrame:SetPoint("TOPLEFT", anchorFrame, "BOTTOMLEFT", 0, -4)
             P.Point(raid, "TOPLEFT", options, "TOPRIGHT", 1, 0)
             tooltipPoint, tooltipRelativePoint, tooltipX, tooltipY = "BOTTOMLEFT", "TOPLEFT", 0, 3
-            -- hoverTop, hoverBottom, hoverLeft, hoverRight = 20, -5, -20, 20
 
         elseif anchor == "TOPRIGHT" then
             cellMainFrame:SetPoint("TOPRIGHT", anchorFrame, "BOTTOMRIGHT", 0, -4)
             P.Point(raid, "TOPRIGHT", options, "TOPLEFT", -1, 0)
             tooltipPoint, tooltipRelativePoint, tooltipX, tooltipY = "BOTTOMRIGHT", "TOPRIGHT", 0, 3
-            -- hoverTop, hoverBottom, hoverLeft, hoverRight = 20, -5, -20, 20
         end
-    else -- left_right
+    else 
         P.Size(anchorFrame, 10, 20)
         P.Size(options, 10, 20)
         P.Size(raid, 10, 20)
@@ -463,25 +325,21 @@ local function UpdatePosition()
             cellMainFrame:SetPoint("BOTTOMLEFT", anchorFrame, "BOTTOMRIGHT", 4, 0)
             P.Point(raid, "BOTTOMLEFT", options, "TOPLEFT", 0, 1)
             tooltipPoint, tooltipRelativePoint, tooltipX, tooltipY = "BOTTOMRIGHT", "BOTTOMLEFT", -3, 0
-            -- hoverTop, hoverBottom, hoverLeft, hoverRight = 20, -20, -20, 5
 
         elseif anchor == "BOTTOMRIGHT" then
             cellMainFrame:SetPoint("BOTTOMRIGHT", anchorFrame, "BOTTOMLEFT", -4, 0)
             P.Point(raid, "BOTTOMRIGHT", options, "TOPRIGHT", 0, 1)
             tooltipPoint, tooltipRelativePoint, tooltipX, tooltipY = "BOTTOMLEFT", "BOTTOMRIGHT", 3, 0
-            -- hoverTop, hoverBottom, hoverLeft, hoverRight = 20, -20, -5, 20
 
         elseif anchor == "TOPLEFT" then
             cellMainFrame:SetPoint("TOPLEFT", anchorFrame, "TOPRIGHT", 4, 0)
             P.Point(raid, "TOPLEFT", options, "BOTTOMLEFT", 0, -1)
             tooltipPoint, tooltipRelativePoint, tooltipX, tooltipY = "TOPRIGHT", "TOPLEFT", -3, 0
-            -- hoverTop, hoverBottom, hoverLeft, hoverRight = 20, -20, -20, 5
 
         elseif anchor == "TOPRIGHT" then
             cellMainFrame:SetPoint("TOPRIGHT", anchorFrame, "TOPLEFT", -4, 0)
             P.Point(raid, "TOPRIGHT", options, "BOTTOMRIGHT", 0, -1)
             tooltipPoint, tooltipRelativePoint, tooltipX, tooltipY = "TOPLEFT", "TOPRIGHT", 3, 0
-            -- hoverTop, hoverBottom, hoverLeft, hoverRight = 20, -20, -5, 20
         end
     end
 
@@ -495,36 +353,17 @@ local function UpdateMenu(which)
         if CellDB["general"]["locked"] then
             options:RegisterForDrag()
             raid:RegisterForDrag()
-            -- tools:RegisterForDrag()
         else
             options:RegisterForDrag("LeftButton")
             raid:RegisterForDrag("LeftButton")
-            -- tools:RegisterForDrag("LeftButton")
         end
     end
 
     if not which or which == "fadeOut" then
         if CellDB["general"]["fadeOut"] then
             menuFrame.fadeOut:Play()
-            -- local totalElapsed = 0
-            -- menuFrame:SetScript("OnUpdate", function(self, elapsed)
-            --     totalElapsed = totalElapsed + elapsed
-            --     if totalElapsed >= 0.25 then
-            --         totalElapsed = 0
-            --         if (options:IsShown() and options:IsMouseOver(hoverTop, hoverBottom, hoverLeft, hoverRight)) or (raid:IsShown() and raid:IsMouseOver(hoverTop, hoverBottom, hoverLeft, hoverRight)) then -- mouseover
-            --             if not (fadingIn or fadedIn) then
-            --                 menuFrame.fadeIn:Play()
-            --             end
-            --         else -- mouseout
-            --             if not (fadingOut or fadedOut) then
-            --                 menuFrame.fadeOut:Play()
-            --             end
-            --         end
-            --     end
-            -- end)
         else
             menuFrame.fadeIn:Play()
-            -- menuFrame:SetScript("OnUpdate", nil)
         end
     end
 
@@ -538,7 +377,6 @@ local init
 local function MainFrame_UpdateLayout(layout, which)
     F.Log("layout", "|cffff0066UpdateLayout:|r layout:", layout, " which:", which)
 
-    -- visibility
     if Cell.vars.isHidden then
         anchorFrame:Hide()
         menuFrame:Hide()
@@ -551,7 +389,6 @@ local function MainFrame_UpdateLayout(layout, which)
     end
 
     if not init then
-        --! NOTE: a reload during pet battle prevents HEADER from CREATING CHILDs (unit buttons), this hide delay is a MUST
         RegisterStateDriver(cellMainFrame, "visibility", "[petbattle] hide; show")
         init = true
     end
@@ -566,11 +403,9 @@ local function MainFrame_UpdateLayout(layout, which)
         UpdatePosition()
     end
 
-    -- load position
     if not which then
         if not P.LoadPosition(anchorFrame, layout["main"]["position"]) then
             P.ClearPoints(anchorFrame)
-            -- no position, use default
             PixelUtil.SetPoint(anchorFrame, "TOPLEFT", CellParent, "CENTER", 1, -1)
         end
     end
@@ -580,7 +415,6 @@ Cell.RegisterCallback("UpdateLayout", "MainFrame_UpdateLayout", MainFrame_Update
 local function UpdatePixelPerfect()
     F.Log("layout", "|cffffff7fUpdatePixelPerfect")
     P.Resize(cellMainFrame)
-    -- P.Repoint(cellMainFrame)
     P.Resize(anchorFrame)
     options:UpdatePixelPerfect()
     raid:UpdatePixelPerfect()

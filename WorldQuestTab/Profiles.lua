@@ -7,20 +7,17 @@ local _profileReferenceList = {};
 local OLD_VERSION_SETTINGS_CUTOFF = 110000;
 
 local function ReferenceListSort(a, b)
-	-- Default always on top, and in case of duplicate labels
 	if (a.id == 0 or b.id == 0) then
 		return a.id < b.id;
 	end
 	
 	if(a.label:lower() == b.label:lower()) then
 		if(a.label == b.label) then
-			-- Juuuust incase
 			return a.id < b.id;
 		end
 		return a.label < b.label;
 	end
 	
-	-- Alphabetical 
 	return a.label:lower() < b.label:lower();
 end
 
@@ -61,7 +58,6 @@ local function CopyIfNil(a, b)
 	for k, v in pairs(b) do
 		local curVal = a[k];
 		if (curVal == nil) then
-			-- No value, add the default one
 			if (type(v) == "table") then
 				a[k] = CopyTable(v);
 			else
@@ -78,7 +74,6 @@ local function AddCategoryDefaults(category)
 	if (not settingsCategory) then
 		return;
 	end
-	-- In case a setting doesn't have a newer category yet
 	if (not WQT.settings[category]) then
 		WQT.settings[category] = {};
 	end
@@ -102,14 +97,12 @@ end
 
 local function ApplyVersionChanges(profile, version)
 	if (version < 110101) then
-		-- Reworded or removed features
 		WQT.db.global.fullScreenButtonPos = nil;
 		WQT.db.global.general.useLFGButtons = nil;
 		WQT.db.global.general.filterPasses = nil;
 	end
 
 	if (version < 110206) then
-		-- Changed time label to label dropdown
 		local enumPinLabel = _V:GetPinLabelEnum();
 		profile.pin.label = profile.pin.timeLabel and enumPinLabel.time or enumPinLabel.none;
 		profile.pin.timeLabel = nil;
@@ -118,7 +111,6 @@ local function ApplyVersionChanges(profile, version)
 	if (version < 110208) then
 		local enumZoneQuests = _V:GetZoneQuestsEnum();
 		profile.general.zoneQuests = profile.list.alwaysAllQuests and enumZoneQuests.expansion or enumZoneQuests.zone;
-		-- Cleanup
 		profile.general.questCounter = nil;
 		profile.list.alwaysAllQuests = nil;
 	end
@@ -176,7 +168,6 @@ function WQT_Profiles:OnLoad()
 end
 
 function WQT_Profiles:InitSettings()
-	-- Setup profiles
 	if (not WQT.db.global.profiles[0]) then
 		local profile = {
 			["name"] = DEFAULT
@@ -210,7 +201,6 @@ function WQT_Profiles:InitSettings()
 end
 
 function WQT_Profiles:GetProfiles()
-	-- Make sure names are up to date
 	for index, refProfile in ipairs(_profileReferenceList) do
 		local profile = WQT.db.global.profiles[refProfile.id];
 		if (profile) then
@@ -218,7 +208,6 @@ function WQT_Profiles:GetProfiles()
 		end
 	end
 	
-	-- Sort
 	table.sort(_profileReferenceList, ReferenceListSort);
 
 	return _profileReferenceList;
@@ -227,18 +216,15 @@ end
 function WQT_Profiles:CreateNew()
 	local id = time();
 	if (GetProfileById(id)) then
-		-- Profile for current timestamp already exists. Don't spam the bloody button
 		return;
 	end
 	
-	-- Get current settings to copy over
 	local currentSettings = WQT.db.global.profiles[WQT.db.char.activeProfile];
 
 	if (not currentSettings) then
 		return;
 	end
 	
-	-- Create new profile
 	local profile = {
 		["name"] = self:GetFirstValidProfileName()
 		,["colors"] = CopyTable(currentSettings.colors or {})
@@ -269,7 +255,6 @@ function WQT_Profiles:LoadProfileInternal(id, profile)
 	WQT.db.char.activeProfile = id;
 	WQT.settings = profile;
 	
-	-- Add defaults
 	AddCategoryDefaults("colors");
 	AddCategoryDefaults("general");
 	AddCategoryDefaults("list");
@@ -292,7 +277,6 @@ function WQT_Profiles:LoadProfileInternal(id, profile)
 		CopyIfNil(externalSettings, settings);
 	end
 	
-	-- Make sure our colors are up to date
 	WQT_Utils:LoadColors();
 end
 
@@ -308,7 +292,6 @@ function WQT_Profiles:Load(id)
 	local profile = WQT.db.global.profiles[id];
 	
 	if (not profile) then
-		-- Profile not found
 		self:LoadDefault();
 		return;
 	end
@@ -317,7 +300,6 @@ end
 
 function WQT_Profiles:Delete(id)
 	if (not id or id == 0) then
-		-- Trying to delete the default profile? That's a paddlin'
 		return;
 	end
 	
@@ -348,7 +330,7 @@ end
 
 function WQT_Profiles:GetFirstValidProfileName(baseName)
 	if(not baseName) then
-		local playerName = UnitName("player"); -- Realm still returns nill, sick
+		local playerName = UnitName("player"); 
 		local realmName = GetRealmName();
 		baseName = ITEM_SUFFIX_TEMPLATE:format(playerName, realmName);
 	end
@@ -356,7 +338,6 @@ function WQT_Profiles:GetFirstValidProfileName(baseName)
 	if (ProfileNameIsAvailable(baseName)) then
 		return baseName;
 	end
-	-- Add a number
 	local suffix = 2;
 	local combinedName = ITEM_SUFFIX_TEMPLATE:format(baseName, suffix);
 	
@@ -371,10 +352,8 @@ end
 function WQT_Profiles:ChangeActiveProfileName(newName)
 	local profileId = self:GetActiveProfileId();
 	if (not profileId or profileId == 0) then
-		-- Don't change the default profile name
 		return;
 	end
-	-- Add suffix number in case of duplicate
 	newName = WQT_Profiles:GetFirstValidProfileName(newName);
 	
 	local profile = GetProfileById(profileId);
@@ -413,7 +392,6 @@ do
 			ClearDefaults(WQT.settings[category], _V:GetDefaultSettingsCategory(category));
 		end
 
-		--External
 		local externals = WQT.settings.external;
 		for external, settings in pairs(self.externalDefaults) do
 			ClearDefaults(externals[external], settings);
@@ -431,15 +409,12 @@ do
 			profile[category]= CopyTable(_V:GetDefaultSettingsCategory(category));
 		end
 		
-		-- Make sure our colors are up to date
 		WQT_Utils:LoadColors();
 		
-		--External
 		local externals = profile.external;
 		for external, settings in pairs(self.externalDefaults) do
 			if (externals[external]) then
 				wipe(externals[external]);
-				-- The external has a direct reference to this table, so don't replace it
 				CopyIfNil(externals[external], settings);
 			end
 		end

@@ -1,4 +1,3 @@
----@class AbstractFramework
 local AF = select(2, ...)
 
 local IsSpellKnown = IsSpellKnown
@@ -9,48 +8,47 @@ local function GetGCD()
 end
 
 local INTERRUPT_SPELLS = {
-    -- true: check gcd
     WARRIOR = {
-        [6552] = false, -- 拳击
+        [6552] = false, 
     },
     PALADIN = {
-        [96231] = false, -- 责难
-        [31935] = true, -- 复仇者之盾
+        [96231] = false, 
+        [31935] = true, 
     },
     HUNTER = {
-        [187707] = false, -- 压制
+        [187707] = false, 
     },
     ROGUE = {
-        [1766] = false, -- 脚踢
+        [1766] = false, 
     },
     PRIEST = {
-        [15487] = false, -- 沉默
+        [15487] = false, 
     },
     DEATHKNIGHT = {
-        [47528] = false, -- 心灵冰冻
+        [47528] = false, 
     },
     SHAMAN = {
-        [57994] = false, -- 风剪
+        [57994] = false, 
     },
     MAGE = {
-        [2139] = false, -- 法术反制
+        [2139] = false, 
     },
     WARLOCK = {
-        [119910] = false, -- 法术封锁
-        [119914] = false, -- 巨斧投掷
+        [119910] = false, 
+        [119914] = false, 
     },
     MONK = {
-        [116705] = false, -- 切喉手
+        [116705] = false, 
     },
     DRUID = {
-        [106839] = false, -- 迎头痛击
-        [78675] = false, -- 日光术
+        [106839] = false, 
+        [78675] = false, 
     },
     DEMONHUNTER = {
-        [183752] = false, -- 瓦解
+        [183752] = false, 
     },
     EVOKER = {
-        [351338] = false, -- 镇压
+        [351338] = false, 
     },
 }
 

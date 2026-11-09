@@ -27,8 +27,8 @@ function CDDSettingsEditboxButtonControlMixin:OnLoad()
         editbox:SetTextColor(0.5, 0.5, 0.5)
     end)
 
-    self.Editbox:SetScript("OnEnterPressed", EditBox_ClearFocus)    -- 回车清楚焦点
-    self.Editbox:SetScript("OnEscapePressed", EditBox_ClearFocus)   -- ESC清除焦点
+    self.Editbox:SetScript("OnEnterPressed", EditBox_ClearFocus)    
+    self.Editbox:SetScript("OnEscapePressed", EditBox_ClearFocus)   
 
     Mixin(self.Editbox, DefaultTooltipMixin)
     

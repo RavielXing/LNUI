@@ -14,7 +14,6 @@ function ActionBarsModule:Unload()
     self.active = nil
 end
 
--- events
 function ActionBarsModule:ACTIONBAR_COUNT_UPDATED(_, count)
     self:SetBarCount(count)
 end

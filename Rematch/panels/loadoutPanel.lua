@@ -9,29 +9,25 @@ function rematch.loadoutPanel:Update()
     for i=1,3 do
         local petID,ability1,ability2,ability3,locked = C_PetJournal.GetPetLoadOutInfo(i)
 
-        self.Loadouts[i].petID = petID -- before possibly changing petID to a battle:1:x, save petIDs to loadout/pet button
+        self.Loadouts[i].petID = petID 
         self.Loadouts[i].Pet.petID = petID
         if C_PetBattles.IsInBattle() then
-            petID = "battle:1:"..i -- if in a pet battle, use the battle petID to get health updates during battle
+            petID = "battle:1:"..i 
         end
 
-        self:FillSpecial(self.Loadouts[i],self.Loadouts[i]:GetID()) -- fills back and special badge/button at top of loadout
-        self:FillLoadout(self.Loadouts[i],petID) -- fills pet, including name and pet badges
-        self.Loadouts[i].AbilityBar:FillAbilityBar(petID,ability1,ability2,ability3) -- fills abilities
-        self:FillStatusBars(self.Loadouts[i],petID) -- fills status bars
-        self:FillModelScene(self.Loadouts[i],petID) -- fills pet model
+        self:FillSpecial(self.Loadouts[i],self.Loadouts[i]:GetID()) 
+        self:FillLoadout(self.Loadouts[i],petID) 
+        self.Loadouts[i].AbilityBar:FillAbilityBar(petID,ability1,ability2,ability3) 
+        self:FillStatusBars(self.Loadouts[i],petID) 
+        self:FillModelScene(self.Loadouts[i],petID) 
 
-        -- hiding ability bar and showing requirements if slot is locked
         self.Loadouts[i].AbilityBar:SetShown(not locked)
         self.Loadouts[i].LockOverlay.RequirementsText:SetShown(locked)
         self.Loadouts[i].LockOverlay.RequirementsLink:SetShown(locked)
 
-        -- showing overlay if either journal or just this slot is locked
         local isJournalLocked = rematch.utils:IsJournalLocked()
         self.Loadouts[i].LockOverlay:SetShown(isJournalLocked or locked)
 
-        -- when slotting a pet, the loadouts are updated; if the mouse is over a loadout when that happens and the pet card
-        -- is unlocked and visible, then we need to change pets the card is showing (using the OnEnter to let focus handle it)
         if MouseIsOver(self.Loadouts[i]) and rematch.petCard.petID~=petID and not rematch.cardManager:IsCardLocked(rematch.petCard) then
             local focus = GetMouseFoci()[1]
             if focus and focus.petID then
@@ -55,7 +51,6 @@ function rematch.loadoutPanel:UpdateGlow()
     end
 end
 
--- updates background for special types (leveling, random, ignored) and handles special slot badge
 function rematch.loadoutPanel:FillSpecial(loadout,slot)
     if rematch.loadouts:IsSlotSpecial(slot) then
         local altID = rematch.loadouts:GetSlotInfo(slot)
@@ -77,7 +72,6 @@ function rematch.loadoutPanel:FillSpecial(loadout,slot)
             loadout.SpecialButton.tooltipBody = L["When this team loads, this spot will be ignored."]
             loadout.SpecialButton.Icon:SetTexCoord(0.125,0.25,0.75,0.875)
         else
-            -- normal loadout color; this shouldn't have run
             color = C.LOADOUT_COLOR_NORMAL
         end
         loadout.Back:SetDesaturated(true)
@@ -94,14 +88,12 @@ function rematch.loadoutPanel:FillSpecial(loadout,slot)
     end
 end
 
--- fills a loadout slot for the petID: type decal, notes, breed, badges, names
 function rematch.loadoutPanel:FillLoadout(loadout,petID)
     local petInfo = rematch.petInfo:Fetch(petID)
     local slot = loadout:GetID()
 
     loadout.Pet:FillPet(petID)
 
-    -- pet type decal in the topright
     if petInfo.suffix then
         loadout.TypeDecal:SetTexture("Interface\\PetBattles\\PetIcon-"..petInfo.suffix)
         loadout.TypeDecal:Show()
@@ -109,11 +101,9 @@ function rematch.loadoutPanel:FillLoadout(loadout,petID)
         loadout.TypeDecal:Hide()
     end
 
-    -- notes button in the topright
     local showNotes = not settings.HideNotesBadges and petInfo.hasNotes
     loadout.NotesButton:SetShown(showNotes)
 
-    -- breed in topright beneath notes button
     local breedXoff = -14
     if petInfo.breedName and not settings.HideBreedsLoadouts then
         loadout.Breed:SetFontObject(settings.LargerBreedText and "GameFontNormal" or "GameFontNormalSmall")
@@ -124,12 +114,10 @@ function rematch.loadoutPanel:FillLoadout(loadout,petID)
         loadout.Breed:Hide()
     end
 
-    -- badges in topright to left of notes button
     local right = showNotes and -34 or -12
     local badgesWidth = rematch.badges:AddBadges(loadout.Badges,"pets",petID,"TOPRIGHT",loadout,"TOPRIGHT",right,-24,-1)
 
     if not rematch.loadouts:IsSlotLocked(slot) then
-        -- names between pet button and notes/badges/breed
         local nameXoff = min(right,breedXoff)
         local nameYoff = -21
         loadout.PetName:SetPoint("TOPLEFT",70,nameYoff)
@@ -144,13 +132,11 @@ function rematch.loadoutPanel:FillLoadout(loadout,petID)
         else
             loadout.SpeciesName:Hide()
         end
-        -- if name+species name takes up less space than icon height, nudge it down
         if nameHeight < 46 then
             nameYoff = -21-floor((46-nameHeight)/2+0.5)+1
             loadout.PetName:SetPoint("TOPLEFT",70,nameYoff)
             loadout.PetName:SetPoint("TOPRIGHT",nameXoff,nameYoff)
         end
-        -- color the name
         if settings.ColorPetNames and petInfo.color then
             loadout.PetName:SetTextColor(petInfo.color.r,petInfo.color.g,petInfo.color.b)
         else
@@ -166,7 +152,6 @@ function rematch.loadoutPanel:FillLoadout(loadout,petID)
 
 end
 
--- unlike mini loadout, the regular loadout bars never move position; though the xp bar is still only visible for pets under 25
 function rematch.loadoutPanel:FillStatusBars(loadout,petID)
     local petInfo = rematch.petInfo:Fetch(petID)
     local showXpBar = petInfo.level and petInfo.level<25
@@ -188,7 +173,6 @@ function rematch.loadoutPanel:FillStatusBars(loadout,petID)
     end
 end
 
--- updates loadout pet model
 function rematch.loadoutPanel:FillModelScene(loadout,petID)
     local petInfo = rematch.petInfo:Fetch(petID)
     local displayID = petInfo.displayID
@@ -203,7 +187,6 @@ function rematch.loadoutPanel:FillModelScene(loadout,petID)
             local battlePetActor = loadout.ModelScene:GetActorByTag("pet")
             if battlePetActor then
                 battlePetActor:SetModelByCreatureDisplayID(displayID)
-                --battlePetActor:SetAnimationBlendOperation(LE_MODEL_BLEND_OPERATION_NONE)
             end
         end
     end
@@ -214,13 +197,12 @@ function rematch.loadoutPanel:OnShow()
     rematch.events:Register(self,"REMATCH_ABILITIES_CHANGED",self.Update)
     rematch.events:Register(self,"REMATCH_PET_PICKED_UP_ON_CURSOR",self.Update)
     rematch.events:Register(self,"REMATCH_PET_DROPPED_FROM_CURSOR",self.Update)
-    rematch.events:Register(self,"PET_BATTLE_HEALTH_CHANGED",self.Update) -- health changing during battle
-    rematch.events:Register(self,"REMATCH_TEAM_LOADED",self.REMATCH_TEAM_LOADED) -- team loaded, flash pets
+    rematch.events:Register(self,"PET_BATTLE_HEALTH_CHANGED",self.Update) 
+    rematch.events:Register(self,"REMATCH_TEAM_LOADED",self.REMATCH_TEAM_LOADED) 
     self:UpdateGlow()
 end
 
 function rematch.loadoutPanel:OnHide()
-    --self.AbilityFlyout:Hide()
     rematch.events:Unregister(self,"REMATCH_LOADOUTS_CHANGED")
     rematch.events:Unregister(self,"REMATCH_ABILITIES_CHANGED")
     rematch.events:Unregister(self,"REMATCH_PET_PICKED_UP_ON_CURSOR")
@@ -229,7 +211,6 @@ function rematch.loadoutPanel:OnHide()
     rematch.events:Unregister(self,"REMATCH_TEAM_LOADED")
 end
 
--- flashes the three loadout slots when a team finishes loading
 function rematch.loadoutPanel:REMATCH_TEAM_LOADED()
     self:Update()
     self:BlingLoadouts()
@@ -241,7 +222,6 @@ function rematch.loadoutPanel:BlingLoadouts()
     end
 end
 
---[[ script handlers for Loadout slots ]]
 
 function rematch.loadoutPanel:LoadoutOnEnter()
     self.Highlight:Show()
@@ -250,7 +230,7 @@ end
 
 function rematch.loadoutPanel:LoadoutOnLeave()
     self.Highlight:Hide()
-    if GetMouseFoci()[1]~=self.Pet then -- don't dismiss card if moving onto pet button
+    if GetMouseFoci()[1]~=self.Pet then 
         rematch.cardManager:OnLeave(rematch.petCard,self,self.petID)
     end
 end
@@ -269,15 +249,15 @@ end
 
 function rematch.loadoutPanel:LoadoutOnClick(button)
     if rematch.utils:IsJournalLocked() then
-        rematch.cardManager:OnClick(rematch.petCard,self,self.petID) -- if journal locked, only allow locking pet card
+        rematch.cardManager:OnClick(rematch.petCard,self,self.petID) 
     elseif button=="RightButton" then
         if rematch.petInfo:Fetch(self.petID).idType=="pet" then
             rematch.menus:Show("LoadoutMenu",self,{slot=self:GetID(),petID=self.petID},"cursor")
         end
     else
-        if rematch.utils:IsPetOnCursor() then -- if pet is on the cursor then drop pet into this loadout
+        if rematch.utils:IsPetOnCursor() then 
             rematch.loadoutPanel.LoadoutOnReceiveDrag(self)
-        else -- otherwise lock/unlock pet card
+        else 
             rematch.cardManager:OnClick(rematch.petCard,self,self.petID)
         end
     end
@@ -306,13 +286,12 @@ function rematch.loadoutPanel:LoadoutOnReceiveDrag()
             ClearCursor()
             rematch.loadouts:SlotPet(self:GetID(),petID)
             rematch.petCard:Hide()
-            rematch.loadoutPanel.LoadoutOnEnter(self) -- go through motions of entering since new pet here
+            rematch.loadoutPanel.LoadoutOnEnter(self) 
             PlaySound(C.SOUND_DRAG_STOP)
         end
     end
 end
 
---[[ script handlers for pet buttons within loadout slots ]]
 
 function rematch.loadoutPanel:PetOnEnter()
     self:GetParent().Highlight:Show()
@@ -344,7 +323,7 @@ end
 
 function rematch.loadoutPanel:PetOnClick(button)
     if rematch.utils:IsJournalLocked() then
-        rematch.cardManager:OnClick(rematch.petCard,self,self.petID) -- if journal locked, only allow locking pet card
+        rematch.cardManager:OnClick(rematch.petCard,self,self.petID) 
     elseif rematch.utils:IsPetOnCursor() then
         rematch.loadoutPanel.PetOnReceiveDrag(self)
     else
@@ -353,7 +332,6 @@ function rematch.loadoutPanel:PetOnClick(button)
             if button=="RightButton" then
                 rematch.menus:Show("LoadoutMenu",self,{slot=self:GetParent():GetID(),petID=self.petID},"cursor")
             elseif rematch.utils:HandleSpecialPetClicks(self.petID) then
-                -- if stone targeting or shift-clicking handled, do nothing
             else
                 C_PetJournal.PickupPet(self.petID)
             end
@@ -382,7 +360,6 @@ function rematch.loadoutPanel:PetOnReceiveDrag()
     end
 end
 
--- OnUpdate closes flyout after C.FLYOUT_OPEN_TIMER passes with mouse not on the flyout or ability that opened it
 local flyoutTimer = 0
 function rematch.loadoutPanel.AbilityFlyout:OnUpdate(elapsed)
     if self.anchoredTo and (MouseIsOver(self.anchoredTo) or MouseIsOver(self)) then
@@ -395,11 +372,10 @@ function rematch.loadoutPanel.AbilityFlyout:OnUpdate(elapsed)
     end
 end
 
---[[ script handlers for special buttons at the top of loadout slots (leveling, random, ignored) ]]
 
 function rematch.loadoutPanel:SpecialOnEnter()
     rematch.textureHighlight:Show(self.Icon)
-    rematch.tooltip:ShowSimpleTooltip(self) -- tooltip is updated in the loadout update
+    rematch.tooltip:ShowSimpleTooltip(self) 
 end
 
 function rematch.loadoutPanel:SpecialOnLeave()
@@ -425,7 +401,6 @@ function rematch.loadoutPanel:SpecialOnClick(button)
     end
 end
 
---[[ script handlers for lock in topleft corner when journal locked ]]
 
 function rematch.loadoutPanel:LockOnEnter()
     rematch.textureHighlight:Show(self)
@@ -447,7 +422,6 @@ function rematch.loadoutPanel:LockOnLeave()
     rematch.tooltip:Hide()
 end
 
--- entering the requirements link ([Battle Pet Training], [Newbie] or [Just a Pup]) for locked slots
 function rematch.loadoutPanel:RequirementsOnEnter()
     local slot = self:GetParent():GetParent():GetID()
     local _,_,spellID,achievementID = rematch.loadouts:GetSlotLockedDetails(slot)

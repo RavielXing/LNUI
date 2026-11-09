@@ -1,13 +1,7 @@
---[[------------------------------------------------------------
-文本输入框
----------------------------------------------------------------]]
 local __type = "input"
 
 local L = select(2, ...).L
 
---[[------------------------------------------------------------
-事件
----------------------------------------------------------------]]
 local function titleOnEnter(self)
     if(not self._disabled)then
         local r,g,b = self.title:GetFontObject():GetTextColor();
@@ -21,9 +15,6 @@ local function titleOnLeave(self)
     end
 end
 
---[[------------------------------------------------------------
-控件的自定义方法
----------------------------------------------------------------]]
 local methods = {}
 
 local function childOnEnter(self)
@@ -41,7 +32,7 @@ end
 local function setAgain(self) self:GetRegions():SetText(self:GetText() or "") end
 function methods:CtlLoadValue(v)
     self.edit:SetText(v or "")
-    CoreScheduleTimer(false, .1, setAgain, self.edit) --TODO: 好恶心，不知为何第一次不显示
+    CoreScheduleTimer(false, .1, setAgain, self.edit)
 end
 
 
@@ -66,7 +57,6 @@ end
 
 function methods:CtlOnSearch(text)
     CtlUpdateSearchText(self, self.title, self._cfg.text, text)
-    --TODO: 搜索选项
 end
 
 function methods:CtlPlace(parent, cfg, last)
@@ -98,9 +88,6 @@ local function confirmValue(self)
     ctl.edit:ClearFocus();
 end
 
---[[------------------------------------------------------------
-生成初始化,注意,不能返回wrapper, 反正GetChildren那里都不会使用wrapper
----------------------------------------------------------------]]
 local idx = 0
 local creator = function()
     idx = idx + 1;

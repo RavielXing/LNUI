@@ -1,22 +1,5 @@
 local _, ADDON = ...
 
--- MountJournal.MountDisplay.ModelScene:GetActorByTag("unwrapped"):SetAnimation(X)
---0=idle
---1=dying
---4=walking
---5=running
---6=lying
---13=walking backwards
---17=attack
---18=attack
---38=falling
---39=landing
---41=flying still
---42=flying forward
---94=mountspecial
---118=eat
---618=MountSelfIdle -- for isSelfMount
---636=MountSelfSpecial
 
 local helpTooltip
 local animationMenu
@@ -35,7 +18,6 @@ local function UpdateContainer()
 
     for _, button in ipairs(buttons) do
         if button:IsShown() then
-            -- ElvUI Mod
             if controlFrame.IsSkinned and not button.IsSkinned and ElvSkin then
                 ElvSkin:HandleButton(button)
                 button:Size(22)
@@ -69,19 +51,18 @@ local function HideOriginalElements()
 end
 
 local function GetAnimationsOfCurrentMount()
-    -- Look into AnimKitSegment for suiting AnimIDs. The ParentAnimKitID should only has 1 segment.
     local animations = {
         ["stand"] = 1,
-        ["walk"] = 1132, -- AnimID=4
-        ["walk_back"] = 4749, -- AnimID=13
-        ["run"] = 603, -- AnimID=5
-        ["fly_idle"] = 2015, -- AnimID=548
-        ["fly"] = 3146, --AnimID=557
+        ["walk"] = 1132, 
+        ["walk_back"] = 4749, 
+        ["run"] = 603, 
+        ["fly_idle"] = 2015, 
+        ["fly"] = 3146, 
     }
     if ADDON.isClassic then
         animations["walk_back"] = nil
         animations["fly_idle"] = nil
-        animations["fly"] = 1273 -- 556
+        animations["fly"] = 1273 
     end
 
     local mountId = ADDON.Api:GetSelected()
@@ -99,7 +80,7 @@ local function PlayAnimationByType(type)
     local animations = GetAnimationsOfCurrentMount()
     local actor = MountJournal.MountDisplay.ModelScene:GetActorByTag("unwrapped")
     if actor then
-        actor:StopAnimationKit() -- changing animation while an Animationkit runs, cancels new animation afterwards.
+        actor:StopAnimationKit() 
         actor:PlayAnimationKit(animations[type] or 1, true)
     end
 end
@@ -148,7 +129,6 @@ local function BuildControlContainer()
 end
 
 local function InitButton(button, tooltip, tooltipText)
-    -- overwrite default tooltip handling (which might cause taint)
     button:SetScript("OnEnter", function()
         button:GetParent():SetAlpha(1);
         helpTooltip:SetOwner(button, "ANCHOR_BOTTOM")
@@ -254,9 +234,8 @@ local function BuildCameraPanel()
     helpTooltip = CreateFrame("GameTooltip", "MJEDisplayHelpToolTip", container, "SharedNoHeaderTooltipTemplate")
 
     container.specialButton = BuildButton("/mountspecial")
-    container.specialButton.Icon:SetTexture("Interface/GossipFrame/CampaignGossipIcons") -- from atlas: campaignavailablequesticon
+    container.specialButton.Icon:SetTexture("Interface/GossipFrame/CampaignGossipIcons") 
     if nil == container.specialButton.Icon:GetTexture() then
-        -- fallback for classic client
         container.specialButton.Icon:SetTexture("Interface/QuestTypeIcons")
         container.specialButton.Icon:SetTexCoord(0, 0.14285714285714285714285714285714, 0.275, 0.575)
     else
@@ -266,15 +245,13 @@ local function BuildCameraPanel()
         local actor = MountJournal.MountDisplay.ModelScene:GetActorByTag("unwrapped")
         if actor then
             actor:PlayAnimationKit(1371)
-            actor:PlayAnimationKit(1371) -- animation gets sometimes canceled. second call is to enforce it.
-            ADDON.settings.ui.displayAnimation = "stand" -- back to normal stand
+            actor:PlayAnimationKit(1371) 
+            ADDON.settings.ui.displayAnimation = "stand" 
         end
     end)
 
-    -- TODO animation ids don't fit in 4.4
-    --if WOW_PROJECT_ID == WOW_PROJECT_MAINLINE then
         container.animationButton = BuildButton(ANIMATION)
-        container.animationButton.Icon:SetTexture(516779) -- Interface/HELPFRAME/ReportLagIcon-Movement.blp
+        container.animationButton.Icon:SetTexture(516779) 
         container.animationButton.Icon:SetDesaturated(true)
         container.animationButton.Icon:SetVertexColor(1, 0.8, 0)
         container.animationButton.Icon:SetSize(25,25)
@@ -288,13 +265,12 @@ local function BuildCameraPanel()
 
             ToggleDropDownMenu(1, nil, animationMenu, sender, 0, -7)
         end)
-    --end
 
     if MOUNT_JOURNAL_PLAYER and nil ~= C_CVar.GetCVar("mountJournalShowPlayer") then
         container.togglePlayerButton = BuildCheckButton(MOUNT_JOURNAL_PLAYER, nil, function(self)
             PlayerPreviewToggle.OnShow(self)
         end)
-        container.togglePlayerButton.Icon:SetTexture(386865) -- interface/friendsframe/ui-toast-toasticons.blp
+        container.togglePlayerButton.Icon:SetTexture(386865) 
         container.togglePlayerButton.Icon:SetTexCoord(0.05, 0.2, 0.6, 0.9)
         container.togglePlayerButton.Icon:SetVertexColor(1, 0.7, 0)
         container.togglePlayerButton:HookScript("OnClick", function(self)
@@ -353,7 +329,7 @@ local function BuildCameraPanel()
     container.toggleAutoRotateButton = BuildCheckButton(ADDON.L.AUTO_ROTATE, nil, function(self)
         self:SetChecked(ADDON.settings.ui.autoRotateModel)
     end)
-    container.toggleAutoRotateButton.Icon:SetTexture("Interface\\Addons\\MountJournalEnhanced\\UI\\icons\\rotate.png") -- icon could need some work :-/
+    container.toggleAutoRotateButton.Icon:SetTexture("Interface\\Addons\\MountJournalEnhanced\\UI\\icons\\rotate.png") 
     container.toggleAutoRotateButton:HookScript("OnClick", function(self)
         ADDON.settings.ui.autoRotateModel = self:GetChecked()
     end)
@@ -391,7 +367,7 @@ local function BuildCameraPanel()
         end)
     end
 
-    container:HookScript("OnShow", UpdateContainer) -- hook at OnShow instead at UpdateLayout so we are running after ElvUI
+    container:HookScript("OnShow", UpdateContainer) 
     UpdateContainer()
 end
 
@@ -400,7 +376,6 @@ ADDON.Events:RegisterCallback("loadUI", function()
     SetupModelActor()
     BuildCameraPanel()
 
-    -- fix display rotation and adds up and down as possibilities
     MountJournal.MountDisplay.ModelScene:SetScript("OnUpdate", function(self, elapsed)
         if self.activeCamera then
             local yawDirection = self.yawDirection;
@@ -449,7 +424,6 @@ end
 
 ADDON.Events:RegisterCallback("OnUpdateMountDisplay", function()
     if #buttons < 3 then
-        -- might be just bad timing, so lets delay by a frame to be sure
         C_Timer.After(0, updateVisibility)
     else
         updateVisibility()

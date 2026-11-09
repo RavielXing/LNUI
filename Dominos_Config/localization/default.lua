@@ -1,8 +1,4 @@
-﻿-------------------------------------------------------------------------------
--- Dominos Config Localization
--- English (Default)
--------------------------------------------------------------------------------
-
+﻿
 local L = LibStub("AceLocale-3.0"):NewLocale("Dominos-Config", "enUS", true)
 
 L.ActionBarBehavior = "Action Bar Behavior"
@@ -71,10 +67,10 @@ L.NumColumns = _G.HUD_EDIT_MODE_SETTING_ACTION_BAR_NUM_COLUMNS
 L.PagingDefault = _G.DEFAULT
 L.State_DRAGONRIDING = _G.GENERIC_TRAIT_FRAME_DRAGONRIDING_TITLE
 L.CustomConditions = "Macro Conditionals"
-L.FadeInDelay = "Fade In Delay (ms)"
-L.FadeInTime = "Fade In Time (ms)"
-L.FadeOutDelay = "Fade Out Delay (ms)"
-L.FadeOutTime = "Fade Out Time (ms)"
+L.FadeInDelay = "Fade In Delay (s)"
+L.FadeInTime = "Fade In Time (s)"
+L.FadeOutDelay = "Fade Out Delay (s)"
+L.FadeOutTime = "Fade Out Time (s)"
 L.LayoutRightDown = "Top Left"
 L.LayoutLeftDown = "Top Right"
 L.LayoutRightUp = "Bottom Left"
@@ -133,7 +129,6 @@ L.ThemeActionButtons = "Theme Action Buttons (Requires Reload)"
 L.ThemeActionButtonsDesc = "Applies some custom style adjustments to action buttons when enabled, and leave them untouched when not"
 L.Visibility = "Visibility"
 
--- derived translations
 L.State_ALTSHIFT = strjoin("-", ALT_KEY_TEXT, SHIFT_KEY_TEXT)
 L.State_CTRLALT = strjoin("-", CTRL_KEY_TEXT, ALT_KEY_TEXT)
 L.State_CTRLALTSHIFT = strjoin("-", CTRL_KEY_TEXT, ALT_KEY_TEXT, SHIFT_KEY_TEXT)

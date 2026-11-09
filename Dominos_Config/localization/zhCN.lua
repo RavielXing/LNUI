@@ -1,9 +1,4 @@
-﻿--[[
-	Localization_zhCN.lua
-	2008/12/4 Modified by xuxianhe@gmail.com
-    Sep 9. 2012 yaroot##gmail#com
---]]
-
+﻿
 local L = LibStub('AceLocale-3.0'):NewLocale('Dominos-Config', 'zhCN')
 if not L then return end
 
@@ -83,9 +78,8 @@ L.StickyBars = '粘附动作条'
 L.Targeting = '根据目标翻页'
 L.ThemeActionButtons = '启用动作条主题 (需要重载界面)'
 L.ThemeActionButtonsDesc = "启用时，对动作按钮应用一些自定义样式，未启用时，保持不变"
-L.Visibility = '可见性' --NOUSE
+L.Visibility = '可见性'
 
--- derived translations
 L.State_ALTSHIFT = strjoin('-', ALT_KEY_TEXT, SHIFT_KEY_TEXT)
 L.State_CTRLALT = strjoin('-', CTRL_KEY_TEXT, ALT_KEY_TEXT)
 L.State_CTRLALTSHIFT = strjoin('-', CTRL_KEY_TEXT, ALT_KEY_TEXT, SHIFT_KEY_TEXT)

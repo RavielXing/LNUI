@@ -2,9 +2,6 @@ local ADDON_NAME, ns = ...
 local L = ns.NewLocale('zhCN')
 if not L then return end
 
--------------------------------------------------------------------------------
----------------------------------- KHAZ ALGAR ---------------------------------
--------------------------------------------------------------------------------
 
 L['options_icons_delve_rewards'] = '地下堡奖励'
 L['options_icons_delve_rewards_desc'] = '在提示中显示 {location:地下堡} 的奖励。'
@@ -25,12 +22,6 @@ L['options_icons_flight_master_desc'] = '显示 {achievement:40430} 成就中 {n
 L['options_icons_worldsoul_memories'] = '世界之魂的回忆'
 L['options_icons_worldsoul_memories_desc'] = '显示 {object:世界之魂的回忆} 的奖励。'
 
-L['last_architect_note'] = '完成每日谜题以获得装饰。'
-L['neighborhood_riddle'] = '宝藏位置'
-
--------------------------------------------------------------------------------
---------------------------------- ISLE OF DORN --------------------------------
--------------------------------------------------------------------------------
 
 L['alunira_note'] = '从 {location:多恩岛} 的怪物收集10个 {item:224025} 并组合成 {item:224026} 以移除她的 {spell:451570}。'
 L['violet_hold_prisoner'] = '紫罗兰监狱囚犯'
@@ -75,9 +66,6 @@ L['aradan_note_step_4'] = '4.（{dot:Green}）跑到悬崖边并使用 {item:220
 L['aradan_note_step_5'] = '5. {npc:213428} 会认出锤子并飞下来，让你驯服它。'
 L['aradan_note_end'] = '{note:{item:220770} 在使用时不会被消耗，因此可以驯服所有5种模型变体或帮助同伴猎人。}'
 
--------------------------------------------------------------------------------
--------------------------------- RINGING DEEPS --------------------------------
--------------------------------------------------------------------------------
 
 L['forgotten_treasure_note'] = '打开附近 {object:埋藏的宝藏} 获得 {item:217960}。'
 L['kaja_cola_machine_note'] = '按以下顺序购买饮品：{item:223741} > {item:223743} > {item:223744} > {item:223742}。'
@@ -148,9 +136,6 @@ L['for_the_collective_location'] = '在建筑物顶部。使用附近的 {object
 L['options_icons_for_the_collective'] = '{achievement:40630}'
 L['options_icons_for_the_collective_desc'] = '显示 {achievement:40630} 成就中 {npc:228056} 的位置。'
 
--------------------------------------------------------------------------------
----------------------------------- HALLOWFALL ---------------------------------
--------------------------------------------------------------------------------
 
 L['arathi_loremaster_note'] = '与 {location:米雷达尔} 内的 {npc:221630} 交谈并正确回答几个问题即可获得 {item:225659}。\n\n可以在 {location:陨圣峪} 周围的书籍中找到答案。'
 L['caesper_note'] = '从 {location:陨圣峪} {location:度耐尔之仁} 的（{dot:Blue}）{npc:217645} 购买 {item:225238}。\n\n将其喂给 {npc:225948} 并跟随他找到宝藏。'
@@ -257,9 +242,6 @@ L['options_icons_fighter_desc'] = '显示 {achievement:41999} 成就中 {object:
 L['suspicious_document_label'] = '可疑的文件'
 L['suspicious_document_note'] = '打开 {object:可疑的文件} 召唤 {object:夜幕激斗} 精英。'
 
--------------------------------------------------------------------------------
----------------------------------- AZJ-KAHET ----------------------------------
--------------------------------------------------------------------------------
 
 L['options_icons_itsy_bitsy_spider'] = '{achievement:40624}'
 L['options_icons_itsy_bitsy_spider_desc'] = '显示 {achievement:40624} 成就中纺崽的位置。'
@@ -334,9 +316,6 @@ L['options_icons_back_to_the_wall_desc'] = '显示 {achievement:40620} 成就中
 L['arathi_prisoner_suffix'] = '已营救阿拉希囚犯'
 L['arathi_prisoner_note'] = '在 {wq:特别任务：些许治愈} 期间释放被蛛网包裹的 {npc:222119}。'
 
--------------------------------------------------------------------------------
------------------------------------- DELVES -----------------------------------
--------------------------------------------------------------------------------
 
 L['sturdy_chest'] = '坚固宝箱'
 L['sturdy_chest_suffix'] = '已找到坚固宝箱'
@@ -360,9 +339,6 @@ L['tuk_chest_2_note'] = '{note:仅在“逃亡的进化体”和“煎熬受害�
 L['tuk_chest_3_note'] = '{note:仅在“逃亡的进化体”和“纺丝者救援”故事变种。}'
 L['sss_chest_2_location'] = '穿过金属梁。'
 
--------------------------------------------------------------------------------
----------------------------------- SIREN ISLE ---------------------------------
--------------------------------------------------------------------------------
 
 L['the_drowned_lair_note'] = '向 {object:海妖岛指挥图} 上的 {location:沉沦之巢} 捐献 {currency:3090} 来打开这个洞穴并将出现稀有物品。'
 L['the_drain_note'] = '向 {object:海妖岛指挥图} 上的 {location:排水道} 捐献 {currency:3090} 来打开这个洞穴并将出现稀有物品。'
@@ -372,7 +348,7 @@ L['vrykul_sublabel'] = '{note:仅在岛上有 {npc:赤潮维库人} 时可用。
 L['naga_sublabel'] = '{note:仅在岛上有 {npc:娜迦} 时可用。}'
 L['pirate_sublabel'] = '{note:仅在岛上有 {npc:海盗} 时可用。}'
 
-L['storm_required'] = '需要在 {location:海妖岛} 上激活 %s 风暴。' -- %s becomes "(icon) [Seafury Tempest]"
+L['storm_required'] = '需要在 {location:海妖岛} 上激活 %s 风暴。'
 L['slaughtershell_location'] = '在整个 {location:海妖岛} 游荡。'
 
 L['within_the_forgotten_vault'] = '使用 {location:圣礼窟} 内的 {object:歌唱石板} 进入宝库。\n\n宝库包含宝藏、玩具、坐骑以及 {npc:231368}。'
@@ -404,12 +380,12 @@ L['turbulent_fragment_b'] = '在 {location:腐烂坑洞} 的洞穴中，拾取�
 L['turbulent_fragment_c'] = '拾取 {location:魂裂洞穴} 内的 {npc:库尔提拉斯人} 幽灵所持有的 {npc:234934}。'
 
 L['prismatic_snapdragon_note_start'] = '在10天的时间里，帮助拯救 {location:漂流浅滩} 中的 {npc:235216} 以获得 {item:233489}。\n\n{note:可以错过，但没有追赶机制}。'
-L['prismatic_day'] = '第%d天' -- "Day 1" or "Day 4" or "Day 7"
+L['prismatic_day'] = '第%d天'
 
-L['pris_quest_1'] = '生命线' -- 86482
-L['pris_quest_2'] = '速战速决' -- 86483
-L['pris_quest_3'] = '风卷残云' -- 86484
-L['pris_quest_4'] = '忠诚伙伴' -- 86485
+L['pris_quest_1'] = '生命线'
+L['pris_quest_2'] = '速战速决'
+L['pris_quest_3'] = '风卷残云'
+L['pris_quest_4'] = '忠诚伙伴'
 
 L['unsolved_amethyst_runelock'] = '未破解的紫晶符文锁'
 L['bilge_rat_supply_chest'] = '水鼠帮补给箱'
@@ -419,16 +395,12 @@ L['stone_carvers_scamseax_note'] = '收集 {object:光耀黄水晶}（{dot:Yello
 
 L['marmaduke_note'] = '1. 从 {location:海歌船屋} 旅馆顶层收集 {item:233027} 并将其带给 {npc:234365}。\n\n{note:{npc:234365} 在悬崖和 {location:漂流浅滩} 之间巡逻。}\n\n2. 将玩具交给它后，返回 {location:漂流浅滩} 并完成 {quest:86261} 得到 {item:233056}。'
 
--------------------------------------------------------------------------------
------------------------------- SECRETS OF AZEROTH -----------------------------
--------------------------------------------------------------------------------
 
 L['options_icons_secrets_of_azeroth'] = '艾泽拉斯之秘'
 L['options_icons_secrets_of_azeroth_desc'] = '显示 {location:艾泽拉斯之秘} 线索的位置。'
 
 L['alyx_kickoff_note'] = '与 {npc:226683} 交谈以启用新的艾泽拉斯之秘谜题。'
 
--- L['celebration_crates_label'] = '庆典箱子'
 L['celebration_crates_note'] = '找到并交还隐藏在 {location:艾泽拉斯} 中的所有 {object:庆典箱子}。'
 
 L['1_soggy_celebration_crate_note'] = '从 {location:深潜酒吧} 的 {npc:143029}（{dot:Blue}）购买 {item:225996} 并将其交给 {npc:189119} 以揭示 {item:226200}。'
@@ -448,39 +420,30 @@ L['mysterious_bones_note'] = '收集洞穴中隐藏在 {npc:71533} 后面的 {it
 
 L['crates_found'] = '已找到箱子'
 
--------------------------------------------------------------------------------
--------------------------------- RATT'S REVENGE -------------------------------
--------------------------------------------------------------------------------
 
 L['options_icons_ratts_revenge'] = '{achievement:40967}'
 L['options_icons_ratts_revenge_desc'] = '显示 {achievement:40967} 成就中秘密的位置。'
 
--- INERT PECULIAR KEY
 L['inert_peculiar_key_note'] = '藏在巨大的中空树干里板条箱后面。\n\n{note:下一个位置：}\n如果 {bug:*没有*} {item:228938}，请前往 {location:卡兹阿加} 的 {location:多恩诺嘉尔}。\n\n如果 |cFF00FF00*有*|r {item:228938}，请前往 {location:东部王国} 的 {location:逆风小径}。'
 
--- PECULIAR GEM
 L['carefully_penned_note'] = '佩戴 {title:侦探} 头衔与 {npc:230042} 交谈以接受 {quest:84684}。\n\n{note:下一个位置：}{location:艾基-卡赫特}'
 L['unfinished_note'] = '在 {location:渊行者小径} 的一个小洞穴中，周围是一圈 {npc:229596}。\n\n{note:下一个位置：}{location:千丝之城}'
 L['hastily_scrawled_note'] = '在能高高俯瞰 {location:千丝之城} 的岩壁上。\n\n{note:下一个位置：}{location:陨圣峪}'
 L['water_resistant_note'] = '在 {location:艾基-卡赫特} 和 {location:陨圣峪} 之间悬崖高处的隐秘湖泊中心。\n\n{note:下一个位置：}{location:艾基-卡赫特} 的 {location:菲琳之迈}'
 L['peculiar_gem_note'] = '到达 {location:沃什柱巢}，穿过山洞内隐藏的洞口。\n\n{note:洞口隐藏在墙壁上，需要巧妙跳跃。}\n\n接近 {npc:233550}，她会逃跑并丢下 {item:228938}。\n\n{note:下一个位置：}\n如果 {bug:*没有*} {item:228941}，请前往 {location:卡利姆多} 的 {location:安戈洛环形山}。\n\n如果 |cFF00FF00有|r {item:228941}，请前往 {location:东部王国} 的 {location:逆风小径}。'
 
--- KARAZHAN CATACOMBS
 L['karazhan_catacombs_label'] = '卡拉赞墓穴'
 L['karazhan_catacombs_entrance_note'] = '从 {location:卡利姆多} 的 {location:安格洛环形山} 开始收集 {item:228941}\n\n从 {location:卡兹阿加} 的 {location:多恩诺嘉尔} 开始收集 {item:228938}\n\n将宝石和钥匙组合成 {item:44124}。\n\n将 {item:44124} 放入包中并激活 {item:208092}，接近大门即可看到一个红色的副本入口。'
 
--- ORB 1
 L['orb_1_label'] = '1号球'
 L['orb_1_note'] = '在每个涉及 {npc:228249} 的位置使用 {item:208092}，获得3层 {spell:153715} 中的1层。'
 L['orb_1_locations'] = '1. {location:卡利姆多} 的 {location:北贫瘠之地}\n2. {location:德拉诺} 的 {location:纳格兰}\n3. {location:暗影界} 的 {location:玛卓克萨斯}'
 L['humble_monument'] = '不起眼的纪念碑'
 L['olgra_location'] = '{note:位置根据 {quest:35170} 的完成情况而改变。}'
 
--- ORB 2
 L['orb_2_label'] = '2号球'
 L['orb_2_note'] = '站在 {npc:153297} 旁边，使用 {npc:147393} 的以下礼物任意一个：\n\n{item:168123}\n{item:175140}\n{item:168004}\n\n召唤 {item:49912} 并使用以下服装任意一个：\n\n{item:229413}\n{item:116812}\n\n输入 {emote:/祈祷}、{emote:/pray} 表情并等待得到 {item:53156}。\n\n{note:周围的其他玩家完成以上步骤也可获得 {item:53156}。}\n\n返回 {location:卡拉赞墓穴} 并使用钥匙打开带有喷泉的房间的两扇门。'
 
--- ORB 3
 L['orb_3_label'] = '3号球'
 
 L['astral_soup_label'] = '星界暖汤'
@@ -508,20 +471,17 @@ L['slot_machine_note_d'] = '{location:欧恩哈拉平原} 的 {npc:186650}\n'
 L['slot_machine_note_e'] = '{object:代码}：777、77777 或 7777777'
 L['slot_machine_vendor_note'] = '为 {object:“试试手气！”游戏机} 购买这些物品。'
 
--- ORB 4
 L['orb_4_label'] = '4号球'
 L['vashti_note'] = '从 {npc:91079} 购买 {item:228987}，花费 %s。'
 L['uthers_tomb_label'] = '乌瑟尔之墓'
 L['uthers_tomb_note'] = '在 {location:西瘟疫之地} 的 {location:乌瑟尔之墓} 召唤一个 {npc:11859}。\n\n使用 {location:阿苏纳} 的 {npc:91079} 出售的 {item:228987} 或让术士使用 {spell:342601}。\n\n一旦你死亡并复活，请阅读隐藏的涂鸦。\n\n{note:只要 {npc:11859} 活着，涂鸦就会一直存在，所以不要杀死它！}'
 
--- ORB 5
 L['orb_5_label'] = '5号球'
 L['jeremy_feasel_note'] = '{npc:232048} 隐藏在 {location:永恒岛} 的 {location:孤魂岩洞} 中。\n\n仅使用来自过去解密的战斗宠物在宠物战斗中击败 {npc:232048}。%s\n\n获胜后，完成 {quest:84781} 以获得 {item:228995}。\n\n现在可以去找 {location:藏宝海湾} 的 {npc:230310}。'
 L['zarhym_note'] = '与洞穴内的 {npc:71876} 交谈，进入灵魂位面。'
 L['pointless_treasure_salesman_location'] = '隐藏于 {location:加尼罗哨站} 的地精雕像内。'
 L['pointless_treasure_salesman_note'] = '购买 {item:228996}：'
 
--- ORB 6
 L['orb_6_label'] = '6号球'
 L['blood_altar_label'] = '鲜血祭坛'
 L['corrupt_altar_label'] = '腐蚀祭坛'
@@ -539,7 +499,6 @@ L['void_altar_note'] = '{object:%s}：{pet:1234}，{pet:2434}，或 {pet:4543}\n
 L['chest_of_acquisitions_label'] = '收获宝箱'
 L['chest_of_acquisitions_note'] = '1. 安抚 {location:北荆棘谷} 的 {location:祖尔格拉布} 祭坛上的所有灵魂。\n\n2. 装备 {item:228966} 并拾取 {object:收藏品宝箱} 以获得 {item:229007}。'
 
--- Orb 7
 L['orb_7_label'] = '7号球'
 L['orb_7_summary'] = '1. 从 {location:阿苏纳} 的 {location:守望岛} 开始。\n\n2. 使用岛上各式各样的 {object:看守者猫头鹰} 雕像增强您的 {pet:1716} 的能力。\n\n3. 进入 {location:守望者地窟} 并击败首领以揭开秘密 {item:229046}。\n\n4. 使用 {item:229046} 开始具有挑战性的逻辑谜题并最终揭开一个装有 {item:229054} 的宝箱。'
 
@@ -550,7 +509,6 @@ L['owl_of_the_watchers_note'] = '{note:每次只能激活3个雕像。}\n\n站�
 L['sentry_statue_note'] = '1. 击败 {npc:95885} 以打开 {location:暗夜大厅} 内的秘密房间。\n\n2. 击败其余首领，包括 {npc:95888}。\n\n3. 将 {spell:204481} 和 {pet:1716} 带回秘密房间将出现 {item:229046}。\n\n4. 将 {item:229046} 带到 {npc:95887} 房间。'
 L['sentry_note'] = '1. 将 {item:229046} 放在入口处将出现 {npc:109300}。\n\n2. 与 {npc:109300} 互动以开始解谜。目标是将所有 {npc:98082} 放入地板。\n\n3. 完成后，拾取 {object:守望者的珍宝} 获得 {item:229054}。'
 
--- Orb 8
 L['orb_8_label'] = '8号球'
 
 L['enigma_machine_label'] = '谜之机械'
@@ -571,14 +529,10 @@ L['rats_label'] = '老鼠'
 L['lock_label'] = '锁定 %d'
 L['code_label'] = '将 %d 个雕像置于 %s'
 
--- Orb 9
 L['orb_9_label'] = '9号球'
 
 L['ak_decryption_console_note'] = '回到隐藏的洞穴，入口位于 {location:艾基-卡赫特} 的 {location:沃什柱巢} 洞穴内。\n\n装备 {item:228966} 将揭示一个隐藏的平台。\n\n目标为 {npc:230383} 并使用 {item:228996} 到达那里。输入密码解锁并打开 {object:加密的宝箱} 从中获得 {item:229348}。\n\n{object:密码}：84847078'
 
--------------------------------------------------------------------------------
----------------------------------- UNDERMINE ----------------------------------
--------------------------------------------------------------------------------
 
 L['requires_ally'] = '{note:必须与 |cFFFFFF00{faction:%d}|r 结盟。}'
 L['complete_event'] = '与 {npc:%d} 交谈并完成事件以召唤。'
@@ -655,9 +609,6 @@ L['blazefeather_peacock_note'] = '完成 {quest:83421} 任务线后，与 {npc:2
 L['radioactive_subject_note'] = '使用附近的管道和 {item:237276}、{item:109076}、{item:231099} 或其他跳跃谜题技巧，到达 {location:罐缸工坊} 的 {location:热砂试验室} 建筑屋顶。'
 L['george_the_big_pinch_note'] = '快速点击所有5个 {npc:238189} 以获得 {spell:1219679}，并允许驯服 {npc:233938}。'
 
--------------------------------------------------------------------------------
------------------------------------ K'ARESH -----------------------------------
--------------------------------------------------------------------------------
 
 L['options_icons_karesh_lore_hunter'] = '{achievement:60890}'
 L['options_icons_karesh_lore_hunter_desc'] = '显示 {achievement:60890} 成就中剧情物品的位置。'

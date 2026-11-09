@@ -1,4 +1,3 @@
----@class AbstractFramework
 local AF = select(2, ...)
 
 local BNGetInfo = BNGetInfo
@@ -15,27 +14,14 @@ local GetAutoCompleteRealms = GetAutoCompleteRealms
 local GetSpecialization = C_SpecializationInfo.GetSpecialization
 local GetSpecializationInfo = C_SpecializationInfo.GetSpecializationInfo
 
----------------------------------------------------------------------
--- UnitClassBase --! fix wrong class for AI
----------------------------------------------------------------------
----@param unit string
----@return string classFileName
----@return string classID
 function AF.UnitClassBase(unit)
     return select(2, UnitClass(unit))
 end
 
----------------------------------------------------------------------
--- player info
----------------------------------------------------------------------
 AF.player = {}
 AF.player.localizedClass, AF.player.class, AF.player.classID = UnitClass("player")
 
---* AF_PLAYER_DATA_UPDATE
--- payload: isLogin boolean, if true, this is the first time the player data is loaded
 
---* AF_PLAYER_SPEC_UPDATE
--- payload: newSpecID number, lastSpecID number
 
 local function PLAYER_LOGIN()
     local battleTag = select(2, BNGetInfo())
@@ -56,7 +42,6 @@ local function PLAYER_LOGIN()
         AF.player.specID, AF.player.specName, _, AF.player.specIcon, AF.player.specRole = GetSpecializationInfo(AF.player.specIndex)
     end
 
-    -- connected realms
     AF.connectedRealms = AF.TransposeTable(GetAutoCompleteRealms())
     AF.connectedRealms[AF.player.normalizedRealm] = true
 
@@ -79,4 +64,3 @@ if AF.isRetail or AF.isMists then
     AF.CreateBasicEventHandler(AF.GetDelayedInvoker(0.1, UpdateSpecData), "ACTIVE_TALENT_GROUP_CHANGED", "PLAYER_SPECIALIZATION_CHANGED")
 end
 
--- TODO: level, sex ... changed

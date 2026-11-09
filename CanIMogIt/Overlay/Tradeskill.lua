@@ -1,10 +1,6 @@
--- Overlay for the crafting windows.
 
 local scrollFrame = nil
 
-----------------------------
--- UpdateIcon functions   --
-----------------------------
 
 local function string_starts(String,Start)
     String = String or ""
@@ -37,19 +33,10 @@ function CIMI_UpdateTradeSkillIcons(_, elapsed)
 end
 
 
-------------------------
--- Function hooks     --
-------------------------
 
 
-----------------------------
--- Begin adding to frames --
-----------------------------
 
 
-------------------------
--- Event functions    --
-------------------------
 
 
 local function TradeSkillEvents(event, addonName)

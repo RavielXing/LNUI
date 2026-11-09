@@ -1,7 +1,7 @@
 local _, ADDON = ...
 
 local MACRO_NAME = "MJE: Random Mount"
-local MACRO_BODY = "/cancelform [nocombat,noknown:15473]\n".. -- don't cancel Shadowform
+local MACRO_BODY = "/cancelform [nocombat,noknown:15473]\n".. 
         "/run C_MountJournal.SummonByID(0)"
 local MACRO_ICON = "achievement_guildperk_mountup"
 
@@ -22,7 +22,6 @@ ADDON.Events:RegisterCallback("loadUI", function()
         button:RegisterForDrag("LeftButton")
         button:HookScript("OnEnter", function(self)
             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-            --GameTooltip:SetMountBySpellID(150544); -- spell does not yet exist in Cataclysm
             GameTooltip_SetTitle(GameTooltip, MOUNT_JOURNAL_SUMMON_RANDOM_FAVORITE_MOUNT)
             GameTooltip_AddInstructionLine(GameTooltip, ADDON.Api:GetKeyBindingString("CLICK MJE_RandomFavoredMount:LeftButton"))
             GameTooltip:Show()

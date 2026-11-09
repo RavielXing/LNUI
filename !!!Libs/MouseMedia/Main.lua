@@ -1,4 +1,3 @@
----@class addonTableMouseMedia
 local addonName = ...
 
 local prefix = "Interface/AddOns/"
@@ -94,7 +93,6 @@ local BarMasks = {
   ["MM: 7px"] = {file = prefix .. "Assets/%s/BarBorders/bold-square-mask.png", width = 20, height = 20, has4k = true},
   ["MM: 4px"] = {file = prefix .. "Assets/%s/BarBorders/slight-square-mask.png", width = 20, height = 20, has4k = true},
   ["MM: 2px"] = {file = prefix .. "Assets/%s/BarBorders/thin-square-mask.png", width = 20, height = 20, has4k = true},
-  --["1px"] = {file = prefix .. "Assets/%s/BarBorders/1px-square-mask.png", width = 20, height = 20, has4k = true, margin = 0.3},
 
   ["MM: Round Bold"] = {file = prefix .. "Assets/%s/BarBorders/round-square-mask.png", width = 48, height = 48, has4k = true, margin = 0.48},
   ["MM: Round Medium"] = {file = prefix .. "Assets/%s/BarBorders/round-slight-square-mask.png", width = 48, height = 48, has4k = true, margin = 0.48},

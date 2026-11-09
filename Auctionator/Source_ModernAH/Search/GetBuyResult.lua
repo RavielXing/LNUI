@@ -7,7 +7,7 @@ function Auctionator.Search.GetBuyItemResult(resultInfo)
     owners = resultInfo.owners,
     totalNumberOfOwners = resultInfo.totalNumberOfOwners,
     otherSellers = Auctionator.Utilities.StringJoin(resultInfo.owners, PLAYER_LIST_DELIMITER),
-    timeLeft = resultInfo.timeLeft, --Used in sorting and the vanilla AH tooltip code
+    timeLeft = resultInfo.timeLeft,
     timeLeftPretty = Auctionator.Utilities.FormatTimeLeftBand(resultInfo.timeLeft),
     quantity = resultInfo.quantity,
     quantityFormatted = FormatLargeNumber(resultInfo.quantity),

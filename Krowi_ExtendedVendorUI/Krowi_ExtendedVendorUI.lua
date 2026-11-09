@@ -1,50 +1,44 @@
 local ADDON_NAME = ...
 
-------------------------------- 可调参数 -------------------------------------
-local DEFAULT_ROWS     = 5   -- 默认行数：3 列 × 5 行 = 15 件/页
-local MIN_ROWS         = 4   -- 最小行数（数据钳制下限）
-local MAX_ROWS         = 7   -- 最大行数（7 行 × 6 列 = 42 件/页，与 MAX_SLOTS 对应）
-local TOGGLE_ROWS      = { 4, 5, 6, 7 }  -- 设置菜单中可切换的行数集合：4 / 5 / 6 / 7
-local DEFAULT_COLUMNS  = 3   -- 默认列数：3 列 × 5 行 = 15 件/页
-local MIN_COLUMNS      = 2   -- 最小列数（数据钳制下限，2 列即暴雪原生）
-local MAX_COLUMNS      = 6   -- 最大列数（数据钳制上限）
-local TOGGLE_COLUMNS   = { 3, 4, 5, 6 }  -- 设置菜单中可切换的列数集合：3 / 4 / 5 / 6
-local BUYBACK_ROWS     = 6   -- 回购页行数（暴雪原生 6 行 × 2 列 = 12 件）
-local BUYBACK_ROW_GAP  = 15  -- 回购页行间距（暴雪原生值）
-local BUYBACK_X_BY_COLUMNS = {   -- 回购按钮 X 偏移（可调参数，键 = 列数）
-	[3] = 90,   -- 3 列
-	[4] = 190,  -- 4 列
-	[5] = 290,  -- 5 列
-	[6] = 390,  -- 6 列
+local DEFAULT_ROWS     = 5   
+local MIN_ROWS         = 4   
+local MAX_ROWS         = 7   
+local TOGGLE_ROWS      = { 4, 5, 6, 7 }  
+local DEFAULT_COLUMNS  = 3   
+local MIN_COLUMNS      = 2   
+local MAX_COLUMNS      = 6   
+local TOGGLE_COLUMNS   = { 3, 4, 5, 6 }  
+local BUYBACK_ROWS     = 6   
+local BUYBACK_ROW_GAP  = 15  
+local BUYBACK_X_BY_COLUMNS = {   
+	[3] = 90,   
+	[4] = 190,  
+	[5] = 290,  
+	[6] = 390,  
 }
-local BUYBACK_X_STEP       = 100 -- 未在上表列出的列数按 90 + (列数-3)×步长 外推（可调）
+local BUYBACK_X_STEP       = 100 
 
 local RESET_FILTER_ON_OPEN = false
 
--- ===== 翻页控件位置（◀ 页数 x/x ▶ 一体式） =====
-local PAGING_X_OFFSET = -40  -- 页数文字距内容框右缘的水平偏移（负数=向左，0=贴右缘）
-local PAGING_Y_OFFSET = 90   -- 翻页组距窗体底部的垂直距离（像素，越小越靠下）
+local PAGING_X_OFFSET = -40  
+local PAGING_Y_OFFSET = 90   
 
--- ===== 操作按钮 =====
-local ACTION_BTN_START_X = 8    -- 第一个按钮距 MerchantFrame 左边距
-local ACTION_BTN_WIDTH   = 32   -- 每个按钮的占位宽度（按钮实际尺寸若不同，调这里即可改变按钮间距）
-local ACTION_BTN_GAP     = 4    -- 按钮之间的水平间距
-local ACTION_BTN_BOTTOM_Y = 33  -- 按钮距 MerchantFrame 底部的垂直偏移（正值=向上，即按钮底边距底部 28px）
--- ==========================================================================
+local ACTION_BTN_START_X = 8    
+local ACTION_BTN_WIDTH   = 32   
+local ACTION_BTN_GAP     = 4    
+local ACTION_BTN_BOTTOM_Y = 33  
 
-local MAX_SLOTS        = MAX_COLUMNS * MAX_ROWS   -- 最多需要创建 42 个物品槽（6 列 × 7 行）
+local MAX_SLOTS        = MAX_COLUMNS * MAX_ROWS   
 
-------------------------------- 仅显示筛选常量 ---------------------------------
-local FILTER_ALL        = 0          -- 全部（与暴雪 LE_LOOT_FILTER_ALL 一致）
-local FILTER_PETS       = 101        -- 宠物
-local FILTER_MOUNTS     = 102        -- 坐骑
-local FILTER_TOYS       = 103        -- 玩具
-local FILTER_TRANSMOG   = 104        -- 外观（物品外观 + 外观套装/家具/军械库 合并为一类）
-local FILTER_RECIPES    = 105        -- 配方
-local FILTER_ILLUSIONS  = 107        -- 幻象
-local FILTER_HOUSING    = 108        -- 住宅装饰
+local FILTER_ALL        = 0          
+local FILTER_PETS       = 101        
+local FILTER_MOUNTS     = 102        
+local FILTER_TOYS       = 103        
+local FILTER_TRANSMOG   = 104        
+local FILTER_RECIPES    = 105        
+local FILTER_ILLUSIONS  = 107        
+local FILTER_HOUSING    = 108        
 
--- 设置菜单里"仅显示"分类的显示顺序
 local FILTER_ORDER = {
 	FILTER_PETS,
 	FILTER_MOUNTS,
@@ -107,35 +101,34 @@ local function GetFilterName(value)
 	return FILTER_NAMES_LOCALE[value] or FILTER_NAMES_LOCALE[FILTER_ALL]
 end
 
-------------------------------- 运行时状态 -----------------------------------
 local geom = {
-	itemWidth   = 153,   -- MerchantItemTemplate 的宽
-	itemHeight  = 44,    -- MerchantItemTemplate 的高
-	columnGap   = 12,    -- 列间距
-	rowGap      = 8,     -- 商人页行间距
-	originX     = 11,    -- 物品 1 的 TOPLEFT 相对 MerchantFrame 的 X
-	originY     = -69,   -- 物品 1 的 TOPLEFT 相对 MerchantFrame 的 Y
-	frameWidth  = 336,   -- MerchantFrame 原生宽度
-	frameHeight = 460,   -- MerchantFrame 原生高度（运行时实测）
-	borderWidth = 334,   -- MerchantFrameBottomLeftBorder 原生宽度
-	rightMargin = 7,     -- 最右一列到窗体右边距
+	itemWidth   = 153,   
+	itemHeight  = 44,    
+	columnGap   = 12,    
+	rowGap      = 8,     
+	originX     = 11,    
+	originY     = -69,   
+	frameWidth  = 336,   
+	frameHeight = 460,   
+	borderWidth = 334,   
+	rightMargin = 7,     
 }
 
 local columns     = DEFAULT_COLUMNS
 local rows        = DEFAULT_ROWS
 local db          = nil
 local initialized = false
-local filter      = FILTER_ALL   -- 当前"仅显示"分类
-local hideCollected = {}         -- 隐藏已收集：key=分类(FILTER_*)，true=隐藏该分类已收集物品（可多选）
-local page        = 1            -- 筛选后列表的当前页
-local filteredIndices = {}       -- 通过筛选的商人真实索引
-local ownSlots    = {}           -- 本插件自建的商人物品槽
+local filter      = FILTER_ALL   
+local hideCollected = {}         
+local page        = 1            
+local filteredIndices = {}       
+local ownSlots    = {}           
 local ownPrevButton, ownNextButton, ownPageText = nil, nil, nil
 local settingsButton = nil
-local UpdateMerchantTab = nil    -- 前向声明，在下方"商人页布局"区赋值
-local SetFilter = nil            -- 前向声明，在下方"设置按钮"区赋值
-local SetColumns = nil           -- 前向声明，在下方"初始化"区赋值
-local SetRows = nil              -- 前向声明，在下方"初始化"区赋值
+local UpdateMerchantTab = nil    
+local SetFilter = nil            
+local SetColumns = nil           
+local SetRows = nil              
 
 local refreshFrame = CreateFrame("Frame")
 refreshFrame:SetScript("OnEvent", function(self)
@@ -169,7 +162,6 @@ local function ClampRows(value)
 	return value
 end
 
-------------------------------- 基础工具 -------------------------------------
 local function GetItemSlot(index)
 	return _G["MerchantItem" .. index]
 end
@@ -261,7 +253,6 @@ local function PlaceSlot(slot, column, row, stepX, stepY)
 		geom.originY - (row - 1) * stepY)
 end
 
-------------------------------- 物品槽绘制 -----------------------------
 local MAX_MONEY_DISPLAY_WIDTH = 120
 
 local function UpdateAltCurrency(slot, index, canAfford)
@@ -451,7 +442,6 @@ local function DrawSlot(slot, index)
 	Tint(slot, info.numAvailable, isKnownHeirloom, tintRed)
 end
 
-------------------------------- 仅显示分类判断 --------------------------
 local function IsPet(itemId)
 	if itemId == 22200 or itemId == 22235 then
 		return false
@@ -511,7 +501,6 @@ local function IsHousing(itemId)
 	return classId == Enum.ItemClass.Housing
 end
 
-------------------------------- 已收集判断 ----------------------------------
 local function IsItemCollected(itemId, itemLink, category)
 	if category == FILTER_PETS then
 		local speciesID = select(13, C_PetJournal.GetPetInfoByItemID(itemId))
@@ -611,7 +600,6 @@ local function ClampFilter(value)
 	return FILTER_ALL
 end
 
-------------------------------- 筛选列表与分页 --------------------------
 local function GetOwnSlot(index)
 	local slot = ownSlots[index]
 	if slot then return slot end
@@ -795,15 +783,14 @@ local function CreatePaging()
 	end)
 end
 
-------------------------------- 固定操作按钮位置 -----------------------
 local KNOWN_ACTION_BTNS = {
-	"MerchantRepairItemButton",   -- 修理一件
-	"MerchantRepairAllButton",    -- 修理所有（个人金币）
+	"MerchantRepairItemButton",   
+	"MerchantRepairAllButton",    
 	"MerchantRepairGuildButton",
 	"MerchantGuildRepairButton",
 	"GuildRepairButton",
 	"MerchantRepairAllGuildButton",
-	"MerchantSellAllJunkButton",  -- 出售所有垃圾
+	"MerchantSellAllJunkButton",  
 }
 
 local function CollectActionButtons()
@@ -860,7 +847,6 @@ local function FixEmptyCurrencyInset()
 	end
 end
 
-------------------------------- 商人页布局 -----------------------------------
 local function HideBlizzardMerchantUI()
 	for i = 1, MERCHANT_ITEMS_PER_PAGE do
 		local slot = GetItemSlot(i)
@@ -899,7 +885,6 @@ UpdateMerchantTab = function()
 	if settingsButton then settingsButton:Show() end
 end
 
-------------------------------- 回购页布局 -----------------------------------
 local function LayoutBuybackPage()
 	_G.MERCHANT_ITEMS_PER_PAGE = 15
 
@@ -925,7 +910,6 @@ local function LayoutBuybackPage()
 	FixActionButtons()
 end
 
-------------------------------- 设置按钮 -------------------------------
 local function UpdateSettingsButton()
 	if settingsButton then
 		settingsButton:OverrideText(SETTINGS_STRINGS.OnlyShow .. "：" .. GetFilterName(filter))
@@ -1055,7 +1039,6 @@ SetHideCollected = function(category, enabled)
 	end
 end
 
-------------------------------- 初始化 ---------------------------------------
 local function SetItemsPerPage()
 	local wanted = columns * rows
 	if _G.MERCHANT_ITEMS_PER_PAGE ~= wanted then
@@ -1137,7 +1120,6 @@ local function Initialize()
 	end)
 end
 
-------------------------------- 事件 -----------------------------------------
 local eventFrame = CreateFrame("Frame")
 eventFrame:RegisterEvent("ADDON_LOADED")
 eventFrame:RegisterEvent("PLAYER_LOGIN")

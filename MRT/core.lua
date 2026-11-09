@@ -1,23 +1,22 @@
---	11.10.2026
 
 local GlobalAddonName, MRT = ...
 
 MRT.V = 5335
 MRT.T = "R"
 
-MRT.Slash = {}			--> функции вызова из коммандной строки
-MRT.OnAddonMessage = {}	--> внутренние сообщения аддона
-MRT.MiniMapMenu = {}		--> изменение меню кнопки на миникарте
-MRT.Modules = {}		--> список всех модулей
-MRT.ModulesLoaded = {}		--> список загруженных модулей [для Dev & Advanced]
+MRT.Slash = {}			
+MRT.OnAddonMessage = {}	
+MRT.MiniMapMenu = {}		
+MRT.Modules = {}		
+MRT.ModulesLoaded = {}		
 MRT.ModulesOptions = {}
-MRT.Classic = {}		--> функции для работы на классик клиенте
+MRT.Classic = {}		
 MRT.Debug = {}
 MRT.RaidVersions = {}
 MRT.Temp = {}
 MRT.Profiling = {}
 
-MRT.A = {}			--> ссылки на все модули
+MRT.A = {}			
 MRT.F = {}
 
 MRT.msg_prefix = {
@@ -27,10 +26,9 @@ MRT.msg_prefix = {
 	MRTADDG = true,	MRTADDH = true,	MRTADDI = true,
 }
 
-MRT.L = {}			--> локализация
+MRT.L = {}			
 MRT.locale = GetLocale()
 
----------------> Version <---------------
 do
 	local version, buildVersion, buildDate, uiVersion = GetBuildInfo()
 	
@@ -79,7 +77,6 @@ elseif MRT.clientVersion < 70000 then
 elseif MRT.clientVersion >= 120000 then
 	MRT.isMN = true
 end
--------------> smart DB <-------------
 MRT.SDB = {}
 
 do
@@ -91,9 +88,7 @@ do
 	MRT.SDB.charName = charName
 	MRT.SDB.charLevel = UnitLevel'player'
 end
--------------> global DB <------------
 MRT.GDB = {}
--------------> upvalues <-------------
 local pcall, unpack, pairs, coroutine, assert, next, type = pcall, unpack, pairs, coroutine, assert, next, type
 local GetTime, CombatLogGetCurrentEventInfo = GetTime, CombatLogGetCurrentEventInfo
 local SendAddonMessage, strsplit, tremove, Ambiguate = C_ChatInfo.SendAddonMessage, strsplit, tremove, Ambiguate
@@ -110,17 +105,14 @@ end
 
 MRT.NULLfunc = function() end
 MRT.NULL = {}
----------------> Modules <---------------
 MRT.mod = {}
 
 do
 	local function mod_LoadOptions(this)
 		this:SetScript("OnShow",nil)
-		--local t,c = debugprofilestop(),collectgarbage("count")	
 		if this.Load then
 			this:Load()
 		end
-		--local newc,newt = collectgarbage("count"),debugprofilestop() print(this.moduleName,'options',newc - c,newt - t)
 		this.Load = nil
 		MRT.F.dprint(this.moduleName.."'s options loaded")
 		this.isLoaded = true
@@ -162,7 +154,7 @@ do
 		self.main.events = {}
 		self.main:SetScript("OnEvent",MRT.mod.Event)
 		
-		self.main.ADDON_LOADED = MRT.NULLfunc	--Prevent error for modules without it, not really needed
+		self.main.ADDON_LOADED = MRT.NULLfunc	
 		
 		if MRT.T == "D" or MRT.T == "DU" then
 			self.main.eventsCounter = {}
@@ -300,7 +292,6 @@ function MRT.mod:RegisterEvents(...)
 				pcall(self.main.RegisterEvent,self.main,event)
 			end
 		elseif MRT.isMN then
-			--skip
 		elseif self.CLEUNotInList then
 			if not self.CLEU then self.CLEU = CreateFrame("Frame") end
 			self.CLEU:SetScript("OnEvent",self.main.COMBAT_LOG_EVENT_UNFILTERED)
@@ -408,7 +399,6 @@ do
 	end
 end
 
----------------> Profiling <---------------
 
 local profilingTicker
 function MRT.F:StartProfiling()
@@ -521,7 +511,6 @@ function MRT.F:LiveProfiling()
 end
 
 
----------------> Mods <---------------
 
 do
 	local function TimerFunc(self)
@@ -542,7 +531,6 @@ do
 		local tf = isProfiling and TimerFuncProfiling or TimerFunc
 		if delay > 0 then
 			self = C_Timer_NewTicker(delay,tf,1)
-			-- Avoid C_Timer.NewTimer here cuz it runs ticker with 1 iteration anyway
 		else
 			self = C_Timer_NewTicker(-delay,tf)
 		end
@@ -582,7 +570,6 @@ do
 	end
 end
 
------------> Coroutinies <------------
 
 MRT.Coroutinies = {}
 local coroutineFrame
@@ -602,16 +589,13 @@ function MRT.F:AddCoroutine(func, errorHandler, disableInCombat)
 				return
 			end
 			
-			-- Resume as often as possible (Limit to 16ms per frame -> 60 FPS)
 			local now = start
 			local anyFunc
 			while (now - start < 16) do
 				anyFunc = false
 				for func,opt in pairs(coroutineData) do
 					if opt.cmt and InCombatLockdown() then
-						--skip until combat ends
 					elseif opt.w == start then
-						--skip until next redraw
 					elseif coroutine.status(func) ~= "dead" then
 						if (not sleep[func]) or (now > sleep[func]) then
 							sleep[func] = nil
@@ -629,7 +613,6 @@ function MRT.F:AddCoroutine(func, errorHandler, disableInCombat)
 								end
 							end
 
-							--prevent high load in combat, 200ms max for script in instances
 							if InCombatLockdown() and ((debugprofilestop() - start) >= 100) then
 								return
 							end
@@ -645,7 +628,6 @@ function MRT.F:AddCoroutine(func, errorHandler, disableInCombat)
 					end
 				end
 
-				--no function found in cycle, skip future cycling
 				if not anyFunc then
 					return
 				end
@@ -680,7 +662,6 @@ function MRT.F:RemoveCoroutine(func)
 	MRT.Coroutinies[func] = nil
 end
 
----------------> Data <---------------
 
 MRT.F.defFont = "Interface\\AddOns\\"..GlobalAddonName.."\\media\\skurri.ttf"
 MRT.F.barImg = "Interface\\AddOns\\"..GlobalAddonName.."\\media\\bar17.tga"
@@ -746,20 +727,18 @@ MRT.F.fontList = {
 	"Interface\\AddOns\\"..GlobalAddonName.."\\media\\ariblk.ttf",
 }
 
-if MRT.locale and MRT.locale:find("^zh") then		--China & Taiwan fix
+if MRT.locale and MRT.locale:find("^zh") then		
 	MRT.F.defFont = "Fonts\\ARHei.ttf"
-elseif MRT.locale == "koKR" then			--Korea fix
+elseif MRT.locale == "koKR" then			
 	MRT.F.defFont = "Fonts\\2002.ttf"
 end
 
-----------> Version Checker <----------
 
 local isVersionCheckCallback = nil
 local function DisableVersionCheckCallback()
 	isVersionCheckCallback = nil
 end
 
--------------> Callbacks <-------------
 
 local CallbackRecent
 local function CallbackErrorHandler(err)
@@ -809,7 +788,6 @@ function MRT.F:FireCallback(eventName, ...)
 	end
 end
 
----------------> Slash <---------------
 
 SlashCmdList["mrtSlash"] = function (arg)
 	local argL = strlower(arg)
@@ -855,7 +833,6 @@ SLASH_mrtSlash4 = "/methodraidtools"
 SLASH_mrtSlash5 = "/ert"
 SLASH_mrtSlash6 = "/mrt"
 
----------------> Global addon frame <---------------
 
 local reloadTimer = 0.1
 
@@ -955,10 +932,8 @@ MRT.frame:SetScript("OnEvent",function (self, event, ...)
 		
 		MRT.F.dprint("ADDON_LOADED event")
 		MRT.F.dprint("MODULES FIND",#MRT.Modules)
-		--local t,c = debugprofilestop(),collectgarbage("count") print('addon load event')		
 		for i=1,#MRT.Modules do
 			loader(self,MRT.Modules[i].main.ADDON_LOADED)
-			--local newc,newt = collectgarbage("count"),debugprofilestop() print(MRT.Modules[i].name,newc - c,newt - t) t,c = newt,newc
 
 			MRT.ModulesLoaded[i] = true
 			
@@ -1085,7 +1060,6 @@ do
 	end
 end
 
---temp fix
 local prefix_sorted = {"EXRTADD","MRTADDA","MRTADDB","MRTADDC","MRTADDD","MRTADDE","MRTADDF","MRTADDG","MRTADDH","MRTADDI"}
 
 local sendPending = {}
@@ -1124,12 +1098,11 @@ local function send(self)
 				end
 				local pendingNow = sendPending[cp]
 				if pendingNow.maxPer5Sec and count5 > pendingNow.maxPer5Sec then
-					--skip
 					cp = cp + 1
 				elseif (not pendingNow.prefixNum or pendingNow.prefixNum == p) and (not pendingNow.prefixMax or p <= pendingNow.prefixMax) then
 					limitNow = limitNow - 1
 					sendLimit[p] = limitNow
-					pendingNow[1] = prefix_sorted[p] --override prefix
+					pendingNow[1] = prefix_sorted[p] 
 					_SendAddonMessage(unpack(pendingNow))
 					sendPrev[p] = debugprofilestop()
 					if pendingNow.ondone then
@@ -1141,7 +1114,6 @@ local function send(self)
 						return
 					end
 				else
-					--skip
 					cp = cp + 1
 				end
 			end
@@ -1198,7 +1170,6 @@ end
 
 function MRT.F.SendExMsgExt(opt, ...)
 	specialOpt = opt
-	--MRT.F.SendExMsg(...)
 	xpcall(MRT.F.SendExMsg,geterrorhandler(),...)
 	specialOpt = nil
 end

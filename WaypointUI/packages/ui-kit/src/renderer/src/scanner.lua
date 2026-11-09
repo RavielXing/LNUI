@@ -57,49 +57,39 @@ local function AnalyzeFrameProperty(frame)
     local propWidth = frame.uk_prop_width
     local propHeight = frame.uk_prop_height
 
-    -- Point
     if frame.uk_prop_point then AddDirty(ACTION_POINT, frame) end
 
-    -- Anchor
     if frame.uk_prop_anchor then AddDirty(ACTION_ANCHOR, frame) end
 
-    -- Position (x/y)
     local propX = frame.uk_prop_x
     local propY = frame.uk_prop_y
     if (propX == UIKit_Define_Percentage or type(propX) == "number") or (propY == UIKit_Define_Percentage or type(propY) == "number") then AddDirty(ACTION_POSITION_OFFSET, frame) end
 
-    -- Size (width/height)
     local parent = frame.uk_parent
     local isStretched = parent and (parent.uk_prop_layoutStretchH or parent.uk_prop_layoutStretchV)
     if propWidth == UIKit_Define_Percentage or propHeight == UIKit_Define_Percentage or isStretched or frame.__layoutNaturalWidth ~= nil or frame.__layoutNaturalHeight ~= nil then AddDirty(ACTION_SIZE_STATIC, frame) end
     if propWidth == UIKit_Define_Fit or propHeight == UIKit_Define_Fit then AddDirty(ACTION_SIZE_FIT, frame) end
 
-    -- Layout
     if LAYOUT_TYPE_LOOKUP[frameType] and (propWidth or propHeight) then AddDirty(ACTION_LAYOUT, frame) end
 
-    -- Size Fill
     if frame.uk_prop_fill then AddDirty(ACTION_SIZE_FILL, frame) end
 
-    -- Scroll Bar
     if frameType == "ScrollBar" then AddDirty(ACTION_SCROLLBAR, frame) end
 end
 
 function UIKit_Renderer_Scanner.ScanFrame(rootFrame)
     rootFrame = GetStretchScanRoot(rootFrame)
     
-    -- Reset stack and push root frame
     scanStackTop = 1
     scanStack[1] = rootFrame
 
     while scanStackTop > 0 do
-        -- Pop frame from stack
         local frame = scanStack[scanStackTop]
-        scanStack[scanStackTop] = nil -- Clear reference to allow GC
+        scanStack[scanStackTop] = nil 
         scanStackTop = scanStackTop - 1
 
         AnalyzeFrameProperty(frame)
 
-        -- Push child frames onto stack (in reverse order for correct processing order)
         local children = frame.GetFrameChildren and frame:GetFrameChildren()
         if children then
             for i = #children, 1, -1 do
@@ -111,7 +101,6 @@ function UIKit_Renderer_Scanner.ScanFrame(rootFrame)
             end
         end
 
-        -- Scan scroll content before logical children so bottom-up sizing resolves children first.
         local contentFrame = frame.GetContentFrame and frame:GetContentFrame()
         if contentFrame then
             scanStackTop = scanStackTop + 1
@@ -129,7 +118,6 @@ function UIKit_Renderer_Scanner.ScanFrameOnly(frame)
     end
     AnalyzeFrameProperty(frame)
 
-    -- Scan content frame
     local contentFrame = frame.GetContentFrame and frame:GetContentFrame()
     if contentFrame then
         AnalyzeFrameProperty(contentFrame)

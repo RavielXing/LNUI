@@ -87,11 +87,10 @@ HandleCrazyArrowTimer:SetAction(function()
         return
     end
 
-    -- Skip prompt if auto-replace is enabled or already tracking a TomTom waypoint
     if Config.DBGlobal:GetVariable("TomTomAutoReplaceWaypoint") == true or (not C_SuperTrack.IsSuperTrackingAnything() or (MapPin.IsUserNavigationFlagged("TomTom_Waypoint"))) then
         SupportedAddons_TomTom.PlaceWaypointAtSession()
         return
-    elseif SupportedAddons_TomTom.IsUserSetCrazyArrow() then -- Show prompt only for explicit TomTom waypoint tracking
+    elseif SupportedAddons_TomTom.IsUserSetCrazyArrow() then 
         WUISharedPrompt:Open(REPLACE_PROMPT_INFO, TomTomWaypointInfo.name)
     end
 end)

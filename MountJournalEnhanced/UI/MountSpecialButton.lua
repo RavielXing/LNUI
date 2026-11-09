@@ -60,7 +60,6 @@ end)
 
 ADDON.Events:RegisterCallback("OnLogin", function()
     button = BuildButton()
-    -- need that button for keybinding as well
 end, "mountspecial button")
 
 ADDON.Events:RegisterCallback("loadUI", function()

@@ -2,7 +2,6 @@
 local WQT = addon.WQT;
 local _L = addon.loca;
 
--- Mixin to create an external add-on addition
 WQT_ExternalMixin = {};
 
 function WQT_ExternalMixin:GetName()
@@ -10,7 +9,6 @@ function WQT_ExternalMixin:GetName()
 end
 
 function WQT_ExternalMixin:GetRequiredEvents()
-	-- Override me
 	return {};
 end
 
@@ -62,5 +60,4 @@ function WQT_ExternalMixin:Load()
 end
 
 function WQT_ExternalMixin:OnLoad()
-	-- Override me
 end

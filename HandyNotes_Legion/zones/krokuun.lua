@@ -1,13 +1,10 @@
--------------------------------------------------------------------------------
----------------------------------- NAMESPACE ----------------------------------
--------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local L = ns.locale
 local Map = ns.Map
 
 local Treasure = ns.node.Treasure
-local Rare = ns.node.Rare
+local RareElite = ns.node.RareElite
 
 local Achievement = ns.reward.Achievement
 local Item = ns.reward.Item
@@ -19,233 +16,223 @@ local Transmog = ns.reward.Transmog
 
 local POI = ns.poi.POI
 
--------------------------------------------------------------------------------
 
 local map = Map({id = 830, settings = true})
 
--------------------------------------------------------------------------------
------------------------------------- RARES ------------------------------------
--------------------------------------------------------------------------------
 
-map.nodes[33307620] = Rare({
+map.nodes[33307620] = RareElite({
     id = 122912,
     quest = 48562,
     rewards = {Achievement({id = 12078, criteria = 37644})}
-}) -- Commander Sathrenael
+}) 
 
-map.nodes[38305980] = Rare({
+map.nodes[38305980] = RareElite({
     id = 122911,
     quest = 48563,
     rewards = {
         Achievement({id = 12078, criteria = 37643}),
-        Transmog({item = 153299, slot = L['1h_sword']}), -- Militant Exarch's Shortsword
-        Transmog({item = 152946, slot = L['plate']}), -- World-Defiler's Casque
-        Transmog({item = 152944, slot = L['plate']}), -- World-Defiler's Shoulderplates
-        Transmog({item = 152949, slot = L['plate']}), -- World-Defiler's Cuirass
-        Transmog({item = 152943, slot = L['plate']}), -- World-Defiler's Girdle
-        Transmog({item = 152945, slot = L['plate']}), -- World-Defiler's Tuille
-        Transmog({item = 152948, slot = L['plate']}), -- World-Defiler's Sabatons
-        Transmog({item = 152942, slot = L['plate']}), -- World-Defiler's Wristguards
-        Transmog({item = 152947, slot = L['plate']}) -- World-Defiler's Gauntlets
+        Transmog({item = 153299, slot = L['1h_sword']}), 
+        Transmog({item = 152946, slot = L['plate']}), 
+        Transmog({item = 152944, slot = L['plate']}), 
+        Transmog({item = 152949, slot = L['plate']}), 
+        Transmog({item = 152943, slot = L['plate']}), 
+        Transmog({item = 152945, slot = L['plate']}), 
+        Transmog({item = 152948, slot = L['plate']}), 
+        Transmog({item = 152942, slot = L['plate']}), 
+        Transmog({item = 152947, slot = L['plate']}) 
     }
-}) -- Commander Vecaya
+}) 
 
-map.nodes[44000700] = Rare({
+map.nodes[44000700] = RareElite({
     id = 125824,
     quest = 48561,
     rewards = {
         Achievement({id = 12078, criteria = 37646}),
-        Transmog({item = 153316, slot = L['2h_sword']}), -- Praetor's Ornamental Edge
-        Transmog({item = 152946, slot = L['plate']}), -- World-Defiler's Casque
-        Transmog({item = 152944, slot = L['plate']}), -- World-Defiler's Shoulderplates
-        Transmog({item = 152949, slot = L['plate']}), -- World-Defiler's Cuirass
-        Transmog({item = 152943, slot = L['plate']}), -- World-Defiler's Girdle
-        Transmog({item = 152945, slot = L['plate']}), -- World-Defiler's Tuille
-        Transmog({item = 152948, slot = L['plate']}), -- World-Defiler's Sabatons
-        Transmog({item = 152942, slot = L['plate']}), -- World-Defiler's Wristguards
-        Transmog({item = 152947, slot = L['plate']}) -- World-Defiler's Gauntlets
+        Transmog({item = 153316, slot = L['2h_sword']}), 
+        Transmog({item = 152946, slot = L['plate']}), 
+        Transmog({item = 152944, slot = L['plate']}), 
+        Transmog({item = 152949, slot = L['plate']}), 
+        Transmog({item = 152943, slot = L['plate']}), 
+        Transmog({item = 152945, slot = L['plate']}), 
+        Transmog({item = 152948, slot = L['plate']}), 
+        Transmog({item = 152942, slot = L['plate']}), 
+        Transmog({item = 152947, slot = L['plate']}) 
     },
     pois = {POI({50201710})}
-}) -- Khazaduum
+}) 
 
-map.nodes[42406990] = Rare({
+map.nodes[42406990] = RareElite({
     id = 125820,
     quest = 48666,
     rewards = {Achievement({id = 12078, criteria = 37650})}
-}) -- Imp Mother Laglath
+}) 
 
-map.nodes[45305890] = Rare({
+map.nodes[45305890] = RareElite({
     id = 124775,
     quest = 48564,
     rewards = {
         Achievement({id = 12078, criteria = 37642}),
-        Transmog({item = 153255, slot = L['1h_mace']}), -- Isolon Anchorite's Cudgel
-        Transmog({item = 152946, slot = L['plate']}), -- World-Defiler's Casque
-        Transmog({item = 152944, slot = L['plate']}), -- World-Defiler's Shoulderplates
-        Transmog({item = 152949, slot = L['plate']}), -- World-Defiler's Cuirass
-        Transmog({item = 152943, slot = L['plate']}), -- World-Defiler's Girdle
-        Transmog({item = 152945, slot = L['plate']}), -- World-Defiler's Tuille
-        Transmog({item = 152948, slot = L['plate']}), -- World-Defiler's Sabatons
-        Transmog({item = 152942, slot = L['plate']}), -- World-Defiler's Wristguards
-        Transmog({item = 152947, slot = L['plate']}) -- World-Defiler's Gauntlets
+        Transmog({item = 153255, slot = L['1h_mace']}), 
+        Transmog({item = 152946, slot = L['plate']}), 
+        Transmog({item = 152944, slot = L['plate']}), 
+        Transmog({item = 152949, slot = L['plate']}), 
+        Transmog({item = 152943, slot = L['plate']}), 
+        Transmog({item = 152945, slot = L['plate']}), 
+        Transmog({item = 152948, slot = L['plate']}), 
+        Transmog({item = 152942, slot = L['plate']}), 
+        Transmog({item = 152947, slot = L['plate']}) 
     }
-}) -- Commander Endaxis
+}) 
 
-map.nodes[52803110] = Rare({
+map.nodes[52803110] = RareElite({
     id = 123464,
     quest = 48565,
     rewards = {
-        Achievement({id = 12078, criteria = 37641}), Toy({item = 153124}) -- Spire of Spite
+        Achievement({id = 12078, criteria = 37641}), Toy({item = 153124}) 
     }
-}) -- Sister Subversia
+}) 
 
-map.nodes[54708120] = Rare({
+map.nodes[54708120] = RareElite({
     id = 123689,
     quest = 48628,
     rewards = {
         Achievement({id = 12078, criteria = 37655}),
-        Transmog({item = 153329, slot = L['dagger']}), -- Mystic Wakener's Blade
-        Transmog({item = 152946, slot = L['plate']}), -- World-Defiler's Casque
-        Transmog({item = 152944, slot = L['plate']}), -- World-Defiler's Shoulderplates
-        Transmog({item = 152949, slot = L['plate']}), -- World-Defiler's Cuirass
-        Transmog({item = 152943, slot = L['plate']}), -- World-Defiler's Girdle
-        Transmog({item = 152945, slot = L['plate']}), -- World-Defiler's Tuille
-        Transmog({item = 152948, slot = L['plate']}), -- World-Defiler's Sabatons
-        Transmog({item = 152942, slot = L['plate']}), -- World-Defiler's Wristguards
-        Transmog({item = 152947, slot = L['plate']}) -- World-Defiler's Gauntlets
+        Transmog({item = 153329, slot = L['dagger']}), 
+        Transmog({item = 152946, slot = L['plate']}), 
+        Transmog({item = 152944, slot = L['plate']}), 
+        Transmog({item = 152949, slot = L['plate']}), 
+        Transmog({item = 152943, slot = L['plate']}), 
+        Transmog({item = 152945, slot = L['plate']}), 
+        Transmog({item = 152948, slot = L['plate']}), 
+        Transmog({item = 152942, slot = L['plate']}), 
+        Transmog({item = 152947, slot = L['plate']}) 
     }
-}) -- Talestra the Vile
+}) 
 
-map.nodes[58407610] = Rare({
+map.nodes[58407610] = RareElite({
     id = 120393,
     quest = 48627,
     rewards = {Achievement({id = 12078, criteria = 37659})}
-}) -- Siegemaster Voraan
+}) 
 
-map.nodes[60901960] = Rare({
+map.nodes[60901960] = RareElite({
     id = 125388,
     quest = 48629,
     rewards = {
-        Achievement({id = 12078, criteria = 37652}), Item({item = 153114}) -- Nathrezim Tome of Manipulation
+        Achievement({id = 12078, criteria = 37652}), Item({item = 153114}) 
     }
-}) -- Vagath the Betrayed
+}) 
 
-map.nodes[69405740] = Rare({
+map.nodes[69405740] = RareElite({
     id = 124804,
     quest = 48664,
     rewards = {
         Achievement({id = 12078, criteria = 37653}),
-        Transmog({item = 153263, slot = L['1h_axe']}), -- Enclave Aspirant's Cleaver
-        Transmog({item = 152946, slot = L['plate']}), -- World-Defiler's Casque
-        Transmog({item = 152944, slot = L['plate']}), -- World-Defiler's Shoulderplates
-        Transmog({item = 152949, slot = L['plate']}), -- World-Defiler's Cuirass
-        Transmog({item = 152943, slot = L['plate']}), -- World-Defiler's Girdle
-        Transmog({item = 152945, slot = L['plate']}), -- World-Defiler's Tuille
-        Transmog({item = 152948, slot = L['plate']}), -- World-Defiler's Sabatons
-        Transmog({item = 152942, slot = L['plate']}), -- World-Defiler's Wristguards
-        Transmog({item = 152947, slot = L['plate']}) -- World-Defiler's Gauntlets
+        Transmog({item = 153263, slot = L['1h_axe']}), 
+        Transmog({item = 152946, slot = L['plate']}), 
+        Transmog({item = 152944, slot = L['plate']}), 
+        Transmog({item = 152949, slot = L['plate']}), 
+        Transmog({item = 152943, slot = L['plate']}), 
+        Transmog({item = 152945, slot = L['plate']}), 
+        Transmog({item = 152948, slot = L['plate']}), 
+        Transmog({item = 152942, slot = L['plate']}), 
+        Transmog({item = 152947, slot = L['plate']}) 
     },
     pois = {POI({69305940})}
-}) -- Tereck the Selector
+}) 
 
-map.nodes[70108140] = Rare({
+map.nodes[70108140] = RareElite({
     id = 125479,
     quest = 48665,
     rewards = {Achievement({id = 12078, criteria = 37651})}
-}) -- Tar Spitter
+}) 
 
-map.nodes[70503370] = Rare({
+map.nodes[70503370] = RareElite({
     id = 126419,
     quest = 48667,
     note = L['drops_fel_spotted_egg'],
     rewards = {
         Achievement({id = 12078, criteria = 37645}),
         Section(L['fel_spotted_egg_contains']),
-        Mount({item = 152840, id = 976}), -- Scintillating Mana Ray
-        Mount({item = 152841, id = 975}), -- Felglow Mana Ray
-        Mount({item = 152842, id = 974}), -- Vibrant Mana Ray
-        Mount({item = 152843, id = 906}), -- Darkspore Mana Ray
-        Pet({item = 153054, id = 2118}), -- Docile Skyfin
-        Pet({item = 153055, id = 2119}) -- Fel-Afflicted Skyfin
+        Mount({item = 152840, id = 976}), 
+        Mount({item = 152841, id = 975}), 
+        Mount({item = 152842, id = 974}), 
+        Mount({item = 152843, id = 906}), 
+        Pet({item = 153054, id = 2118}), 
+        Pet({item = 153055, id = 2119}) 
     }
-}) -- Naroua
+}) 
 
--------------------------------------------------------------------------------
----------------------------------- TREASURES ----------------------------------
--------------------------------------------------------------------------------
 
 map.nodes[51307620] = Treasure({
     quest = 48884,
-    requires = ns.requirement.Quest(47994), -- Forming a Bond (Lightforged Warframe)
+    requires = ns.requirement.Quest(47994), 
     note = L['lightforged_warframe_treasure_note'],
     rewards = {
         Achievement({id = 12074, criteria = 37592}),
-        Transmog({item = 153304, slot = L['1h_axe']}) -- Oronaar Miner's Dredger
+        Transmog({item = 153304, slot = L['1h_axe']}) 
     }
-}) -- Krokul Emergency Cache
+}) 
 
 map.nodes[48505890] = Treasure({
     quest = 48886,
-    requires = ns.requirement.Quest(47287), -- The Vindicaar Matrix Core (Light's Judgement)
+    requires = ns.requirement.Quest(47287), 
     note = L['lights_judgement_treasure_note'],
     rewards = {Achievement({id = 12074, criteria = 37594})}
-}) -- Lost Krokul Chest
+}) 
 
 map.nodes[62803760] = Treasure({
     quest = 48885,
-    requires = ns.requirement.Quest(47287), -- The Vindicaar Matrix Core (Light's Judgement)
+    requires = ns.requirement.Quest(47287), 
     note = L['lights_judgement_treasure_note'],
     rewards = {Achievement({id = 12074, criteria = 37593})}
-}) -- Legion Tower Chest
+}) 
 
 map.nodes[55907410] = Treasure({
     quest = 49156,
-    requires = ns.requirement.Quest(48107), -- The Sigil of Awakening (Shroud of Arcane Echoes)
+    requires = ns.requirement.Quest(48107), 
     note = L['shroud_of_arcane_echoes_treasures_note'],
     rewards = {
         Achievement({id = 12074, criteria = 37959}),
-        Transmog({item = 153283, slot = L['cloth']}) -- Augari Wakener's Vestments
+        Transmog({item = 153283, slot = L['cloth']}) 
     }
-}) -- Precious Augari Keepsakes
+}) 
 
 map.nodes[75106980] = Treasure({
     quest = 49154,
-    requires = ns.requirement.Quest(48107), -- The Sigil of Awakening (Shroud of Arcane Echoes)
+    requires = ns.requirement.Quest(48107), 
     note = L['shroud_of_arcane_echoes_treasures_note'],
     rewards = {
         Achievement({id = 12074, criteria = 37958}),
-        Transmog({item = 153284, slot = L['cloth']}) -- Augari Wakener's Treads
+        Transmog({item = 153284, slot = L['cloth']}) 
     }
-}) -- Long-Lost Augari Treasure
+}) 
 
--------------------------------------------------------------------------------
---------------------------------- DAILY CHESTS --------------------------------
--------------------------------------------------------------------------------
 
 local EWSupplies = Class('EWSupplies', Treasure, {
     group = ns.groups.EREDAR_WAR_SUPPLIES,
     label = L['eredar_war_supplies'],
     note = L['eredar_war_supplies_note'],
-    requires = ns.requirement.Quest(48199), -- The Burning Heart
+    requires = ns.requirement.Quest(48199), 
     rewards = {
-        Transmog({item = 152946, slot = L['plate']}), -- World-Defiler's Casque
-        Transmog({item = 152944, slot = L['plate']}), -- World-Defiler's Shoulderplates
-        Transmog({item = 152949, slot = L['plate']}), -- World-Defiler's Cuirass
-        Transmog({item = 152943, slot = L['plate']}), -- World-Defiler's Girdle
-        Transmog({item = 152945, slot = L['plate']}), -- World-Defiler's Tuille
-        Transmog({item = 152948, slot = L['plate']}), -- World-Defiler's Sabatons
-        Transmog({item = 152942, slot = L['plate']}), -- World-Defiler's Wristguards
-        Transmog({item = 152947, slot = L['plate']}) -- World-Defiler's Gauntlets
+        Transmog({item = 152946, slot = L['plate']}), 
+        Transmog({item = 152944, slot = L['plate']}), 
+        Transmog({item = 152949, slot = L['plate']}), 
+        Transmog({item = 152943, slot = L['plate']}), 
+        Transmog({item = 152945, slot = L['plate']}), 
+        Transmog({item = 152948, slot = L['plate']}), 
+        Transmog({item = 152942, slot = L['plate']}), 
+        Transmog({item = 152947, slot = L['plate']}) 
     }
 })
 
-local EWS1 = EWSupplies({quest = 48339, icon = 'chest_pp'}) -- object ID 272771
-local EWS2 = EWSupplies({quest = 47999, icon = 'chest_yw'}) -- object ID 272456
-local EWS3 = EWSupplies({quest = 48000, icon = 'chest_bl'}) -- object ID 273222
-local EWS4 = EWSupplies({quest = 47753, icon = 'chest_rd'}) -- object ID 271849
-local EWS5 = EWSupplies({quest = 47752, icon = 'chest_gn'}) -- object ID 272455
-local EWS6 = EWSupplies({quest = 48336, icon = 'chest_tl'}) -- object ID 272770
-local EWS7 = EWSupplies({quest = 47997, icon = 'chest_pk'}) -- object ID 271850
+local EWS1 = EWSupplies({quest = 48339, icon = 'chest_pp'}) 
+local EWS2 = EWSupplies({quest = 47999, icon = 'chest_yw'}) 
+local EWS3 = EWSupplies({quest = 48000, icon = 'chest_bl'}) 
+local EWS4 = EWSupplies({quest = 47753, icon = 'chest_rd'}) 
+local EWS5 = EWSupplies({quest = 47752, icon = 'chest_gn'}) 
+local EWS6 = EWSupplies({quest = 48336, icon = 'chest_tl'}) 
+local EWS7 = EWSupplies({quest = 47997, icon = 'chest_pk'}) 
 
 map.nodes[73503450] = EWS1
 map.nodes[70503080] = EWS1
@@ -349,13 +336,10 @@ map.nodes[44208640] = EWS7
 map.nodes[42508770] = EWS7
 map.nodes[41608380] = EWS7
 
--------------------------------------------------------------------------------
--------------------------- ANOMALOUS ANIMALS OF ARGUS -------------------------
--------------------------------------------------------------------------------
 
-map.nodes[66607260] = ns.node.AnomalousAnimal(128007, 1) -- Ruinhoof
-map.nodes[51606380] = ns.node.AnomalousAnimal(128008, 2) -- Foulclaw
-map.nodes[43005200] = ns.node.AnomalousAnimal(128009, 3) -- Baneglow
-map.nodes[58202980] = ns.node.AnomalousAnimal(128010, 4) -- Retch
-map.nodes[29605800] = ns.node.AnomalousAnimal(128011, 5) -- Deathscreech
-map.nodes[39606660] = ns.node.AnomalousAnimal(128012, 6) -- Gnasher
+map.nodes[66607260] = ns.node.AnomalousAnimal(128007, 1) 
+map.nodes[51606380] = ns.node.AnomalousAnimal(128008, 2) 
+map.nodes[43005200] = ns.node.AnomalousAnimal(128009, 3) 
+map.nodes[58202980] = ns.node.AnomalousAnimal(128010, 4) 
+map.nodes[29605800] = ns.node.AnomalousAnimal(128011, 5) 
+map.nodes[39606660] = ns.node.AnomalousAnimal(128012, 6) 

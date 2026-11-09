@@ -1,4 +1,3 @@
----@class addonTablePlatynator
 local addonTable = select(2, ...)
 local Locales = {
   enUS = {},
@@ -112,6 +111,7 @@ L["LAYER"] = "Layer"
 L["SQUARE"] = "Square"
 L["CLEAR_SELECTION"] = "Clear Selection"
 L["SHOW_WHEN_WOW_DOES"] = "Show when WoW does"
+L["SHOW_FIRST_NAME_ONLY"] = "Show first name only"
 L["MOVE"] = "Move"
 L["THREAT"] = "Threat"
 L["THREAT_IGNORE_ROLE"] = "Threat (no role swap)"

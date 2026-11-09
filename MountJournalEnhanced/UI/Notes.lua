@@ -25,7 +25,6 @@ function ADDON.UI:CreateNotesFrame(mountId)
 
     local note = AceGUI:Create("Window")
 
-    -- Create frame
     note:SetTitle(SET_NOTE)
     note:SetHeight(150)
     note:SetWidth(400)
@@ -35,7 +34,6 @@ function ADDON.UI:CreateNotesFrame(mountId)
     note:SetLayout("List")
     note:EnableResize(false)
 
-    -- Create Edit Box
     local editbox = AceGUI:Create("MultiLineEditBox")
     editbox:SetLabel("")
     editbox:SetWidth(375)
@@ -43,7 +41,6 @@ function ADDON.UI:CreateNotesFrame(mountId)
     editbox:DisableButton(true)
     note:AddChild(editbox)
 
-    -- Create button
     local button = AceGUI:Create("Button")
     button:SetText(SAVE)
     button:SetWidth(375)
@@ -62,7 +59,6 @@ function ADDON.UI:CreateNotesFrame(mountId)
     end)
     note:AddChild(button)
 
-    -- Display
     note:ClearAllPoints()
     note:SetPoint("BOTTOM", MountJournal.MountDisplay, "BOTTOM", 0, 0)
     note:Show()
@@ -71,7 +67,6 @@ function ADDON.UI:CreateNotesFrame(mountId)
     return note
 end
 
--- show notes in display
 local function setupFontString()
     local frame = MountJournal.MountDisplay.InfoButton
 
@@ -88,7 +83,6 @@ ADDON.Events:RegisterCallback("loadUI", function()
     ADDON.Events:RegisterCallback("OnUpdateMountDisplay", updateText, 'DisplayNotes')
 end, "display notes")
 
--- show notes in mount tooltips
 ADDON.Events:RegisterCallback("OnLogin", function()
     hooksecurefunc(GameTooltip, "SetMountBySpellID", function(tooltip, spellId)
         local mountId = C_MountJournal.GetMountFromSpell(spellId)

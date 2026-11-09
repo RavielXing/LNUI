@@ -63,7 +63,6 @@ function Guide:SetFocus(item)
     end
 end
 
--- /run BtWQuests_QuestDataProvider = CreateFromMixins(BtWQuests_QuestDataProviderMixin);WorldMapFrame:AddDataProvider(BtWQuests_QuestDataProvider);
 BtWQuestsGuideDataProviderMixin = CreateFromMixins(MapCanvasDataProviderMixin);
 function BtWQuestsGuideDataProviderMixin:OnAdded(mapCanvas)
 	MapCanvasDataProviderMixin.OnAdded(self, mapCanvas);
@@ -108,7 +107,7 @@ function BtWQuestsGuideDataProviderMixin:RefreshAllData(fromOnShow)
             pin.item = item
 
             pin:SetPosition(position.x, position.y);
-            pin.Focus:SetShown(false);--item == Guide.Focus)
+            pin.Focus:SetShown(false);
             pin:Show();
         end
     end
@@ -205,7 +204,7 @@ local function CheckGuideDistance()
             return
         end
 
-        C_Map.ClearUserWaypoint(); -- We dont need to remove the Guide data because it hooks C_Map.ClearUserWaypoint
+        C_Map.ClearUserWaypoint(); 
 
         local waypoint = GetClosestWaypoint(playerX, playerY, playerMapId);
         if not waypoint then

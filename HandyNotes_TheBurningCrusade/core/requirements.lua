@@ -1,22 +1,9 @@
--------------------------------------------------------------------------------
----------------------------------- NAMESPACE ----------------------------------
--------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 
 local L = ns.locale
 local Class = ns.Class
 
--------------------------------------------------------------------------------
---------------------------------- REQUIREMENT ---------------------------------
--------------------------------------------------------------------------------
 
---[[
-
-Base class for all node requirements.
-
-    text (string): Requirement text
-
---]]
 
 local Requirement = Class('Requirement', nil, {text = UNKNOWN})
 function Requirement:GetText()
@@ -26,9 +13,6 @@ function Requirement:GetText()
 end
 function Requirement:IsMet() return false end
 
--------------------------------------------------------------------------------
---------------------------------- ACHIEVEMENT ---------------------------------
--------------------------------------------------------------------------------
 
 local Achievement = Class('Achievement', Requirement, {type = L['achievement']})
 
@@ -43,9 +27,6 @@ function Achievement:IsMet()
     return completed
 end
 
--------------------------------------------------------------------------------
------------------------------------ CURRENCY ----------------------------------
--------------------------------------------------------------------------------
 
 local Currency = Class('Currency', Requirement, {type = L['currency']})
 
@@ -59,9 +40,6 @@ function Currency:IsMet()
     return info and info.quantity >= self.count
 end
 
--------------------------------------------------------------------------------
-------------------------------- GARRISON TALENT -------------------------------
--------------------------------------------------------------------------------
 
 local GarrisonTalent = Class('GarrisonTalent', Requirement)
 
@@ -77,9 +55,6 @@ function GarrisonTalent:IsMet()
     return info and info.researched
 end
 
--------------------------------------------------------------------------------
------------------------------ GARRISON TALENT RANK ----------------------------
--------------------------------------------------------------------------------
 
 local GarrisonTalentRank = Class('GarrisonTalentRank', Requirement)
 
@@ -95,18 +70,9 @@ function GarrisonTalentRank:IsMet()
     return info and info.talentRank and info.talentRank >= self.rank
 end
 
--------------------------------------------------------------------------------
-------------------------------------- ITEM ------------------------------------
--------------------------------------------------------------------------------
 
 local Item = Class('Item', Requirement, {type = L['item']})
 
--- Quality (optional - added in Dragnflight):
--- 1 = Bronze 1 diamond
--- 2 = Silver 2 diamonds
--- 3 = Gold 3 diamonds
--- 4 = Diamond 4 diamonds
--- 5 = Orange 1 large diamond
 function Item:Initialize(id, count, quality)
     self.id, self.count, self.quality = id, count, quality
     self.text = string.format('{item:%d}', self.id)
@@ -122,9 +88,6 @@ end
 
 function Item:IsMet() return ns.PlayerHasItem(self.id, self.count) end
 
--------------------------------------------------------------------------------
-------------------------------------- PET -------------------------------------
--------------------------------------------------------------------------------
 
 local Pet = Class('Pet', Requirement, {type = L['pet']})
 
@@ -135,9 +98,6 @@ end
 
 function Pet:IsMet() return C_PetJournal.GetNumCollectedInfo(self.id) > 0 end
 
--------------------------------------------------------------------------------
----------------------------------- PROFESSION ---------------------------------
--------------------------------------------------------------------------------
 
 local Profession = Class('Profession', Requirement)
 
@@ -152,9 +112,6 @@ end
 
 function Profession:IsMet() return ns.PlayerHasProfession(self.skillID) end
 
--------------------------------------------------------------------------------
------------------------------------- QUEST ------------------------------------
--------------------------------------------------------------------------------
 
 local Quest = Class('Quest', Requirement, {type = L['quest']})
 
@@ -171,13 +128,9 @@ end
 
 function Quest:IsMet() return C_QuestLog.IsQuestFlaggedCompleted(self.id) end
 
--------------------------------------------------------------------------------
----------------------------------- REPUTATION ---------------------------------
--------------------------------------------------------------------------------
 
 local Reputation = Class('Reputation', Requirement)
 
--- @todo will cause problems when requiring lower / negative reputations. Maybe add comparison as optional parameter with default value '>='.
 function Reputation:Initialize(id, level, isRenown, isAmount)
     self.id = id
     self.level = level
@@ -213,9 +166,6 @@ function Reputation:IsMet()
     end
 end
 
--------------------------------------------------------------------------------
------------------------------------- SPELL ------------------------------------
--------------------------------------------------------------------------------
 
 local Spell = Class('Spell', Requirement, {type = L['spell']})
 
@@ -226,9 +176,6 @@ end
 
 function Spell:IsMet() return C_UnitAuras.GetPlayerAuraBySpellID(self.id) ~= nil end
 
--------------------------------------------------------------------------------
--------------------------------- Specialization -------------------------------
--------------------------------------------------------------------------------
 
 local Specialization = Class('Specialization', Requirement,
     {type = _G['SPECIALIZATION']})
@@ -244,17 +191,11 @@ function Specialization:IsMet()
     return specID == self.id
 end
 
--------------------------------------------------------------------------------
-------------------------------------- TOY -------------------------------------
--------------------------------------------------------------------------------
 
 local Toy = Class('Toy', Item, {type = L['toy']})
 
 function Toy:IsMet() return PlayerHasToy(self.id) end
 
--------------------------------------------------------------------------------
------------------------------------ WAR MODE ----------------------------------
--------------------------------------------------------------------------------
 
 local WarMode = Class('WarMode', Requirement, {
     text = PVP_LABEL_WAR_MODE,
@@ -263,7 +204,6 @@ local WarMode = Class('WarMode', Requirement, {
     end
 })()
 
--------------------------------------------------------------------------------
 
 ns.requirement = {
     Achievement = Achievement,

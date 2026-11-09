@@ -111,7 +111,6 @@ end
 function module.options:Load()
 	self:CreateTilte()
 
-	--ExRT.lib:Text(self,"v."..VERSION,10):Point("BOTTOMLEFT",self.title,"BOTTOMRIGHT",5,2)
 
 	self.decorationLine = ELib:DecorationLine(self,true,"BACKGROUND",-5):Point("TOPLEFT",self,0,-25):Point("BOTTOMRIGHT",self,"TOPRIGHT",0,-45)
 
@@ -476,7 +475,6 @@ function module.options:Load()
 	end
 
 	local locals = {
-	    --- Raid Target Icon [ENG]
 	    {
 	        "star",
 	        "circle",
@@ -487,7 +485,6 @@ function module.options:Load()
 	        "cross",
 	        "skull",
 	    },
-	    --- Raid Target Icon [DE]
 	    {
 	        "stern",
 	        "kreis",
@@ -498,7 +495,6 @@ function module.options:Load()
 	        "kreuz",
 	        "totenschädel",
 	    },
-	    --- Raid Target Icon [FR]
 	    {
 	        "étoile",
 	        "cercle",
@@ -509,7 +505,6 @@ function module.options:Load()
 	        "croix",
 	        "crâne",
 	    },
-	    --- Raid Target Icon [IT]
 	    {
 	        "stella",
 	        "cerchio",
@@ -520,7 +515,6 @@ function module.options:Load()
 	        "croce",
 	        "teschio",
 	    },
-	    --- Raid Target Icon [RU]
 	    {
 	        "звезда",
 	        "круг",
@@ -542,27 +536,24 @@ function module.options:Load()
 	for k, v in pairs(ICON_TAG_LIST) do
 		translateERT[k] = v
 	end
-	translateERT["-1"] = -1	--Any
-	translateERT["0 "] = 0	--No mark
+	translateERT["-1"] = -1	
+	translateERT["0 "] = 0	
 	local function LineButtonFromNote(self)
 		local data = self:GetParent().data.spellData.assignments
 		local npc_data = self:GetParent().data
 
 		if VMRT and VMRT.Note and VMRT.Note.Text1 then
 			local text = VMRT.Note.Text1
-			--counts lines except gaps
 			local betweenLine = false
 			local betweenLinev2 = false
 			local tmp = {}
 			for line in text:gmatch('[^\r\n]+') do
-				--searches for "endLine" in Note
 				if line == "endLine" then
 					betweenLine = false
 				elseif line == "intend" then
 					betweenLinev2 = false
 				end
 				if betweenLine then
-				--checks if your name is found inbetween startLine and endLine
 					local mark = line:match("^{([^}]+)}")
 					if not mark then
 						mark = line:match("^Any ")
@@ -647,7 +638,6 @@ function module.options:Load()
 						end
 					end
 				end
-				--searches for "startLine" in Note
 				if line == "startLine" then
 					betweenLine = true
 				elseif line == "intstart" then
@@ -694,12 +684,10 @@ function module.options:Load()
 	local function LineButtonFromNoteGlobal(self)
 		if VMRT and VMRT.Note and VMRT.Note.Text1 then
 			local text = VMRT.Note.Text1
-			--counts lines except gaps
 			local betweenLine = false
 			local betweenLinev2 = false
 			local tmp = {}
 			for line in text:gmatch('[^\r\n]+') do
-				--searches for "endLine" in Note
 				if line == "endLine" then
 					betweenLine = false
 				elseif line == "intend" then
@@ -759,7 +747,6 @@ function module.options:Load()
 						end
 					end
 				end
-				--searches for "startLine" in Note
 				if line == "startLine" then
 					betweenLine = true
 				elseif line == "intstart" then
@@ -952,13 +939,6 @@ function module.options:Load()
 						end
 					end
 					if pos1 and pos2 then
-						--[[
-						tremove(data1.spellData.assignments, pos1)
-						tinsert(data1.spellData.assignments, pos1, data2.playerData)
-
-						tremove(data1.spellData.assignments, pos2)
-						tinsert(data1.spellData.assignments, pos2, data1.playerData)
-						]]
 
 						tremove(data1.spellData.assignments, pos1)
 						tinsert(data1.spellData.assignments, pos2, data1.playerData)
@@ -1024,7 +1004,6 @@ function module.options:Load()
 
 		line.spellExtraButton = ELib:Button(line,""):Size(15,20):Point("LEFT",line.spellid,"RIGHT",3,0):Tooltip(L.InterruptsAdditionalOpts):OnClick(LineSpellIDExtraClick)
 		ELib:Text(line.spellExtraButton,"E"):Point("CENTER",0,0)
-		--line.spellExtraButton.Texture:SetGradientAlpha("VERTICAL",0.35,0.06,0.09,1, 0.50,0.21,0.25,1)
 		line.spellExtraButton.Ltype = 2
 
 		line.reset = ELib:Edit(line,nil,false):Size(55,20):Point("LEFT",line.spellExtraButton,"RIGHT",3,0):OnChange(LineSpellResetEditOnChange):BackgroundText("Reset"):Tooltip("Number of casts after which the counter will reset to 1.\nYou can use \"|cff00ff00A|r\" for autoreset based on maximum assigned number for |cffffffffselected mark|r.")
@@ -1191,7 +1170,6 @@ function module.options:Load()
 				else
 					line.npcid.npcname:Hide()
 				end
-				--line.npcid.npcname:SetShown(list[i+1] and not list[i+1][1] and not list[i+1][6])
 			else
 				line.npcid:SetText("")
 				line.npcid.npcname:Hide()
@@ -1719,13 +1697,6 @@ local FlagMarkToIndex = {
 	[0x20000] = 18,
 }
 
---[[
-VMRT.Interrupts.Data = {
-	{npcID = "0", spellData = { {spellID = 17, reset = 3, assignments = {xxx} },{spellID = 740, reset = 2, assignments = {xxx}} }},
-}
-assignments: name, pos, mark
-
-]]
 
 local function nextNameInsideSetText(self,text)
 	local col,name,e = text:match("(|c........)([^|]+)(|r)")
@@ -1820,7 +1791,6 @@ function module:GetFrame()
 	frame.color_minenocast_text = VMRT.Interrupts.minenocast_text or defOption.minenocast_text
 	frame.color_minecast_text = VMRT.Interrupts.minecast_text or defOption.minecast_text
 
-	--frame:SetFrameStrata("HIGH")
 	ExRT.F:FireCallback("Interrupts_FrameStyle",frame)
 
 	return frame
@@ -2014,7 +1984,7 @@ function module:UpdateFrame(frame,guid,isMine,assignedNames)
 		end
 	end
 end
-function module:UpdateFrame2(frame,counter,isCasting,isMine)	--only for preview
+function module:UpdateFrame2(frame,counter,isCasting,isMine)	
 	if not frame then
 		return
 	end
@@ -2071,9 +2041,9 @@ function module:UpdateFrame2(frame,counter,isCasting,isMine)	--only for preview
 end
 
 function module:PlaySound(event)
-	if event == 1 then	--Kick
+	if event == 1 then	
 		pcall(PlaySoundFile,VMRT.Interrupts.SoundKick or defOption.SoundKick, "MASTER")
-	elseif event == 2 then	--Next
+	elseif event == 2 then	
 		pcall(PlaySoundFile,VMRT.Interrupts.SoundNext or defOption.SoundNext, "MASTER")
 	end
 end

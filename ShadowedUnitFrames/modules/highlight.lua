@@ -4,9 +4,6 @@ local rareColor, eliteColor = {r = 0, g = 0.63, b = 1}, {r = 1, g = 0.81, b = 0}
 
 ShadowUF:RegisterModule(Highlight, "highlight", ShadowUF.L["Highlight"])
 
--- Four AuraSlots (one per border edge) on the same filter track the top dispellable debuff, Blizzard colors each edge by dispel type and shows/hides them together
--- Replaces the legacy scan, which errors in combat
--- Independent from the legacy threat/mouseover highlight (both can show at once)
 local function containersAvailable()
 	local auras = ShadowUF.modules.auras
 	return auras and auras.hasContainers
@@ -28,7 +25,6 @@ local function queueDispelSlots(frame)
 	end
 end
 
--- Geometry/texcoords mirror the legacy edge textures built in OnEnable
 local HIGHLIGHT_EDGES = {
 	top = { coords = {0.3125, 0.625, 0, 0.3125}, horizontal = true,
 		anchor = function(button, frame, inset, size)
@@ -61,12 +57,10 @@ local function getDispelFilters(value)
 	return healthMod and healthMod.GetDispelFilters and healthMod.GetDispelFilters(value)
 end
 
--- Neither side applies on units we can neither help nor harm (cross-faction warmode off), mute via never-matching candidates
 local MUTE_CANDIDATES = { includeDispelTypes = {} }
 
 local function createDispelSlots(frame, dispelFilter)
 	if( frame.highlight.dispelSlots ) then return true end
-	-- AuraContainer creation is a Lua error in combat, retry after regen
 	if( InCombatLockdown() ) then
 		queueDispelSlots(frame)
 		return false
@@ -77,7 +71,6 @@ local function createDispelSlots(frame, dispelFilter)
 	local alpha = config.alpha or 1
 
 	pcall(function()
-		-- Parent to the unit frame, NOT frame.highlight, the legacy highlight hides itself whenever it has nothing to show and that would hide us too
 		local container = CreateFrame("AuraContainer", nil, frame, "CustomAuraContainerTemplate")
 		if( ShadowUF.modules.auras.ApplyContainerDefaults ) then ShadowUF.modules.auras:ApplyContainerDefaults(container) end
 		container:SetPoint("TOPLEFT", frame)
@@ -87,7 +80,6 @@ local function createDispelSlots(frame, dispelFilter)
 		for edge, info in pairs(HIGHLIGHT_EDGES) do
 			local slotButton = container:AddAuraSlot("dispel-" .. edge, dispelFilter, {
 				initializeFrame = function(button)
-					-- Anchoring must happen here, after creation the button is forbidden whenever auras are secret (M+ reload included)
 					button:ClearAllPoints()
 					info.anchor(button, frame, inset, config.size)
 					button:SetFrameLevel(frame.highlight:GetFrameLevel() + 1)
@@ -100,7 +92,6 @@ local function createDispelSlots(frame, dispelFilter)
 					overlay:SetHorizTile(false)
 					overlay:SetAlpha(alpha)
 					overlays[edge] = overlay
-					-- PreserveAsset tints our overlay texture by dispel type
 					pcall(button.AddDispelTypeTexture, button, overlay, { style = Enum.CustomAuraButtonDispelTypeTextureStyle and Enum.CustomAuraButtonDispelTypeTextureStyle.PreserveAsset or 3, showWhenHarmful = true, showWhenHelpful = true, customDispelColorMap = ShadowUF.modules.auras.GetDispelColorMap and ShadowUF.modules.auras:GetDispelColorMap() or nil })
 					button:SetMouseMotionEnabled(false)
 				end,
@@ -117,8 +108,6 @@ local function createDispelSlots(frame, dispelFilter)
 	return frame.highlight.dispelSlots ~= nil
 end
 
--- Geometry/alpha are frozen at creation, reapply when the config changes
--- AuraButtons are forbidden while auras are secret (any restriction, not just combat lockdown)
 local function refreshDispelSlots(frame)
 	local auras = ShadowUF.modules.auras
 	if( not frame.highlight.dispelSlotButtons or InCombatLockdown() or (auras and auras.AurasAreSecret and auras.AurasAreSecret()) ) then return end
@@ -147,7 +136,6 @@ function Highlight:UpdateDispelSlots(frame)
 		return
 	end
 
-	-- Border colors are frozen at creation, a palette change retires the slots so they get rebuilt with the new colors (out of restrictions only)
 	local auras = ShadowUF.modules.auras
 	local colorsKey = auras.GetDispelColorsKey and auras:GetDispelColorsKey() or ""
 	if( frame.highlight.dispelSlots and frame.highlight.dispelColorsKey ~= colorsKey
@@ -157,7 +145,6 @@ function Highlight:UpdateDispelSlots(frame)
 		frame.highlight.dispelSlots = nil
 		frame.highlight.dispelSlotButtons = nil
 		frame.highlight.dispelOverlays = nil
-		-- The fresh slots start on the assist filter with no candidates, drop the stale mirrors
 		frame.highlight.dispelSlotFilter = nil
 		frame.highlight.dispelSlotMuted = nil
 	end
@@ -166,7 +153,6 @@ function Highlight:UpdateDispelSlots(frame)
 
 	local container = frame.highlight.dispelSlots
 
-	-- Pick the side matching the unit's reaction, mute when neither side applies
 	local dispelFilter = frame.highlight.dispelSlotFilter or filters.assist
 	local muted = frame.highlight.dispelSlotMuted
 	if( frame.unitSUF and not frame.configMode ) then
@@ -182,7 +168,6 @@ function Highlight:UpdateDispelSlots(frame)
 		end
 	end
 
-	-- Slot filter strings and candidate filters are runtime-mutable, mode and reaction switches apply live
 	if( frame.highlight.dispelSlotFilter ~= dispelFilter ) then
 		local switched = true
 		for edge in pairs(HIGHLIGHT_EDGES) do
@@ -201,7 +186,6 @@ function Highlight:UpdateDispelSlots(frame)
 			frame.highlight.dispelSlotMuted = muted
 		end
 	end
-	-- The container is protected so Show and Hide are off limits in combat, SetEnabled alone clears and restores the slots
 	if( frame.unitSUF and not frame.configMode ) then
 		local ok = pcall(container.SetUnit, container, frame.unitSUF)
 		container:SetEnabled(ok and true or false)
@@ -211,7 +195,6 @@ function Highlight:UpdateDispelSlots(frame)
 	end
 end
 
--- Might seem odd to hook my code in the core manually, but HookScript is ~40% slower due to it being a secure hook
 local function OnEnter(frame)
 	if( ShadowUF.db.profile.units[frame.unitType].highlight.mouseover ) then
 		frame.highlight.hasMouseover = true
@@ -283,13 +266,11 @@ function Highlight:OnEnable(frame)
 
 	if( ShadowUF.db.profile.units[frame.unitType].highlight.aggro ) then
 		frame:RegisterUnitEvent("UNIT_THREAT_SITUATION_UPDATE", self, "UpdateThreat")
-		-- Threat wipes (Vanish, Feign Death, evade) drop the unit off every threat list without a threat event, so we recheck on combat flag changes too
 		frame:RegisterUnitEvent("UNIT_FLAGS", self, "UpdateThreat")
 		frame:RegisterNormalEvent("PLAYER_REGEN_ENABLED", self, "UpdateThreat")
 		frame:RegisterUpdateFunc(self, "UpdateThreat")
 	end
 
-	-- UnitIsUnit returns secret booleans for compound tokens on restricted maps, skip them :[
 	if( ShadowUF.db.profile.units[frame.unitType].highlight.attention and not string.find(frame.unitType, "target") and frame.unitType ~= "focus" ) then
 		frame:RegisterNormalEvent("PLAYER_TARGET_CHANGED", self, "UpdateAttention")
 		frame:RegisterNormalEvent("PLAYER_FOCUS_CHANGED", self, "UpdateAttention")
@@ -299,13 +280,10 @@ function Highlight:OnEnable(frame)
 	local debuffMode = ShadowUF.db.profile.units[frame.unitType].highlight.debuff
 	if( containersAvailable() ) then
 		if( getDispelFilters(debuffMode) ) then
-			-- The slots self-update, we only track unit identity
-			-- UNIT_FACTION re-runs the friendliness gate (MC, duels)
 			refreshDispelSlots(frame)
 			frame:RegisterUpdateFunc(self, "UpdateDispelSlots")
 			frame:RegisterUnitEvent("UNIT_FACTION", self, "UpdateDispelSlots")
 		elseif( frame.highlight.dispelSlots ) then
-			-- Option turned off, silence the existing slot container
 			frame.highlight.dispelSlots:SetEnabled(false)
 		end
 	end

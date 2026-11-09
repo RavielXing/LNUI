@@ -115,5 +115,4 @@ function Config:GetColor(key)
 	return unpack(self.db.profile.colors[key])
 end
 
--- exports
 Addon.Config = Config

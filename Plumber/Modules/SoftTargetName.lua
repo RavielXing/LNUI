@@ -1,4 +1,3 @@
--- Requisite: /console SoftTargetIconGameObject 1
 
 
 local _, addon = ...
@@ -50,7 +49,7 @@ local Settings = {
 
 
 local IgnoredGameObjects = {
-	[35591] = true,     --Fish Bobber (Other bobbers may have different ids)
+	[35591] = true,     
 };
 
 local SpecialGameObjects = {};
@@ -59,7 +58,7 @@ local function IsHousingAvailable()
 	return addon.IS_RETAIL;
 end
 
-do  --Display
+do  
 	Display:Hide();
 	Display:SetSize(16, 16);
 	Display:SetIgnoreParentScale(true);
@@ -191,7 +190,7 @@ do  --Display
 	end
 
 	function Display:UpdateInHouseStatus(state)
-		if not IsHousingAvailable() then return end;    --Forever does not have Housing
+		if not IsHousingAvailable() then return end;    
 
 		if state ~= nil then
 			self.inHouseArea = state;
@@ -477,7 +476,7 @@ do  --Display
 						break
 					end
 				else
-					if index == numLines and line.type == 8 then  --quest criteria
+					if index == numLines and line.type == 8 then  
 						Display:SetSubtext(line.leftText, (self.unabled and Colors.UnabledColor) or line.leftColor, self.subtextFontHeight);
 					end
 				end
@@ -514,7 +513,7 @@ do  --Display
 end
 
 
-do  --EL
+do  
 	function EL:OnUpdate(elapsed)
 		self.t = self.t + elapsed;
 		if self.t > 0.03 then
@@ -553,7 +552,6 @@ do  --EL
 			local f = nameplate.UnitFrame.SoftTargetFrame;
 			if f and f:IsShown() then
 				local unitID = GetUnitIDGeneral(unit);
-				--print("GameObject:", unitID);
 
 				if unitID and IgnoredGameObjects[unitID] then
 					Display:Hide();
@@ -576,15 +574,12 @@ do  --EL
 				local hasCursorTexture = SetUnitCursorTexture(Display.InteractIcon, unit);
 				local textureFile = Display.InteractIcon:GetAtlas();
 
-				--Icon size is determined by SoftTargetFrame
-				f:SetSize(Settings.iconSize, Settings.iconSize);  --Game default: 24, Ours: 16
-				--local textureFile = f.Icon:GetAtlas();
+				f:SetSize(Settings.iconSize, Settings.iconSize);  
 
 				if not textureFile then
 					textureFile = f.Icon:GetTexture();
 				end
 
-				--To determine if the interaction is in range:
 				local unabled = (not textureFile) or string.find(string.lower(textureFile), "unable");
 				Display.unabled = unabled;
 				if unabled then
@@ -637,8 +632,6 @@ do  --EL
 				Display:Hide();
 			end
 
-			--Fix the Elite icon on GameObject nameplate
-			--CompactUnitFrame_UpdateClassificationIndicator(nameplate.UnitFrame);
 			if nameplate.UnitFrame.ClassificationFrame then
 				nameplate.UnitFrame.ClassificationFrame:Hide();
 			end
@@ -685,9 +678,8 @@ end
 
 
 local OptionToggle_OnClick;
-do  --Options, Settings
+do  
 	Settings.FontSizes = {
-		--{titleHeight, subtextHeight}
 		{14, 12},
 		{15, 13},
 		{16, 14},
@@ -756,7 +748,6 @@ do  --Options, Settings
 			{type = "Checkbox", label = L["SoftTargetName QuestObjective"], tooltip = Options_ShowObjectives_Tooltip, onClickFunc = Options_ShowObjectives_OnClick, dbKey = "SoftTarget_Objectives"},
 
 			{type = "Divider"},
-			--{type = "Header", label = L["SoftTargetName Option Condition Header"]};
 			{type = "Checkbox", label = L["SoftTargetName ShowNPC"], tooltip = L["SoftTargetName ShowNPC Tooltip"], onClickFunc = CheckboxShared_OnClick, dbKey = "SoftTarget_ShowNPC"},
 
 
@@ -776,7 +767,7 @@ do  --Options, Settings
 end
 
 
-do  --Module Registery
+do  
 	local function EnableModule(state)
 		if state and not EL.enabled then
 			EL.enabled = true;
@@ -836,11 +827,10 @@ do  --Module Registery
 end
 
 
-do  --SpecialGameObjects
+do  
 	local function SubtextFunc_Currency(currencyID, useMaxQuantity, requiredNumber)
 		local currencyInfo = C_CurrencyInfo.GetCurrencyInfo(currencyID);
 		if currencyInfo then
-			--local name = currencyInfo.name;
 			local numOwned = currencyInfo.quantity;
 			local icon = currencyInfo.iconFileID;
 			local maxQuantity = useMaxQuantity and currencyInfo.maxQuantity or requiredNumber;
@@ -892,15 +882,15 @@ do  --SpecialGameObjects
 	local function SubtextFunc_AncientMana()
 		return SubtextFunc_Currency(1155, true)
 	end
-	SpecialGameObjects[252408] = SubtextFunc_AncientMana;   --Ancient Mana Shard +15
-	SpecialGameObjects[252772] = SubtextFunc_AncientMana;   --Ancient Mana Shard +30
-	SpecialGameObjects[252774] = SubtextFunc_AncientMana;   --Ancient Mana Shard +50 (item)
+	SpecialGameObjects[252408] = SubtextFunc_AncientMana;   
+	SpecialGameObjects[252772] = SubtextFunc_AncientMana;   
+	SpecialGameObjects[252774] = SubtextFunc_AncientMana;   
 
 
 	local function SubtextFunc_MisplacedTome()
 		return SubtextFunc_Item(242241)
 	end
-	SpecialGameObjects[531477] = SubtextFunc_MisplacedTome; --Coalesced Light
+	SpecialGameObjects[531477] = SubtextFunc_MisplacedTome; 
 	SpecialGameObjects[531478] = SubtextFunc_MisplacedTome;
-	SpecialGameObjects[531479] = SubtextFunc_MisplacedTome;	--Ranger's Cache
+	SpecialGameObjects[531479] = SubtextFunc_MisplacedTome;	
 end

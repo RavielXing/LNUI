@@ -5,16 +5,15 @@ local settings = rematch.settings
 rematch.queuePanel = rematch.frame.QueuePanel
 rematch.frame:Register("queuePanel")
 
-local queueIndexes = {} -- for autoscrollbox, list of numeric indexes into settings.LevelingQueue
+local queueIndexes = {} 
 
 rematch.events:Register(rematch.queuePanel,"PLAYER_LOGIN",function(self)
     self.Top.QueueButton:SetText(L["Queue"])
 
-    -- in case something weird happens, set sort order to default ascending
     if settings.QueueSortOrder~=C.QUEUE_SORT_ASC and settings.QueueSortOrder~=C.QUEUE_SORT_DESC and settings.QueueSortOrder~=C.QUEUE_SORT_MID then
         settings.QueueSortOrder = C.QUEUE_SORT_ASC
     end
-    self.showingActiveSort = -1 -- ensure this is different than QueueActiveSort on first update
+    self.showingActiveSort = -1 
 
     self.List:Setup({
         allData = queueIndexes,
@@ -39,13 +38,12 @@ end)
 function rematch.queuePanel:Update()
     self.Top.Label:SetText(format(L["Leveling Pets: %s%d"],C.HEX_WHITE,#settings.LevelingQueue))
 
-    if settings.PreferencesPaused then -- if preferences paused, red X version of blue gear icon
+    if settings.PreferencesPaused then 
         self.PreferencesFrame.PreferencesButton:SetIcon("Interface\\AddOns\\Rematch\\textures\\badges-borderless",0.87890625,0.99609375,0.12890625,0.24609375)
-    else -- preferences are not paused, regular blue gear icon
+    else 
         self.PreferencesFrame.PreferencesButton:SetIcon("Interface\\AddOns\\Rematch\\textures\\badges-borderless",0.75390625,0.87109375,0.12890625,0.24609375)
     end
 
-    -- minor reconfiguration if gaining/losing active sort: show/hide status bar
     if self.showingActiveSort~=settings.QueueActiveSort then
         if settings.QueueActiveSort then
             self.StatusBar:Show()
@@ -56,7 +54,6 @@ function rematch.queuePanel:Update()
         end
         self.showingActiveSort = settings.QueueActiveSort
     end
-    -- if active sort enabled, update to display which sort
     if settings.QueueActiveSort then
         local sortText,sortIcon
         if settings.QueueSortOrder==C.QUEUE_SORT_ASC then
@@ -74,10 +71,8 @@ function rematch.queuePanel:Update()
         end
     end
 
-    -- update queue
     rematch.queue:Update()
 
-    -- if queue size has changed, recreated indexes
     if #queueIndexes ~= #settings.LevelingQueue then
         wipe(queueIndexes)
         for i=1,#settings.LevelingQueue do
@@ -85,20 +80,16 @@ function rematch.queuePanel:Update()
         end
     end
 
-    self:UpdateGlow(true) -- true to skip refresh since about to do an Update
+    self:UpdateGlow(true) 
 
-    -- update autoscrollbox list
     self.List:Update()
-    -- show help text if queue is empty and Hide Extra Help disabled
     self.List.Help:SetShown(#settings.LevelingQueue==0 and not settings.HideMenuHelp)
 
-    -- if any queue-related dialog is on screen when queue updates, close it in case indexes change
     self:CloseQueueDialogs()
 
 end
 
 function rematch.queuePanel:UpdateGlow(skipRefresh)
-    -- show GlowFrame is a pet is on cursor
     local petID,canLevel = rematch.utils:GetPetCursorInfo(true)
     self.List.GlowFrame:SetShown(canLevel)
     self.List:Select("Moving",rematch.queue:GetPetIndex(petID),skipRefresh)
@@ -119,7 +110,6 @@ function rematch.queuePanel:OnHide()
     self:CloseQueueDialogs()
 end
 
--- we need to be a little careful that dialogs don't remain on the screen when the queue indexes can be changing
 function rematch.queuePanel:CloseQueueDialogs()
     local openDialog = rematch.dialog:GetOpenDialog()
     if openDialog=="StopActiveSort" or openDialog=="RemoveFromQueue" or openDialog=="FillQueue" or openDialog=="EmptyQueue" then
@@ -127,55 +117,46 @@ function rematch.queuePanel:CloseQueueDialogs()
     end
 end
 
--- autoscrollbox fill
 function rematch.queuePanel:FillNormal(index)
     local info = settings.LevelingQueue[index]
     if info then
-        --self.forQueue = true
         local notPreferred = not rematch.preferences:IsPetPreferred(info.petID)
         self:Fill(info.petID,notPreferred)
         self:SetAlpha(notPreferred and 0.65 or 1)
     end
 end
 
--- autoscrollbox fill
 function rematch.queuePanel:FillCompact(index)
     local info = settings.LevelingQueue[index]
     if info then
-        --self.forQueue = true
         local notPreferred = not rematch.preferences:IsPetPreferred(info.petID)
         self:Fill(info.petID,notPreferred)
         self:SetAlpha(notPreferred and 0.65 or 1)
     end
 end
 
--- click of preferences button in topleft to edit or pause preferences for the loaded team
 function rematch.queuePanel.PreferencesFrame.PreferencesButton:OnClick(button)
-    if button=="RightButton" then -- right click pauses/unpauses preferences
+    if button=="RightButton" then 
         rematch.preferences:TogglePause()
-    else -- left click opens current preferences dialog to change preferences
+    else 
         local teamID = settings.currentTeamID
         local groupID = teamID and rematch.savedTeams[teamID] and rematch.savedTeams[teamID].groupID
         rematch.dialog:ToggleDialog("CurrentPreferences",{teamID=teamID,groupID=groupID})
     end
 end
 
--- onenter of preferences button shows the tooltip
 function rematch.queuePanel.PreferencesFrame.PreferencesButton:OnEnter()
     rematch.tooltip:ShowSimpleTooltip(self,L["Leveling Preferences"],rematch.preferences:GetTooltipBody())
 end
 
--- onleave of preferences button
 function rematch.queuePanel.PreferencesFrame.PreferencesButton:OnLeave()
     rematch.tooltip:Hide()
 end
 
--- click of Queue button in topright to open the menu
 function rematch.queuePanel.Top.QueueButton:OnClick()
     rematch.menus:Toggle("QueueMenu",self)
 end
 
--- clear button on statusbar turns off active sort
 function rematch.queuePanel.StatusBar.Clear:OnClick()
     settings.QueueActiveSort = false
     if rematch.menus:IsMenuOpen("QueueMenu") then
@@ -185,7 +166,6 @@ function rematch.queuePanel.StatusBar.Clear:OnClick()
 end
 
 
---[[ queue drag and drop ]]
 
 function rematch.queuePanel:REMATCH_PET_PICKED_UP_ON_CURSOR()
     local petID,canLevel = rematch.utils:GetPetCursorInfo(true)
@@ -215,7 +195,7 @@ function rematch.queuePanel.List.GlowFrame:OnShow()
     self.GlowLine:Hide()
     self.GlowLine.Animation:Play()
     rematch.queuePanel.List.CaptureButton:SetScript("OnClick",rematch.queuePanel.List.CaptureButton.OnClick)
-    rematch.queuePanel.List.CaptureButton:SetScript("OnReceiveDrag",rematch.queuePanel.List.CaptureButton.OnClick) -- same as OnClick behavior
+    rematch.queuePanel.List.CaptureButton:SetScript("OnReceiveDrag",rematch.queuePanel.List.CaptureButton.OnClick) 
 end
 
 function rematch.queuePanel.List.GlowFrame:OnHide()
@@ -226,31 +206,31 @@ end
 function rematch.queuePanel.List.GlowFrame:OnUpdate(elapsed)
     local focus = GetMouseFoci()[1]
     if not focus then
-        return -- while scrolling, focus becomes nil at times
+        return 
     end
     if focus:GetObjectType()=="Texture" then
-        focus = focus:GetParent() -- for script-enabled textures, get the parent listbutton
+        focus = focus:GetParent() 
     end
 
     local cursorX,cursorY = GetCursorPosition()
     local scale = focus:GetEffectiveScale()
     local centerX,centerY = focus:GetCenter()
 
-    local isMouseOver = MouseIsOver(self) -- is mouse over GlowFrame
+    local isMouseOver = MouseIsOver(self) 
 
-    self.GlowLine.direction = nil -- potentially one of C.DRAG_DIRECTION_PREV/NEXT/END
+    self.GlowLine.direction = nil 
 
     if MouseIsOver(self) then
         if focus and focus.petID then
-            if (cursorY/scale)>centerY then -- if cursor is in top half of button, anchor to top
+            if (cursorY/scale)>centerY then 
                 self.GlowLine:SetPoint("CENTER",focus,"TOP")
                 self.GlowLine.direction = C.DRAG_DIRECTION_PREV
-            else -- otherwise anchor to bottom of button
+            else 
                 self.GlowLine:SetPoint("CENTER",focus,"BOTTOM")
                 self.GlowLine.direction = C.DRAG_DIRECTION_NEXT
             end
             self.GlowLine:Show()
-        elseif focus==rematch.queuePanel.List.CaptureButton then -- cursor is over capture area, anchor to top
+        elseif focus==rematch.queuePanel.List.CaptureButton then 
             self.GlowLine:SetPoint("CENTER",focus,"TOP")
             self.GlowLine:Show()
         end
@@ -260,7 +240,6 @@ function rematch.queuePanel.List.GlowFrame:OnUpdate(elapsed)
     end
 end
 
--- click of capture area adds a pet to the queue (OnReceiveDrag also uses this same function)
 function rematch.queuePanel.List.CaptureButton:OnClick()
     local petID,canLevel = rematch.utils:GetPetCursorInfo(true)
     if petID and canLevel then
@@ -270,10 +249,9 @@ end
 
 RematchQueueListButtonMixin = {}
 
--- click override for queue listbutton: rightbutton for menu, if a pet that can level on cursor, receive in queue, otherwise pet card click
 function RematchQueueListButtonMixin:OnClick(button)
     local petID,canLevel = rematch.utils:GetPetCursorInfo(true)
-    if rematch.petHerder:IsTargeting() then -- targeting with pet herder takes priority on clicks
+    if rematch.petHerder:IsTargeting() then 
         if button=="RightButton" then
             rematch.dialog:Hide()
         else
@@ -288,7 +266,6 @@ function RematchQueueListButtonMixin:OnClick(button)
     end
 end
 
--- called from OnClick too if leveling pet on mouse
 function RematchQueueListButtonMixin:OnReceiveDrag()
     local petID,canLevel = rematch.utils:GetPetCursorInfo(true)
     local direction = rematch.queuePanel.List.GlowFrame.GlowLine.direction
@@ -297,22 +274,20 @@ function RematchQueueListButtonMixin:OnReceiveDrag()
     end
 end
 
--- for both capture button and list buttons, this puts the petID at the newIndex (moving from oldIndex if already in queue)
 function rematch.queuePanel:ReceivePetID(petID,newIndex)
     local isActiveSort = settings.QueueActiveSort
-    local oldIndex = rematch.queue:GetPetIndex(petID) -- if already in queue, then this pet is moving from one position to another
+    local oldIndex = rematch.queue:GetPetIndex(petID) 
     if not isActiveSort and not oldIndex then
-        rematch.queue:InsertPetID(petID,newIndex) -- if not active sort and not in the queue, insert at position
+        rematch.queue:InsertPetID(petID,newIndex) 
     elseif not isActiveSort and oldIndex then
-        rematch.queue:MoveIndex(oldIndex,newIndex) -- if not active sort and in the queue, move from old to new position
+        rematch.queue:MoveIndex(oldIndex,newIndex) 
     elseif isActiveSort and not oldIndex then
-        rematch.queue:InsertPetID(petID,newIndex) -- if active sort and not in the queue, simply add to queue and let it sort
-        --rematch.queue:AddPetID(petID)
+        rematch.queue:InsertPetID(petID,newIndex) 
     elseif isActiveSort and oldIndex then
-        if settings.DontConfirmActiveSort then -- if Don't Ask To Stop Active Sort is enabled, can stop active sort and move right away
-            settings.QueueActiveSort = false -- if active sort and in the queue, turn off active sort and move to new position
+        if settings.DontConfirmActiveSort then 
+            settings.QueueActiveSort = false 
             rematch.queue:MoveIndex(oldIndex,newIndex)
-        else -- otherwise show a dialog and leave
+        else 
             rematch.dialog:ShowDialog("StopActiveSort",{petID=petID,newIndex=newIndex})
             return
         end

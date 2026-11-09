@@ -78,7 +78,6 @@ local nilParent = {
 mixins["SavePosition"]=true
 function lib.SavePosition(frame)
 	local parent = frame:GetParent() or nilParent
-	-- No, this won't work very well with frames that aren't parented to nil or UIParent
 	local s = frame:GetScale()
 	local left,top = frame:GetLeft()*s, frame:GetTop()*s
 	local right,bottom = frame:GetRight()*s, frame:GetBottom()*s
@@ -104,7 +103,6 @@ function lib.SavePosition(frame)
 		point="TOP"..point;
 	else
 		y = (bottom+top)/2 - pheight/2;
-		-- point=""..point;
 	end
 	
 	if point=="" then

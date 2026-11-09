@@ -1,10 +1,5 @@
 local AddonName, KeystoneLoot = ...;
 
--- Generated automatically by KeystoneLoot Updater v2.0.4
--- Timestamp: 2026-10-18 18:38:10
--- WoW Build: 12.1.5 (70448)
--- Season: 17
--- WARNING: This file is auto-generated - manual changes will be overwritten!
 
 KeystoneLoot.CatalystDatabase = {
     [271456] = { classId = 1, slotId = 0 },

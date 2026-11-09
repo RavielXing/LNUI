@@ -30,24 +30,20 @@ function rematch.teamTabs:Update()
                 self.Tabs[tabIndex].groupID = groupID
                 tabIndex = tabIndex + 1
             else
-                group.showTab = nil -- more than max number of tabs want to be shown; turn off rest of tabs
+                group.showTab = nil 
             end
         end
     end
-    -- if space permits, add the yellow + tab to create a new tab/group
     if tabIndex < C.MAX_TEAM_TABS+1 and settings.ShowNewGroupTab then
-        -- last tab is the yellow + to create a new tab/group
         self.Tabs[tabIndex].Icon:SetTexture(C.NEW_TAB_ICON)
         self.Tabs[tabIndex].groupID = nil
         self.Tabs[tabIndex]:Show()
         tabIndex = tabIndex + 1
     end
-    -- hide remaining tabs
     for i=tabIndex,#self.Tabs do
         self.Tabs[i]:Hide()
     end
-    -- scale the tabs depending on number of them
-    local numTabs = rematch.savedGroups:GetNumTeamTabs() -- in case any were dropped
+    local numTabs = rematch.savedGroups:GetNumTeamTabs() 
     local scale, yoff
     if numTabs<=11 then
         scale,yoff = 1,-64

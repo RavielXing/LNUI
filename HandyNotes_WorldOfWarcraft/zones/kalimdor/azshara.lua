@@ -1,6 +1,3 @@
--------------------------------------------------------------------------------
----------------------------------- NAMESPACE ----------------------------------
--------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 local L = ns.locale
 local Map = ns.Map
@@ -13,52 +10,42 @@ local Transmog = ns.reward.Transmog
 local Path = ns.poi.Path
 local POI = ns.poi.POI
 
--------------------------------------------------------------------------------
-------------------------------------- MAP -------------------------------------
--------------------------------------------------------------------------------
 
 local map = Map({id = 76, settings = true})
 
--------------------------------------------------------------------------------
------------------------------------- RARES ------------------------------------
--------------------------------------------------------------------------------
 
 map.nodes[62607840] = Rare({
     id = 6650,
     rewards = {
-        Transmog({item = 17054, type = L['1h_sword']}) -- Joonho's Mercy
+        Transmog({item = 17054, type = L['1h_sword']}) 
     },
     pois = {
         Path({
-            59537725, 60197737, 60887746, 61527726, -- 62197710, 62607657,
+            59537725, 60197737, 60887746, 61527726, 
             61917750, 62207812, 62557876, 62947932, 62938004, 62938070,
             62978138, 63038209, 63118277, 63498333
         }), Path({62197710, 62607657, 61917750})
     }
-}) -- General Fangferror
+}) 
 
--------------------------------------------------------------------------------
 
 map.nodes[48768382] = ns.node.AnniversaryRare({
     id = 121820,
     quest = 47462,
     rewards = {
-        Transmog({item = 150419, slot = L['cloth']}), -- Crystal Adorned Crown
-        Transmog({item = 150425, slot = L['cloth']}), -- Snowblind Shoes
-        Transmog({item = 150543, slot = L['leather']}), -- Sapphire-Encrusted Tunic
-        Transmog({item = 150544, slot = L['mail']}), -- Mana-Frosted Pauldrons
-        Transmog({item = 150422, slot = L['plate']}), -- Unmelting Ice Girdle
-        Transmog({item = 150417, slot = L['cloak']}), -- Drape of Benediction
-        Transmog({item = 150424, slot = L['wand']}), -- Cold Snap
-        Transmog({item = 150428, slot = L['fist']}), -- Eskhandar's Left Claw
-        Transmog({item = 150423, slot = L['dagger']}), -- Fang of the Mystics
-        Transmog({item = 150421, slot = L['2h_sword']}) -- Typhoon
+        Transmog({item = 150419, slot = L['cloth']}), 
+        Transmog({item = 150425, slot = L['cloth']}), 
+        Transmog({item = 150543, slot = L['leather']}), 
+        Transmog({item = 150544, slot = L['mail']}), 
+        Transmog({item = 150422, slot = L['plate']}), 
+        Transmog({item = 150417, slot = L['cloak']}), 
+        Transmog({item = 150424, slot = L['wand']}), 
+        Transmog({item = 150428, slot = L['fist']}), 
+        Transmog({item = 150423, slot = L['dagger']}), 
+        Transmog({item = 150421, slot = L['2h_sword']}) 
     }
-}) -- Azuregos
+}) 
 
--------------------------------------------------------------------------------
------------------------------------- SAFARI -----------------------------------
--------------------------------------------------------------------------------
 
 map.nodes[42007580] = Safari.RabidNutVarmint5000({
     pois = {
@@ -69,7 +56,7 @@ map.nodes[42007580] = Safari.RabidNutVarmint5000({
             51207460, 52007320, 66202160
         })
     }
-}) -- Rabid Nut Varmint 5000
+}) 
 
 map.nodes[67001820] = Safari.Roach({
     pois = {
@@ -78,7 +65,7 @@ map.nodes[67001820] = Safari.Roach({
             69001520, 71001640, 71801620
         })
     }
-}) -- Roach
+}) 
 
 map.nodes[41607520] = Safari.RoboChick({
     pois = {
@@ -88,7 +75,7 @@ map.nodes[41607520] = Safari.RoboChick({
             43202460, 50207400, 50407340, 51207380, 51207460, 51807480, 66202160
         })
     }
-}) -- Robo-Chick
+}) 
 
 map.nodes[34602300] = Safari.ShoreCrab({
     pois = {
@@ -107,7 +94,7 @@ map.nodes[34602300] = Safari.ShoreCrab({
             71203200, 71602940, 76803860, 77803580, 79602980, 80003920, 81003060
         })
     }
-}) -- Shore Crab
+}) 
 
 map.nodes[41007040] = Safari.Skunk({
     pois = {
@@ -121,7 +108,7 @@ map.nodes[41007040] = Safari.Skunk({
             52407520, 52607520
         })
     }
-}) -- Skunk
+}) 
 
 map.nodes[67201800] = Safari.Spider({
     pois = {
@@ -130,7 +117,7 @@ map.nodes[67201800] = Safari.Spider({
             68401640, 71801620
         })
     }
-}) -- Spider
+}) 
 
 map.nodes[29606840] = Safari.Squirrel({
     pois = {
@@ -142,7 +129,7 @@ map.nodes[29606840] = Safari.Squirrel({
             52007800, 57402560
         })
     }
-}) -- Squirrel
+}) 
 
 map.nodes[42204940] = Safari.TurquoiseTurtle({
     pois = {
@@ -163,7 +150,7 @@ map.nodes[42204940] = Safari.TurquoiseTurtle({
             80403060, 81804160, 83204060, 86404240, 92004200
         })
     }
-}) -- Turquoise Turtle
+}) 
 
 map.nodes[69201660] = Safari.TwilightBeetle({
     pois = {
@@ -173,7 +160,7 @@ map.nodes[69201660] = Safari.TwilightBeetle({
             71401600, 71601520, 71601600
         })
     }
-}) -- Twilight Beetle
+}) 
 
 map.nodes[66001440] = Safari.TwilightSpider({
     pois = {
@@ -183,4 +170,4 @@ map.nodes[66001440] = Safari.TwilightSpider({
             71401600, 71601600
         })
     }
-}) -- Twilight Spider
+}) 

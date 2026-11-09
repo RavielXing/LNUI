@@ -16,7 +16,6 @@ end
 
 local trackIds = {};
 
--- Counts rather than using C_Item.IsEquippedItem: two one-handers of the same item can be worn at once.
 local function GetEquippedCount(itemId)
     local count = 0;
 
@@ -40,7 +39,6 @@ end
 function Owned:GetLocations(itemId)
     local equipped = GetEquippedCount(itemId);
 
-    -- GetItemCount counts equipped pieces, so they have to come off the bag total.
     local carried = C_Item.GetItemCount(itemId);
     local withBank = C_Item.GetItemCount(itemId, true);
     local bags = carried - equipped;

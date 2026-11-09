@@ -1,0 +1,26 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+    <!-- 两套主窗外框，建窗时按设置选一套：老的BasicFrameTemplate（石头底、金边）和新的PortraitFrameTemplate
+         （金属角、头像位）。暴雪改版时跟着变。这里只补暴雪没有的内嵌底；眼睛按钮在MainPanel.lua，底部页签在Panel.lua。 -->
+    <Frame name="FoehnUIPanelTemplate" inherits="BasicFrameTemplate" virtual="true">
+        <Frames>
+            <Frame parentKey="Inset" inherits="InsetFrameTemplate" useParentLevel="true">
+                <Anchors>
+                    <Anchor point="TOPLEFT" x="4" y="-60" />
+                    <Anchor point="BOTTOMRIGHT" x="-6" y="26" />
+                </Anchors>
+            </Frame>
+        </Frames>
+    </Frame>
+    <Frame name="FoehnUIPanelNativeTemplate" inherits="PortraitFrameTemplate" virtual="true">
+        <Frames>
+            <Frame parentKey="Inset" inherits="InsetFrameTemplate" useParentLevel="true">
+                <Anchors>
+                    <Anchor point="TOPLEFT" x="4" y="-60" />
+                    <Anchor point="BOTTOMRIGHT" x="-6" y="26" />
+                </Anchors>
+            </Frame>
+        </Frames>
+    </Frame>
+    <!-- 页签：暴雪模板建出来就是显示的，OnShow会去读父框；先藏住，等主窗挂好父框再Show。 -->
+    <Button name="FoehnUITabButtonNativeTemplate" inherits="PanelTabButtonTemplate" virtual="true" hidden="true"/>
+</Ui>

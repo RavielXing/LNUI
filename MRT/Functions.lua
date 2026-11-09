@@ -51,7 +51,6 @@ do
 end
 
 do
-	--Used GLOBALS: CUSTOM_CLASS_COLORS
 
 	local classColorArray = nil
 	function ExRT.F.classColor(class)
@@ -171,7 +170,6 @@ function ExRT.F:SetScaleFix(scale)
 end
 
 function ExRT.F:SetScaleFixTR(scale)
-	--local l = self:GetLeft() + self:GetWidth() * self:GetEffectiveScale()
 	local l = self:GetRight()
 	local t = self:GetTop()
 	local s = self:GetScale()
@@ -240,27 +238,27 @@ if (ExRT.isClassic or ExRT.isFE) and not ExRT.isBC then
 	MAX_RAID_GROUP = 8
 end
 local DIFF_TO_MAX_GROUP = {
-	[8] = 1,	--party mythic
-	[1] = 1,	--party normal
-	[2] = 1,	--party hc
-	[14] = 6,	--raid normal
-	[15] = 6,	--raid hc
-	[16] = 4,	--raid mythic
-	[3] = 2,	--10ppl
-	[5] = 2,	--10ppl
-	[9] = 8,	--40ppl
-	[186] = 8,	--classic 40ppl
-	[148] = 4,	--classic 20ppl
-	[185] = 4,	--classic 20ppl
-	[175] = 2,	--bc 10ppl
-	[176] = 5,	--bc 25ppl
-	[151] = 6,	--lfr
-	[17] = 6,	--lfr
-	[7] = 5,	--lfr [legacy]
-	[33] = 6,	--timewalk raid
-	[18] = 8,	--event 40ppl
-	[193] = 2,	--10ppl hc
-	[194] = 5,	--25ppl hc
+	[8] = 1,	
+	[1] = 1,	
+	[2] = 1,	
+	[14] = 6,	
+	[15] = 6,	
+	[16] = 4,	
+	[3] = 2,	
+	[5] = 2,	
+	[9] = 8,	
+	[186] = 8,	
+	[148] = 4,	
+	[185] = 4,	
+	[175] = 2,	
+	[176] = 5,	
+	[151] = 6,	
+	[17] = 6,	
+	[7] = 5,	
+	[33] = 6,	
+	[18] = 8,	
+	[193] = 2,	
+	[194] = 5,	
 }
 function ExRT.F.GetRaidDiffMaxGroup()
 	local _,instance_type,difficulty = GetInstanceInfo()
@@ -315,10 +313,10 @@ do
 		Creature = 3,
 		Pet = 4,
 		Vehicle = 5,
-		GameObject = 6,		--NEW
-		Vignette = 7,		--NEW
-		Item = 8,		--NEW Item:976:0:4000000003A91C1A
-		Uniq = 9,		--NEW
+		GameObject = 6,		
+		Vignette = 7,		
+		Item = 8,		
+		Uniq = 9,		
 	}
 	function ExRT.F.GetUnitTypeByGUID(guid)
 		if guid then
@@ -338,30 +336,20 @@ function ExRT.F.UnitIsPlayerOrPet(guid)
 end
 
 function ExRT.F.GetUnitInfoByUnitFlag(unitFlag,infoType)
-	--> TYPE
 	if infoType == 1 then
 		return bit_band(unitFlag,COMBATLOG_OBJECT_TYPE_MASK)
-		--[1024]="player", [2048]="NPC", [4096]="pet", [8192]="GUARDIAN", [16384]="OBJECT"
 
-	--> CONTROL
 	elseif infoType == 2 then
 		return bit_band(unitFlag,COMBATLOG_OBJECT_CONTROL_MASK)
-		--[256]="by players", [512]="by NPC",
 
-	--> REACTION
 	elseif infoType == 3 then
 		return bit_band(unitFlag,COMBATLOG_OBJECT_REACTION_MASK)
-		--[16]="FRIENDLY", [32]="NEUTRAL", [64]="HOSTILE"
 
-	--> Controller affiliation
 	elseif infoType == 4 then
 		return bit_band(unitFlag,COMBATLOG_OBJECT_AFFILIATION_MASK)
-		--[1]="player", [2]="PARTY", [4]="RAID", [8]="OUTSIDER"
 
-	--> Special
 	elseif infoType == 5 then
 		return bit_band(unitFlag,COMBATLOG_OBJECT_SPECIAL_MASK)
-		--Not all !  [65536]="TARGET", [131072]="FOCUS", [262144]="MAINTANK", [524288]="MAINASSIST"
 	end
 end
 
@@ -388,7 +376,7 @@ end
 function ExRT.F.dtime(...)
 	return nil
 end
-if ExRT.isDev then	--debug or debug ultra
+if ExRT.isDev then	
 	ExRT.F.dprint = function(...)
 		print(...)
 	end
@@ -760,7 +748,6 @@ function ExRT.F.GetItemBonuses(link)
 	end
 	return "",0
 end
---/dump GMRT.F.GetItemBonuses(select(2,GameTooltip:GetItem()))
 
 function ExRT.F.IsPlayerRLorOfficer(unitName)
 	local shortName = ExRT.F.delUnitNameServer(unitName)
@@ -775,10 +762,6 @@ function ExRT.F.IsPlayerRLorOfficer(unitName)
 		end
 	end
 
-	-- nil: not in party or raid
-	-- false: no rl, no officer
-	-- 1: officer
-	-- 2: rl
 end
 
 if ExRT.isMN then
@@ -845,7 +828,6 @@ function ExRT.F.GetPlayerRole(checkNotInGroup)
 		local _,class = UnitClass('player')
 		return role, (class == "PALADIN" or class == "MONK") and "MHEALER" or "RHEALER"
 	elseif role ~= "DAMAGER" then
-		--TANK, NONE
 		return role
 	else
 		local _,class = UnitClass('player')
@@ -871,13 +853,12 @@ function ExRT.F.GetUnitRole(unit)
 		local _,class = UnitClass(unit)
 		return role, (class == "PALADIN" or class == "MONK") and "MHEALER" or "RHEALER"
 	elseif role ~= "DAMAGER" then
-		--TANK, NONE
 		return role
 	else
 		local _,class = UnitClass(unit)
 		local isMelee = (class == "WARRIOR" or class == "PALADIN" or class == "ROGUE" or class == "DEATHKNIGHT" or class == "MONK" or class == "DEMONHUNTER")
 		if class == "DRUID" then
-			isMelee = not (UnitPowerType(unit) == 8)	--astral power
+			isMelee = not (UnitPowerType(unit) == 8)	
 		elseif class == "SHAMAN" then
 			isMelee = UnitPowerMax(unit) >= 150
 		elseif class == "HUNTER" then
@@ -897,7 +878,6 @@ if ExRT.isClassic and not ExRT.isWoD then
 			local _,class = UnitClass('player')
 			return role, (class == "PALADIN" or class == "MONK") and "MHEALER" or "RHEALER"
 		elseif role ~= "DAMAGER" then
-			--TANK, NONE
 			return role
 		else
 			local _,class = UnitClass('player')
@@ -923,13 +903,12 @@ if ExRT.isClassic and not ExRT.isWoD then
 			local _,class = UnitClass(unit)
 			return role, (class == "PALADIN" or class == "MONK") and "MHEALER" or "RHEALER"
 		elseif role ~= "DAMAGER" then
-			--TANK, NONE
 			return role
 		else
 			local _,class = UnitClass(unit)
 			local isMelee = (class == "WARRIOR" or class == "PALADIN" or class == "ROGUE" or class == "DEATHKNIGHT" or class == "MONK" or class == "DEMONHUNTER")
 			if class == "DRUID" then
-				isMelee = not (UnitPowerType(unit) == 8)	--astral power
+				isMelee = not (UnitPowerType(unit) == 8)	
 			elseif class == "SHAMAN" then
 				isMelee = UnitPowerMax(unit) >= 150
 			elseif class == "HUNTER" then
@@ -964,11 +943,6 @@ function ExRT.F.IterateMediaData(mediaType)
 	return next, list or {}
 end
 
---[[
-	for index, name, subgroup, class, guid, rank, level, online, isDead, combatRole in ExRT.F.IterateRoster do
-		<...>
-	end
-]]
 function ExRT.F.IterateRoster(maxGroup,index)
 	index = (index or 0) + 1
 	maxGroup = maxGroup or 8
@@ -1038,15 +1012,10 @@ function ExRT.F:SafeCall(func, ...)
 end
 
 do
-	-- UTF8
 
-	-- returns the number of bytes used by the UTF-8 character at byte i in s
-	-- also doubles as a UTF-8 character validator
 	local function utf8charbytes(s, i)
-		-- argument defaults
 		i = i or 1
 
-		-- argument checking
 		if type(s) ~= "string" then
 			error("bad argument #1 to 'utf8charbytes' (string expected, got ".. type(s).. ")")
 		end
@@ -1056,21 +1025,16 @@ do
 
 		local c = strbyte(s, i)
 
-		-- determine bytes needed for character, based on RFC 3629
-		-- validate byte 1
 		if c > 0 and c <= 127 then
-			-- UTF8-1
 			return 1
 
 		elseif c >= 194 and c <= 223 then
-			-- UTF8-2
 			local c2 = strbyte(s, i + 1)
 
 			if not c2 then
 				error("UTF-8 string terminated early")
 			end
 
-			-- validate byte 2
 			if c2 < 128 or c2 > 191 then
 				error("Invalid UTF-8 character")
 			end
@@ -1078,7 +1042,6 @@ do
 			return 2
 
 		elseif c >= 224 and c <= 239 then
-			-- UTF8-3
 			local c2 = strbyte(s, i + 1)
 			local c3 = strbyte(s, i + 2)
 
@@ -1086,7 +1049,6 @@ do
 				error("UTF-8 string terminated early")
 			end
 
-			-- validate byte 2
 			if c == 224 and (c2 < 160 or c2 > 191) then
 				error("Invalid UTF-8 character")
 			elseif c == 237 and (c2 < 128 or c2 > 159) then
@@ -1095,7 +1057,6 @@ do
 				error("Invalid UTF-8 character")
 			end
 
-			-- validate byte 3
 			if c3 < 128 or c3 > 191 then
 				error("Invalid UTF-8 character")
 			end
@@ -1103,7 +1064,6 @@ do
 			return 3
 
 		elseif c >= 240 and c <= 244 then
-			-- UTF8-4
 			local c2 = strbyte(s, i + 1)
 			local c3 = strbyte(s, i + 2)
 			local c4 = strbyte(s, i + 3)
@@ -1112,7 +1072,6 @@ do
 				error("UTF-8 string terminated early")
 			end
 
-			-- validate byte 2
 			if c == 240 and (c2 < 144 or c2 > 191) then
 				error("Invalid UTF-8 character")
 			elseif c == 244 and (c2 < 128 or c2 > 143) then
@@ -1121,12 +1080,10 @@ do
 				error("Invalid UTF-8 character")
 			end
 
-			-- validate byte 3
 			if c3 < 128 or c3 > 191 then
 				error("Invalid UTF-8 character")
 			end
 
-			-- validate byte 4
 			if c4 < 128 or c4 > 191 then
 				error("Invalid UTF-8 character")
 			end
@@ -1151,27 +1108,21 @@ do
 		return len
 	end
 
-	-- functions identically to string.sub except that i and j are UTF-8 characters
-	-- instead of bytes
 	function ExRT.F.utf8sub(s, i, j)
-		-- argument defaults
 		j = j or -1
 
 		local pos = 1
 		local bytes = strlen(s)
 		local len = 0
 
-		-- only set l if i or j is negative
 		local l = (i >= 0 and j >= 0) or ExRT.F.utf8len(s)
 		local startChar = (i >= 0) and i or l + i + 1
 		local endChar   = (j >= 0) and j or l + j + 1
 
-		-- can't have start before end!
 		if startChar > endChar then
 			return ""
 		end
 
-		-- byte offsets to pass to string.sub
 		local startByte, endByte = 1, bytes
 
 		while pos <= bytes do
@@ -1213,13 +1164,13 @@ function ExRT.F.GetFirstTableInText(str)
 			else
 				deep = deep - 1
 			end
-		elseif not inStr and b == 34 then	--"
+		elseif not inStr and b == 34 then	
 			inStr = i
-		elseif inStr and not inWideStr and b == 92 then	--\
+		elseif inStr and not inWideStr and b == 92 then	
 			i = i + 1
-		elseif inStr and not inWideStr and b == 34 then	--"
+		elseif inStr and not inWideStr and b == 34 then	
 			inStr = false
-		elseif not inStr and b == 91 then	-- [ = [
+		elseif not inStr and b == 91 then	
 			local k = i + 1
 			local eqc = 0
 			while k <= strlen do
@@ -1236,7 +1187,7 @@ function ExRT.F.GetFirstTableInText(str)
 				end
 				k = k + 1
 			end
-		elseif inStr and inWideStr and b == 93 then	-- ] = ]
+		elseif inStr and inWideStr and b == 93 then	
 			local k = i + 1
 			local eqc = 0
 			while k <= strlen do
@@ -1532,7 +1483,6 @@ do
 	end
 end
 
----------------> Chat links hook <---------------
 do
 	local chatLinkFormat = "|HMRT:%s:0|h|cffffff00[MRT: %s]|r|h"
 	local funcTable = {}
@@ -1561,7 +1511,6 @@ do
 		return chatLinkFormat:format(funcName,stringName)
 	end
 end
----------------> Export Window <---------------
 do
 	local exportWindow
 	function ExRT.F:Export(stringData,hideTextInfo,windowName,onChangeFunc)
@@ -1682,7 +1631,6 @@ do
 		exportWindow:Show()
 	end
 end
----------------> Profiling Window <---------------
 do
 	local profilingWindow
 	function ExRT.F:ProfilingWindow()
@@ -1759,7 +1707,6 @@ do
 end
 
 
----------------> Import/Export data <---------------
 do
 	local function StringToText(str)
 		if str:find("\n") then
@@ -1860,7 +1807,7 @@ do
 	local string_byte = string.byte
 	function ExRT.F.TextToTable(str,map,offset)
 		if not map and string_byte(str, 1) == 123 then
-			str = str:sub(2,-2)	--Expect valid table here
+			str = str:sub(2,-2)	
 		end
 		local strlen = str:len()
 		local i = 1
@@ -1886,19 +1833,19 @@ do
 				else
 					inTable = inTable - 1
 				end
-			elseif not inString and b1 == 34 then	--"
+			elseif not inString and b1 == 34 then	
 				if map[i+offset+0.5] == 2 then
 					i = map[i+offset] - offset
 				else
 					inString = i
 				end
-			elseif inString and not inWideString and b1 == 92 then	--\
+			elseif inString and not inWideString and b1 == 92 then	
 				i = i + 1
-			elseif inString and not inWideString and b1 == 34 then	--"
+			elseif inString and not inWideString and b1 == 34 then	
 				map[inString+offset] = i + offset
 				map[inString+0.5+offset] = 2
 				inString = false
-			elseif not inString and b1 == 91 then	-- [ = [
+			elseif not inString and b1 == 91 then	
 				if map[i+offset+0.5] == 3 then
 					i = map[i+offset] - offset
 				else
@@ -1920,7 +1867,7 @@ do
 						k = k + 1
 					end
 				end
-			elseif inString and inWideString and b1 == 93 then	-- ] = ]
+			elseif inString and inWideString and b1 == 93 then	
 				local k = i + 1
 				local eqc = 0
 				while k <= strlen do
@@ -1942,7 +1889,7 @@ do
 					k = k + 1
 				end
 			end
-			if not inString and not inTable and (b1 == 44 or i == strlen) then	--,
+			if not inString and not inTable and (b1 == 44 or i == strlen) then	
 				map[-prev-offset] = i - (b1 == 44 and 1 or 0) + offset
 				prev = i + 1
 			end
@@ -1971,7 +1918,7 @@ do
 						k = map[k+offset] + 1 - offset
 					else
 						local b1 = string_byte(str, k)
-						if b1 == 61 then	--=
+						if b1 == 61 then	
 							if value then
 								key = value
 								value = nil
@@ -2089,7 +2036,6 @@ do
 	end
 end
 
--------------------> Data <--------------------
 
 ExRT.GDB.ClassSpecializationIcons = {
 	[62] = "Interface\\Icons\\Spell_Holy_MagicalSentry",
@@ -2243,16 +2189,16 @@ ExRT.GDB.ClassID = {
 
 if ExRT.isCata and not ExRT.isMoP then
 	ExRT.GDB.ClassSpecializationList = {
-		WARRIOR = {746,815,845},	--Arms,Fury,Protection
-		PALADIN = {831,839,855},	--Holy,Protection,Retribution
-		HUNTER = {811,807,809},	--Beast Mastery,Marksmanship,Survival
-		ROGUE = {182,181,183},	--Assassination,Combat,Subtlety
-		PRIEST = {760,813,795},	--Discipline,Holy,Shadow
-		DEATHKNIGHT = {398,399,400},	--Blood,Frost,Unholy
-		SHAMAN = {261,263,262},	--Elemental,Enhancement,Restoration
-		MAGE = {799,851,823},	--Arcane,Fire,Frost
-		WARLOCK = {871,867,865},	--Affliction,Demonology,Destruction
-		DRUID = {752,750,748},	--Balance,Feral Combat,Restoration
+		WARRIOR = {746,815,845},	
+		PALADIN = {831,839,855},	
+		HUNTER = {811,807,809},	
+		ROGUE = {182,181,183},	
+		PRIEST = {760,813,795},	
+		DEATHKNIGHT = {398,399,400},	
+		SHAMAN = {261,263,262},	
+		MAGE = {799,851,823},	
+		WARLOCK = {871,867,865},	
+		DRUID = {752,750,748},	
 	}
 	 
 	ExRT.GDB.ClassSpecializationIcons = {
@@ -2324,7 +2270,6 @@ end
 
 
 if ExRT.isClassic then
-	--GetClassInfo
 	local classLocalizateEngine = {}
 	if LocalizedClassList then
 		local classList = LocalizedClassList()
@@ -2337,7 +2282,6 @@ if ExRT.isClassic then
 		return classLocalizateEngine[ ExRT.GDB.ClassList[id] ] or "unk" 
 	end
 
-	--GetSpecializationInfoByID
 	local specializationData = {
 		[62] = {name="Arcane",class=8,role="DAMAGER",desc="Manipulates raw Arcane magic, destroying enemies with overwhelming power.|n|nPreferred Weapon: Staff, Wand, Dagger, Sword",icon=135932},
 		[63] = {name="Fire",class=8,role="DAMAGER",desc="Focuses the pure essence of Fire magic, assaulting enemies with combustive flames.|n|nPreferred Weapon: Staff, Wand, Dagger, Sword",icon=135810},
@@ -2393,22 +2337,21 @@ if ExRT.isClassic then
 end
 
 ExRT.GDB.JournalInstance = {
-{0,64,238,63,240,234,227,239,231,237,233,241,229,228,236,232,226,230,311,316,246,0,741,742,743,744},	--Classic
-{1,255,259,256,248,261,262,260,254,257,258,253,252,250,247,251,249,0,745,750,747,748,749,751,746,752},	--Burning Crusade
-{2,285,286,281,282,279,277,273,272,275,274,283,271,280,284,278,276,0,760,754,759,755,756,753,758,757,761},	--Wrath of the Lich King
-{3,64,63,77,65,70,66,68,71,67,69,76,184,185,186,0,73,72,78,74,75,187},	--Cataclysm
-{4,312,313,302,303,321,311,316,246,324,0,322,320,317,330,362,369},	--Mists of Pandaria
-{5,385,537,547,558,536,476,556,559,0,457,477,557,669},	--Warlords of Draenor
-{6,716,767,762,721,727,707,740,726,777,800,860,900,945,0,768,822,959,786,861,875,946},	--Legion
-{7,1012,1001,1041,968,1002,1023,1022,1021,1036,1030,1178,0,1028,1031,1176,1177,1179,1180},	--Battle for Azeroth
-{8,1189,1186,1182,1185,1183,1184,1188,1187,1194,0,1190,1193,1195,1192},	--Shadowlands
-{9,1197,1203,1198,1199,1196,1202,1201,1204,1209,0,1200,1207,1208,1205},	--Dragonflight
-{-1,65,68,313,537,556,767,762,721,740,800,1001,968,1022,1021,1197,1203,1198,1199,1196,1202,1201,1204,1209,0,1200,1207,1208,1205,n=EXPANSION_NAME9,s=4},	--Current Season
-{-1,1270,1271,1274,1269,1182,1184,1023,71,n=EXPANSION_NAME10,s=1},	--Current Season
-{10,1268,1267,1210,1269,1271,1272,1270,1274,1298,1303,0,1273,1296,1278,1302},	--The War Within
-{11,1299,1300,1304,1311,1309,1315,1316,1313,0,1307,1308,1312,1314},	--Midnight
+{0,64,238,63,240,234,227,239,231,237,233,241,229,228,236,232,226,230,311,316,246,0,741,742,743,744},	
+{1,255,259,256,248,261,262,260,254,257,258,253,252,250,247,251,249,0,745,750,747,748,749,751,746,752},	
+{2,285,286,281,282,279,277,273,272,275,274,283,271,280,284,278,276,0,760,754,759,755,756,753,758,757,761},	
+{3,64,63,77,65,70,66,68,71,67,69,76,184,185,186,0,73,72,78,74,75,187},	
+{4,312,313,302,303,321,311,316,246,324,0,322,320,317,330,362,369},	
+{5,385,537,547,558,536,476,556,559,0,457,477,557,669},	
+{6,716,767,762,721,727,707,740,726,777,800,860,900,945,0,768,822,959,786,861,875,946},	
+{7,1012,1001,1041,968,1002,1023,1022,1021,1036,1030,1178,0,1028,1031,1176,1177,1179,1180},	
+{8,1189,1186,1182,1185,1183,1184,1188,1187,1194,0,1190,1193,1195,1192},	
+{9,1197,1203,1198,1199,1196,1202,1201,1204,1209,0,1200,1207,1208,1205},	
+{-1,65,68,313,537,556,767,762,721,740,800,1001,968,1022,1021,1197,1203,1198,1199,1196,1202,1201,1204,1209,0,1200,1207,1208,1205,n=EXPANSION_NAME9,s=4},	
+{-1,1270,1271,1274,1269,1182,1184,1023,71,n=EXPANSION_NAME10,s=1},	
+{10,1268,1267,1210,1269,1271,1272,1270,1274,1298,1303,0,1273,1296,1278,1302},	
+{11,1299,1300,1304,1311,1309,1315,1316,1313,0,1307,1308,1312,1314},	
 }
---/run local s="" for i=1,100 do local id=EJ_GetInstanceByIndex(i,false) if not id then break end s=s..id.."," end GExRT.F:Export2(s)
 
 ExRT.GDB.MapIDToJournalInstance = {
 [3029]=1319,[2939]=1314,[2930]=1312,[2923]=1313,[2915]=1316,[2913]=1308,[2912]=1307,[2874]=1315,[2859]=1309,[2830]=1303,[2825]=1311,[2813]=1304,[2811]=1300,[2810]=1302,[2805]=1299,[2792]=1301,[2774]=1278,
@@ -2564,27 +2507,27 @@ ExRT.GDB.EncountersList = {
 	{2082,2615,2616,2617,2618},
 	{2190,2666,2667,2668,2669,2670,2671,2672,2672,2673},
 
-	{2316,2816,2861,2836},	--The Rookery:Dung
-	{2308,2847,2835,2848},	--Priory of the Sacred Flame:Dung
-	{2303,2829,2826,2787,2788},	--Darkflame Cleft:Dung
-	{2341,2854,2880,2888,2883},	--The Stonevault:Dung
-	{2357,2926,2906,2901},	--Ara-Kara, City of Echoes:Dung
-	{2335,2900,2931,2929,2930},	--Cinderbrew Meadery:Dung
-	{2359,2837,2838,2839},	--The Dawnbreaker:Dung
-	{2343,2907,2908,2905,2909},	--City of Threads:Dung
-	{2387,3020,3019,3053,3054},	--Operation: Floodgate:Dung
-	{2449,3107,3108,3109},	--Eco-Dome Al'dani:Dung
-	{1989,2425,2441,2424,2440,2437,2426,2419,2442},	--Tazavesh, the Veiled Market:Dung
+	{2316,2816,2861,2836},	
+	{2308,2847,2835,2848},	
+	{2303,2829,2826,2787,2788},	
+	{2341,2854,2880,2888,2883},	
+	{2357,2926,2906,2901},	
+	{2335,2900,2931,2929,2930},	
+	{2359,2837,2838,2839},	
+	{2343,2907,2908,2905,2909},	
+	{2387,3020,3019,3053,3054},	
+	{2449,3107,3108,3109},	
+	{1989,2425,2441,2424,2440,2437,2426,2419,2442},	
 
-	{2494,3056,3057,3058,3059},	--Windrunner Spire:Dung
-	{2511,3071,3072,3073,3074},	--Magisters' Terrace:Dung
-	{2433,3101,3102,3103,3105},	--Murder Row:Dung
-	{2514,3207,3208,3209},	--Den of Nalorakk:Dung
-	{2500,3199,3200,3201,3202},	--The Blinding Vale:Dung
-	{2501,3212,3213,3214},	--Maisara Caverns:Dung
-	{2556,3328,3332,3333},	--Nexus-Point Xenas:Dung
-	{2572,3285,3286,3287},	--Voidscar Arena:Dung
-	{2588,3456,3457,3458},	--Altar of Fangs:Dung
+	{2494,3056,3057,3058,3059},	
+	{2511,3071,3072,3073,3074},	
+	{2433,3101,3102,3103,3105},	
+	{2514,3207,3208,3209},	
+	{2500,3199,3200,3201,3202},	
+	{2501,3212,3213,3214},	
+	{2556,3328,3332,3333},	
+	{2572,3285,3286,3287},	
+	{2588,3456,3457,3458},	
 
 	{232,663,664,665,666,667,668,669,670,671,672},
 	{287,610,611,612,613,614,615,616,617},
@@ -2615,37 +2558,37 @@ ExRT.GDB.EncountersList = {
 	{508,1577,1575,1570,1565,1578,1573,1572,1574,1576,1559,1560,1579,1580},
 	{556,1602,1598,1624,1604,1622,1600,1606,1603,1595,1594,1599,1601,1593,1623},
 
-        {610,1721,1706,1720,1722,1719,1723,1705},--HM
-	{596,1696,1691,1693,1694,1689,1692,1690,1713,1695,1704},--BF
-	{661,1778,1785,1787,1798,1786,1783,1788,1794,1777,1800,1784,1795,1799},--HFC
-	{777,1853,1841,1873,1854,1876,1877,1864},--EN
-	{806,1958,1962,2008},--tov
-	{764,1849,1865,1867,1871,1862,1886,1842,1863,1872,1866},--nighthold
-	{850,2032,2048,2036,2037,2050,2054,2052,2038,2051},--tos
-	{909,2076,2074,2064,2070,2075,2082,2069,2088,2073,2063,2092},--antorus
-	{1148,2144,2141,2136,2128,2134,2145,2135,2122},--uldir
-	{1358,2265,2263,2284,2266,2285,2271,2268,2272,2276,2280,2281},	--bfd
-	{1345,2269,2273},	--storms
-	{1512,2298,2305,2289,2304,2303,2311,2293,2299},	--ethernal place
-	{1582,2329,2327,2334,2328,2336,2333,2331,2335,2343,2345,2337,2344}, --nyalotha
-	{1735,2398,2418,2402,2383,2405,2406,2412,2399,2417,2407},	--castle Nathria
-	{1998,2423,2433,2429,2432,2434,2430,2436,2431,2422,2435},	--sod
-	{2047,2512,2540,2553,2544,2539,2542,2529,2546,2543,2549,2537},	--sfo
+        {610,1721,1706,1720,1722,1719,1723,1705},
+	{596,1696,1691,1693,1694,1689,1692,1690,1713,1695,1704},
+	{661,1778,1785,1787,1798,1786,1783,1788,1794,1777,1800,1784,1795,1799},
+	{777,1853,1841,1873,1854,1876,1877,1864},
+	{806,1958,1962,2008},
+	{764,1849,1865,1867,1871,1862,1886,1842,1863,1872,1866},
+	{850,2032,2048,2036,2037,2050,2054,2052,2038,2051},
+	{909,2076,2074,2064,2070,2075,2082,2069,2088,2073,2063,2092},
+	{1148,2144,2141,2136,2128,2134,2145,2135,2122},
+	{1358,2265,2263,2284,2266,2285,2271,2268,2272,2276,2280,2281},	
+	{1345,2269,2273},	
+	{1512,2298,2305,2289,2304,2303,2311,2293,2299},	
+	{1582,2329,2327,2334,2328,2336,2333,2331,2335,2343,2345,2337,2344}, 
+	{1735,2398,2418,2402,2383,2405,2406,2412,2399,2417,2407},	
+	{1998,2423,2433,2429,2432,2434,2430,2436,2431,2422,2435},	
+	{2047,2512,2540,2553,2544,2539,2542,2529,2546,2543,2549,2537},	
 
-	{2119,2587,2639,2590,2592,2635,2605,2614,2607},	--voti
-	{2166,2688,2682,2687,2693,2680,2689,2683,2684,2685},	--a
-	{2232,2820,2709,2737,2731,2728,2708,2824,2786,2677},	--d
+	{2119,2587,2639,2590,2592,2635,2605,2614,2607},	
+	{2166,2688,2682,2687,2693,2680,2689,2683,2684,2685},	
+	{2232,2820,2709,2737,2731,2728,2708,2824,2786,2677},	
 
-	{2292,2902,2917,2898,2918,2919,2920,2921,2922},	--Nerub-ar Palace:Raid
-	{2406,3009,3010,3011,3012,3013,3014,3015,3016},	--Liberation of Undermine:Raid
-	{2460,3129,3131,3130,3132,3122,3133,3134,3135},	--Manaforge Omega
+	{2292,2902,2917,2898,2918,2919,2920,2921,2922},	
+	{2406,3009,3010,3011,3012,3013,3014,3015,3016},	
+	{2460,3129,3131,3130,3132,3122,3133,3134,3135},	
 
-	{2529,3176,3177,3179,3178,3180,3181},	--The Voidspire:Raid
-	{2532,3306},	--The Dreamrift:Raid
-	{2533,3182,3183},	--March on Quel'Danas:Raid
-	{2427,3159},	--Sporefall:Raid
-	{2632,3379},	--The Tidebound Grotto:Raid
-	{2606,3470,3445,3497,3455,3420,3421,3429,3492},	--The Venomous Abyss:Raid
+	{2529,3176,3177,3179,3178,3180,3181},	
+	{2532,3306},	
+	{2533,3182,3183},	
+	{2427,3159},	
+	{2632,3379},	
+	{2606,3470,3445,3497,3455,3420,3421,3429,3492},	
 	{2669,3513},
 }
 
@@ -2696,7 +2639,7 @@ function ExRT.F.EJ_AutoScan()
 
 				local EncountersList_new = {dungeonAreaMapID}
 				if dungeonAreaMapID == 0 then
-					isNewInstance = false	--ignore world bosses
+					isNewInstance = false	
 				end
 	
 				local encounterIndex = 1
@@ -2726,13 +2669,11 @@ function ExRT.F.EJ_AutoScan()
 						encounterMap[ EncountersList_new[k] ] = true
 					end
 
-					--print('EncountersList','added',iname,encounterIndex-1)
 				end
 
 				if mapID and not ExRT.GDB.MapIDToJournalInstance[mapID] then
 					NEW_DATA.MapIDToJournalInstance[mapID] = instanceID
 
-					--print('MapIDToJournalInstance','added',iname)
 				end
 
 				if not instanceMap[instanceID] then
@@ -2740,7 +2681,6 @@ function ExRT.F.EJ_AutoScan()
 
 					tinsert(NEW_DATA.JournalInstance, 2, instanceID)
 
-					--print('JournalInstance','added',iname)
 				end
 	
 				instanceIndex = instanceIndex + 1
@@ -2835,7 +2775,6 @@ do
 				tremove(t, 1)
 			end
 		elseif t[1] == 2096 then
-			--stop loop for old data
 			break
 		end
 	end

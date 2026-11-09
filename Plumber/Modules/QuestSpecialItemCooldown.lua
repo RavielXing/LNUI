@@ -1,6 +1,3 @@
--- Show Quest Special Item's cooldown on the cursor (WoW sometimes change your cursor to the quest item if it can be used on the hovered unit)
--- Unused (IsQuestLogSpecialItemInRange isn't reliable)
--- E.g. "Marmoni in Distress" IsQuestLogSpecialItemInRange return nil for Marmoni but positive for the drakes
 
 
 local _, addon = ...
@@ -11,7 +8,7 @@ local ANY_QUEST_ITEM = true;
 
 local GetCursorPosition = GetCursorPosition;
 local IsQuestLogSpecialItemInRange = IsQuestLogSpecialItemInRange;
-local GetQuestLogSpecialItemCooldown = GetQuestLogSpecialItemCooldown;      --nil when no QuestItem
+local GetQuestLogSpecialItemCooldown = GetQuestLogSpecialItemCooldown;      
 local GetLogIndexForQuestID = C_QuestLog.GetLogIndexForQuestID;
 
 local CooldownFrame = CreateFrame("Cooldown", nil, UIParent, "PlumberCursorCooldownTemplate");
@@ -97,14 +94,13 @@ local function Post_GetWorldCursor(tooltip, tooltipData)
 		local questLogIndex;
 		for i, line in ipairs(tooltipData.lines) do
 			if i > 1 then
-				if line.type == 17 then         --Enum.TooltipDataLineType.QuestTitle  (id = QuestID, leftText = QuestName)
+				if line.type == 17 then         
 					if line.id then
 						questLogIndex = GetLogIndexForQuestID(line.id);
 						CooldownFrame.questLogIndex = questLogIndex;
 						CooldownFrame:UpdateQuestLogItem();
 						return
 					end
-				--elseif line.type == 8 then      --Enum.TooltipDataLineType.QuestObjective  (completed = boolean)
 
 				end
 			end
@@ -117,8 +113,3 @@ TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Object, Post_GetWor
 TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Unit, Post_GetWorldCursor);
 
 
---[[
-	GetQuestLogSpecialItemCooldown
-	GetQuestLogSpecialItemInfo
-	Enum.TooltipDataLineType
---]]

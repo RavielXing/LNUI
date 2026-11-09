@@ -1,6 +1,3 @@
---------------------------------------------------------------------------------
--- Overlay UI Parent - frame that owns the configuration UI
---------------------------------------------------------------------------------
 
 local _, Addon = ...
 local ParentAddon = Addon:GetParent()
@@ -8,16 +5,12 @@ local ParentAddon = Addon:GetParent()
 local BACKGROUND_COLOR = _G.CreateColor(0, 0, 0, 0.7)
 local GRID_COLOR = _G.CreateColor(0.4, 0.4, 0.4, 0.5)
 
--- #731abc
 local GRID_HIGHLIGHT_COLOR = _G.CreateColor(0.451, 0.102, 0.737, 0.5)
 
 local GRID_LINE_THICKNESS = 2
 
 local OverlayUI = Addon:NewModule('OverlayUI', 'AceEvent-3.0')
 
---------------------------------------------------------------------------------
--- Events
---------------------------------------------------------------------------------
 
 function OverlayUI:OnInitialize()
     self.frame = _G.CreateFrame('Frame', nil, _G.UIParent)
@@ -27,7 +20,6 @@ function OverlayUI:OnInitialize()
     self.frame:SetAllPoints(self.frame:GetParent())
     self.frame:Hide()
 
-    -- the background to use when showing the overlay
     local bg = self.frame:CreateTexture(nil, "BACKGROUND")
 
     bg:SetColorTexture(BACKGROUND_COLOR:GetRGBA())
@@ -35,7 +27,6 @@ function OverlayUI:OnInitialize()
 
     self.bg = bg
 
-    -- a fade in for when showing
     local fadeInSequence = self.frame:CreateAnimationGroup()
 
     local fadeIn = fadeInSequence:CreateAnimation('Alpha')
@@ -47,7 +38,6 @@ function OverlayUI:OnInitialize()
 
     self.fadeInSequence = fadeInSequence
 
-    -- add a fade effect when hiding
     local fadeOutSequence = self.frame:CreateAnimationGroup()
 
     fadeOutSequence:SetScript('OnFinished', function() self:OnFadeOutFinished() end)
@@ -161,9 +151,6 @@ function OverlayUI:OnVisibilityChanged(visible)
     end
 end
 
---------------------------------------------------------------------------------
--- Properties
---------------------------------------------------------------------------------
 
 function OverlayUI:SetVisible(visible)
     if self.visible ~= visible then
@@ -175,9 +162,6 @@ function OverlayUI:GetFrame()
     return self.frame
 end
 
---------------------------------------------------------------------------------
--- Actions
---------------------------------------------------------------------------------
 
 function OverlayUI:FadeIn()
     if self.fadeOutSequence:IsPlaying() then
@@ -238,7 +222,6 @@ function OverlayUI:DrawGrid()
     local cx, cy = parent:GetCenter()
 	local spacing = (parent:GetHeight() / ParentAddon:GetAlignmentGridSize())
 
-    -- draw center lines
     local cvLine = self:AcquireGridLine()
     cvLine:SetColorTexture(GRID_HIGHLIGHT_COLOR:GetRGBA())
     SetLineWidth(cvLine, GRID_LINE_THICKNESS)
@@ -251,7 +234,6 @@ function OverlayUI:DrawGrid()
     SetLinePoint(chLine, 'LEFT', parent, 'BOTTOMLEFT', 0, cy)
     SetLinePoint(chLine, 'RIGHT', parent, 'BOTTOMRIGHT', 0, cy)
 
-    -- draw vertical lines
     for x = spacing, cx, spacing do
         local line = self:AcquireGridLine()
         line:SetColorTexture(GRID_COLOR:GetRGBA())
@@ -266,7 +248,6 @@ function OverlayUI:DrawGrid()
         SetLinePoint(line, 'BOTTOM', parent, 'BOTTOMLEFT', cx - x, 0)
     end
 
-    -- draw horizontal lines
     for y = spacing, cy, spacing do
         local line = self:AcquireGridLine()
         line:SetColorTexture(GRID_COLOR:GetRGBA())
@@ -296,7 +277,6 @@ end
 function OverlayUI:AcquireGridLine()
     local inactiveLines = self.inactiveGridLines
 
-    -- restore
     local line = inactiveLines and inactiveLines[#inactiveLines]
     if line then
         inactiveLines[#inactiveLines] = nil
@@ -304,7 +284,6 @@ function OverlayUI:AcquireGridLine()
         line = self.frame:CreateTexture(nil, 'BACKGROUND', nil, 7)
     end
 
-    -- add
     local activeLines = self.activeGridLines
     if activeLines then
         activeLines[#activeLines+1] = line
@@ -348,7 +327,6 @@ end
 function OverlayUI:AcquireDragFrame()
     local inactiveDragFrames = self.inactiveDragFrames
 
-    -- restore
     local frame = inactiveDragFrames and inactiveDragFrames[#inactiveDragFrames]
     if frame then
         inactiveDragFrames[#inactiveDragFrames] = nil
@@ -356,7 +334,6 @@ function OverlayUI:AcquireDragFrame()
         frame = Addon.DragFrame:Create(self.frame)
     end
 
-    -- add
     local activeDragFrames = self.activeDragFrames
     if activeDragFrames then
         activeDragFrames[#activeDragFrames+1] = frame
@@ -378,8 +355,5 @@ function OverlayUI:ReleaseDragFrame(frame)
     end
 end
 
---------------------------------------------------------------------------------
--- exports
---------------------------------------------------------------------------------
 
 Addon.OverlayUI = OverlayUI

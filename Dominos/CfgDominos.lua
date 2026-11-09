@@ -20,13 +20,6 @@ U1RegisterAddon("Dominos", {
         end
 
         Dominos.OWNER_NAME = {artifact="神器",exp="经验声望",page="翻\n页",vehicle="离开\n载具",pet="宠物技能",menu="菜单",bags="背包",roll="掷骰框",alerts="提示框",extra="特殊\n动作",encounter="战斗能量",cast="施法条",cast_new="美化施法条",zone="区域\n技能",class="职业", talk="剧情对话"}
-        --[[对DebuffCaster的支持
-        Dominos.ActionButton.oriCreate = Dominos.ActionButton.Create;
-        function Dominos.ActionButton:Create(id)
-            local b = self:oriCreate(id)
-            if b and b.cooldown then b.cooldown.DCFlag=nil end
-            return b;
-        end--]]
     end,
 
     toggle = function(name, info, enable, justload)
@@ -47,13 +40,9 @@ U1RegisterAddon("Dominos", {
             Dominos.ignoreResetCalback = true
             Dominos.db:ResetProfile()
             Dominos.ignoreResetCalback = nil
-            -- insert out diff
-            -- Dominos:U1_InitPreset(true)
             Dominos.isNewProfile = nil
             Dominos:Load()
-            --local masque = U1GetMasqueCore and U1GetMasqueCore()
-            --if masque then masque:Group("Dominos"):ReSkinWithSub() end
-            Dominos:GetModule("ButtonThemer"):Reskin() --LibStub("AceAddon-3.0"):GetAddon("Dominos")
+            Dominos:GetModule("ButtonThemer"):Reskin() 
             Dominos:ToggleLockedFrames()
         end
     },
@@ -68,7 +57,6 @@ U1RegisterAddon("Dominos", {
     {
         type = 'button',
         text = LOCALE_zhCN and "配置选项" or "配置选项",
-        --tip = "说明`选择不同的配置方案，可以常换常新，建议查看下操作按钮的说明。",
         callback = function()
             if(not IsAddOnLoaded'Dominos_Config') then
                 LoadAddOn'Dominos_Config'
@@ -92,7 +80,7 @@ U1RegisterAddon("Dominos", {
         end,
     },
 
-	{	--	显示空按钮
+	{	
 		var = 'showgrid',
 		text = '显示空按钮',
 		default = false,
@@ -130,10 +118,9 @@ U1RegisterAddon("Dominos", {
 local function dominoModuleToggle(name, info, enable, justload)
     if info.dominoModule and justload then
         if IsLoggedIn() then
-            local module = Dominos:GetModule(info.dominoModule, true) --EncounterBar 在开启BlizzMove的时候不加载
+            local module = Dominos:GetModule(info.dominoModule, true) 
             if module then
-                pcall(module.Unload, module) --没有统一的是否加载机制，所以只能强制Unload一下试试了
-                -- module:Load()
+                pcall(module.Unload, module) 
                 Dominos.Frame:ForEach('Reanchor')
             end
         end

@@ -76,7 +76,7 @@ local function CreateCharacterMountCount()
             else
                 local collectedFilter = 0
                 dataProvider:ForEach(function(data)
-                    if select(11, C_MountJournal.GetMountInfoByID(data.mountID)) then -- isCollected
+                    if select(11, C_MountJournal.GetMountInfoByID(data.mountID)) then 
                         collectedFilter = collectedFilter + 1
                     end
                 end)
@@ -123,7 +123,6 @@ ADDON:RegisterUISetting('showPersonalCount', true, ADDON.L.SETTING_MOUNT_COUNT, 
                 ADDON.UI:RestorePoint(MountJournal.MountCount.Count)
             end
 
-            --to trigger update function
             MountJournal.MountCount.Count:SetText(MountJournal.numOwned or 0)
         end
     end

@@ -1,26 +1,13 @@
----@class AbstractFramework
 local AF = select(2, ...)
 
----------------------------------------------------------------------
--- login
----------------------------------------------------------------------
 AF:RegisterEvent("PLAYER_LOGIN", AF.GetFireFunc("AF_PLAYER_LOGIN"))
 
----------------------------------------------------------------------
--- instance
----------------------------------------------------------------------
 local GetInstanceInfo = GetInstanceInfo
 local IsInInstance = IsInInstance
 local IsDelveInProgress = C_PartyInfo.IsDelveInProgress
 local IsDelveComplete = C_PartyInfo.IsDelveComplete
 local wasInInstance = nil
 
---* AF_INSTANCE_STATE_CHANGE / AF_INSTANCE_ENTER / AF_INSTANCE_LEAVE
--- payload: instanceInfo
--- instanceInfo.wasInInstance:
---     nil if first time after login
---     true if the player was in an instance before
---     false if not
 
 local instanceInfo = {}
 setmetatable(instanceInfo, {
@@ -34,8 +21,7 @@ local function CheckInstanceStatus()
 
     local name, instanceType, difficultyID, difficultyName, maxPlayers, dynamicDifficulty, isDynamic, instanceID, instanceGroupSize, LfgDungeonID = GetInstanceInfo()
 
-    -- if IsDelveInProgress() or IsDelveComplete() then
-    if difficultyID == 208 then -- https://warcraft.wiki.gg/wiki/DifficultyID
+    if difficultyID == 208 then 
         isIn = true
         iType = "delve"
     else
@@ -79,16 +65,6 @@ function AF.IsInInstance()
     return instanceInfo.isIn
 end
 
----@return string name
----@return string instanceType
----@return number difficultyID
----@return string difficultyName
----@return number maxPlayers
----@return number dynamicDifficulty
----@return boolean? isDynamic
----@return number instanceID
----@return number instanceGroupSize
----@return number? lfgDungeonID
 function AF.GetInstanceInfo()
     return instanceInfo.name, instanceInfo.instanceType, instanceInfo.difficultyID,
         instanceInfo.difficultyName, instanceInfo.maxPlayers, instanceInfo.dynamicDifficulty,
@@ -96,16 +72,9 @@ function AF.GetInstanceInfo()
         instanceInfo.LfgDungeonID
 end
 
----------------------------------------------------------------------
--- combat
---------------------------------------------------------------------
---* AF_COMBAT_ENTER / AF_COMBAT_LEAVE
 AF:RegisterEvent("PLAYER_REGEN_DISABLED", AF.GetFireFunc("AF_COMBAT_ENTER"))
 AF:RegisterEvent("PLAYER_REGEN_ENABLED", AF.GetFireFunc("AF_COMBAT_LEAVE"))
 
----------------------------------------------------------------------
--- group
----------------------------------------------------------------------
 local issecretvalue = issecretvalue or AF.noop_false
 local IsInRaid = IsInRaid
 local IsInGroup = IsInGroup
@@ -116,14 +85,10 @@ local IterateGroupPlayers = AF.IterateGroupPlayers
 local GetUnitName = GetUnitName
 local wipe = wipe
 
---* AF_GROUP_UPDATE / AF_GROUP_SIZE_CHANGED / AF_GROUP_TYPE_CHANGED
 local groupType, lastGroupType, groupSize, lastGroupSize
 local groupPermission, lastGroupPermission, markerPermission, lastMarkerPermission
 
 local nameToToken = {}
--- AF.UnitNameToToken = nameToToken
--- local guidToToken = {} -- NOTE: use UnitTokenFromGUID instead
--- AF.UnitGUIDToToken = guidToToken
 
 local function AF_GROUP_UPDATE(_, event)
     if event == "PLAYER_LOGIN" then
@@ -132,7 +97,6 @@ local function AF_GROUP_UPDATE(_, event)
 
     wipe(nameToToken)
 
-    --! NOTE: for PLAYER_LOGIN/PLAYER_ENTERING_WORLD(initial) event, IsInRaid/IsInGroup always return false
 
     if IsInRaid() then
         groupType = "raid"
@@ -150,7 +114,6 @@ local function AF_GROUP_UPDATE(_, event)
 
     groupSize = GetNumGroupMembers()
 
-    -- build name to unit token map
     for unit in IterateGroupPlayers() do
         local name = GetUnitName(unit, true)
         if not issecretvalue(name) and name then
@@ -161,22 +124,18 @@ local function AF_GROUP_UPDATE(_, event)
         end
     end
 
-    -- group size changed
     if groupSize ~= lastGroupSize then
         AF.Fire("AF_GROUP_SIZE_CHANGED", groupSize, lastGroupSize)
     end
 
-    -- group type changed
     if groupType ~= lastGroupType then
         AF.Fire("AF_GROUP_TYPE_CHANGED", groupType, lastGroupType)
     end
 
-    -- permission changed
     if groupPermission ~= lastGroupPermission then
         AF.Fire("AF_GROUP_PERMISSION_CHANGED", groupPermission, lastGroupPermission)
     end
 
-    -- marker permission changed
     if markerPermission ~= lastMarkerPermission then
         AF.Fire("AF_MARKER_PERMISSION_CHANGED", markerPermission, lastMarkerPermission)
     end
@@ -191,9 +150,6 @@ end
 AF:RegisterEvent("GROUP_ROSTER_UPDATE", AF.GetDelayedInvoker(1, AF_GROUP_UPDATE))
 AF:RegisterEvent("PLAYER_LOGIN", AF_GROUP_UPDATE)
 
--- only available for party/raid players
----@param name string
----@return string unitID
 function AF.UnitTokenFromName(name)
     return name and nameToToken[name]
 end

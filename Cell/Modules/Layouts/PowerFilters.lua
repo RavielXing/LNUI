@@ -9,9 +9,6 @@ powerFilters:SetFrameLevel(Cell.frames.layoutsTab:GetFrameLevel() + 50)
 
 local selectedLayout, selectedLayoutTable
 
------------------------------------------
--- power filter
------------------------------------------
 local CLASS_ROLES
 if Cell.isTBC or Cell.isVanilla then
     CLASS_ROLES = {
@@ -103,7 +100,6 @@ local function CreatePowerFilter(parent, class, buttons, color, bgColor)
                 selected = selectedLayoutTable["powerFilters"][class][buttons[i]]
             end
             UpdateButton(b, selected)
-            -- update now, if selectedLayout == currentLayout
             if selectedLayout == Cell.vars.currentLayout then
                 Cell.Fire("UpdateLayout", selectedLayout, "powerFilter")
             end
@@ -123,9 +119,6 @@ local function CreatePowerFilter(parent, class, buttons, color, bgColor)
     return filter
 end
 
--------------------------------------------------
--- filters
--------------------------------------------------
 local dkF, dhF, druidF, evokerF, hunterF, mageF, monkF, paladinF, priestF, rogueF, shamanF, warlockF, warriorF, petF, vehicleF, npcF
 
 local function CreateFilters()
@@ -225,9 +218,6 @@ local function CreateFilters()
     end
 end
 
--------------------------------------------------
--- scripts
--------------------------------------------------
 powerFilters:SetScript("OnHide", function()
     powerFilters:Hide()
     Cell.frames.layoutsTab.mask:Hide()
@@ -253,7 +243,6 @@ function F.ShowPowerFilters(l, lt)
         Cell.frames.layoutsTab.powerFilterBtn:SetFrameLevel(Cell.frames.layoutsTab:GetFrameLevel() + 50)
         Cell.frames.layoutsTab.mask:Show()
 
-        -- load db
         druidF:Load()
         hunterF:Load()
         mageF:Load()

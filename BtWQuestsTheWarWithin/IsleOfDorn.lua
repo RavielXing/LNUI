@@ -1364,7 +1364,7 @@ Database:AddChain(Chain.AllOreNothing, {
     },
 })
 Database:AddChain(Chain.TempChain14, {
-    name = { -- Cloudrook Down
+    name = { 
         type = "quest",
         id = 82681,
     },
@@ -1427,7 +1427,7 @@ Database:AddChain(Chain.TempChain14, {
     },
 })
 Database:AddChain(Chain.TempChain21, {
-    name = { -- Gems Are Forever
+    name = { 
         type = "quest",
         id = 82467,
     },
@@ -1485,7 +1485,7 @@ Database:AddChain(Chain.TempChain21, {
     },
 })
 Database:AddChain(Chain.TempChain22, {
-    name = { -- Concerning Fungarians
+    name = { 
         type = "quest",
         id = 79686,
     },
@@ -1514,7 +1514,7 @@ Database:AddChain(Chain.TempChain22, {
     },
 })
 Database:AddChain(Chain.TempChain25, {
-    name = BtWQuests.GetAreaName(14788), -- The Opalcreg
+    name = BtWQuests.GetAreaName(14788), 
     category = CATEGORY_ID,
     expansion = EXPANSION_ID,
     range = LEVEL_RANGE,
@@ -1614,7 +1614,7 @@ Database:AddChain(Chain.TempChain25, {
     },
 })
 Database:AddChain(Chain.TempChain26, {
-    name = { -- Wanted: The Boroughbreaker
+    name = { 
         type = "quest",
         id = 83335,
     },
@@ -1643,7 +1643,7 @@ Database:AddChain(Chain.TempChain26, {
     },
 })
 Database:AddChain(Chain.TempChain27, {
-    name = { -- The Earthwound
+    name = { 
         type = "quest",
         id = 83336,
     },
@@ -1672,7 +1672,7 @@ Database:AddChain(Chain.TempChain27, {
     },
 })
 Database:AddChain(Chain.TempChain28, {
-    name = { -- Stormscarred
+    name = { 
         type = "quest",
         id = 83337,
     },
@@ -1701,7 +1701,7 @@ Database:AddChain(Chain.TempChain28, {
     },
 })
 Database:AddChain(Chain.TempChain29, {
-    name = { -- Violet Warden
+    name = { 
         type = "npc",
         id = 226791,
     },
@@ -1735,7 +1735,7 @@ Database:AddChain(Chain.TempChain29, {
     },
 })
 Database:AddChain(Chain.TempChain30, {
-    name = BtWQuests.GetAreaName(14784), -- Rambleshire
+    name = BtWQuests.GetAreaName(14784), 
     category = CATEGORY_ID,
     expansion = EXPANSION_ID,
     range = LEVEL_RANGE,
@@ -1766,7 +1766,7 @@ Database:AddChain(Chain.TempChain30, {
     },
 })
 Database:AddChain(Chain.TempChain31, {
-    name = BtWQuests.GetAreaName(15178), -- Crossroads Plaza
+    name = BtWQuests.GetAreaName(15178), 
     category = CATEGORY_ID,
     expansion = EXPANSION_ID,
     range = LEVEL_RANGE,
@@ -1797,7 +1797,7 @@ Database:AddChain(Chain.TempChain31, {
     },
 })
 Database:AddChain(Chain.TempChain32, {
-    name = BtWQuests_GetAchievementName(40860), -- A Star of Dorn
+    name = BtWQuests_GetAchievementName(40860), 
     category = CATEGORY_ID,
     expansion = EXPANSION_ID,
     range = LEVEL_RANGE,
@@ -1970,67 +1970,67 @@ Database:AddChain(Chain.OtherBoth, {
             type = "quest",
             id = 79106,
         },
-        { -- After the Storm
+        { 
             type = "quest",
             id = 79107,
         },
-        { -- Conduit of the Southern Storm
+        { 
             type = "quest",
             id = 79124,
         },
-        { -- Rook Rally
+        { 
             type = "quest",
             id = 79129,
         },
-        { -- Goldbricking
+        { 
             type = "quest",
             id = 79140,
         },
-        { -- Metal and Stone
+        { 
             type = "quest",
             id = 79145,
         },
-        { -- Ground Pounders
+        { 
             type = "quest",
             id = 79146,
         },
-        { -- Thespians at the Proscenium
+        { 
             type = "quest",
             id = 79150,
         },
-        { -- The Edicts
+        { 
             type = "quest",
             id = 79156,
         },
-        { -- Titanic Failsafe
+        { 
             type = "quest",
             id = 79157,
         },
-        { -- The Grand Debut
+        { 
             type = "quest",
             id = 79282,
         },
-        { -- Embassies and Envoys
+        { 
             type = "quest",
             id = 79328,
         },
-        { -- Urban Odyssey
+        { 
             type = "quest",
             id = 79344,
         },
-        { -- Charging Up That Hill
+        { 
             type = "quest",
             id = 79475,
         },
-        { -- Heeding the Call
+        { 
             type = "quest",
             id = 79476,
         },
-        { -- Paying Respects
+        { 
             type = "quest",
             id = 79480,
         },
-        { -- It's Elementary
+        { 
             type = "quest",
             id = 79667,
         },
@@ -2042,11 +2042,11 @@ Database:AddChain(Chain.OtherBoth, {
             type = "quest",
             id = 80321,
         },
-        { -- Along for the Ride
+        { 
             type = "quest",
             id = 80394,
         },
-        { -- Elemental Excavation
+        { 
             type = "quest",
             id = 80395,
         },
@@ -2054,7 +2054,7 @@ Database:AddChain(Chain.OtherBoth, {
             type = "quest",
             id = 81465,
         },
-        { -- Ship It!
+        { 
             type = "quest",
             id = 81510,
         },
@@ -2062,7 +2062,7 @@ Database:AddChain(Chain.OtherBoth, {
             type = "quest",
             id = 81512,
         },
-        { -- Bountiful Delves
+        { 
             type = "quest",
             id = 81514,
         },
@@ -2074,63 +2074,63 @@ Database:AddChain(Chain.OtherBoth, {
             type = "quest",
             id = 81621,
         },
-        { -- Activation Protocol
+        { 
             type = "quest",
             id = 81630,
         },
-        { -- Honey Thieving Nerubians
+        { 
             type = "quest",
             id = 81639,
         },
-        { -- Special Assignment: Titanic Resurgence
+        { 
             type = "quest",
             id = 81650,
         },
-        { -- Water the Sheep
+        { 
             type = "quest",
             id = 81675,
         },
-        { -- Mead for the Catalog
+        { 
             type = "quest",
             id = 81710,
         },
-        { -- Sparks of War: Isle of Dorn
+        { 
             type = "quest",
             id = 81793,
         },
-        { -- Skyrider Racing - Storm's Watch Survey
+        { 
             type = "quest",
             id = 81802,
         },
-        { -- Skyrider Racing - The Wold Ways
+        { 
             type = "quest",
             id = 81804,
         },
-        { -- Skyrider Racing - Orecreg's Doglegs
+        { 
             type = "quest",
             id = 81806,
         },
-        { -- Coreway Maintenance Request
+        { 
             type = "quest",
             id = 81854,
         },
-        { -- Dhar Oztan
+        { 
             type = "quest",
             id = 81914,
         },
-        { -- Special Assignment: Cinderbee Surge
+        { 
             type = "quest",
             id = 82146,
         },
-        { -- Embassies and Envoys
+        { 
             type = "quest",
             id = 82153,
         },
-        { -- Weak Lionfish
+        { 
             type = "quest",
             id = 82212,
         },
-        { -- Excavation Extravaganza
+        { 
             type = "quest",
             id = 82225,
         },
@@ -2138,39 +2138,39 @@ Database:AddChain(Chain.OtherBoth, {
             type = "quest",
             id = 82234,
         },
-        { -- Rising the Falls
+        { 
             type = "quest",
             id = 82237,
         },
-        { -- Robot Rumble
+        { 
             type = "quest",
             id = 82291,
         },
-        { -- Rock Collector
+        { 
             type = "quest",
             id = 82292,
         },
-        { -- Weathered Quests
+        { 
             type = "quest",
             id = 82333,
         },
-        { -- A Small Bundle of Goods
+        { 
             type = "quest",
             id = 82342,
         },
-        { -- Weathered Crests
+        { 
             type = "quest",
             id = 82344,
         },
-        { -- Special Assignment: Cinderbee Surge
+        { 
             type = "quest",
             id = 82355,
         },
-        { -- Book It to the Library
+        { 
             type = "quest",
             id = 82448,
         },
-        { -- Preserving Plush Pals
+        { 
             type = "quest",
             id = 82451,
         },
@@ -2182,7 +2182,7 @@ Database:AddChain(Chain.OtherBoth, {
             type = "quest",
             id = 82455,
         },
-        { -- Chew On This
+        { 
             type = "quest",
             id = 82456,
         },
@@ -2190,27 +2190,27 @@ Database:AddChain(Chain.OtherBoth, {
             type = "quest",
             id = 82470,
         },
-        { -- Bountiful Delves - Template
+        { 
             type = "quest",
             id = 82705,
         },
-        { -- Delves: Khaz Algar Research
+        { 
             type = "quest",
             id = 82706,
         },
-        { -- The Theater Troupe
+        { 
             type = "quest",
             id = 83240,
         },
-        { -- There's Always Another Secret
+        { 
             type = "quest",
             id = 83271,
         },
-        { -- What's Hidden Beneath Dornogal
+        { 
             type = "quest",
             id = 83286,
         },
-        { -- Preparing for the Unknown
+        { 
             type = "quest",
             id = 83315,
         },
@@ -2302,24 +2302,6 @@ Database:AddCategory(CATEGORY_ID, {
             type = "chain",
             id = Chain.TempChain32,
         },
---[==[@debug@
-        {
-            type = "chain",
-            id = Chain.TempChain22,
-        },
-        {
-            type = "chain",
-            id = Chain.OtherAlliance,
-        },
-        {
-            type = "chain",
-            id = Chain.OtherHorde,
-        },
-        {
-            type = "chain",
-            id = Chain.OtherBoth,
-        },
---@end-debug@]==]
     },
 })
 
@@ -2353,63 +2335,3 @@ BtWQuestsDatabase:AddQuestItemsForChain(Chain.TempChain30)
 BtWQuestsDatabase:AddQuestItemsForChain(Chain.TempChain31)
 BtWQuestsDatabase:AddQuestItemsForChain(Chain.TempChain32)
 
---[==[@debug@
-Database:AddContinentItems(CONTINENT_ID, {
-    {
-        type = "chain",
-        id = Chain.SporesOfDread,
-    },
-    {
-        type = "chain",
-        id = Chain.BehindClosedDoors,
-    },
-    {
-        type = "chain",
-        id = Chain.SevenSoldiers,
-    },
-    {
-        type = "chain",
-        id = Chain.LostLordOfTheStorm,
-    },
-    {
-        type = "chain",
-        id = Chain.HopeAnAnomaly,
-    },
-    {
-        type = "chain",
-        id = Chain.TheHermit,
-    },
-    {
-        type = "chain",
-        id = Chain.ATitanicExpedition,
-    },
-    {
-        type = "chain",
-        id = Chain.RememberMeEarthen,
-    },
-    {
-        type = "chain",
-        id = Chain.BrotherhoodInTheSkolzgalWood,
-    },
-    {
-        type = "chain",
-        id = Chain.AllOreNothing,
-    },
-    {
-        type = "chain",
-        id = Chain.TempChain14,
-    },
-    {
-        type = "chain",
-        id = Chain.OtherAlliance,
-    },
-    {
-        type = "chain",
-        id = Chain.OtherHorde,
-    },
-    {
-        type = "chain",
-        id = Chain.OtherBoth,
-    },
-})
---@end-debug@]==]

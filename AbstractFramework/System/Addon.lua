@@ -1,6 +1,5 @@
 local IsAddOnLoaded = IsAddOnLoaded or C_AddOns.IsAddOnLoaded
 local GetAddOnMetadata = GetAddOnMetadata or C_AddOns.GetAddOnMetadata
----@class AbstractFramework
 local AF = select(2, ...)
 
 AF.REGISTERED_ADDONS = {}
@@ -13,7 +12,6 @@ local IsAddOnLoaded = C_AddOns.IsAddOnLoaded or IsAddOnLoaded
 local GetAddOnMetadata = C_AddOns.GetAddOnMetadata or GetAddOnMetadata
 local DevTools_Dump = DevTools_Dump
 
----@return string addon, string|boolean alias
 function AF.GetAddon()
     for addon in strmatch(debugstack(2), PATTERN) do
         if AF.REGISTERED_ADDONS[addon] then
@@ -23,9 +21,6 @@ function AF.GetAddon()
     return nil
 end
 
----@param fieldName string
----@param addon string?
----@return string? fieldValue
 function AF.GetAddOnMetadata(fieldName, addon)
     assert(fieldName, "fieldName is required")
     addon = addon or AF.GetAddon()
@@ -34,9 +29,6 @@ function AF.GetAddOnMetadata(fieldName, addon)
     end
 end
 
----@param addon string?
----@return string? version
----@return number? versionNum
 function AF.GetAddOnVersion(addon)
     addon = addon or AF.GetAddon()
     if addon then
@@ -66,7 +58,7 @@ function AF.Debug(arg, ...)
             print(AF.WrapTextInColor("[DEBUG]", "red") .. GetPrefix(), arg, ...)
         elseif type(arg) == "table" then
             if IsAddOnLoaded("TableExplorer") then
-                texplore(arg) -- kinda bug
+                texplore(arg) 
             else
                 DevTools_Dump(arg)
             end
@@ -97,11 +89,9 @@ end
 
 function AF.RegisterAddon(addonFolderName, alias)
     AF.REGISTERED_ADDONS[addonFolderName] = alias or true
-    AF.SetAddonAccentColor(addonFolderName, "accent") -- setup with default accent color
+    AF.SetAddonAccentColor(addonFolderName, "accent") 
 end
 
----require AF version to meet the specified requirement, otherwise show an error dialog
----@param versionNum number target version number
 function AF.RequireVersion(versionNum)
     if AF.versionNum >= versionNum then return end
     local addon = AF.GetAddon()
@@ -117,10 +107,6 @@ function AF.RequireVersion(versionNum)
     end
 end
 
----------------------------------------------------------------------
--- secret shits
----------------------------------------------------------------------
----@type fun(value:any):boolean
 local issecretvalue = issecretvalue
 local COLON, ARROW
 

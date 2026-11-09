@@ -1,6 +1,4 @@
----@class Data
 local Data = select(2, ...)
----@class BattleGroundEnemies
 local BattleGroundEnemies = BattleGroundEnemies
 local LSM = LibStub("LibSharedMedia-3.0")
 local L = Data.L
@@ -11,26 +9,17 @@ local IsRetail = WOW_PROJECT_ID == WOW_PROJECT_MAINLINE
 local ArenaUnitExists = IsRetail and ArenaUtil.UnitExists
 local After = C_Timer.After
 
-local PowerBarColor = PowerBarColor --table
+local PowerBarColor = PowerBarColor 
 local UnitPowerPercent = UnitPowerPercent
 local UnitPowerType = UnitPowerType
 local math_random = math.random
 
--- Resources that passively regenerate to full out of combat
 local fullByDefault = {
   MANA = true,
   ENERGY = true,
   FOCUS = true,
 }
 
--- Module-level Power update implementation. Lifted out of the per-call
--- pcall(function() ... end) that used to live inside UpdatePower, so it is
--- not allocated as a fresh closure on every UNIT_POWER_FREQUENT event
--- (200-600/s in epic BG combat = that many closures/s of pure garbage).
--- Called via pcall(powerUpdateImpl, self, unitID, powerToken) so secret-
--- value crashes still can't propagate. Reassigning the powerToken param
--- locally is harmless — the old closure did the same to its captured
--- upvalue and never propagated it back either.
 local function powerUpdateImpl(self, unitID, powerToken)
   if unitID then
     local powerType
@@ -44,7 +33,6 @@ local function powerUpdateImpl(self, unitID, powerToken)
       self:CheckForNewPowerColor(powerToken)
     end
 
-    -- Keep the fixed 0–1 range; pass the possibly secret fraction directly through.
     local percent = UnitPowerPercent(unitID, powerType)
     if not percent then
       return
@@ -54,7 +42,6 @@ local function powerUpdateImpl(self, unitID, powerToken)
     if BattleGroundEnemies.states.testmodeActive then
       self:SetValue(math_random(0, 100) / 100)
     else
-      -- No unitID: reset to presumptive value based on resource type
       if self.powerToken and fullByDefault[self.powerToken] then
         self:SetMinMaxValues(0, 1)
         self:SetValue(1)
@@ -149,7 +136,6 @@ end
 if IsRetail then
   power:RegisterEvent("ARENA_OPPONENT_UPDATE")
   power:SetScript("OnEvent", function(_, _, unitID)
-    -- Let Blizzard's ArenaUtil process its unseen override before reading it.
     After(0, function()
       refreshArenaPowerVisibility(unitID)
     end)
@@ -160,7 +146,6 @@ function power:AttachToPlayerButton(playerButton)
   playerButton.Power = CreateFrame("StatusBar", nil, playerButton)
   playerButton.Power:SetMinMaxValues(0, 1)
 
-  --playerButton.Power.Background = playerButton.Power:CreateTexture(nil, 'BACKGROUND', nil, 2)
   playerButton.Power.Background = playerButton.Power:CreateTexture(nil, "BACKGROUND", nil, 2)
   playerButton.Power.Background:SetAllPoints()
   playerButton.Power.Background:SetTexture("Interface/Buttons/WHITE8X8")
@@ -169,8 +154,6 @@ function power:AttachToPlayerButton(playerButton)
     if not powerToken then
       return
     end
-    -- If we already have a class-confirmed power token, don't let scan results
-    -- override it (a stale unit token can feed us the wrong unit's power type)
     if self.classConfirmedToken then
       return
     end
@@ -186,11 +169,6 @@ function power:AttachToPlayerButton(playerButton)
 
   function playerButton.Power:UnitIdUpdate(unitID)
     if unitID then
-      -- 12.0.7: UnitPowerType no longer errors on restricted/compound tokens (it
-      -- returns nil), so the old `pcall ... if not ok then return` error-gate is
-      -- now dead. Gate on a missing power type instead — preserving the original
-      -- "skip compound tokens" behavior. powerToken (powerTypeToken) carries no
-      -- secret flag, so `not powerToken` is taint-safe.
       local _, powerToken = UnitPowerType(unitID)
       if not powerToken then
         return
@@ -202,9 +180,6 @@ function power:AttachToPlayerButton(playerButton)
   end
 
   function playerButton.Power:UpdatePower(unitID, powerToken)
-    -- pcall the module-level impl so secret-value crashes don't propagate.
-    -- Secret values are "userdata" that crash on math but work on
-    -- SetValue/SetMinMaxValues — the impl only passes them through.
     pcall(powerUpdateImpl, self, unitID, powerToken)
   end
 
@@ -223,12 +198,11 @@ function power:AttachToPlayerButton(playerButton)
     if not self.config then
       return
     end
-    self.classConfirmedToken = nil -- reset for fresh class lookup
-    -- power
+    self.classConfirmedToken = nil 
     self:SetHeight(self.config.Height or 0.01)
     self:UpdateArenaVisibility()
 
-    self:SetStatusBarTexture(LSM:Fetch("statusbar", self.config.Texture)) --self.healthBar:SetStatusBarTexture(137012)
+    self:SetStatusBarTexture(LSM:Fetch("statusbar", self.config.Texture)) 
     self.Background:SetVertexColor(unpack(self.config.Background))
     local playerDetails = playerButton.PlayerDetails
     if not playerDetails then
@@ -266,7 +240,6 @@ function power:AttachToPlayerButton(playerButton)
       self.classConfirmedToken = true
     end
 
-    -- Set presumptive fill: resources that regen passively start full, others start empty
     if powerToken and fullByDefault[powerToken] then
       self:SetMinMaxValues(0, 1)
       self:SetValue(1)

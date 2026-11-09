@@ -2,9 +2,6 @@ local ADDON_NAME, ns = ...
 local L = ns.NewLocale('zhTW')
 if not L then return end
 
--------------------------------------------------------------------------------
---------------------------------- DRAGON ISLES --------------------------------
--------------------------------------------------------------------------------
 
 L['gem_cluster_note'] = '需要的物品可以在 {faction:2507} 名望21後, 在 {object:遠征隊斥侯包} 和{object:挖過的土} 找到.'
 
@@ -199,9 +196,6 @@ L['just_one_more_thing_note'] = nil
 L['options_icons_just_one_more_thing'] = nil
 L['options_icons_just_one_more_thing_desc'] = nil
 
--------------------------------------------------------------------------------
--------------------------------- THE AZURE SPAN -------------------------------
--------------------------------------------------------------------------------
 
 L['bisquis_note'] = '在 {location:伊斯凱拉} 的集體盛宴煮出傳奇級後打敗 {npc:197557}.\n\n%s'
 L['blightfur_note'] = '和 {npc:193633} 交談來召喚稀有.'
@@ -326,9 +320,6 @@ L['meat_storage_location_a'] = '被 {npc:96239} 包圍的海灘上.'
 L['meat_storage_location_b'] = '在 {npc:187192} 後方的山洞附近.'
 L['meat_storage_location_c'] = '在 {npc:197130} 和 {npc:186226} 後方的小山洞.'
 
--------------------------------------------------------------------------------
-------------------- FORBIDDEN REACH (DRACTHYR STARTING ZONE) ------------------
--------------------------------------------------------------------------------
 
 L['bag_of_enchanted_wind'] = '一袋祕法之風'
 L['bag_of_enchanted_wind_note'] = '位於塔頂內.'
@@ -338,9 +329,6 @@ L['suspicious_bottle_treasure'] = '可疑的瓶子'
 L['mysterious_wand'] = '神秘魔杖'
 L['mysterious_wand_note'] = '撿起 {object:水晶鑰匙} 並把它放進 {object:水晶法器} 內.'
 
--------------------------------------------------------------------------------
-------------------------- FORBIDDEN REACH (MAIN ZONE) -------------------------
--------------------------------------------------------------------------------
 
 L['in_dragonskull_island'] = '在 {location:龍顱島}'
 L['in_froststone_vault'] = '在 {location:霜石密庫}'
@@ -471,9 +459,6 @@ L['forgotten_fishing_pole_note'] = nil
 L['overgrown_fishing_bench'] = nil
 L['overgrown_fishing_bench_note'] = nil
 
--------------------------------------------------------------------------------
-------------------------------- OHN'AHRAN PLAINS ------------------------------
--------------------------------------------------------------------------------
 
 L['eaglemaster_niraak_note'] = '殺死附近的 {npc:186295} 和 {npc:186299} 來刷新稀有.'
 L['hunter_of_the_deep_note'] = '點選武器架然後射魚直到稀有刷新.'
@@ -584,9 +569,6 @@ L['prismatic_leaper_school_note'] = '和 {location:伊斯凱拉} 的 {npc:195935
 L['aylaag_spear'] = '艾拉格長矛'
 L['dedication_plaquard'] = '貢獻牌'
 
--------------------------------------------------------------------------------
---------------------------------- THALDRASZUS ---------------------------------
--------------------------------------------------------------------------------
 
 L['ancient_protector_note'] = '殺掉附近的 {npc:193244} 來取得 {item:197708}. 組合5個 {item:197708} 來產生 {item:197733}. 並且使用它來啟動附近的 {object:泰坦反應爐}.'
 L['blightpaw_note'] = '和附近的 {npc:193222} 交談並同意幫助他.'
@@ -691,9 +673,6 @@ L['investigators_pocketwatch_note_c'] = '3. 盡快到達瀑布並喝下 {item:20
 L['ominous_portal_label'] = '不詳的傳送門'
 L['ominous_portal_note'] = '每30分鐘 {object:不詳的傳送門} 會刷新.\n\n5分鐘後 {npc:214984} 會召喚幾個首領. 擊敗 {npc:215141}, {npc:215147}, 和 {npc:215146} 後有機會拿到你的獎勵.\n\n{note:這沒有每日拾取鎖定.}'
 
--------------------------------------------------------------------------------
-------------------------------- THE WAKING SHORE ------------------------------
--------------------------------------------------------------------------------
 
 L['brundin_the_dragonbane_note'] = '喀拉希戰爭隊伍坐在他們的 {npc:192737} 往這座塔旅行.'
 L['captain_lancer_note'] = '在完成 {spell:388945} 事件後會立即重生'
@@ -839,7 +818,7 @@ L['phoenix_wishwing_talisman'] = [[
 你需要下列物品來購買它:]]
 L['phoenix_wishwing_phoenix_ember'] = '%s {item:199099}\n在 {location:時光漫遊火源之界} 的 {npc:52530} 掉落.'
 L['phoenix_wishwing_sacred_ash'] = '%s {item:199097}\n可以在 {location:阿拉卡山} 附近的 {object:烹飪鍋} 找到.'
-L['phoenix_wishwing_inert_ash'] = '%s {item:199092}\n由 {location:安戈洛環形山} {dot:Gray} 中間的 {npc:6520} 稀有掉落. 和 {npc:6521} 共享重生點(但是不會掉落物品), 所以請殺掉兩者.' -- edit
+L['phoenix_wishwing_inert_ash'] = '%s {item:199092}\n由 {location:安戈洛環形山} {dot:Gray} 中間的 {npc:6520} 稀有掉落. 和 {npc:6521} 共享重生點(但是不會掉落物品), 所以請殺掉兩者.' 
 L['phoenix_wishwing_smoldering_ash'] = [[
 %s {item:199080}
 
@@ -871,9 +850,6 @@ L['emptied_hourglass'] = nil
 L['rusted_signal_horn'] = nil
 L['rusted_signal_horn_note'] = nil
 
--------------------------------------------------------------------------------
--------------------------------- Zaralek Cavern -------------------------------
--------------------------------------------------------------------------------
 
 L['in_deepflayer_nest'] = '在 {location:深岩剝石怪巢穴} 內'
 
@@ -951,9 +927,6 @@ L['niffen_pickaxe'] = nil
 L['chipped_grub_pot'] = nil
 L['chipped_grub_pot_note'] = nil
 
--------------------------------------------------------------------------------
--------------------------------- Emerald Dream --------------------------------
--------------------------------------------------------------------------------
 
 L['options_icons_emerald_dream_safari'] = '{achievement:19401}'
 L['options_icons_emerald_dream_safari_desc'] = '顯示 {achievement:19401} 成就中戰寵的位置.'
@@ -1131,22 +1104,16 @@ L['alarashinu_note_stage5'] = '使用你的魔化烈焰灌注 {npc:213308}.'
 L['alarashinu_note_stage6'] = '拾取 {npc:213381} 來取得 {item:210961}.'
 L['alarashinu_note_end'] = '回去找 {npc:213029}, 在你取得戰刃後他會有額外的對話.'
 
--------------------------------------------------------------------------------
------------------------------- SECRETS OF AZEROTH -----------------------------
--------------------------------------------------------------------------------
 
--- Secrets of Azeroth: Clue 1
 L['soa_01_rlabel'] = '(線索1)'
 L['soa_01_golden_chalice_note'] = '將 {item:208056} 放置在 {location:沃卓肯} 的 {location:沃卓肯寶庫}.'
 
--- Secrets of Azeroth: Clue 2
 L['soa_02_rlabel'] = '(線索2)'
 L['soa_02_kathos_note'] = '和 {npc:206864} 交談取得 {item:207105}.\n\n帶著 {item:207105} 去找 {location:蒼藍高地} {location:伊斯凱拉} 的 {npc:186448}.'
 L['soa_02_shomko_note_a'] = '和 {npc:186448} 交談取得 {item:207580}.'
 L['soa_02_shomko_note_b'] = '將 {item:207580} 放置在 {location:北裂境} {location:北風凍原} 的 {location:回聲海岸} 的 {object:修寇的儀祭長矛} 處.'
 L['soa_02_shomko_note_c'] = '{note:記得停在附近並擊殺 {npc:208182} 來取得 {item:207594}.}'
 
--- Secrets of Azeroth: Clue 3
 L['soa_03_rlabel'] = '(線索3)'
 L['soa_03_fangli_hoot_note_a'] = '和 {npc:207696} 交談來取得 {item:207802}. 你需要收集幾個零件來組合成 {item:207827}.'
 L['soa_03_fangli_hoot_note_b'] = '在 {location:沃卓肯} 用5個 {item:207956} 和 {npc:185548} 交換 {item:207814}'
@@ -1167,13 +1134,11 @@ L['soa_03_shakey_note_a'] = '和 {npc:198586} 交談來取得 {item:207816}.'
 L['soa_03_shakey_note_b'] = '在 {location:沃卓肯} 的 {location:巨龍寶庫} 付清 {npc:198586} 的賒帳 %s.'
 L['soa_03_shakey_note_c'] = '在 {location:炙烤公羊旅店} 深處對 {npc:189827} {emote:/bow} 來透過秘密入口進入 {location:巨龍寶庫}.'
 
--- Secrets of Azeroth: Clue 4
 L['soa_04_rlabel'] = '(線索4)'
 L['soa_04_locker_label'] = '保護學家的儲物箱'
 L['soa_04_sazsel_note_a'] = '在 {location:炙烤公羊旅店} 的頂樓從 {object:保護學家的儲物箱} 拾取 {item:208130}. 並帶給在 {location:沃卓肯} 的 {npc:208620}.'
 L['soa_04_sazsel_note_b'] = '鑑定後將旌旗放回到箱子內並和 {npc:207697} 回報.'
 
--- Secrets of Azeroth: Clue 5
 L['soa_05_rlabel'] = '(線索5)'
 L['soa_05_torch_of_pyrreth_note_a'] = '在 {location:甦醒海岸} {location:生命守縛者存護所} 找到並啟動3個 {object:遠古拉桿} 來揭露 {item:208135}.'
 L['soa_05_torch_of_pyrreth_note_b'] = '當取得物品後回到 {location:沃卓肯} 的 {location:炙烤公羊旅店} 找 {npc:206864}.'
@@ -1184,21 +1149,18 @@ L['soa_05_ancient_lever_note_b'] = '在塔的廢墟內.'
 L['soa_05_ancient_lever_note_c'] = '在建築物內, 靠近 {npc:186823} 和 {npc:186825}.'
 L['soa_05_enchanted_box_label'] = '附魔盒子'
 
--- Secrets of Azeroth: Clue 6
 L['soa_06_rlabel'] = '(線索6)'
 L['soa_06_unvieled_tablet_label'] = '露出的石板'
 L['soa_06_unvieled_tablet_note_a'] = '和 {npc:207696} 交談來完成任務 {quest:77284} 並且取得 {item:208137}.\n\n然後到 {location:蒼藍高地} 的 {location:瓦瑟洛斯}.'
 L['soa_06_unvieled_tablet_note_b'] = '在 {location:蒼藍高地} {location:瓦瑟洛斯} 的塔底使用 {item:208092} 會找到 {object:露出的石板}.'
 L['soa_06_unvieled_tablet_note_c'] = '拾取 {item:208143} 並且回到 {location:沃卓肯} 交給 {npc:207696} 來完成祕聞.'
 
--- Secrets of Azeroth: Clue 7
 L['soa_07_rlabel'] = '(線索7)'
 L['soa_07_brazier_label'] = '遠古薰香火盆'
 L['soa_07_brazier_note_a'] = '和 {npc:185562} 交談來完成任務 {quest:77303} 並且取得 {item:208144}.\n\n然後到 {location:雍亞拉平原} 的 {location:永恆墓塚}.'
 L['soa_07_brazier_note_b'] = '在古代墓塚裡使用 {item:208135} 點燃 {object:遠古薰香火盆}.'
 L['soa_07_idol_note'] = '在 {object:遠古薰香火盆} 旁拾取找到的 {item:207730} 並回到 {location:沃卓肯}.'
 
--- Secrets of Azeroth: Clue 8
 L['soa_08_rlabel'] = '(線索8)'
 L['soa_08_kathos_note'] = '和 {npc:206864} 交談來完成任務 {quest:77854} 並且取得 {item:206948}.\n\n飛到 {location:薩爪祖斯} 的 {location:時光沙地} 並且使用 {item:207730} 來找到3個 {item:208191}.'
 L['soa_08_time_lost_fragment_note'] = '在 {location:薩爪祖斯} 的 {location:時光沙地} 使用 {item:207730} 來找到3個 {item:208191}.\n\n組合他們來製造 {item:208146} 後回到 {location:沃卓肯} 找 {npc:206864}.'
@@ -1206,7 +1168,6 @@ L['soa_08_tl_fragment_location_a'] = '在小樹下方.'
 L['soa_08_tl_fragment_location_b'] = '在兩個巨石之間.'
 L['soa_08_tl_fragment_location_c'] = '在小河的水下.'
 
--- Secrets of Azeroth: Clue 9
 L['soa_09_rlabel'] = '(線索9)'
 L['soa_09_bobby_note'] = '和 {npc:207696} 交談來開始任務 {quest:77653} 和 {npc:195769} 回報任務並且取得 {item:208486}.\n\n然後到 {location:雍亞拉平原} 的 {location:蓿木谷}.'
 L['soa_09_hastily_scrawled_stone_label'] = '潦草塗鴉的石頭'
@@ -1214,14 +1175,12 @@ L['soa_09_hastily_scrawled_stone_note'] = '使用 {item:208092} 來找到 {objec
 L['soa_09_ancient_key_mold_label'] = '遠古鑰匙模具'
 L['soa_09_ancient_key_mold_note'] = '拾取 {object:遠古鑰匙模具} 來取得 {item:208827} 並開始任務 {quest:77822}.\n\n回去 {location:沃卓肯} 找 {npc:195769}.'
 
--- Secrets of Azeroth: Clue 10
 L['soa_10_rlabel'] = '(線索10)'
 L['soa_10_tyrs_titan_key_note'] = '從 {npc:207696} 取得任務 {quest:77829} 並且到 {npc:210837} 取得 {item:208829}.\n\n在 {location:甦醒海岸} 收集 {item:208835} 和 {item:208836} 以用來在 {location:黑曜龍堡} 重鑄鑰匙.'
 L['soa_10_rose_gold_dust_note'] = '收集50個 {item:208835}, 使用你的 {item:207730} 以在地上找到小小的紅色鵝卵石.\n\n當你找到50個 {item:208835} 和8個 {item:208836} 之後去 {location:黑曜龍堡} 找 {npc:210837}.'
 L['soa_10_igneous_flux_note'] = '在 {location:甦醒海岸} 的幾個不同的岩漿出海口收集8個 {item:208836}\n\n當你找到50個 {item:208835} 和8個 {item:208836} 之後去 {location:黑曜龍堡} 找 {npc:210837}.'
 L['soa_10_weaponsmith_koref_note'] = '和 {npc:210837} 說話開始任務 {quest:77831} 使用你找到的材料和 {item:208092} 來幫助他重鑄 {item:208831}.'
 
--- Secrets of Azeroth: Clue 11
 L['soa_11_rlabel'] = '(線索11)'
 L['soa_11_rlabel_optional'] = '(線索11 - 可選)'
 L['soa_11_kathos_note'] = '和 {npc:206864} 交談完成任務 {quest:78008} 會取得 {item:208852}. 到 {location:雍亞拉平原} 找 {npc:195543} 詢問他有關旌旗的事.'
@@ -1236,12 +1195,10 @@ L['soa_11_marker_5_label'] = '第五個標記'
 L['soa_11_marker_5_note'] = '如果 {wq:蛛網受害者} 任務存在時, 必須要在使用 {item:208092} 前先完成該任務, 才能燒掉蜘蛛網來看到線索.'
 L['soa_11_burial_banner_note'] = '進到洞穴深處並且在看到坡道後往上, 在樓上的盡頭可以找到一個位置可以放置 {item:208852}.'
 
--- Secrets of Azeroth: Clue 12
 L['soa_12_rlabel'] = '(線索12)'
 L['soa_12_bobby_note'] = '和 {207696} 交談完成任務 {quest:77895} 以取得 {item:208888}.\n\n到 {location:舊卡拉讚} 並且一路清怪到 {npc:15691}, 來清出一條路到達 {location:守護者圖書館}. 使用 {item:207730} 來在那裡找到遠古典籍.'
 L['soa_12_ancient_tome_note'] = '持續使用 {item:207730} 來找到遠古典籍, 直到你找到 {item:208889} 並將其帶給 {location:沃卓肯} 的 {npc:207696}.'
 
--- Secrets of Azeroth: Clue 13
 L['soa_13_rlabel'] = '(線索13)'
 L['soa_13_bobby_note'] = '和 {npc:207696} 交談來開始任務 {quest:77928}'
 L['soa_13_great_place_a_label'] = '拍賣場銷售清單'
@@ -1257,14 +1214,12 @@ L['soa_13_great_place_e_note'] = '在 {location:工匠市場} 貨架後方.'
 L['soa_13_great_place_f_label'] = '給克里薩的字條'
 L['soa_13_great_place_f_note'] = '在 {location:巨龍寶庫} 內的箱子上.\n\n你需要在 {location:炙烤公羊旅店} 深處對 {npc:189827} {emote:/bow} 來進入秘密酒吧.'
 
--- Secrets of Azeroth: Clue 14
 L['soa_14_rlabel'] = '(線索14)'
 L['soa_14_tithris_note'] = '和 {npc:185562} 交談取得 {item:208942}. 之後到 {location:薩爪祖斯} 的 {location:風繞山峰}'
 L['soa_14_buried_object_label'] = '埋藏的物品 (%d)'
 L['soa_14_tablet_label'] = '泰坦銘刻石板 (%d)'
 L['soa_14_tablet_note'] = '使用 {item:208092} 來找到 {object:泰坦銘刻石板}. 跟著 (item:206696) 的座標找到 (object:埋藏的物品) 並且挖出 {item:209795}.'
 
--- Secrets of Azeroth: Clue 15
 L['soa_15_rlabel'] = '(線索15)'
 L['soa_15_kathos_note'] = '和 {npc:206864} 交談以完成任務 {quest:77959} 來取得  {item:208958}. 之後飛到 {location:提爾堡} 來完成一系列的任務.'
 L['soa_15_tyrhold_statue_label'] = '提爾堡雕像'
@@ -1284,7 +1239,6 @@ L['soa_15_orb_note'] = [[
 拾取寶箱並將 {item:209555} 交給在你看到 {item:208980} 後刷新的 {npc:206864}.
 ]]
 
--- Community Rumor Mill
 L['buried_satchel_note'] = '從 {object:鬆軟的泥土堆} 拾取 {item:208142}.'
 L['buried_satchel_sublabel'] = '{note:這 不是 {item:208142} 的位置.}'
 
@@ -1310,7 +1264,6 @@ L['bs_bronze_dragonshrine'] = '青銅龍殿'
 L['options_icons_secrets_of_azeroth'] = '艾澤拉斯秘聞'
 L['options_icons_secrets_of_azeroth_desc'] = '顯示 {location:艾澤拉斯秘聞} 線索的位置.'
 
--- Mimiron's Jumpjets Mount
 L['soa_mjj_list_note'] = '收集所有三個零件後, 在 {object:充能祕法熔爐} 組合它們來取得 {item:210022}.'
 L['soa_mjj_part1_note'] = '需要3個玩家使用 {item:208092} 來引導火盆以召喚 {npc:210398}. 他會掉落 {item:208984}.'
 L['soa_mjj_part2_note'] = [[{note:你至少需要4個玩家在你附近來完成這個部分}
@@ -1320,9 +1273,6 @@ L['soa_mjj_part2_note'] = [[{note:你至少需要4個玩家在你附近來完成
 當元素吸進4個人後, 他會爆炸並掉落 {item:209781}! 任何在附近的人都可以拾取它.]]
 L['soa_mjj_part3_note'] = '{item:209055} 會在 {location:詛咒之地} 的 {location:黑暗之門} 的正前方等你! 小心附近的{npc:210886}和NPC, 你需要讀12秒的施法條來拾取零件.'
 
--------------------------------------------------------------------------------
-------------------------------- WARCRAFT RUMBLE -------------------------------
--------------------------------------------------------------------------------
 
 L['rumble_coin_bag'] = '兵團零錢袋'
 L['rumble_foil_bag'] = '兵團錫箔包裝袋'
@@ -1351,9 +1301,6 @@ L['wr_dur_foil_01'] = '在一些補給箱後面.'
 L['options_icons_warcraft_rumble'] = '魔獸兵團'
 L['options_icons_warcraft_rumble_desc'] = '顯示為了 {object:魔獸兵團} 跨界促銷的 {object:兵團零錢袋} 和 {object:兵團錫箔包裝袋} 的位置.'
 
--------------------------------------------------------------------------------
---------------------------------- AMIRDRASSIL ---------------------------------
--------------------------------------------------------------------------------
 
 L['kaldorei_backpack_label'] = '卡多雷背包'
 L['kaldorei_bag_label'] = '卡多雷背袋'

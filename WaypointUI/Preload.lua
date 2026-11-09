@@ -1,4 +1,3 @@
-local IsAddOnLoaded = IsAddOnLoaded or C_AddOns.IsAddOnLoaded
 local env = select(2, ...)
 local Sound = env.modules:Import("packages\\sound")
 local CallbackRegistry = env.modules:Import("packages\\callback-registry")
@@ -18,8 +17,8 @@ local IsAddOnLoaded = C_AddOns.IsAddOnLoaded
 env.NAME = "Waypoint UI"
 env.LOGO = Path.Root .. "\\Art\\Icons\\Logo"
 env.LOGO_ALT = Path.Root .. "\\Art\\Icons\\Logo-White"
-env.VERSION_STRING = "1.7.4"
-env.VERSION_NUMBER = 010704
+env.VERSION_STRING = "1.7.5"
+env.VERSION_NUMBER = 010705
 env.DEBUG_MODE = false
 
 
@@ -87,12 +86,15 @@ do
     local NAME_LOCAL = "WaypointDB_Local"
     local NAME_LOCAL_PERSISTENT = "WaypointDB_Local_Persistent"
 
-    ---@format enable
     local DB_GLOBAL_DEFAULTS = {
         lastLoadedVersion                          = nil,
         fontPath                                   = nil,
+        navigationOverlayFrameBounds               = nil,
 
         WaypointSystemType                         = 1,
+        TrackingQuestsEnabled                      = true,
+        TrackingMapPinsEnabled                     = true,
+        TrackingPOIsEnabled                        = true,
         DistanceThresholdPinpoint                  = WoWClient.IS_FOREVER and 100 or 325,
         DistanceThresholdHidden                    = 25,
         AlwaysShow                                 = false,
@@ -107,13 +109,15 @@ do
         WaypointAlpha                              = 1,
         WaypointBeam                               = true,
         WaypointBeamAlpha                          = 1,
-        WaypointDistanceTextFontFlags              = 1, --UIFont.Enum.FontFlags
+        WaypointDistanceTextFontFlags              = 1, 
         WaypointDistanceText                       = true,
-        WaypointDistanceTextType                   = 1,
+        WaypointShowDestinationName                = true,
+        WaypointShowDistance                       = true,
+        WaypointShowArrivalTime                    = true,
         WaypointDistanceTextScale                  = 1,
         WaypointDistanceTextAlpha                  = 0.7,
         WaypointDistanceSubtextAlpha               = 0.7,
-        PinpointFontFlags                          = 1, --UIFont.Enum.FontFlags
+        PinpointFontFlags                          = 1, 
         PinpointTextAlignment                      = 1,
         PinpointAllowInQuestArea                   = false,
         PinpointScale                              = 1,
@@ -164,6 +168,7 @@ do
         AudioCustomNewUserNavigation               = Enum.Sound.NewUserNavigation,
 
         CustomMapPinsEnabled                       = false,
+        MinimapPinPlacementEnabled                 = true,
         PathfindingEnabled                         = false,
         PathfindingProvider                        = Enum.PathProvider.None,
         AutoTrackPlacedPinEnabled                  = true,
@@ -187,10 +192,8 @@ do
         mapPinSessionData = nil
     }
     local DB_LOCAL_PERSISTENT_DEFAULTS = {}
-    ---@format disable
 
     local DB_GLOBAL_MIGRATION            = {
-        -- < 1.3.9
         {
             migrationType = "execute",
             script = function(db)
@@ -204,7 +207,6 @@ do
             end
         },
 
-        -- < 1.0.0
         {
             migrationType = "variable",
             from          = { "profiles", "Default", "WS_TYPE" },
@@ -229,11 +231,6 @@ do
             migrationType = "variable",
             from          = { "profiles", "Default", "WS_DISTANCE_HIDE" },
             to            = "DistanceThresholdHidden"
-        },
-        {
-            migrationType = "variable",
-            from          = { "profiles", "Default", "WS_DISTANCE_TEXT_TYPE" },
-            to            = "WaypointDistanceTextType"
         },
         {
             migrationType = "variable",
@@ -413,11 +410,9 @@ do
 
     function Config.LoadDB()
         if WaypointDB_Global and WaypointDB_Global.lastLoadedVersion == env.VERSION_NUMBER then
-            -- Same version, skip migration
             SavedVariables.RegisterDatabase(NAME_GLOBAL).defaults(DB_GLOBAL_DEFAULTS)
             SavedVariables.RegisterDatabase(NAME_GLOBAL_PERSISTENT).defaults(DB_GLOBAL_PERSISTENT_DEFAULTS)
         else
-            -- Migrate if new version
             SavedVariables.RegisterDatabase(NAME_GLOBAL).defaults(DB_GLOBAL_DEFAULTS).migrationPlan(DB_GLOBAL_MIGRATION)
             SavedVariables.RegisterDatabase(NAME_GLOBAL_PERSISTENT).defaults(DB_GLOBAL_PERSISTENT_DEFAULTS).migrationPlan(DB_GLOBAL_PERSISTENT_MIGRATION)
         end
@@ -438,7 +433,7 @@ end
 local SlashCmdRegister = {}
 do
     local Handlers = {}
-    do -- /way
+    do 
         local GetBestMapForUnit = C_Map.GetBestMapForUnit
 
         local INLINE_ADDON_ICON = Utils_InlineIcon.New(env.LOGO_ALT, 16, 16)
@@ -548,7 +543,7 @@ do
             MapPin.NewUserNavigationFromPin(pinID)
         end
     end
-    do -- /waypoint /wp
+    do 
         function Handlers.HandleSlashCmd_Waypoint(_, tokens)
             if #tokens >= 1 then
                 local firstToken = tokens[1]:lower()
@@ -561,14 +556,12 @@ do
     end
 
     local Schema = {
-        -- /way
         {
             name     = "WAYPOINT_UI_WAY",
             hook     = "TOMTOM_WAY",
             command  = "way",
             callback = Handlers.HandleSlashCmd_Way
         },
-        -- /waypoint /wp
         {
             name     = "WAYPOINT_UI",
             hook     = nil,

@@ -74,7 +74,6 @@ function AuctionatorBuyCommodityFrameTemplateMixin:ReceiveEvent(eventName, ...)
     self.IconAndName:SetItem(rowData.itemKey, nil, itemKeyInfo.quality, prettyName, itemKeyInfo.iconFileID)
     self.IconAndName:SetScript("OnMouseUp", function()
       AuctionHouseFrame:SelectBrowseResult(rowData)
-      -- Clear displayMode (prevents bag items breaking in some scenarios)
       AuctionHouseFrame.displayMode = nil
     end)
     self:Search()
@@ -107,7 +106,6 @@ function AuctionatorBuyCommodityFrameTemplateMixin:OnEvent(eventName, eventData,
   elseif eventName == "COMMODITY_PRICE_UPDATED" and self.results then
     self:CheckPurchase(eventData, ...)
 
-  -- Getting a price to purchase failed
   elseif eventName == "COMMODITY_PRICE_UNAVAILABLE" then
     FrameUtil.UnregisterFrameForEvents(self, PURCHASE_EVENTS)
     self.waitingForPurchase = false
@@ -115,7 +113,6 @@ function AuctionatorBuyCommodityFrameTemplateMixin:OnEvent(eventName, eventData,
 
     self:Search()
 
-  -- Refresh listing after purchase attempt
   elseif eventName == "COMMODITY_PURCHASE_SUCCEEDED" or
       eventName == "COMMODITY_PURCHASE_FAILED" then
     self:Search()
@@ -280,5 +277,5 @@ function AuctionatorBuyCommodityFrameTemplateMixin:CheckPurchase(newUnitPrice, n
   end
 
   FrameUtil.UnregisterFrameForEvents(self, PURCHASE_EVENTS)
-  self.waitingForPurchase = false -- Cancelling is done by dialog after this
+  self.waitingForPurchase = false
 end

@@ -157,18 +157,6 @@ function module.options:Load()
 
 			local link = "[WeakAuras: "..fullName.." - "..id.."]"
 		
-			--[[
-			local editbox = GetCurrentKeyBoardFocus()
-			if(editbox) then
-				editbox:Insert(link)
-			else
-				if IsInRaid() then
-					ChatFrame_OpenChat("/raid "..link)
-				else
-					ChatFrame_OpenChat("/party "..link)
-				end
-			end
-			]]
 
 			module:SendWA(id)
 		else
@@ -303,7 +291,6 @@ function module.options:Load()
 	rotation:SetDuration(0.000001)
 	rotation:SetEndDelay(2147483647)
 	rotation:SetOrigin('BOTTOMRIGHT', 0, 0)
-	--rotation:SetDegrees(90)
 	rotation:SetDegrees(60)
 	group:Play()
 	
@@ -644,7 +631,6 @@ function module:SendReq(ownList)
 	encoded = encoded .. "##F##"
 	local parts = ceil(#encoded / 245)
 
-	--print(#str,#encoded,parts,c)
 
 	for i=1,parts do
 		local msg = encoded:sub( (i-1)*245+1 , i*245 )
@@ -935,7 +921,6 @@ function module:SendReq2(ownList)
 		end
 	end)
 end
---/run GExRT.F.table_to_string(GMRT.A.WAChecker:wa_clear(WeakAurasSaved.displays[]))
 
 function module:SendResp2(reqTable)
 	SendRespSch = nil
@@ -952,7 +937,7 @@ function module:SendResp2(reqTable)
 		local res = ""
 		local c = 0
 		for i,data in pairs(reqTable) do
-			if IsEncounterInProgress() then return end	--stop on encounter
+			if IsEncounterInProgress() then return end	
 			local wa_name, wa_hash = data[1],data[2]
 			c = c + 1
 
@@ -1146,7 +1131,6 @@ function module:addonMessage(sender, prefix, prefix2, ...)
 							if success and deserialized.d then
 								if module:CheckAuraIsSame(deserialized.d,id) then
 									if not deserialized.c then
-										--print('aura is same')
 										return
 									else
 										local isPass = false
@@ -1159,7 +1143,6 @@ function module:addonMessage(sender, prefix, prefix2, ...)
 											end
 										end
 										if not isPass then
-											--print('aura is same')
 											return
 										end
 									end
@@ -1259,12 +1242,11 @@ function module:addonMessage(sender, prefix, prefix2, ...)
 					pos = he + 1
 				end
 				
-				C_Timer.After(60,function() module.db.lastReq2[c] = 0 end)	--kill outdated table
+				C_Timer.After(60,function() module.db.lastReq2[c] = 0 end)	
 				module:SendResp2(module.db.lastReq2[c])
 			end
 		elseif prefix2 == "D" then
 			if IsInRaid() and not ExRT.F.IsPlayerRLorOfficer(sender) then
-			--	return
 			end
 			local arg1 = ...
 
@@ -1339,7 +1321,6 @@ local bytetoB64 = {
   }
 
 local function GenerateUniqueID()
-	-- generates a unique random 11 digit number in base64
 	local s = {}
 	for i = 1, 11 do
 		tinsert(s, bytetoB64[math.random(0, 63)])

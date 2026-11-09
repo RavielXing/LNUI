@@ -1,7 +1,3 @@
----@class ItemUpgradeTipHeadingMixin: Frame
----@field OnLoad fun()
----@field HeadingText FontString
----@field headingTextKeyValue string?
 ItemUpgradeTipHeadingMixin = {}
 
 function ItemUpgradeTipHeadingMixin:OnLoad()

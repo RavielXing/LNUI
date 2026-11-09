@@ -1,3 +1,4 @@
+
 local addonName, ptable = ...
 local L, C = ptable.L, ptable.CONST
 local Q_DAILY, Q_EXCEPTDAILY = 2, 3
@@ -8,7 +9,7 @@ AutoTurnIn = LibStub("AceAddon-3.0"):NewAddon("AutoTurnIn", "AceEvent-3.0", "Ace
 AutoTurnIn.ldb, AutoTurnIn.allowed = nil, nil
 AutoTurnIn.funcList = {[1] = function() return false end, [2]=IsAltKeyDown, [3]=IsControlKeyDown, [4]=IsShiftKeyDown}
 AutoTurnIn.autoEquipList={}
-AutoTurnIn.questCache={}	-- daily quest cache. Initially is built from player's quest log
+AutoTurnIn.questCache={}
 AutoTurnIn.knownGossips={}
 AutoTurnIn.ERRORVALUE = nil
 AutoTurnIn.IgnoreButton = {["quest"] = nil, ["gossip"] = nil}
@@ -16,7 +17,6 @@ AutoTurnIn.defer = {
 	questLog = false,
 	watch = false,
 	ignore = {["quest"] = false, ["gossip"] = false},
-	merchant = {repair = false},
 	cinematic = false,
 	movieId = nil,
 	acceptQuest = false,
@@ -126,7 +126,7 @@ local options = {
 			args = {
 				q_title = {
 					type = "header",
-					name = "General Settings",
+					name = L["General Settings"],
 					order = 1
 				},
 				QuestDropDown = {
@@ -163,7 +163,7 @@ local options = {
 				},
 				reward_title = {
 					type = "header",
-					name = "Rewards",
+					name = L["Rewards"],
 					order = 45
 				},
 				LootDropDown = {
@@ -199,13 +199,13 @@ local options = {
 				},
 				gossip_opts = {
 					type = "group",
-					name = "闲聊",
-					desc = "闲聊设置",
+					name = L["Gossips"],
+					desc = L["Gossip options"],
 					order = 100,
 					args = {
 						darkmoon_title = {
 							type = "header",
-							name = "暗月传送",
+							name = L["Darkmoon"],
 							order = 1
 						},
 						todarkmoon = {
@@ -231,7 +231,7 @@ local options = {
 						},
 						batllepets_title = {
 							type = "header",
-							name = "战斗宠物",
+							name = L["Battle pets"],
 							order = 165
 						},
 						reviveBattlePet = {
@@ -243,7 +243,7 @@ local options = {
 						},
 						shadowlands_title = {
 							type = "header",
-							name = "暗影国度",
+							name = L["Shadowlands"],
 							order = 175
 						},
 						dismisskyriansteward = {
@@ -264,8 +264,8 @@ local options = {
 				},
 				ui_opts = {
 					type = "group",
-					name = "插件界面",
-					name = "插件界面设置",
+					name = L["UI addons"],
+					desc = L["UI tweaks"],
 					order = 120,
 					args = {
 						questlevel = {
@@ -278,6 +278,7 @@ local options = {
 						watchlevel = {
 							type = "toggle",
 							name = L["watchlevel"],
+							desc = L["Show quest levels beside the objective tracker using separate labels."],
 							arg = "watchlevel",
 							width  = "full",
 							order = 20,
@@ -289,16 +290,9 @@ local options = {
 							width  = "full",
 							order = 30,
 						},
-						auto_repair = {
-							type = "toggle",
-							name = "自动修理",
-							width  = "full",
-							arg = "auto_repair",
-							order = 50,
-						},
 						skip_cinematics = {
 							type = "select",
-							name = "跳过过场动画",
+							name = L["Skip cinematics"],
 							values = {[1]=L["Do not skip"], [2]=L["Skip in instances only"], [3]=L["Skip everywhere"]},
 							width  = "full",
 							arg = "skip_cinematics",
@@ -306,7 +300,7 @@ local options = {
 						},
 						skip_movies = {
 							type = "select",
-							name = "跳过电影动画",
+							name = L["Skip movies"],
 							values = {[1]=L["Do not skip"], [2]=L["Skip in instances only"], [3]=L["Skip everywhere"]},
 							width  = "full",
 							arg = "skip_movies",
@@ -314,7 +308,7 @@ local options = {
 						},
 						map_coords = {
 							type = "toggle",
-							name = "在世界地图上显示玩家坐标",
+							name = L["Display player coordinates on world map"],
 							arg = "map_coords",
 							width  = "full",
 							get = function(info) return db[info.arg] end,
@@ -323,7 +317,7 @@ local options = {
 						},
 						minimap_coords = {
 							type = "toggle",
-							name = "在小地图下方显示玩家坐标",
+							name = L["Display player coordinates under minimap"],
 							arg = "minimap_coords",
 							width  = "full",
 							get = function(info) return db[info.arg] end,
@@ -334,7 +328,7 @@ local options = {
 				},
 				relic_opts = {
 					type = "group",
-					name = "遗迹/文物",
+					name = L["Relic/Artifact"],
 					order = 130,
 					args = {
 						relictoggle = {
@@ -355,7 +349,7 @@ local options = {
 				},
 				rewards = {
 					type = "group",
-					name = "反馈",
+					name = L["Rewards"],
 					desc = L["rewardlootoptions"],
 					order = 2000,
 					hidden  = function() return db.lootreward~=3 end,
@@ -386,7 +380,6 @@ local options = {
 						
 						wp10 = makeWeaponToggle(10, 39),
 						wp11 = makeWeaponToggle(15, 40),
-						-- TODO INVTYPE_RANGED
 						wp13 = createToggle(string.format("%s, %s, %s", C.weapon[2], C.weapon[3], C.weapon[18]), "weapon;Ranged", 42),
 						armor_title = {
 							type = "header",
@@ -407,7 +400,6 @@ local options = {
 						armor8 = createToggle(L['Jewelry'], "armor;Jewelry", 62),
 						armor9 = createToggle(INVTYPE_HOLDABLE, "armor;HOLDABLE", 63),
 						armor10 = createToggle(INVTYPE_CLOAK, "armor;CLOAK", 64),
-						-- STATS 
 						stat_title = {
 							type = "header",
 							name = STAT_CATEGORY_ATTRIBUTES,
@@ -434,6 +426,7 @@ local options = {
 		},
 	},
 }
+
 
 function AutoTurnIn:OnInitialize()
 	self.db = LibStub("AceDB-3.0"):New("AutoTurnInDB", defaults)
@@ -489,7 +482,7 @@ function AutoTurnIn:RegisterForEvents()
 	self:RegisterEvent("QUEST_COMPLETE")
 	self:RegisterEvent("QUEST_LOG_UPDATE")
 	self:RegisterEvent("QUEST_ACCEPTED")
-	if db.reviveBattlePet --[[ and select(2, UnitClass("player")) == "HUNTER" ]] then
+	if db.reviveBattlePet then
 		self:RegisterEvent("GOSSIP_CONFIRM")
 	end
 
@@ -510,16 +503,14 @@ function AutoTurnIn:RegisterGossipOptionClicker()
 	local gossipFunc3 = function()
 		local optionID = __getGossipId(1)
 		if (db.todarkmoon and optionID ~= -1 and GetRealZoneText() ~= L["Darkmoon Island"] and C_GossipInfo.GetNumAvailableQuests() == 0) then
-			--accept available quest first, then teleport
-			AutoTurnIn:Print("传送至 " .. L["Darkmoon Island"])
-			-- Confirm this teleport directly, without clicking an unrelated popup.
+			AutoTurnIn:Print(L["Teleporting to "] .. L["Darkmoon Island"])
 			C_GossipInfo.SelectOption(optionID, "", true)
 		end
 	end
 	local gossipFunc4 = function()
 		local optionID = __getGossipId(1)
 		if db.darkmoonteleport and optionID ~= -1 then
-			AutoTurnIn:Print("遥控大炮")
+			AutoTurnIn:Print(L["Teleporting to cannon"])
 			C_GossipInfo.SelectOption(optionID, "", true)
 		end
 	end
@@ -537,24 +528,24 @@ function AutoTurnIn:RegisterGossipOptionClicker()
 		end
 	end
 	AutoTurnIn.knownGossips = {
-		["171787"]=gossipFunc6, -- Polemarch Adrestes (Kyrian)
-		["171795"]=gossipFunc6, -- Lady Moonberry (Night Fae)
-		["171589"]=gossipFunc6, -- General Draven (Venthyr)
-		["171821"]=gossipFunc6, -- Secutor Mevix (Necrolord)
-		["93188"]=gossipFunc1, -- Mongar
-		["96782"]=gossipFunc1, -- Lucian Trias
-		["97004"]=gossipFunc1, -- "Red" Jack Findle
-		["55267"]=gossipFunc1, -- YoungPandaren
-		["79815"]=gossipFunc2, -- Grunlek, free seals Alliance
-		["77377"]=gossipFunc2, -- Kristen Stoneforge, free seals Horde
-		["54334"]=gossipFunc3, -- travel to Darkmoon
-		["55382"]=gossipFunc3, -- travel to Darkmoon
-		["57850"]=gossipFunc4, -- DarkmoonFaireTeleportologist
-		["166663"]=gossipFunc5, -- Kyrian Steward
-		["20142"]=gossipFunc1, -- Caverns of Time:Steward of Time
-		["42391"]=gossipFunc1, -- West Plains Drifter [Lieutenant Horatio Laine]
-		["42384"]=gossipFunc1, -- Homeless Stormwind [Lieutenant Horatio Laine]
-		["42383"]=gossipFunc1, -- Transient [Lieutenant Horatio Laine]
+		["171787"]=gossipFunc6,
+		["171795"]=gossipFunc6,
+		["171589"]=gossipFunc6,
+		["171821"]=gossipFunc6,
+		["93188"]=gossipFunc1,
+		["96782"]=gossipFunc1,
+		["97004"]=gossipFunc1,
+		["55267"]=gossipFunc1,
+		["79815"]=gossipFunc2,
+		["77377"]=gossipFunc2,
+		["54334"]=gossipFunc3,
+		["55382"]=gossipFunc3,
+		["57850"]=gossipFunc4,
+		["166663"]=gossipFunc5,
+		["20142"]=gossipFunc1,
+		["42391"]=gossipFunc1,
+		["42384"]=gossipFunc1,
+		["42383"]=gossipFunc1,
 	}
 end
 
@@ -704,7 +695,7 @@ function AutoTurnIn:VarArgForAvailableQuests(gossipInfos)
 		local isDaily = self:_isDaily(questInfo)		
 		if isDaily then
 			self:CacheAsDaily(questInfo.title)
-		end	
+		end
 		if (triviaAndAllowedOrNotTrivial and notBlackListed and self:_isAppropriate(isDaily)) then			
 			if quest and quest.amount then
 				if self:GetItemAmount(quest.currency, quest.item) >= quest.amount then
@@ -798,7 +789,7 @@ function AutoTurnIn:QUEST_DETAIL()
 				else
 					if (not not trivialNoText[qid]) then
 						trivialNoText[qid] = true
-						self:Print("[AutoTurnIn] Quest has nil title [" .. qid .. "]. Could you please report it to AutoTurnIn author?")						
+						self:Print("[AutoTurnIn] " .. L["Quest has nil title [%s]. Could you please report it to AutoTurnIn author?"]:format(qid))						
 					end
 				end
 			end
@@ -961,6 +952,8 @@ function AutoTurnIn:LootMostExpensive()
 		self:TurnInQuest(index)
 	end
 end
+
+
 
 AutoTurnIn.found, AutoTurnIn.stattable = {}, {}
 function AutoTurnIn:CompleteQuestLootingNeeded()
@@ -1142,13 +1135,13 @@ function AutoTurnIn:QUEST_COMPLETE()
 		local numOptions = GetNumQuestChoices()
 
 		if numOptions > 1 then
-			local function getItemId(typeStr, index)
-				local link = GetQuestItemLink(typeStr, index)
-				return link and link:match("%b::"):gsub(":", "") or self.ERRORVALUE
+			local function getItemId(link)
+				return link and link:match("|Hitem:(%d+):") or self.ERRORVALUE
 			end
 
-			local itemID = getItemId("choice", 1)
+			local itemID = getItemId(GetQuestItemLink("choice", 1))
 			if (not itemID) then
+				self:Print(L["Can't read reward link from server. Close NPC dialogue and open it again."]);
 				return
 			end
 			if (itemID == "46114" or itemID == "45724") then
@@ -1159,13 +1152,17 @@ function AutoTurnIn:QUEST_COMPLETE()
 			if (db.relictoggle or db.artifactpowertoggle) then
 				for i=1, numOptions do					
 					local link = GetQuestItemLink("choice", i)
-					local itemID = link and link:match("%b::"):gsub(":", "") or self.ERRORVALUE
+					local itemID = getItemId(link)
+					if not itemID then
+						self:Print(L["Can't read reward link from server. Close NPC dialogue and open it again."])
+						return
+					end
 
-					if (link and db.artifactpowertoggle and IsArtifactPowerItem and IsArtifactPowerItem(itemID)) then
+					if (db.artifactpowertoggle and C_Item.IsArtifactPowerItem(itemID)) then
 						self:Print(L["You chose not to complete quests with Artifact Powers among rewards"], link)
 						return
 					end
-					if (link and db.relictoggle and C_ItemSocketInfo.IsArtifactRelicItem(itemID)) then
+					if (db.relictoggle and C_ItemSocketInfo.IsArtifactRelicItem(itemID)) then
 						self:Print(L["You chose not to complete quests with Artifact relics among rewards"], link)
 						return
 					end
@@ -1177,7 +1174,7 @@ function AutoTurnIn:QUEST_COMPLETE()
 				if (db.lootreward == 3) then
 					self.forceGreed = ( not self:CompleteQuestLootingNeeded() ) and db.greedifnothingfound
 				end
-				if (db.lootreward == 2 or self.forceGreed) then				
+				if (db.lootreward == 2 or self.forceGreed) then
 					self:LootMostExpensive()
 				end
 			end
@@ -1214,7 +1211,7 @@ function AutoTurnIn:ShowIgnoreButton(frame)
 		self.IgnoreButton[frame] = CreateFrame("CheckButton", "NPCIgnoreButton" .. frame,
 												GlobalFrame,
 												ptable.interface10 and "UICheckButtonTemplate" or "OptionsCheckButtonTemplate")
-		_G["NPCIgnoreButton" .. frame.."Text"]:SetText((GetLocale()=="zhCN" and "自动交接: " or "自動交接: ") .. L["ignorenpc"])
+		_G["NPCIgnoreButton" .. frame.."Text"]:SetText((GetLocale()=="zhCN" and "自动交接: " or "自動交接: ") .. L["ignorenpc"])--lnui
 		self.IgnoreButton[frame]:SetPoint("TOPLEFT", 55, -18)
 	end
 
@@ -1284,6 +1281,7 @@ hooksecurefunc(GossipFrame, "Hide", DeferGossipFrameRefresh)
 hooksecurefunc(QuestFrame, "Show", DeferQuestFrameRefresh)
 hooksecurefunc(GossipFrame, "Show", DeferGossipFrameRefresh)
 
+
 function AutoTurnIn:dump(o)
 	DevTools_Dump(o, "value");
 end
@@ -1311,6 +1309,8 @@ function AutoTurnIn:DebugPrint(...)
 		self:Print("|cfff23ff4", "DEBUG: ", msg, "|r")
 	end
 end
+
+
 
 function AutoTurnIn:LibDataStructure()
 	if not AutoTurnIn.ldb then
@@ -1360,7 +1360,8 @@ function AutoTurnIn:ShowOptions(args)
 		if AutoTurnIn.db.skippedMovieId > 0 then
 			MovieFrame_PlayMovie(MovieFrame, AutoTurnIn.db.skippedMovieId)
 		else
-			self:Print("Nothing to replay")
+			self:Print(L["Nothing to replay"])
 		end		
 	end
+
 end

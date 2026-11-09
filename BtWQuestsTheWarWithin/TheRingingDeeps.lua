@@ -86,7 +86,7 @@ Database:AddChain(Chain.ByCandlelight, {
     },
     completed = {
         type = "quest",
-        id = 80082, -- Actually 78642 in the achievement, check if 80082 is actually required for the next chapter
+        id = 80082, 
     },
     items = {
         {
@@ -755,10 +755,10 @@ Database:AddChain(Chain.DeadInTheDen, {
                 { level = 71, },
             }
         },
-        { -- Was also renown 4 with council of dornogal
+        { 
             type = "chain",
             id = Chain.ByCandlelight,
-            upto = 78642, --- 78838 old
+            upto = 78642, 
         },
     },
     active = {
@@ -1755,7 +1755,7 @@ Database:AddChain(Chain.TempChain17, {
     },
 })
 Database:AddChain(Chain.TempChain21, {
-    name = { -- Brax's Brass Knuckles
+    name = { 
         type = "quest",
         id = 78918,
     },
@@ -1837,7 +1837,7 @@ Database:AddChain(Chain.TempChain22, {
     },
 })
 Database:AddChain(Chain.TempChain23, {
-    name = { -- Delver's Call: Dread Pit
+    name = { 
         type = "quest",
         id = 83766,
     },
@@ -1866,7 +1866,7 @@ Database:AddChain(Chain.TempChain23, {
     },
 })
 Database:AddChain(Chain.TempChain24, {
-    name = { -- Papers? Please!
+    name = { 
         type = "quest",
         id = 82226,
     },
@@ -1895,7 +1895,7 @@ Database:AddChain(Chain.TempChain24, {
     },
 })
 Database:AddChain(Chain.TempChain25, {
-    name = { -- Delves: The Waterworks
+    name = { 
         type = "quest",
         id = 83749,
     },
@@ -1926,7 +1926,7 @@ Database:AddChain(Chain.TempChain25, {
     },
 })
 Database:AddChain(Chain.TempChain27, {
-    name = { -- On Cold, Dark Wings
+    name = { 
         type = "quest",
         id = 78900,
     },
@@ -1973,7 +1973,7 @@ Database:AddChain(Chain.TempChain27, {
     },
 })
 Database:AddChain(Chain.TempChain28, {
-    name = { -- Broken Memories
+    name = { 
         type = "quest",
         id = 79206,
     },
@@ -2013,7 +2013,7 @@ Database:AddChain(Chain.TempChain28, {
     },
 })
 Database:AddChain(Chain.TempChain30, {
-    name = { -- An Opportunity to Relax
+    name = { 
         type = "quest",
         id = 82952,
     },
@@ -2070,7 +2070,7 @@ Database:AddChain(Chain.TempChain31, {
                 { level = 71, },
             }
         },
-        { -- possibly earlier during the questline
+        { 
             type = "chain",
             id = Chain.ByCandlelight,
             upto = 78631
@@ -2102,7 +2102,7 @@ Database:AddChain(Chain.TempChain31, {
     },
 })
 Database:AddChain(Chain.TempChain32, {
-    name = { -- Badly Behaved Bot
+    name = { 
         type = "quest",
         id = 83165,
     },
@@ -2148,7 +2148,7 @@ Database:AddChain(Chain.TempChain32, {
     },
 })
 Database:AddChain(Chain.TempChain33, {
-    name = { -- Daily Diagnostics
+    name = { 
         type = "quest",
         id = 83108,
     },
@@ -2195,7 +2195,7 @@ Database:AddChain(Chain.TempChain33, {
     },
 })
 Database:AddChain(Chain.TempChain34, {
-    name = { -- Preserve and Pretend
+    name = { 
         type = "quest",
         id = 83331,
     },
@@ -2224,7 +2224,7 @@ Database:AddChain(Chain.TempChain34, {
     },
 })
 Database:AddChain(Chain.TempChain35, {
-    name = { -- Knicknack's Knickknacks
+    name = { 
         type = "quest",
         id = 83154,
     },
@@ -2289,7 +2289,7 @@ Database:AddChain(Chain.OtherBoth, {
     expansion = EXPANSION_ID,
     range = LEVEL_RANGE,
     items = {
-        { -- Go Take Candle!
+        { 
             type = "quest",
             id = 78827,
         },
@@ -2297,91 +2297,91 @@ Database:AddChain(Chain.OtherBoth, {
             type = "quest",
             id = 78860,
         },
-        { -- Conjured Help
+        { 
             type = "quest",
             id = 78874,
         },
-        { -- Bless These Homes
+        { 
             type = "quest",
             id = 78877,
         },
-        { -- Evoking the Forge
+        { 
             type = "quest",
             id = 78879,
         },
-        { -- A Shadow Over Gundargaz
+        { 
             type = "quest",
             id = 78895,
         },
-        { -- On Cold, Dark Wings
+        { 
             type = "quest",
             id = 78900,
         },
-        { -- Brax's Brass Knuckles
+        { 
             type = "quest",
             id = 78918,
         },
-        { -- A Mysterious Signal
+        { 
             type = "quest",
             id = 79022,
         },
-        { -- Small Friend, Big Plans
+        { 
             type = "quest",
             id = 79023,
         },
-        { -- Factory Recon
+        { 
             type = "quest",
             id = 79024,
         },
-        { -- A Plan Comes Together
+        { 
             type = "quest",
             id = 79025,
         },
-        { -- Putting the Works in Waterworks
+        { 
             type = "quest",
             id = 79026,
         },
-        { -- Elemental Trepidation
+        { 
             type = "quest",
             id = 79027,
         },
-        { -- We Require More Minerals
+        { 
             type = "quest",
             id = 79028,
         },
-        { -- It's Sabotage
+        { 
             type = "quest",
             id = 79029,
         },
-        { -- The Voice of the Speakers
+        { 
             type = "quest",
             id = 79030,
         },
-        { -- Back to Base
+        { 
             type = "quest",
             id = 79217,
         },
-        { -- Clean Up House
+        { 
             type = "quest",
             id = 79262,
         },
-        { -- To the Waterworks
+        { 
             type = "quest",
             id = 79324,
         },
-        { -- Shadowvein Extraction
+        { 
             type = "quest",
             id = 79325,
         },
-        { -- Everyday I'm Snufflin'
+        { 
             type = "quest",
             id = 79343,
         },
-        { -- Tending to the Terrified
+        { 
             type = "quest",
             id = 79481,
         },
-        { -- The Motherlode
+        { 
             type = "quest",
             id = 80145,
         },
@@ -2389,27 +2389,27 @@ Database:AddChain(Chain.OtherBoth, {
             type = "quest",
             id = 80208,
         },
-        { -- Foggy Faceoff
+        { 
             type = "quest",
             id = 80323,
         },
-        { -- Back to Where it Began
+        { 
             type = "quest",
             id = 80517,
         },
-        { -- Listener Lost
+        { 
             type = "quest",
             id = 80576,
         },
-        { -- Readying the Recitation
+        { 
             type = "quest",
             id = 80577,
         },
-        { -- Let's Not Worry Her
+        { 
             type = "quest",
             id = 81613,
         },
-        { -- Nothing to Waste
+        { 
             type = "quest",
             id = 81656,
         },
@@ -2417,39 +2417,39 @@ Database:AddChain(Chain.OtherBoth, {
             type = "quest",
             id = 81691,
         },
-        { -- The Flame Within
+        { 
             type = "quest",
             id = 81692,
         },
-        { -- Cloud Farming
+        { 
             type = "quest",
             id = 81750,
         },
-        { -- Fire and Gemstone
+        { 
             type = "quest",
             id = 81751,
         },
-        { -- Scrounge that Scrap!
+        { 
             type = "quest",
             id = 81767,
         },
-        { -- Sparks of War: The Ringing Deeps
+        { 
             type = "quest",
             id = 81794,
         },
-        { -- Skyrider Racing - Ringing Deeps Ramble
+        { 
             type = "quest",
             id = 81808,
         },
-        { -- Skyrider Racing - Chittering Concourse
+        { 
             type = "quest",
             id = 81810,
         },
-        { -- Can Catch More Fires with Honey
+        { 
             type = "quest",
             id = 81869,
         },
-        { -- New and Improved
+        { 
             type = "quest",
             id = 81896,
         },
@@ -2465,19 +2465,19 @@ Database:AddChain(Chain.OtherBoth, {
             type = "quest",
             id = 81927,
         },
-        { -- What Army?
+        { 
             type = "quest",
             id = 81981,
         },
-        { -- Special Assignment: When the Deeps Stir
+        { 
             type = "quest",
             id = 82156,
         },
-        { -- Rust and Redemption
+        { 
             type = "quest",
             id = 82195,
         },
-        { -- Papers? Please!
+        { 
             type = "quest",
             id = 82226,
         },
@@ -2493,31 +2493,31 @@ Database:AddChain(Chain.OtherBoth, {
             type = "quest",
             id = 82256,
         },
-        { -- The Power of Friendship
+        { 
             type = "quest",
             id = 82293,
         },
-        { -- Major Malfunction
+        { 
             type = "quest",
             id = 82300,
         },
-        { -- Restored Coffer Key
+        { 
             type = "quest",
             id = 82334,
         },
-        { -- A Flickering Candle
+        { 
             type = "quest",
             id = 82366,
         },
-        { -- Weathered Crests
+        { 
             type = "quest",
             id = 82367,
         },
-        { -- Pipe Patcher
+        { 
             type = "quest",
             id = 82518,
         },
-        { -- You Go Take Candle
+        { 
             type = "quest",
             id = 82519,
         },
@@ -2533,31 +2533,31 @@ Database:AddChain(Chain.OtherBoth, {
             type = "quest",
             id = 82580,
         },
-        { -- Reclaiming the Waterworks
+        { 
             type = "quest",
             id = 82615,
         },
-        { -- Aggregation of Horrors
+        { 
             type = "quest",
             id = 82653,
         },
-        { -- Rollin' Down in the Deeps
+        { 
             type = "quest",
             id = 82946,
         },
-        { -- An Opportunity to Relax
+        { 
             type = "quest",
             id = 82952,
         },
-        { -- To Opportunity Point
+        { 
             type = "quest",
             id = 82956,
         },
-        { -- Thanks for the Wax
+        { 
             type = "quest",
             id = 82957,
         },
-        { -- Wax Contribution
+        { 
             type = "quest",
             id = 82994,
         },
@@ -2565,27 +2565,27 @@ Database:AddChain(Chain.OtherBoth, {
             type = "quest",
             id = 83028,
         },
-        { -- Wayward Walkers
+        { 
             type = "quest",
             id = 83048,
         },
-        { -- Mineral Buildup
+        { 
             type = "quest",
             id = 83079,
         },
-        { -- Taelloch Cleanup
+        { 
             type = "quest",
             id = 83080,
         },
-        { -- Reaching for Resources
+        { 
             type = "quest",
             id = 83101,
         },
-        { -- Badly Behaved Bot
+        { 
             type = "quest",
             id = 83165,
         },
-        { -- Special Assignment: When the Deeps Stir
+        { 
             type = "quest",
             id = 83229,
         },
@@ -2593,11 +2593,11 @@ Database:AddChain(Chain.OtherBoth, {
             type = "quest",
             id = 83326,
         },
-        { -- Preserve and Pretend
+        { 
             type = "quest",
             id = 83331,
         },
-        { -- Gearing Up for Trouble
+        { 
             type = "quest",
             id = 83333,
         },
@@ -2617,23 +2617,23 @@ Database:AddChain(Chain.OtherBoth, {
             type = "quest",
             id = 83715,
         },
-        { -- Delves: The Waterworks
+        { 
             type = "quest",
             id = 83749,
         },
-        { -- Threats of Zekvir
+        { 
             type = "quest",
             id = 83752,
         },
-        { -- Delves: Nightfall Sanctum
+        { 
             type = "quest",
             id = 83755,
         },
-        { -- Delves: The Underkeep
+        { 
             type = "quest",
             id = 83761,
         },
-        { -- Deworming Solution
+        { 
             type = "quest",
             id = 83930,
         },
@@ -2717,60 +2717,6 @@ Database:AddCategory(CATEGORY_ID, {
             type = "chain",
             id = Chain.FrolickingInTheFetidGrotto,
         },
---[==[@debug@
-        {
-            type = "chain",
-            id = Chain.TempChain21,
-        },
-        {
-            type = "chain",
-            id = Chain.TempChain22,
-        },
-        {
-            type = "chain",
-            id = Chain.TempChain24,
-        },
-        {
-            type = "chain",
-            id = Chain.TempChain27,
-        },
-        {
-            type = "chain",
-            id = Chain.TempChain30,
-        },
-        {
-            type = "chain",
-            id = Chain.TempChain31,
-        },
-        {
-            type = "chain",
-            id = Chain.TempChain32,
-        },
-        {
-            type = "chain",
-            id = Chain.TempChain33,
-        },
-        {
-            type = "chain",
-            id = Chain.TempChain34,
-        },
-        {
-            type = "chain",
-            id = Chain.TempChain35,
-        },
-        {
-            type = "chain",
-            id = Chain.OtherAlliance,
-        },
-        {
-            type = "chain",
-            id = Chain.OtherHorde,
-        },
-        {
-            type = "chain",
-            id = Chain.OtherBoth,
-        },
---@end-debug@]==]
     },
 })
 
@@ -2803,79 +2749,3 @@ BtWQuestsDatabase:AddQuestItemsForChain(Chain.TempChain13)
 BtWQuestsDatabase:AddQuestItemsForChain(Chain.TiredOfRest)
 BtWQuestsDatabase:AddQuestItemsForChain(Chain.FrolickingInTheFetidGrotto)
 
---[==[@debug@
-Database:AddContinentItems(CONTINENT_ID, {
-    {
-        type = "chain",
-        id = Chain.TheCaretakerOfBrunwinsTerrace,
-    },
-    {
-        type = "chain",
-        id = Chain.BrokenTools,
-    },
-    {
-        type = "chain",
-        id = Chain.RoutineMaintenance,
-    },
-    {
-        type = "chain",
-        id = Chain.DeadInTheDen,
-    },
-    {
-        type = "chain",
-        id = Chain.EnvenomedInvasion,
-    },
-    {
-        type = "chain",
-        id = Chain.Fearbreaker,
-    },
-    {
-        type = "chain",
-        id = Chain.IntoTheFog,
-    },
-    {
-        type = "chain",
-        id = Chain.Magmanificence,
-    },
-    {
-        type = "chain",
-        id = Chain.KoboldCultureAndIntegration,
-    },
-    {
-        type = "chain",
-        id = Chain.RampageAtNibelgazMine,
-    },
-    {
-        type = "chain",
-        id = Chain.AbysmalExtraction,
-    },
-    {
-        type = "chain",
-        id = Chain.RevengeInTheRumblingWastes,
-    },
-    {
-        type = "chain",
-        id = Chain.TempChain13,
-    },
-    {
-        type = "chain",
-        id = Chain.TiredOfRest,
-    },
-    {
-        type = "chain",
-        id = Chain.FrolickingInTheFetidGrotto,
-    },
-    {
-        type = "chain",
-        id = Chain.OtherAlliance,
-    },
-    {
-        type = "chain",
-        id = Chain.OtherHorde,
-    },
-    {
-        type = "chain",
-        id = Chain.OtherBoth,
-    },
-})
---@end-debug@]==]

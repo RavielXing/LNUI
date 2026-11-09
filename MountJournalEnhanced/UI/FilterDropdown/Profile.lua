@@ -48,15 +48,12 @@ end
 function ADDON.UI.FDD:AddProfiles(root)
 
     local icons = {
-        456034, -- raidtarget_square
-        456036, -- raidtarget_triangle
-        456038, -- raidtarget_diamond
-        456040, -- raidtarget_x
-        456042, -- raidtarget_star
+        456034, 
+        456036, 
+        456038, 
+        456040, 
+        456042, 
     }
-    --if ADDON.isRetail and time() < 1768896000 then -- 2026-01-20 08:00
-    --    icons["remix"] = 1380366 -- ability_demonhunter_eyeofleotheras
-    --end
 
     local profileButtons = {}
     local element = root:CreateTitle(ADDON.L.FILTER_PROFILE, WHITE_FONT_COLOR)
@@ -67,7 +64,6 @@ function ADDON.UI.FDD:AddProfiles(root)
 
         profileButtons = {}
         for id, icon in pairs(icons) do
-            -- checkbutton?
             local profileButton = button:AttachTemplate("WowMenuAutoHideButtonTemplate")
             profileButton.Texture:SetTexture(icon)
             profileButton:SetSize(fontHeight-2, fontHeight-2)
@@ -78,7 +74,6 @@ function ADDON.UI.FDD:AddProfiles(root)
             profileButton:SetScript("OnClick", function(_, mouseButton)
                 if type(id) == "number" and mouseButton == "RightButton" then
                     save(id)
-                    -- flash/animate?
                 else
                     load(id)
                     ADDON:FilterMounts()
@@ -151,6 +146,3 @@ local function prepareEventProfile()
     end
 end
 
---ADDON.Events:RegisterCallback("loadUI", function(self)
---    prepareEventProfile()
---end, "detect remix")

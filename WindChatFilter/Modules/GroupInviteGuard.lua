@@ -68,9 +68,6 @@ local linkedPlayers = {}
 local whisperedTarget = {}
 local declinedPlayers = {}
 
----------------------------------------------------------------
--- author: 艾德帕拉丁
--- copied from https://wago.io/w5brqr3O5
 
 local pattern_normal_invite = ERR_INVITED_TO_GROUP_SS:gsub("|Hplayer:%%s|h%[%%s%]|h", "([^[]+)%]|h")
 local pattern_suggest = ERR_INFORM_SUGGEST_INVITE_SS:gsub("%%%d%$s", "(%%S+)")
@@ -158,7 +155,6 @@ local function UnmuteSounds(isAlreadyInGroup)
 		UnmuteSoundFile(567464)
 	end
 end
----------------------------------------------------------------
 
 function GIG:Reject(name, type)
 	self:Log("debug", "Rejected group invitation from player: " .. name)
@@ -189,7 +185,6 @@ function GIG:Reject(name, type)
 	UnmuteSoundFile(567464)
 end
 
--- merged some logic from https://wago.io/w5brqr3O5
 function GIG:RequestHandler(_, name, tank, healer, damage, _, isConfirmation, guid)
 	if not self.db.enabled then
 		return

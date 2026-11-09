@@ -1,22 +1,21 @@
 local _, tpm = ...
 local push = table.insert
 
---- @type { [integer]: boolean }
 tpm.Wormholes = {
-	[30542] = true, -- Dimensional Ripper - Area 52
-	[18984] = true, -- Dimensional Ripper - Everlook
-	[18986] = true, -- Ultrasafe Transporter: Gadgetzan
-	[30544] = true, -- Ultrasafe Transporter: Toshley's Station
-	[48933] = true, -- Wormhole Generator: Northrend
-	[87215] = true, -- Wormhole Generator: Pandaria
-	[112059] = true, -- Wormhole Centrifuge (Dreanor) 6
-	[151652] = true, -- Wormhole Generator: Argus
-	[168807] = true, -- Wormhole Generator: Kul Tiras 5
-	[168808] = true, -- Wormhole Generator: Zandalar
-	[172924] = true, -- Wormhole Generator: Shadowlands 3
-	[198156] = true, -- Wyrmhole Generator: Dragon Isles 4
-	[221966] = true, -- Wormhole Generator: Khaz Algar
-	[248485] = true, -- Wormhole Generator: Quel'Thalas 12.0
+	[30542] = true, 
+	[18984] = true, 
+	[18986] = true, 
+	[30544] = true, 
+	[48933] = true, 
+	[87215] = true, 
+	[112059] = true, 
+	[151652] = true, 
+	[168807] = true, 
+	[168808] = true, 
+	[172924] = true, 
+	[198156] = true, 
+	[221966] = true, 
+	[248485] = true, 
 }
 
 function tpm:UpdateAvailableWormholes()

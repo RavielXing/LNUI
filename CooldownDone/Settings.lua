@@ -12,7 +12,6 @@ local CATEGORY_NAME_ABILITIES = L["AbilityList"]
 local CONTROL_AURA_EXPIRED = L["AuraExpired"]
 local CONTROL_AURA_GAINED = L["AuraGained"]
 
--- Matches a similar function reused in multiple places
 local function EnumerateTaintedKeysTable(tableToIterate)
     local pairsIterator, enumerateTable, initialIteratorKey = securecallfunction(pairs, tableToIterate);
     local function IteratorFunction(tbl, key)
@@ -48,11 +47,6 @@ function CooldownDone:addAura(control)
     end
     local key = string.format("CooldownDone.aura.%s.name", auraID)
     CooldownDoneCharDB[key] = ""
-    -- self.auras[auraID] = {
-        -- id = auraID,
-        -- name = auraName,
-        -- texture = C_Spell.GetSpellTexture(showAuraID)
-    -- }
     self:getAuras()
     local name = formatNameIdTexture(self.auras[auraID].name, self.auras[auraID].id, self.auras[auraID].texture)
     local dataTbl = {
@@ -109,11 +103,6 @@ function CooldownDone:addAddedAura(control)
     end
     local key = string.format("CooldownDone.addedaura.%s.name", auraID)
     CooldownDoneCharDB[key] = ""
-    -- self.addedAuras[auraID] = {
-        -- id = auraID,
-        -- name = auraName,
-        -- texture = C_Spell.GetSpellTexture(showAuraID)
-    -- }
     self:getAuras()
     local name = formatNameIdTexture(self.addedAuras[auraID].name, self.addedAuras[auraID].id, self.addedAuras[auraID].texture)
     local dataTbl = {
@@ -153,7 +142,6 @@ function CooldownDone:removeAura(control)
     end
     local key = string.format("CooldownDone.aura.%s.name", auraID)
     CooldownDoneCharDB[key] = nil
-    -- self.auras[auraID] = nil
     self:getAuras()
     for _, subCategory in ipairs(CooldownDone.category:GetSubcategories()) do
         if subCategory:GetName() == CATEGORY_NAME_AURA then
@@ -182,7 +170,6 @@ function CooldownDone:removeAddedAura(control)
     end
     local key = string.format("CooldownDone.addedaura.%s.name", auraID)
     CooldownDoneCharDB[key] = nil
-    -- self.addedAuras[auraID] = nil
     self:getAuras()
     for _, subCategory in ipairs(CooldownDone.category:GetSubcategories()) do
         if subCategory:GetName() == CATEGORY_NAME_AURA then
@@ -241,16 +228,6 @@ function CooldownDone:prepareSettings()
                     self:onEnableChanged(enabled)
                 end,
             },
-            --[[
-            {
-                controlType = CONTROL_TYPE.CHECKBOX,
-                settingType = SETTING_TYPE.ADDON_VARIABLE,
-                name = L["Debug"],
-                tooltip = L["DebugTooltip"],
-                key = "CooldownDone.debug",
-                default = false,
-            },
-            ]]
             {
                 controlType = CONTROL_TYPE.EDITBOX,
                 settingType = SETTING_TYPE.ADDON_VARIABLE,

@@ -3,7 +3,6 @@ local AddonName, KeystoneLoot = ...;
 local DB = KeystoneLoot.DB;
 local L = KeystoneLoot.L;
 
--- https://wowwiki-archive.fandom.com/wiki/USERAPI_GetMinimapShape
 local MINIMAP_SHAPES = {
     ["ROUND"]                 = { true, true, true, true },
     ["SQUARE"]                = { false, false, false, false },
@@ -72,7 +71,6 @@ function KeystoneLootMinimapButtonMixin:Init()
         funcOnLeave         = function() self:OnLeave(); end,
     });
 
-    -- LibDataBroker / LibDBIcon support
     if (LibStub) then
         local dataObject = {
             label   = AddonName,
@@ -98,14 +96,12 @@ function KeystoneLootMinimapButtonMixin:Init()
                 LDBIcon:Hide(AddonName);
             end
 
-            -- No need to manage visibility ourselves if we have LibDBIcon
             self:SetParent(UIParent);
             self:Hide();
             return;
         end
     end
 
-    -- No LDBIcon — manage visibility ourselves
     DB:AddObserver("settings.minimap.enabled", function(enabled)
         self:SetShown(enabled);
     end);

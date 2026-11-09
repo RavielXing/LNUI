@@ -14,7 +14,7 @@ Chain.TrollHeritage = 100027
 Chain.HuntForTheHarbinger = 100028
 
 Database:AddChain(Chain.DraeneiHeritage, {
-    name = { -- An Artificer's Appeal
+    name = { 
         type = "quest",
         id = 78068,
     },
@@ -185,7 +185,7 @@ Database:AddChain(Chain.DraeneiHeritage, {
     }
 })
 Database:AddChain(Chain.TrollHeritage, {
-    name = {-- De Darkspear Loa
+    name = {
         type = "quest",
         id = 77906,
     },

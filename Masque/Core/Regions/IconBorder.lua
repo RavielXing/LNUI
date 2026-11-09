@@ -1,55 +1,27 @@
---[[
-
-	This file is part of 'Masque', an add-on for World of Warcraft. For bug reports,
-	suggestions and license information, please visit https://github.com/SFX-WoW/Masque.
-
-	* File...: Core\Regions\IconBorder.lua
-	* Author.: StormFX
-
-	IconBorder Region
-
-]]
 
 local _, Core = ...
 
-----------------------------------------
--- WoW API
----
 
 local hooksecurefunc = hooksecurefunc
 
-----------------------------------------
--- Internal
----
 
--- @ Skins\Defaults
 local SkinRoot = Core.SKIN_BASE
 
--- @ Core\Utility
 local GetTexCoords, SetSkinPoint = Core.GetTexCoords, Core.SetSkinPoint
 
-----------------------------------------
--- Locals
----
 
 local SkinBase = SkinRoot.IconBorder
 
--- Skin Defaults
-local BASE_BLEND = SkinRoot.BlendMode -- "BLEND"
-local BASE_LAYER = SkinBase.DrawLayer -- "OVERLAY"
-local BASE_LEVEL = SkinBase.DrawLevel -- 0
-local BASE_SIZE = SkinRoot.Size -- 36
-local BASE_RELIC = SkinBase.RelicTexture -- [[Interface\Artifacts\RelicIconFrame]]
-local BASE_TEXTURE = SkinBase.Texture -- [[Interface\Common\WhiteIconFrame]]
+local BASE_BLEND = SkinRoot.BlendMode 
+local BASE_LAYER = SkinBase.DrawLayer 
+local BASE_LEVEL = SkinBase.DrawLevel 
+local BASE_SIZE = SkinRoot.Size 
+local BASE_RELIC = SkinBase.RelicTexture 
+local BASE_TEXTURE = SkinBase.Texture 
 
--- String Constants
 local HOOK_TEXTURE = "SetTexture"
 
-----------------------------------------
--- Hook
----
 
--- Counters texture changes for artifact items.
 local function Hook_SetTexture(Region, Texture)
 	local Skin = Region._MSQ_Skin
 
@@ -74,11 +46,7 @@ local function Hook_SetTexture(Region, Texture)
 	Region._Exit_Hook = nil
 end
 
-----------------------------------------
--- Core
----
 
--- Internal skin handler for the `IconBorder` region.
 function Core.Skin_IconBorder(Region, Button, Skin)
 	local _mcfg = Button._MSQ_CFG
 

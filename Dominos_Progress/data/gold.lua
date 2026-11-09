@@ -23,7 +23,6 @@ function Gold:GetValues()
         max = (gold + realm) / COPPER_PER_GOLD
     end
 
-    -- Return values in gold (convert from copper)
     return gold / COPPER_PER_GOLD, max, realm / COPPER_PER_GOLD
 end
 
@@ -44,5 +43,4 @@ function Gold:IsActive()
     return goal and goal > 0
 end
 
--- register this as a possible progress bar mode
 Addon.dataProviders["gold"] = Gold

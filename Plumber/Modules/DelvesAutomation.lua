@@ -23,7 +23,7 @@ function EL:OnEvent(event, ...)
 			local header = optionInfo.header;
 			local spellID = optionInfo.spellID;
 			local responseID = optionInfo.buttons[1].id;
-			local quality = (optionInfo.rarity or 0) + 1; --Enum.PlayerChoiceRarity is ItemQuality -1
+			local quality = (optionInfo.rarity or 0) + 1; 
 			C_PlayerChoice.SendPlayerChoiceResponse(responseID);
 			C_PlayerChoice.OnUIClosed();
 			if addon.GetDBBool("LootUI") then
@@ -71,7 +71,7 @@ function EL.EnableModule(state)
 	end
 end
 
-do  --Module Registry
+do  
 	local moduleData = {
 		name = addon.L["ModuleName Delves_Automation"],
 		dbKey = "Delves_Automation",

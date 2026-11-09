@@ -11,36 +11,33 @@ addon.MerchantUIUtil = MerchantUIUtil;
 
 
 local UnifiedItemTypes = {
-	-- classID * 100 + subClassID
-	-- names should be plural
 
-	[0008] = {  --Consumable, Other
+	[0008] = {  
 		overrideName = L["ItemType Consumables"],
 	},
 
-	[0214] = {  --Consumable, Generic
+	[0214] = {  
 		overrideName = L["ItemType Weapons"],
 	},
 
-	[0309] = {  --Gem, Other
+	[0309] = {  
 		overrideName = L["ItemType Gems"],
 	},
 
-	[0400] = {  --Armor, Generic
+	[0400] = {  
 		overrideName = L["ItemType Armor Generic"],
 	},
 
 
-	-- Custom Types:
-	[9900] = {  --Mounts
+	[9900] = {  
 		overrideName = L["ItemType Mounts"],
 	},
 
-	[9905] = {  --Pets
+	[9905] = {  
 		overrideName = L["ItemType Pets"],
 	},
 
-	[9910] = {  --Toys
+	[9910] = {  
 		overrideName = L["ItemType Toys"],
 	},
 
@@ -54,27 +51,22 @@ local UnifiedItemTypes = {
 };
 
 local OverrideItemTypes = {
-	-- Redirect 9: Recipe to 19: Profession
-	[0904] = 1900,  --Blacksmithing
-	[0901] = 1901,  --Leatherworking
-	[0906] = 1902,  --Alchemy
-	[0905] = 1904,  --Cooking
-	[0902] = 1906,  --Tailoring
-	[0907] = 1906,  --Tailoring (First Aid)
-	[0903] = 1907,  --Engineering
-	[0908] = 1907,  --Enchanting
-	[0909] = 1909,  --Fishing
-	[0910] = 1911,  --Jewelcrafting
-	[0911] = 1912,  --Inscription
-
-	-- No recipes for these items
-	--[0901] = 1905,  --Mining
-	--[0901] = 1903,  --Herbalism
-	--[0901] = 1910,  --Skinning
+	[0904] = 1900,  
+	[0901] = 1901,  
+	[0906] = 1902,  
+	[0905] = 1904,  
+	[0902] = 1906,  
+	[0907] = 1906,  
+	[0903] = 1907,  
+	[0908] = 1907,  
+	[0909] = 1909,  
+	[0910] = 1911,  
+	[0911] = 1912,  
 
 
-	[1505] = 9900,  --Mounts
-	[1502] = 9905,  --Pets
+
+	[1505] = 9900,  
+	[1502] = 9905,  
 };
 
 
@@ -82,7 +74,7 @@ local DataProvider = {};
 MerchantUIUtil.DataProvider = DataProvider;
 
 
-do  --Item/Merchant APIs
+do  
 	local GetItemQualityColor = API.GetItemQualityColor;
 	local GetItemInfoInstant = C_Item.GetItemInfoInstant;
 	local GetItemInfo = C_MerchantFrame.GetItemInfo;
@@ -132,7 +124,7 @@ do  --Item/Merchant APIs
 
 	local function IsItemCollected(itemID, unifiedItemType)
 		if not (itemID and unifiedItemType) then return end;
-		local isCollected, canBuyMore;  --canBuyMore: for pets
+		local isCollected, canBuyMore;  
 
 		if unifiedItemType == 9900 then
 			local mountID = GetMountFromItem(itemID);
@@ -146,7 +138,7 @@ do  --Item/Merchant APIs
 				local numCollected, limit = GetNumCollectedInfo(speciesID);
 				limit = limit or 1;
 				canBuyMore = numCollected < limit;
-				isCollected = numCollected > 0 and not canBuyMore;  --debug
+				isCollected = numCollected > 0 and not canBuyMore;  
 
 			end
 
@@ -187,7 +179,7 @@ do  --Item/Merchant APIs
 
 	function DataProvider:GetItemInfo(index)
 		local info = GetItemInfo(index);
-		local link = GetMerchantItemLink(index);   --May need to update
+		local link = GetMerchantItemLink(index);   
 		if info then
 			info.itemIndex = index;
 			info.link = link;
@@ -208,14 +200,14 @@ do  --Item/Merchant APIs
 		if itemCount > 0 then
 			local tbl;
 			local n = 0;
-			for i = 1, 3 do   --MAX_ITEM_COST
+			for i = 1, 3 do   
 				local itemTexture, itemValue, itemLink = GetMerchantItemCostItem(index, i);
 				if itemTexture then
 					if not tbl then
 						tbl = {};
 					end
 					n = n + 1;
-					tbl[n] = {itemValue, itemTexture, itemLink};    --itemLink may not be immediately available
+					tbl[n] = {itemValue, itemTexture, itemLink};    
 				end
 			end
 			return tbl
@@ -223,15 +215,6 @@ do  --Item/Merchant APIs
 	end
 
 	local function SortFunc_GroupByClass(a, b)
-		--[[
-		if a.classID ~= b.classID then
-			return a.classID < b.classID
-		end
-
-		if a.subClassID ~= b.subClassID then
-			return a.subClassID < b.subClassID
-		end
-		--]]
 
 		if a.itemType ~= b.itemType then
 			return a.itemType > b.itemType
@@ -321,14 +304,13 @@ do  --Item/Merchant APIs
 end
 
 
-do  --Tooltip API
+do  
 	local GetMerchantItem = addon.TooltipAPI.GetMerchantItem;
 
 	local Restrictions = {
 		[Enum.TooltipDataLineType.RestrictedRaceClass] = true,
 		[Enum.TooltipDataLineType.RestrictedFaction] = true,
 		[Enum.TooltipDataLineType.RestrictedSkill] = true,
-		--[Enum.TooltipDataLineType.RestrictedPVPMedal] = true,
 		[Enum.TooltipDataLineType.RestrictedReputation] = true,
 		[Enum.TooltipDataLineType.RestrictedLevel] = true,
 	};

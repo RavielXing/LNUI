@@ -1,4 +1,3 @@
--- Adapters/NameplateAdapter.lua – Nameplate cooldown discovery via events
 
 local _, addon = ...
 local C = addon.Constants
@@ -43,8 +42,6 @@ local function GetParentSafe(frame)
     return parent
 end
 
--- MiniAuras creates named cooldowns inside containers associated with nameplates.
--- Skip them here so MiniAurasAdapter retains ownership of both display backends.
 local function IsMiniAurasFrame(frame)
     local name = MCE:GetFrameName(frame)
     return type(name) == "string" and strfind(name, MINIAURAS_PREFIX, 1, true) == 1
@@ -64,10 +61,8 @@ function Adapter:OnDisable()
     self:UnregisterAllEvents()
 end
 
--- Scan a nameplate subtree for Cooldown children (limited depth)
 local function ScanChildren(frame, depth)
     if depth > MAX_DEPTH or not MCE:CanUseFrameAsTableKey(frame) then return end
-    -- Bail out of any MiniAuras-managed subtree; MiniAurasAdapter owns these.
     if IsMiniAurasFrame(frame) then return end
 
     if IsObjectTypeSafe(frame, "Cooldown") then
@@ -111,7 +106,6 @@ function Adapter:NAME_PLATE_UNIT_ADDED(_, unit)
 end
 
 function Adapter:NAME_PLATE_UNIT_REMOVED()
-    -- Weak references in the registry handle cleanup
 end
 
 function Adapter:Rebuild()
@@ -127,7 +121,6 @@ end
 function Adapter:TryClaim(cooldown)
     if MCE:IsBetterBlizzPlatesAvailable() then return nil end
     if not MCE:CanUseFrameAsTableKey(cooldown) then return nil end
-    -- MiniAuras cooldowns carry the MiniAuras_ prefix; skip them entirely.
     if IsMiniAurasFrame(cooldown) then return nil end
     local current = GetParentSafe(cooldown)
     for _ = 1, MAX_DEPTH do

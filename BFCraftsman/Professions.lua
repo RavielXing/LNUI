@@ -1,49 +1,44 @@
----@class BFC
 local BFC = select(2, ...)
----@type AbstractFramework
 local AF = _G.AbstractFramework
 
 local GetTradeSkillDisplayName = C_TradeSkillUI.GetTradeSkillDisplayName
 
 BFC.validSkillLines = {
-    [164] = true, -- Blacksmithing
-    [165] = true, -- Leatherworking
-    [171] = true, -- Alchemy
-    [197] = true, -- Tailoring
-    [202] = true, -- Engineering
-    [333] = true, -- Enchanting
-    [773] = true, -- Inscription
-    [755] = true, -- Jewelcrafting
-    -- [182] = true, -- Herbalism
-    -- [186] = true, -- Mining
-    -- [393] = true, -- Skinning
+    [164] = true, 
+    [165] = true, 
+    [171] = true, 
+    [197] = true, 
+    [202] = true, 
+    [333] = true, 
+    [773] = true, 
+    [755] = true, 
 }
 
 BFC.validChildSkillLines = {
-    [2823] = true, -- Alchemy (DF)
-    [2871] = true, -- Alchemy (TWW)
-    [2906] = true, -- Alchemy (Midnight)
-    [2822] = true, -- Blacksmithing (DF)
-    [2872] = true, -- Blacksmithing (TWW)
-    [2907] = true, -- Blacksmithing (Midnight)
-    [2825] = true, -- Enchanting (DF)
-    [2874] = true, -- Enchanting (TWW)
-    [2909] = true, -- Enchanting (Midnight)
-    [2827] = true, -- Engineering (DF)
-    [2875] = true, -- Engineering (TWW)
-    [2910] = true, -- Engineering (Midnight)
-    [2828] = true, -- Inscription (DF)
-    [2878] = true, -- Inscription (TWW)
-    [2913] = true, -- Inscription (Midnight)
-    [2829] = true, -- Jewelcrafting (DF)
-    [2879] = true, -- Jewelcrafting (TWW)
-    [2914] = true, -- Jewelcrafting (Midnight)
-    [2830] = true, -- Leatherworking (DF)
-    [2880] = true, -- Leatherworking (TWW)
-    [2915] = true, -- Leatherworking (Midnight)
-    [2831] = true, -- Tailoring (DF)
-    [2883] = true, -- Tailoring (TWW)
-    [2918] = true, -- Tailoring (Midnight)
+    [2823] = true, 
+    [2871] = true, 
+    [2906] = true, 
+    [2822] = true, 
+    [2872] = true, 
+    [2907] = true, 
+    [2825] = true, 
+    [2874] = true, 
+    [2909] = true, 
+    [2827] = true, 
+    [2875] = true, 
+    [2910] = true, 
+    [2828] = true, 
+    [2878] = true, 
+    [2913] = true, 
+    [2829] = true, 
+    [2879] = true, 
+    [2914] = true, 
+    [2830] = true, 
+    [2880] = true, 
+    [2915] = true, 
+    [2831] = true, 
+    [2883] = true, 
+    [2918] = true, 
 }
 
 function BFC.GetProfessionList()
@@ -87,7 +82,6 @@ function BFC.UpdateLearnedProfessions()
     wipe(BFC.learnedProfessions)
     for _, t in pairs(BFC_DB.publish.characters) do
         if not BFC_DB.publish.currentServerOnly or AF.IsConnectedRealm(t.name) then
-            -- fix for old versions, will be removed in the future
             if not t.faction and AF.player.fullName == t.name then
                 t.faction = AF.player.faction
             end

@@ -2,13 +2,9 @@ local _, ADDON = ...
 
 ADDON.UI = {}
 
---region frame point handling
 
 local savedPoints = {}
 
----SavePoint
----@param frame table
----@param savePoint string|nil TOP|BOTTOM|.. or nil. nil saves all current points
 function ADDON.UI:SavePoint(frame, savePoint)
 
     if not savedPoints[frame] or not savePoint then
@@ -27,9 +23,6 @@ function ADDON.UI:SavePoint(frame, savePoint)
     end
 end
 
----RestorePoint
----@param frame table
----@param savePoint string|nil TOP|BOTTOM|.. or nil. nil resores all saved points
 function ADDON.UI:RestorePoint(frame, savePoint)
     if savePoint and savedPoints[frame] and savedPoints[frame][savePoint] then
         frame:SetPoint(unpack(savedPoints[frame][savePoint]))
@@ -41,9 +34,7 @@ function ADDON.UI:RestorePoint(frame, savePoint)
     end
 end
 
---endregion
 
---region frame size handling
 
 local savedSize = {}
 
@@ -59,7 +50,6 @@ function ADDON.UI:RestoreSize(frame)
     end
 end
 
---endregion
 
 function ADDON.UI:CenterDropdownButton(elementData)
     elementData:AddInitializer(function(button)
@@ -68,7 +58,6 @@ function ADDON.UI:CenterDropdownButton(elementData)
     end)
 end
 
---region ElvUI hooks
 
 local callbacks = {}
 function ADDON.UI:RegisterUIOverhaulCallback(func)
@@ -104,15 +93,12 @@ function ADDON.UI:GetElvUI(module)
     end
 end
 
--- force initial update for ElvUI
--- since ElvUI is loaded before MJE and it doesn't update its panels during registration. :(
 local function refreshInitialDataTexts()
     local DT = ADDON.UI:GetElvUI('DataTexts')
     local _ = DT and DT:LoadDataTexts()
 end
 ADDON.Events:RegisterCallback("AfterLogin", refreshInitialDataTexts, "ElvUI DataTexts")
 
---endregion
 
 function ADDON.UI.OpenContextMenu(owner, anchor, generator, ...)
     local elementDescription = MenuUtil.CreateRootMenuDescription(MenuVariants.GetDefaultContextMenuMixin());
@@ -125,8 +111,6 @@ function ADDON.UI.OpenContextMenu(owner, anchor, generator, ...)
     end
 end
 
--- polyfill to use a regular frame as an tooltip
--- https://warcraft.wiki.gg/wiki/API_GameTooltip_SetOwner
 function ADDON.UI:SetOwner(owner, anchor, ofsX, ofsY)
     ofsX = ofsX or 0
     ofsY = ofsY or 0

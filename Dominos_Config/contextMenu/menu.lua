@@ -1,8 +1,3 @@
--- The context menu of a bar. Each bar has its own, made the first time it is
--- opened, so several can be open at once and a menu always edits the same bar.
--- A menu is only the frame around its panel's controls. The controls come from
--- the pool when a panel is shown, and go back when the panel is left or the
--- menu is hidden, so closed menus cost little.
 
 local _, Addon = ...
 local ParentAddon = Addon:GetParent()
@@ -11,8 +6,8 @@ local ConfigLocale = Addon:GetLocale()
 local CONTENT_WIDTH, CONTENT_HEIGHT = 280, 410
 local SECTION_PADDING = 8
 
-local menus = {} -- bar -> its menu
-local open = {} -- the menus being shown
+local menus = {}
+local open = {}
 
 local Manager = {}
 Addon.ContextMenus = Manager
@@ -48,12 +43,7 @@ local function lookup(locale, text)
     return value
 end
 
---------------------------------------------------------------------------------
--- What controls call to read and write the bar
---------------------------------------------------------------------------------
 
--- a method name is called on the bar, a function with the bar, and anything
--- else is the value
 function MenuMixin:Resolve(value)
     local owner = self.owner
 
@@ -92,12 +82,9 @@ function MenuMixin:SetValue(def, value)
         set(owner, value)
     end
 
-    -- other controls, and other bars' menus, may depend on this
     Manager:MarkDirty()
 end
 
--- text is a key of the control's locale, then of the config locale. anything
--- else (a game string, a name already translated) is shown as it is
 function MenuMixin:Localize(text, locale)
     if type(text) ~= 'string' then
         return text
@@ -115,12 +102,7 @@ function MenuMixin:Localize(text, locale)
     return lookup(ConfigLocale, text) or text
 end
 
---------------------------------------------------------------------------------
--- Showing a panel
---------------------------------------------------------------------------------
 
--- text inputs apply their value when they lose focus. do that before the
--- controls are given up
 function MenuMixin:CommitEdits()
     local focus = GetCurrentKeyBoardFocus()
 
@@ -129,13 +111,11 @@ function MenuMixin:CommitEdits()
     end
 end
 
--- scrolls the panel just far enough to show a control
 function MenuMixin:ScrollIntoView(control)
     local scroll = self.Settings
     local top, bottom = scroll:GetTop(), scroll:GetBottom()
     local controlTop, controlBottom = control:GetTop(), control:GetBottom()
 
-    -- nothing to go by until the layout has run
     if not (top and bottom and controlTop and controlBottom) then
         return
     end
@@ -149,8 +129,6 @@ function MenuMixin:ScrollIntoView(control)
     end
 end
 
--- tab goes to the next control on this panel that takes typing, shift tab to the
--- one before it, and either wraps around
 function MenuMixin:FocusNextEditBox(current, backwards)
     local typing = {}
     local index
@@ -202,7 +180,6 @@ function MenuMixin:BuildPanel(id)
 
             control.layoutIndex = index
 
-            -- space out sections, but not above the first control
             if def.type == 'header' and index > 1 then
                 control.topPadding = SECTION_PADDING
             end
@@ -229,9 +206,6 @@ function MenuMixin:Rebuild()
     end
 end
 
--- a change to the bar can make controls available or not, such as columns
--- once a bar has more than one button. true if the panel shown no longer has
--- the controls it should
 function MenuMixin:NeedsRebuild()
     local panel = self:GetPanel(self.Selector.currentPanelID)
 
@@ -255,9 +229,6 @@ function MenuMixin:NeedsRebuild()
     return false
 end
 
---------------------------------------------------------------------------------
--- The frame
---------------------------------------------------------------------------------
 
 function MenuMixin:Anchor()
     local frame = self.owner
@@ -269,7 +240,6 @@ function MenuMixin:Anchor()
     self:SetPoint('TOPRIGHT', UIParent, 'BOTTOMLEFT', x, y)
 end
 
--- always starts on the first panel
 function MenuMixin:Open()
     self:Hide()
     self.TitleBar:Setup(self.owner:GetDisplayName())
@@ -351,7 +321,6 @@ function MenuMixin:Initialize(owner)
     content.fixedWidth = settings.fixedWidth
     self.Content = content
 
-    -- hidden before the scripts exist, so the bar isn't told it was hidden
     self:Hide()
     self:HookScript('OnShow', self.OnShowMenu)
     self:HookScript('OnHide', self.OnHideMenu)
@@ -368,9 +337,6 @@ local function createMenu(owner)
     return menu
 end
 
---------------------------------------------------------------------------------
--- All the menus
---------------------------------------------------------------------------------
 
 function Manager:Open(owner)
     assert(owner.contextMenu, ('%s has no context menu'):format(tostring(owner.id or owner)))
@@ -385,8 +351,6 @@ function Manager:Open(owner)
     menu:Open()
 end
 
--- every shown menu is read again on the next frame, so that a change made in
--- one is shown in the rest
 local refresher = CreateFrame('Frame')
 
 refresher:Hide()
@@ -397,8 +361,6 @@ refresher:SetScript('OnUpdate', function(self)
         menu:RefreshControls()
 
         if menu:NeedsRebuild() then
-            -- rebuilding gives up the control being dragged or typed in, so
-            -- wait until the user is done with it
             local focus = GetCurrentKeyBoardFocus()
 
             if IsMouseButtonDown('LeftButton') or (focus and isDescendantOf(focus, menu)) then
@@ -420,7 +382,6 @@ function Manager:CloseAll()
     end
 end
 
--- bars are reused by id, so a freed bar still looks fine. ask what is active
 function Manager:CloseFreed()
     for menu in pairs(open) do
         local owner = menu.owner
@@ -432,12 +393,9 @@ function Manager:CloseFreed()
 end
 
 function Manager:ACTIONBAR_COUNT_UPDATED()
-    -- the bars are freed by another handler of this event, and handlers run in
-    -- no set order. so look on the next frame
     C_Timer.After(0, function()
         self:CloseFreed()
 
-        -- the lists of some panels depend on how many bars there are
         for menu in pairs(open) do
             menu:Rebuild()
         end

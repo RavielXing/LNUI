@@ -19,7 +19,7 @@ end
 
 function rematch.toast:ToastLevelingPet(petID)
     if settings.HidePetToast then
-        return -- aww :(
+        return 
     end
     if not self.LevelingToastSystem then
         self.LevelingToastSystem = AlertFrame:AddQueuedAlertFrameSubSystem("RematchLevelingToastTemplate",self.Setup,2,0)

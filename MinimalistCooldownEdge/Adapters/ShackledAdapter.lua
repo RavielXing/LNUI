@@ -1,15 +1,3 @@
--- Adapters/ShackledAdapter.lua - Shackled arena CC-tracker cooldown discovery
---
--- Shackled pools its icons as anonymous frames (CreateFrame("Frame", nil, bar))
--- parented directly to the globally named "ShackledBar". Each icon carries a
--- standard Cooldown widget (icon.cd, CooldownFrameTemplate) with Blizzard's own
--- countdown numbers explicitly disabled (SetHideCountdownNumbers(true) plus the
--- OmniCC-family noCooldownCount opt-out) -- Shackled draws its own remaining-time
--- text on a sibling FontString (icon.timeText) instead.
---
--- Unlike MiniAuras, none of this is secure or secret: it is a plain
--- player-made frame tree, so identity and text-region capture are both
--- pure structural lookups with no hooks required.
 
 local _, addon = ...
 local C = addon.Constants
@@ -24,12 +12,7 @@ local SHACKLED = C.Adapter.Shackled
 
 local Registry
 
--- =========================================================================
--- FRAME IDENTITY HELPERS
--- =========================================================================
 
--- cooldown -> icon -> bar ("ShackledBar"). Icons are anonymous, so identity is
--- purely structural: the cooldown's grandparent must be the named bar frame.
 local function GetShackledIcon(cooldown)
     local icon = GetParentSafe(cooldown)
     if not icon then return nil end
@@ -42,18 +25,12 @@ local function GetShackledIcon(cooldown)
     return icon
 end
 
--- =========================================================================
--- ADAPTER API
--- =========================================================================
 
 function Adapter:OnEnable()
     Registry = MCE:GetModule("TargetRegistry")
     Registry:RegisterAdapter(CATEGORY.Shackled, self)
 end
 
--- Shackled's icon pool is small (bounded by the user's bar capacity) and fully
--- enumerable through the named bar frame's children, so a rebuild is a plain,
--- single-pass structural scan -- no MiniAuras-style resumable discovery needed.
 function Adapter:Rebuild()
     if not MCE:IsShackledAvailable() then return end
 
@@ -82,10 +59,6 @@ function Adapter:TryClaim(cooldown)
     return CATEGORY.Shackled
 end
 
--- StyleEngine calls this lazily (and caches the result) the first time it needs
--- a text region for a Shackled cooldown -- see GetCooldownTextRegions. Since the
--- capture is a cheap, always-valid structural lookup, the adapter does not need
--- to pre-populate it at claim time or preserve it across StyleEngine:WipeState.
 function Adapter:ResolveDurationText(cooldown)
     local icon = GetShackledIcon(cooldown)
     if not icon then return nil end

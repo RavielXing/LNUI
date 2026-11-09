@@ -1713,7 +1713,7 @@ Database:AddChain(Chain.AllGoodThings, {
     },
 })
 Database:AddChain(Chain.TempChain22, {
-    name = { -- Delver's Call: Tak-Rethan Abyss
+    name = { 
         type = "quest",
         id = 83771,
     },
@@ -1760,7 +1760,7 @@ Database:AddChain(Chain.TempChain22, {
     },
 })
 Database:AddChain(Chain.TempChain23, {
-    name = { -- Delves: The Underkeep
+    name = { 
         type = "quest",
         id = 83761,
     },
@@ -1791,7 +1791,7 @@ Database:AddChain(Chain.TempChain23, {
     },
 })
 Database:AddChain(Chain.TempChain24, {
-    name = { -- A Light of the Dark
+    name = { 
         type = "quest",
         id = 80378,
     },
@@ -1803,9 +1803,6 @@ Database:AddChain(Chain.TempChain24, {
         id = 82141,
     },
     items = {
-        -- Got while doing Melody of Madness in Azj'Kahet but the quest is for The Ringing Deeps
-        -- Unknown requirements, item doesnt seem to drop when doing this on an alt.
-        -- Maybe it actually drops from lots of places and was just luck it happens here
         {
             type = "kill",
             id = 223116,
@@ -1822,7 +1819,7 @@ Database:AddChain(Chain.TempChain24, {
     },
 })
 Database:AddChain(Chain.TempChain25, {
-    name = { -- Saving Private Spindle
+    name = { 
         type = "quest",
         id = 83276,
     },
@@ -1876,7 +1873,7 @@ Database:AddChain(Chain.TempChain25, {
     },
 })
 Database:AddChain(Chain.TempChain26, {
-    name = { -- Dogged Pursuit
+    name = { 
         type = "quest",
         id = 79730,
     },
@@ -1947,7 +1944,7 @@ Database:AddChain(Chain.TempChain26, {
     },
 })
 Database:AddChain(Chain.TempChain27, {
-    name = { -- Socialized Medicine
+    name = { 
         type = "quest",
         id = 83177,
     },
@@ -2001,7 +1998,7 @@ Database:AddChain(Chain.TempChain27, {
     },
 })
 Database:AddChain(Chain.TempChain28, {
-    name = { -- The Beginning of Something Beautiful
+    name = { 
         type = "quest",
         id = 83627,
     },
@@ -2143,19 +2140,19 @@ Database:AddChain(Chain.OtherBoth, {
     expansion = EXPANSION_ID,
     range = LEVEL_RANGE,
     items = {
-        { -- Chasing the Light
+        { 
             type = "quest",
             id = 78384,
         },
-        { -- Intention vs Instinct
+        { 
             type = "quest",
             id = 78898,
         },
-        { -- Heeeelllp!!!
+        { 
             type = "quest",
             id = 78901,
         },
-        { -- Delegated Dig
+        { 
             type = "quest",
             id = 78902,
         },
@@ -2163,7 +2160,7 @@ Database:AddChain(Chain.OtherBoth, {
             type = "quest",
             id = 78974,
         },
-        { -- Truffle Shuffle
+        { 
             type = "quest",
             id = 78995,
         },
@@ -2171,51 +2168,51 @@ Database:AddChain(Chain.OtherBoth, {
             type = "quest",
             id = 79116,
         },
-        { -- Lab Access
+        { 
             type = "quest",
             id = 79233,
         },
-        { -- Making of a Monster
+        { 
             type = "quest",
             id = 79237,
         },
-        { -- The Queen's Chains
+        { 
             type = "quest",
             id = 79239,
         },
-        { -- Rogue Agent
+        { 
             type = "quest",
             id = 79240,
         },
-        { -- Go Loud
+        { 
             type = "quest",
             id = 79241,
         },
-        { -- Manufactured Mutiny
+        { 
             type = "quest",
             id = 79243,
         },
-        { -- News From Below
+        { 
             type = "quest",
             id = 79244,
         },
-        { -- Entrepreneur, Inc.
+        { 
             type = "quest",
             id = 79349,
         },
-        { -- Offensive Counter
+        { 
             type = "quest",
             id = 79580,
         },
-        { -- Trade Partners
+        { 
             type = "quest",
             id = 79651,
         },
-        { -- Gutter Work
+        { 
             type = "quest",
             id = 79722,
         },
-        { -- Worm Sign, Sealed, Delivered
+        { 
             type = "quest",
             id = 79958,
         },
@@ -2227,7 +2224,7 @@ Database:AddChain(Chain.OtherBoth, {
             type = "quest",
             id = 79960,
         },
-        { -- Polarized
+        { 
             type = "quest",
             id = 80409,
         },
@@ -2239,19 +2236,19 @@ Database:AddChain(Chain.OtherBoth, {
             type = "quest",
             id = 80573,
         },
-        { -- Severed Threads Pact
+        { 
             type = "quest",
             id = 80592,
         },
-        { -- Eyes of the Weaver
+        { 
             type = "quest",
             id = 80670,
         },
-        { -- Blade of the General
+        { 
             type = "quest",
             id = 80671,
         },
-        { -- Hand of the Vizier
+        { 
             type = "quest",
             id = 80672,
         },
@@ -2259,15 +2256,15 @@ Database:AddChain(Chain.OtherBoth, {
             type = "quest",
             id = 81470,
         },
-        { -- Dropping Eaves: Saving the Past
+        { 
             type = "quest",
             id = 81471,
         },
-        { -- Information Control: Ansurek's Truth
+        { 
             type = "quest",
             id = 81472,
         },
-        { -- Information Control: The Right Side of History
+        { 
             type = "quest",
             id = 81473,
         },
@@ -2307,7 +2304,7 @@ Database:AddChain(Chain.OtherBoth, {
             type = "quest",
             id = 81483,
         },
-        { -- Wet Work: Death of a Salesman
+        { 
             type = "quest",
             id = 81484,
         },
@@ -2375,11 +2372,11 @@ Database:AddChain(Chain.OtherBoth, {
             type = "quest",
             id = 81502,
         },
-        { -- Infiltration: Terror Made Manifest
+        { 
             type = "quest",
             id = 81503,
         },
-        { -- Infiltration: Hidden Figures
+        { 
             type = "quest",
             id = 81504,
         },
@@ -2395,39 +2392,39 @@ Database:AddChain(Chain.OtherBoth, {
             type = "quest",
             id = 81555,
         },
-        { -- The Upstart
+        { 
             type = "quest",
             id = 81667,
         },
-        { -- Measure Once, Cut Thrice
+        { 
             type = "quest",
             id = 81668,
         },
-        { -- Shattered Silk
+        { 
             type = "quest",
             id = 81670,
         },
-        { -- Subterfuge in Silk
+        { 
             type = "quest",
             id = 81686,
         },
-        { -- Skyrider Racing - City of Threads Twist
+        { 
             type = "quest",
             id = 81824,
         },
-        { -- Skyrider Racing - Siegehold Scuttle
+        { 
             type = "quest",
             id = 81831,
         },
-        { -- A Spy Like Us
+        { 
             type = "quest",
             id = 82125,
         },
-        { -- Defense of the People
+        { 
             type = "quest",
             id = 82126,
         },
-        { -- Make Them Prey
+        { 
             type = "quest",
             id = 82127,
         },
@@ -2435,11 +2432,11 @@ Database:AddChain(Chain.OtherBoth, {
             type = "quest",
             id = 82266,
         },
-        { -- Ziriak
+        { 
             type = "quest",
             id = 82295,
         },
-        { -- One Hungry Worm
+        { 
             type = "quest",
             id = 82297,
         },
@@ -2447,19 +2444,19 @@ Database:AddChain(Chain.OtherBoth, {
             type = "quest",
             id = 82324,
         },
-        { -- Unassuming Delivery Spider
+        { 
             type = "quest",
             id = 82332,
         },
-        { -- Absent Errand
+        { 
             type = "quest",
             id = 82338,
         },
-        { -- An Honorless Kill
+        { 
             type = "quest",
             id = 82339,
         },
-        { -- Opposing Forces
+        { 
             type = "quest",
             id = 82363,
         },
@@ -2467,35 +2464,35 @@ Database:AddChain(Chain.OtherBoth, {
             type = "quest",
             id = 82364,
         },
-        { -- Slay the Goo, Save the World
+        { 
             type = "quest",
             id = 82387,
         },
-        { -- Special Assignment: A Pound of Cure
+        { 
             type = "quest",
             id = 82414,
         },
-        { -- A Rare Key
+        { 
             type = "quest",
             id = 82417,
         },
-        { -- A Cache of Crests
+        { 
             type = "quest",
             id = 82418,
         },
-        { -- The Currency of Power
+        { 
             type = "quest",
             id = 82419,
         },
-        { -- Let Them Win
+        { 
             type = "quest",
             id = 82468,
         },
-        { -- Enforcer Extermination
+        { 
             type = "quest",
             id = 82481,
         },
-        { -- Pawns of Dark Masters
+        { 
             type = "quest",
             id = 82521,
         },
@@ -2507,11 +2504,11 @@ Database:AddChain(Chain.OtherBoth, {
             type = "quest",
             id = 82526,
         },
-        { -- Special Assignment: Bombs from Behind
+        { 
             type = "quest",
             id = 82531,
         },
-        { -- Dye! Dye Dye!
+        { 
             type = "quest",
             id = 82533,
         },
@@ -2567,15 +2564,15 @@ Database:AddChain(Chain.OtherBoth, {
             type = "quest",
             id = 82649,
         },
-        { -- Where the Wild Things Camp
+        { 
             type = "quest",
             id = 83306,
         },
-        { -- Strange Bats
+        { 
             type = "quest",
             id = 83321,
         },
-        { -- Bountiful Beetles
+        { 
             type = "quest",
             id = 83325,
         },
@@ -2587,11 +2584,11 @@ Database:AddChain(Chain.OtherBoth, {
             type = "quest",
             id = 83718,
         },
-        { -- Delver's Call: Spiral Weave
+        { 
             type = "quest",
             id = 83770,
         },
-        { -- DELVER'S CALL: Tak-Rethan Abyss
+        { 
             type = "quest",
             id = 83771,
         },
@@ -2699,20 +2696,6 @@ Database:AddCategory(CATEGORY_ID, {
             type = "chain",
             id = Chain.TempChain29,
         },
---[==[@debug@
-        {
-            type = "chain",
-            id = Chain.OtherAlliance,
-        },
-        {
-            type = "chain",
-            id = Chain.OtherHorde,
-        },
-        {
-            type = "chain",
-            id = Chain.OtherBoth,
-        },
---@end-debug@]==]
     },
 })
 
@@ -2761,79 +2744,3 @@ BtWQuestsDatabase:AddQuestItemsForChain(Chain.TempChain26)
 BtWQuestsDatabase:AddQuestItemsForChain(Chain.TempChain28)
 BtWQuestsDatabase:AddQuestItemsForChain(Chain.TempChain29)
 
---[==[@debug@
-Database:AddContinentItems(CONTINENT_ID, {
-    {
-        type = "chain",
-        id = Chain.RakUshSwarmery,
-    },
-    {
-        type = "chain",
-        id = Chain.PillarnestVosh,
-    },
-    {
-        type = "chain",
-        id = Chain.GutterWork,
-    },
-    {
-        type = "chain",
-        id = Chain.MelodyOfMadness,
-    },
-    {
-        type = "chain",
-        id = Chain.PawnsAndPuppetry,
-    },
-    {
-        type = "chain",
-        id = Chain.TheWormlands,
-    },
-    {
-        type = "chain",
-        id = Chain.HagglingWithMmarl,
-    },
-    {
-        type = "chain",
-        id = Chain.TheSecondFront,
-    },
-    {
-        type = "chain",
-        id = Chain.MrSunflowersTherapy,
-    },
-    {
-        type = "chain",
-        id = Chain.TheWildCamp,
-    },
-    {
-        type = "chain",
-        id = Chain.PillarnestOfHorrors,
-    },
-    {
-        type = "chain",
-        id = Chain.SubterfugeInSilk,
-    },
-    {
-        type = "chain",
-        id = Chain.SilkenWard,
-    },
-    {
-        type = "chain",
-        id = Chain.GrieveWeave,
-    },
-    {
-        type = "chain",
-        id = Chain.AllGoodThings,
-    },
-    {
-        type = "chain",
-        id = Chain.OtherAlliance,
-    },
-    {
-        type = "chain",
-        id = Chain.OtherHorde,
-    },
-    {
-        type = "chain",
-        id = Chain.OtherBoth,
-    },
-})
---@end-debug@]==]

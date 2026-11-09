@@ -1,12 +1,3 @@
---------------------------------------------------------------------------------
--- Sets priority bindings to the Pet Battle and Override UI when either frame
--- is visible
---
--- TODO:
--- Load the override bindings from whatever bar we've configured as the Dominos
--- override bar. Ensure that the bindings displayed for those frames are sourced
--- from those
---------------------------------------------------------------------------------
 
 local _, Addon = ...
 if not OverrideActionBar then return end
@@ -50,7 +41,6 @@ Binder:SetAttributeNoHandler("SetBindings", [[
     end
 ]])
 
--- initialize state
 Binder:SetScript("OnEvent", function(self, event)
     self:SetScript("OnEvent", nil)
     self:UnregisterEvent(event)

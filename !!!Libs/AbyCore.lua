@@ -52,7 +52,6 @@ function safecall(func, ...)
     return Dispatchers[select("#", ...)](func, ...)
 end
 
----复制数据,如果不提供toTable则新建一个
 function u1copy(fromTable, toTable)
     toTable = toTable or {}
     if not fromTable then return end
@@ -73,7 +72,6 @@ function deepmix(targetTable, dataTable)
     end
 end
 
----删除数组里的元素
 function tremovedata(t, data)
     for i=#t,1,-1 do
         if t[i]==data then
@@ -82,7 +80,6 @@ function tremovedata(t, data)
     end
 end
 
----增加数据保证不重复, 如果插入了返回true
 function tinsertdata(array, data)
     for i=1,#array do
         if(array[i]==data) then return end
@@ -134,7 +131,6 @@ core.frame:SetScript("OnUpdate", function(self)
         runOnNextKeyCount = 0;
     end
     if runOnNextCount > 0 then
-        --通过oldCount可以解决func里继续runOnNextFrame的
         local oldCount = runOnNextCount
         for i=1, oldCount do
             local v = runOnNextFrame[i];
@@ -144,7 +140,6 @@ core.frame:SetScript("OnUpdate", function(self)
             wipe(v);
         end
         runOnNextCount = runOnNextCount - oldCount;
-        --将后面新加的复制到列表前面
         for i=1, runOnNextCount do
             u1copy(runOnNextFrame[i+runOnNextCount], runOnNextFrame[i]);
             wipe(runOnNextFrame[i+runOnNextCount]);
@@ -152,9 +147,7 @@ core.frame:SetScript("OnUpdate", function(self)
     end
 end)
 
----下一帧调用的功能, 用于某些hook的时候要保证在过程之后运行的情况
 function RunOnNextFrame(func, ...)
-    --assert(type(func)=="function", "Parameter must be function.")
     runOnNextCount = runOnNextCount+1;
     local data=runOnNextFrame[runOnNextCount];
     if(not data)then
@@ -175,8 +168,6 @@ function RunOnNextFrameKeyCancel(key)
     runOnNextKey[key] = nil;
 end
 
----简单的时间分发机制
---@param addon 具有addon:EVENT的对象.
 local CoreDispatchEventFunc;
 function CoreDispatchEvent(frame, addon)
     frame.addon = addon or frame;
@@ -186,7 +177,6 @@ function CoreDispatchEvent(frame, addon)
             func(self.addon, event, ...);
         else
             func = self.addon.DEFAULT_EVENT;
-            --assert(type(func)=="function", "没有事件["..event.."]的处理函数.");
             if(type(func)~="function") then
                 print("No function for ["..event.."]");
                 return
@@ -221,7 +211,6 @@ function CoreUnregisterAllEvents(obj)
     end
 end
 function CoreFireEvent(event, ...)
-    --debug("event fired", event);
     local reg = eventRegistration[event];
     if(reg)then
         for i=1, #reg do
@@ -231,7 +220,6 @@ function CoreFireEvent(event, ...)
     end
 end
 
---在某个插件存在时调用，如果不存在，则等其加载
 function CoreDependCall(addon, func, ...)
     local func = type(func) == "function" and func or _G[func];
     if(IsAddOnLoaded(addon) and type(func)=="function") then
@@ -247,7 +235,6 @@ function CoreDependCall(addon, func, ...)
     end
 end
 
---离开战斗后调用的函数，不支持参数
 local leaveCombatCalls = {}
 function CoreLeaveCombatCall(key, message, func)
     local func = type(func) == "function" and func or _G[func];
@@ -261,7 +248,7 @@ function CoreLeaveCombatCall(key, message, func)
 end
 
 local eventFuncs = {}
-local eventBucket, checkBucket = {}, false --eventBucket[event] = { {[1]=func, [2]=interval, [3]=timeLeft, [4]=needEndCall,}, ...}
+local eventBucket, checkBucket = {}, false 
 core.frame:RegisterEvent("PLAYER_REGEN_ENABLED")
 core.frame:SetScript("OnEvent", function(self, event, ...)
     if event=="PLAYER_REGEN_ENABLED" then
@@ -287,10 +274,9 @@ core.frame:SetScript("OnEvent", function(self, event, ...)
             local timer = v[3]
             if timer == nil then
                 safecall(v[1], event)
-                v[3] = v[2] --重置timer为interval
-                --v[4] = nil 这个不需要运行，必然是nil
+                v[3] = v[2] 
             else
-                v[4] = 1 --表示有未调用的，将在时间到后执行
+                v[4] = 1 
             end
         end
     end
@@ -307,7 +293,7 @@ CoreScheduleTimer(true, 0.2, function()
                     if v[4] then
                         safecall(v[1], event);
                         v[4] = nil;
-                        timer = v[2]; --继续保护
+                        timer = v[2]; 
                     else
                         timer = nil
                     end
@@ -318,7 +304,6 @@ CoreScheduleTimer(true, 0.2, function()
     end
 end)
 
---第三个参数是为了利用模拟事件机制，在!!!163UI!!!以外调用时需添加
 function CoreOnEvent(event, func, frame)
     if frame then
         if type(frame)=="table" then
@@ -341,8 +326,6 @@ function CoreOnEvent(event, func, frame)
     tinsert(eventTable, func);
 end
 
----注册一个最大调用间隔为interval的事件，暂时没有反注册机制
---而且，注意func只能接受一个参数event,不能接受其他的
 function CoreOnEventBucket(event, interval, func)
     if(not core.frame:IsEventRegistered(event)) then
         core.frame:RegisterEvent(event);
@@ -353,7 +336,6 @@ function CoreOnEventBucket(event, interval, func)
     checkBucket = next(eventBucket) and true
 end
 
---- 自动判断是SetScript还是HookScript，如果提供keep参数，则会防止SetScript冲掉原来的Hook
 function CoreHookScript(frame, scriptName, func, keep)
     if( frame:GetScript(scriptName) ) then
         frame:HookScript(scriptName, func);
@@ -369,13 +351,6 @@ function CoreHookScript(frame, scriptName, func, keep)
     end
 end
 
---[[------------------------------------------------------------
-CoreUI
----------------------------------------------------------------]]
----页面框架增加鼠标提示
---@param frame 要增加支持的框架
---@param title 提示的标题, 可以省略, 颜色自动为白色
---@param content 提示的信息, 如果是字符串则直接显示, 或者是function(frame, tip)
 local EnableTooltip_OnLeave
 function CoreUIEnableTooltip(frame, title, content, update)
     frame:EnableMouse(true);
@@ -396,7 +371,6 @@ function CoreUIAddNewbieTooltip(self, newbieText, r, g, b)
     end
 end
 
---tooltipTitle,tooltipText,tooltipLines,tooltipAnchorPoint
 function CoreUIShowTooltip(self, anchor, tip)
     if(self.tooltipTitle or self.tooltipText or self.tooltipLines) then
         tip = tip or GameTooltip
@@ -409,7 +383,7 @@ function CoreUIShowTooltip(self, anchor, tip)
             if(type(self.tooltipLines)=="table" and #self.tooltipLines > 0)then
                 tip:AddLine(self.tooltipLines[1],1,1,1)
                 for i=2, #self.tooltipLines do
-                    tip:AddLine(self.tooltipLines[i],nil,nil,nil,true); --最后一个参数是换行
+                    tip:AddLine(self.tooltipLines[i],nil,nil,nil,true); 
                 end
             end
         else
@@ -419,32 +393,29 @@ function CoreUIShowTooltip(self, anchor, tip)
         if(type(self._tooltipText)=="function") then
             self._tooltipText(self, tip);
         else
-            tip:AddLine(self.tooltipText,nil,nil,nil,true); --最后一个参数是换行
+            tip:AddLine(self.tooltipText,nil,nil,nil,true); 
         end
 
         tip:Show();
     end
 end
 
---[[------------------------------------------------------------
-InventoryLevel
----------------------------------------------------------------]]
 local pattern = "^%+([0-9,]+) ([^ ]+)$"
-local patternMore = "%+([0-9,]+) ([^ ]-)\124?r?$" --"附魔：+200 急速" "|cffffffff+150 急速|r"
+local patternMore = "%+([0-9,]+) ([^ ]-)\124?r?$" 
 
 local ATTRS = {
-    [STAT_CRITICAL_STRIKE]  = 1, --CR_CRIT_MELEE,
-    [STAT_HASTE]            = 2, --CR_HASTE_MELEE,
-    [STAT_VERSATILITY]      = 3, --CR_VERSATILITY_DAMAGE_DONE,
-    [STAT_MASTERY]          = 4, --CR_MASTERY,
-    [ITEM_MOD_STRENGTH_SHORT] = 5, --LE_UNIT_STAT_STRENGTH
-    [ITEM_MOD_AGILITY_SHORT] = 6, --LE_UNIT_STAT_AGILITY
-    [ITEM_MOD_INTELLECT_SHORT] = 8, --LE_UNIT_STAT_INTELLECT
-    [STAT_AVOIDANCE] = 11, --ITEM_MOD_CR_AVOIDANCE_SHORT 闪避
-    [STAT_LIFESTEAL] = 12, --ITEM_MOD_CR_LIFESTEAL_SHORT 吸血
-    [STAT_SPEED] = 13, --ITEM_MOD_CR_SPEED_SHORT 加速
+    [STAT_CRITICAL_STRIKE]  = 1, 
+    [STAT_HASTE]            = 2, 
+    [STAT_VERSATILITY]      = 3, 
+    [STAT_MASTERY]          = 4, 
+    [ITEM_MOD_STRENGTH_SHORT] = 5, 
+    [ITEM_MOD_AGILITY_SHORT] = 6, 
+    [ITEM_MOD_INTELLECT_SHORT] = 8, 
+    [STAT_AVOIDANCE] = 11, 
+    [STAT_LIFESTEAL] = 12, 
+    [STAT_SPEED] = 13, 
 
-    CONDUIT_TYPE = 9, --1-效能导灵器, 2-耐久导灵器, 3-灵巧导灵器, 橙装记忆和小宠物是其他
+    CONDUIT_TYPE = 9, 
 }
 local CONDUIT_TYPES = {
     [CONDUIT_TYPE_POTENCY] = 1,
@@ -453,16 +424,12 @@ local CONDUIT_TYPES = {
 }
 
 local cache, primary_stats = {}, {}
---如果提供tbl，则总是返回tbl，否则返回新的table或者数字1
---如果 includeGemEnchant, 那么当装备只有附魔和宝石时，对应属性是负值
 function U1GetItemStats(link, slot, tbl, includeGemEnchant, classID, specID)
     local stats
     if tbl then wipe(tbl) stats = tbl end
 
-    --缓存获取，装备搜索时includeGem是false, 不需要走缓存, 已经被db.ITEMS缓存了
     if slot == nil and includeGemEnchant and cache[link] and (not specID or primary_stats[specID]) then
         tbl = u1copy(cache[link], tbl)
-        --移除非主属性
         if specID and primary_stats[specID] then
             for i=5, 8 do if i~=primary_stats[specID]+4 then tbl[i] = nil end end
         end
@@ -494,7 +461,6 @@ function U1GetItemStats(link, slot, tbl, includeGemEnchant, classID, specID)
                 local value = tonumber((value:gsub(",", "")))
                 stats = stats or {}
                 stats[ATTRS[attr]] = math.abs(stats[ATTRS[attr]] or 0) + value
-                --通过文字颜色获取天赋主属性
                 if specID and specID > 0 and ATTRS[attr] > 4 then
                     local lc = line.leftColor
                     if lc.r > 0.99 then
@@ -502,7 +468,7 @@ function U1GetItemStats(link, slot, tbl, includeGemEnchant, classID, specID)
                     end
                 end
             elseif not attr and includeGemEnchant then
-                txt = txt:gsub("，%+2%% (.*)$", "") --", +2%速度"
+                txt = txt:gsub("，%+2%% (.*)$", "") 
                 _, _, value, attr = txt:find(patternMore)
                 if attr and ATTRS[attr] then
                     local value = tonumber((value:gsub(",", "")))

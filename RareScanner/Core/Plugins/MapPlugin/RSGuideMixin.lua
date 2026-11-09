@@ -1,16 +1,10 @@
------------------------------------------------------------------------
--- AddOn namespace.
------------------------------------------------------------------------
 local ADDON_NAME, private = ...
 
--- RareScanner libraries
 local RSConstants = private.ImportLib("RareScannerConstants")
 
--- RareScanner database libraries
 local RSGeneralDB = private.ImportLib("RareScannerGeneralDB")
 local RSConfigDB = private.ImportLib("RareScannerConfigDB")
 
--- RareScanner service libraries
 local RSUtils = private.ImportLib("RareScannerUtils")
 local RSMinimap = private.ImportLib("RareScannerMinimap")
 local RSTooltip = private.ImportLib("RareScannerTooltip")
@@ -27,14 +21,12 @@ function RSGuideMixin:OnAcquired(POI, pin)
 	RSPinMixin.OnAcquired(self, POI)
 	self:SetFrameLevel(self:GetParent():GetFrameLevel() + 50)
 
-	-- Set attributes
 	self.pin = pin
 	self.Texture:SetTexture(POI.texture)
 	self.Texture:SetScale(RSConfigDB.GetIconsWorldMapScale())
 end
 
 function RSGuideMixin:GetEntityPin()
-	-- Uses parent if receives when added to the world map
 	if (self.pin and self.pin:IsShown() and self.pin.POI) then
 		if (self.pin.POI.entityID == self.POI.entityID) then
 			return self.pin
@@ -47,7 +39,6 @@ function RSGuideMixin:GetEntityPin()
 		end
 	end
 
-	-- Otherwise look for the parent among the pins in the map
 	if (self.POI and self.POI.entityID and self:GetMap()) then
 		for pin in self:GetMap():EnumeratePinsByTemplate("RSEntityPinTemplate") do
 			if (pin:IsShown() and pin.POI and pin.POI.entityID == self.POI.entityID) then
@@ -123,7 +114,6 @@ function RSGuideMixin:OnMouseDown(button)
 		self:GetMap():RemoveAllPinsByTemplate("RSGuideTemplate");
 		RSGeneralDB.RemoveGuideActive()
 
-		-- Refresh minimap
 		RSMinimap.RefreshAllData(true)
 	end
 end

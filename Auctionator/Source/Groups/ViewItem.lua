@@ -81,7 +81,6 @@ end
 function AuctionatorGroupsViewItemMixin:OnClick(button)
   if self.itemInfo ~= nil then
     if IsModifiedClick("DRESSUP") then
-      -- Retail vs Classic functions
       (DressUpLink or DressUpItemLink)(self.itemInfo.itemLink)
 
     elseif IsModifiedClick("CHATLINK") then
@@ -93,7 +92,6 @@ function AuctionatorGroupsViewItemMixin:OnClick(button)
   end
 end
 
--- Adds Dragonflight (10.0) crafting quality icon for reagents on retail only
 function AuctionatorGroupsViewItemMixin:ApplyQualityIcon(itemLink)
   if Auctionator.Constants.IsRetail then
     local info = C_TradeSkillUI.GetItemReagentQualityInfo(itemLink)

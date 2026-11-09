@@ -1,4 +1,3 @@
--- 因为TMW和WA都用了非常多的MasqueGroupAPI,所以实时加载太困难,基本等于重写一个了,所以此代码已经从!!!163UI!!!引用里去掉了
 do
     if select(5, C_AddOns.GetAddOnInfo("Masque"))=="MISSING" then return end
     if C_AddOns.GetAddOnEnableState("TellMeWhen", U1PlayerGuid)>=2 then return end
@@ -8,10 +7,6 @@ end
 local Masque = LibStub:NewLibrary("Masque", 80199);
 if not Masque then return end
 
---local function AddButton(self, Button, ButtonData)
---    self[3] = self[3] or {};
---    table.insert(self[3], {Button, ButtonData});
---end
 local dummy_group_meta = {
     __index = {
         AddButton = function(self, Button, ButtonData)
@@ -24,7 +19,6 @@ local dummy_group_meta = {
 }
 
 do
-    -- add all api as dummy funcs
     local dummy_func = function() end
     local dummies = {
         'Disable',
@@ -108,7 +102,7 @@ CoreDependCall("Masque", function()
     wipe(btngrps)
 
     for skinid, skindata in next, skins do
-        Masque:AddSkin(skinid, skindata, true --[[ force replace ]])
+        Masque:AddSkin(skinid, skindata, true )
     end
 
     for _, args in ipairs(registerCache) do

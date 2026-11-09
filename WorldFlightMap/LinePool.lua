@@ -1,5 +1,3 @@
----- LINE POOL ----
--- copy/pasta of TexturePoolMixin, just for lines
 local LinePoolMixin = {}
 
 local function LinePoolFactory(linePool)

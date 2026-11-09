@@ -1,16 +1,3 @@
--- Share saved profiles through clickable chat links.
---
--- A Myslot export is several KB but chat messages are capped at 255 chars and
--- the server strips |Haddon:...|h links from outgoing chat. So, like WeakAuras:
---   1. The sharer inserts a plain-text tag, "[Myslot: Player - Profile]", into
---      chat and remembers the profile for this session.
---   2. Every Myslot client rewrites that tag into a local |Haddon:myslot:...|h
---      link via a chat message event filter, using the real message sender.
---   3. Clicking the link whispers a request over the addon channel; the sharer
---      streams the profile back in small chunks.
---   4. The receiver reassembles it, checks the CRC32, and opens Myslot with the
---      text in the import box. It is never imported automatically: the user has
---      to review it and click Import (macros can contain /run code).
 
 local _, MySlot = ...
 
@@ -23,7 +10,6 @@ Share.PREFIX = "MyslotShare"
 Share.LINK_TYPE = "myslot"
 Share.LINK_COLOR = "ff71d5ff"
 Share.MAX_NAME_BYTES = 48
--- Addon messages are capped at 255 bytes; leave room for the chunk header.
 Share.CHUNK_SIZE = 220
 Share.MAX_CHUNKS = 1000
 Share.SEND_INTERVAL = 0.35
@@ -32,21 +18,17 @@ Share.MAX_SEND_RETRIES = 10
 Share.RECEIVE_TIMEOUT = 30
 Share.MAX_QUEUED = 5
 
--- Numeric Enum.SendAddonMessageResult values (12.x); older clients return a
--- boolean or nothing at all.
 local RESULT_THROTTLE = { [3] = true, [8] = true }
 local RESULT_LOCKDOWN = 11
 local RESULT_OFFLINE = 12
 
 local TAG_PATTERN = "%[Myslot: ([^%s%[%]|]+) %- ([^%[%]|]+)%]"
 
--- {{{ Pure helpers (unit tested in tests/cases/share.lua)
 
 local function trim(s)
     return (s:gsub("^%s+", ""):gsub("%s+$", ""))
 end
 
--- Truncate s to at most n bytes without splitting a UTF-8 sequence.
 function Share.TruncateUTF8(s, n)
     if #s <= n then
         return s
@@ -54,7 +36,6 @@ function Share.TruncateUTF8(s, n)
     local cut = n
     while cut > 0 do
         local b = s:byte(cut + 1)
-        -- stop once the next byte starts a new character (not 10xxxxxx)
         if b < 0x80 or b >= 0xC0 then
             break
         end
@@ -63,8 +44,6 @@ function Share.TruncateUTF8(s, n)
     return s:sub(1, cut)
 end
 
--- Make a profile name safe to embed in a chat tag and a hyperlink: no
--- brackets, pipes or control characters, single spaces, bounded length.
 function Share.SanitizeName(name)
     local s = tostring(name or "")
     s = s:gsub("[%c%[%]|]", " ")
@@ -93,33 +72,23 @@ function Share.FormatLink(sender, player, profile)
         .. Share.FormatTag(player, profile) .. "|h|r"
 end
 
--- Rewrite every plain-text tag in msg into a clickable link that requests the
--- profile from `sender` (the authoritative chat sender, not the tag text).
--- Returns the new message and the number of tags rewritten.
 function Share.RewriteMessage(msg, sender)
     return msg:gsub(TAG_PATTERN, function(player, profile)
         return Share.FormatLink(sender, player, profile)
     end)
 end
 
--- Parse the link payload handed to SetItemRef ("addon:myslot:<sender>:<profile>").
 function Share.ParseLink(link)
     local sender, profile = link:match("^addon:" .. Share.LINK_TYPE .. ":([^:]+):(.+)$")
     return sender, profile
 end
 
--- Local-only link printed after a Cooldown Manager import (see
--- MySlot:AnnounceCooldownManagerPending); never sent over chat.
 Share.COOLDOWN_APPLY_LINK = "addon:" .. Share.LINK_TYPE .. ":cdm-apply"
 
 function MySlot.FormatCooldownApplyLink(text)
     return "|c" .. Share.LINK_COLOR .. "|H" .. Share.COOLDOWN_APPLY_LINK .. "|h[" .. text .. "]|h|r"
 end
 
--- Wire format (tab separated, single message each):
---   R <id> <profile>                 request a linked profile
---   D <id> <index> <total> <data>    one chunk of the profile text
---   E <id> <code>                    error: "notfound" or "busy"
 function Share.EncodeRequest(id, profile)
     return "R\t" .. id .. "\t" .. profile
 end
@@ -170,8 +139,6 @@ function Share.NewAssembly(total)
     return { total = total, parts = {}, received = 0 }
 end
 
--- Store one chunk. Duplicates are ignored; out-of-range or inconsistent
--- chunks are rejected (returns false).
 function Share.AddChunk(asm, index, total, data)
     if total ~= asm.total or type(index) ~= "number" or index < 1 or index > asm.total then
         return false
@@ -191,8 +158,6 @@ function Share.Assemble(asm)
     return table.concat(asm.parts, "", 1, asm.total)
 end
 
--- Map a SendAddonMessage / SendGameData result to
--- "ok" | "throttle" | "lockdown" | "offline" | "error".
 function Share.ClassifySendResult(result)
     if result == nil or result == true or result == 0 then
         return "ok"
@@ -209,7 +174,6 @@ function Share.ClassifySendResult(result)
     return "error"
 end
 
--- "Name" -> "Name-Realm" so names from chat and addon events compare equal.
 function Share.NormalizeName(name, realm)
     if not name or name == "" then
         return nil
@@ -220,9 +184,6 @@ function Share.NormalizeName(name, realm)
     return name:lower()
 end
 
--- Pick the name to link a profile under. Reuses the sanitized name when it is
--- free or already linked to the same export; otherwise appends " (2)", " (3)",
--- ... so a link that is already in chat keeps returning what it pointed to.
 function Share.UniqueLinkName(linked, name, value)
     local base = Share.SanitizeName(name)
     local candidate = base
@@ -235,9 +196,6 @@ function Share.UniqueLinkName(linked, name, value)
     return candidate
 end
 
--- Battle.net senders are encoded in links as "#<bnetAccountID>" or
--- "#<bnetAccountID>@<character GUID>" so the right game account can be
--- chosen when the friend is logged in on several clients.
 function Share.FormatBNSender(bnetAccountID, guid)
     if type(guid) == "string" and guid ~= "" and not guid:find("[:|]") then
         return "#" .. bnetAccountID .. "@" .. guid
@@ -253,9 +211,6 @@ function Share.ParseBNSender(sender)
     return tonumber(id), guid
 end
 
--- Choose the game account to send a Battle.net request to: the online WoW
--- account playing the character that sent the link, or the only online WoW
--- account when that character can't be identified.
 function Share.PickGameAccount(accounts, guid)
     local online = {}
     for _, game in ipairs(accounts) do
@@ -271,14 +226,6 @@ function Share.PickGameAccount(accounts, guid)
     end
 end
 
--- FIFO of outgoing transfers. Each job's chunks are sent one message per tick,
--- paced by deps.after; throttled sends are retried after a back-off, anything
--- else that fails drops the job. Dependencies are injected so the pacing can
--- be tested deterministically:
---   deps.send(target, msg) -> "ok" | "throttle" | "lockdown" | "offline" | "error"
---   deps.after(delay, fn)     schedule fn
---   deps.inLockdown() -> bool
---   deps.onDrop(job, result)  optional, called when a job is abandoned
 function Share.NewSendQueue(deps)
     local q = { jobs = {}, running = false }
 
@@ -312,7 +259,6 @@ function Share.NewSendQueue(deps)
         deps.after(delay, pump)
     end
 
-    -- job: { target, id, chunks, ... } (extra fields are kept for callers)
     function q:Add(job)
         job.next = 1
         job.retries = 0
@@ -326,12 +272,10 @@ function Share.NewSendQueue(deps)
     return q
 end
 
--- }}}
 
--- {{{ In-game wiring
 
-local linked = {}   -- [sanitized profile name] = export text, this session only
-local pending = {}  -- [request id] = incoming transfer we asked for
+local linked = {}
+local pending = {}
 local requestCounter = 0
 
 local function IsSecret(v)
@@ -378,8 +322,6 @@ local function NewRequestId()
     return ("%d%d"):format(math.random(1000, 9999), requestCounter)
 end
 
--- A target is { name = "Name-Realm" } for character whispers or
--- { bnID = gameAccountID } for Battle.net friends.
 local function SendRaw(target, msg)
     local result
     if target.bnID then
@@ -405,7 +347,6 @@ local function TargetKey(target)
     return Share.NormalizeName(target.name, MyRealm())
 end
 
--- {{{ Sharer side
 local outgoing = Share.NewSendQueue({
     send = SendRaw,
     after = After,
@@ -474,9 +415,7 @@ function Share.LinkProfile(name, value)
         open(tag)
     end
 end
--- }}}
 
--- {{{ Requester side
 local function OpenReceived(text, profile, from)
     if MySlot.ShowImportText then
         MySlot:ShowImportText(text, ("%s - %s"):format(from, profile))
@@ -621,7 +560,6 @@ local function HandleError(key, id, code)
         MySlot:Print((L["%s is no longer sharing '%s'."]):format(p.label, p.profile))
     end
 end
--- }}}
 
 local function OnAddonMessage(target, label, text)
     if type(text) ~= "string" then
@@ -637,8 +575,6 @@ local function OnAddonMessage(target, label, text)
     end
 end
 
--- Whisper-like events whose author is the other party even though we wrote
--- the message; links in them must point back to us.
 local SELF_AUTHORED = {
     CHAT_MSG_WHISPER_INFORM = true,
     CHAT_MSG_BN_WHISPER_INFORM = true,
@@ -663,7 +599,6 @@ local CHAT_EVENTS = {
 }
 
 local function ChatFilter(_, event, msg, author, ...)
-    -- 12.x can hand out secret values that must not be inspected.
     if IsSecret(msg) or IsSecret(author) or type(msg) ~= "string" then
         return false
     end
@@ -758,10 +693,7 @@ function Share.Init()
     end)
 end
 
--- The CI loader runs this file without event.lua or the chat APIs; only the
--- pure helpers above are exercised there.
 if MySlot.regevent then
     Share.Init()
 end
 
--- }}}

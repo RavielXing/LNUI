@@ -29,7 +29,6 @@ function rematch.minimap:OnMouseUp()
     self.Icon:SetVertexColor(1,1,1)
 end
 
--- menu function to load teamID
 local function loadTeam(self)
     rematch.loadTeam:LoadTeamID(self.teamID)
 end
@@ -37,14 +36,13 @@ end
 function rematch.minimap:OnClick(button)
     if button=="RightButton" then
         rematch.tooltip:Hide()
-        -- rebuild menu for current favorites
         local menu = rematch.menus:GetDefinition("MinimapFavorites")
-        wipe(menu) -- clear menu and rebuild
+        wipe(menu) 
         tinsert(menu,{title=L["Favorite Teams"]})
         local teams = rematch.savedGroups["group:favorites"].teams
-        if not teams or #teams==0 then -- if no teams :(
+        if not teams or #teams==0 then 
             tinsert(menu,{text=format(L["%sNo favorite teams :("],C.HEX_GREY)})
-        else -- at least one team favorited, add them to menu
+        else 
             for _,teamID in ipairs(teams) do
                 tinsert(menu,{text=rematch.utils:GetFormattedTeamName(teamID),teamID=teamID,func=loadTeam})
             end
@@ -77,13 +75,11 @@ function rematch.minimap:Configure()
     self:Update()
 end
 
--- updates position of button based on MinimapButtonPosition setting
 function rematch.minimap:Update()
     local angle = settings.MinimapButtonPosition or -162
     self:SetPoint("CENTER",Minimap,"CENTER",(105*cos(angle)),(105*sin(angle)))
 end
 
--- OnUpdate while button being dragged, calculates new position(angle) for button and moves it
 function rematch.minimap:OnDragUpdate(elapsed)
     local x,y = GetCursorPosition()
     local scale = Minimap:GetEffectiveScale()

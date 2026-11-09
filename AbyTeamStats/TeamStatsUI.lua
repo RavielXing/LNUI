@@ -116,7 +116,7 @@ function TS.SetTab(index)
                 btn.widgets[j].ids = nil
             elseif j > TS.NUM_FIX_COLUMNS then
                 left = left + col.offset[1]
-                btn.widgets[j]:SetPoint("LEFT", btn, "LEFT", left, col.offset[2]) --注意引号
+                btn.widgets[j]:SetPoint("LEFT", btn, "LEFT", left, col.offset[2]) 
                 left = left + col.width
                 btn.widgets[j].right = left
                 btn.widgets[j]:SetWidth(col.width + 1)
@@ -138,7 +138,6 @@ function TS.SetTab(index)
     RunOnNextFrame(function() f.scroll.scrollChild:SetWidth(f.scroll:GetWidth()) end)
 end
 
--- 修复：增加类型安全转换，避免字符串与数字比较
 function TeamStatsUI_GetAchievementOrStaticText(player, ids)
     local stats = player.stats
     if not ids then return "" end

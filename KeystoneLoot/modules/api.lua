@@ -1,7 +1,6 @@
 local GetItemInfo = GetItemInfo or C_Item.GetItemInfo
 local AddonName, KeystoneLoot = ...;
 
--- Public API, exposed as the global "KeystoneLootAPI" - see README.md
 KeystoneLoot.API              = {};
 KeystoneLoot.APIInternal      = {};
 
@@ -193,17 +192,14 @@ function Internal.Fire(event, ...)
     end
 end
 
--- Returns: apiVersion, addonVersion
 function API:GetVersion()
     return API_VERSION, C_AddOns.GetAddOnMetadata(AddonName, "Version");
 end
 
--- True once the saved variables are loaded
 function API:IsReady()
     return isReady;
 end
 
--- Localized name of a tier
 function API:GetTierName(tier)
     tier = ToTier(tier);
 
@@ -214,7 +210,6 @@ function API:GetTierName(tier)
     return Favorites:GetTierName(tier);
 end
 
--- Texture path of the tier icon
 function API:GetTierTexture(tier)
     tier = ToTier(tier);
 
@@ -225,7 +220,6 @@ function API:GetTierTexture(tier)
     return Favorites:GetTierIcon(tier);
 end
 
--- Not every tier works on every item, some are limited to certain slots
 function API:IsTierValidForItem(tier, itemId)
     tier = ToTier(tier);
     itemId = ToItemId(itemId);
@@ -237,8 +231,6 @@ function API:IsTierValidForItem(tier, itemId)
     return Favorites:IsTierAllowedForItem(tier, itemId);
 end
 
--- Every tier, most important first: { tier, name, texture }
--- With an itemId only the tiers that can be used for that item
 function API:GetTiers(itemId)
     if (itemId ~= nil) then
         itemId = ToItemId(itemId);
@@ -261,12 +253,10 @@ function API:GetTiers(itemId)
     return tiers;
 end
 
--- Key of the character you are logged in with
 function API:GetCurrentCharacterKey()
     return Character:GetKey();
 end
 
--- Key of the character shown in the addon - the default of every characterKey argument
 function API:GetSelectedCharacterKey()
     if (not isReady) then
         return nil;
@@ -275,7 +265,6 @@ function API:GetSelectedCharacterKey()
     return Character:GetSelectedKey();
 end
 
--- All known characters: { key, name, realm, classId, className, classFile, isHidden }
 function API:GetCharacters(includeHidden)
     if (not isReady) then
         return {};
@@ -284,7 +273,6 @@ function API:GetCharacters(includeHidden)
     return Character:GetAllCharacters(includeHidden);
 end
 
--- Splits a characterKey into { realm, name, classId }
 function API:ParseCharacterKey(characterKey)
     if (type(characterKey) ~= "string") then
         return nil;
@@ -293,7 +281,6 @@ function API:ParseCharacterKey(characterKey)
     return Character:ParseKey(characterKey);
 end
 
--- All favorites: { itemId, specId, sourceId, tier, tierName, bonusIds, gems, enchant }
 function API:GetFavorites(characterKey)
     characterKey = ToCharacterKey(characterKey);
 
@@ -321,7 +308,6 @@ function API:GetFavorites(characterKey)
     return entries;
 end
 
--- Same as GetFavorites, limited to one spec
 function API:GetFavoritesBySpec(specId, characterKey)
     specId = ToSpecId(specId);
     characterKey = ToCharacterKey(characterKey);
@@ -350,7 +336,6 @@ function API:GetFavoritesBySpec(specId, characterKey)
     return entries;
 end
 
--- A single entry or nil. specId 0 or nil returns the one with the highest tier
 function API:GetFavorite(itemId, specId, characterKey)
     itemId = ToItemId(itemId);
     specId = ToSpecId(specId or 0, true);
@@ -386,19 +371,16 @@ function API:GetFavorite(itemId, specId, characterKey)
     return bestEntry;
 end
 
--- specId 0 or nil checks every spec
 function API:IsFavorite(itemId, specId, characterKey)
     return self:GetFavorite(itemId, specId, characterKey) ~= nil;
 end
 
--- Tier 1-4, or 0 if the item is not a favorite
 function API:GetTier(itemId, specId, characterKey)
     local entry = self:GetFavorite(itemId, specId, characterKey);
 
     return entry and entry.tier or 0;
 end
 
--- Every specId the item is favorited for
 function API:GetItemSpecs(itemId, characterKey)
     itemId = ToItemId(itemId);
     characterKey = ToCharacterKey(characterKey);
@@ -429,7 +411,6 @@ function API:GetItemSpecs(itemId, characterKey)
     return specs;
 end
 
--- A challengeModeId (dungeon), a bossId (raid), "catalyst" or "custom"
 function API:GetItemSource(itemId)
     itemId = ToItemId(itemId);
 
@@ -440,7 +421,6 @@ function API:GetItemSource(itemId)
     return Query:GetItemSource(itemId);
 end
 
--- Resolves a sourceId into { type, name, ... }
 function API:GetSourceInfo(sourceId)
     if (sourceId == "catalyst" or sourceId == "custom") then
         return { type = sourceId };
@@ -480,8 +460,6 @@ function API:GetSourceInfo(sourceId)
     return nil;
 end
 
--- The addon's own item data: { itemId, slotId, icon, isCatalyst, isCustom, classes }
--- Custom items are not in the database, so only itemId, icon and isCustom are set
 function API:GetItemInfo(itemId)
     itemId = ToItemId(itemId);
 
@@ -532,8 +510,6 @@ function API:GetItemInfo(itemId)
     };
 end
 
--- options: { bonusIds, gems, enchant, characterKey } - all optional
--- specId 0 adds the item for every spec of the class that can use it
 function API:AddFavorite(itemId, specId, tier, options)
     itemId = ToItemId(itemId);
     specId = ToSpecId(specId, true);
@@ -566,7 +542,6 @@ function API:AddFavorite(itemId, specId, tier, options)
         return false;
     end
 
-    -- specId 0 is resolved to the usable specs inside Favorites:Add
     if (specId ~= 0 and not isValid) then
         return false;
     end
@@ -581,7 +556,6 @@ function API:AddFavorite(itemId, specId, tier, options)
     return success;
 end
 
--- specId 0 or nil removes the item from every spec
 function API:RemoveFavorite(itemId, specId, characterKey)
     itemId = ToItemId(itemId);
     specId = ToSpecId(specId or 0, true);
@@ -600,7 +574,6 @@ function API:RemoveFavorite(itemId, specId, characterKey)
     return success;
 end
 
--- Only changes items that already are a favorite. specId 0 or nil updates every spec
 function API:SetTier(itemId, specId, tier, characterKey)
     itemId = ToItemId(itemId);
     specId = ToSpecId(specId or 0, true);
@@ -620,7 +593,6 @@ function API:SetTier(itemId, specId, tier, characterKey)
     return success;
 end
 
--- Import string of the character, or nil if there is nothing to export
 function API:Export(characterKey)
     characterKey = ToCharacterKey(characterKey);
 
@@ -630,7 +602,6 @@ function API:Export(characterKey)
 
     local exportString = Favorites:Export(characterKey);
 
-    -- Export returns a localized message when there is nothing to export
     if (type(exportString) ~= "string" or not string.match(exportString, "^KeystoneLoot:v%d+,")) then
         return nil;
     end
@@ -638,7 +609,6 @@ function API:Export(characterKey)
     return exportString;
 end
 
--- Returns: success, importedCount or error message, skippedSpecs, importedSpecId
 function API:Import(importString, overwrite, characterKey)
     characterKey = ToCharacterKey(characterKey);
 
@@ -659,7 +629,6 @@ function API:Import(importString, overwrite, characterKey)
     return success, result, skippedSpecs, importedSpecId;
 end
 
--- callback(event, ...) - owner is the handle to unregister with, defaults to the callback
 function API:RegisterCallback(event, callback, owner)
     if (type(event) ~= "string" or not API.Event[event]) then
         return false;

@@ -1,24 +1,9 @@
--------------------------------------------------
--- https://github.com/OGabrieLima
--- compatible with WoW Lua
--- edit by enderneko
--- 2025-04-15
--------------------------------------------------
 local MAJOR_VERSION = "AF_SHA256"
 local MINOR_VERSION = 1
 if not LibStub then error(MAJOR_VERSION .. " requires LibStub.") end
 local lib, oldversion = LibStub:NewLibrary(MAJOR_VERSION, MINOR_VERSION)
 if not lib then return end
 
---[[
-  Author: OGabrieLima
-  GitHub: https://github.com/OGabrieLima
-  Discord: ogabrielima
-  Description: This is a Lua script that implements the SHA-256 algorithm to calculate the hash of a message.
-               It includes a helper function for right rotation (bitwise) and the main function `sha256`.
-               The `sha256` function can be used to calculate the SHA-256 hash of a message.
-  Creation Date: 2024-04-08
-]]
 
 local band = bit.band
 local bor = bit.bor
@@ -35,12 +20,10 @@ local format = string.format
 local insert = table.insert
 local unpack = unpack
 
--- Auxiliary function: right rotation (bitwise)
 local function bit_ror(x, y)
     return band(bor(rshift(x, y), lshift(x, (32 - y))), 0xFFFFFFFF)
 end
 
--- Main function: SHA256
 lib.hash = function(message)
     message = tostring(message)
 
@@ -57,19 +40,14 @@ lib.hash = function(message)
 
     local function preprocess(message)
         local len = #message
-        -- 长度以位为单位，但确保不会造成精度问题（Lua的数字是双精度浮点）
         local bitLen = len * 8
-        message = message .. "\128" -- 附加一个 '1' 位
+        message = message .. "\128" 
 
-        -- 计算需要填充的0的数量，需要保证总长度对64字节对齐，并留8字节给长度
         local zeroPad = (56 - (len + 1) % 64) % 64
         message = message .. rep("\0", zeroPad)
 
-        -- 附加原始消息长度（以位为单位），以大端序表示的64位长度
-        -- 对于大多数情况，高32位都是0（因为Lua字符串长度通常不会超过 2^29）
-        message = message .. char(0, 0, 0, 0) -- 高32位填0
+        message = message .. char(0, 0, 0, 0) 
 
-        -- 低32位表示消息长度
         message = message .. char(
             band(rshift(bitLen, 24), 0xFF),
             band(rshift(bitLen, 16), 0xFF),
@@ -91,7 +69,6 @@ lib.hash = function(message)
     local function processChunk(chunk, hash)
         local w = {}
 
-        -- 从块中提取字（以大端序）
         for i = 1, 16 do
             local j = (i - 1) * 4 + 1
             w[i] = bor(
@@ -102,7 +79,6 @@ lib.hash = function(message)
             )
         end
 
-        -- 扩展消息调度表
         for i = 17, 64 do
             local s0 = bxor(bit_ror(w[i - 15], 7), bxor(bit_ror(w[i - 15], 18), rshift(w[i - 15], 3)))
             local s1 = bxor(bit_ror(w[i - 2], 17), bxor(bit_ror(w[i - 2], 19), rshift(w[i - 2], 10)))
@@ -111,7 +87,6 @@ lib.hash = function(message)
 
         local a, b, c, d, e, f, g, h = unpack(hash)
 
-        -- 主循环
         for i = 1, 64 do
             local S1 = bxor(bit_ror(e, 6), bxor(bit_ror(e, 11), bit_ror(e, 25)))
             local ch = bxor(band(e, f), band(bnot(e), g))
@@ -130,7 +105,6 @@ lib.hash = function(message)
             a = band((temp1 + temp2), 0xFFFFFFFF)
         end
 
-        -- 更新哈希状态
         hash[1] = band((hash[1] + a), 0xFFFFFFFF)
         hash[2] = band((hash[2] + b), 0xFFFFFFFF)
         hash[3] = band((hash[3] + c), 0xFFFFFFFF)

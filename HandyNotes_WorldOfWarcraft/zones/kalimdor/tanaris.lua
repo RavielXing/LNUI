@@ -1,6 +1,3 @@
--------------------------------------------------------------------------------
----------------------------------- NAMESPACE ----------------------------------
--------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 local L = ns.locale
 local Map = ns.Map
@@ -15,20 +12,14 @@ local Transmog = ns.reward.Transmog
 
 local Path = ns.poi.Path
 local POI = ns.poi.POI
--------------------------------------------------------------------------------
-------------------------------------- MAP -------------------------------------
--------------------------------------------------------------------------------
 
 local map = Map({id = 71, settings = true})
 
--------------------------------------------------------------------------------
------------------------------------- RARES ------------------------------------
--------------------------------------------------------------------------------
 
 map.nodes[38605300] = Rare({
     id = 8201,
     rewards = {
-        Transmog({item = 17055, type = L['1h_mace']}) -- Changuk Smasher
+        Transmog({item = 17055, type = L['1h_mace']}) 
     },
     pois = {
         Path({
@@ -36,49 +27,45 @@ map.nodes[38605300] = Rare({
             42605280, 43205540
         })
     }
-}) -- Omgorn the Lost
+}) 
 
 map.nodes[64601980] = Rare({
     id = 44722,
     rewards = {
-        Transmog({item = 9915, type = L['cloth']}) -- Royal Headband
+        Transmog({item = 9915, type = L['cloth']}) 
     }
-}) -- Twisted Reflection of Narain
+}) 
 
 map.nodes[40802920] = Rare({
     id = 8199,
     rewards = {
-        Transmog({item = 9951, type = L['cloak']}) -- Chieftain's Cloak
+        Transmog({item = 9951, type = L['cloak']}) 
     }
-}) -- Warleader Krazzilak
+}) 
 
--------------------------------------------------------------------------------
 
 map.nodes[64405070] = ns.node.AnniversaryRare({
     id = 167749,
     quest = 60214,
     rewards = {
-        Transmog({item = 186460, slot = L['cloth']}), -- Anger-Spark Gloves
-        Transmog({item = 186461, slot = L['cloth']}), -- Gilded Trousers of Benediction
-        Transmog({item = 186463, slot = L['leather']}), -- Terrorweave Tunic
-        Transmog({item = 186475, slot = L['leather']}), -- Hellstiched Mantle
-        Transmog({item = 186464, slot = L['mail']}), -- Fathom-Helm of the Deeps
-        Transmog({item = 186481, slot = L['mail']}), -- Darkcrest Waistguard
-        Transmog({item = 186465, slot = L['plate']}), -- Faceguard of the Endless Watch
-        Transmog({item = 186484, slot = L['plate']}), -- Voidforged Greaves
-        Transmog({item = 186462, slot = L['cloak']}), -- Black-Iron Battlecloak
-        Transmog({item = 186506, slot = L['1h_axe']}), -- Akama's Edge
-        Transmog({item = 186467, slot = L['gun']}), -- Barrel-Blade Longrifle
-        Transmog({item = 186466, slot = L['2h_axe']}), -- Ethereum Nexus-Reaver
-        Transmog({item = 186468, slot = L['dagger']}), -- Talon of the Tempest
-        Spacer(), Mount({item = 186469, id = 293}), -- Illidari Doomhawk
-        Toy({item = 186501}) -- Doomwalker Trophy Stand
+        Transmog({item = 186460, slot = L['cloth']}), 
+        Transmog({item = 186461, slot = L['cloth']}), 
+        Transmog({item = 186463, slot = L['leather']}), 
+        Transmog({item = 186475, slot = L['leather']}), 
+        Transmog({item = 186464, slot = L['mail']}), 
+        Transmog({item = 186481, slot = L['mail']}), 
+        Transmog({item = 186465, slot = L['plate']}), 
+        Transmog({item = 186484, slot = L['plate']}), 
+        Transmog({item = 186462, slot = L['cloak']}), 
+        Transmog({item = 186506, slot = L['1h_axe']}), 
+        Transmog({item = 186467, slot = L['gun']}), 
+        Transmog({item = 186466, slot = L['2h_axe']}), 
+        Transmog({item = 186468, slot = L['dagger']}), 
+        Spacer(), Mount({item = 186469, id = 293}), 
+        Toy({item = 186501}) 
     }
-}) -- Doomwalker
+}) 
 
--------------------------------------------------------------------------------
------------------------------------- SAFARI -----------------------------------
--------------------------------------------------------------------------------
 
 map.nodes[64602340] = Safari.DesertSpider({
     pois = {
@@ -102,7 +89,7 @@ map.nodes[64602340] = Safari.DesertSpider({
             78802140, 80201720
         })
     }
-}) -- Desert Spider
+}) 
 
 map.nodes[49402840] = Safari.GoldBeetle({
     pois = {
@@ -118,7 +105,7 @@ map.nodes[49402840] = Safari.GoldBeetle({
             59805740, 61604540
         })
     }
-}) -- Gold Beetle
+}) 
 
 map.nodes[48602580] = Safari.Rattlesnake({
     pois = {
@@ -152,7 +139,7 @@ map.nodes[48602580] = Safari.Rattlesnake({
             70005320, 70605020, 71004580
         })
     }
-}) -- Rattlesnake
+}) 
 
 map.nodes[50002640] = Safari.SandKitten({
     pois = {
@@ -161,7 +148,7 @@ map.nodes[50002640] = Safari.SandKitten({
             50002640, 51203820, 51402680, 53002600
         })
     }
-}) -- Sand Kitten
+}) 
 
 map.nodes[54803980] = Safari.SeaGull({
     pois = {
@@ -172,7 +159,7 @@ map.nodes[54803980] = Safari.SeaGull({
             71204560, 71404540
         })
     }
-}) -- Sea Gull
+}) 
 
 map.nodes[35004440] = Safari.SilithidHatchling({
     pois = {
@@ -198,7 +185,7 @@ map.nodes[35004440] = Safari.SilithidHatchling({
             57606640, 57806660, 58006460
         })
     }
-}) -- Silithid Hatchling
+}) 
 
 map.nodes[48405160] = Safari.Stinkbug({
     pois = {
@@ -235,7 +222,7 @@ map.nodes[48405160] = Safari.Stinkbug({
             69204340, 69604200, 71005000, 71204520, 72004940
         })
     }
-}) -- Stinkbug
+}) 
 
 map.nodes[49803080] = Safari.StripeTailedScorpid({
     pois = {
@@ -259,7 +246,7 @@ map.nodes[49803080] = Safari.StripeTailedScorpid({
             65804200, 67205540, 69805320, 70204300
         })
     }
-}) -- Stripe-Tailed Scorpid
+}) 
 
 map.nodes[48408580] = ns.node.ScavengerPool(3876)
 map.nodes[50609140] = ns.node.ScavengerPool(3876)

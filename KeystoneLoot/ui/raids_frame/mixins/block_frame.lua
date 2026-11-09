@@ -34,11 +34,11 @@ function KeystoneLootRaidBlockMixin:SetRaid(raid)
     end
 
     local height = 0;
-    height = height + 4;                    -- space above container for title
-    height = height + 4;                    -- container padding top
-    height = height + (numBosses * 54) - 1; -- entries (last has no bottom divider)
-    height = height + 4;                    -- container padding bottom
-    height = height + 24;                   -- space below container
+    height = height + 4;                    
+    height = height + 4;                    
+    height = height + (numBosses * 54) - 1; 
+    height = height + 4;                    
+    height = height + 24;                   
 
     self:SetHeight(height);
     self.Container:Layout();

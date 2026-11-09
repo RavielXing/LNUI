@@ -1,22 +1,12 @@
----@class AbstractFramework
 local AF = select(2, ...)
 
----------------------------------------------------------------------
---    ___     _          ___
---   / __|___| |___ _ _ / __|  _ _ ___ _____
---  | (__/ _ \ / _ \ '_| (_| || | '_\ V / -_)
---   \___\___/_\___/_|  \___\_,_|_|  \_/\___|
---
----------------------------------------------------------------------
 local tinsert, tremove, tsort = table.insert, table.remove, table.sort
 local cos, PI = math.cos, math.pi
 local type, next, wipe = type, next, wipe
 local UnpackColor = AF.UnpackColor
 
----@class AF_ColorCurve
 local AF_ColorCurveMixin = {}
 
----@return AF_ColorCurve
 function AF.CreateColorCurve()
     local curve = CreateFromMixins(AF_ColorCurveMixin)
     curve:Init()
@@ -55,20 +45,16 @@ local function AddPoint(self, x, y, skipSort)
     end
 end
 
----@param x number
----@param y string|table "colorName" or {r, g, b, a}
 function AF_ColorCurveMixin:AddPoint(x, y)
     AddPoint(self, x, y)
 end
 
----@param index number
 function AF_ColorCurveMixin:RemovePoint(index)
     if self.points[index] then
         tremove(self.points, index)
     end
 end
 
----@param points table {{x, y}, ...}
 function AF_ColorCurveMixin:SetPoints(points)
     wipe(self.points)
     for _, point in next, points do
@@ -81,17 +67,14 @@ function AF_ColorCurveMixin:ClearPoints()
     wipe(self.points)
 end
 
----@return table
 function AF_ColorCurveMixin:GetPoints()
     return self.points
 end
 
----@return number
 function AF_ColorCurveMixin:GetPointCount()
     return #self.points
 end
 
--- Linear interpolation
 local function EvaluateLinear(self, x)
     local points = self.points
     local n = #points
@@ -141,7 +124,6 @@ local function EvaluateLinear(self, x)
     return result
 end
 
--- Step interpolation (no interpolation)
 local function EvaluateStep(self, x)
     local points = self.points
     local n = #points
@@ -181,7 +163,6 @@ local function EvaluateStep(self, x)
     return result
 end
 
--- Cosine interpolation
 local function EvaluateCosine(self, x)
     local points = self.points
     local n = #points
@@ -218,7 +199,6 @@ local function EvaluateCosine(self, x)
 
         if x >= p1.x and x <= p2.x then
             local t = (x - p1.x) / (p2.x - p1.x)
-            -- Cosine smoothing: t = (1 - cos(t * π)) / 2
             local smoothT = (1 - cos(t * PI)) / 2
             local a1, a2 = p1.a or 1, p2.a or 1
             result[1] = p1.r + (p2.r - p1.r) * smoothT
@@ -233,7 +213,6 @@ local function EvaluateCosine(self, x)
     return result
 end
 
--- Cubic interpolation (Catmull-Rom spline)
 local function EvaluateCubic(self, x)
     local points = self.points
     local n = #points
@@ -248,7 +227,6 @@ local function EvaluateCubic(self, x)
     local first = points[1]
 
     if n < 4 then
-        -- Fall back to cosine interpolation
         return EvaluateCosine(self, x)
     end
 
@@ -276,7 +254,6 @@ local function EvaluateCubic(self, x)
             local t2 = t * t
             local t3 = t2 * t
 
-            -- Catmull-Rom spline coefficients
             local c0 = -0.5 * t3 + t2 - 0.5 * t
             local c1 = 1.5 * t3 - 2.5 * t2 + 1
             local c2 = -1.5 * t3 + 2 * t2 + 0.5 * t
@@ -291,7 +268,6 @@ local function EvaluateCubic(self, x)
         end
     end
 
-    -- Fall back to linear for edge segments
     return EvaluateLinear(self, x)
 end
 
@@ -302,7 +278,6 @@ local evaluateFunctions = {
     cubic = EvaluateCubic,
 }
 
----@param curveType "linear"|"step"|"cosine"|"cubic"
 function AF_ColorCurveMixin:SetType(curveType)
     curveType = curveType and curveType:lower() or "linear"
     local evaluateFunc = evaluateFunctions[curveType]
@@ -312,22 +287,14 @@ function AF_ColorCurveMixin:SetType(curveType)
     end
 end
 
----@return string curveType
 function AF_ColorCurveMixin:GetType()
     return self.type or "linear"
 end
 
----@param x number
----@return number r
----@return number g
----@return number b
 function AF_ColorCurveMixin:EvaluateUnpacked(x)
     return UnpackColor(self:Evaluate(x))
 end
 
----------------------------------------------------------------------
--- Blizzard Curve
----------------------------------------------------------------------
 if C_CurveUtil then
     local CreateCurve = C_CurveUtil.CreateCurve
     local CreateColorCurve = C_CurveUtil.CreateColorCurve
@@ -340,8 +307,6 @@ if C_CurveUtil then
         return LuaCurveType[AF.UpperFirst(curveType)] or LuaCurveType.Linear
     end
 
-    ---@param points table {{position:number, color:string|table}, ...}
-    ---@param curveType "linear"|"step"|"cosine"|"cubic"|nil
     function AF.CreateBlizzardColorCurve(points, curveType)
         local curve = CreateColorCurve()
 

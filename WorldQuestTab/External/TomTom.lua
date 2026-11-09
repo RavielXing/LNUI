@@ -110,22 +110,21 @@ end
 
 function TomTomExternal:OnLoad()
 	local settings = self.activeSettings;
-	-- Add options to settings menu
 	do
 		local category = self:GenerateSettingsCategory();
 
-		do -- Enable
+		do 
 			self:GenerateEnableSetting(category, "useTomTom");
 		end
 
-		do -- Auto Arrow
+		do 
 			local data = category:AddCheckbox("TOMTOM_AUTO_ARROW", _L:Get("TOMTOM_AUTO_ARROW"), _L:Get("TOMTOM_AUTO_ARROW_TT"));
 			data:SetGetValueFunction(function() return settings.TomTomAutoArrow; end);
 			data:SetValueChangedFunction(function(value) settings.TomTomAutoArrow = value; end);
 			data:SetIsDisabledFunction(function() return not settings.useTomTom; end);
 		end
 
-		do -- Click Arrow
+		do 
 			local data = category:AddCheckbox("TOMTOM_CLICK_ ARROW", _L:Get("TOMTOM_CLICK_ARROW"), _L:Get("TOMTOM_CLICK_ARROW_TT"));
 			data:SetGetValueFunction(function() return settings.TomTomArrowOnClick; end);
 			data:SetValueChangedFunction(function(value)
@@ -138,7 +137,6 @@ function TomTomExternal:OnLoad()
 		end
 	end
 
-	-- Add option to quest right click
 	Menu.ModifyMenu("WQT_QUEST_CONTEXTMENU", self:CreateEnabledCheckCall(ModifyContextMenu, "useTomTom"));
 	WQT_CallbackRegistry:RegisterCallback("WQT.QuestWatchChanged", self:CreateEnabledCheckCall(OnQuestWatchChanged, "useTomTom"), self);
 	WQT_CallbackRegistry:RegisterCallback("WQT.RegisterdEventTriggered", self:CreateEnabledCheckCall(OnEventTriggered, "useTomTom"), self);

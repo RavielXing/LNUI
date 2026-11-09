@@ -62,7 +62,6 @@ end
 local function fetchallSpells()
    local spells = {}
 
-   --highest spellID is almost 400 000 as of 10.0.0.
    local i = 1
    local notFound = 0
    repeat
@@ -107,7 +106,6 @@ function iconSelectorFrameMixin:OnShow()
 	local function OnIconSelected(selectionIndex, iconID)
 		self.BorderBox.SelectedIconArea.SelectedIconButton:SetIconTexture(iconID);
 
-		-- Index is not yet set, but we know if an icon in IconSelector was selected it was in the list, so set directly.
 
 		if self.BorderBox.SelectedIconArea.SelectedIconButton.SelectedTexture then
 			self.BorderBox.SelectedIconArea.SelectedIconButton.SelectedTexture:SetShown(false);
@@ -132,7 +130,6 @@ function iconSelectorFrameMixin:RefreshIconDataProvider(inputText)
 
 	self.iconDataProvider = CreateIndexRangeDataProvider(#dataProviderTable)
 	self:Update()
-	--view:SetDataProvider(self.iconDataProvider)
 end
 
 function iconSelectorFrameMixin:GetNumIcons()
@@ -144,7 +141,6 @@ function iconSelectorFrameMixin:GetIconByIndex(index)
 end
 
 function iconSelectorFrameMixin:Update()
-	-- Determine whether we're selecting a new icon or we are changing one
 	if selectedIconId then
 		local selectionIndex = findSelectionIndexByIconId(selectedIconId)
 		if selectionIndex then
@@ -159,9 +155,6 @@ function iconSelectorFrameMixin:Update()
 	self.IconSelector:ScrollToSelectedIndex();
 
 
-	-- if self.BorderBox.SelectedIconArea.SelectedIconButton.SetSelectedTexture then
-	-- 	self.BorderBox.SelectedIconArea.SelectedIconButton:SetSelectedTexture();
-	-- end
 
 	self:SetSelectedIconText();
 end
@@ -204,7 +197,7 @@ local function filterBySpellId(spellID)
 			oneFound = true
 		end
 	end
-	if not oneFound then --check if this spell really doesnt exist, we might have entered "early" out of fetchallSpells()
+	if not oneFound then 
 		local spellInfo = parseSpellInfo(spellID)
 		if spellInfo then
 			table.insert(filteredSpells, spellInfo)
@@ -218,7 +211,6 @@ function iconSelectorFrameMixin:InputChanged(inputFrame)
 	local text
 	local inputText =  inputFrame:GetText()
 	if inputText then
-		--check if its a number / spellID
 		local number = tonumber(inputText)
 		if number then
 			filterBySpellId(number)
@@ -246,8 +238,6 @@ function LibSpellIconSelector:Show(iconId, onApply)
 				frame.BorderBox.IconTypeDropDown.SetShown = function(self) return end
 			end
 		else
-			-- use the backported templates and mixins
-			--frame = CreateFrame("frame", nil, UIParent, "BackportedIconSelectorPopupFrameTemplate")
 			frame = Data.Templates.IconSelectorPopupFrameTemplate(UIParent)
 			if frame.OnEvent then
 				frame:SetScript("OnEvent", frame.OnEvent)

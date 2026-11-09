@@ -1,5 +1,4 @@
 local addonName, privateTable = ...
--- lua throws except if no locale provided. 
 local replaceTable = {
 		["enUS"]=true,
 		["enGB"]=true,
@@ -40,8 +39,8 @@ privateTable.L = setmetatable({
 	["lootTypeNeed"]="loot by parameters",
 	
 	["tournamentLabel"]="Argent Tournament",
-	["tournamentWrit"]="Champion's Writ", -- 46114
-	["tournamentPurse"]="Champion's Purse",  -- 45724
+	["tournamentWrit"]="Champion's Writ",
+	["tournamentPurse"]="Champion's Purse",
 	
 	["DarkmoonTeleLabel"]="Darkmoon: teleport to the cannon",
 	["ToDarkmoonLabel"]="Darkmoon: teleport to island",
@@ -84,14 +83,11 @@ privateTable.L = setmetatable({
 	{__index = function(table, index) return index end})
 	
 privateTable.L.quests = {
--- Steamwheedle Cartel
 ['Making Amends']={item="Runecloth", amount=40, currency=false},
 ['War at Sea']={item="Mageweave Cloth", amount=40, currency=false},
 ['Traitor to the Bloodsail']={item="Silk Cloth", amount=40, currency=false},
 ['Mending Old Wounds']={item="Linen Cloth", amount=40, currency=false},
--- AV both fractions
 ['Empty Stables']={donotaccept=true},
--- Alliance AV Quests
 ['Crystal Cluster']={donotaccept=true},
 ['Ivus the Forest Lord']={donotaccept=true},
 ["Call of Air - Ichman's Fleet"]={donotaccept=true},
@@ -100,7 +96,6 @@ privateTable.L.quests = {
 ['Armor Scraps']={donotaccept=true},
 ['More Armor Scraps']={donotaccept=true},
 ['Ram Riding Harnesses']={donotaccept=true},
--- Horde AV Quests
 ['A Gallon of Blood']={donotaccept=true},
 ['Lokholar the Ice Lord']={donotaccept=true},
 ["Call of Air - Guse's Fleet"]={donotaccept=true},
@@ -109,14 +104,11 @@ privateTable.L.quests = {
 ['Enemy Booty']={donotaccept=true},
 ['More Booty!']={donotaccept=true},
 ['Ram Hide Harnesses']={donotaccept=true},
--- Timbermaw Quests
 ['Feathers for Grazle']={item="Deadwood Headdress Feather", amount=5, currency=false},
 ['Feathers for Nafien']={item="Deadwood Headdress Feather", amount=5, currency=false},
 ['More Beads for Salfa']={item="Winterfall Spirit Beads", amount=5, currency=false},
--- Cenarion
 ['Encrypted Twilight Texts']={item="Encrypted Twilight Text", amount=10, currency=false},
 ['Still Believing']={item="Encrypted Twilight Text", amount=10, currency=false},
--- Thorium Brotherhood
 ['Favor Amongst the Brotherhood, Blood of the Mountain']={item="Blood of the Mountain", amount=1, currency=false},
 ['Favor Amongst the Brotherhood, Core Leather']={item="Core Leather", amount=2, currency=false},
 ['Favor Amongst the Brotherhood, Dark Iron Ore']={item="Dark Iron Ore", amount=10, currency=false},
@@ -125,7 +117,6 @@ privateTable.L.quests = {
 ['Gaining Acceptance']={item="Dark Iron Residue", amount=4, currency=false},
 ['Gaining Even More Acceptance']={item="Dark Iron Residue", amount=100, currency=false},
 
--- Fiona's Caravan
 ["Argus' Journal"]={donotaccept=true},
 ["Beezil's Cog"]={donotaccept=true},
 ["Fiona's Lucky Charm"]={donotaccept=true},
@@ -135,32 +126,26 @@ privateTable.L.quests = {
 ["Tarenar's Talisman"]={donotaccept=true},
 ["Vex'tul's Armbands"]={donotaccept=true},
 
---[[Burning Crusade]]--
---Lower City
+
 ["More Feathers"]={item="Arakkoa Feather", amount=30, currency=false},
---Aldor
 ["More Marks of Kil'jaeden"]={item="Mark of Kil'jaeden", amount=10, currency=false},
 ["More Marks of Sargeras"]={item="Mark of Sargeras", amount=10, currency=false},
 ["Fel Armaments"]={item="Fel Armaments", amount=10, currency=false},
 ["Single Mark of Kil'jaeden"]={item="Mark of Kil'jaeden", amount=1, currency=false},
 ["Single Mark of Sargeras"]={item="Mark of Sargeras", amount=1, currency=false},
 ["More Venom Sacs"]={item="Dreadfang Venom Sac", amount=8, currency=false},
---Scryer
 ["More Firewing Signets"]={item="Firewing Signet", amount=10, currency=false},
 ["More Sunfury Signets"]={item="Sunfury Signet", amount=10, currency=false},
 ["Arcane Tomes"]={item="Arcane Tome", amount=1, currency=false},
 ["Single Firewing Signet"]={item="Firewing Signet", amount=1, currency=false},
 ["Single Sunfury Signet"]={item="Sunfury Signet", amount=1, currency=false},
 ["More Basilisk Eyes"]={item="Dampscale Basilisk Eye", amount=8, currency=false},
---Skettis
 ["More Shadow Dust"]={item="Shadow Dust", amount=6, currency=false},
---SporeGar
 ["Bring Me Another Shrubbery!"]={item="Sanguine Hibiscus", amount=5, currency=false},
 ["More Fertile Spores"]={item="Fertile Spores", amount=6, currency=false},
 ["More Glowcaps"]={item="Glowcap", amount=10, currency=false},
 ["More Spore Sacs"]={item="Mature Spore Sac", amount=10, currency=false},
 ["More Tendrils!"]={item="Bog Lord Tendril", amount=6, currency=false},
--- Halaa
 ["Oshu'gun Crystal Powder"]={item="Oshu'gun Crystal Powder Sample", amount=10, currency=false},
 
 ["Hodir's Tribute"]={item="Relic of Ulduar", amount=10, currency=false},
@@ -171,7 +156,6 @@ privateTable.L.quests = {
 ["Into the Fire"]={donotaccept=true},
 ["The Forlorn Spire"]={donotaccept=true},
 ["Fun for the Little Ones"] = {item=393, amount=15, currency=true},
---MoP
 ["Seeds of Fear"]={item="Dread Amber Shards", amount=5, currency=false},
 ["A Dish for Jogu"]={item="Sauteed Carrots", amount=5, currency=false},
 
@@ -185,7 +169,6 @@ privateTable.L.quests = {
 ["A Dish for Sho"]={item="Eternal Blossom Fish", amount=5, currency=false},
 ["A Dish for Tina"]={item="Fire Spirit Salmon", amount=5, currency=false},
 ["Replenishing the Pantry"]={item="Bundle of Groceries", amount=1, currency=false},
---MOP timeless Island
 ['Great Turtle Meat']={item="Great Turtle Meat", amount=1, currency=false},
 ['Heavy Yak Flank']={item="Heavy Yak Flank", amount=1, currency=false},
 ['Meaty Crane Leg']={item="Meaty Crane Leg", amount=1, currency=false},
@@ -195,7 +178,6 @@ privateTable.L.quests = {
 }
 
 privateTable.L.ignoreList = {
---MOP Tillers
 ["A Marsh Lily for"]="",
 ["A Lovely Apple for"]="",
 ["A Jade Cat for"]="",

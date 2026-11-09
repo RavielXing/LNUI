@@ -27,7 +27,6 @@ end
 function ADDON.Api:GetMountLink(spellId)
     local link = C_MountJournal.GetMountLink(spellId)
     if not link or strlen(link) > 400 then
-        -- fallback for broken links (https://github.com/Stanzilla/WoWUIBugs/issues/699)
         return C_Spell.GetSpellLink(spellId)
     end
 
@@ -40,7 +39,6 @@ function ADDON.Api:PickupByID(mountId, ...)
     end
 end
 
---region favorites
 function ADDON.Api:HasFavorites()
     local _, _, favorites = ADDON.Api:GetFavoriteProfile()
     return #favorites > 0
@@ -97,7 +95,6 @@ function ADDON.Api:SetBulkIsFavorites(filteredProvider, inclusive)
             mountIdsToAdd[mountId] = nil
             index = index + 1
         elseif inclusive then
-            -- skip remove
             index = index + 1
         else
             tUnorderedRemove(profileMounts, index)
@@ -136,7 +133,6 @@ function ADDON.Api:RemoveFavoriteProfile(index)
         end
 
         ADDON.settings.favorites.profiles[index] = nil
-        -- cleanup all assignments
         for guid, profileIndex in pairs(ADDON.settings.favorites.assignments) do
             if profileIndex == index then
                 ADDON.settings.favorites.assignments[guid] = 1
@@ -144,7 +140,6 @@ function ADDON.Api:RemoveFavoriteProfile(index)
         end
     end
 end
---endregion
 
 local selectedCreature
 function ADDON.Api:SetSelected(selectedMountID, selectedVariation)
@@ -163,7 +158,7 @@ end
 function ADDON.Api:IsDynamicFlight()
     if C_MountJournal.IsDragonridingUnlocked() then
         local iconId = C_Spell.GetSpellTexture(C_MountJournal.GetDynamicFlightModeSpellID())
-        return iconId == 5142725 -- ability_dragonriding_dynamicflight01
+        return iconId == 5142725 
     end
 
     return false
@@ -198,7 +193,6 @@ function ADDON.Api:GetDataProvider()
 end
 
 ADDON.Events:RegisterCallback("OnJournalLoaded", function()
-    -- setup hooks
     hooksecurefunc("MountJournal_SelectByMountID", function(mountId)
         ADDON.Api:SetSelected(mountId)
     end)

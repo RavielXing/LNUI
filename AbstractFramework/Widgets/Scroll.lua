@@ -1,4 +1,3 @@
----@class AbstractFramework
 local AF = select(2, ...)
 
 local select, abs, max, ceil = select, abs, max, ceil
@@ -9,9 +8,6 @@ local IsShiftKeyDown = IsShiftKeyDown
 
 local MIN_SCROLL_THUMB_HEIGHT = 20
 
----------------------------------------------------------------------
--- shared
----------------------------------------------------------------------
 local function ScorllThumb_OnEnter(self)
     self:SetBackdropColor(self.r, self.g, self.b, 0.9)
 end
@@ -36,23 +32,16 @@ local function UpdateScrollFrameAnchor(self)
     end
 end
 
----------------------------------------------------------------------
--- scroll frame
----------------------------------------------------------------------
----@class AF_ScrollFrame:AF_BorderedFrame
 local AF_ScrollFrameMixin = {}
 
--- reset scrollContent height (reset scroll range)
 function AF_ScrollFrameMixin:ResetHeight()
     AF.SetHeight(self.scrollContent, 1)
 end
 
--- reset scroll to top
 function AF_ScrollFrameMixin:ResetScroll()
     self.scrollFrame:SetVerticalScroll(0)
 end
 
--- NOTE: GetVerticalScrollRange can be wrong if not visible
 function AF_ScrollFrameMixin:GetVerticalScrollRange()
     local range = self.scrollContent:GetHeight() - self.scrollFrame:GetHeight()
     return range > 0 and range or 0
@@ -76,7 +65,6 @@ local function ScrollFrame_UpdateScrollThumb(scrollFrame)
     end
 end
 
----@private for mouse wheel
 function AF_ScrollFrameMixin:VerticalScroll(step)
     local scroll = self.scrollFrame:GetVerticalScroll() + step
     if scroll <= 0 then
@@ -94,8 +82,6 @@ function AF_ScrollFrameMixin:ScrollToBottom()
     self.scrollFrame:SetVerticalScroll(self:GetVerticalScrollRange())
 end
 
----@param height number
----@param useRawValue? boolean if true, set height directly, otherwise use AF.SetHeight
 function AF_ScrollFrameMixin:SetContentHeight(height, useRawValue, skipScrollReset)
     if useRawValue then
         self.scrollContent:SetHeight(height)
@@ -107,14 +93,11 @@ function AF_ScrollFrameMixin:SetContentHeight(height, useRawValue, skipScrollRes
     end
 end
 
----@param heights table heights of each item
----@param spacing number spacing between items
 function AF_ScrollFrameMixin:SetContentHeights(heights, spacing)
     AF.SetScrollContentHeight(self.scrollContent, heights, spacing)
     self:ResetScroll()
 end
 
----@param step number default is 50
 function AF_ScrollFrameMixin:SetScrollStep(step)
     self.step = step or 50
 end
@@ -142,8 +125,6 @@ function AF_ScrollFrameMixin:Reset()
 end
 
 function AF_ScrollFrameMixin:UpdatePixels()
-    -- scrollBar / scrollThumb / children already AddToPixelUpdater_OnShow
-    --! scrollParent's UpdatePixels is Overrided here
     AF.ReSize(self)
     AF.RePoint(self)
     AF.ReBorder(self)
@@ -151,10 +132,9 @@ function AF_ScrollFrameMixin:UpdatePixels()
     AF.RePoint(self.scrollFrame)
     AF.ReBorder(self.scrollFrame)
 
-    AF.ReSize(self.scrollContent) -- SetListHeight
+    AF.ReSize(self.scrollContent) 
     self.scrollContent:SetWidth(self.scrollFrame:GetWidth())
 
-    -- reset scroll
     self:ResetScroll()
 end
 
@@ -164,36 +144,24 @@ function AF_ScrollFrameMixin:DisableScrollFrameReanchor(disabled)
 end
 
 local function ScrollContent_OnSizeChanged(scrollContent)
-    -- check if it can scroll
-    -- DO NOT USE OnScrollRangeChanged to check whether it can scroll.
-    -- "invisible" widgets should be hidden, then the scroll range is NOT accurate!
-    -- scrollFrame:SetScript("OnScrollRangeChanged", function(self, xOffset, yOffset) end)
 
     local scrollFrame = scrollContent:GetParent()
     local scrollParent = scrollFrame:GetParent()
     local scrollBar = scrollParent.scrollBar
     local scrollThumb = scrollParent.scrollThumb
 
-    -- set thumb height (%)
     local p = scrollFrame:GetHeight() / scrollContent:GetHeight()
     p = tonumber(string.format("%.3f", p))
-    if p < 1 then -- can scroll
+    if p < 1 then 
         local height = max(scrollBar:GetHeight() * p, MIN_SCROLL_THUMB_HEIGHT)
 
-        -- NOTE: prevent a visual issue
-        -- if height > scrollBar:GetHeight() - abs(select(5, scrollThumb:GetPoint())) then
-        --     scrollThumb:SetPoint("TOP", 0, -(scrollBar:GetHeight() - height))
-        -- end
 
         scrollThumb:SetHeight(height)
         ScrollFrame_UpdateScrollThumb(scrollFrame)
 
-        -- space for scrollBar
-        -- AF.SetPoint(scrollFrame, "BOTTOMRIGHT", -7, 0)
         scrollBar:Show()
-        scrollParent:SetScroll(scrollFrame:GetVerticalScroll()) -- re-check scroll position
+        scrollParent:SetScroll(scrollFrame:GetVerticalScroll()) 
     else
-        -- AF.SetPoint(scrollFrame, "BOTTOMRIGHT")
         scrollBar:Hide()
         scrollParent:SetScroll(0)
     end
@@ -202,15 +170,12 @@ local function ScrollContent_OnSizeChanged(scrollContent)
 end
 
 local function ScrollFrame_OnSizeChanged(scrollFrame)
-    -- update scrollContent width
     local scrollContent = scrollFrame:GetScrollChild()
     local oldWidth = scrollContent:GetWidth()
     local newWidth = scrollFrame:GetWidth()
     if AF.ApproxEqual(oldWidth, newWidth, 0.01) then
-        -- height changed
         ScrollContent_OnSizeChanged(scrollContent)
     else
-        -- width changed
         scrollContent:SetWidth(newWidth)
     end
 end
@@ -222,27 +187,21 @@ local function ScrollThumb_OnMouseDown(scrollThumb, button)
     local scrollFrame = scrollParent.scrollFrame
     local scrollBar = scrollParent.scrollBar
 
-    -- scrollFrame:SetScript("OnVerticalScroll", nil) -- disable OnVerticalScroll
 
     local offsetY = select(5, scrollThumb:GetPoint(1))
-    local mouseY = select(2, GetCursorPosition()) -- https://warcraft.wiki.gg/wiki/API_GetCursorPosition
+    local mouseY = select(2, GetCursorPosition()) 
     local scale = scrollThumb:GetEffectiveScale()
-    -- local currentScroll = scrollFrame:GetVerticalScroll()
     local maxOffsetY = scrollBar:GetHeight() - scrollThumb:GetHeight()
 
     scrollThumb:SetScript("OnUpdate", function(self)
         local newMouseY = select(2, GetCursorPosition())
-        ------------------ y offset before dragging + mouse offset
         local newOffsetY = offsetY + (newMouseY - mouseY) / scale
 
-        if newOffsetY >= 0 then -- top
-            -- AF.SetPoint(self, "TOP")
+        if newOffsetY >= 0 then 
             newOffsetY = 0
-        elseif -newOffsetY >= maxOffsetY then -- bottom
-            -- AF.SetPoint(self, "TOP", 0, -maxOffsetY)
+        elseif -newOffsetY >= maxOffsetY then 
             newOffsetY = -maxOffsetY
         else
-            -- AF.SetPoint(self, "TOP", 0, newOffsetY)
         end
 
         local vs = (-newOffsetY / maxOffsetY) * scrollParent:GetVerticalScrollRange()
@@ -251,20 +210,17 @@ local function ScrollThumb_OnMouseDown(scrollThumb, button)
 end
 
 local function ScrollThumb_OnMouseUp(scrollThumb)
-    -- local scrollFrame = scrollThumb:GetParent():GetParent().scrollFrame
-    -- scrollFrame:SetScript("OnVerticalScroll", ScrollFrame_OnVerticalScroll) -- enable OnVerticalScroll
     scrollThumb:SetScript("OnUpdate", nil)
 end
 
 local function ScrollParent_OnMouseWheel(self, delta)
-    if delta == 1 then -- scroll up
+    if delta == 1 then 
         self:VerticalScroll(AF.ConvertPixelsForRegion(-self.step, self))
-    elseif delta == -1 then -- scroll down
+    elseif delta == -1 then 
         self:VerticalScroll(AF.ConvertPixelsForRegion(self.step, self))
     end
 end
 
----@private for ScrollEditBox
 function AF_ScrollFrameMixin:EnableScroll(enabled)
     if enabled then
         self:EnableMouseWheel(true)
@@ -273,50 +229,35 @@ function AF_ScrollFrameMixin:EnableScroll(enabled)
     end
 end
 
----@param parent Frame
----@param name? string
----@param width? number
----@param height? number
----@param color? string|table
----@param borderColor? string|table
----@return AF_ScrollFrame scrollParent
 function AF.CreateScrollFrame(parent, name, width, height, color, borderColor)
     local scrollParent = AF.CreateBorderedFrame(parent, name, width, height, color, borderColor)
 
     scrollParent.accentColor = AF.GetAddonAccentColorName()
 
-    -- scrollFrame (which actually scrolls)
     local scrollFrame = CreateFrame("ScrollFrame", nil, scrollParent, "BackdropTemplate")
     scrollParent.scrollFrame = scrollFrame
     AF.SetPoint(scrollFrame, "TOPLEFT")
     AF.SetPoint(scrollFrame, "BOTTOMRIGHT")
 
-    -- scrollContent
     local scrollContent = CreateFrame("Frame", nil, scrollFrame)
     scrollParent.scrollContent = scrollContent
     scrollContent:SetHeight(1)
     scrollContent:SetWidth(scrollFrame:GetWidth())
     scrollFrame:SetScrollChild(scrollContent)
 
-    -- for debugging
-    -- local tex = scrollContent:CreateTexture(nil, "ARTWORK")
-    -- tex:SetAllPoints(scrollContent)
-    -- tex:SetColorTexture(0, 1, 0, 0.5)
 
-    -- scrollBar
     local scrollBar = AF.CreateBorderedFrame(scrollParent, nil, 5, nil, color, borderColor)
     scrollParent.scrollBar = scrollBar
     AF.SetPoint(scrollBar, "TOPRIGHT")
     AF.SetPoint(scrollBar, "BOTTOMRIGHT")
     scrollBar:Hide()
 
-    -- scrollBar thumb
     local scrollThumb = AF.CreateBorderedFrame(scrollBar, nil, 5, nil, AF.GetColorTable(scrollParent.accentColor, 0.8))
     scrollParent.scrollThumb = scrollThumb
     AF.SetPoint(scrollThumb, "TOP")
     scrollThumb:EnableMouse(true)
     scrollThumb:SetMovable(true)
-    scrollThumb:SetHitRectInsets(-5, -5, 0, 0) -- Frame:SetHitRectInsets(left, right, top, bottom)
+    scrollThumb:SetHitRectInsets(-5, -5, 0, 0) 
 
     scrollThumb.r, scrollThumb.g, scrollThumb.b = AF.GetColorRGB(scrollParent.accentColor)
     scrollThumb:SetScript("OnEnter", ScorllThumb_OnEnter)
@@ -328,11 +269,9 @@ function AF.CreateScrollFrame(parent, name, width, height, color, borderColor)
     scrollFrame:SetScript("OnVerticalScroll", ScrollFrame_UpdateScrollThumb)
     scrollContent:SetScript("OnSizeChanged", ScrollContent_OnSizeChanged)
 
-    -- dragging and scrolling
     scrollThumb:SetScript("OnMouseDown", ScrollThumb_OnMouseDown)
     scrollThumb:SetScript("OnMouseUp", ScrollThumb_OnMouseUp)
 
-    -- enable mouse wheel scroll
     scrollParent:SetScrollStep()
     scrollParent:EnableMouseWheel(true)
     scrollParent:SetScript("OnMouseWheel", ScrollParent_OnMouseWheel)
@@ -342,14 +281,11 @@ function AF.CreateScrollFrame(parent, name, width, height, color, borderColor)
     return scrollParent
 end
 
----------------------------------------------------------------------
--- ScrollListGrid shared
----------------------------------------------------------------------
 local function ScrollRoot_OnMouseWheel(self, delta)
     if not self:CanScroll() then return end
-    if delta == 1 then -- scroll up
+    if delta == 1 then 
         self:SetScroll(self:GetScroll() - self.step)
-    elseif delta == -1 then -- scroll down
+    elseif delta == -1 then 
         self:SetScroll(self:GetScroll() + self.step)
     end
 end
@@ -359,7 +295,7 @@ local function ScrollRoot_OnMouseDown(self, button)
 
     local scale = self:GetEffectiveScale()
     local offsetY = select(5, self:GetPoint(1))
-    local mouseY = select(2, GetCursorPosition()) / scale -- https://warcraft.wiki.gg/wiki/API_GetCursorPosition
+    local mouseY = select(2, GetCursorPosition()) / scale 
 
     self:SetScript("OnUpdate", function(self)
         local newMouseY = select(2, GetCursorPosition()) / scale
@@ -368,19 +304,16 @@ local function ScrollRoot_OnMouseDown(self, button)
 
         local newOffsetY = offsetY + mouseOffset
 
-        -- top ------------------------------
         if newOffsetY >= 0 then
             if self.root:GetScroll() ~= 1 then
                 self.root:SetScroll(1)
             end
 
-        -- bottom ---------------------------
         elseif (-newOffsetY) + self:GetHeight() >= self.root.scrollBar:GetHeight() then
             if self.root:GetScroll() ~= self.root:GetScrollRange() + 1 then
                 self.root:SetScroll(self.root:GetScrollRange() + 1)
             end
 
-        -- scroll ---------------------------
         else
             local threshold = (self.root.scrollBar:GetHeight() - self:GetHeight()) / self.root:GetScrollRange()
             local targetIndex = Round(abs(newOffsetY) / threshold)
@@ -397,13 +330,8 @@ local function ScrollRoot_OnMouseUp(self)
 end
 
 
----------------------------------------------------------------------
--- scroll list
----------------------------------------------------------------------
----@class AF_ScrollList:AF_BorderedFrame
 local AF_ScrollListMixin = {}
 
----@private
 function AF_ScrollListMixin:UpdateSlotSize()
     for i = 1, self.slotNum do
         if self.slotHeight then
@@ -415,7 +343,6 @@ function AF_ScrollListMixin:UpdateSlotSize()
     end
 end
 
----@private
 function AF_ScrollListMixin:UpdateSlots()
     for i = 1, self.slotNum do
         if not self.slots[i] then
@@ -452,7 +379,6 @@ function AF_ScrollListMixin:UpdateSlots()
         end)
     end
 
-    -- hide unused slots
     for i = self.slotNum + 1, #self.slots do
         self.slots[i]:Hide()
         if self.slots[i].widget then
@@ -487,10 +413,6 @@ local function ScrollList_UpdateScrollBar(self)
     UpdateSlotFrameAnchor(self)
 end
 
---- this method cannot be used together with SetWidgetPool/SetupButtonGroup
---- load and scroll to the first item
----@param widgets table
----@param scrollTo number|nil index to scroll to, default is 1
 function AF_ScrollListMixin:SetWidgets(widgets, scrollTo)
     self.mode = "pre_created"
 
@@ -507,22 +429,15 @@ function AF_ScrollListMixin:SetWidgets(widgets, scrollTo)
     self:SetScroll(scrollTo or 1)
 end
 
---- this method cannot be used together with SetWidgets/SetupButtonGroup
----@param pool ObjectPool list will use widget:Load(value) to update widget
 function AF_ScrollListMixin:SetWidgetPool(pool)
     self.mode = "pool_based"
     self.pool = pool
 end
 
--- for button_group
 local function IdToIndexProcessor(k, v)
     return v.id or v.text, k
 end
 
---- this method is only for SetWidgetPool/SetupButtonGroup
---- load and scroll to the first item
----@param data table Keys must be consecutive integers starting from 1; each value will be used for widget:Load(value)
----@param scrollTo number|nil index to scroll to, default is 1
 function AF_ScrollListMixin:SetData(data, scrollTo)
     assert(self.pool, "AF_ScrollList:SetData requires a widget pool. Call SetWidgetPool/SetupButtonGroup first.")
 
@@ -544,14 +459,12 @@ function AF_ScrollListMixin:SetData(data, scrollTo)
     self:SetScroll(scrollTo or 1)
 end
 
--- reset
 function AF_ScrollListMixin:Reset()
     self.widgets = {}
     self.widgetNum = 0
 
     if not self.mode then return end
 
-    -- hide slot widgets
     if self.mode == "pre_created" then
         for _, s in next, self.slots do
             if s.widget then
@@ -560,12 +473,11 @@ function AF_ScrollListMixin:Reset()
             s.widget = nil
             s.widgetIndex = nil
         end
-    else -- pool_based or button_group
+    else 
         for w in self.pool:EnumerateActive() do
             w:Hide()
             w._slotIndex = nil
         end
-        -- self:Select(nil) -- button_group
         self.pool:ReleaseAll()
         for _, s in next, self.slots do
             s.widget = nil
@@ -580,12 +492,10 @@ function AF_ScrollListMixin:Reset()
         end
     end
 
-    -- resize / repoint
     AF.SetPoint(self.slotFrame, "BOTTOMRIGHT", -self.horizontalMargin, self.verticalMargin)
     self.scrollBar:Hide()
 end
 
----@param startIndex number start index of widgets
 function AF_ScrollListMixin:SetScroll(startIndex)
     if not startIndex then return end
 
@@ -593,14 +503,12 @@ function AF_ScrollListMixin:SetScroll(startIndex)
     local total = self.widgetNum
     local from, to = startIndex, startIndex + self.slotNum - 1
 
-    -- not enough widgets (fill from the first)
     if total <= self.slotNum then
         from = 1
         to = total
 
-    -- have enough widgets, but result in empty slots, fix it
     elseif total - startIndex + 1 < self.slotNum then
-        from = total - self.slotNum + 1 -- total > slotNum
+        from = total - self.slotNum + 1 
         to = total
     end
 
@@ -608,7 +516,6 @@ function AF_ScrollListMixin:SetScroll(startIndex)
         return
     end
 
-    -- fill
     local slot
     local slotIndex = 1
 
@@ -633,7 +540,7 @@ function AF_ScrollListMixin:SetScroll(startIndex)
                 slotIndex = slotIndex + 1
             end
         end
-    else -- pool_based or button_group
+    else 
         for w in self.pool:EnumerateActive() do
             w:Hide()
             w._slotIndex = nil
@@ -660,24 +567,21 @@ function AF_ScrollListMixin:SetScroll(startIndex)
 
 
         if self.mode == "button_group" then
-            self:Select() -- reselect
+            self:Select() 
         end
     end
 
-    -- reset empty slots
     for i = slotIndex, self.slotNum do
         self.slots[i].widget = nil
         self.slots[slotIndex].widgetIndex = nil
     end
 
-    -- update scorll thumb
     if self:CanScroll() then
-        local offset = (from - 1) * ((self.scrollBar:GetHeight() - self.scrollThumb:GetHeight()) / self:GetScrollRange()) -- n * perHeight
+        local offset = (from - 1) * ((self.scrollBar:GetHeight() - self.scrollThumb:GetHeight()) / self:GetScrollRange()) 
         self.scrollThumb:SetPoint("TOP", 0, -offset)
     end
 end
 
--- make target index widget visible
 function AF_ScrollListMixin:ScrollTo(index)
     if type(index) ~= "number" then return end
     if index <= 0 then
@@ -708,7 +612,6 @@ function AF_ScrollListMixin:GetScroll()
     return self.slots[1].widgetIndex
 end
 
----@param index number index of the slot
 function AF_ScrollListMixin:GetWidgetAt(index)
     if index and index > 0 and index <= self.slotNum then
         return self.slots[index].widget
@@ -718,7 +621,7 @@ end
 function AF_ScrollListMixin:GetWidgets()
     if self.mode == "pre_created" then
         return self.widgets
-    else -- pool_based or button_group
+    else 
         return self.pool:GetAllActives()
     end
 end
@@ -741,7 +644,6 @@ local function ButtonGroup_Select(self, b, skipCallback)
     if b._hoverBorderColor then b:SetBackdropBorderColor(AF.UnpackColor(b._hoverBorderColor)) end
 
     if not skipCallback and self.onSelect then self.onSelect(b, b.id) end
-    -- self.selected[b.id] = true
 
     if self.multiSelect then
         b:SetTextColor("white")
@@ -753,14 +655,12 @@ local function ButtonGroup_Deselect(self, b, skipCallback)
     if b._borderColor then b:SetBackdropBorderColor(AF.UnpackColor(b._borderColor)) end
 
     if not skipCallback and self.onDeselect then self.onDeselect(b, b.id) end
-    -- self.selected[b.id] = nil
 
     if self.multiSelect then
         b:SetTextColor("gray")
     end
 end
 
---- only works with SetupButtonGroup
 function AF_ScrollListMixin:Select(id, skipCallback)
     assert(self.mode == "button_group", "AF_ScrollList:Select requires button group mode")
 
@@ -854,14 +754,11 @@ function AF_ScrollListMixin:SelectAll()
     self:Select()
 end
 
----@return table
 function AF_ScrollListMixin:GetSelected()
     assert(self.mode == "button_group", "AF_ScrollList:GetSelected requires button group mode")
     return self.selected
 end
 
----@param enabled boolean
----@param checkGrayOut boolean normally no need, unless you want to gray out unselected buttons immediately AFTER SetData WITHOUT scrolling
 function AF_ScrollListMixin:SetMultiSelect(enabled, checkGrayOut)
     assert(self.mode == "button_group", "AF_ScrollList:SetMultiSelect requires button group mode")
 
@@ -869,7 +766,7 @@ function AF_ScrollListMixin:SetMultiSelect(enabled, checkGrayOut)
     self.multiSelect = enabled
 
     if checkGrayOut then
-        self:Select() -- reselect to gray out unselected buttons
+        self:Select() 
     end
 end
 
@@ -885,7 +782,6 @@ function AF_ScrollListMixin:ClearSelected()
     wipe(self.selected)
 end
 
----@private
 function AF_ScrollListMixin:InitButtonScripts(b)
     if b._scriptInited then return end
     b._scriptInited = true
@@ -914,15 +810,6 @@ function AF_ScrollListMixin:InitButtonScripts(b)
     end)
 end
 
---- this method cannot be used together with SetWidgets/SetWidgetPool
---- use SetData to set each button's text and id, so each entry in data should be {text = (string), id = (string/number)}
---- any other keys in data will be stored as button[k] = v
----@param color string|table
----@param onSelect fun(button:AF_Button, id:any) will pass "selected" table under multi-select mode
----@param onDeselect fun(button:AF_Button, id:any) do not work under multi selection mode
----@param onEnter fun(button:AF_Button, id:any)
----@param onLeave fun(button:AF_Button, id:any)
----@param onLoad fun(button:AF_Button, data:table)
 function AF_ScrollListMixin:SetupButtonGroup(color, onSelect, onDeselect, onEnter, onLeave, onLoad)
     self.mode = "button_group"
     self.selected = {}
@@ -964,7 +851,6 @@ function AF_ScrollListMixin:UpdatePixels()
     AF.RePoint(self.slotFrame)
     self.scrollBar:UpdatePixels()
 
-    -- update slots and widgets
     for _, s in next, self.slots do
         s:UpdatePixels()
         if s.widget and s.widget.UpdatePixels then
@@ -972,26 +858,14 @@ function AF_ScrollListMixin:UpdatePixels()
         end
     end
 
-    -- update scorll thumb
     if self:CanScroll() and self.slots[1].widgetIndex then
-        local offset = (self.slots[1].widgetIndex - 1) * ((self.scrollBar:GetHeight() - self.scrollThumb:GetHeight()) / self:GetScrollRange()) -- n * perHeight
+        local offset = (self.slots[1].widgetIndex - 1) * ((self.scrollBar:GetHeight() - self.scrollThumb:GetHeight()) / self:GetScrollRange()) 
         self.scrollThumb:SetPoint("TOP", 0, -offset)
     end
 end
 
----@param parent Frame
----@param name? string
----@param verticalMargin number top/bottom margin
----@param horizontalMargin number left/right margin
----@param slotNum number number of slots
----@param slotHeight number|nil height of each slot, if not provided, you should manually set the height of the list
----@param slotSpacing number spacing between widgets next to each other
----@param color? string|table background color
----@param borderColor? string|table border color
----@return AF_ScrollList scrollList
 function AF.CreateScrollList(parent, name, verticalMargin, horizontalMargin, slotNum, slotHeight, slotSpacing, color, borderColor)
     local scrollList = AF.CreateBorderedFrame(parent, name, nil, nil, color, borderColor)
-    -- AF.SetListHeight(scrollList, slotNum, slotHeight, slotSpacing, verticalMargin, verticalMargin)
 
     scrollList.slotNum = slotNum
     scrollList.slotHeight = slotHeight
@@ -1001,13 +875,11 @@ function AF.CreateScrollList(parent, name, verticalMargin, horizontalMargin, slo
 
     scrollList.accentColor = AF.GetAddonAccentColorName()
 
-    -- slotFrame
     local slotFrame = CreateFrame("Frame", nil, scrollList)
     scrollList.slotFrame = slotFrame
     AF.SetPoint(slotFrame, "TOPLEFT", horizontalMargin, -verticalMargin)
     AF.SetPoint(slotFrame, "BOTTOMRIGHT", -horizontalMargin, verticalMargin)
 
-    -- scrollBar
     local scrollBar = AF.CreateBorderedFrame(scrollList, nil, 5, nil, color, borderColor)
     scrollList.scrollBar = scrollBar
     AF.RemoveFromPixelUpdater(scrollBar)
@@ -1015,53 +887,39 @@ function AF.CreateScrollList(parent, name, verticalMargin, horizontalMargin, slo
     AF.SetPoint(scrollBar, "BOTTOMRIGHT", 0, verticalMargin)
     scrollBar:Hide()
 
-    -- scrollBar thumb
     local scrollThumb = AF.CreateBorderedFrame(scrollBar, nil, 5, nil, AF.GetColorTable(scrollList.accentColor, 0.7))
     scrollList.scrollThumb = scrollThumb
     scrollThumb.root = scrollList
     scrollThumb.r, scrollThumb.g, scrollThumb.b = AF.GetColorRGB(scrollList.accentColor)
-    -- AF.SetPoint(scrollThumb, "TOP")
     scrollThumb:EnableMouse(true)
     scrollThumb:SetMovable(true)
-    scrollThumb:SetHitRectInsets(-5, -5, 0, 0) -- Frame:SetHitRectInsets(left, right, top, bottom)
+    scrollThumb:SetHitRectInsets(-5, -5, 0, 0) 
     scrollThumb:SetScript("OnEnter", ScorllThumb_OnEnter)
     scrollThumb:SetScript("OnLeave", ScorllThumb_OnLeave)
 
-    -- slots
     scrollList.slots = {}
 
     Mixin(scrollList, AF_ScrollListMixin)
     scrollList:UpdateSlots()
 
-    -- items
     scrollList.widgets = {}
     scrollList.widgetNum = 0
 
-    -- for mouse wheel ----------------------------------------------
     scrollList:SetScrollStep(1)
 
-    -- enable mouse wheel scroll
     scrollList:EnableMouseWheel(true)
     scrollList:SetScript("OnMouseWheel", ScrollRoot_OnMouseWheel)
-    -----------------------------------------------------------------
 
-    -- dragging and scrolling ---------------------------------------
     scrollThumb:SetScript("OnMouseDown", ScrollRoot_OnMouseDown)
     scrollThumb:SetScript("OnMouseUp", ScrollRoot_OnMouseUp)
-    -----------------------------------------------------------------
 
     AF.AddToPixelUpdater_OnShow(scrollList)
 
     return scrollList
 end
 
----------------------------------------------------------------------
--- scrol grid
----------------------------------------------------------------------
----@class AF_ScrollGrid:AF_BorderedFrame
 local AF_ScrollGridMixin = {}
 
----@private
 function AF_ScrollGridMixin:UpdateSlotPoint()
     for i = 1, self.slotNum do
         if i == 1 then
@@ -1074,7 +932,6 @@ function AF_ScrollGridMixin:UpdateSlotPoint()
     end
 end
 
----@private
 function AF_ScrollGridMixin:UpdateSlotSize()
     for i = 1, self.slotNum do
         if self.slotWidth then
@@ -1093,7 +950,6 @@ function AF_ScrollGridMixin:UpdateSlotSize()
     end
 end
 
----@private
 function AF_ScrollGridMixin:UpdateSlots()
     for i = 1, self.slotNum do
         if not self.slots[i] then
@@ -1111,11 +967,9 @@ function AF_ScrollGridMixin:UpdateSlots()
         end
     end
 
-    -- update slot point and size
     self:UpdateSlotPoint()
     self:UpdateSlotSize()
 
-    -- hide unused slots
     for i = self.slotNum + 1, #self.slots do
         self.slots[i]:Hide()
         if self.slots[i].widget then
@@ -1149,7 +1003,6 @@ function AF_ScrollGridMixin:SetWidgets(widgets)
     self.widgetNum = #widgets
     self:SetScroll(1)
 
-    -- call UpdatePixels on show
     for _, w in next, self.widgets do
         AF.RemoveFromPixelUpdater(w)
     end
@@ -1163,16 +1016,13 @@ function AF_ScrollGridMixin:SetWidgets(widgets)
     end
     UpdateSlotFrameAnchor(self)
 
-    -- update slot size
     self:UpdateSlotSize()
 end
 
--- reset
 function AF_ScrollGridMixin:Reset()
     self.widgets = {}
     self.widgetNum = 0
 
-    -- hide slot widgets
     for _, s in next, self.slots do
         if s.widget then
             s.widget:Hide()
@@ -1181,15 +1031,12 @@ function AF_ScrollGridMixin:Reset()
         s.widgetIndex = nil
     end
 
-    -- resize / repoint
     AF.SetPoint(self.slotFrame, "BOTTOMRIGHT", -self.horizontalMargin, self.verticalMargin)
     self.scrollBar:Hide()
 
-    -- update slot size
     self:UpdateSlotSize()
 end
 
----@param startRow number
 function AF_ScrollGridMixin:SetScroll(startRow)
     if not startRow then return end
     if startRow <= 0 or startRow > self:GetScrollRange() + 1 then return end
@@ -1198,12 +1045,10 @@ function AF_ScrollGridMixin:SetScroll(startRow)
     local from = (startRow - 1) * self.slotColumn + 1
     local to = from + self.slotNum - 1
 
-    -- not enough widgets (fill from the first)
     if total <= self.slotNum then
         from = 1
         to = total
 
-    -- have enough widgets, but result in empty row, fix it
     elseif ceil(total / self.slotColumn) - startRow + 1 < self.slotRow then
         from = (floor(total / self.slotColumn) - 1) * self.slotColumn + 1
         to = total
@@ -1213,7 +1058,6 @@ function AF_ScrollGridMixin:SetScroll(startRow)
         return
     end
 
-    -- fill
     local slotIndex = 1
     for i, w in next, self.widgets do
         w:ClearAllPoints()
@@ -1228,7 +1072,6 @@ function AF_ScrollGridMixin:SetScroll(startRow)
             end
             w._slotIndex = slotIndex
             if w.Update then
-                -- NOTE: fix some widget issues, define them manually
                 w:Update()
             end
             self.slots[slotIndex].widget = w
@@ -1237,15 +1080,13 @@ function AF_ScrollGridMixin:SetScroll(startRow)
         end
     end
 
-    -- reset empty slots
     for i = slotIndex, self.slotNum do
         self.slots[i].widget = nil
         self.slots[slotIndex].widgetIndex = nil
     end
 
-    -- update scorll thumb
     if self:CanScroll() then
-        local offset = (startRow - 1) * ((self.scrollBar:GetHeight() - self.scrollThumb:GetHeight()) / self:GetScrollRange()) -- n * perHeight
+        local offset = (startRow - 1) * ((self.scrollBar:GetHeight() - self.scrollThumb:GetHeight()) / self:GetScrollRange()) 
         self.scrollThumb:SetPoint("TOP", 0, -offset)
     end
 end
@@ -1261,7 +1102,6 @@ function AF_ScrollGridMixin:GetScroll()
     return ceil(self.slots[1].widgetIndex / self.slotColumn)
 end
 
----@param index number index of the slot
 function AF_ScrollGridMixin:GetWidgetAt(index)
     if index and index > 0 and index <= self.slotNum then
         return self.slots[index].widget
@@ -1292,7 +1132,6 @@ function AF_ScrollGridMixin:UpdatePixels()
     AF.RePoint(self.slotFrame)
     self.scrollBar:UpdatePixels()
 
-    -- update slots and widgets
     for _, s in next, self.slots do
         s:UpdatePixels()
         if s.widget and s.widget.UpdatePixels then
@@ -1300,21 +1139,12 @@ function AF_ScrollGridMixin:UpdatePixels()
         end
     end
 
-    -- update scorll thumb
     if self:CanScroll() then
-        local offset = (self:GetScroll() - 1) * ((self.scrollBar:GetHeight() - self.scrollThumb:GetHeight()) / self:GetScrollRange()) -- n * perHeight
+        local offset = (self:GetScroll() - 1) * ((self.scrollBar:GetHeight() - self.scrollThumb:GetHeight()) / self:GetScrollRange()) 
         self.scrollThumb:SetPoint("TOP", 0, -offset)
     end
 end
 
----@param verticalMargin number top/bottom margin
----@param horizontalMargin number left/right margin
----@param slotColumn number
----@param slotRow number
----@param slotWidth number|nil if nil, auto calculate width
----@param slotHeight number|nil if nil, auto calculate height
----@param slotSpacing number spacing between widgets next to each other
----@return AF_ScrollGrid scrollList
 function AF.CreateScrollGrid(parent, name, verticalMargin, horizontalMargin, slotColumn, slotRow, slotWidth, slotHeight, slotSpacing, color, borderColor)
     local scrollGrid = AF.CreateBorderedFrame(parent, name, nil, nil, color, borderColor)
     AF.SetGridSize(scrollGrid, slotWidth, slotHeight, slotSpacing, slotSpacing, slotColumn, slotRow, verticalMargin, verticalMargin, horizontalMargin, horizontalMargin)
@@ -1330,53 +1160,42 @@ function AF.CreateScrollGrid(parent, name, verticalMargin, horizontalMargin, slo
 
     scrollGrid.accentColor = AF.GetAddonAccentColorName()
 
-    -- slotFrame
     local slotFrame = CreateFrame("Frame", nil, scrollGrid)
     scrollGrid.slotFrame = slotFrame
     AF.SetPoint(slotFrame, "TOPLEFT", horizontalMargin, -verticalMargin)
     AF.SetPoint(slotFrame, "BOTTOMRIGHT", -horizontalMargin, verticalMargin)
 
-    -- scrollBar
     local scrollBar = AF.CreateBorderedFrame(scrollGrid, nil, 5, nil, color, borderColor)
     scrollGrid.scrollBar = scrollBar
     AF.SetPoint(scrollBar, "TOPRIGHT", 0, -verticalMargin)
     AF.SetPoint(scrollBar, "BOTTOMRIGHT", 0, verticalMargin)
     scrollBar:Hide()
 
-    -- scrollBar thumb
     local scrollThumb = AF.CreateBorderedFrame(scrollBar, nil, 5, nil, AF.GetColorTable(scrollGrid.accentColor, 0.7))
     scrollGrid.scrollThumb = scrollThumb
     scrollThumb.root = scrollGrid
     scrollThumb.r, scrollThumb.g, scrollThumb.b = AF.GetColorRGB(scrollGrid.accentColor)
-    -- AF.SetPoint(scrollThumb, "TOP")
     scrollThumb:EnableMouse(true)
     scrollThumb:SetMovable(true)
-    scrollThumb:SetHitRectInsets(-5, -5, 0, 0) -- Frame:SetHitRectInsets(left, right, top, bottom)
+    scrollThumb:SetHitRectInsets(-5, -5, 0, 0) 
     scrollThumb:SetScript("OnEnter", ScorllThumb_OnEnter)
     scrollThumb:SetScript("OnLeave", ScorllThumb_OnLeave)
 
-    -- slots
     scrollGrid.slots = {}
 
     Mixin(scrollGrid, AF_ScrollGridMixin)
     scrollGrid:UpdateSlots()
 
-    -- items
     scrollGrid.widgets = {}
     scrollGrid.widgetNum = 0
 
-    -- for mouse wheel ----------------------------------------------
     scrollGrid:SetScrollStep(1)
 
-    -- enable mouse wheel scroll
     scrollGrid:EnableMouseWheel(true)
     scrollGrid:SetScript("OnMouseWheel", ScrollRoot_OnMouseWheel)
-    -----------------------------------------------------------------
 
-    -- dragging and scrolling ---------------------------------------
     scrollThumb:SetScript("OnMouseDown", ScrollRoot_OnMouseDown)
     scrollThumb:SetScript("OnMouseUp", ScrollRoot_OnMouseUp)
-    -----------------------------------------------------------------
 
     AF.AddToPixelUpdater_OnShow(scrollGrid)
 

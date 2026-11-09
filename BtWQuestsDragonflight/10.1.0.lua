@@ -900,7 +900,7 @@ Database:AddChain(Chain.ACrecheDivided, {
         
     },
 })
-Database:AddChain(Chain.TheDragonsAndTheScaleExpedition, { -- Seems to require TheAncientBargain chapter of the campaign on 1 character, cant find a tracking quest though
+Database:AddChain(Chain.TheDragonsAndTheScaleExpedition, { 
     name = L["THE_DRAGONS_AND_THE_SCALE_EXPEDITION"],
     questline = 5353,
     category = CATEGORY_ID,
@@ -1656,7 +1656,7 @@ Database:AddChain(Chain.UnitedAgain, {
 })
 
 Database:AddChain(Chain.Chain01, {
-    name = { -- Flightstones
+    name = { 
         type = "quest",
         id = 72658,
     },
@@ -1724,7 +1724,7 @@ Database:AddChain(Chain.Chain01, {
     },
 })
 Database:AddChain(Chain.Chain02, {
-    name = { -- Smells like Kith Spirit
+    name = { 
         type = "quest",
         id = 72879,
     },
@@ -1783,7 +1783,7 @@ Database:AddChain(Chain.Chain02, {
     },
 })
 Database:AddChain(Chain.Chain03, {
-    name = { -- Suss Out the Imposter
+    name = { 
         type = "quest",
         id = 72886,
     },
@@ -1860,7 +1860,7 @@ Database:AddChain(Chain.Chain03, {
     },
 })
 Database:AddChain(Chain.Chain04, {
-    name = { -- The Buddy System
+    name = { 
         type = "quest",
         id = 74876,
     },
@@ -1970,8 +1970,8 @@ Database:AddChain(Chain.Chain04, {
         },
     },
 })
-Database:AddChain(Chain.Chain05, { -- Are some of these quests repeatable?
-    name = { -- TICKET: Glimmerogg Games
+Database:AddChain(Chain.Chain05, { 
+    name = { 
         type = "quest",
         id = 73707,
     },
@@ -2039,13 +2039,6 @@ Database:AddChain(Chain.Chain05, { -- Are some of these quests repeatable?
                 2, 
             },
         },
-        -- {
-        --     type = "npc",
-        --     id = 201099,
-        --     connections = {
-        --         3, 
-        --     },
-        -- },
         {
             type = "npc",
             id = 201752,
@@ -2061,16 +2054,6 @@ Database:AddChain(Chain.Chain05, { -- Are some of these quests repeatable?
                 2, 
             },
         },
-        -- {
-        --     variations = {
-        --         type = "quest",
-        --         id = 75707,
-        --     },
-        --     completed = {
-        --         type = "quest",
-        --         id = 75708,
-        --     }
-        -- },
         {
             type = "quest",
             id = 74787,
@@ -2092,7 +2075,7 @@ Database:AddChain(Chain.Chain05, { -- Are some of these quests repeatable?
 })
 
 Database:AddChain(Chain.EmbedChain01, {
-    name = { -- Rest Well, Warrior
+    name = { 
         type = "quest",
         id = 75985,
     },
@@ -2346,7 +2329,7 @@ Database:AddChain(Chain.TempChain21, {
         },
     },
 })
-Database:AddChain(Chain.Chain06, { -- Agrulculture
+Database:AddChain(Chain.Chain06, { 
     name = {
         type = "quest",
         id = 74858,
@@ -2426,7 +2409,7 @@ Database:AddChain(Chain.Chain06, { -- Agrulculture
 })
 
 Database:AddChain(Chain.Chain07, {
-    name = { -- Crystalsong Forest
+    name = { 
         type = "quest",
         id = 73091,
     },
@@ -2497,7 +2480,7 @@ Database:AddChain(Chain.Chain07, {
     },
 })
 Database:AddChain(Chain.Chain08, {
-    name = { -- Theramore
+    name = { 
         type = "quest",
         id = 72939,
     },
@@ -2568,7 +2551,7 @@ Database:AddChain(Chain.Chain08, {
     },
 })
 Database:AddChain(Chain.Chain09, {
-    name = { -- Booty Bay
+    name = { 
         type = "quest",
         id = 73026,
     },
@@ -2663,7 +2646,7 @@ Database:AddChain(Chain.Chain09, {
     },
 })
 Database:AddChain(Chain.Chain10, {
-    name = { -- Jade Forest
+    name = { 
         type = "quest",
         id = 73227,
     },
@@ -2750,7 +2733,7 @@ Database:AddChain(Chain.Chain10, {
     },
 })
 Database:AddChain(Chain.Chain11, {
-    name = { -- Winterspring
+    name = { 
         type = "quest",
         id = 72656,
     },
@@ -2963,7 +2946,7 @@ Database:AddChain(Chain.RebelResurgence, {
     },
 })
 Database:AddChain(Chain.TyrsFall, {
-    name = { -- Tyr's Fall
+    name = { 
         type = "quest",
         id = 72443,
     },
@@ -2983,7 +2966,7 @@ Database:AddChain(Chain.TyrsFall, {
                 amount = 12,
             },
             type = "achievement",
-            id = 16988, -- Account bound achievement for Rank 12
+            id = 16988, 
         },
         {
             type = "chain",
@@ -3105,10 +3088,6 @@ Database:AddCategory(CATEGORY_ID, {
             type = "chain",
             id = Chain.TyrsFall,
         },
-        -- {
-        --     type = "chain",
-        --     id = Chain.Chain01,
-        -- },
         {
             type = "chain",
             id = Chain.Chain02,

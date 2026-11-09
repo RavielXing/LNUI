@@ -1,18 +1,10 @@
 U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老|cffffb300农|cffD56AFF整|cffFF2AA5合|cff3cff00包|r |CFFFFFFFF-|r |cffFFD100更新记录|r");
--- 新增图片代码 --
--- local logo = U1ChangeLogFrame:CreateTexture(nil, "ARTWORK")
--- logo:SetTexture("Interface\\AddOns\\!!!163UI!!!\\Textures\\aitocar.blp")
--- logo:SetSize(220, 220)
--- logo:SetPoint("LEFT", U1ChangeLogFrame.TitleText, "RIGHT", 50, -125)
 
--- ▼▼▼ 窗口拖动 + 鼠标穿透 ▼▼▼
 if not U1ChangeLogFrame._lnuiFixed then
     U1ChangeLogFrame._lnuiFixed = true
 
-    -- 拦截鼠标事件，防止穿透到背后的插件控制台（解决tooltip乱飘和误点关闭）
     U1ChangeLogFrame:EnableMouse(true)
 
-    -- 按住标题栏拖动窗口
     U1ChangeLogFrame:SetMovable(true)
     U1ChangeLogFrame:RegisterForDrag("LeftButton")
     U1ChangeLogFrame:SetScript("OnDragStart", function(self)
@@ -22,13 +14,10 @@ if not U1ChangeLogFrame._lnuiFixed then
         self:StopMovingOrSizing()
     end)
 end
--- ▲▲▲ 修复结束 ▲▲▲
 
--- 获取滚动内容容器（由 163UIUI.lua 创建）
 local display = U1ChangeLogFrameDisplay
 
 if display then
-    -- 在滚动目标内部创建居中的 HeaderText
     if not display.HeaderText then
         display.HeaderText = display:CreateFontString(nil, "ARTWORK", "GameFontNormal")
         display.HeaderText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE")
@@ -41,14 +30,12 @@ end
 
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 
--- 将 ContentText 移到 HeaderText 下方，保持左对齐
 if display and display.HeaderText then
     U1ChangeLogFrame.ContentText:ClearAllPoints()
     U1ChangeLogFrame.ContentText:SetPoint("TOPLEFT", display.HeaderText, "BOTTOMLEFT", 0, -8)
     U1ChangeLogFrame.ContentText:SetPoint("TOPRIGHT", display.HeaderText, "BOTTOMRIGHT", 0, -8)
     U1ChangeLogFrame.ContentText:SetJustifyH("LEFT")
 
-    -- 重写 SetText，确保滚动目标高度 = HeaderText 高度 + 间距 + ContentText 高度
     local ContentText = U1ChangeLogFrame.ContentText
     local _OriginalSetText = ContentText.SetText
     function ContentText:SetText(text)
@@ -59,7 +46,34 @@ if display and display.HeaderText then
     end
 end
 
-U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年11月5日更新内容][612版]：|r
+U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年11月10日更新内容][613版]：|r
+1.新增：自装插件与老农整合包整合的插件冲突检测功能
+2.老农工具箱(LNui)升级到20261108
+3.客人订单助手(DFCN_PatronOffers)升级到1.96
+4.AFK屏保(AFKS)升级到1.12.1
+5.背包增强插件(Baganator)升级到846
+6.游戏界面移动(BlizzMove)升级到3.8.8
+7.任务指南(BtWQuests)升级到2.68.0
+8.全职业天赋汇总(MurlokExport) 升级到20261109.043322
+9.姓名板助手(Platynator)升级到542
+10.任务导航线(WaypointUI)升级到1.7.5
+11.Cell团队框架(Cell)升级到317_MiliUI
+12.冷却管理器(Coolinator)升级到170
+13.多米诺动作条(Dominos)升级到11.5.3
+14.地图标记(HandyNotes)各模块升级到170
+15.老农聊天条(LNuiChat)升级到20261109
+16.拍卖小助手(Auctionator)升级到343
+17.自动交接任务(AutoTurnIn)升级到12.0.6
+18.大米路线规划(MythicDungeonTools)升级到6.3.32
+19.密语管理(WhisperPop)升级到5.51
+20.库文件(!!!Libs)升级到20261108
+21.坐骑收集日志(MCL)升级到3.14.1
+22.技能栏保存(Myslot)升级到6.3.0
+23.背包物品同步(Syndicator)升级到290
+24.集合石(MeetingStoneFoehn)升级到2.0.0
+|cff959697  -- Interface\AddOns里，如有 MeetingStone 文件夹，请删除。|r
+
+|cff19CCF9[2026年11月5日更新内容][612版]：|r
 1.错误提示增强(!BaudErrorFrame)升级到20261105
 2.PVP战场框体(BattleGroundEnemiesFixed)升级到12.1.5.3
 3.冷却管理器(Coolinator)升级到169

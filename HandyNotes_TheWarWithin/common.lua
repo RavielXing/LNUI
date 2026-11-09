@@ -1,6 +1,3 @@
--------------------------------------------------------------------------------
----------------------------------- NAMESPACE ----------------------------------
--------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 local L = ns.locale
 
@@ -10,14 +7,11 @@ local Group = ns.Group
 local Collectible = ns.node.Collectible
 
 local Achievement = ns.reward.Achievement
+local Transmog = ns.reward.Transmog
 
--------------------------------------------------------------------------------
 
 ns.expansion = 11
 
--------------------------------------------------------------------------------
------------------------------------- GROUPS -----------------------------------
--------------------------------------------------------------------------------
 
 ns.groups.DELVE_REWARDS = Group('delve_rewards', 4203076, {
     defaults = ns.GROUP_HIDDEN,
@@ -50,7 +44,6 @@ ns.groups.WORLDSOUL_MEMORIES = Group('worldsoul_memories', 2967105, {
     type = ns.group_types.EXPANSION
 })
 
--------------------------------------------------------------------------------
 
 ns.groups.BACK_TO_THE_WALL = Group('back_to_the_wall', 236681, {
     defaults = ns.GROUP_HIDDEN,
@@ -201,11 +194,6 @@ ns.groups.RUNED_STORM_CHEST = Group('runed_storm_chest', 'chest_rd', {
     achievement = 41131
 })
 
--- ns.groups.SAFARI = Group('safari', 4048818, {
---     defaults = ns.GROUP_HIDDEN,
---     type = ns.group_types.ACHIEVEMENT,
---     achievement = 40194
--- })
 
 ns.groups.SECRETS_OF_AZEROTH = Group('secrets_of_azeroth', 'peg_gn', {
     defaults = ns.GROUP_HIDDEN,
@@ -260,9 +248,6 @@ ns.groups.KARESH_LORE_HUNTER = Group('karesh_lore_hunter', 1723993, {
     achievement = 60890
 })
 
--------------------------------------------------------------------------------
----------------------------- KHAZ ALGAR LORE HUNTER ---------------------------
--------------------------------------------------------------------------------
 
 local LoreObject = Class('LoreObject', Collectible, {
     icon = 4419344,
@@ -271,9 +256,6 @@ local LoreObject = Class('LoreObject', Collectible, {
 
 ns.node.LoreObject = LoreObject
 
--------------------------------------------------------------------------------
-------------------------------- SKYRIDING GLYPH -------------------------------
--------------------------------------------------------------------------------
 
 local SkyridingGlyph = Class('SkyridingGlyph', Collectible, {
     icon = 4728198,
@@ -283,37 +265,28 @@ local SkyridingGlyph = Class('SkyridingGlyph', Collectible, {
 
 ns.node.SkyridingGlyph = SkyridingGlyph
 
--------------------------------------------------------------------------------
--------------------------------- DISTURBED DIRT -------------------------------
--------------------------------------------------------------------------------
 
 ns.node.DisturbedEarth = Class('Disturbed_earth', ns.node.Node, {
     icon = 132386,
     scale = 0.7,
     label = '{npc:213440}',
     group = ns.groups.DISTURBED_EARTH,
-    requires = {ns.requirement.Reputation(2594, 2, true)}, -- Assembly of the Deeps Renown 2
+    requires = {ns.requirement.Reputation(2594, 2, true)},
     rewards = {
-        ns.reward.Item({item = 212493}), -- Odd Glob of Wax
-        Achievement({id = 40585, criteria = {id = 1, qty = true}}) -- Super Size Snuffling
+        ns.reward.Item({item = 212493}),
+        Achievement({id = 40585, criteria = {id = 1, qty = true}})
     }
-}) -- Disturbed Earth
+})
 
--------------------------------------------------------------------------------
--------------------- ACHIEVEMENT: KHAZ ALGAR FLIGHT MASTER --------------------
--------------------------------------------------------------------------------
 
 local FlightMaster = Class('FlightMaster', Collectible, {
     icon = 'flight_point_y',
     scale = 2,
     group = ns.groups.FLIGHT_MASTER
-}) -- Flight Point
+})
 
 ns.node.FlightMaster = FlightMaster
 
--------------------------------------------------------------------------------
---------------------- ACHIEVEMENT: FIGHTER OF THE NIGHTMAN --------------------
--------------------------------------------------------------------------------
 
 local SuspiciousDocument = Collectible({
     label = L['suspicious_document_label'],
@@ -325,65 +298,62 @@ local SuspiciousDocument = Collectible({
 
 ns.node.SuspiciousDocument = SuspiciousDocument
 
--------------------------------------------------------------------------------
------------------------------- WORLDSOUL MEMORIES -----------------------------
--------------------------------------------------------------------------------
 
 local WORLDSOUL_AREA_POIS = {
     [7833] = {
-        Achievement({id = 40252, criteria = 67594}), -- Descendants of Distant Waters
-        Achievement({id = 40314, criteria = 68241}), -- Echoing Fragment: Hallowfall
-        Achievement({id = 40222, criteria = {67512, 67513, 67514, 67515, 67516}}) -- Echoes of Danger
+        Achievement({id = 40252, criteria = 67594}),
+        Achievement({id = 40314, criteria = 68241}),
+        Achievement({id = 40222, criteria = {67512, 67513, 67514, 67515, 67516}})
     },
     [7834] = {
-        Achievement({id = 40252, criteria = 67593}), -- Reign of The Old Gods
-        Achievement({id = 40314, criteria = 68241}), -- Echoing Fragment: Hallowfall
-        Achievement({id = 40222, criteria = {67509, 67510, 67507, 67508, 67511}}) -- Echoes of Danger
+        Achievement({id = 40252, criteria = 67593}),
+        Achievement({id = 40314, criteria = 68241}),
+        Achievement({id = 40222, criteria = {67509, 67510, 67507, 67508, 67511}})
     },
     [7835] = {
-        Achievement({id = 40252, criteria = 67595}), -- Elemental Fury
-        Achievement({id = 40314, criteria = 68257}), -- Echoing Fragment: The Ringing Deeps
-        Achievement({id = 40222, criteria = {67523, 67524, 67525, 67526, 67527}}) -- Echoes of Danger
+        Achievement({id = 40252, criteria = 67595}),
+        Achievement({id = 40314, criteria = 68257}),
+        Achievement({id = 40222, criteria = {67523, 67524, 67525, 67526, 67527}})
     },
     [7836] = {
-        Achievement({id = 40252, criteria = 67596}), -- Primal Predators
-        Achievement({id = 40314, criteria = 68257}), -- Echoing Fragment: The Ringing Deeps
-        Achievement({id = 40222, criteria = {67517, 67518, 67519, 67520, 67521}}) -- Echoes of Danger
+        Achievement({id = 40252, criteria = 67596}),
+        Achievement({id = 40314, criteria = 68257}),
+        Achievement({id = 40222, criteria = {67517, 67518, 67519, 67520, 67521}})
     },
     [7837] = {
-        Achievement({id = 40252, criteria = 67589}), -- Ancient Explorers
-        Achievement({id = 40314, criteria = 68256}), -- Echoing Fragment: Isle of Dorn
-        Achievement({id = 40222, criteria = {67528, 67529, 67530, 67531, 67532}}) -- Echoes of Danger
+        Achievement({id = 40252, criteria = 67589}),
+        Achievement({id = 40314, criteria = 68256}),
+        Achievement({id = 40222, criteria = {67528, 67529, 67530, 67531, 67532}})
     },
     [7838] = {
-        Achievement({id = 40252, criteria = 67590}), -- The Worldcarvers
-        Achievement({id = 40314, criteria = 68256}), -- Echoing Fragment: Isle of Dorn
-        Achievement({id = 40222, criteria = {67534, 67535, 67540, 67541}}) -- Echoes of Danger
+        Achievement({id = 40252, criteria = 67590}),
+        Achievement({id = 40314, criteria = 68256}),
+        Achievement({id = 40222, criteria = {67534, 67535, 67540, 67541}})
     },
     [7839] = {
-        Achievement({id = 40252, criteria = 67591}), -- Old Gods Forsaken
-        Achievement({id = 40314, criteria = 68258}), -- Echoing Fragment: Azj-Kahet
-        Achievement({id = 40222, criteria = {67544, 67545, 67546, 67547, 67548}}) -- Echoes of Danger
+        Achievement({id = 40252, criteria = 67591}),
+        Achievement({id = 40314, criteria = 68258}),
+        Achievement({id = 40222, criteria = {67544, 67545, 67546, 67547, 67548}})
     },
     [7840] = {
-        Achievement({id = 40252, criteria = 67592}), -- A Wounded Soul
-        Achievement({id = 40314, criteria = 68258}), -- Echoing Fragment: Azj-Kahet
-        Achievement({id = 40222, criteria = {67549, 67550, 67552, 67553}}) -- Echoes of Danger
+        Achievement({id = 40252, criteria = 67592}),
+        Achievement({id = 40314, criteria = 68258}),
+        Achievement({id = 40222, criteria = {67549, 67550, 67552, 67553}})
     },
     [8200] = {
-        Achievement({id = 41214, criteria = 71579}), -- Early Cartel Wars
-        Achievement({id = 41215, criteria = {71581, 71582, 71583, 71584, 71585}}) -- Echoes of Deeper Dangers
+        Achievement({id = 41214, criteria = 71579}),
+        Achievement({id = 41215, criteria = {71581, 71582, 71583, 71584, 71585}})
     },
     [8201] = {
-        Achievement({id = 41214, criteria = 71580}), -- Kaja'mite Contact
-        Achievement({id = 41215, criteria = {71586, 71587, 71588, 71589, 71590}}) -- Echoes of Deeper Dangers
+        Achievement({id = 41214, criteria = 71580}),
+        Achievement({id = 41215, criteria = {71586, 71587, 71588, 71589, 71590}})
     }
 }
 
 local WorldsoulMemory = Class('WorldsoulMemory', Collectible, {
     icon = 2967105,
     group = ns.groups.WORLDSOUL_MEMORIES
-}) -- Worldsoul Memory
+})
 
 function WorldsoulMemory.getters:rewards()
     return WORLDSOUL_AREA_POIS[self.areaPoiID]
@@ -393,218 +363,100 @@ ns.node.WorldsoulMemory = WorldsoulMemory
 
 ns.hooks.areapoievent.Add(ns.groups.WORLDSOUL_MEMORIES, WORLDSOUL_AREA_POIS)
 
--------------------------------------------------------------------------------
------------------------------ NEIGHBORHOOD RIDDLES ----------------------------
--------------------------------------------------------------------------------
 
-local Riddle = Class('Riddle', ns.node.Node, {
-    label = L['neighborhood_riddle'],
-    icon = 'peg_gn',
-    scale = 2
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ns.hooks.worldquest.Add(ns.groups.RARE, {
+    [81630] = {
+        Transmog({item = 225730, slot = L['cloth']}),
+        Transmog({item = 225731, slot = L['cloth']}),
+        Transmog({item = 225732, slot = L['leather']}),
+        Transmog({item = 225733, slot = L['leather']}),
+        Transmog({item = 225734, slot = L['mail']}),
+        Transmog({item = 225735, slot = L['mail']}),
+        Transmog({item = 225745, slot = L['plate']}),
+        Transmog({item = 225746, slot = L['plate']})
+    },
+    [85088] = {
+        Transmog({item = 232725, slot = L['cloth']}),
+        Transmog({item = 232726, slot = L['cloth']}),
+        Transmog({item = 232727, slot = L['leather']}),
+        Transmog({item = 232728, slot = L['leather']}),
+        Transmog({item = 232729, slot = L['mail']}),
+        Transmog({item = 232730, slot = L['mail']}),
+        Transmog({item = 232731, slot = L['plate']}),
+        Transmog({item = 232732, slot = L['plate']})
+    },
+    [81624] = {
+        Transmog({item = 225731, slot = L['cloth']}),
+        Transmog({item = 225730, slot = L['cloth']}),
+        Transmog({item = 225733, slot = L['leather']}),
+        Transmog({item = 225732, slot = L['leather']}),
+        Transmog({item = 225734, slot = L['mail']}),
+        Transmog({item = 225735, slot = L['mail']}),
+        Transmog({item = 225745, slot = L['plate']}),
+        Transmog({item = 225746, slot = L['plate']})
+    },
+    [82653] = {
+        Transmog({item = 225731, slot = L['cloth']}),
+        Transmog({item = 225730, slot = L['cloth']}),
+        Transmog({item = 225733, slot = L['leather']}),
+        Transmog({item = 225732, slot = L['leather']}),
+        Transmog({item = 225734, slot = L['mail']}),
+        Transmog({item = 225735, slot = L['mail']}),
+        Transmog({item = 225745, slot = L['plate']}),
+        Transmog({item = 225746, slot = L['plate']})
+    },
+    [81653] = {
+        Transmog({item = 225731, slot = L['cloth']}),
+        Transmog({item = 225730, slot = L['cloth']}),
+        Transmog({item = 225733, slot = L['leather']}),
+        Transmog({item = 225732, slot = L['leather']}),
+        Transmog({item = 225734, slot = L['mail']}),
+        Transmog({item = 225735, slot = L['mail']}),
+        Transmog({item = 225745, slot = L['plate']}),
+        Transmog({item = 225746, slot = L['plate']})
+    },
+    [87354] = {
+        Transmog({item = 243038, slot = L['cloth']}),
+        Transmog({item = 243039, slot = L['cloth']}),
+        Transmog({item = 243041, slot = L['leather']}),
+        Transmog({item = 243040, slot = L['leather']}),
+        Transmog({item = 243042, slot = L['mail']}),
+        Transmog({item = 243043, slot = L['mail']}),
+        Transmog({item = 243044, slot = L['plate']}),
+        Transmog({item = 243045, slot = L['plate']})
+    }
 })
-
-function Riddle:IsEnabled()
-    return self.quest and C_QuestLog.IsOnQuest(self.quest[1]) or false
-end
-
-function Riddle.getters:rewards()
-    return self.item and {ns.reward.Decor({item = self.item})} or
-               {ns.reward.Decor({id = self.decor})}
-end
-
-ns.node.Riddle = Riddle
-
--------------------------------------------------------------------------------
------------------------------- KHAZ ALGAR SAFARI ------------------------------
--------------------------------------------------------------------------------
-
--- local Safari = Class('Safari', Collectible,
---     {icon = 'paw_g', group = ns.groups.SAFARI}) -- Khaz Algar Safari
-
--- ns.node.Safari = Safari
-
--- map.nodes[0000] = Safari({
---     id = 222071,
---     rewards = {Achievement({id = 40194, criteria = 67292}), Pet({id = 4457})}
---     -- pois = {POI({0000})}
--- }) -- Chitin Burrower
-
--- map.nodes[0000] = Safari({
---     id = 222613,
---     rewards = {Achievement({id = 40194, criteria = 67294}), Pet({id = 4514})}
---     -- pois = {POI({0000})}
--- }) -- Fallowspark Glowfly
-
--- map.nodes[0000] = Safari({
---     id = 222615,
---     rewards = {Achievement({id = 40194, criteria = 67296}), Pet({id = 4516})}
---     -- pois = {POI({0000})}
--- }) -- Vibrant Glowfly
-
--- map.nodes[0000] = Safari({
---     id = 222344,
---     rewards = {Achievement({id = 40194, criteria = 67298}), Pet({id = 4477})}
---     -- pois = {POI({0000})}
--- }) -- Verdant Scootlefish
-
--- map.nodes[0000] = Safari({
---     id = 222351,
---     rewards = {Achievement({id = 40194, criteria = 67300}), Pet({id = 4480})}
---     -- pois = {POI({0000})}
--- }) -- Shadowy Oozeling
-
--- map.nodes[0000] = Safari({
---     id = 222582,
---     rewards = {Achievement({id = 40194, criteria = 67302}), Pet({id = 4498})}
---     -- pois = {POI({0000})}
--- }) -- Ebon Ploughworm
-
--- map.nodes[0000] = Safari({
---     id = 222195,
---     rewards = {Achievement({id = 40194, criteria = 67304}), Pet({id = 4460})}
---     -- pois = {POI({0000})}
--- }) -- Arathi Chicken
-
--- map.nodes[0000] = Safari({
---     id = 222877,
---     rewards = {Achievement({id = 40194, criteria = 67306}), Pet({id = 4535})}
---     -- pois = {POI({0000})}
--- }) -- Ghostcap Menace
-
--- map.nodes[0000] = Safari({
---     id = 222421,
---     rewards = {Achievement({id = 40194, criteria = 67308}), Pet({id = 4483})}
---     -- pois = {POI({0000})}
--- }) -- Vile Bloodtick
-
--- map.nodes[0000] = Safari({
---     id = 222499,
---     rewards = {Achievement({id = 40194, criteria = 67310}), Pet({id = 4485})}
---     -- pois = {POI({0000})}
--- }) -- Mossy Snail
-
--- map.nodes[0000] = Safari({
---     id = 222739,
---     rewards = {Achievement({id = 40194, criteria = 67312}), Pet({id = 4522})}
---     -- pois = {POI({0000})}
--- }) -- Troglofrog
-
--- map.nodes[0000] = Safari({
---     id = 222775,
---     rewards = {Achievement({id = 40194, criteria = 67314}), Pet({id = 4526})}
---     -- pois = {POI({0000})}
--- }) -- Sandstone Mosswool
-
--- map.nodes[0000] = Safari({
---     id = 223136,
---     rewards = {Achievement({id = 40194, criteria = 67316}), Pet({id = 4544})}
---     -- pois = {POI({0000})}
--- }) -- Umbral Amalgam
-
--- map.nodes[0000] = Safari({
---     id = 223094,
---     rewards = {Achievement({id = 40194, criteria = 67318}), Pet({id = 4538})}
---     -- pois = {POI({0000})}
--- }) -- Cobalt Ramolith
-
--- map.nodes[0000] = Safari({
---     id = 223092,
---     rewards = {Achievement({id = 40194, criteria = 67320}), Pet({id = 4540})}
---     -- pois = {POI({0000})}
--- }) -- Alabaster Stonecharger
-
--- map.nodes[0000] = Safari({
---     id = 223698,
---     rewards = {Achievement({id = 40194, criteria = 68270}), Pet({id = 4577})}
---     -- pois = {POI({0000})}
--- }) -- Cinderhoney Emberstinger
-
--- map.nodes[0000] = Safari({
---     id = 222066,
---     rewards = {Achievement({id = 40194, criteria = 67293}), Pet({id = 4456})}
---     -- pois = {POI({0000})}
--- }) -- Arachnoid Hatchling
-
--- map.nodes[0000] = Safari({
---     id = 222614,
---     rewards = {Achievement({id = 40194, criteria = 67295}), Pet({id = 4515})}
---     -- pois = {POI({0000})}
--- }) -- Azure Flickerfly
-
--- map.nodes[0000] = Safari({
---     id = 222325,
---     rewards = {Achievement({id = 40194, criteria = 67297}), Pet({id = 4471})}
---     -- pois = {POI({0000})}
--- }) -- Aubergine Scootlefish
-
--- map.nodes[0000] = Safari({
---     id = 222354,
---     rewards = {Achievement({id = 40194, criteria = 67299}), Pet({id = 4481})}
---     -- pois = {POI({0000})}
--- }) -- Voidling Ooze
-
--- map.nodes[0000] = Safari({
---     id = 222584,
---     rewards = {Achievement({id = 40194, criteria = 67301}), Pet({id = 4499})}
---     -- pois = {POI({0000})}
--- }) -- Common Ploughworm
-
--- map.nodes[0000] = Safari({
---     id = 222194,
---     rewards = {Achievement({id = 40194, criteria = 67303}), Pet({id = 4461})}
---     -- pois = {POI({0000})}
--- }) -- Greenlands Chicken
-
--- map.nodes[0000] = Safari({
---     id = 222875,
---     rewards = {Achievement({id = 40194, criteria = 67305}), Pet({id = 4533})}
---     -- pois = {POI({0000})}
--- }) -- Meek Bloodlasher
-
--- map.nodes[0000] = Safari({
---     id = 222608,
---     rewards = {Achievement({id = 40194, criteria = 67307}), Pet({id = 4510})}
---     -- pois = {POI({0000})}
--- }) -- Winged Arachnoid
-
--- map.nodes[0000] = Safari({
---     id = 222713,
---     rewards = {Achievement({id = 40194, criteria = 67309}), Pet({id = 4518})}
---     -- pois = {POI({0000})}
--- }) -- Magmashell Crawler
-
--- map.nodes[0000] = Safari({
---     id = 222736,
---     rewards = {Achievement({id = 40194, criteria = 67311}), Pet({id = 4521})}
---     -- pois = {POI({0000})}
--- }) -- Subterranean Dartwog
-
--- map.nodes[0000] = Safari({
---     id = 222774,
---     rewards = {Achievement({id = 40194, criteria = 67313}), Pet({id = 4525})}
---     -- pois = {POI({0000})}
--- }) -- Fragrant Stonelamb
-
--- map.nodes[0000] = Safari({
---     id = 222778,
---     rewards = {Achievement({id = 40194, criteria = 67315}), Pet({id = 4529})}
---     -- pois = {POI({0000})}
--- }) -- Shale Mosswool
-
--- map.nodes[0000] = Safari({
---     id = 223090,
---     rewards = {Achievement({id = 40194, criteria = 67317}), Pet({id = 4541})}
---     -- pois = {POI({0000})}
--- }) -- Bedrock Stonecharger
-
--- map.nodes[0000] = Safari({
---     id = 223093,
---     rewards = {Achievement({id = 40194, criteria = 	67319}), Pet({id = 4539})}
---     -- pois = {POI({0000})}
--- }) -- Granite Ramolith
-
--- map.nodes[0000] = Safari({
---     id = 223715,
---     rewards = {Achievement({id = 40194, criteria = 68269}), Pet({id = 4574})}
---     -- pois = {POI({0000})}
--- }) -- Snuffling

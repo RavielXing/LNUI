@@ -10,7 +10,7 @@ Chain.TheCultWithin = 120001
 Chain.RageOfTheRendorei = 120010
 
 Database:AddChain(Chain.TheCultWithin, {
-    name = { -- The Cult Within
+    name = { 
         type = "quest",
         id = 90764,
     },
@@ -35,12 +35,12 @@ Database:AddChain(Chain.TheCultWithin, {
     items = {
         {
             variations = {
-                { -- The Cult Within
+                { 
                     type = "quest",
                     id = 90764,
                     restrictions = 923,
                 },
-                { -- The Cult Within
+                { 
                     type = "quest",
                     id = 90759,
                 },
@@ -52,12 +52,12 @@ Database:AddChain(Chain.TheCultWithin, {
         },
         {
             variations = {
-                { -- Avoiding Blame
+                { 
                     type = "quest",
                     id = 90761,
                     restrictions = 923,
                 },
-                { -- Avoiding Blame
+                { 
                     type = "quest",
                     id = 90760,
                 },
@@ -69,12 +69,12 @@ Database:AddChain(Chain.TheCultWithin, {
         },
         {
             variations = {
-                { -- The Twilight Highlands
+                { 
                     type = "quest",
                     id = 90763,
                     restrictions = 923,
                 },
-                { -- The Twilight Highlands
+                { 
                     type = "quest",
                     id = 90762,
                 },
@@ -84,7 +84,7 @@ Database:AddChain(Chain.TheCultWithin, {
                 1, 
             },
         },
-        { -- Midnight Dress
+        { 
             type = "quest",
             id = 90765,
             x = 0,
@@ -92,7 +92,7 @@ Database:AddChain(Chain.TheCultWithin, {
                 1, 
             },
         },
-        { -- Xal'atath's Proven Faithful
+        { 
             type = "quest",
             id = 90766,
             x = 0,
@@ -100,7 +100,7 @@ Database:AddChain(Chain.TheCultWithin, {
                 1, 
             },
         },
-        { -- More Doom
+        { 
             type = "quest",
             id = 90767,
             x = 0,
@@ -108,7 +108,7 @@ Database:AddChain(Chain.TheCultWithin, {
                 1, 
             },
         },
-        { -- Cult It Out
+        { 
             type = "quest",
             id = 90768,
             x = 0,
@@ -116,7 +116,7 @@ Database:AddChain(Chain.TheCultWithin, {
     },
 })
 Database:AddChain(Chain.RageOfTheRendorei, {
-    name = { -- Rage of the Ren'dorei
+    name = { 
         type = "achievement",
         id = 61916,
     },
@@ -157,7 +157,7 @@ Database:AddChain(Chain.RageOfTheRendorei, {
                 1, 
             },
         },
-        { -- The Pursuit Continues
+        { 
             type = "quest",
             id = 92630,
             x = 0,
@@ -165,7 +165,7 @@ Database:AddChain(Chain.RageOfTheRendorei, {
                 1, 
             },
         },
-        { -- Abhorrent Gauntlet
+        { 
             type = "quest",
             id = 92631,
             x = 0,
@@ -173,7 +173,7 @@ Database:AddChain(Chain.RageOfTheRendorei, {
                 1, 
             },
         },
-        { -- Trial of Wrath
+        { 
             type = "quest",
             id = 92632,
             x = 0,

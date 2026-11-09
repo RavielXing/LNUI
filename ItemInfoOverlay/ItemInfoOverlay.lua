@@ -29,7 +29,6 @@ local CONFIG_EXTRA_INFO_OFFSET_Y = "extraInfo.offsetY"
 
 local pool = CreateFramePool("Frame", UIParent, "IIOItemInfoOverlayTemplate")
 
--- 渲染版本号: 外观/颜色/学会配方等变化时递增, 使各浮层的"同链接跳过"失效
 local renderVersion = 0
 
 local POINTS = {
@@ -68,9 +67,6 @@ local POINTS_BONDING_TYPE_ANCHOR_TO_ITEMLEVEL = {
     {"BOTTOMRIGHT", "TOPRIGHT", -1},
 }
 
---------------------
--- Mixin
---------------------
 IIOItemInfoOverlayMixin = {}
 
 function IIOItemInfoOverlayMixin:UpdateAppearance()
@@ -117,7 +113,6 @@ function IIOItemInfoOverlayMixin:UpdateAppearance()
     end
 
 
-    -- 由于数量庞大, 并且很多按钮在显示时会更新一次, 所以仅刷新显示中的图标, 防止修改设置时的卡顿
     if self.alwaysRefresh or self:IsVisible() then
         self:Refresh()
     end
@@ -127,7 +122,7 @@ function IIOItemInfoOverlayMixin:SetItemData(itemLink, tooltipInfo, itemLevel, p
     local itemLevelText
     local itemTypeText
     local itemBondingText
-    local dataReady = false   -- 物品数据是否已完整载入
+    local dataReady = false   
     local isCosmetic
 
     local type, metaData, id, name = Utils.GetLinkTypeAndID(itemLink)
@@ -144,10 +139,8 @@ function IIOItemInfoOverlayMixin:SetItemData(itemLink, tooltipInfo, itemLevel, p
         if tooltipInfo and tooltipInfo.type == Enum.TooltipDataType.Item and tooltipInfo.lines then
             for _, line in ipairs(tooltipInfo.lines) do
                 if line.type == Enum.TooltipDataLineType.ItemBinding then
-                    -- 物品绑定类型
                     bonding = line.bonding
                 elseif line.type == Enum.TooltipDataLineType.RestrictedSpellKnown then
-                    -- 已经学会
                     spellKnown = true
                 end
             end
@@ -155,21 +148,15 @@ function IIOItemInfoOverlayMixin:SetItemData(itemLink, tooltipInfo, itemLevel, p
 
         if classID == Enum.ItemClass.Weapon or classID == Enum.ItemClass.Armor or classID == Enum.ItemClass.Profession then
             if itemLevel and itemLevel > 1 then
-                -- 物品等级为1的装备不显示, 如此可以过滤掉大部分的衬衣和战袍
                 itemLevelText = Utils.GetColoredItemLevelText(itemLevel, itemLink)
             end
-            -- 装备部位
             if classID == Enum.ItemClass.Armor then
-                -- 护甲
                 if subclassID == Enum.ItemArmorSubclass.Shield then
-                    -- 护甲->盾牌: 盾牌
                     itemTypeText = itemSubType
                 else
-                    -- 其他: 护甲类型和装备栏位
                     if Utils.IsPerferedArmorType(classID, subclassID, itemEquipLoc) then
                         itemTypeText = _G[itemEquipLoc]
                     else
-                        -- 非偏好护甲类型: 显示红色
                         itemTypeText = "|cffff0000".._G[itemEquipLoc].."|r"
                     end
                 end
@@ -177,15 +164,12 @@ function IIOItemInfoOverlayMixin:SetItemData(itemLink, tooltipInfo, itemLevel, p
                 itemTypeText = itemSubType
             end
         elseif classID == Enum.ItemClass.Reagent and subclassID == Enum.ItemReagentSubclass.ContextToken then
-            -- 珍玩 套装兑换物(以及暗影国度的武器兑换物)
             itemLevelText = Utils.GetColoredItemLevelText(itemLevel, itemLink)
         elseif classID == Enum.ItemClass.Recipe then
-            -- 配方
             if itemStackCount == 1 then
                 itemTypeText = itemSubType
             end
         elseif Utils.GetToyInfoCached(id) then
-            -- 玩具 (走缓存, 避免对每个物品都调用玩具箱API)
             if Utils.PlayerHasToyCached(id) then
                 itemTypeText = "|cff00ff00"..TOY.."|r"
             else
@@ -193,17 +177,13 @@ function IIOItemInfoOverlayMixin:SetItemData(itemLink, tooltipInfo, itemLevel, p
             end
         elseif classID == Enum.ItemClass.Miscellaneous then
             if subclassID == Enum.ItemMiscellaneousSubclass.Junk and itemQuality >= Enum.ItemQuality.Epic and itemLevel and itemLevel > 1 and itemStackCount then
-                -- 史诗品质垃圾 且只能堆叠一个 且物品等级大于1: 大概率是套装兑换物 显示装等
                 itemLevelText = Utils.GetColoredItemLevelText(itemLevel, itemLink)
             elseif subclassID == Enum.ItemMiscellaneousSubclass.CompanionPet then
-                -- 战斗宠物
                 itemTypeText = PET
             elseif subclassID == Enum.ItemMiscellaneousSubclass.Mount then
-                -- 坐骑
                 itemTypeText = itemSubType
             end
         elseif C_Item.IsItemKeystoneByID(id) then
-            -- 史诗钥石 (偶尔有物品形式的：比如队友拾取的)
             local itemID, mapID, level, affix1, affix2, affix3, affix4 = strsplit(":", metaData)
             local r, g, b = 1, 1, 1
 
@@ -226,16 +206,13 @@ function IIOItemInfoOverlayMixin:SetItemData(itemLink, tooltipInfo, itemLevel, p
 
         if itemTypeText then
             if spellKnown then
-                -- 已经学会
                 itemTypeText = "|cff00ff00"..itemTypeText.."|r"
             elseif isCosmetic then
-                -- 装饰品
                 itemTypeText = "|cffff80ff"..itemTypeText.."|r"
             end
         end
 
     elseif type == "keystone" then
-        -- 史诗钥石
         dataReady = true
         local itemID, mapID, level, affix1, affix2, affix3, affix4 = strsplit(":", metaData)
         local r, g, b = 1, 1, 1
@@ -261,7 +238,6 @@ function IIOItemInfoOverlayMixin:SetItemData(itemLink, tooltipInfo, itemLevel, p
         end
 
         if speciesID then
-            -- 需要 BattlePetBreedID 插件
             if BPBID_Internal and speciesID and breedQuality then
                 local breedNum = BPBID_Internal.CalculateBreedID(
                     tonumber(speciesID),
@@ -325,8 +301,6 @@ function IIOItemInfoOverlayMixin:SetItemData(itemLink, tooltipInfo, itemLevel, p
 
     self:Show()
 
-    -- 仅在物品数据完整载入时记录渲染状态:
-    -- 数据未载入时的渲染不完整, 不能记录, 否则 RefreshOnItemLoad 触发后的刷新会被跳过
     if dataReady then
         self.renderedLink = itemLink
         self.renderedVersion = renderVersion
@@ -340,9 +314,6 @@ function IIOItemInfoOverlayMixin:SetItemFromLocation(itemLocation)
     if itemLocation and itemLocation:IsValid() then
         local itemLink = C_Item.GetItemLink(itemLocation)
 
-        -- 性能优化: 同一链接的显示结果不会变化, 跳过重复的提示生成与计算
-        -- (读条后背包/银行批量重绘、BAG_UPDATE批量触发等场景下,
-        --  每个按钮会被携带相同链接反复调用, 此处直接跳过)
         if itemLink and self.renderedLink == itemLink and self.renderedVersion == renderVersion then
             return
         end
@@ -357,11 +328,6 @@ function IIOItemInfoOverlayMixin:SetItemFromLocation(itemLocation)
         end
 
         local itemLevel, _, pvpItemLevel = Utils.GetItemLevelFromTooltipInfo(tooltipInfo)
-        --[[
-        if not itemLevel then
-            itemLevel = C_Item.GetCurrentItemLevel(itemLocation)
-        end
-        ]]
 
         self:SetItemData(itemLink, tooltipInfo, itemLevel, pvpItemLevel)
 
@@ -378,7 +344,6 @@ function IIOItemInfoOverlayMixin:SetItemFromLink(itemLink)
         self.itemLocation = nil
         self.itemLink = itemLink
 
-        -- 性能优化: 同链接且渲染版本未变时跳过 (见 SetItemFromLocation)
         if self.renderedLink == itemLink and self.renderedVersion == renderVersion then
             return
         end
@@ -386,11 +351,6 @@ function IIOItemInfoOverlayMixin:SetItemFromLink(itemLink)
         local tooltipInfo = C_TooltipInfo.GetHyperlink(itemLink)
 
         local itemLevel, _, pvpItemLevel = Utils.GetItemLevelFromTooltipInfo(tooltipInfo)
-        --[[
-        if not itemLevel then
-            itemLevel = C_Item.GetDetailedItemLevelInfo(itemLink)
-        end
-        ]]
         self:SetItemData(itemLink, tooltipInfo, itemLevel, pvpItemLevel)
 
         Module:RefreshOnItemLoad(self, itemLink)
@@ -450,18 +410,13 @@ function IIOItemInfoOverlaySettingPreviewMixin:OnLoad()
     end)
 end
 
---------------------
--- 
---------------------
 
 function Module:CreateItemInfoOverlay(frame)
     frame.ItemInfoOverlay = pool:Acquire()
     frame.ItemInfoOverlay:SetParent(frame)
-    -- frame.ItemInfoOverlay = CreateFrame("Frame", nil, frame, "IIOItemInfoOverlayTemplate")
 
     local overlay = frame.ItemInfoOverlay
     overlay.frame = frame
-    -- 池化的浮层可能被其他按钮复用, 重置渲染记录
     overlay.renderedLink = nil
     overlay.renderedVersion = nil
 
@@ -501,14 +456,12 @@ end
 
 function Module:UpdateAllAppearance()
     renderVersion = renderVersion + 1
-    Utils.InvalidateItemCaches()    -- 颜色设置变化后装等文本缓存一并失效
+    Utils.InvalidateItemCaches()    
     for overlay in pool:EnumerateActive() do
         overlay:UpdateAppearance()
     end
 end
 
--- 物品数据未缓存时(如刚打开背包), 先按现有数据显示, 并在数据加载完成后自动刷新一次
--- 部分按钮(如 Baganator)在物品加载完成后不会再调用 SetItemDetails, 需要自行补刷新
 function Module:RefreshOnItemLoad(overlay, itemLink)
     local itemID = C_Item.GetItemIDForItemInfo(itemLink)
     if itemID and itemID > 0 and not C_Item.IsItemDataCachedByID(itemID) then
@@ -521,18 +474,12 @@ function Module:RefreshOnItemLoad(overlay, itemLink)
     end
 end
 
---------------------
--- Baganator
---------------------
 
--- Baganator 的物品按钮通过方法调用 SetItemButtonQuality, 且其 mixin 被 table.freeze 冻结,
--- 无法钩住 mixin 方法, 因此改为逐按钮钩住 SetItemDetails
 local BaganatorButtons
 
 do
     local hooked = {}
 
-    -- Baganator 按钮特征: 同时拥有 SetItemDetails 和 SetItemFiltered
     local function IsBaganatorItemButton(button)
         return button ~= nil and button.SetItemDetails ~= nil and button.SetItemFiltered ~= nil
     end
@@ -550,8 +497,6 @@ do
 
             local itemLocation
             if button.GetBagID and button.GetID and button.BGR and button.BGR.guid then
-                -- 实时背包/银行按钮: 通过物品GUID确认位置有效后, 使用位置获取更准确的绑定信息
-                -- (缓存的其他角色银行按钮没有guid, 不会走到这里)
                 itemLocation = ItemLocation:CreateFromBagAndSlot(button:GetBagID(), button:GetID())
                 if not (itemLocation:IsValid() and C_Item.DoesItemExist(itemLocation) and C_Item.GetItemGUID(itemLocation) == button.BGR.guid) then
                     itemLocation = nil
@@ -564,7 +509,6 @@ do
                 overlay:SetItemFromLink(itemLink)
             end
         else
-            -- 空槽位或物品链接尚未就绪
             Module:ReleaseItemInfoOverlay(button)
         end
     end
@@ -582,8 +526,6 @@ do
 
     BaganatorButtons = {}
 
-    -- 由通用钩子调用: 识别并接管 Baganator 按钮
-    -- 返回 true 表示已处理, 通用钩子应跳过后续逻辑
     function BaganatorButtons.Handle(button, itemIDOrLink)
         if not IsBaganatorItemButton(button) then
             return false
@@ -591,7 +533,6 @@ do
 
         HookButton(button)
 
-        -- 逐按钮钩子对进行中的 SetItemDetails 调用不会触发, 当前这次更新在这里直接处理
         if itemIDOrLink and not tonumber(itemIDOrLink) then
             UpdateOverlay(button, itemIDOrLink)
         else
@@ -601,7 +542,6 @@ do
         return true
     end
 
-    -- 通过 Baganator 的公开接口在每个物品按钮创建时挂钩
     function BaganatorButtons.Register()
         if not (Baganator and Baganator.API and Baganator.API.Skins and Baganator.API.Skins.RegisterListener) then
             return false
@@ -613,12 +553,9 @@ do
             end
         end)
 
-        -- 监听器只对注册后创建的按钮生效, 补挂监听注册前已创建的按钮
-        -- (例如带着打开的背包/reload时, Baganator 在登录后立即恢复背包视图)
         if Baganator.API.Skins.GetAllFrames then
             for _, details in ipairs(Baganator.API.Skins.GetAllFrames()) do
                 if details.regionType == "ItemButton" then
-                    -- 新挂钩的按钮立即按当前物品刷新一次 (钩子对已完成的调用不生效)
                     if HookButton(details.region) then
                         UpdateOverlay(details.region)
                     end
@@ -629,7 +566,6 @@ do
         return true
     end
 
-    -- 诊断命令: /iiobgn 输出 Baganator 按钮的挂钩与浮层状态
     SLASH_IIOBGN1 = "/iiobgn"
     SlashCmdList["IIOBGN"] = function()
         local hookedCount, visible = 0, {}
@@ -657,11 +593,7 @@ do
     end
 end
 
---------------------
--- 暴雪函数安全钩子
---------------------
 
--- 通用钩子
 hooksecurefunc("SetItemButtonQuality", function(button, quality, itemIDOrLink, suppressOverlays, isBound)
     if BaganatorButtons.Handle(button, itemIDOrLink) then
         return
@@ -677,12 +609,10 @@ hooksecurefunc("SetItemButtonQuality", function(button, quality, itemIDOrLink, s
     end
 
     if button and button.SetItemButtonQuality then
-        -- 跳过带有ItemButtonMixin等带有此函数的类型 防止重复操作
         return
     elseif itemIDOrLink then
         if tonumber(itemIDOrLink) then
         else
-            -- 能直接获取到物品链接
             Utils.GetItemInfoOverlay(button):SetItemFromLink(itemIDOrLink)
             return
         end
@@ -705,17 +635,14 @@ hooksecurefunc(ItemButtonMixin, "SetItemButtonQuality", function(button, quality
     end
 
     if button.GetItemLocation and button:GetItemLocation() and button:GetItemLocation():IsValid() then
-        -- GetItemLocation (背包/战团银行)
         Utils.GetItemInfoOverlay(button):SetItemFromLocation(button:GetItemLocation())
         return
     elseif button.GetItemLocationCallback and button:GetItemLocationCallback() and button:GetItemLocationCallback():IsValid() then
-        -- GetItemLocationCallback (专业装备栏)
         Utils.GetItemInfoOverlay(button):SetItemFromLocation(button:GetItemLocationCallback())
         return
     elseif itemIDOrLink then
         if tonumber(itemIDOrLink) then
         else
-            -- 能直接获取到物品链接
             Utils.GetItemInfoOverlay(button):SetItemFromLink(itemIDOrLink)
             return
         end
@@ -723,7 +650,6 @@ hooksecurefunc(ItemButtonMixin, "SetItemButtonQuality", function(button, quality
     Module:ReleaseItemInfoOverlay(button)
 end)
 
--- 背包
 do
     local function ContainerFrameUpdateItems(frame)
         for _, button in frame:EnumerateValidItems() do
@@ -735,31 +661,14 @@ do
         end
     end
 
-    -- 联合的大包
     hooksecurefunc(ContainerFrameCombinedBags, "UpdateItems", ContainerFrameUpdateItems)
 
-    -- 分开的小包
     for _, frame in ipairs(ContainerFrameContainer.ContainerFrames) do
         hooksecurefunc(frame, "UpdateItems", ContainerFrameUpdateItems)
     end
 end
 
--- 银行
 do
-    --[[
-    -- 银行界面 已于11.2.0移除
-    -- 这段先留着，如果移植到怀旧服估计能用上
-    hooksecurefunc("BankFrameItemButton_Update", function(button)
-        -- 银行/材料银行
-        if button.isBag  then
-            -- 过滤银行背包栏
-            return
-        end
-        local bag = button:GetParent():GetID()
-        local slot = button:GetID()
-        Utils.GetItemInfoOverlay(button):SetItemFromLocation(ItemLocation:CreateFromBagAndSlot(bag, slot))
-    end)
-    ]]
 
     local function BankPanelUpdateItems(frame)
         for button in frame:EnumerateValidItems() do
@@ -775,7 +684,6 @@ do
     hooksecurefunc(BankPanel, "RefreshAllItemsForSelectedTab", BankPanelUpdateItems)
 end
 
--- 装备选择器
 hooksecurefunc("EquipmentFlyout_UpdateItems", function()
     local flyoutSettings = EquipmentFlyoutFrame.button:GetParent().flyoutSettings
     for _, button in ipairs(EquipmentFlyoutFrame.buttons) do
@@ -789,7 +697,6 @@ hooksecurefunc("EquipmentFlyout_UpdateItems", function()
             else
                 local data = EquipmentManager_GetLocationData(button.location)
                 if data.isBags then
-                    -- 背包中的物品
                     overlay:SetItemFromLocation(ItemLocation:CreateFromBagAndSlot(data.bag, data.slot))
                 elseif data.isPlayer then
                     overlay:SetItemFromLocation(ItemLocation:CreateFromEquipmentSlot(data.slot))
@@ -801,7 +708,6 @@ hooksecurefunc("EquipmentFlyout_UpdateItems", function()
     end
 end)
 
--- 商人界面
 hooksecurefunc("MerchantFrameItem_UpdateQuality", function(button, link, isBound)
     if not Module:GetConfig("frames.blizzard.merchant") then
         Utils.GetItemInfoOverlay(button.ItemButton, false)
@@ -810,7 +716,6 @@ hooksecurefunc("MerchantFrameItem_UpdateQuality", function(button, link, isBound
     end
 end)
 
--- roll点框体
 hooksecurefunc("GroupLootContainer_OpenNewFrame", function(rollID, rollTime)
     for i = 1, 4 do
         local frame = _G["GroupLootFrame"..i]
@@ -830,12 +735,10 @@ end)
 
 function Module:AfterLogin()
     if Baganator then
-        -- Baganator 背包/银行
         BaganatorButtons.Register()
     end
 
     if NDui then
-        -- NDui整合背包 https://ngabbs.com/read.php?tid=5483616
         local NDuiBagpack = NDui.cargBags:GetImplementation("NDui_Backpack")
         if NDuiBagpack then
             hooksecurefunc(NDuiBagpack:GetItemButtonClass(), "OnUpdateButton", function(button, item)
@@ -851,7 +754,6 @@ function Module:AfterLogin()
     end
 
     if NDui_Bags then
-        -- NDui整合背包 独立插件版 https://ngabbs.com/read.php?tid=34318074
         local NDuiBagpack = NDui_Bags.cargBags:GetImplementation("NDui_Backpack")
         if NDuiBagpack then
             hooksecurefunc(NDuiBagpack:GetItemButtonClass(), "OnUpdateButton", function(button, item)
@@ -868,7 +770,6 @@ function Module:AfterLogin()
 end
 
 
--- 学会新配方后, 配方物品的"已学会"染色需要重新计算
 function Module:NEW_RECIPE_LEARNED()
     renderVersion = renderVersion + 1
 end

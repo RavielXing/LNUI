@@ -1,7 +1,3 @@
---------------------------------------------------------------------------------
--- frame.lua
--- a custom window like object
---------------------------------------------------------------------------------
 local AddonName, Addon = ...
 local Frame = Addon:CreateClass('Frame')
 local L = LibStub('AceLocale-3.0'):GetLocale(AddonName)
@@ -66,11 +62,7 @@ local frame_UpdateShown = [[
 
 local frame_CallUpdateShown = 'self:RunAttribute("UpdateShown")'
 
---------------------------------------------------------------------------------
--- Constructor / Destructor
---------------------------------------------------------------------------------
 
--- constructor
 function Frame:New(id)
     id = tonumber(id) or id
 
@@ -131,7 +123,6 @@ function Frame:Restore(id)
     end
 end
 
--- destructor
 function Frame:Free(deleteSettings)
     active[self.id] = nil
 
@@ -155,11 +146,7 @@ function Frame:Free(deleteSettings)
     unused[self.id] = self
 end
 
---------------------------------------------------------------------------------
--- Lifecycle Hooks/Events
---------------------------------------------------------------------------------
 
--- called when a frame is acquired from the pool
 function Frame:OnAcquire(id)
     if self.OnEnable then
         Addon:Printf('Bar %q called deprecated method OnEnable', id)
@@ -167,15 +154,12 @@ function Frame:OnAcquire(id)
     end
 end
 
--- called when a frame is first created
 function Frame:OnCreate(id)
 end
 
--- called when a frame is pulled in from the inactive pool
 function Frame:OnRestore(id)
 end
 
--- called when a frame is sent to the inactive pool
 function Frame:OnRelease(id, deleteSettings)
     if self.OnFree then
         Addon:Printf('Bar %q called deprecated method OnFree', id)
@@ -192,12 +176,8 @@ end
 function Frame:OnSetScale(newScale)
 end
 
---------------------------------------------------------------------------------
--- Initialization
---------------------------------------------------------------------------------
 
 function Frame:LoadSettings()
-    -- get defaults must be provided by anything implementing the Frame type
     self.sets = Addon:GetFrameSets(self.id)
         or Addon:SetFrameSets(self.id, self:GetDefaults())
 
@@ -219,9 +199,6 @@ function Frame:LoadSettings()
     self:OnLoadSettings()
 end
 
---------------------------------------------------------------------------------
--- Layout
---------------------------------------------------------------------------------
 
 function Frame:Layout()
     local width, height = 32, 32
@@ -239,9 +216,6 @@ function Frame:TrySetSize(width, height)
     return false
 end
 
---------------------------------------------------------------------------------
--- Padding
---------------------------------------------------------------------------------
 
 function Frame:SetPadding(width, height)
     width = tonumber(width) or 0
@@ -260,9 +234,6 @@ function Frame:GetPadding()
     return width, height
 end
 
---------------------------------------------------------------------------------
--- Scaling
---------------------------------------------------------------------------------
 
 function Frame:SetFrameScale(newScale, scaleAnchored)
     newScale = tonumber(newScale) or 1
@@ -281,9 +252,6 @@ function Frame:GetFrameScale()
     return self.sets.scale or 1
 end
 
---------------------------------------------------------------------------------
--- Opacity
---------------------------------------------------------------------------------
 
 function Frame:SetFrameAlpha(alpha)
     if alpha == 1 then
@@ -299,11 +267,7 @@ function Frame:GetFrameAlpha()
     return self.sets.alpha or 1
 end
 
---------------------------------------------------------------------------------
--- Faded Opacity
---------------------------------------------------------------------------------
 
--- faded opacity (mouse not over the frame)
 function Frame:SetFadeMultiplier(alpha)
     alpha = tonumber(alpha) or 1
 
@@ -321,9 +285,6 @@ function Frame:GetFadeMultiplier()
     return self.sets.fadeAlpha or 1
 end
 
---------------------------------------------------------------------------------
--- Fade In Timing
---------------------------------------------------------------------------------
 
 function Frame:SetFadeInDelay(delay)
     delay = tonumber(delay) or 0
@@ -345,9 +306,6 @@ function Frame:GetFadeInDuration()
     return self.sets.fadeInDuration or 0.1
 end
 
---------------------------------------------------------------------------------
--- Fade Out Timing
---------------------------------------------------------------------------------
 
 function Frame:SetFadeOutDelay(delay)
     delay = tonumber(delay) or 0
@@ -369,9 +327,6 @@ function Frame:GetFadeOutDuration()
     return self.sets.fadeOutDuration or 0.1
 end
 
---------------------------------------------------------------------------------
--- Mouseover
---------------------------------------------------------------------------------
 
 function Frame:UpdateWatched()
     local watch = self:FrameIsShown()
@@ -385,9 +340,6 @@ function Frame:UpdateWatched()
     end
 end
 
---------------------------------------------------------------------------------
--- Fade Out Timing
---------------------------------------------------------------------------------
 
 function Frame:UpdateAlpha()
     self:SetAlpha(self:GetExpectedAlpha())
@@ -397,10 +349,7 @@ function Frame:UpdateAlpha()
     end
 end
 
--- returns the opacity value we expect the frame to be at in its current state
 function Frame:GetExpectedAlpha()
-    -- if this is a docked frame and linked opacity is enabled
-    -- then return the expected opacity of the parent frame
     if Addon:IsLinkedOpacityEnabled() then
         local anchor = self:GetSavedAnchor()
         if anchor and type(anchor.GetExpectedAlpha) == "function" then
@@ -408,13 +357,11 @@ function Frame:GetExpectedAlpha()
         end
     end
 
-    -- if there's a statealpha value for the frame, then use it
     local alpha = self:GetAttribute('state-alpha')
     if alpha then
         return alpha / 100
     end
 
-    -- if the frame is moused over, then return the frame's normal opacity
     if self:IsFocus() then
         return self:GetFrameAlpha()
     end
@@ -422,9 +369,6 @@ function Frame:GetExpectedAlpha()
     return self:GetFrameAlpha() * self:GetFadeMultiplier()
 end
 
---------------------------------------------------------------------------------
--- Focus Checking
---------------------------------------------------------------------------------
 
 local function isDescendant(frame, ancestor)
     while frame do
@@ -456,8 +400,6 @@ local function isFocus(frame)
     end
 
     for _, focus in ipairs(GetMouseFoci()) do
-        -- not focused on a particular frame, check to see if the mouse is over
-        -- either the frame itself, or a flyout owned by the frame
         if focus == WorldFrame then
             if frame:IsMouseOver(1, -1, -1, 1) then
                 return true
@@ -484,9 +426,6 @@ function Frame:IsFocus()
     return isFocus(self) or (Addon:IsLinkedOpacityEnabled() and self:IfAnchored('IsFocus'))
 end
 
---------------------------------------------------------------------------------
--- Fading
---------------------------------------------------------------------------------
 
 function Frame:FadeIn()
     self:Fade(self:GetExpectedAlpha(), self:GetFadeInDelay(), self:GetFadeInDuration())
@@ -504,9 +443,6 @@ function Frame:Fade(targetAlpha, delay, duration)
     end
 end
 
---------------------------------------------------------------------------------
--- Frame Visibility
---------------------------------------------------------------------------------
 
 function Frame:ShowFrame()
     self.sets.hidden = nil
@@ -544,9 +480,6 @@ function Frame:FrameIsShown()
     return not self.sets.hidden
 end
 
---------------------------------------------------------------------------------
--- Click Through
---------------------------------------------------------------------------------
 
 function Frame:SetClickThrough(enable)
     self.sets.clickThrough = enable and true
@@ -560,9 +493,6 @@ end
 function Frame:UpdateClickThrough()
 end
 
---------------------------------------------------------------------------------
--- Display Conditions - Override UI
---------------------------------------------------------------------------------
 
 function Frame:ShowInOverrideUI(enable)
     self.sets.showInOverrideUI = enable and true
@@ -574,9 +504,6 @@ function Frame:ShowingInOverrideUI()
     return self.sets.showInOverrideUI
 end
 
---------------------------------------------------------------------------------
--- Display Conditions - Pet Battle UI
---------------------------------------------------------------------------------
 
 function Frame:ShowInPetBattleUI(enable)
     self.sets.showInPetBattleUI = enable and true
@@ -587,17 +514,8 @@ function Frame:ShowingInPetBattleUI()
     return self.sets.showInPetBattleUI
 end
 
---------------------------------------------------------------------------------
--- Child Frames
--- Just a simple helper for attaching a child element to the bar
---------------------------------------------------------------------------------
 
 function Frame:AttachChild(child)
-    -- blizzard managed frames: the ignore flag is only checked when a frame is
-    -- added to the manager, but UpdateManagedFrames (UIParent re-shown)
-    -- reparents everything already listed, so drop the frame from the list.
-    -- (RemoveManagedFrame would run the manager's layout on our stack.)
-    -- Done before the early return, as edit mode can re-list an attached frame.
     local managed = child.layoutParent and child.layoutParent.showingFrames
     if managed then
         child.ignoreFramePositionManager = true
@@ -605,8 +523,6 @@ function Frame:AttachChild(child)
         if managed[child] then
             managed[child] = nil
 
-            -- listed frames are faded out when UIParent hides, and only listed
-            -- frames are faded back in
             child:SetAlpha(1)
         end
     end
@@ -616,7 +532,6 @@ function Frame:AttachChild(child)
         return
     end
 
-    -- edit mode systems override SetPoint/ClearAllPoints, so use the base versions
     local clearAllPoints = child.ClearAllPointsBase or child.ClearAllPoints
     local setPoint = child.SetPointBase or child.SetPoint
 
@@ -625,9 +540,6 @@ function Frame:AttachChild(child)
     setPoint(child, 'CENTER', self)
 end
 
---------------------------------------------------------------------------------
--- Display Conditions
---------------------------------------------------------------------------------
 
 function Frame:GetDisplayConditions() end
 
@@ -638,7 +550,6 @@ function Frame:UpdateDisplayConditions()
             EventUtil.RegisterOnceFrameEventAndCallback("PLAYER_REGEN_ENABLED", function()
                 self.needsDisplayConditionUpdate = nil
 
-                -- the frame may have been freed while we were waiting
                 if active[self.id] == self then
                     self:UpdateDisplayConditions()
                 end
@@ -659,9 +570,6 @@ function Frame:UpdateDisplayConditions()
     end
 end
 
---------------------------------------------------------------------------------
--- Display Conditions - User Set
---------------------------------------------------------------------------------
 
 function Frame:SetUserDisplayConditions(states)
     self.sets.showstates = states
@@ -671,8 +579,6 @@ end
 function Frame:GetUserDisplayConditions()
     local states = self.sets.showstates
 
-    -- hack to convert [combat] into [combat]show;hide in case a user is using
-    -- the old style of showstates
     if states then
         if states:sub(#states) == ']' then
             states = states .. 'show;hide'
@@ -697,9 +603,6 @@ function Frame:UpdateUserDisplayConditions()
     end
 end
 
---------------------------------------------------------------------------------
--- Positioning
---------------------------------------------------------------------------------
 
 function Frame:SavePosition(point, relPoint, x, y)
     if point == nil then
@@ -760,15 +663,11 @@ function Frame:RestorePosition()
     self:SetScale(scale)
     self:SetPoint(point, self:GetParent() or _G.UIParent, relPoint, x, y)
 
-    --adding this here, as it will be be called by all frames, and Tuller seems to be considering layering to be a form of position now. ~Goranaws
     self:UpdateDisplayLevel()
 
     return true
 end
 
---------------------------------------------------------------------------------
--- Anchoring
---------------------------------------------------------------------------------
 
 function Frame:SaveAnchor(relFrame, point, relPoint, x, y)
     if relFrame == nil or point == nil then
@@ -790,7 +689,6 @@ function Frame:SaveAnchor(relFrame, point, relPoint, x, y)
         self.sets.anchor = anchor
     end
 
-    -- purge defaults
     if relFrameGroup == AddonName then
         relFrameGroup = nil
     end
@@ -836,7 +734,6 @@ function Frame:GetSavedAnchor()
         return relFrame, point, relPoint, x, y
     end
 
-    -- legacy string based format
     if type(anchor) == 'string' then
         local relFrame = Frame:Get(anchor:sub(1, #anchor - 2))
         local point, relPoint = FlyPaper.ConvertAnchorId(anchor:sub(#anchor - 1))
@@ -906,15 +803,10 @@ function Frame:IsAnchoredToFrame(frame)
     return false
 end
 
---------------------------------------------------------------------------------
--- Sticking/Snapping
---------------------------------------------------------------------------------
 
--- how far away a frame can be from another frame/edge to trigger anchoring
 Frame.stickyTolerance = 8
 
 function Frame:Stick()
-    -- only do sticky code if the alt key is not currently down
     if Addon:Sticky() and not IsModifiedClick("DOMINOS_IGNORE_STICKY_FRAMES") then
         if self:StickToFrame() or self:StickToGrid() or self:StickToEdge() then
             return true
@@ -926,7 +818,6 @@ function Frame:Stick()
     return false
 end
 
--- bar anchoring
 function Frame:StickToFrame()
     local point, relFrame, relPoint = FlyPaper.GetBestAnchor(self, self.stickyTolerance)
 
@@ -943,7 +834,6 @@ function Frame:StickToFrame()
     return false
 end
 
--- grid anchoring
 function Frame:StickToGrid()
     if not Addon:GetAlignmentGridEnabled() then
         return false
@@ -969,7 +859,6 @@ function Frame:StickToGrid()
     return false
 end
 
--- screen edge and center point anchoring
 function Frame:StickToEdge()
     local point, relPoint, x, y = FlyPaper.GetBestAnchorForParent(self)
     local scale = self:GetScale()
@@ -999,17 +888,11 @@ function Frame:StickToEdge()
     return false
 end
 
---------------------------------------------------------------------------------
--- Context Menus
---------------------------------------------------------------------------------
 
--- the questions the context menu asks about a bar
 function Frame:CanClickThrough()
     return false
 end
 
--- bars that only show when the game has something for them to show don't offer
--- show states
 function Frame:CanSetShowStates()
     return true
 end
@@ -1073,9 +956,6 @@ function Frame:ShowMenu()
     Addon:ShowContextMenu(self)
 end
 
---------------------------------------------------------------------------------
--- Display Information
---------------------------------------------------------------------------------
 
 function Frame:GetDisplayName()
     return L.BarDisplayName:format(tostring(self.id):gsub('^%l', string.upper))
@@ -1119,9 +999,6 @@ function Frame:UpdateDisplayLevel()
     fireBarCallback(self, 'BAR_DISPLAY_LEVEL_UPDATED', level)
 end
 
---------------------------------------------------------------------------------
--- Metamethods
---------------------------------------------------------------------------------
 
 function Frame:Get(id)
     return active[tonumber(id) or id]
@@ -1179,9 +1056,6 @@ function Frame:Any(method, ...)
     return false
 end
 
--- takes a frameId, and performs the specified action on that frame
--- this adds two special ids: 'all' for all frames and '<number>-<number>' for
--- a range of IDs
 function Frame:ForFrame(id, method, ...)
     if id == 'all' then
         self:ForEach(method, ...)
@@ -1213,5 +1087,4 @@ function Frame:ForFrame(id, method, ...)
     end
 end
 
--- exports
 Addon.Frame = Frame

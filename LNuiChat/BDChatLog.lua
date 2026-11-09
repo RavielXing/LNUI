@@ -245,15 +245,26 @@ local CL_SECRET_PLACEHOLDER = "[受保护消息]"
 -- 占位符显示颜色（灰色醒目，与时间戳/分割线同款灰色，便于一眼识别）
 local CL_PLACEHOLDER_COLOR = 0xA0A0A0
 
+-- ── 判断单个值是否受保护（secret）───────────────────
+-- 说明：插件处在 tainted 上下文，secret 值不能直接读，只能"试探"：
+-- 全局 issecretvalue 在本版本里取不到（type() 不是 function），改用一次无害的
+-- 字符串操作来判定——能读就是普通值，抛错就是 secret 值。
+local function CL_IsSecretValue(v)
+    if v == nil then return false end
+    if type(v) == "string" then
+        -- 用真正访问内容的操作试探：能取到字符就是普通字符串，抛错就是 secret 值
+        return not (pcall(string.sub, v, 1, 1))
+    end
+    -- 非字符串（数字、GUID 等）也可能是 secret：用一次转换试探
+    local ok = pcall(function() return tostring(v) end)
+    return not ok
+end
+
 -- ── 净化消息文本 ─────────────────────────────
 local function CL_SanitizeMessage(text)
     if not text then return nil end
 
-    if type(issecretvalue) == "function" then
-        local ok, sec = pcall(issecretvalue, text)
-        if not ok then return nil end
-        if sec then return CL_SECRET_PLACEHOLDER end
-    end
+    if CL_IsSecretValue(text) then return CL_SECRET_PLACEHOLDER end
     if type(text) ~= "string" then return nil end
 
     -- 还原战网隐藏名
@@ -404,10 +415,7 @@ end
 -- ── 剥离消息开头的时间戳 ─────────────────────
 local function CL_StripTimestamp(text)
     if not text then return text end
-    if type(issecretvalue) == "function" then
-        local ok, secret = pcall(issecretvalue, text)
-        if not ok or secret then return "" end
-    end
+    if CL_IsSecretValue(text) then return "" end
     text = text:gsub("^|c%x%x%x%x%x%x%x%x%[?%d+:%d+[:%d]*%]?|r%s*", "")
     text = text:gsub("^%[?%d+:%d+[:%d]*%s*[AP]?M?%]?%s*", "")
     return text:gsub("^%s+", "")
@@ -415,11 +423,8 @@ end
 
 -- ── 移除文本颜色码 ──────────────────────────
 local function CL_ColorlessText(text)
+    if CL_IsSecretValue(text) then return "" end
     text = tostring(text or "")
-    if type(issecretvalue) == "function" then
-        local ok, secret = pcall(issecretvalue, text)
-        if not ok or secret then return "" end
-    end
     if not text:find("|", 1, true) then return text end
     text = text:gsub("|H.-|h(.-)|h", "%1")
     text = text:gsub("|H[^|]+", "")
@@ -692,12 +697,7 @@ local function CL_CaptureLineID(...)
     end
 end
 
--- ── 判断单个值是否受保护 ───────────────────────────
-local function CL_IsSecretValue(v)
-    if type(issecretvalue) ~= "function" then return false end
-    local ok, secret = pcall(issecretvalue, v)
-    return ok and secret or false
-end
+-- ── 判断单个值是否受保护（定义见文件前部 CL_IsSecretValue）───────────
 
 -- ── 获取事件对应的聊天标签页 ────────────────────────
 local function CL_TabNamesForEvent(event)

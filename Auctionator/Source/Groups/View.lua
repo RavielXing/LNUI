@@ -174,7 +174,6 @@ function AuctionatorGroupsViewMixin:UpdateFromExisting()
   self.groups = {}
   local iconSize = Auctionator.Config.Get(Auctionator.Config.Options.SELLING_ICON_SIZE)
 
-  -- Used to ensure no key naming clashes between custom groups and raw groups
   local function GetKeyName(groupName, isCustom)
     return (isCustom and groupName) or "k_" .. groupName
   end
@@ -185,7 +184,7 @@ function AuctionatorGroupsViewMixin:UpdateFromExisting()
     group:SetPoint("LEFT", self.groupInsetX, 0)
     group:SetPoint("RIGHT")
     group:Reset()
-    local isCustom = index == 1 -- Only the first group is custom FAVOURITES now
+    local isCustom = index == 1
     group:SetName(groupDetails.name, isCustom)
     if self.applyVisibility and (self.collapsing[index] or (self.originalOpen and Auctionator.Config.Get(Auctionator.Config.Options.SELLING_BAG_COLLAPSED))) then
       group:ToggleOpen(true)

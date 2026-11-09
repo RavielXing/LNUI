@@ -25,18 +25,16 @@ module.db.glyphsIDs = {8,9,10,11,12,13}
 module.db.statsList = {'intellect','agility','strength','haste','mastery','crit','spellpower','multistrike','versatility','armor','leech','avoidance','speed','corruption'}
 module.db.statsListName = {L.InspectViewerInt,L.InspectViewerAgi,L.InspectViewerStr,L.InspectViewerHaste,L.InspectViewerMastery,L.InspectViewerCrit,L.InspectViewerSpd, L.InspectViewerMS, L.InspectViewerVer, L.InspectViewerBonusArmor, L.InspectViewerLeech, L.InspectViewerAvoidance, L.InspectViewerSpeed,ITEM_MOD_CORRUPTION}
 
-module.db.baseStats = {	--By class IDs
+module.db.baseStats = {	
 	strength =  {	450,	450,	0,	0,	0,	450,	0,	0,	0,	0,	0,	0,	0},
 	agility =   {	0,	0,	450,	450,	0,	0,	450,	0,	0,	450,	450,	450,	0},
 	intellect = {	0,	450,	0,	0,	450,	0,	450,	450,	450,	450,	450,	0,	0},
-		--	WARRIOR,PALADIN,HUNTER,	ROGUE,	PRIEST,	DK,	SHAMAN,	MAGE,	WARLOCK,MONK,	DRUID,	DH,
 }
 module.db.raceList = {'Human','Dwarf','Night Elf','Orc','Tauren','Undead','Gnome','Troll','Blood Elf','Draenei','Goblin','Worgen','Pandaren'}
-module.db.raceStatsDiffs = {	--Outdated
+module.db.raceStatsDiffs = {	
 	strength =  {	0,	5,	-4,	3,	5,	-1,	-5,	1,	-3,	1,	-3,	3,	0,	},
 	agility =   {	0,	-4,	4,	-3,	-4,	-2,	2,	2,	2,	-3,	2,	2,	-2,	},
 	intellect = {	0,	-1,	0,	-3,	-4,	-2,	3,	-4,	3,	0,	3,	-4,	-1,	},
-		--	Human,	Dwarf,	NElf,	Orc,	Tauren,	Undead,	Gnome,	Troll,	BElf,	Draenei,Goblin,	Worgen,	Pandaren
 }
 
 module.db.armorType = ExRT.GDB.ClassArmorType
@@ -250,10 +248,8 @@ module.db.topEnchGems = IS_MN and {
 	[6203]="cloak:stamina:avoid",
 
 	[6211]="boots:agi",
-	--[6207]="boots:falldmg",
 
 	[6220]="bracer:int",
-	--[6222]="bracer:hs",
 
 	[6230]="chest:stats",
 	[6217]="chest:int:mana",
@@ -262,7 +258,6 @@ module.db.topEnchGems = IS_MN and {
 	[6265]="chest:dmg",
 
 	[6210]="gloves:str",
-	--[6205]="gloves:gather",
 
 	[6170]="ring:vers",
 	[6168]="ring:mastery",
@@ -328,15 +323,7 @@ module.db.topEnchGems = IS_MN and {
 	[192976]=true,
 	[192979]=true,
 } or {
-	--[5938]="Ring:Crit:27",
-	--[5939]="Ring:Haste:27",
-	--[5940]="Ring:Mastery:27",
-	--[5941]="Ring:Vers:27",
 
-	--[5942]="Ring:Crit:37",
-	--[5943]="Ring:Haste:37",
-	--[5944]="Ring:Mastery:37",
-	--[5945]="Ring:Vers:37",
 
 	[6108]="Ring:Crit:60",
 	[6109]="Ring:Haste:60",
@@ -367,10 +354,6 @@ module.db.topEnchGems = IS_MN and {
 	[3370]="DKWeapon:frost",
 	[3847]="DKWeapon:2h",
 
-	--[153710]="Gem:crit:30",
-	--[153711]="Gem:haste:30",
-	--[153712]="Gem:vers:30",
-	--[153713]="Gem:mastery:30",
 
 	[153709]="Gem:int:80",
 	[153708]="Gem:agi:80",
@@ -380,10 +363,6 @@ module.db.topEnchGems = IS_MN and {
 	[168637]="Gem:agi:120",
 	[168636]="Gem:str:120",
 
-	--[154128]="Gem:vers:40",
-	--[154129]="Gem:mastery:40",
-	--[154126]="Gem:crit:40",
-	--[154127]="Gem:haste:40",
 
 	[168642]="Gem:vers:50",
 	[168640]="Gem:mastery:50",
@@ -397,103 +376,103 @@ module.db.achievementsList = {
 	{
 		L.S_ZoneT36VA.."/"..L.S_ZoneT36RG,
 		63530,63531,63532,63521,63523,63524,63525,63526,63527,63528,63529,63476,63683,63681,63682,
-	},{	--MN T1.5
+	},{	
 		L.S_ZoneT35S,
 		63237,63240,63241,
-	},{	--MN T1
+	},{	
 		L.S_ZoneT35KD..","..L.S_ZoneT35A..","..L.S_ZoneT35D,
 		61635,61636,61637,61366,61372,61373,61374,61375,61376,61377,61487,61489,61367,61378,61379,61626,61627,
-	},{	--MF
+	},{	
 		L.S_ZoneT34,
 		41601,41602,41603,41598,41604,41605,41606,41607,41608,41609,41610,41611,41624,41625,
-	},{	--LoD
+	},{	
 		L.S_ZoneT33,
 		41222,41225,41226,41227,41228,41229,41230,41231,41232,41233,41234,41235,41236,41298,41297,
-	},{	--N
+	},{	
 		L.S_ZoneT32,
 		40244,40247,40248,40249,40236,40237,40238,40239,40240,40241,40242,40243,40253,40254,
-	},{	--A
+	},{	
 		L.S_ZoneT31,
 		19344,19345,19346,19347,19335,19336,19337,19338,19339,19340,19341,19342,19343,19350,19351,
-	},{	--A
+	},{	
 		L.S_ZoneT30,
 		18160,18163,18164,18165,18167,18151,18152,18153,18154,18155,18156,18157,18158,18159,
-	},{	--VotI
+	},{	
 		L.S_ZoneT29VotI,
 		17110,17111,17112,16343,16346,16347,16348,16349,16350,16351,16352,16353,17107,17108,
-	},{	--SotFO
+	},{	
 		L.S_ZoneT28SFO,
 		15493,15492,15416,15418,15478,15479,15480,15481,15482,15483,15484,15485,15486,15487,15488,15489,15470,15471,
-	},{	--SoD
+	},{	
 		L.S_ZoneT27SoD,
 		15122,15123,15124,15125,15126,15112,15113,15114,15116,15115,15117,15118,15119,15120,15121,15128,15134,15135,
-	},{	--castle Nathria
+	},{	
 		L.S_ZoneT26CastleNathria,
 		14715,14717,14718,14356,14357,14360,14359,14358,14361,14362,14363,14364,14365,14460,14461,
-	},{	--SL 5ppl
+	},{	
 		(EXPANSION_NAME8 or "SL")..": "..DUNGEONS,
 		14418,14409,14411,14413,14415,14199,14325,14368,14417,14531,14532,
-	},{	--Nyalotha
+	},{	
 		L.S_ZoneT25Nyalotha,
 		14193,14194,14195,14196,14041,14043,14044,14045,14050,14046,14051,14048,14049,14052,14054,14055,14068,
-	},{	--EP
+	},{	
 		L.S_ZoneT24Eternal,
 		13718,13719,13725,13726,13727,13728,13729,13730,13731,13732,13733,13784,13785,
-	},{	--CoS
+	},{	
 		L.S_ZoneT23Storms,
 		13414,13416,13417,13418,13419,
-	},{	--BfD
+	},{	
 		L.S_ZoneT23Siege,
 		13289,13290,13291,13292,13293,13295,13299,13300,13311,13312,13313,13314,13322,
-	},{	--Uldir
+	},{	
 		L.S_ZoneT22Uldir,
 		12521,12522,12523,12524,12526,12527,12529,12530,12531,12532,12533,12536,
-	},{	--BFA 5ppl
+	},{	
 		EXPANSION_NAME7..": "..DUNGEONS,
 		12807,12846,12826,12848,12502,12506,12847,12842,12833,12838,12488,13075,
-	},{	--A
+	},{	
 		L.S_ZoneT21A,
 		11988,11989,11990,11991,11992,11993,11994,11995,11996,11997,11998,11999,12000,12001,12002,12110,
-	},{	--ToS
+	},{	
 		L.S_ZoneT20ToS,
 		11787,11788,11789,11790,11767,11774,11775,11777,11778,11776,11779,11780,11781,11874,
-	},{	--Nighthold
+	},{	
 		L.S_ZoneT19Suramar,
 		10829,10837,10838,10839,10840,10842,10843,10844,10848,10847,10846,10845,10849,10850,11195,
-	},{	--Trial of Valor
+	},{	
 		L.S_ZoneT19ToV,
 		11426,11396,11397,11398,11581,
-	},{	--Nightmare
+	},{	
 		L.S_ZoneT19Nightmare,
 		10818,10819,10820,10821,10822,10823,10824,10825,10826,10827,
 
-	},{	--Legion 5ppl
+	},{	
 		EXPANSION_NAME6..": "..DUNGEONS,
 		11164,10800,10806,10816,10785,10782,10789,10809,10797,10813,10803,11183,11184,11185,11162,
 
-	},{	--Legion Questing & Artifact
+	},{	
 		EXPANSION_NAME6..": "..QUESTS_LABEL,
 		10617,11124,10877,10852,10746,
 
-	},{	--HFC
+	},{	
 		L.RaidLootT18HC..":"..L.sencounterWODMythic,
 		10027,10032,10033,10034,10035,10253,10037,10040,10041,10038,10039,10042,10043,
 	},{
 		L.RaidLootT18HC,
 		10023,10024,10025,10020,10019,10044,
-	},{	--BRF
+	},{	
 		L.RaidLootT17BF..":"..L.sencounterWODMythic,
 		8966,8967,8970,8968,8932,8971,8956,8969,8972,8973,
 	},{
 		L.RaidLootT17BF,
 		8989,8990,8991,8992,9444,
-	},{	--H
+	},{	
 		L.RaidLootT17Highmaul..":"..L.sencounterWODMythic,
 		8949,8960,8962,8961,8963,8964,8965,
 	},{
 		L.RaidLootT17Highmaul,
 		8986,8987,8988,9441,
-	},{	--Old curves
+	},{	
 		EXPANSION_NAME4,
 		6954,7485,8246,7486,8248,7487,8249,8238,8260,8398,8400,8399,8401
 	},
@@ -501,75 +480,75 @@ module.db.achievementsList = {
 module.db.achievementsList_statistic = {
 	{
 		0,0,0,0,{63533,63534,63535,63536},{63537,63538,63539,63540},{63541,63552,63553,63554},{63547,63555,63556,63557},{63548,63558,63559,63560},{63549,63561,63562,63563},{63550,63564,63565,63566},{63551,63567,63568,63569},0,0,{63613,63614,63615,63616},
-	},{	--MN T1.5
+	},{	
 		0,0,{63233,63234,63235,63236},
-	},{	--MN T1
+	},{	
 		0,0,0,0,{61276,61277,61278,61279},{61280,61281,61282,61283},{61284,61285,61286,61287},{61288,61289,61290,61291},{61292,61293,61294,61295},{61296,61297,61298,61299},0,{61474,61475,61476,61477},0,{61300,61301,61302,61303},{61304,61305,61306,61307},
-	},{	--MF
+	},{	
 		0,0,0,0,{41633,41634,41635,41636},{41637,41638,41639,41640},{41641,41642,41643,41644},{41645,41646,41647,41648},{41649,41650,41651,41652},{41653,41654,41655,41656},{41657,41658,41659,41660},{41661,41662,41663,41664},
-	},{	--LoD
+	},{	
 		0,0,0,0,0,{41299,41300,41301,41302},{41303,41304,41305,41306},{41307,41308,41309,41310},{41311,41312,41313,41314},{41315,41316,41317,41318},{41319,41320,41321,41322},{41323,41324,41325,41326},{41327,41328,41329,41330},
-	},{	--N
+	},{	
 		0,0,0,0,{40267,40268,40269,40270},{40271,40272,40273,40274},{40275,40276,40277,40278},{40279,40280,40281,40282},{40283,40284,40285,40286},{40287,40288,40289,40290},{40291,40292,40293,40294},{40295,40296,40297,40298},
 	},{
 
-	},{	--A
+	},{	
 
-	},{	--VotI
+	},{	
 
-	},{	--SotFO
+	},{	
 
-	},{	--SoD
+	},{	
 		
-	},{	--CN
+	},{	
 		0,0,0,{14422,14419,14420,14421},{14426,14423,14424,14425},{14438,14435,14436,14437},{14434,14431,14432,14433},{14430,14427,14428,14429},{14442,14439,14440,14441},{14446,14443,14444,14445},{14450,14447,14448,14449},{14454,14451,14452,14453},{14458,14455,14456,14457},
 	},{
 		0,{14387,14388,14389},{14390,14391,14392},{14393,14394,14395},{14396,14397,14398},{14201,14202,14205},{14399,14400,14401},{14402,14403,14404},{14405,14406,14407}
 	},{
 		0,0,0,0,{14078,14079,14080,14082},{14089,14091,14093,14094},{14095,14096,14097,14098},{14101,14102,14104,14105},{14123,14124,14125,14126},{14107,14108,14109,14110},{14127,14128,14129,14130},{14111,14112,14114,14115},{14117,14118,14119,14120},{14207,14208,14210,14211},{14131,14132,14133,14134},{14135,14136,14137,14138}
-	},{	--EP
+	},{	
 		0,0,0,{13587,13588,13589,13590},{13595,13596,13597,13598},{13591,13592,13593,13594},{13600,13601,13602,13603},{13604,13605,13606,13607},{13608,13609,13610,13611},{13612,13613,13614,13615},{13616,13617,13618,13619},
-	},{	--CoS
+	},{	
 		0,{13404,13405,13406,13407},{13408,13411,13412,13413},
-	},{	--BfD
+	},{	
 		0,0,0,{13328,13329,13330,13331},{13332,13333,13334,13336},{13354,13355,13356,13357},{13358,13359,13361,13362},{13363,13364,13365,13366},{13367,13368,13369,13370},{13371,13372,13373,13374},{13375,13376,13377,13378},{13379,13380,13381,13382},
-	},{	--Uldir
+	},{	
 		0,0,0,{12786,12787,12788,12789},{12790,12791,12792,12793},{12798,12799,12800,12801},{12802,12803,12804,12805},{12794,12795,12796,12797},{12808,12809,12810,12811},{12813,12814,12815,12816},{12817,12818,12819,12820},
-	},{	--BFA 5ppl
+	},{	
 		0,{12777,12778,12779},{12720,12748,12749},{12763},{12728,12729,12745},{12774,12775,12776},{12773},{12780,12781,12782},{12750,12751,12752},{12766,12767,12768},{12783,12784,12785},
-	},{	--A
+	},{	
 
-	},{	--ToS
+	},{	
 
-	},{	--Nighthold
+	},{	
 		0,0,0,0,{10940,10941,10942,10943},{10944,10945,10946,10947},{10948,10949,10950,10951},{10952,10953,10954,10955},{10969,10970,10971,10972},{10965,10966,10967,10968},{10961,10962,10963,10964},{10956,10957,10959,10960},{10973,10974,10975,10976},{10977,10978,10979,10980},
-	},{	--Trial of Valor
+	},{	
 		0,{11407,11408,11409,11410},{11411,11412,11413,11414},{11415,11416,11417,11418},
-	},{	--Nightmare
+	},{	
 		0,0,0,{10911,10912,10913,10914},{10920,10921,10922,10923},{10924,10925,10926,10927},{10915,10916,10917,10918},{10928,10929,10930,10931},{10932,10933,10934,10935},{10936,10937,10938,10939},
-	},{	--Legion 5ppl
+	},{	
 		{10981,10982},{10890,10891,10892,10893,10894,10895},{10899,10900,10901},{10910},{10881,10882,10883},{10878,10879,10880},{10887,10888,10889},{10902,10903,10904},
 		{10884,10885,10886},{10907},{10896,10897,10898},nil,nil,nil,nil,
 
-	},{	--Legion Questing & Artifact
+	},{	
 		nil,nil,nil,nil,nil,
 
-	},{	--HFC
+	},{	
 		{10201,10202,10203,10204},{10205,10206,10207,10208},{10209,10210,10211,10212},{10213,10214,10215,10216},{10217,10218,10219,10220},{10221,10222,10223,10224},{10225,10226,10227,10228},
 		{10229,10230,10231,10232},{10241,10242,10243,10244},{10233,10234,10235,10236},{10237,10238,10239,10240},{10245,10246,10247,10248},{10249,10250,10251,10252},
 	},{
 		{-10201,-10202,-10203,-10205,-10206,-10207,-10209,-10210,-10211},{-10213,-10214,-10215,-10217,-10218,-10219,-10221,-10222,-10223},
 		{-10225,-10226,-10227,-10229,-10230,-10231,-10241,-10242,-10243},{-10233,-10234,-10235,-10237,-10238,-10239,-10245,-10246,-10247},{-10249,-10250,-10251},{-10251,-10252},
-	},{	--BRF
+	},{	
 		{9316,9317,9318,9319},{9320,9321,9322,9323},{9343,9349,9351,9353},{9324,9327,9328,9329},{9330,9331,9332,9333},
 		{9354,9355,9356,9357},{9334,9336,9337,9338},{9339,9340,9341,9342},{9358,9359,9360,9361},{9362,9363,9364,9365},
 	},{
 		{-9316,-9317,-9318,-9320,-9321,-9322,-9343,-9349,-9351},{-9324,-9327,-9328,-9330,-9331,-9332,-9354,-9355,-9356},{-9334,-9336,-9337,-9339,-9340,-9341,-9358,-9359,-9360},{-9362,-9363,-9364},{-9364,-9365},
-	},{	--H
+	},{	
 		{9280,9282,9284,9285},{9286,9287,9288,9289},{9295,9297,9298,9300},{9290,9292,9293,9294},{9301,9302,9303,9304},{9306,9308,9310,9311},{9312,9313,9314,9315},
 	},{
 		{-9280,-9282,-9284,-9286,-9287,-9288,-9295,-9297,-9298},{-9290,-9292,-9293,-9301,-9302,-9303,-9306,-9308,-9310},{-9312,-9313,-9314},{-9314,-9315},
-	},{	--Old curves
+	},{	
 		{6799,7926},{6800,7927},{6811,7963},{6812,7964},{6819,7971},{6820,7972},{8199,8200},{8202,8201},{8203,8256},{8635},{8637},{8636},{8638},
 	},
 }
@@ -615,8 +594,6 @@ do
 			end
 		end
 	end
-	--ELib:Frame(UIParent):SetScript('OnUpdate',function()local q=GetMouseFoci()[1]if not q or not q.id then DInfo'nil' return end DInfo(q.id) if IsControlKeyDown()then R=R or{}if R[#R]~=q.id then R[#R+1]=q.id end end end)
-	--local s="" for i=1,#R do s=s..R[i].."," end GExRT.F.ShowText(s)
 end
 
 module.db.relicLocalizated = {
@@ -872,65 +849,6 @@ function module.options:Load()
 
 	local enchRankSubMenu
 
-	--[=[
-	enchRankSubMenu = {
-		{text = L.RaidCheckMinRank, isTitle = true},
-		{text = "|A:Professions-ChatIcon-Quality-Tier1:20:20|a 1 ("..L.InspectViewerCheap..")", radio = true, arg1 = 1, checkState = (module.db.minEnchRank or 3) == 1 and module.db.checkCheap, func = function(self,checked)
-			module.db.minEnchRank = 1
-			module.db.checkCheap = true
-			VMRT.InspectViewer.TopEnchGemsMinRank = module.db.minEnchRank
-			VMRT.InspectViewer.TopEnchGemsCheckCheap = module.db.checkCheap
-			module.options.ReloadPage()
-			for k,v in pairs(enchRankSubMenu) do if v.radio then v.checkState = v.arg1 == 1 end end
-			ELib.ScrollDropDown.UpdateChecks()
-		end},
-		{text = "|A:Professions-ChatIcon-Quality-Tier2:20:20|a 2 ("..L.InspectViewerCheap..")", radio = true, arg1 = 2, checkState = (module.db.minEnchRank or 3) == 2 and module.db.checkCheap, func = function(self,checked)
-			module.db.minEnchRank = 2
-			module.db.checkCheap = true
-			VMRT.InspectViewer.TopEnchGemsMinRank = module.db.minEnchRank
-			VMRT.InspectViewer.TopEnchGemsCheckCheap = module.db.checkCheap
-			module.options.ReloadPage()
-			for k,v in pairs(enchRankSubMenu) do if v.radio then v.checkState = v.arg1 == 2 end end
-			ELib.ScrollDropDown.UpdateChecks()
-		end},
-		{text = "|A:Professions-ChatIcon-Quality-Tier3:20:20|a 3 ("..L.InspectViewerCheap..")", radio = true, arg1 = 3, checkState = (module.db.minEnchRank or 3) == 3 and module.db.checkCheap, func = function(self,checked)
-			module.db.minEnchRank = nil
-			module.db.checkCheap = true
-			VMRT.InspectViewer.TopEnchGemsMinRank = module.db.minEnchRank
-			VMRT.InspectViewer.TopEnchGemsCheckCheap = module.db.checkCheap
-			module.options.ReloadPage()
-			for k,v in pairs(enchRankSubMenu) do if v.radio then v.checkState = v.arg1 == 3 end end
-			ELib.ScrollDropDown.UpdateChecks()
-		end},
-		{text = "|A:Professions-ChatIcon-Quality-Tier1:20:20|a 1", radio = true, arg1 = 4, checkState = (module.db.minEnchRank or 3) == 1 and not module.db.checkCheap, func = function(self,checked)
-			module.db.minEnchRank = 1
-			module.db.checkCheap = false
-			VMRT.InspectViewer.TopEnchGemsMinRank = module.db.minEnchRank
-			VMRT.InspectViewer.TopEnchGemsCheckCheap = module.db.checkCheap
-			module.options.ReloadPage()
-			for k,v in pairs(enchRankSubMenu) do if v.radio then v.checkState = v.arg1 == 4 end end
-			ELib.ScrollDropDown.UpdateChecks()
-		end},
-		{text = "|A:Professions-ChatIcon-Quality-Tier2:20:20|a 2", radio = true, arg1 = 5, checkState = (module.db.minEnchRank or 3) == 2 and not module.db.checkCheap, func = function(self,checked)
-			module.db.minEnchRank = 2
-			module.db.checkCheap = false
-			VMRT.InspectViewer.TopEnchGemsMinRank = module.db.minEnchRank
-			VMRT.InspectViewer.TopEnchGemsCheckCheap = module.db.checkCheap
-			module.options.ReloadPage()
-			for k,v in pairs(enchRankSubMenu) do if v.radio then v.checkState = v.arg1 == 5 end end
-			ELib.ScrollDropDown.UpdateChecks()
-		end},
-		{text = "|A:Professions-ChatIcon-Quality-Tier3:20:20|a 3", radio = true, arg1 = 6, checkState = (module.db.minEnchRank or 3) == 3 and not module.db.checkCheap, func = function(self,checked)
-			module.db.minEnchRank = nil
-			module.db.checkCheap = false
-			VMRT.InspectViewer.TopEnchGemsMinRank = module.db.minEnchRank
-			VMRT.InspectViewer.TopEnchGemsCheckCheap = module.db.checkCheap
-			module.options.ReloadPage()
-			for k,v in pairs(enchRankSubMenu) do if v.radio then v.checkState = v.arg1 == 6 end end
-			ELib.ScrollDropDown.UpdateChecks()
-		end},
-	}
-	]=]
 	enchRankSubMenu = {
 		{text = L.RaidCheckMinRank, isTitle = true},
 		{text = "|A:Professions-ChatIcon-Quality-12-Tier1:20:20|a 1 ("..L.InspectViewerCheap..")", radio = true, arg1 = 2, checkState = (module.db.minEnchRank or 3) == 2 and module.db.checkCheap, func = function(self,checked)
@@ -1013,13 +931,6 @@ function module.options:Load()
 				module.options.ReloadPage()
 			end}
 		},
-		--[[
-		{text = L.InspectViewerColorizeNoValorUpgrade,checkable = true,checkState = module.db.colorizeNoValorUpgrade, checkFunc = function(self,checked)
-			module.db.colorizeNoValorUpgrade = checked
-			VMRT.InspectViewer.ColorizeNoValorUpgrade = checked
-			module.options.ReloadPage()
-		end,func = ItemsTrackDropDownClick},
-		]]
 		{text = L.minimapmenuclose,checkable = false, padding = 16, func = function()
 			ELib:DropDownClose()
 		end},
@@ -1187,7 +1098,6 @@ function module.options:Load()
 	end}
 
 	if ExRT.isClassic then
-		--self.tab.tabs[2].button:Hide()
 		self.tab.tabs[3].button:Hide()
 		if not ExRT.isMoP then
 			self.tab.tabs[4].button:Hide()
@@ -1277,7 +1187,7 @@ function module.options:Load()
 
 			if upgradeType == "4" and restLink then
 				local upgradeID = select((tonumber(numBonusIDs or "0") or 0) + 1,strsplit(":",restLink))
-				if upgradeID ~= "531" then -- 529 is 0/2, 530 is 1/2, 531 is 2/2
+				if upgradeID ~= "531" then 
 					isUpgraded = false
 				end
 			end
@@ -1450,19 +1360,19 @@ function module.options:Load()
 									icon.text:SetText("|c"..(itemColor or "ffffffff")..(itemLevel or ""))
 
 									local isSlotForEnchant = 
-										(slotID == 2 and IS_LOW) or 	--INVSLOT_NECK
-										slotID == 11 or 		--INVSLOT_FINGER1
-										slotID == 12 or 		--INVSLOT_FINGER2
-										(slotID == 16) or 		--INVSLOT_MAINHAND
-										(slotID == 17 and module.db.specHasOffhand[spec or 0]) or 	--INVSLOT_OFFHAND
-										(slotID == 15 and IS_SL and not IS_MN) or 	--INVSLOT_BACK
-										(slotID == 8 and (IS_DF or (module:GetSpecMainStat(spec)=="agi" and IS_SL))) or 	--INVSLOT_FEET
-										(slotID == 9 and (IS_DF or (module:GetSpecMainStat(spec)=="int" and IS_SL)) and not IS_MN) or 	--INVSLOT_WRIST
-										(slotID == 10 and ((module:GetSpecMainStat(spec)=="str" and IS_SL) and not IS_DF)) or 	--INVSLOT_HAND
-										(slotID == 5 and IS_SL) or 	--INVSLOT_CHEST
-										(slotID == 7 and IS_DF)	or	--INVSLOT_LEGS
-										(slotID == 3 and IS_MN)	or	--INVSLOT_SHOULDER
-										(slotID == 1 and IS_MN)		--INVSLOT_HEAD
+										(slotID == 2 and IS_LOW) or 	
+										slotID == 11 or 		
+										slotID == 12 or 		
+										(slotID == 16) or 		
+										(slotID == 17 and module.db.specHasOffhand[spec or 0]) or 	
+										(slotID == 15 and IS_SL and not IS_MN) or 	
+										(slotID == 8 and (IS_DF or (module:GetSpecMainStat(spec)=="agi" and IS_SL))) or 	
+										(slotID == 9 and (IS_DF or (module:GetSpecMainStat(spec)=="int" and IS_SL)) and not IS_MN) or 	
+										(slotID == 10 and ((module:GetSpecMainStat(spec)=="str" and IS_SL) and not IS_DF)) or 	
+										(slotID == 5 and IS_SL) or 	
+										(slotID == 7 and IS_DF)	or	
+										(slotID == 3 and IS_MN)	or	
+										(slotID == 1 and IS_MN)		
 
 									if isSlotForEnchant and isLemix then
 										isSlotForEnchant = false
@@ -1496,7 +1406,6 @@ function module.options:Load()
 
 							local timeUpdate,tree = strsplit(":",data,2)
 
-							--line.time2:SetText(date("%d/%m/%Y\n%H:%M:%S",tonumber(timeUpdate),nil))
 
 							while tree do
 								local spellID,spellRanks,on = strsplit(":",tree,3)
@@ -1846,7 +1755,6 @@ function module.options:Load()
 										local texture = select(3,GetSpellInfo(spellID))
 
 										icon.texture:SetTexture(texture)
-										--icon.link = "spell:"..spellID
 										icon.link = C_Soulbinds.GetConduitHyperlink(conduitID, conduitRank)
 										if icon.link == "" or not icon.link then
 											icon.link = "spell:"..spellID
@@ -2304,7 +2212,6 @@ function module.options:Load()
 	local function Lines_RefreshArtifactButton_OnClick(self)
 		local unit = self:GetParent().unit
 		if unit then
-			--parentModule:ArtifactAddToQueue(unit)
 			self:Hide()
 			C_Timer.NewTimer(1.5,function()
 				module.options:showPage()
@@ -2354,7 +2261,6 @@ function module.options:Load()
 		local line = CreateFrame("Frame",nil,self.borderList)
 		self.lines[i] = line
 		line:SetSize(678,30)
-		--line:SetPoint("TOPLEFT",0,-(i-1)*30)
 		if i==1 then
 			line:SetPoint("TOPLEFT",0,0)
 		else

@@ -1,7 +1,3 @@
---[[
-Copyright (c) 2009-2018, Hendrik "Nevcairiel" Leppkes < h.leppkes@gmail.com >
-All rights reserved.
-]]
 
 local Mapster = LibStub("AceAddon-3.0"):NewAddon("Mapster", "AceEvent-3.0", "AceHook-3.0")
 
@@ -21,7 +17,6 @@ local defaults = {
 		alpha = 1,
 		fadealpha = 0.5,
 		disableMouse = false,
-		-- position defaults for LibWindow
 		x = 40,
 		y = 140,
 		point = "LEFT",
@@ -70,61 +65,33 @@ FaderFrame:SetScript("OnUpdate", FaderOnUpdate)
 function Mapster:OnEnable()
 	LibWindow.RegisterConfig(WorldMapFrame, db)
 
-	-- hide before we do things
 	HideUIPanel(WorldMapFrame)
 
-	-- remove from UI panel system
 	purgeKey(UIPanelWindows, "WorldMapFrame")
 	WorldMapFrame:SetAttribute("UIPanelLayout-area", nil)
 	WorldMapFrame:SetAttribute("UIPanelLayout-enabled", false)
 
-	-- set options for the maximize function to work
 	WorldMapFrame:SetAttribute("UIPanelLayout-defined", true)
 	WorldMapFrame:SetAttribute("UIPanelLayout-maximizePoint", "TOP")
 
-	-- make the map movable
 	WorldMapFrame:SetMovable(true)
 	WorldMapFrame:RegisterForDrag("LeftButton")
 	WorldMapFrame:SetScript("OnDragStart", WorldMapFrameStartMoving)
 	WorldMapFrame:SetScript("OnDragStop", WorldMapFrameStopMoving)
 
-	-- map transition
 	if WorldMapFrame.SynchronizeDisplayState then
 		self:SecureHook(WorldMapFrame, "SynchronizeDisplayState", "WorldMapFrame_SynchronizeDisplayState")
 	end
 
-	-- hook Show events for fading
 	self:SecureHookScript(WorldMapFrame, "OnShow", "WorldMapFrame_OnShow")
 
-	-- hooks for scale
 	if HelpPlate_Show then
 		self:SecureHook("HelpPlate_Show")
 		self:SecureHook("HelpPlate_Hide")
 		self:SecureHook("HelpPlate_Button_AnimGroup_Show_OnFinished")
 	end
 
-	-- hook into EJ icons
-	--[[
-	self:SecureHook(EncounterJournalPinMixin, "OnAcquired", "EncounterJournalPin_OnAcquired")
-	for pin in WorldMapFrame:EnumeratePinsByTemplate("EncounterJournalPinTemplate") do
-		pin.OnAcquired = EncounterJournalPinMixin.OnAcquired
-	end
 
-	-- hook into Quest POI icons
-	self:SecureHook(BonusObjectivePinMixin, "OnAcquired", "QuestPOI_OnAcquired")
-	self:SecureHook(QuestPinMixin, "OnAcquired", "QuestPOI_OnAcquired")
-	self:SecureHook(WorldMap_WorldQuestPinMixin, "OnAcquired", "QuestPOI_OnAcquired")
-	for pin in WorldMapFrame:EnumeratePinsByTemplate("BonusObjectivePinTemplate") do
-		self:SecureHook(pin, "OnAcquired", "QuestPOI_OnAcquired")
-	end
-	for pin in WorldMapFrame:EnumeratePinsByTemplate("QuestPinTemplate") do
-		self:SecureHook(pin, "OnAcquired", "QuestPOI_OnAcquired")
-	end
-	for pin in WorldMapFrame:EnumeratePinsByTemplate("WorldMap_WorldQuestPinTemplate") do
-		self:SecureHook(pin, "OnAcquired", "QuestPOI_OnAcquired")
-	end]]
-
-	-- hook into unit provider
 	for pin in WorldMapFrame:EnumeratePinsByTemplate("GroupMembersPinTemplate") do
 		WorldMapUnitPin = pin
 		WorldMapUnitPinSizes = pin.dataProvider:GetUnitPinSizesTable()
@@ -133,11 +100,8 @@ function Mapster:OnEnable()
 
 	self:SecureHook("ShowUIPanel", "ShowUIPanelHook")
 
-	-- close the map on escape
 	table.insert(UISpecialFrames, "WorldMapFrame")
 
-	-- load settings
-	--self:SetAlpha()
 	self:SetFadeAlpha()
 	self:SetArrow()
 	self:SetEJScale()
@@ -164,8 +128,6 @@ function Mapster:Refresh()
 		end
 	end
 
-	-- apply new settings
-	--self:SetAlpha()
 	self:SetFadeAlpha()
 	self:SetArrow()
 	self:SetEJScale()
@@ -232,7 +194,6 @@ function Mapster:SetScale(force)
 end
 
 function Mapster:WorldMapFrame_ScrollContainer_GetCursorPosition()
-	-- intentionally not calling the original function to avoid double-hooks with addons trying to fix the same thing
 	local x,y = GetCursorPosition()
 	local s = WorldMapFrame:GetEffectiveScale()
 	return x / s, y / s
@@ -274,9 +235,6 @@ function Mapster:EncounterJournalPin_OnAcquired(pin)
 end
 
 function Mapster:SetEJScale()
-	--[[for pin in WorldMapFrame:EnumeratePinsByTemplate("EncounterJournalPinTemplate") do
-		self:EncounterJournalPin_OnAcquired(pin)
-	end]]
 end
 
 function Mapster:QuestPOI_OnAcquired(pin)
@@ -284,15 +242,6 @@ function Mapster:QuestPOI_OnAcquired(pin)
 end
 
 function Mapster:SetPOIScale()
-	--[[for pin in WorldMapFrame:EnumeratePinsByTemplate("BonusObjectivePinTemplate") do
-		self:QuestPOI_OnAcquired(pin)
-	end
-	for pin in WorldMapFrame:EnumeratePinsByTemplate("QuestPinTemplate") do
-		self:QuestPOI_OnAcquired(pin)
-	end
-	for pin in WorldMapFrame:EnumeratePinsByTemplate("WorldMap_WorldQuestPinTemplate") do
-		self:QuestPOI_OnAcquired(pin)
-	end]]
 end
 
 function Mapster:ShowUIPanelHook(frame)

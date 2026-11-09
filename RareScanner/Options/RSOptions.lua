@@ -1,6 +1,3 @@
------------------------------------------------------------------------
--- AddOn namespace.
------------------------------------------------------------------------
 local ADDON_NAME, private = ...
 
 local LibStub = _G.LibStub
@@ -8,7 +5,6 @@ local LibStub = _G.LibStub
 local RareScanner = LibStub("AceAddon-3.0"):GetAddon("RareScanner")
 local AL = LibStub("AceLocale-3.0"):GetLocale("RareScanner", false)
 
--- RareScanner options
 local RSEventHandler = private.ImportLib("RareScannerEventHandler")
 local RSGeneralOptions = private.ImportLib("RareScannerGeneralOptions")
 local RSSoundOptions = private.ImportLib("RareScannerSoundOptions")
@@ -22,9 +18,6 @@ local RSLootOptions = private.ImportLib("RareScannerLootOptions")
 local RSMapOptions = private.ImportLib("RareScannerMapOptions")
 local RSChatOptions = private.ImportLib("RareScannerChatOptions")
 
------------------------------------------------------------------------
--- Tooltip positions
------------------------------------------------------------------------
 
 private.TOOLTIP_POSITIONS = {
 	["ANCHOR_LEFT"] = AL["TOOLTIP_LEFT"],
@@ -41,7 +34,6 @@ private.TOOLTIP_POSITIONS = {
 function RareScanner:RefreshOptions(event, database, newProfileKey)
 	private.db = database.profile
 
-	-- Each profile has its own option of the telemetry
 	RSEventHandler.RefreshTelemetry()
 end
 

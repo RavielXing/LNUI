@@ -1,13 +1,7 @@
--------------------------------------------------------------------------------
----------------------------------- NAMESPACE ----------------------------------
--------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 local L = ns.locale
 local Class = ns.Class
 
--------------------------------------------------------------------------------
------------------------------------- GROUP ------------------------------------
--------------------------------------------------------------------------------
 
 local Group = Class('Group')
 
@@ -21,7 +15,6 @@ function Group:Initialize(name, icon, attrs)
     self.label = L['options_icons_' .. name]
     self.desc = L['options_icons_' .. name .. '_desc']
 
-    -- Prepare any links in this group label/description
     ns.PrepareLinks(self.label)
     ns.PrepareLinks(self.desc)
 
@@ -49,16 +42,13 @@ function Group:HasEnabledNodes(map)
     return false
 end
 
--- Override to hide this group in the UI under certain circumstances
 function Group:IsEnabled()
 
-    -- Check faction
     if self.faction then
         if ns:GetOpt('ignore_faction_restrictions') then return true end
         if self.faction ~= ns.faction then return false end
     end
 
-    -- Check class
     if self.class then
         if ns:GetOpt('ignore_class_restrictions') then return true end
         if self.class ~= ns.class then return false end
@@ -84,7 +74,6 @@ function Group:_SetOpt(option, value, mapID)
     return ns:SetOpt(option, value)
 end
 
--- Get group settings
 function Group:GetAlpha(mapID)
     return self:_GetOpt(self.alphaArg, self.defaults.alpha, mapID)
 end
@@ -95,12 +84,10 @@ function Group:GetDisplay(mapID)
     return self:_GetOpt(self.displayArg, self.defaults.display, mapID)
 end
 
--- Set group settings
 function Group:SetAlpha(v, mapID) self:_SetOpt(self.alphaArg, v, mapID) end
 function Group:SetScale(v, mapID) self:_SetOpt(self.scaleArg, v, mapID) end
 function Group:SetDisplay(v, mapID) self:_SetOpt(self.displayArg, v, mapID) end
 
--------------------------------------------------------------------------------
 
 ns.Group = Group
 
@@ -109,19 +96,12 @@ ns.GROUP_HIDDEN75 = {alpha = 0.75, display = false}
 ns.GROUP_ALPHA75 = {alpha = 0.75}
 
 ns.group_types = {
-    -- Standard groups that apply to all zones in all expansions (rares, treasures,
-    -- pet battles, etc).
     STANDARD = 1,
 
-    -- Groups that are specific to a zone or expansion, such as dragon riding glyphs,
-    -- disturbed dirts, expedition scout packs or magic-bound chests for Dragonflight.
     EXPANSION = 2,
 
-    -- Groups that are intended to help complete a specific achievement. These will go
-    -- into a sub-menu so the main menu does not grow too large.
     ACHIEVEMENT = 3,
 
-    -- Any other groups that do not fall into the above categories
     OTHER = 4
 }
 
@@ -144,7 +124,6 @@ ns.groups = {
         {type = ns.group_types.STANDARD, order = 5}),
     VENDOR = Group('vendors', 'bag', {type = ns.group_types.STANDARD, order = 6}),
     MISC = Group('misc', 454046, {type = ns.group_types.STANDARD, order = 7}),
-    ---------------------------------------------------------------------------
     SKYRIDING_RACE = Group('skyriding_race', 1100022, {
         defaults = ns.GROUP_HIDDEN,
         type = ns.group_types.EXPANSION

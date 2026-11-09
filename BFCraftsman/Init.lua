@@ -1,4 +1,3 @@
----@class BFC
 local BFC = select(2, ...)
 BFC.name = "BFCraftsman"
 BFC.channelName = "BFChannel"
@@ -9,17 +8,13 @@ _G.BFCraftsman = BFC
 
 local L = BFC.L
 
----@type AbstractFramework
 local AF = _G.AbstractFramework
 
 AF.RegisterAddon(BFC.name, L["BFCraftsman"])
 
 
----------------------------------------------------------------------
--- functions
----------------------------------------------------------------------
 function BFC.IsStale(lastUpdate)
-    return time() - lastUpdate > 310 -- 5 minutes
+    return time() - lastUpdate > 310 
 end
 
 local ChatEdit_ActivateChat = ChatEdit_ActivateChat
@@ -33,9 +28,6 @@ function BFC.SendWhisper(name)
     editBox:SetText("/w " .. name .. " ")
 end
 
----------------------------------------------------------------------
--- events
----------------------------------------------------------------------
 AF.AddEventHandler(BFC)
 BFC:RegisterEvent("ADDON_LOADED", function(_, _, addon)
     if addon == BFC.name then
@@ -50,44 +42,14 @@ BFC:RegisterEvent("ADDON_LOADED", function(_, _, addon)
                     tagline = "",
                     craftingFee = nil,
                     characters = {
-                        -- {
-                        --     name = (string),
-                        --     class = (string),
-                        --     prof1 = {
-                        --         enabled = (boolean),
-                        --         id = (number),
-                        --         lastScanned = (number),
-                        --         recipes = {},
-                        --         allRecipesLearned = false,
-                        --     },
-                        --     prof2 = {...},
-                        -- },
                     },
                 },
                 list = {
-                    -- [id] = {
-                    --     name = (string),
-                    --     class = (string),
-                    --     tagline = (string),
-                    --     craftingFee = (number),
-                    --     recipes = {
-                    --         [recipeID] = {
-                    --             {name, class},
-                    --         },
-                    --     },
-                    --     professions = {
-                    --         [skillLineID] = {
-                    --             {name, class},
-                    --         },
-                    --     },
-                    --     lastUpdate = (number),
-                    -- }
                 },
                 favorite = {},
                 blacklist = {},
                 showStale = false,
                 showBlacklisted = false,
-                -- whisperTemplate = L["WHISPER_TEMPLATE"],
                 minimap = {},
             }
         end
@@ -97,8 +59,6 @@ BFC:RegisterEvent("ADDON_LOADED", function(_, _, addon)
             BFC_DB.whisperTemplate = L["WHISPER_TEMPLATE"]
         end
 
-        ---------------------------------------------------------------------
-        -- revise
         if type(BFC_DB.publish.enabled) == "boolean" then
             BFC_DB.publish.mode = BFC_DB.publish.enabled and "always" or "disabled"
             BFC_DB.publish.enabled = nil
@@ -107,30 +67,22 @@ BFC:RegisterEvent("ADDON_LOADED", function(_, _, addon)
         if type(BFC_DB.publish.currentServerOnly) ~= "boolean" then
             BFC_DB.publish.currentServerOnly = true
         end
-        ---------------------------------------------------------------------
 
-        ---------------------------------------------------------------------
-        -- validate list
         for id, t in pairs(BFC_DB.list) do
             if type(id) ~= "string" or #id ~= 32 or type(t.professions) ~= "table" or type(t.recipes) ~= "table" then
                 BFC_DB.list[id] = nil
             else
-                -- t.inInstance = nil -- reset in instance status
                 t._lastServicesUpdate = nil
             end
         end
-        -- validate publish
         for _, t in pairs(BFC_DB.publish.characters) do
             if type(t.prof1.enabled) ~= "boolean" then t.prof1.enabled = true end
             if type(t.prof2.enabled) ~= "boolean" then t.prof2.enabled = true end
         end
-        ---------------------------------------------------------------------
 
-        -- minimap button
         AF.NewMinimapButton(BFC.name, "Interface\\AddOns\\BFCraftsman\\BFC", BFC_DB.minimap, BFC.ToggleMainFrame, L["BFCraftsman"])
 
     elseif addon == "Blizzard_ProfessionsCustomerOrders" then
-        -- title container button
         local button1 = AF.CreateButton(ProfessionsCustomerOrdersFrame.TitleContainer, nil, "accent_hover", 20, 20)
         AF.SetPoint(button1, "RIGHT", ProfessionsCustomerOrdersFrameCloseButton, "LEFT", -1, 0)
         AF.SetTooltip(button1, "TOP", 0, 5, L["BFCraftsman"])
@@ -149,7 +101,6 @@ BFC:RegisterEvent("ADDON_LOADED", function(_, _, addon)
             })
         end
 
-        -- order form button
         local button2 = AF.CreateButton(ProfessionsCustomerOrdersFrame.Form, L["Find Craftsmen"], "accent", 120, 20)
         AF.SetPoint(button2, "BOTTOMRIGHT", ProfessionsCustomerOrdersFrame.Form, "TOPRIGHT", -2, 7)
         button2:SetOnClick(BFC.ShowListFrame)
@@ -167,22 +118,11 @@ BFC:RegisterEvent("ADDON_LOADED", function(_, _, addon)
             })
         end
 
-        -- hooksecurefunc(Professions, "CreateNewOrderInfo", function(...)
-        --     print(...)
-        -- end)
 
-        -- hooksecurefunc(ProfessionsCustomerOrdersFrame.Form, "Init", function(_, order)
-        --     -- texplore(order)
-        --     local recipeID = order.spellID
-        --     -- texplore(C_TradeSkillUI.GetRecipeInfo(recipeID))
-        --     texplore(C_TradeSkillUI.GetProfessionInfoByRecipeID(recipeID))
-        -- end)
 
-        -- prepare order info
         hooksecurefunc(ProfessionsCustomerOrdersFrame.Form, "InitSchematic", BFC.HandleOrderData)
 
     elseif addon == "Blizzard_Professions" then
-        -- title container button
         local button = AF.CreateButton(ProfessionsFrame.TitleContainer, nil, "accent_hover", 20, 20)
         AF.SetTooltip(button, "TOP", 0, 5, L["BFCraftsman"])
         button:SetTexture("Interface\\AddOns\\BFCraftsman\\BFC")
@@ -206,14 +146,12 @@ BFC:RegisterEvent("ADDON_LOADED", function(_, _, addon)
             })
         end
 
-        -- setup schematic simulation
         BFC.SetupSchematicSimulation()
     end
 end)
 
 local BNGetInfo = BNGetInfo
 BFC:RegisterEvent("PLAYER_LOGIN", function()
-    -- prepare
     local bTag = select(2, BNGetInfo())
     if bTag then
         BFC.battleTag = AF.Libs.MD5.sumhexa(bTag)
@@ -224,7 +162,6 @@ BFC:RegisterEvent("PLAYER_LOGIN", function()
     BFC.UpdateSendingData()
     BFC.ScheduleNextSync(true)
 
-    -- check BigFootCommonweal
     if C_AddOns.IsAddOnLoaded("BigFootCommonweal") then
         local text = L["BFCraftsman is not compatible with %s.\nDisable it?"]:format(AF.WrapTextInColor(LOCALE_zhCN and "大脚公益助手" or "BigFootCommonweal", "accent"))
         AF.ShowGlobalDialog(text, function()
@@ -234,10 +171,7 @@ BFC:RegisterEvent("PLAYER_LOGIN", function()
     end
 end)
 
----------------------------------------------------------------------
--- channel
----------------------------------------------------------------------
-AF.UnregisterChannel("BFCraftsman") -- leave old channel
+AF.UnregisterChannel("BFCraftsman") 
 AF.RegisterTemporaryChannel(BFC.channelName)
 AF.BlockChatConfigFrameInteractionForChannel(BFC.channelName)
 AF.RegisterCallback("AF_JOIN_TEMP_CHANNEL", function(_, channelName, channelID)
@@ -248,9 +182,6 @@ AF.RegisterCallback("AF_JOIN_TEMP_CHANNEL", function(_, channelName, channelID)
     end
 end)
 
----------------------------------------------------------------------
--- slash
----------------------------------------------------------------------
 SLASH_BFCRAFTSMAN1 = "/bfc"
 SlashCmdList["BFCRAFTSMAN"] = function(msg)
     if msg == "reset" then
@@ -266,37 +197,12 @@ SlashCmdList["BFCRAFTSMAN"] = function(msg)
         wipe(BFC_DB.blacklist)
         BFC.UpdateList()
 
-    --[==[@debug@
-    elseif msg == "test" then
-        local validSkillLine = {164, 165, 171, 197, 202, 333, 773, 755}
-        for i = 1, 30 do
-            local class = AF.GetClassFile(random(1, 13))
-
-            BFC_DB.list["Player" .. i] = {
-               name = "Player" .. i,
-               class = class,
-               tagline = "This is a tagline " .. i,
-               craftingFee = random(1000, 10000),
-               lastUpdate = time() - random(1, 10000),
-               recipes = {},
-               professions = {},
-            }
-
-            for j = 1, random(1, 2) do
-                BFC_DB.list["Player" .. i]["professions"][validSkillLine[random(1, 8)]] = {{"Player" .. i, class}}
-            end
-        end
-        BFC.UpdateList()
-    --@end-debug@]==]
 
     else
         BFC.ToggleMainFrame()
     end
 end
 
----------------------------------------------------------------------
--- addon button
----------------------------------------------------------------------
 function BFC_OnAddonCompartmentClick()
     BFC.ToggleMainFrame()
 end

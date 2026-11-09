@@ -1,85 +1,34 @@
---[[----------------------------------------------------------------------------
 
-  MountsRarity/MountsRarity.lua
-  Provides rarity data for mounts among the playerbase.
 
-  Copyright (c) 2023 Sören Gade
 
-  This program is free software: you can redistribute it and/or modify
-  it under the terms of the GNU General Public License as published by
-  the Free Software Foundation, either version 3 of the License, or
-  (at your option) any later version.
-
-  This program is distributed in the hope that it will be useful,
-  but WITHOUT ANY WARRANTY; without even the implied warranty of
-  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-  GNU General Public License for more details.
-
-  You should have received a copy of the GNU General Public License
-  along with this program.  If not, see <https://www.gnu.org/licenses/>.
-
-----------------------------------------------------------------------------]]--
-
----@alias MountsRarity.RarityData table<number, number> Mount ID to rarity percentage (0-100) mapping.
-
--- This build version gets automatically updated to the current UTC date and time (YYYYMMDDHHMM).
--- Using a timestamp instead of e.g. a CI run number keeps this reproducible across forks and git hosts.
 local MINOR = 202611010628
----@class MountsRarity
 local MountsRarity = LibStub:NewLibrary("MountsRarity-2.0", MINOR)
-if not MountsRarity then return end -- already loaded and no upgrade necessary
+if not MountsRarity then return end 
 
--- The UTC time this data was last generated, as a Unix timestamp (seconds since epoch).
--- Gets automatically updated alongside MINOR whenever the data changes.
 local LAST_UPDATED = 1793514491
 
----@type fun(): MountsRarity.RarityData
 local lazyLoadData = function()
   return {}
 end
----@type MountsRarity.RarityData?
 local data
 
----Returns the rarity data, organized by mount ID. Lazily parses the data on first call.
----@return MountsRarity.RarityData data
 function MountsRarity:GetData()
   if not data then
-    --[==[@debug@
-    local debugParseStartTime = debugprofilestop()
-    local debugMemBefore = collectgarbage("count")
-    --@end-debug@]==]
     data = lazyLoadData()
 
-    --[==[@debug@
-    local debugCount = 0
-    for _ in pairs(data) do
-      debugCount = debugCount + 1
-    end
-    local debugMemAfter = collectgarbage("count")
-    print(("MountsRarity: Parsed %d entries in %.3fms (%.1fKB -> %.1fKB, +%.1fKB)"):format(
-    debugCount, debugprofilestop() - debugParseStartTime, debugMemBefore, debugMemAfter, debugMemAfter - debugMemBefore))
-    --@end-debug@]==]
   end
 
   return data
 end
 
----Returns the rarity of a mount (0-100) by ID, or `nil` if this mount is not tracked.
----@param mountID number The mount ID.
----@return number|nil rarity The rarity percentage (0-100), or `nil` if unknown.
 function MountsRarity:GetRarityByID(mountID)
   return self:GetData()[mountID]
 end
 
----Returns the UTC time this library's data was last generated, as a Unix timestamp
----(seconds since epoch). Pass it to `date()` for formatting, or compare it against
----`time()` to derive a relative age.
----@return number timestamp Unix timestamp (seconds since epoch, UTC).
 function MountsRarity:GetLastUpdated()
   return LAST_UPDATED
 end
 
--- Everything after this line gets automatically replaced and updated.
 lazyLoadData = function() return {
   [6] = 63.722,
   [8] = 0.0001,

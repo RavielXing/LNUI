@@ -12,10 +12,8 @@ local unpack = unpack
 F.Strings = {}
 
 function F.Strings.CharBytes(s, i)
-	-- argument defaults
 	i = i or 1
 
-	-- argument checking
 	if type(s) ~= "string" then
 		error("bad argument #1 to 'F.CharBytes' (string expected, got " .. type(s) .. ")")
 	end
@@ -25,27 +23,21 @@ function F.Strings.CharBytes(s, i)
 
 	local c = strbyte(s, i)
 
-	-- determine bytes needed for character, based on RFC 3629
-	-- validate byte 1
 	if c > 0 and c <= 127 then
-		-- UTF8-1
 		return 1
 	elseif c >= 194 and c <= 223 then
-		-- UTF8-2
 		local c2 = strbyte(s, i + 1)
 
 		if not c2 then
 			error("UTF-8 string terminated early")
 		end
 
-		-- validate byte 2
 		if c2 < 128 or c2 > 191 then
 			error("Invalid UTF-8 character")
 		end
 
 		return 2
 	elseif c >= 224 and c <= 239 then
-		-- UTF8-3
 		local c2 = strbyte(s, i + 1)
 		local c3 = strbyte(s, i + 2)
 
@@ -53,7 +45,6 @@ function F.Strings.CharBytes(s, i)
 			error("UTF-8 string terminated early")
 		end
 
-		-- validate byte 2
 		if c == 224 and (c2 < 160 or c2 > 191) then
 			error("Invalid UTF-8 character")
 		elseif c == 237 and (c2 < 128 or c2 > 159) then
@@ -62,14 +53,12 @@ function F.Strings.CharBytes(s, i)
 			error("Invalid UTF-8 character")
 		end
 
-		-- validate byte 3
 		if c3 < 128 or c3 > 191 then
 			error("Invalid UTF-8 character")
 		end
 
 		return 3
 	elseif c >= 240 and c <= 244 then
-		-- UTF8-4
 		local c2 = strbyte(s, i + 1)
 		local c3 = strbyte(s, i + 2)
 		local c4 = strbyte(s, i + 3)
@@ -78,7 +67,6 @@ function F.Strings.CharBytes(s, i)
 			error("UTF-8 string terminated early")
 		end
 
-		-- validate byte 2
 		if c == 240 and (c2 < 144 or c2 > 191) then
 			error("Invalid UTF-8 character")
 		elseif c == 244 and (c2 < 128 or c2 > 143) then
@@ -87,12 +75,10 @@ function F.Strings.CharBytes(s, i)
 			error("Invalid UTF-8 character")
 		end
 
-		-- validate byte 3
 		if c3 < 128 or c3 > 191 then
 			error("Invalid UTF-8 character")
 		end
 
-		-- validate byte 4
 		if c4 < 128 or c4 > 191 then
 			error("Invalid UTF-8 character")
 		end
@@ -104,7 +90,6 @@ function F.Strings.CharBytes(s, i)
 end
 
 function F.Strings.Replace(s, mapping)
-	-- argument checking
 	if type(s) ~= "string" then
 		error("bad argument #1 to 'F.Replace' (string expected, got " .. type(s) .. ")")
 	end

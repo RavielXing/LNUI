@@ -1,7 +1,3 @@
---[[
-	Localization.lua
-		Translations for Dominos XP (English - Default Version)
---]]
 
 local L = LibStub('AceLocale-3.0'):NewLocale('Dominos-Progress', 'enUS', true)
 

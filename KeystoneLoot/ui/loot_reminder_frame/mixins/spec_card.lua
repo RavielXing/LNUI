@@ -4,7 +4,6 @@ local Character               = KeystoneLoot.Character;
 local DB                      = KeystoneLoot.DB;
 local L                       = KeystoneLoot.L;
 
--- Blizzard_PlayerSpells\ClassSpecializations\Blizzard_ClassSpecializationsFrame.lua
 local SPEC_THUMBNAILS         = {
     [62] = "mage-arcane",
     [63] = "mage-fire",

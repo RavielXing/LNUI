@@ -1,7 +1,5 @@
--- functions I call at least three(ish) times
 local AddonName, Addon = ...
 
--- create a frame, and then hide it
 function Addon:CreateHiddenFrame(...)
     local frame = CreateFrame(...)
 
@@ -10,9 +8,6 @@ function Addon:CreateHiddenFrame(...)
     return frame
 end
 
--- a context menu control that shows or hides one part of a bar that has
--- Displaying(part) and SetDisplay(part, enable). its name is the key
--- Display_<part>
 function Addon:CreateDisplayCheck(part)
     return {
         type = 'check',
@@ -26,11 +21,7 @@ function Addon:CreateDisplayCheck(part)
     }
 end
 
--- A utility function for extending blizzard widget types (Frames, Buttons, etc)
 do
-    -- extend basically just does a post hook of an existing object method
-    -- its here so that I can not forget to do class.proto.thing when hooking
-    -- thing
     local function class_Extend(class, method, func)
         if not (type(method) == 'string' and type(func) == 'function') then
             error('Usage: Class:Extend("method", func)', 2)
@@ -58,9 +49,6 @@ do
         end
 
         class.Bind = function(_, object)
-            -- copy methods from the class and its prototype chain without
-            -- replacing the frame's Blizzard-provided metatable (keeps
-            -- secure handles intact).
             local source = class
             local seen = {}
 
@@ -84,15 +72,11 @@ do
     end
 end
 
--- A functional way to fade a frame from one opacity to another without constantly
--- creating new animation groups for the frame
 do
     local function clouseEnough(value1, value2)
         return _G.Round(value1 * 100) == _G.Round(value2 * 100)
     end
 
-    -- track the time the animation started playing
-    -- this is so that we can figure out how long we've been delaying for
     local function animation_OnPlay(self)
         self.start = _G.GetTime()
     end
@@ -126,9 +110,7 @@ do
         __index = function(self, frame)
             local sequence, animation
 
-            -- handle animation requests
             local function func(toAlpha, delay, duration)
-                -- we're already at target alpha, stop
                 if clouseEnough(frame:GetAlpha(), toAlpha) then
                     if sequence and sequence:IsPlaying() then
                         sequence:Stop()
@@ -136,31 +118,21 @@ do
                     end
                 end
 
-                -- create the animation if we've not yet done so
                 if not sequence then
                     sequence, animation = sequence_Create(frame)
                 end
 
                 local fromAlpha = frame:GetAlpha()
 
-                -- animation already started, but is in the delay phase
-                -- so shorten the delay by however much time has gone by
                 if animation:IsDelaying() then
                     delay = math.max(delay - (_G.GetTime() - animation.start), 0)
-                    -- we're already in the middle of a fade animation
                 elseif animation:IsPlaying() then
-                    -- set delay to zero, as we don't want to pause in the
-                    -- middle of an animation
                     delay = 0
 
-                    -- figure out what opacity we're currently at
-                    -- by using the animation progress
                     local delta = animation:GetFromAlpha() - animation:GetToAlpha()
                     fromAlpha = animation:GetFromAlpha() + (delta * animation:GetSmoothProgress())
                 end
 
-                -- check that value against our current one
-                -- if so, quit early
                 if clouseEnough(fromAlpha, toAlpha) then
                     frame:SetAlpha(toAlpha)
 
@@ -185,7 +157,6 @@ do
     })
 end
 
--- debounce
 function Addon:Debounce(func, delay, ...)
     delay = delay or 0
 
@@ -212,9 +183,6 @@ function Addon:Debounce(func, delay, ...)
     end
 end
 
--- blizzard anchors toasts to any shown externally anchored subsystem (group
--- loot, talking head). put them back after the fact: editing the subsystem
--- priorities would taint UpdateAnchors
 do
     local redirected = {}
     local hooked = false
@@ -231,8 +199,6 @@ do
     local function onUpdateAnchors(container)
         if not isAnyRedirectedFrameShown() then return end
 
-        -- mirrors UpdateAnchors, skipping redirected frames. the account store
-        -- and trading post move the start of the chain
         local relative = container.baseAnchorFrame or container
 
         for _, subSystem in ipairs(container.alertFrameSubSystems) do

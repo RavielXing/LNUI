@@ -1,4 +1,3 @@
--- Block Timers
 local BlockTimers = {}
 function BlockTimers:Inject(module, event)
 	ShadowUF.Tags.customEvents["SUF_" .. event] = module
@@ -17,7 +16,6 @@ end
 
 ShadowUF.BlockTimers = BlockTimers;
 
--- Dynamic Blocks
 local DynamicBlocks = {}
 function DynamicBlocks:Inject(module)
 	module.OnLayoutWidgets = function(_, frame)

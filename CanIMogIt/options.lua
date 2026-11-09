@@ -1,6 +1,3 @@
--- Options for CanIMogIt
---
--- Thanks to Stanzilla and Semlar and their addon AdvancedInterfaceOptions, which I used as reference.
 
 local _G = _G
 local L = CanIMogIt.L
@@ -13,7 +10,7 @@ StaticPopupDialogs["CANIMOGIT_NEW_DATABASE"] = {
     timeout = 0,
     whileDead = true,
     hideOnEscape = true,
-    preferredIndex = 3,  -- avoid some UI taint, see http://www.wowace.com/announcements/how-to-avoid-some-ui-taint/
+    preferredIndex = 3,  
 }
 
 
@@ -29,13 +26,12 @@ function CanIMogIt.CreateMigrationPopup(dialogName, onAcceptFunc)
         timeout = 0,
         whileDead = true,
         hideOnEscape = true,
-        preferredIndex = 3,  -- avoid some UI taint, see http://www.wowace.com/announcements/how-to-avoid-some-ui-taint/
+        preferredIndex = 3,  
     }
     StaticPopup_Show(dialogName)
 end
 
 
--- OptionsVersion: Keep this as an integer, so comparison is easy.
 CanIMogIt_OptionsVersion = "28"
 
 
@@ -235,7 +231,6 @@ local function DrawCheckbox(parent, element)
     local checkbox = CreateFrame("CheckButton", "CanIMogItCheckbox_" .. element.var,
             parent, "InterfaceOptionsCheckButtonTemplate")
 
-    -- Get and set value functions
     checkbox.GetValue = function(self)
         return CanIMogItOptions[element.var]
     end
@@ -243,7 +238,6 @@ local function DrawCheckbox(parent, element)
         CanIMogItOptions[element.var] = value
     end
 
-    -- Set up click handler
     checkbox:SetScript("OnClick", function(self)
         local checked = self:GetChecked()
         PlaySound(PlaySoundKitID and "igMainMenuOptionCheckBoxOn" or SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
@@ -255,7 +249,6 @@ local function DrawCheckbox(parent, element)
 
     checkbox:SetChecked(checkbox:GetValue())
 
-    -- Set label and tooltip
     checkbox.label = _G[checkbox:GetName() .. "Text"]
     if checkbox.label then
         checkbox.label:SetText(element.label or "")
@@ -264,7 +257,6 @@ local function DrawCheckbox(parent, element)
     checkbox.tooltipText = element.label or ""
     checkbox.tooltipRequirement = element.description or ""
 
-    -- Set up tooltip handlers for consistent behavior
     checkbox:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:SetText(self.tooltipText, 1, 1, 1)
@@ -278,10 +270,8 @@ local function DrawCheckbox(parent, element)
         GameTooltip:Hide()
     end)
 
-    -- Store reference for later positioning
     element._frame = checkbox
 
-    -- Store frame reference on CanIMogIt.frame for slash command access
     CanIMogIt.frame[element.var] = checkbox
 
     return checkbox
@@ -294,7 +284,6 @@ local function DrawLabel(parent, element)
     label:SetJustifyH("LEFT")
 
     if element.size then
-        -- Create appropriate font string based on size
         local fontPath = "GameFontHighlight"
         if element.size < 12 then
             fontPath = "GameFontHighlightSmall"
@@ -306,13 +295,11 @@ local function DrawLabel(parent, element)
 
     label:SetSize(600, 20)
 
-    -- Set tooltip if description exists
     if element.description then
         label.tooltipText = element.text or ""
         label.tooltipRequirement = element.description
     end
 
-    -- Store reference for later positioning
     element._frame = label
 
     return label
@@ -320,7 +307,6 @@ end
 
 
 local function DrawSlider(parent, element)
-    -- Mock implementation for now
     print("DrawSlider not yet implemented for: " .. (element.label or "unnamed slider"))
 end
 
@@ -330,7 +316,6 @@ local function DrawRadioGrid(parent, element)
     local frame = CreateFrame("Frame", frameName, parent)
     frame:SetSize(600, 95)
 
-    -- Create texture preview
     local textureFrame = CreateFrame("Frame", frameName .. "_Texture", frame)
     textureFrame:SetSize(58, 58)
     local texture = textureFrame:CreateTexture("CanIMogItRadioTexture", "BACKGROUND")
@@ -338,25 +323,21 @@ local function DrawRadioGrid(parent, element)
     texture:SetAllPoints()
     texture:SetVertexColor(0.5, 0.5, 0.5)
 
-    -- Create reload button
     local reloadButton = CreateFrame("Button", frameName .. "_ReloadButton", frame, "UIPanelButtonTemplate")
     reloadButton:SetText(L["Reload to apply"])
     reloadButton:SetSize(120, 25)
     reloadButton:SetEnabled(false)
     reloadButton:SetScript("OnClick", function() ReloadUI() end)
 
-    -- Create title
     local title = frame:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
     title:SetText(L["Icon Location"])
 
-    -- Create description text
     local text = frame:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
     text:SetText(L["Does not affect Quests or Adventure Journal."])
 
     local text2 = frame:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
     text2:SetText(L["Default"] .. ": " .. L["Top Right"])
 
-    -- Create 9 radio buttons for 3x3 grid
     local radioTopLeft = CreateFrame("CheckButton", frameName .. "_TopLeft", frame, "UIRadioButtonTemplate")
     local radioTop = CreateFrame("CheckButton", frameName .. "_Top", frame, "UIRadioButtonTemplate")
     local radioTopRight = CreateFrame("CheckButton", frameName .. "_TopRight", frame, "UIRadioButtonTemplate")
@@ -367,7 +348,6 @@ local function DrawRadioGrid(parent, element)
     local radioBottom = CreateFrame("CheckButton", frameName .. "_Bottom", frame, "UIRadioButtonTemplate")
     local radioBottomRight = CreateFrame("CheckButton", frameName .. "_BottomRight", frame, "UIRadioButtonTemplate")
 
-    -- Set initial checked states
     radioTopLeft:SetChecked(CanIMogItOptions[variableName] == "TOPLEFT")
     radioTop:SetChecked(CanIMogItOptions[variableName] == "TOP")
     radioTopRight:SetChecked(CanIMogItOptions[variableName] == "TOPRIGHT")
@@ -401,7 +381,6 @@ local function DrawRadioGrid(parent, element)
         return onRadioClicked
     end
 
-    -- Set up click handlers
     radioTopLeft:SetScript("OnClick", createOnRadioClicked("TOPLEFT"))
     radioTop:SetScript("OnClick", createOnRadioClicked("TOP"))
     radioTopRight:SetScript("OnClick", createOnRadioClicked("TOPRIGHT"))
@@ -412,7 +391,6 @@ local function DrawRadioGrid(parent, element)
     radioBottom:SetScript("OnClick", createOnRadioClicked("BOTTOM"))
     radioBottomRight:SetScript("OnClick", createOnRadioClicked("BOTTOMRIGHT"))
 
-    -- Position elements
     title:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, -5)
     radioTopLeft:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -5)
     radioTop:SetPoint("TOPLEFT", radioTopLeft, "TOPRIGHT", 5, 0)
@@ -429,22 +407,18 @@ local function DrawRadioGrid(parent, element)
     reloadButton:SetPoint("TOPLEFT", text2, "BOTTOMLEFT", 4, -8)
     textureFrame:SetPoint("TOPLEFT", radioTopLeft, "TOPLEFT")
 
-    -- Store reference for later positioning
     element._frame = frame
 
-    -- Store frame reference on CanIMogIt.frame for slash command access
     CanIMogIt.frame[element.var] = frame
 
     return frame
 end
 
--- Forward declarations to resolve circular dependency
 local DrawElement, DrawBox
 
 function DrawBox(parent, element)
     local box = CreateFrame("Frame", nil, parent)
 
-    -- If fill is enabled, stretch to fill parent; otherwise use specified size or default
     if element.fill then
         box:SetAllPoints(parent)
     else
@@ -452,34 +426,28 @@ function DrawBox(parent, element)
         box:SetPoint("TOPLEFT", parent, "TOPLEFT", 0, 0)
     end
 
-    -- Apply outline if specified
     if element.outline then
-        -- Create border textures manually
         local borderColor = {r = 0.5, g = 0.5, b = 0.5, a = 1}
         local borderWidth = 1
 
-        -- Top border
         local topBorder = box:CreateTexture(nil, "BACKGROUND")
         topBorder:SetColorTexture(borderColor.r, borderColor.g, borderColor.b, borderColor.a)
         topBorder:SetPoint("TOPLEFT", box, "TOPLEFT", 0, 0)
         topBorder:SetPoint("TOPRIGHT", box, "TOPRIGHT", 0, 0)
         topBorder:SetHeight(borderWidth)
 
-        -- Bottom border
         local bottomBorder = box:CreateTexture(nil, "BACKGROUND")
         bottomBorder:SetColorTexture(borderColor.r, borderColor.g, borderColor.b, borderColor.a)
         bottomBorder:SetPoint("BOTTOMLEFT", box, "BOTTOMLEFT", 0, 0)
         bottomBorder:SetPoint("BOTTOMRIGHT", box, "BOTTOMRIGHT", 0, 0)
         bottomBorder:SetHeight(borderWidth)
 
-        -- Left border
         local leftBorder = box:CreateTexture(nil, "BACKGROUND")
         leftBorder:SetColorTexture(borderColor.r, borderColor.g, borderColor.b, borderColor.a)
         leftBorder:SetPoint("TOPLEFT", box, "TOPLEFT", 0, 0)
         leftBorder:SetPoint("BOTTOMLEFT", box, "BOTTOMLEFT", 0, 0)
         leftBorder:SetWidth(borderWidth)
 
-        -- Right border
         local rightBorder = box:CreateTexture(nil, "BACKGROUND")
         rightBorder:SetColorTexture(borderColor.r, borderColor.g, borderColor.b, borderColor.a)
         rightBorder:SetPoint("TOPRIGHT", box, "TOPRIGHT", 0, 0)
@@ -491,7 +459,7 @@ function DrawBox(parent, element)
     local direction = element.direction or "vertical"
     local x, y = 0, 0
     local spacing = 5
-    local buffer = element.outline and 5 or 0  -- Add 5px buffer if outline is enabled
+    local buffer = element.outline and 5 or 0  
 
     for _, childElement in ipairs(element.children or {}) do
         childElement._parent = box
@@ -505,7 +473,7 @@ function DrawBox(parent, element)
                 else
                     childFrame:SetPoint("TOPLEFT", box, "TOPLEFT", x + buffer, y - buffer)
                 end
-            else -- vertical (default)
+            else 
                 if lastChild and lastChild._frame then
                     childFrame:SetPoint("TOPLEFT", lastChild._frame, "BOTTOMLEFT", 0, -spacing)
                 else
@@ -537,31 +505,24 @@ end
 
 
 local function createOptionsMenu()
-    -- Use new declarative UI system
     DrawElement(CanIMogIt.frame, options_ui)
     changesSavedText()
 end
 
--- Fail-safe to ensure Init() gets called even if event handling is disrupted
--- This helps when multiple addons are competing for the same events
 local initializedFlag = false
 
--- Add a function to track whether the addon has been initialized
 function CanIMogIt.MarkAsInitialized()
     initializedFlag = true
 end
 
 function CanIMogIt.frame.Init()
-    -- Check if addon is already initialized
     if initializedFlag then return end
 
-    -- Set the Options from defaults.
     if (not CanIMogItOptions) then
         CanIMogItOptions = CanIMogItOptions_Defaults.options
         -- print(L["CanIMogItOptions not found, loading defaults!"])--lnui
     end
 
-    -- Set missing options from the defaults if the version is out of date.
     if (CanIMogItOptions["version"] < CanIMogIt_OptionsVersion) then
         local CanIMogItOptions_temp = CanIMogItOptions_Defaults.options;
         for k,v in pairs(CanIMogItOptions) do
@@ -576,7 +537,6 @@ function CanIMogIt.frame.Init()
     CanIMogIt.MarkAsInitialized()
 end
 
--- Create a fail-safe timer that calls Init() in case event handling gets disrupted
 C_Timer.After(2, function() CanIMogIt.frame.Init() end)
 
 CanIMogIt:RegisterChatCommand("cimi", "SlashCommands")
@@ -606,7 +566,6 @@ Can I Mog It? help:
 end
 
 function CanIMogIt:SlashCommands(input)
-    -- Slash command router.
     if input == "" then
         self:OpenOptionsMenu()
     elseif input == 'debug' then

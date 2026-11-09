@@ -18,7 +18,6 @@ end
 
 
 function CanIMogIt:CalculateMountText(itemLink)
-    -- Calculates if the mount is known or not.
     if not CanIMogItOptions["showMountItems"] then
         return CanIMogIt.NOT_TRANSMOGABLE, CanIMogIt.NOT_TRANSMOGABLE
     end

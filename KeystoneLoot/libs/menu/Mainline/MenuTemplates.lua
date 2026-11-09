@@ -1,4 +1,3 @@
--- Requires the button to inherit ButtonStateBehaviorMixin
 function GetKSLStyle1ArrowButtonState(button)
 	if button:IsEnabled() then
 		if button:IsDownOver() then
@@ -16,7 +15,6 @@ function GetKSLStyle1ArrowButtonState(button)
 	return "common-dropdown-a-button-disabled";
 end
 
--- Requires the button to inherit ButtonStateBehaviorMixin
 function GetKSLStyle1ArrowButtonShadowlessState(button)
 	if button:IsEnabled() then
 		if button:IsDownOver() then

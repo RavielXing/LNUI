@@ -1,4 +1,3 @@
----@class addonTableSyndicator
 local addonTable = select(2, ...)
 
 if addonTable.Constants.IsLegacyAH then
@@ -93,9 +92,9 @@ function SyndicatorAuctionCacheModernMixin:OnLoad()
   end)
 
   hooksecurefunc(C_AuctionHouse, "PlaceBid", function(auctionID)
-    local auctionInfo = C_AuctionHouse.GetAuctionInfoByID(auctionID) --[[@as table]]
+    local auctionInfo = C_AuctionHouse.GetAuctionInfoByID(auctionID)
 
-    if auctionInfo == nil then -- Already sold
+    if auctionInfo == nil then
       return
     end
 
@@ -104,10 +103,9 @@ function SyndicatorAuctionCacheModernMixin:OnLoad()
       auctionInfo = auctionInfo,
       itemCount = 1,
     }
-    -- Ensure we have a perfect item link
     if not C_Item.IsItemDataCachedByID(auctionInfo.itemKey.itemID) then
       addonTable.Utilities.LoadItemData(auctionInfo.itemKey.itemID, function()
-        auctionInfo = C_AuctionHouse.GetAuctionInfoByID(auctionID) --[[@as table]]
+        auctionInfo = C_AuctionHouse.GetAuctionInfoByID(auctionID)
         if not auctionInfo then
           if self.purchasedItem.auctionInfo.itemLink then
             self.purchasedItem.auctionInfo.itemLink = select(2, C_Item.GetItemInfo(self.purchasedItem.auctionInfo.itemLink))
@@ -184,9 +182,6 @@ function SyndicatorAuctionCacheModernMixin:OnEvent(eventName, ...)
   if eventName == "PLAYER_INTERACTION_MANAGER_FRAME_SHOW" then
     local interactType = ...
     if interactType == Enum.PlayerInteractionType.Auctioneer then
-      -- Register for the throttle event to only request the owned auctions
-      -- after the default auction house queries have succeeded - the favourites
-      -- list view.
       self:RegisterEvent("AUCTION_HOUSE_THROTTLED_SYSTEM_READY")
     end
   elseif eventName == "AUCTION_HOUSE_THROTTLED_SYSTEM_READY" then
@@ -196,17 +191,15 @@ function SyndicatorAuctionCacheModernMixin:OnEvent(eventName, ...)
   elseif eventName == "OWNED_AUCTIONS_UPDATED" then
     self:ClearAuctionPending()
 
-    -- All owned auctions, replace any existing auctions in the cache as this is
-    -- the complete list
     SYNDICATOR_DATA.Characters[self.currentCharacter].auctions = {}
     for index = 1, C_AuctionHouse.GetNumOwnedAuctions() do
-      local auctionInfo = C_AuctionHouse.GetOwnedAuctionInfo(index) --[[@as OwnedAuctionInfo]]
+      local auctionInfo = C_AuctionHouse.GetOwnedAuctionInfo(index)
       if auctionInfo.status == Enum.AuctionStatus.Active then
         if C_Item.IsItemDataCachedByID(auctionInfo.itemKey.itemID) then
           self:AddAuction(auctionInfo, auctionInfo.quantity)
         else
           addonTable.Utilities.LoadItemData(auctionInfo.itemKey.itemID, function()
-            auctionInfo = C_AuctionHouse.GetOwnedAuctionInfo(index) --[[@as OwnedAuctionInfo]]
+            auctionInfo = C_AuctionHouse.GetOwnedAuctionInfo(index)
             if not auctionInfo then
               return
             end
@@ -225,14 +218,11 @@ function SyndicatorAuctionCacheModernMixin:OnEvent(eventName, ...)
     if itemKey == nil then
       return
     end
-    -- Slight delay to allow C_AuctionHouse.GetAuctionInfoByID to populate info
     C_Timer.After(0, function()
       self:ProcessPostedItemsQueue(itemKey)
     end)
 
   elseif eventName == "AUCTION_HOUSE_AUCTIONS_EXPIRED" or eventName == "AUCTION_CANCELED" then
-    -- Expired and cancelled have the same behaviour, remove from the auctions
-    -- list and add to the mail cache
     local auctionID = ...
     self:RemoveAuctionByID(auctionID, true)
 
@@ -243,8 +233,6 @@ function SyndicatorAuctionCacheModernMixin:OnEvent(eventName, ...)
     end
 
   elseif eventName == "AUCTION_HOUSE_PURCHASE_COMPLETED" then
-    -- This event will also fire on successful commodity purchases, we will
-    -- ignore them in this event handler
     local auctionID = ...
     self:ProcessItemPurchase(auctionID)
   elseif eventName == "COMMODITY_PURCHASE_SUCCEEDED" then

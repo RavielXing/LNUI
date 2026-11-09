@@ -25,18 +25,10 @@ end
 
 local TextMethods = {}
 
----Wraps at the placed width, which a stack stretches past the measured one, so justify uses the whole frame.
 function TextMethods:kitPlaced()
   if self.kitProps.wrap then self.kitLabel:SetWidth(self:GetWidth()) end
 end
 
----@class MDT.UI.TextSpec : MDT.UI.CommonSpec
----@field text string?
----@field font MDT.UI.FontRole? default "body"
----@field color MDT.UI.Color? default "text.normal"
----@field wrap boolean? default true
----@field justify "LEFT"|"CENTER"|"RIGHT"?
----@field userText boolean? route names and other user-authored strings: swaps to a fallback font when the client font lacks the glyphs
 UI.Define({
   name = "Text", frameType = "Frame", mixins = { TextMethods },
   props = {
@@ -56,10 +48,6 @@ UI.Define({
   Measure = measureText,
 })
 
----@class MDT.UI.HeadingSpec : MDT.UI.CommonSpec
----@field text string?
----@field font MDT.UI.FontRole? default "heading"
----@field color MDT.UI.Color? default "text.normal"
 UI.Define({
   name = "Heading", frameType = "Frame",
   props = {

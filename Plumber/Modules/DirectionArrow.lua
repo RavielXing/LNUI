@@ -1,7 +1,7 @@
 local _, addon = ...
 local API = addon.API;
 
-local GetPlayerFacing = GetPlayerFacing;    --noinstance North = 0, counterclockwise
+local GetPlayerFacing = GetPlayerFacing;    
 local PI2 = 2*math.pi;
 local RAD5 = 5*180*math.pi;
 local deg = math.deg;
@@ -20,7 +20,7 @@ ArrowTexture:SetTexture("Interface/AddOns/Plumber/Art/MapPin/DirectionArrow_Angl
 local Title = MainFrame:CreateFontString(nil, "OVERLAY");
 
 local function SetArrowRadian(radian)
-	local n = floor( (deg(radian) + 2.5) * 0.2 ) + 1;    -- /5
+	local n = floor( (deg(radian) + 2.5) * 0.2 ) + 1;    
 	if n > 72 then
 		n = 1;
 	end
@@ -49,8 +49,6 @@ MainFrame:SetScript("OnUpdate", function(self, elapsed)
 end);
 
 
---MainFrame:RegisterEvent("DISPLAY_SIZE_CHANGED");
---MainFrame:RegisterEvent("UI_SCALE_CHANGED");
 
 MainFrame:SetScript("OnEvent", function(self, event, ...)
 	local px = API.GetPixelForWidget(self);

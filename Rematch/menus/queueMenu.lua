@@ -8,7 +8,6 @@ local pm = rematch.petMenu
 
 rematch.events:Register(rematch.queueMenu,"PLAYER_LOGIN",function(self)
 
-    -- menu for the queue button at top of queue panel
     local menu = {
         {text=L["Sort by:"], highlight=true},
         {text=L["Ascending Level"], radio=qm.IsActiveSort, sort=C.QUEUE_SORT_ASC, isChecked=qm.IsCurrentSort, func=qm.SetCurrentSort, icon="Interface\\AddOns\\Rematch\\textures\\badges-borders", iconCoords={0,0.125,0.375,0.5}},
@@ -34,7 +33,6 @@ rematch.events:Register(rematch.queueMenu,"PLAYER_LOGIN",function(self)
     }
     rematch.menus:Register("QueueMenu",menu)
 
-    -- menu when you right-click a pet in the queue (some options/funcs copied from petMenus)
     local menu = {
         {title=qm.GetPetName},
         {text=L["Move To Top Of Queue"], func=qm.MoveToTopOfQueue},
@@ -95,7 +93,6 @@ rematch.events:Register(rematch.queueMenu,"PLAYER_LOGIN",function(self)
             rematch.queue:FillQueue(subject.fillMore)
         end,
         otherFunc = function(self,info,subject)
-            -- a dialog close happens after this otherFunc, so come back in a frame with a new dialog
             rematch.timer:Start(0,function()
                 rematch.dialog:ShowDialog("FillQueue",{fillMore=true})
             end)
@@ -117,15 +114,13 @@ rematch.events:Register(rematch.queueMenu,"PLAYER_LOGIN",function(self)
             if self.CheckButton:GetChecked() then
                 settings.DontConfirmActiveSort = true
             end
-            settings.QueueActiveSort = false -- if active sort and in the queue, turn off active sort and move to new position
+            settings.QueueActiveSort = false 
             rematch.queue:MoveIndex(rematch.queue:GetPetIndex(subject.petID),subject.newIndex)
             rematch.queue:BlingPetID(subject.petID)
             ClearCursor()
         end
     })
 
-    -- dialog from right click menu Remove From Leveling Queue; petsPanel doesn't have one since the pet list doesn't shift around
-    -- and it's easy to re-add if they don't want
     rematch.dialog:Register("RemoveFromQueue",{
         title = L["Remove From Queue"],
         accept = YES,
@@ -194,7 +189,7 @@ rematch.events:Register(rematch.queueMenu,"PLAYER_LOGIN",function(self)
                 self.ListData:Set(data)
                 rematch.dialog:ChangeLayout("Valid")
                 rematch.dialog.AcceptButton:Enable()
-                rematch.dialog:Resize() -- resize height (fixedWidth 0 prevents dialog from messing with width)
+                rematch.dialog:Resize() 
             end
         end,
         acceptFunc = function(self,info,subject)
@@ -212,7 +207,7 @@ function qm:ToggleActiveSort(arg1,arg2,arg3)
     settings.QueueActiveSort = not settings.QueueActiveSort
     rematch.queue:SortQueue(C.QUEUE_SORT_ALL)
     rematch.queue:Process()
-    rematch.menus:Show("QueueMenu",rematch.queuePanel.Top.QueueButton) -- redo queue menu since radios/checks toggling (a refresh isn't enough)
+    rematch.menus:Show("QueueMenu",rematch.queuePanel.Top.QueueButton) 
 end
 
 function qm:IsCurrentSort()
@@ -237,7 +232,7 @@ function qm:SetFirstSort()
     if settings.QueueActiveSort then
         settings[self.var] = not settings[self.var]
         rematch.queue:SortQueue(C.QUEUE_SORT_ALL)
-    else -- not actively sorting, do a one-time sort
+    else 
         rematch.queue:SortQueue(self.sort)
     end
     rematch.queuePanel.List:Update()

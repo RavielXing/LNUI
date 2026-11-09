@@ -1,21 +1,15 @@
----@class BFC
 local BFC = select(2, ...)
----@type AbstractFramework
 local AF = _G.AbstractFramework
 local L = BFC.L
 
 local TEMPLATE_MAX_BYTES = 100
 local configFrame
 
----------------------------------------------------------------------
--- create
----------------------------------------------------------------------
 local function CreateConfigFrame()
     configFrame = AF.CreateFrame(BFCMainFrame, "BFCConfigFrame")
     AF.SetPoint(configFrame, "TOPLEFT", BFCMainFrame, 10, -40)
     AF.SetPoint(configFrame, "BOTTOMRIGHT", BFCMainFrame, -10, 10)
 
-    -- whisper template
     local whisperTemplatePane = AF.CreateTitledPane(configFrame, L["Whisper Template"], nil, 170)
     AF.SetPoint(whisperTemplatePane, "TOPLEFT")
     AF.SetPoint(whisperTemplatePane, "RIGHT")
@@ -47,7 +41,6 @@ local function CreateConfigFrame()
         .. AF.WrapTextInColor("[c] ", "yellow") .. L["crafter name"])
 
 
-    -- data
     local resetPane = AF.CreateTitledPane(configFrame, L["Reset"], nil, 170)
     AF.SetPoint(resetPane, "TOPLEFT", whisperTemplatePane, "BOTTOMLEFT", 0, -20)
     AF.SetPoint(resetPane, "RIGHT")
@@ -82,9 +75,6 @@ local function CreateConfigFrame()
     end)
 end
 
----------------------------------------------------------------------
--- show
----------------------------------------------------------------------
 AF.RegisterCallback("BFC_ShowFrame", function(_, which)
     if which == "Config" then
         if not configFrame then

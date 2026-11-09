@@ -1,8 +1,3 @@
-------------------------------------------------------------
--- Talents.lua
--- 天赋切换按钮: 专精列表, 滚轮选
--- Abin 2011/11/13
-------------------------------------------------------------
 
 local InCombatLockdown = InCombatLockdown
 local IsFlying = IsFlying
@@ -17,13 +12,13 @@ local talentList = {}
 local initialized = false
 
 local function InitSpecializationList()
-    if initialized then return end  -- 已初始化则跳过
+    if initialized then return end  
 
     local talentNum = GetNumSpecializations()
     for i = 1, talentNum do
         local specID, specName, specDescription, specIcon, specRole, specClass = GetSpecializationInfo(i)
-        if specIcon == 132115 then specIcon = 132122	-- 猫德专精图标替换为斜掠，与猎豹形态图标区分
-        elseif specIcon == 132276 then specIcon = 1378702 end	-- 熊德专精图标替换为铁鬃，与熊形态图标区分
+        if specIcon == 132115 then specIcon = 132122	
+        elseif specIcon == 132276 then specIcon = 1378702 end	
         talentList[i] = { icon = specIcon, name = specName, desc = specDescription }
     end
     initialized = true
@@ -65,7 +60,6 @@ function button:OnTalentUpdate(combat)
 end
 
 function button:OnTooltipText(tooltip)
-	-- 战斗中SetScrollable会推迟, deferredScroll还在时也要重试
 	if not initialized or button.deferredScroll then
 		InitSpecializationList()
 		button:SetScrollable(talentList, 'macro')

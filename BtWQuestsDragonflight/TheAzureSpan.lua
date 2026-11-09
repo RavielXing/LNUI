@@ -1,4 +1,3 @@
--- AUTO GENERATED - NEEDS UPDATING
 
 local BtWQuests = BtWQuests
 local Database = BtWQuests.Database
@@ -836,7 +835,7 @@ Database:AddChain(Chain.TempChain02, {
         id = 66559,
     },
     items = {
-        { -- Apparently no requirements
+        { 
             variations = {
                 {
                     type = "quest",
@@ -939,7 +938,7 @@ Database:AddChain(Chain.TempChain03, {
         id = 66730,
     },
     items = {
-        { -- Apparently no requirements
+        { 
             type = "npc",
             id = 189963,
             x = 0,
@@ -1003,7 +1002,7 @@ Database:AddChain(Chain.TempChain04, {
         id = 70338,
     },
     items = {
-        { -- No apparent requirements
+        { 
             variations = {
                 {
                     type = "quest",
@@ -1100,7 +1099,7 @@ Database:AddChain(Chain.TempChain05, {
         id = 66270,
     },
     items = {
-        { -- Apparently no requirements
+        { 
             type = "npc",
             id = 187463,
             x = 0,
@@ -1191,7 +1190,7 @@ Database:AddChain(Chain.TempChain06, {
         id = 65595,
     },
     items = {
-        { -- Apparently not requirements
+        { 
             type = "npc",
             id = 183997,
             x = 0,
@@ -1253,7 +1252,7 @@ Database:AddChain(Chain.TempChain07, {
         id = 65834,
     },
     items = {
-        { -- Apparently no requirements
+        { 
             type = "npc",
             id = 185778,
             x = 0,
@@ -1322,7 +1321,7 @@ Database:AddChain(Chain.TempChain08, {
         id = 66155,
     },
     items = {
-        { -- Apparently no requirements
+        { 
             type = "npc",
             id = 186157,
             x = 0,
@@ -1407,7 +1406,7 @@ Database:AddChain(Chain.TempChain09, {
         id = 70970,
     },
     items = {
-        { -- No apparent requirements, check if all 3 start quests are required, (67111 required)
+        { 
             type = "npc",
             id = 196254,
             x = -2,
@@ -1507,7 +1506,7 @@ Database:AddChain(Chain.TempChain10, {
         id = 66429,
     },
     items = {
-        { -- Apparently no requirements
+        { 
             type = "npc",
             id = 188144,
             x = 0,
@@ -1601,7 +1600,7 @@ Database:AddChain(Chain.TempChain11, {
         id = 66152,
     },
     items = {
-        { -- Apparently no requirements
+        { 
             type = "npc",
             id = 187301,
             x = 0,
@@ -1681,7 +1680,7 @@ Database:AddChain(Chain.TempChain12, {
             embed = true,
             x = 3,
         },
-        { -- Apparently no requirements
+        { 
             type = "npc",
             id = 189401,
             x = 0,
@@ -2009,7 +2008,7 @@ Database:AddChain(Chain.TempChain21, {
     }
 })
 Database:AddChain(Chain.TempChain22, {
-    name = { -- Sad Little Accidents
+    name = { 
         type = "quest",
         id = 70168,
     },
@@ -2022,7 +2021,7 @@ Database:AddChain(Chain.TempChain22, {
             type = "level",
             level = 64,
         },
-        { -- ???
+        { 
             type = "chain",
             id = Chain.DecayedRoots,
             upto = 65849,
@@ -2303,7 +2302,7 @@ Database:AddChain(Chain.TempChain29, {
     }
 })
 Database:AddChain(Chain.TempChain30, {
-    name = BtWQuests.GetAreaName(13834), -- Camp Antonidas
+    name = BtWQuests.GetAreaName(13834), 
     category = CATEGORY_ID,
     expansion = EXPANSION_ID,
     range = LEVEL_RANGE,
@@ -2348,7 +2347,7 @@ Database:AddChain(Chain.TempChain30, {
     }
 })
 Database:AddChain(Chain.TempChain31, {
-    name = BtWQuests.GetAreaName(13888), -- Three-Falls Lookout
+    name = BtWQuests.GetAreaName(13888), 
     category = CATEGORY_ID,
     expansion = EXPANSION_ID,
     range = LEVEL_RANGE,
@@ -2392,7 +2391,7 @@ Database:AddChain(Chain.TempChain31, {
     }
 })
 Database:AddChain(Chain.TempChain32, {
-    name = BtWQuests.GetAreaName(13837), -- Iskaara
+    name = BtWQuests.GetAreaName(13837), 
     category = CATEGORY_ID,
     expansion = EXPANSION_ID,
     range = LEVEL_RANGE,
@@ -2464,95 +2463,95 @@ Database:AddChain(Chain.OtherBoth, {
     expansion = EXPANSION_ID,
     range = LEVEL_RANGE,
     items = {
-        { -- Stop the Spread -- Bonus Objective
+        { 
             type = "quest",
             id = 65841,
         },
-        { -- Fishing: Aileron Seamoth
+        { 
             type = "quest",
             id = 66212,
         },
-        { -- Hunting the Huntmaster
+        { 
             type = "quest",
             id = 66939,
         },
-        { -- Protect And Herd
+        { 
             type = "quest",
             id = 66958,
         },
-        { -- The Face of Death
+        { 
             type = "quest",
             id = 66971,
         },
-        { -- Drakes be Gone
+        { 
             type = "quest",
             id = 67299,
         },
-        { -- Blightfur
+        { 
             type = "quest",
             id = 69858,
         },
-        { -- Vakril, the Strongest Tuskarr
+        { 
             type = "quest",
             id = 69872,
         },
-        { -- Summoned Destroyer
+        { 
             type = "quest",
             id = 69895,
         },
-        { -- Fishing Frenzy!
+        { 
             type = "quest",
             id = 69938,
         },
-        { -- Brackenhide Mysteries
+        { 
             type = "quest",
             id = 69942,
         },
-        { -- Unpowered Tools
+        { 
             type = "quest",
             id = 70037,
         },
-        { -- For Imbu!
+        { 
             type = "quest",
             id = 70064,
         },
-        { -- Cobalt Catastrophe
+        { 
             type = "quest",
             id = 70068,
         },
-        { -- Gathering the Magic
+        { 
             type = "quest",
             id = 70071,
         },
-        { -- Mountain Mysteries
+        { 
             type = "quest",
             id = 70172,
         },
-        { -- Web Victims
+        { 
             type = "quest",
             id = 70176,
         },
-        { -- Cursed Creations
+        { 
             type = "quest",
             id = 70625,
         },
-        { -- Caught In a Dusk Storm
+        { 
             type = "quest",
             id = 70787,
         },
-        { -- Community Feast
+        { 
             type = "quest",
             id = 70925,
         },
-        { -- Wayward Archivists
+        { 
             type = "quest",
             id = 71182,
         },
-        { -- Attackin' the Brackenhide
+        { 
             type = "quest",
             id = 71212,
         },
-        { -- Falling Water
+        { 
             type = "quest",
             id = 71233,
         },
@@ -2644,20 +2643,6 @@ Database:AddCategory(CATEGORY_ID, {
             type = "chain",
             id = Chain.TempChain31,
         },
---[==[@debug@
-        {
-            type = "chain",
-            id = Chain.OtherAlliance,
-        },
-        {
-            type = "chain",
-            id = Chain.OtherHorde,
-        },
-        {
-            type = "chain",
-            id = Chain.OtherBoth,
-        },
---@end-debug@]==]
     },
 })
 

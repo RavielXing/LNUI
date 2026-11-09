@@ -1,4 +1,3 @@
----@class addonTableCoolinator
 local addonTable = select(2, ...)
 
 local function GetColor(rgb, a)

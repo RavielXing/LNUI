@@ -1,44 +1,29 @@
--- ----------------------------------------------------------------------------
--- AddOn Namespace
--- ----------------------------------------------------------------------------
-local AddOnFolderName = ... ---@type string
+local AddOnFolderName = ... 
 local private = select(2, ...)
 
----@type table<CurrencyInfo>
 private.currencyInfo = {}
 
----@type { [string]: number }
 private.currencyIds = {}
 
----@type table<number, boolean>
 private.currencyIndexes = {}
 
----@type { [number]: fun(tooltip: GameTooltip, itemId: number, itemLink: string, currentUpgrade: number, maxUpgrade: number, bonusIds: table<number, number>): boolean }
 private.upgradeHandlers = {}
 
----@type table<MythicPlusInfo>
 private.mythicPlusInfo = {}
 
----@type Localizations
 local L = LibStub("AceLocale-3.0"):GetLocale(AddOnFolderName)
 
--- Export constants into the global scope (for XML frames to use)
 for key, value in pairs(L) do
     _G["ITEMUPGRADETIP_L_" .. key] = value
 end
 
--- ----------------------------------------------------------------------------
--- Preferences
--- ----------------------------------------------------------------------------
 local metaVersion = C_AddOns.GetAddOnMetadata(AddOnFolderName, "Version")
 local isDevelopmentVersion = metaVersion == "v4.3.2"
 
 local buildVersion = isDevelopmentVersion and "Development Version" or metaVersion
 
----@type table
 local Options
 
----@type table
 local defaultValues = {
     CompactTooltips = false,--lnui
     ModifierKey = "NONE",
@@ -46,11 +31,6 @@ local defaultValues = {
     DisabledIntegrations = {},
 }
 
----@class Preferences
----@field OptionsFrame SettingsCategoryMixin?
----@field SettingsPanel SettingsFrameTemplate?
----@field InitializeDatabase fun
----@field SetupOptions fun
 local Preferences = {
     DisabledIntegrations = {},
     DefaultValues = {
@@ -82,7 +62,6 @@ local Preferences = {
                                 get = function()
                                     return DB.CompactTooltips
                                 end,
-                                ---@diagnostic disable-next-line: unused-local
                                 set = function(arg1, value)
                                     DB.CompactTooltips = value
                                 end,
@@ -146,20 +125,15 @@ local Preferences = {
                 Options.args.general.args["disabledIntegrations_" .. upgradeHandler] = optionTable
             end
 
-            -- Get the option table for profiles
-	        --Options.args.profiles = LibStub("AceDBOptions-3.0"):GetOptionsTable(private.DB)
         end
 
         return Options
     end,
-    ---@param self Preferences
     InitializeDatabase = function(self)
         return LibStub("AceDB-3.0"):New(AddOnFolderName .. "DB", self.DefaultValues, true)
     end,
-    ---@param self Preferences
     SetupOptions = function(self)
         LibStub("AceConfigRegistry-3.0"):RegisterOptionsTable(AddOnFolderName, self.GetOptions, true)
-        --self.OptionsFrame = LibStub("AceConfigDialog-3.0"):AddToBlizOptions(AddOnFolderName)
         self.OptionsFrame = LibStub("BlizzConfigDialog-1.0"):AddToBlizOptions(AddOnFolderName)
     end,
 }

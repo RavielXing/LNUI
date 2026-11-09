@@ -153,7 +153,6 @@ end
 function AuctionatorUndercutScanMixin:ReceiveEvent(eventName, ...)
   if eventName == Auctionator.Cancelling.Events.RequestCancel then
     local auctionID = ...
-    -- Used to disable button if all the undercut auctions have been cancelled
     for index, info in ipairs(self.undercutAuctions) do
       if info.auctionID == auctionID then
         table.remove(self.undercutAuctions, index)
@@ -166,7 +165,7 @@ function AuctionatorUndercutScanMixin:ReceiveEvent(eventName, ...)
       self:CancelNextAuction()
     end
 
-  else -- AH_SCAN_EVENTS
+  else
     Auctionator.Debug.Message("search results")
     self:ProcessSearchResults(self.currentAuction, ...)
   end
@@ -210,7 +209,6 @@ function AuctionatorUndercutScanMixin:ProcessSearchResults(auctionInfo, ...)
     local itemsAhead = 0
     local onlyOwned = true
 
-    -- Identify all auctions which aren't undercut
     for index = 1, resultCount do
       local resultInfo
       if itemKeyInfo.isCommodity then

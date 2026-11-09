@@ -1,24 +1,9 @@
---[[
-
-	This file is part of 'Masque', an add-on for World of Warcraft. For bug reports,
-	documentation and license information, please visit https://github.com/SFX-WoW/Masque.
-
-	* File...: Locales\zhCN.lua
-
-	zhCN Locale
-
-	[ Notes ]
-
-	To help with translations, use the localization system on CurseForge (https://www.curseforge.com/wow/addons/masque/localization).
-
-]]
 
 if GetLocale() ~= "zhCN" then return end
 
 local _, Core = ...
 local L = Core.Locale
 
--- Info
 L["About Masque"] = "关于 Masque"
 L["API"] = "API"
 L["Author"] = "作者"
@@ -43,7 +28,6 @@ L["Website"] = "网站"
 L["Websites"] = "网站"
 L["You must have an add-on that supports Masque installed to use it."] = "必须安装一个支持 Masque 的插件才能使用。"
 
--- Settings
 L["About"] = "关于"
 L["Add-On Compartment"] = "插件列表"
 L["Adjust the scale of this group's skin."] = "调整此群组皮肤的缩放。"
@@ -140,7 +124,6 @@ L["This section will allow you to view information about Masque and any skins yo
 L["Unavailable in combat."] = "战斗中不可用。"
 L["Use a resizable, stand-alone options window."] = "使用可调整大小的独立选项窗口。"
 
--- Skins
 L["A square skin with trimmed icons and a semi-transparent background."] = "一款方形皮肤带有修剪过的图标和半透明背景。"
 L["A square skin with zoomed icons and a semi-transparent background."] = "一款方形皮肤带有缩放图标和半透明背景。"
 L["An enhanced version of the classic button style."] = "一款游戏经典按钮样式的改进版本。"

@@ -1,0 +1,274 @@
+local UI = LibStub('FoehnUI-1.0')
+
+local floor, max, min = math.floor, math.max, math.min
+
+local MenuList = UI:NewClass('MenuList', 'Frame.BackdropTemplate')
+
+local DEFAULT_ITEM_HEIGHT = 20
+local MIN_AUTO_WIDTH = 20
+local SCROLLBAR_ARROW = 16
+
+function MenuList:Constructor()
+    self.rows = {}
+    self.itemHeight = DEFAULT_ITEM_HEIGHT
+    self.offset = 1
+    self.scrollStep = 1
+    self.paddingLeft, self.paddingRight, self.paddingTop, self.paddingBottom = 0, 0, 0, 0
+    self:SetScript('OnShow', self.Refresh)
+end
+
+
+function MenuList:SetItemList(list)
+    self.itemList = list
+end
+
+function MenuList:GetItemList()
+    return self.itemList
+end
+
+function MenuList:GetItem(index)
+    local list = self.itemList
+    return list and index and list[index]
+end
+
+function MenuList:GetItemCount()
+    local list = self.itemList
+    return list and #list or 0
+end
+
+function MenuList:SetItemClass(class)
+    self.itemClass = class
+end
+
+function MenuList:SetItemHeight(height)
+    self.itemHeight = height
+    self:UpdateContentSize()
+end
+
+function MenuList:GetItemHeight()
+    return self.itemHeight
+end
+
+function MenuList:SetPadding(left, right, top, bottom)
+    left = left or 0
+    self.paddingLeft = left
+    self.paddingRight = right or left
+    self.paddingTop = top or left
+    self.paddingBottom = bottom or left
+    self:UpdateContentSize()
+end
+
+function MenuList:GetPadding()
+    return self.paddingLeft, self.paddingRight, self.paddingTop, self.paddingBottom
+end
+
+function MenuList:SetColumnCount(count)
+    self.columnCount = count
+    self:SetScrollStep(count)
+end
+
+function MenuList:GetColumnCount()
+    return 1
+end
+
+function MenuList:SetRowCount(count)
+    self.rowCount = count
+end
+
+function MenuList:GetRowCount()
+    return self.rowCount or self:GetItemCount()
+end
+
+function MenuList:GetMaxCount()
+    return self:GetRowCount()
+end
+
+function MenuList:SetAutoSize(flag)
+    self.autoSize = flag
+end
+
+function MenuList:GetAutoSize()
+    return self.autoSize
+end
+
+
+function MenuList:SetScrollStep(step)
+    self.scrollStep = step
+    if self.ScrollBar then
+        self.ScrollBar:SetScrollStep(step)
+    end
+end
+
+function MenuList:GetScrollStep()
+    return self.scrollStep
+end
+
+local function MaxOffset(self)
+    return max(1, self:GetItemCount() - min(self:GetRowCount(), self:GetItemCount()) + 1)
+end
+
+function MenuList:SetOffset(offset)
+    self.offset = min(max(floor(offset + 0.5), 1), MaxOffset(self))
+    self:Refresh()
+end
+
+function MenuList:GetOffset()
+    return self.offset
+end
+
+function MenuList:ScrollToRow(row)
+    self:SetOffset(row)
+end
+
+local function OnMouseWheel(self, delta)
+    self:SetOffset(self.offset - delta * self.scrollStep)
+end
+
+local function GetScrollBar(self)
+    local bar = self.ScrollBar
+    if not bar then
+        bar = UI:GetClass('ListScrollBar'):New(self)
+        bar:SetPoint('TOPRIGHT', -self.paddingRight, -(SCROLLBAR_ARROW + self.paddingTop))
+        bar:SetPoint('BOTTOMRIGHT', -self.paddingRight, SCROLLBAR_ARROW + self.paddingBottom)
+        bar:SetScrollStep(self.scrollStep)
+        self.ScrollBar = bar
+        self:SetScript('OnMouseWheel', OnMouseWheel)
+    end
+    return bar
+end
+
+local function ScrollBarWidth(self)
+    local bar = self.ScrollBar
+    return bar and bar:IsShown() and bar:GetFixedWidth() or 0
+end
+
+
+function MenuList:SetSelectMode(mode)
+    self.radio = mode:upper() == 'RADIO' or nil
+    self.selected = nil
+    self.selectedItem = nil
+end
+
+function MenuList:SetSelected(index)
+    if not self.radio then
+        return
+    end
+    local item = self:GetItem(index)
+    if index ~= self.selected or item ~= self.selectedItem then
+        self.selected = index
+        self.selectedItem = item
+        self:Refresh()
+        self:Fire('OnSelectChanged', index, item)
+    end
+end
+
+function MenuList:GetSelected()
+    return self.selected
+end
+
+function MenuList:IsSelected(index)
+    return self.selected ~= nil and self.selected == index
+end
+
+function MenuList:GetSelectedItem()
+    return self:GetItem(self.selected)
+end
+
+function MenuList:SetSelectedItem(item)
+    if not self.radio then
+        return
+    end
+    for i = 1, self:GetItemCount() do
+        if self.itemList[i] == item then
+            return self:SetSelected(i)
+        end
+    end
+    self:SetSelected(nil)
+end
+
+
+function MenuList:SetOwner(owner)
+    self.owner = owner
+end
+
+function MenuList:GetOwner()
+    return self.owner
+end
+
+local function PlaceRow(self, row, i)
+    local y = -self.paddingTop - (i - 1) * self.itemHeight
+    row:ClearAllPoints()
+    row:SetHeight(self.itemHeight)
+    row:SetPoint('TOPLEFT', self.paddingLeft, y)
+    row:SetPoint('TOPRIGHT', -(self.paddingRight + ScrollBarWidth(self)), y)
+end
+
+local function GetRow(self, i)
+    local row = self.rows[i]
+    if not row then
+        row = self.itemClass:New(self)
+        row:Hide()
+        row:SetOwner(self)
+        row:SetFrameLevel(self:GetFrameLevel() + 1)
+        self.rows[i] = row
+        PlaceRow(self, row, i)
+    end
+    return row
+end
+
+function MenuList:UpdateContentSize()
+    for i, row in ipairs(self.rows) do
+        PlaceRow(self, row, i)
+    end
+end
+
+
+local function OnFrame(self)
+    self:SetScript('OnUpdate', nil)
+    self:Update()
+end
+
+function MenuList:Refresh()
+    self:SetScript('OnUpdate', OnFrame)
+end
+
+function MenuList:Update()
+    self:SetScript('OnUpdate', nil)
+    local count = self:GetItemCount()
+    local shown = min(self:GetRowCount(), count)
+    local maxOffset = max(1, count - shown + 1)
+    local offset = min(self.offset, maxOffset)
+    self.offset = offset
+
+    if maxOffset > 1 or self.ScrollBar then
+        GetScrollBar(self):Sync(1, maxOffset, offset)
+    end
+
+    local autoSize = self.autoSize
+    local width = MIN_AUTO_WIDTH
+    for i = 1, shown do
+        local row = GetRow(self, i)
+        local index = offset + i - 1
+        row:Enable()
+        row:SetID(index)
+        row:SetChecked(self:IsSelected(index))
+        row:Show()
+        row:FireFormat()
+        if autoSize and row.GetAutoWidth then
+            width = max(width, row:GetAutoWidth())
+        end
+    end
+    for i = shown + 1, #self.rows do
+        self.rows[i]:Hide()
+    end
+
+    if autoSize and shown > 0 then
+        self:SetSize(ScrollBarWidth(self) + width + self.paddingLeft + self.paddingRight,
+            self.paddingTop + shown * self.itemHeight + self.paddingBottom)
+    end
+
+    self:Fire('OnRefresh')
+    if self.selectedItem then
+        self:SetSelectedItem(self.selectedItem)
+    end
+end

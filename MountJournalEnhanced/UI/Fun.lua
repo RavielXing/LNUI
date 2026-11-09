@@ -22,8 +22,6 @@ ADDON.Events:RegisterCallback("loadUI", function()
     local portrait = ADDON.isClassic and CollectionsJournal.portrait or CollectionsJournal:GetPortrait()
 
     if ADDON.isClassic  then
-        -- SetPortraitToTexture() doesn't work for own textures/pngs :(
-        -- so we need to add a mask as well.
         local mask = CollectionsJournal:CreateMaskTexture()
         mask:SetAllPoints(portrait)
         mask:SetTexture("Interface/CHARACTERFRAME/TempPortraitAlphaMask", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")

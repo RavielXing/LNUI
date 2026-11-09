@@ -7,22 +7,6 @@ ExRT.L = setmetatable({}, {__index=function (t, k)
 	return localization[k] or k
 end})
 
---[[
-deDE +
-enGB +
-enUS +
-enCN
-esES
-esMX
-frFR
-itIT
-koKR +
-ptBR
-ptPT
-ruRU +
-zhCN +
-zhTW +
-]]
 
 local L = localization
 
@@ -38,7 +22,6 @@ if ExRT.isClassic then
 		GetSpecializationInfoByID = GetSpecializationInfoForSpecID or ExRT.Classic.GetSpecializationInfoByID
 	end
 
-	--Global rewrite
 	if not EXPANSION_NAME7 then EXPANSION_NAME7 = "BFA" end
 	if not EXPANSION_NAME8 then EXPANSION_NAME8 = "Shadowlands" end
 	if not EXPANSION_NAME9 then EXPANSION_NAME9 = "DF" end
@@ -46,7 +29,6 @@ if ExRT.isClassic then
 	if not TOOLTIP_AZERITE_UNLOCK_LEVELS then TOOLTIP_AZERITE_UNLOCK_LEVELS = "" end
 end
 
---- Class Names
 local classLocalizate = {
 	["WARRIOR"] = GetClassInfo(1),
 	["PALADIN"] = GetClassInfo(2),
@@ -69,7 +51,6 @@ L.classLocalizate = setmetatable({}, {__index=function (t, k)
 	return classLocalizate[k] or k
 end})
 
---- Spec Names
 local specCodeToID = {
 	["MAGEDPS1"] = 62,
 	["MAGEDPS2"] = 63,
@@ -125,7 +106,6 @@ L.specLocalizate = setmetatable({}, {__index=function (t, k)
 	return specLocalizate[k] or k
 end})
 
---- Raid Target Icon [ENG]
 L.raidtargeticon1_eng = "{star}"
 L.raidtargeticon2_eng = "{circle}"
 L.raidtargeticon3_eng = "{diamond}"
@@ -139,7 +119,6 @@ for i=1,8 do
 	L['raidtargeticon'..i] = "{"..(_G['RAID_TARGET_'..i]:lower()).."}"
 end
 
---- Raid Target Icon [DE]
 L.raidtargeticon1_de = "{stern}"
 L.raidtargeticon2_de = "{kreis}"
 L.raidtargeticon3_de = "{diamant}"
@@ -149,7 +128,6 @@ L.raidtargeticon6_de = "{quadrat}"
 L.raidtargeticon7_de = "{kreuz}"
 L.raidtargeticon8_de = "{totenschädel}"
 
---- Raid Target Icon [FR]
 L.raidtargeticon1_fr = "{étoile}"
 L.raidtargeticon2_fr = "{cercle}"
 L.raidtargeticon3_fr = "{losange}"
@@ -159,7 +137,6 @@ L.raidtargeticon6_fr = "{carré}"
 L.raidtargeticon7_fr = "{croix}"
 L.raidtargeticon8_fr = "{crâne}"
 
---- Raid Target Icon [IT]
 L.raidtargeticon1_it = "{stella}"
 L.raidtargeticon2_it = "{cerchio}"
 L.raidtargeticon3_it = "{rombo}"
@@ -169,7 +146,6 @@ L.raidtargeticon6_it = "{quadrato}"
 L.raidtargeticon7_it = "{croce}"
 L.raidtargeticon8_it = "{teschio}"
 
---- Raid Target Icon [RU]
 L.raidtargeticon1_ru = "{звезда}"
 L.raidtargeticon2_ru = "{круг}"
 L.raidtargeticon3_ru = "{ромб}"
@@ -179,7 +155,6 @@ L.raidtargeticon6_ru = "{квадрат}"
 L.raidtargeticon7_ru = "{крест}"
 L.raidtargeticon8_ru = "{череп}"
 
---- Raid Target Icon [ES]
 L.raidtargeticon1_es = "{dorado}"
 L.raidtargeticon2_es = "{naranja}"
 L.raidtargeticon3_es = "{morado}"
@@ -189,7 +164,6 @@ L.raidtargeticon6_es = "{azul}"
 L.raidtargeticon7_es = "{rojo}"
 L.raidtargeticon8_es = "{blanco}"
 
---- Raid Target Icon [PT]
 L.raidtargeticon1_pt = "{dourado}"
 L.raidtargeticon2_pt = "{laranja}"
 L.raidtargeticon3_pt = "{roxo}"
@@ -199,7 +173,6 @@ L.raidtargeticon6_pt = "{azul}"
 L.raidtargeticon7_pt = "{vermelho}"
 L.raidtargeticon8_pt = "{branco}"
 
---- Random strings
 L.YesText = YES
 L.NoText = NO
 
@@ -344,7 +317,6 @@ L.EJInstanceName = setmetatable({}, {__index=function (t, k)
 end})
 
 
---- Powers names
 L.BossWatcherEnergyType0 = MANA
 L.BossWatcherEnergyType1 = POWER_TYPE_FURY
 L.BossWatcherEnergyType2 = POWER_TYPE_FOCUS
@@ -366,7 +338,6 @@ L.BossWatcherEnergyType17 = POWER_TYPE_FURY_DEMONHUNTER
 L.BossWatcherEnergyType18 = POWER_TYPE_PAIN
 L.BossWatcherEnergyType19 = POWER_TYPE_ESSENCE
 
---- Schools names
 L.BossWatcherSchoolPhysical = STRING_SCHOOL_PHYSICAL
 L.BossWatcherSchoolHoly = STRING_SCHOOL_HOLY
 L.BossWatcherSchoolFire = STRING_SCHOOL_FIRE

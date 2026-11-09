@@ -34,7 +34,6 @@ local function stringdelete(s, pos1, pos2)
 end
 lib.stringdelete = stringdelete
 
--- token types
 local tokens = {}
 lib.tokens = tokens
 tokens.TOKEN_UNKNOWN = 0
@@ -73,15 +72,12 @@ tokens.TOKEN_KEYWORD = 33
 tokens.TOKEN_SPECIAL = 34
 tokens.TOKEN_VERTICAL = 35
 tokens.TOKEN_TILDE = 36
--- WoW specific tokens
 tokens.TOKEN_COLORCODE_START = 37
 tokens.TOKEN_COLORCODE_STOP = 38
--- new as of lua 5.1
 tokens.TOKEN_HASH = 39
 tokens.TOKEN_PERCENT = 40
 
 
--- ascii codes
 local bytes = {}
 lib.bytes = bytes
 bytes.BYTE_LINEBREAK_UNIX = stringbyte("\n")
@@ -114,11 +110,9 @@ bytes.BYTE_CIRCUMFLEX = stringbyte("^")
 bytes.BYTE_ASTERISK = stringbyte("*")
 bytes.BYTE_LESSTHAN = stringbyte("<")
 bytes.BYTE_GREATERTHAN = stringbyte(">")
--- WoW specific chars
 bytes.BYTE_VERTICAL = stringbyte("|")
 bytes.BYTE_r = stringbyte("r")
 bytes.BYTE_c = stringbyte("c")
--- new as of lua 5.1
 bytes.BYTE_HASH = stringbyte("#")
 bytes.BYTE_PERCENT = stringbyte("%")
 
@@ -156,9 +150,7 @@ specialCharacters[bytes.BYTE_LEFTWING] = tokens.TOKEN_LEFTWING
 specialCharacters[bytes.BYTE_RIGHTWING] = tokens.TOKEN_RIGHTWING
 specialCharacters[bytes.BYTE_CIRCUMFLEX] = tokens.TOKEN_CIRCUMFLEX
 specialCharacters[bytes.BYTE_ASTERISK] = tokens.TOKEN_ASTERISK
--- WoW specific
 specialCharacters[bytes.BYTE_VERTICAL] = -1
--- new as of lua 5.1
 specialCharacters[bytes.BYTE_HASH] = tokens.TOKEN_HASH
 specialCharacters[bytes.BYTE_PERCENT] = tokens.TOKEN_PERCENT
 
@@ -184,8 +176,6 @@ local function nextNumberExponentPart(text, pos)
     end
 
     if byte == bytes.BYTE_MINUS then
-        -- handle this case: a = 1.2e-- some comment
-        -- i decide to let 1.2e be parsed as a a number
         byte = stringbyte(text, pos + 1)
         if byte == bytes.BYTE_MINUS then
             return tokens.TOKEN_NUMBER, pos
@@ -246,7 +236,6 @@ local function nextIdentifier(text, pos)
     end
 end
 
--- returns false or: true, nextPos, equalsCount
 local function isBracketStringNext(text, pos)
     local byte = stringbyte(text, pos)
     if byte == bytes.BYTE_LEFTBRACKET then
@@ -266,7 +255,6 @@ local function isBracketStringNext(text, pos)
     end
 end
 
--- Already parsed the [==[ part when get here
 local function nextBracketString(text, pos, equalsCount)
     local state = 0
     while true do
@@ -295,8 +283,6 @@ local function nextBracketString(text, pos, equalsCount)
 end
 
 local function nextComment(text, pos)
-    -- When we get here we have already parsed the "--"
-    -- Check for long comment
     local isBracketString, nextPos, equalsCount = isBracketStringNext(text, pos)
     if isBracketString then
         local tokenType, nextPos2 = nextBracketString(text, nextPos, equalsCount)
@@ -305,7 +291,6 @@ local function nextComment(text, pos)
 
     local byte = stringbyte(text, pos)
 
-    -- Short comment, find the first linebreak
     while true do
         byte = stringbyte(text, pos)
         if not byte then
@@ -367,7 +352,6 @@ local function nextToken(text, pos)
             return token, pos + 1
         end
 
-        -- WoW specific (for color codes)
         if byte == bytes.BYTE_VERTICAL then
             byte = stringbyte(text, pos + 1)
             if byte == bytes.BYTE_VERTICAL then
@@ -467,7 +451,6 @@ local function nextToken(text, pos)
     end
 end
 
--- Cool stuff begins here! (indentation and highlighting)
 
 local noIndentEffect = {0, 0}
 local indentLeft = {-1, 0}
@@ -566,7 +549,6 @@ function lib.colorCodeCode(code, colorTable, caretPosition)
         end
 
         if tokenType == tokens.TOKEN_COLORCODE_START or tokenType == tokens.TOKEN_COLORCODE_STOP or tokenType == tokens.TOKEN_UNKNOWN then
-            -- ignore color codes
         elseif tokenType == tokens.TOKEN_LINEBREAK or tokenType == tokens.TOKEN_WHITESPACE then
             if tokenType == tokens.TOKEN_LINEBREAK then
                 numLines = numLines + 1
@@ -582,7 +564,6 @@ function lib.colorCodeCode(code, colorTable, caretPosition)
 
             prevTokenWidth = nextPos - pos
 
-            -- Add coloring
             if keywords[str] then
                 tokenType = tokens.TOKEN_KEYWORD
             end
@@ -730,13 +711,11 @@ function lib.indentCode(code, tabWidth, colorTable, caretPosition)
                 totalLen2 = totalLen2 + stringlen(s)
             end
         elseif tokenType == tokens.TOKEN_COLORCODE_START or tokenType == tokens.TOKEN_COLORCODE_STOP or tokenType == tokens.TOKEN_UNKNOWN then
-            -- skip these, though they shouldn't be encountered here anyway
         else
             hitNonWhitespace = true
             local str = stringsub(code, pos, nextPos - 1)
             prevTokenWidth = nextPos - pos
 
-            -- See if this is an indent-modifier
             local indentTable
             if tokenType == tokens.TOKEN_IDENTIFIER then
                 indentTable = keywords[str]
@@ -758,7 +737,6 @@ function lib.indentCode(code, tabWidth, colorTable, caretPosition)
                 end
             end
 
-            -- Add coloring
             if keywords[str] then
                 tokenType = tokens.TOKEN_KEYWORD
             end
@@ -804,13 +782,11 @@ function lib.indentCode(code, tabWidth, colorTable, caretPosition)
     return table.concat(workingTable), newCaretPosition
 end
 
--- WoW specific code:
 local GetTime = GetTime
 
 local editboxSetText
 local editboxGetText
 
--- Caret code (thanks Tem!)
 local function critical_enter(editbox)
     local script = editbox:GetScript("OnTextSet")
     if script then
@@ -856,7 +832,6 @@ local function setCaretPos(editbox, pos)
     setCaretPos_main(editbox, pos)
     critical_leave(editbox, script, script2)
 end
--- end of caret code
 
 function lib.stripWowColors(code)
 
@@ -934,11 +909,9 @@ function lib.stripWowColorsWithPos(code, pos)
     return code, pos
 end
 
--- returns the padded code, and true if modified, false if unmodified
 local linebreak = stringbyte("\n")
 function lib.padWithLinebreaks(code)
     do
-        --! disable this function
         return code, false
     end
 
@@ -949,7 +922,6 @@ function lib.padWithLinebreaks(code)
         if b == linebreak then
             linebreakcount = linebreakcount + 1
         elseif whitespaceCharacters[b] then
-            -- Ignore whitespace characters
         else
             break
         end
@@ -965,8 +937,6 @@ function lib.padWithLinebreaks(code)
     end
 end
 
--- Data tables
--- No weak table magic, since editboxes can never be removed in WoW
 local enabled = {}
 local dirty = {}
 
@@ -1061,7 +1031,6 @@ end
 local function hookHandler(editbox, handler, newFun)
     local oldFun = editbox:GetScript(handler)
     if oldFun == newFun then
-        -- already hooked, ignore it
         return
     end
     editbox["faiap_old_" .. handler] = oldFun
@@ -1144,7 +1113,6 @@ function lib.enable(editbox, colorTable, tabWidth)
         return
     end
 
-    -- Editbox is possibly hooked, but disabled
     enabled[editbox] = true
 
     editbox.oldMaxBytes = editbox:GetMaxBytes()
@@ -1162,7 +1130,6 @@ function lib.enable(editbox, colorTable, tabWidth)
     lib.indentEditbox(editbox)
 end
 
--- Deprecated function
 lib.addSmartCode = lib.enable
 
 function lib.disable(editbox)
@@ -1171,11 +1138,9 @@ function lib.disable(editbox)
     end
     enabled[editbox] = nil
 
-    -- revert settings for max bytes / letters
     editbox:SetMaxBytes(editbox.oldMaxBytes)
     editbox:SetMaxLetters(editbox.oldMaxLetters)
 
-    -- try a real unhooking, if possible
     if editbox:GetScript("OnTextChanged") == textChangedHook then
         editbox:SetScript("OnTextChanged", editbox.faiap_old_OnTextChanged)
         editbox.faiap_old_OnTextChanged = nil
@@ -1194,10 +1159,8 @@ function lib.disable(editbox)
     editbox.GetText = nil
     editbox.SetText = nil
 
-    -- change the text back to unformatted
     editbox:SetText(newGetText(editbox))
 
-    -- clear caches
     editboxIndentCache[editbox] = nil
     decodeCache[editbox] = nil
     editboxStringCache[editbox] = nil

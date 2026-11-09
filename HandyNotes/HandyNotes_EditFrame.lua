@@ -1,6 +1,4 @@
-﻿---------------------------------------------------------
--- Module declaration
-local HandyNotes = LibStub("AceAddon-3.0"):GetAddon("HandyNotes")
+﻿local HandyNotes = LibStub("AceAddon-3.0"):GetAddon("HandyNotes")
 local HN = HandyNotes:GetModule("HandyNotes")
 local L = LibStub("AceLocale-3.0"):GetLocale("HandyNotes", false)
 
@@ -12,8 +10,6 @@ local backdrop2 = {
 	insets = { left = 0, right = 0, top = 0, bottom = 0 },
 }
 
--- Create the main frame
--- For jncl (Skinner), this frame is accessed by LibStub("AceAddon-3.0"):GetAddon("HandyNotes"):GetModule("HandyNotes").HNEditFrame
 local HNEditFrame = CreateFrame("Frame", "HNEditFrame", UIParent, BackdropTemplateMixin and "BackdropTemplate" or nil)
 HN.HNEditFrame = HNEditFrame
 HNEditFrame:Hide()
@@ -26,7 +22,6 @@ HNEditFrame:SetBackdrop({
 	tile = true, tileSize = 32, edgeSize = 32,
 	insets = { left = 11, right = 12, top = 12, bottom = 11 },
 })
---HNEditFrame:SetBackdropColor(0, 0, 0, 0.75)
 HNEditFrame:SetBackdropColor(0,0,0,1)
 HNEditFrame:EnableMouse(true)
 HNEditFrame:SetToplevel(true)
@@ -38,13 +33,10 @@ HNEditFrame.titleTexture:SetTexture("Interface\\DialogFrame\\UI-DialogBox-Header
 HNEditFrame.titleTexture:SetWidth(300)
 HNEditFrame.titleTexture:SetHeight(64)
 HNEditFrame.titleTexture:SetPoint("TOP", 0, 12)
---HNEditFrame.titleTexture = temp
 HNEditFrame.title = HNEditFrame:CreateFontString(nil, "ARTWORK", "GameFontNormal")
 HNEditFrame.title:SetPoint("TOP", 0, -3)
 HNEditFrame.title:SetText(L["Add Handy Note"])
 
--- This creates a transparent textureless draggable frame to move HNEditFrame
--- It overlaps the above title text and texture (more or less) exactly.
 local temp = CreateFrame("Frame", nil, HNEditFrame)
 temp:SetWidth(150)
 temp:SetHeight(30)
@@ -58,17 +50,14 @@ temp:SetScript("OnDragStop", function(self)
 	self:GetParent():StopMovingOrSizing()
 end)
 
--- Create the Close button
 HNEditFrame.CloseButton = CreateFrame("Button", nil, HNEditFrame, "UIPanelCloseButton")
 HNEditFrame.CloseButton:SetPoint("TOPRIGHT", -2, -1)
 HNEditFrame.CloseButton:SetHitRectInsets(5, 5, 5, 5)
 
--- Create and position the Title text string
 HNEditFrame.titletext = HNEditFrame:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
 HNEditFrame.titletext:SetPoint("TOPLEFT", 25, -28)
 HNEditFrame.titletext:SetText(L["Title"])
 
--- Create the Title Input Box and position it below the text
 HNEditFrame.titleinputframe = CreateFrame("Frame", nil, HNEditFrame, BackdropTemplateMixin and "BackdropTemplate" or nil)
 HNEditFrame.titleinputframe:SetWidth(300)
 HNEditFrame.titleinputframe:SetHeight(24)
@@ -85,12 +74,10 @@ HNEditFrame.titleinputbox:SetPoint("TOPLEFT", 5, 1)
 HNEditFrame.titleinputbox:SetScript("OnShow", HNEditFrame.titleinputbox.SetFocus)
 HNEditFrame.titleinputbox:SetScript("OnEscapePressed", HNEditFrame.titleinputbox.ClearFocus)
 
--- Create and position the Description text string
 HNEditFrame.desctext = HNEditFrame:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
 HNEditFrame.desctext:SetPoint("TOPLEFT", HNEditFrame.titleinputframe, "BOTTOMLEFT", 0, 0)
 HNEditFrame.desctext:SetText(L["Description/Notes:"])
 
--- Create the ScrollFrame for the Description Edit Box
 HNEditFrame.descframe = CreateFrame("Frame", nil, HNEditFrame, BackdropTemplateMixin and "BackdropTemplate" or nil)
 HNEditFrame.descframe:SetWidth(300)
 HNEditFrame.descframe:SetHeight(67)
@@ -100,9 +87,8 @@ HNEditFrame.descscrollframe = CreateFrame("ScrollFrame", "HandyNotes_EditScrollF
 HNEditFrame.descscrollframe:SetWidth(269)
 HNEditFrame.descscrollframe:SetHeight(59)
 HNEditFrame.descscrollframe:SetPoint("TOPLEFT", 5, -4)
--- Create the Description Input Box and position it below the text
 HNEditFrame.descinputbox = CreateFrame("EditBox", nil, HNEditFrame)
-HNEditFrame.descinputbox:SetWidth(269) -- Height is auto set in a multiline editbox
+HNEditFrame.descinputbox:SetWidth(269) 
 HNEditFrame.descinputbox:SetMaxLetters(512)
 HNEditFrame.descinputbox:SetNumeric(false)
 HNEditFrame.descinputbox:SetAutoFocus(false)
@@ -130,10 +116,8 @@ HNEditFrame.descinputbox:SetScript("OnCursorChanged", function(self, x, y, w, h)
 	end
 end)
 HNEditFrame.descinputbox:SetScript("OnEscapePressed", HNEditFrame.descinputbox.ClearFocus)
--- Attach the ScrollChild to the ScrollFrame
 HNEditFrame.descscrollframe:SetScrollChild(HNEditFrame.descinputbox)
 
--- Create the Icon Dropdown
 HNEditFrame.icondropdown = CreateFrame("Frame", "HandyNotes_IconDropDown", HNEditFrame, "UIDropDownMenuTemplate")
 HNEditFrame.icondropdown:SetPoint("TOPLEFT", HNEditFrame.descframe, "BOTTOMLEFT", -17, 0)
 HNEditFrame.icondropdown:SetHitRectInsets(16, 16, 0, 0)
@@ -181,7 +165,6 @@ HNEditFrame.icondropdown.initialize = function(level)
 	end
 end
 
--- Create the Show on Continent checkbox
 HNEditFrame.continentcheckbox = CreateFrame("CheckButton", nil, HNEditFrame, "UICheckButtonTemplate")
 HNEditFrame.continentcheckbox:SetWidth(24)
 HNEditFrame.continentcheckbox:SetHeight(24)
@@ -199,14 +182,12 @@ HNEditFrame.continentcheckbox:SetChecked(true)
 HNEditFrame.continentcheckbox:SetHitRectInsets(0, -HNEditFrame.continentcheckbox.string:GetStringWidth(), 0, 0)
 HNEditFrame.continentcheckbox:SetPushedTextOffset(0, 0)
 
--- Create the OK button
 HNEditFrame.okbutton = CreateFrame("Button", nil, HNEditFrame, "UIPanelButtonTemplate")
 HNEditFrame.okbutton:SetWidth(150)
 HNEditFrame.okbutton:SetHeight(22)
 HNEditFrame.okbutton:SetPoint("TOPLEFT", HNEditFrame.leveldropdown or HNEditFrame.icondropdown, "BOTTOMLEFT", 15, 0)
 HNEditFrame.okbutton:SetText(OKAY)
 
--- Create the Cancel button
 HNEditFrame.cancelbutton = CreateFrame("Button", nil, HNEditFrame, "UIPanelButtonTemplate")
 HNEditFrame.cancelbutton:SetWidth(150)
 HNEditFrame.cancelbutton:SetHeight(22)
@@ -214,7 +195,6 @@ HNEditFrame.cancelbutton:SetPoint("LEFT", HNEditFrame.okbutton, "RIGHT", 3, 0)
 HNEditFrame.cancelbutton:SetText(CANCEL)
 HNEditFrame.cancelbutton:SetScript("OnClick", HNEditFrame.CloseButton:GetScript("OnClick"))
 
--- Additional Behavior functions
 HNEditFrame:SetScript("OnMouseDown", function(self, button)
 	if HNEditFrame.descframe:IsMouseOver() and button == "LeftButton" then
 		HNEditFrame.descinputbox:SetFocus()
@@ -226,12 +206,9 @@ end)
 HNEditFrame.descinputbox:SetScript("OnTabPressed", function(self)
 	HNEditFrame.titleinputbox:SetFocus()
 end)
--- Makes ESC key close HNEditFrame
 tinsert(UISpecialFrames, "HNEditFrame")
 
 
----------------------------------------------------------
--- OnShow function to show a note for adding or editing
 
 HNEditFrame:SetScript("OnShow", function(self)
 	local data = HN.db.global[self.mapID][self.coord]
@@ -258,8 +235,6 @@ HNEditFrame:SetScript("OnShow", function(self)
 end)
 
 
----------------------------------------------------------
--- OnClick function to accept the changes for a new/edited note
 
 HNEditFrame.okbutton:SetScript("OnClick", function(self)
 	local data = HN.db.global[HNEditFrame.mapID][HNEditFrame.coord]

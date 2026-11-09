@@ -1,7 +1,7 @@
-local MAJOR_VERSION = "LibRangeCheck-3.0"
-local MINOR_VERSION = 38
 
----@class lib
+local MAJOR_VERSION = "LibRangeCheck-3.0"
+local MINOR_VERSION = 39
+
 local lib, oldminor = LibStub:NewLibrary(MAJOR_VERSION, MINOR_VERSION)
 if not lib then
   return
@@ -15,7 +15,6 @@ local isTBC = WOW_PROJECT_ID == WOW_PROJECT_BURNING_CRUSADE_CLASSIC
 local isWrath = WOW_PROJECT_ID == WOW_PROJECT_WRATH_CLASSIC
 local isCata = WOW_PROJECT_ID == WOW_PROJECT_CATACLYSM_CLASSIC
 local isMists = WOW_PROJECT_ID == WOW_PROJECT_MISTS_CLASSIC
-local isMidnight = WOW_PROJECT_ID == WOW_PROJECT_MAINLINE and interfaceVersion >= 120000
 local isForever = interfaceVersion >= 16000 and interfaceVersion < 20000
 
 local InCombatLockdownRestriction = function(unit) return InCombatLockdown() and not UnitCanAttack("player", unit) end
@@ -57,7 +56,6 @@ local GetSpellBookItemInfo = _G.GetSpellBookItemInfo or function(index, spellBan
     spellBank = (spellBank == "spell") and Enum.SpellBookSpellBank.Player or Enum.SpellBookSpellBank.Pet;
   end
   local info = C_SpellBook.GetSpellBookItemInfo(index, spellBank)
-
   if info and spellTypes[info.itemType or 0] then
     return spellTypes[info.itemType or 0] or "None", info.spellID, info
   end
@@ -102,29 +100,21 @@ local GetSpellTabInfo = GetSpellTabInfo or function(index)
   end
 end
 
--- << STATIC CONFIG
 
 local UpdateDelay = 0.5
 local ItemRequestTimeout = 10.0
 
--- interact distance based checks. ranges are based on my own measurements (thanks for all the folks who helped me with this)
 local DefaultInteractList = {
-  --  [1] = 28, -- Compare Achievements
-  --  [2] = 9,  -- Trade
-  [3] = 8, -- Duel
-  [4] = 28, -- Follow
-  --  [5] = 7,  -- unknown
+  [3] = 8,
+  [4] = 28,
 }
 
--- interact list overrides for races
 local InteractLists = {
   Tauren = {
-    --  [2] = 7,
     [3] = 6,
     [4] = 25,
   },
   Scourge = {
-    --  [2] = 8,
     [3] = 7,
     [4] = 27,
   },
@@ -137,1942 +127,1895 @@ for _, n in ipairs({ "EVOKER", "DEATHKNIGHT", "DEMONHUNTER", "DRUID", "HUNTER", 
   FriendSpells[n], HarmSpells[n], ResSpells[n], PetSpells[n] = {}, {}, {}, {}
 end
 
--- Evoker
-tinsert(HarmSpells.EVOKER, 362969) -- Azure Strike (25 yards)
+tinsert(HarmSpells.EVOKER, 362969)
 
-tinsert(FriendSpells.EVOKER, 355913) -- Emerald Blossom (25 yards)
-tinsert(FriendSpells.EVOKER, 361469) -- Living Flame (25 yards)
-tinsert(FriendSpells.EVOKER, 360823) -- Naturalize (Preservation) (30 yards)
+tinsert(FriendSpells.EVOKER, 355913)
+tinsert(FriendSpells.EVOKER, 361469)
+tinsert(FriendSpells.EVOKER, 360823)
 
-tinsert(ResSpells.EVOKER, 361227) -- Return (40 yards)
+tinsert(ResSpells.EVOKER, 361227)
 
--- Death Knights
-tinsert(HarmSpells.DEATHKNIGHT, 49576) -- Death Grip (30 yards)
-tinsert(HarmSpells.DEATHKNIGHT, 47541) -- Death Coil (Unholy) (40 yards)
+tinsert(HarmSpells.DEATHKNIGHT, 49576)
+tinsert(HarmSpells.DEATHKNIGHT, 47541)
 
-tinsert(ResSpells.DEATHKNIGHT, 61999) -- Raise Ally (40 yards)
+tinsert(ResSpells.DEATHKNIGHT, 61999)
 
--- Demon Hunters
-tinsert(HarmSpells.DEMONHUNTER, 185123) -- Throw Glaive (Havoc) (30 yards)
-tinsert(HarmSpells.DEMONHUNTER, 183752) -- Consume Magic (20 yards)
-tinsert(HarmSpells.DEMONHUNTER, 204021) -- Fiery Brand (Vengeance) (30 yards)
+tinsert(HarmSpells.DEMONHUNTER, 185123)
+tinsert(HarmSpells.DEMONHUNTER, 183752)
+tinsert(HarmSpells.DEMONHUNTER, 204021)
 
--- Druids
-tinsert(FriendSpells.DRUID, 8936) -- Regrowth (40 yards, level 3)
-tinsert(FriendSpells.DRUID, 774) -- Rejuvenation (Restoration) (40 yards, level 10)
-tinsert(FriendSpells.DRUID, 2782) -- Remove Corruption (Restoration) (40 yards, level 19)
-tinsert(FriendSpells.DRUID, 88423) -- Natures Cure (Restoration) (40 yards, level 19)
+tinsert(FriendSpells.DRUID, 8936)
+tinsert(FriendSpells.DRUID, 774)
+tinsert(FriendSpells.DRUID, 2782)
+tinsert(FriendSpells.DRUID, 88423)
 
 if not isRetail then
-  tinsert(FriendSpells.DRUID, 5185) -- Healing Touch (40 yards, level 1, rank 1)
+  tinsert(FriendSpells.DRUID, 5185)
 end
 
-tinsert(HarmSpells.DRUID, 5176) -- Wrath (40 yards)
-tinsert(HarmSpells.DRUID, 339) -- Entangling Roots (35 yards)
-tinsert(HarmSpells.DRUID, 6795) -- Growl (30 yards)
-tinsert(HarmSpells.DRUID, 33786) -- Cyclone (20 yards)
-tinsert(HarmSpells.DRUID, 22568) -- Ferocious Bite (Melee Range)
-tinsert(HarmSpells.DRUID, 8921) -- Moonfire (40 yards, level 2)
+tinsert(HarmSpells.DRUID, 5176)
+tinsert(HarmSpells.DRUID, 339)
+tinsert(HarmSpells.DRUID, 6795)
+tinsert(HarmSpells.DRUID, 33786)
+tinsert(HarmSpells.DRUID, 22568)
+tinsert(HarmSpells.DRUID, 8921)
 
-tinsert(ResSpells.DRUID, 50769) -- Revive (40 yards, level 14)
-tinsert(ResSpells.DRUID, 20484) -- Rebirth (40 yards, level 29)
+tinsert(ResSpells.DRUID, 50769)
+tinsert(ResSpells.DRUID, 20484)
 
--- Hunters
-tinsert(HarmSpells.HUNTER, 466930) -- Black Arrow (40 yards)
-tinsert(HarmSpells.HUNTER, 75) -- Auto Shot (40 yards)
+tinsert(HarmSpells.HUNTER, 466930)
+tinsert(HarmSpells.HUNTER, 75)
 
 if not isRetail then
-  tinsert(HarmSpells.HUNTER, 2764) -- Throw (30 yards, level 1)
+  tinsert(HarmSpells.HUNTER, 2764)
 end
 
-tinsert(PetSpells.HUNTER, 136) -- Mend Pet (45 yards)
+tinsert(PetSpells.HUNTER, 136)
 
--- Mages
-tinsert(FriendSpells.MAGE, 1459) -- Arcane Intellect (40 yards, level 8)
-tinsert(FriendSpells.MAGE, 475) -- Remove Curse (40 yards, level 28)
+tinsert(FriendSpells.MAGE, 1459)
+tinsert(FriendSpells.MAGE, 475)
 
 if not isRetail then
-  tinsert(FriendSpells.MAGE, 130) -- Slow Fall (40 yards, level 12)
+  tinsert(FriendSpells.MAGE, 130)
 end
 
-tinsert(HarmSpells.MAGE, 44614) -- Flurry (40 yards)
-tinsert(HarmSpells.MAGE, 11366) -- Pyroblast (40 yards)
-tinsert(HarmSpells.MAGE, 5019) -- Shoot (30 yards)
-tinsert(HarmSpells.MAGE, 118) -- Polymorph (30 yards)
-tinsert(HarmSpells.MAGE, 116) -- Frostbolt (40 yards)
-tinsert(HarmSpells.MAGE, 133) -- Fireball (40 yards)
-tinsert(HarmSpells.MAGE, 44425) -- Arcane Barrage (40 yards)
+tinsert(HarmSpells.MAGE, 44614)
+tinsert(HarmSpells.MAGE, 11366)
+tinsert(HarmSpells.MAGE, 5019)
+tinsert(HarmSpells.MAGE, 118)
+tinsert(HarmSpells.MAGE, 116)
+tinsert(HarmSpells.MAGE, 133)
+tinsert(HarmSpells.MAGE, 44425)
 
--- Monks
-tinsert(FriendSpells.MONK, 115450) -- Detox (40 yards)
-tinsert(FriendSpells.MONK, 115546) -- Provoke (30 yards)
-tinsert(FriendSpells.MONK, 116670) -- Vivify (40 yards)
+tinsert(FriendSpells.MONK, 115450)
+tinsert(FriendSpells.MONK, 115546)
+tinsert(FriendSpells.MONK, 116670)
 
-tinsert(HarmSpells.MONK, 115546) -- Provoke (30 yards)
-tinsert(HarmSpells.MONK, 115078) -- Paralysis (20 yards)
-tinsert(HarmSpells.MONK, 100780) -- Tiger Palm (Melee Range)
-tinsert(HarmSpells.MONK, 117952) -- Crackling Jade Lightning (40 yards)
+tinsert(HarmSpells.MONK, 115546)
+tinsert(HarmSpells.MONK, 115078)
+tinsert(HarmSpells.MONK, 100780)
+tinsert(HarmSpells.MONK, 117952)
 
-tinsert(ResSpells.MONK, 115178) -- Resuscitate (40 yards, level 13)
+tinsert(ResSpells.MONK, 115178)
 
--- Paladins
-tinsert(FriendSpells.PALADIN, 19750) -- Flash of Light (40 yards, level 4)
-tinsert(FriendSpells.PALADIN, 85673) -- Word of Glory (40 yards, level 7)
-tinsert(FriendSpells.PALADIN, 4987) -- Cleanse (Holy) (40 yards, level 12)
-tinsert(FriendSpells.PALADIN, 213644) -- Cleanse Toxins (Protection, Retribution) (40 yards, level 12)
+tinsert(FriendSpells.PALADIN, 19750)
+tinsert(FriendSpells.PALADIN, 85673)
+tinsert(FriendSpells.PALADIN, 4987)
+tinsert(FriendSpells.PALADIN, 213644)
 
 if isRetail or isMists then
-  tinsert(FriendSpells.PALADIN, 53563) -- Beacon of Light (60 yards)
+  tinsert(FriendSpells.PALADIN, 53563)
 end
 
 if isTBC or isMists then
-    tinsert(FriendSpells.PALADIN, 6940) -- Blessing/Hand of Sacrifice (30 yards)
+    tinsert(FriendSpells.PALADIN, 6940)
 end
 
 if not isRetail then
-  tinsert(FriendSpells.PALADIN, 635) -- Holy Light (40 yards, level 1, rank 1)
+  tinsert(FriendSpells.PALADIN, 635)
 end
 
-tinsert(HarmSpells.PALADIN, 853) -- Hammer of Justice (10 yards)
-tinsert(HarmSpells.PALADIN, 35395) -- Crusader Strike (Melee Range)
-tinsert(HarmSpells.PALADIN, 62124) -- Hand of Reckoning (30 yards)
-tinsert(HarmSpells.PALADIN, 183218) -- Hand of Hindrance (30 yards)
-tinsert(HarmSpells.PALADIN, 20271) -- Judgement (30 yards)
-tinsert(HarmSpells.PALADIN, 20473) -- Holy Shock (40 yards)
+tinsert(HarmSpells.PALADIN, 853)
+tinsert(HarmSpells.PALADIN, 35395)
+tinsert(HarmSpells.PALADIN, 62124)
+tinsert(HarmSpells.PALADIN, 183218)
+tinsert(HarmSpells.PALADIN, 20271)
+tinsert(HarmSpells.PALADIN, 20473)
 
-tinsert(ResSpells.PALADIN, 7328) -- Redemption (40 yards)
-
--- Priests
-if isRetail then
-  tinsert(FriendSpells.PRIEST, 21562) -- Power Word: Fortitude (40 yards, level 6) [use first to fix Kyrian boon/fae soulshape]
-  tinsert(FriendSpells.PRIEST, 17) -- Power Word: Shield (40 yards, level 4)
-else -- PWS is group only in classic, use lesser heal as main spell check
-  tinsert(FriendSpells.PRIEST, 2050) -- Lesser Heal (40 yards, level 1, rank 1)
-end
-
-tinsert(FriendSpells.PRIEST, 527) -- Purify / Dispel Magic (40 yards retail, 30 yards tbc, level 18, rank 1)
-tinsert(FriendSpells.PRIEST, 2061) -- Flash Heal (40 yards, level 3 retail, level 20 tbc)
-
-tinsert(HarmSpells.PRIEST, 589) -- Shadow Word: Pain (40 yards)
-if isEra or isForever then
-  tinsert(HarmSpells.PRIEST, 18807) -- Mind Flay (20-24 yards)
-end
-tinsert(HarmSpells.PRIEST, 8092) -- Mind Blast (40 yards)
-tinsert(HarmSpells.PRIEST, 585) -- Smite (40 yards)
-tinsert(HarmSpells.PRIEST, 5019) -- Shoot (30 yards)
-
-if not isRetail then
-  tinsert(HarmSpells.PRIEST, 8092) -- Mindblast (30 yards, level 10)
-end
-
-tinsert(ResSpells.PRIEST, 2006) -- Resurrection (40 yards, level 10)
-
--- Rogues
-if isRetail then
-  tinsert(FriendSpells.ROGUE, 36554) -- Shadowstep (Assassination, Subtlety) (25 yards, level 18) -- works on friendly in retail
-  tinsert(FriendSpells.ROGUE, 921) -- Pick Pocket (10 yards, level 24) -- this works for range, keep it in friendly as well for retail but on classic this is melee range and will return min 0 range 0
-else
-  tinsert(HarmSpells.ROGUE, 2764) -- Throw (30 yards)
-end
-
-tinsert(HarmSpells.ROGUE, 185565) -- Poisoned Knife (Assassination) (30 yards, level 29)
-tinsert(HarmSpells.ROGUE, 36554) -- Shadowstep (Assassination, Subtlety) (25 yards, level 18)
-tinsert(HarmSpells.ROGUE, 185763) -- Pistol Shot (Outlaw) (20 yards)
-tinsert(HarmSpells.ROGUE, 2094) -- Blind (15 yards)
-tinsert(HarmSpells.ROGUE, 921) -- Pick Pocket (10 yards, level 24)
-
--- Shamans
-tinsert(FriendSpells.SHAMAN, 546) -- Water Walking (30 yards)
-tinsert(FriendSpells.SHAMAN, 8004) -- Healing Surge (Resto, Elemental) (40 yards)
-tinsert(FriendSpells.SHAMAN, 188070) -- Healing Surge (Enhancement) (40 yards)
-
-if not isRetail then
-  tinsert(FriendSpells.SHAMAN, 331) -- Healing Wave (40 yards, level 1, rank 1)
-  tinsert(FriendSpells.SHAMAN, 526) -- Cure Poison (40 yards, level 16)
-  tinsert(FriendSpells.SHAMAN, 2870) -- Cure Disease (40 yards, level 22)
-end
-
-tinsert(HarmSpells.SHAMAN, 370) -- Purge (30 yards)
-tinsert(HarmSpells.SHAMAN, 8042) -- Earth Shock (40 yards)
-tinsert(HarmSpells.SHAMAN, 117014) -- Elemental Blast (40 yards)
-tinsert(HarmSpells.SHAMAN, 188196) -- Lightning Bolt (40 yards)
-tinsert(HarmSpells.SHAMAN, 73899) -- Primal Strike (Melee Range)
-
-if not isRetail then
-  tinsert(HarmSpells.SHAMAN, 403) -- Lightning Bolt (30 yards, level 1, rank 1)
-  tinsert(HarmSpells.SHAMAN, 8042) -- Earth Shock (20 yards, level 4, rank 1)
-end
-
-tinsert(ResSpells.SHAMAN, 2008) -- Ancestral Spirit (40 yards, level 13)
-
--- Warriors
-tinsert(HarmSpells.WARRIOR, 355) -- Taunt (30 yards)
-tinsert(HarmSpells.WARRIOR, 5246) -- Intimidating Shout (Arms, Fury) (8 yards)
-tinsert(HarmSpells.WARRIOR, 100) -- Charge (Arms, Fury) (8-25 yards)
-
-if not isRetail then
-  tinsert(HarmSpells.WARRIOR, 2764) -- Throw (30 yards, level 1, 5-30 range)
-end
-
--- Warlocks
-if isEra or isForever then
-  tinsert(FriendSpells.WARLOCK, 132) -- Detect Invisibility (30 yards, level 26)
-else
-  tinsert(FriendSpells.WARLOCK, 20707) -- Soulstone (40 yards) ~ this can be precasted so leave it in friendly as well as res
-end
-tinsert(FriendSpells.WARLOCK, 5697) -- Unending Breath (30 yards)
+tinsert(ResSpells.PALADIN, 7328)
 
 if isRetail then
-  tinsert(HarmSpells.WARLOCK, 234153) -- Drain Life (40 yards, level 9)
-  tinsert(HarmSpells.WARLOCK, 198590) -- Drain Soul (40 yards, level 15)
-  tinsert(HarmSpells.WARLOCK, 232670) -- Shadow Bolt (40 yards)
+  tinsert(FriendSpells.PRIEST, 21562)
+  tinsert(FriendSpells.PRIEST, 17)
 else
-  tinsert(HarmSpells.WARLOCK, 172) -- Corruption (30/33/36 yards, level 4, rank 1)
-  tinsert(HarmSpells.WARLOCK, 348) -- Immolate (30/33/36 yards, level 1, rank 1)
-  tinsert(HarmSpells.WARLOCK, 17877) -- Shadowburn (Destruction) (20/22/24 yards, rank 1)
-  tinsert(HarmSpells.WARLOCK, 18223) -- Curse of Exhaustion (Affliction) (30/33/36/35/38/42 yards)
-  tinsert(HarmSpells.WARLOCK, 689) -- Drain Life (Affliction) (20/22/24 yards, level 14, rank 1)
-end
-if isEra or isForever then
-  tinsert(HarmSpells.WARLOCK, 403677) -- Master Channeler (Affliction) (20/22/24 yards, level 14, rank 1)
-  tinsert(HarmSpells.WARLOCK, 426320) -- Shadowflame (30/33/36/39/42 yards, level 14, rank 1)
+  tinsert(FriendSpells.PRIEST, 2050)
 end
 
-tinsert(HarmSpells.WARLOCK, 5019) -- Shoot (30 yards)
-tinsert(HarmSpells.WARLOCK, 686) -- Shadow Bolt (Demonology, Affliction) (40 yards)
-tinsert(HarmSpells.WARLOCK, 5782) -- Fear (30 yards)
+tinsert(FriendSpells.PRIEST, 527)
+tinsert(FriendSpells.PRIEST, 2061)
+
+tinsert(HarmSpells.PRIEST, 589)
+if isEra or isForever then
+  tinsert(HarmSpells.PRIEST, 18807)
+end
+tinsert(HarmSpells.PRIEST, 8092)
+tinsert(HarmSpells.PRIEST, 585)
+tinsert(HarmSpells.PRIEST, 5019)
+
+if not isRetail then
+  tinsert(HarmSpells.PRIEST, 8092)
+end
+
+tinsert(ResSpells.PRIEST, 2006)
+
+if isRetail then
+  tinsert(FriendSpells.ROGUE, 36554)
+  tinsert(FriendSpells.ROGUE, 921)
+else
+  tinsert(HarmSpells.ROGUE, 2764)
+end
+
+tinsert(HarmSpells.ROGUE, 185565)
+tinsert(HarmSpells.ROGUE, 36554)
+tinsert(HarmSpells.ROGUE, 185763)
+tinsert(HarmSpells.ROGUE, 2094)
+tinsert(HarmSpells.ROGUE, 921)
+
+tinsert(FriendSpells.SHAMAN, 546)
+tinsert(FriendSpells.SHAMAN, 8004)
+tinsert(FriendSpells.SHAMAN, 188070)
+
+if not isRetail then
+  tinsert(FriendSpells.SHAMAN, 331)
+  tinsert(FriendSpells.SHAMAN, 526)
+  tinsert(FriendSpells.SHAMAN, 2870)
+end
+
+tinsert(HarmSpells.SHAMAN, 370)
+tinsert(HarmSpells.SHAMAN, 8042)
+tinsert(HarmSpells.SHAMAN, 117014)
+tinsert(HarmSpells.SHAMAN, 188196)
+tinsert(HarmSpells.SHAMAN, 73899)
+
+if not isRetail then
+  tinsert(HarmSpells.SHAMAN, 403)
+  tinsert(HarmSpells.SHAMAN, 8042)
+end
+
+tinsert(ResSpells.SHAMAN, 2008)
+
+tinsert(HarmSpells.WARRIOR, 355)
+tinsert(HarmSpells.WARRIOR, 5246)
+tinsert(HarmSpells.WARRIOR, 100)
+
+if not isRetail then
+  tinsert(HarmSpells.WARRIOR, 2764)
+end
+
+if isEra or isForever then
+  tinsert(FriendSpells.WARLOCK, 132)
+else
+  tinsert(FriendSpells.WARLOCK, 20707)
+end
+tinsert(FriendSpells.WARLOCK, 5697)
+
+if isRetail then
+  tinsert(HarmSpells.WARLOCK, 234153)
+  tinsert(HarmSpells.WARLOCK, 198590)
+  tinsert(HarmSpells.WARLOCK, 232670)
+else
+  tinsert(HarmSpells.WARLOCK, 172)
+  tinsert(HarmSpells.WARLOCK, 348)
+  tinsert(HarmSpells.WARLOCK, 17877)
+  tinsert(HarmSpells.WARLOCK, 18223)
+  tinsert(HarmSpells.WARLOCK, 689)
+end
+if isEra or isForever then
+  tinsert(HarmSpells.WARLOCK, 403677)
+  tinsert(HarmSpells.WARLOCK, 426320)
+end
+
+tinsert(HarmSpells.WARLOCK, 5019)
+tinsert(HarmSpells.WARLOCK, 686)
+tinsert(HarmSpells.WARLOCK, 5782)
 
 if not isEra and not isForever then
-  tinsert(ResSpells.WARLOCK, 20707) -- Soulstone (40 yards)
+  tinsert(ResSpells.WARLOCK, 20707)
 end
 
-tinsert(PetSpells.WARLOCK, 755) -- Health Funnel (45 yards)
+tinsert(PetSpells.WARLOCK, 755)
 
--- Items
 
 local FriendItems
 if isEra or isForever then
   FriendItems = {
     [5] = {
-      1970,   -- Restoring Balm
-      8149,   -- Voodoo Charm
-      15826,  -- Curative Animal Salve
-      16308,  -- Northridge Crowbar
-      16991,  -- Triage Bandage
-      17117,  -- Rat Catcher's Flute
-      20403,  -- Proxy of Nozdormu
-      22259,  -- Unbestowed Friendship Bracelet
-      208855, -- Rainbow Fin Albacore Chum
-      209027, -- Crab Treats
-      209057, -- Prototype Engine
-      213036, -- Water of Elune'ara
-      221199, -- Satyrweed Tincture
-      225943, -- Rancid Hunk of Flesh
+      1970,
+      8149,
+      15826,
+      16308,
+      16991,
+      17117,
+      20403,
+      22259,
+      208855,
+      209027,
+      209057,
+      213036,
+      221199,
+      225943,
     },
     [10] = {
-      17626,  -- Frostwolf Muzzle
-      17689,  -- Stormpike Training Collar
-      21267,  -- Toasting Goblet
-      23164,  -- Bubbly Beverage
-      226207, -- Echo of Anastari
-      226208, -- Echo of Barthilas
-      226209, -- Echo of Dathrohan
-      226210, -- Echo of Maleki
-      226211, -- Echo of Nerub'enkan
-      226212, -- Echo of Ramstein
-      226213, -- Echo of Rivendare
-      226214, -- Echo of Willey
+      17626,
+      17689,
+      21267,
+      23164,
+      226207,
+      226208,
+      226209,
+      226210,
+      226211,
+      226212,
+      226213,
+      226214,
     },
     [15] = {
-      1251,   -- Linen Bandage
-      2581,   -- Heavy Linen Bandage
-      3530,   -- Wool Bandage
-      3531,   -- Heavy Wool Bandage
-      6450,   -- Silk Bandage
-      6451,   -- Heavy Silk Bandage
-      8544,   -- Mageweave Bandage
-      8545,   -- Heavy Mageweave Bandage
-      14529,  -- Runecloth Bandage
-      14530,  -- Heavy Runecloth Bandage
-      19066,  -- Warsong Gulch Runecloth Bandage
-      19067,  -- Warsong Gulch Mageweave Bandage
-      19068,  -- Warsong Gulch Silk Bandage
-      19307,  -- Alterac Heavy Runecloth Bandage
-      20065,  -- Arathi Basin Mageweave Bandage
-      20066,  -- Arathi Basin Runecloth Bandage
-      20067,  -- Arathi Basin Silk Bandage
-      20232,  -- Defiler's Mageweave Bandage
-      20234,  -- Defiler's Runecloth Bandage
-      20235,  -- Defiler's Silk Bandage
-      20237,  -- Highlander's Mageweave Bandage
-      20243,  -- Highlander's Runecloth Bandage
-      20244,  -- Highlander's Silk Bandage
-      23684,  -- Crystal Infused Bandage
-      232433, -- Dense Runecloth Bandage
+      1251,
+      2581,
+      3530,
+      3531,
+      6450,
+      6451,
+      8544,
+      8545,
+      14529,
+      14530,
+      19066,
+      19067,
+      19068,
+      19307,
+      20065,
+      20066,
+      20067,
+      20232,
+      20234,
+      20235,
+      20237,
+      20243,
+      20244,
+      23684,
+      232433,
     },
     [20] = {
-      12450,  -- Juju Flurry
-      12451,  -- Juju Power
-      12455,  -- Juju Ember
-      12457,  -- Juju Chill
-      12458,  -- Juju Guile
-      12460,  -- Juju Might
-      17757,  -- Amulet of Spirits
-      21519,  -- Mistletoe
-      219963, -- Deputization Authorization: Duskwood Mission I
-      219965, -- Deputization Authorization: Duskwood Mission II
-      219983, -- Deputization Authorization: Duskwood Mission III
-      219984, -- Deputization Authorization: Duskwood Mission IV
-      219985, -- Deputization Authorization: Duskwood Mission V
-      219986, -- Deputization Authorization: Duskwood Mission VI
-      219987, -- Deputization Authorization: Duskwood Mission VII
-      219988, -- Deputization Authorization: Duskwood Mission VIII
-      219989, -- Deputization Authorization: Duskwood Mission IX
-      219990, -- Deputization Authorization: Duskwood Mission X
-      219991, -- Deputization Authorization: Duskwood Mission XI
-      219992, -- Deputization Authorization: Duskwood Mission XII
-      219993, -- Deputization Authorization: Duskwood Mission XIII
-      219994, -- Deputization Authorization: Duskwood Mission XIV
-      219995, -- Deputization Authorization: Duskwood Mission XV
-      219996, -- Deputization Authorization: Duskwood Mission XVI
-      219997, -- Deputization Authorization: Duskwood Mission XVII
-      219998, -- Deputization Authorization: Duskwood Mission XVIII
-      220053, -- Deputization Authorization: Ashenvale Mission I
-      220054, -- Deputization Authorization: Ashenvale Mission II
-      220055, -- Deputization Authorization: Ashenvale Mission III
-      220056, -- Deputization Authorization: Ashenvale Mission IV
-      220057, -- Deputization Authorization: Ashenvale Mission V
-      220058, -- Deputization Authorization: Ashenvale Mission VI
-      220059, -- Deputization Authorization: Ashenvale Mission VII
-      220060, -- Deputization Authorization: Ashenvale Mission VIII
-      220061, -- Deputization Authorization: Ashenvale Mission IX
-      220062, -- Deputization Authorization: Ashenvale Mission X
-      220063, -- Deputization Authorization: Ashenvale Mission XI
-      220064, -- Deputization Authorization: Ashenvale Mission XII
-      220065, -- Deputization Authorization: Ashenvale Mission XIII
-      220066, -- Deputization Authorization: Ashenvale Mission XIV
-      220067, -- Deputization Authorization: Ashenvale Mission XV
-      220068, -- Deputization Authorization: Ashenvale Mission XVI
-      220069, -- Deputization Authorization: Ashenvale Mission XVII
-      220070, -- Deputization Authorization: Ashenvale Mission XVIII
-      220071, -- Deputization Authorization: Hinterlands Mission I
-      220072, -- Deputization Authorization: Hinterlands Mission II
-      220073, -- Deputization Authorization: Hinterlands Mission III
-      220074, -- Deputization Authorization: Hinterlands Mission IV
-      220075, -- Deputization Authorization: Hinterlands Mission V
-      220076, -- Deputization Authorization: Hinterlands Mission VI
-      220077, -- Deputization Authorization: Hinterlands Mission VII
-      220078, -- Deputization Authorization: Hinterlands Mission VIII
-      220079, -- Deputization Authorization: Hinterlands Mission IX
-      220080, -- Deputization Authorization: Hinterlands Mission X
-      220081, -- Deputization Authorization: Hinterlands Mission XI
-      220082, -- Deputization Authorization: Hinterlands Mission XII
-      220083, -- Deputization Authorization: Hinterlands Mission XIII
-      220084, -- Deputization Authorization: Hinterlands Mission XIV
-      220085, -- Deputization Authorization: Hinterlands Mission XV
-      220086, -- Deputization Authorization: Hinterlands Mission XVI
-      220087, -- Deputization Authorization: Hinterlands Mission XVII
-      220088, -- Deputization Authorization: Hinterlands Mission XVIII
-      220089, -- Deputization Authorization: Feralas Mission I
-      220090, -- Deputization Authorization: Feralas Mission II
-      220091, -- Deputization Authorization: Feralas Mission III
-      220092, -- Deputization Authorization: Feralas Mission IV
-      220093, -- Deputization Authorization: Feralas Mission V
-      220094, -- Deputization Authorization: Feralas Mission VI
-      220095, -- Deputization Authorization: Feralas Mission VII
-      220096, -- Deputization Authorization: Feralas Mission VIII
-      220097, -- Deputization Authorization: Feralas Mission IX
-      220098, -- Deputization Authorization: Feralas Mission X
-      220099, -- Deputization Authorization: Feralas Mission XI
-      220100, -- Deputization Authorization: Feralas Mission XII
-      220101, -- Deputization Authorization: Feralas Mission XIII
-      220102, -- Deputization Authorization: Feralas Mission XIV
-      220103, -- Deputization Authorization: Feralas Mission XV
-      220104, -- Deputization Authorization: Feralas Mission XVI
-      220105, -- Deputization Authorization: Feralas Mission XVII
-      220106, -- Deputization Authorization: Feralas Mission XVIII
-      220792, -- Scroll of Spatial Mending
-      223168, -- Worldcore Fragment
-      223171, -- Scroll of Geomancy
-      224806, -- Legion Portal Tuner
-      224893, -- Overcharged Portal Tuner
-      231298, -- Scroll of Lesser Spatial Mending
-      231836, -- Glowing Scroll of Spatial Mending
-      232344, -- Vick's VIP Pass
+      12450,
+      12451,
+      12455,
+      12457,
+      12458,
+      12460,
+      17757,
+      21519,
+      219963,
+      219965,
+      219983,
+      219984,
+      219985,
+      219986,
+      219987,
+      219988,
+      219989,
+      219990,
+      219991,
+      219992,
+      219993,
+      219994,
+      219995,
+      219996,
+      219997,
+      219998,
+      220053,
+      220054,
+      220055,
+      220056,
+      220057,
+      220058,
+      220059,
+      220060,
+      220061,
+      220062,
+      220063,
+      220064,
+      220065,
+      220066,
+      220067,
+      220068,
+      220069,
+      220070,
+      220071,
+      220072,
+      220073,
+      220074,
+      220075,
+      220076,
+      220077,
+      220078,
+      220079,
+      220080,
+      220081,
+      220082,
+      220083,
+      220084,
+      220085,
+      220086,
+      220087,
+      220088,
+      220089,
+      220090,
+      220091,
+      220092,
+      220093,
+      220094,
+      220095,
+      220096,
+      220097,
+      220098,
+      220099,
+      220100,
+      220101,
+      220102,
+      220103,
+      220104,
+      220105,
+      220106,
+      220792,
+      223168,
+      223171,
+      224806,
+      224893,
+      231298,
+      231836,
+      232344,
     },
     [25] = {
-      13289,  -- Egan's Blaster
+      13289,
     },
     [30] = {
-      954,    -- Scroll of Strength
-      955,    -- Scroll of Intellect
-      1180,   -- Scroll of Stamina
-      1181,   -- Scroll of Spirit
-      1477,   -- Scroll of Agility II
-      1478,   -- Scroll of Protection II
-      1711,   -- Scroll of Stamina II
-      1712,   -- Scroll of Spirit II
-      1851,   -- Cleansing Water
-      1912,   -- Deprecated Reed Pipe
-      2289,   -- Scroll of Strength II
-      2290,   -- Scroll of Intellect II
-      2948,   -- Deprecated Talisman of Cleansing
-      3012,   -- Scroll of Agility
-      3013,   -- Scroll of Protection
-      4381,   -- Minor Recombobulator
-      4419,   -- Scroll of Intellect III
-      4421,   -- Scroll of Protection III
-      4422,   -- Scroll of Stamina III
-      4424,   -- Scroll of Spirit III
-      4425,   -- Scroll of Agility III
-      4426,   -- Scroll of Strength III
-      4444,   -- Black Husk Shield
-      5232,   -- Minor Soulstone
-      5613,   -- Staff of the Purifier
-      6452,   -- Anti-Venom
-      6453,   -- Strong Anti-Venom
-      10305,  -- Scroll of Protection IV
-      10306,  -- Scroll of Spirit IV
-      10307,  -- Scroll of Stamina IV
-      10308,  -- Scroll of Intellect IV
-      10309,  -- Scroll of Agility IV
-      10310,  -- Scroll of Strength IV
-      11563,  -- Crystal Force
-      11564,  -- Crystal Ward
-      11567,  -- Crystal Spire
-      16892,  -- Lesser Soulstone
-      16893,  -- Soulstone
-      16895,  -- Greater Soulstone
-      16896,  -- Major Soulstone
-      17202,  -- Snowball
-      17310,  -- Aspect of Neptulon
-      18637,  -- Major Recombobulator
-      19440,  -- Powerful Anti-Venom
-      20908,  -- Festival of Nian Firework
-      21038,  -- Hardpacked Snowball
-      21713,  -- Elune's Candle
-      22200,  -- Silver Shafted Arrow
-      22206,  -- Bouquet of Red Roses
-      22218,  -- Handful of Rose Petals
+      954,
+      955,
+      1180,
+      1181,
+      1477,
+      1478,
+      1711,
+      1712,
+      1851,
+      1912,
+      2289,
+      2290,
+      2948,
+      3012,
+      3013,
+      4381,
+      4419,
+      4421,
+      4422,
+      4424,
+      4425,
+      4426,
+      4444,
+      5232,
+      5613,
+      6452,
+      6453,
+      10305,
+      10306,
+      10307,
+      10308,
+      10309,
+      10310,
+      11563,
+      11564,
+      11567,
+      16892,
+      16893,
+      16895,
+      16896,
+      17202,
+      17310,
+      18637,
+      19440,
+      20908,
+      21038,
+      21713,
+      22200,
+      22206,
+      22218,
     },
     [35] = {
-      18904,  -- Zorbin's Ultra-Shrinker
+      18904,
     },
     [40] = {
-      1713,   -- Ankh of Life
-      5205,   -- Sprouted Frond
-      5323,   -- Everglow Lantern
-      8346,   -- Gauntlets of the Sea
-      11562,  -- Crystal Restore
-      18640,  -- Happy Fun Rock
-      18662,  -- Heavy Leather Ball
-      213349, -- Gniodine Pill Bottle
-      216500, -- Bloodbonded Grove Talisman
-      216503, -- Bloodstorm Jewel
-      216517, -- Sanguine Sanctuary
-      216607, -- Bloodlight Offering
-      230280, -- Aegis of Preservation
+      1713,
+      5205,
+      5323,
+      8346,
+      11562,
+      18640,
+      18662,
+      213349,
+      216500,
+      216503,
+      216517,
+      216607,
+      230280,
     },
     [45] = {
-      221316, -- Premo's Poise-Demanding Uniform
+      221316,
     },
     [50] = {
-      221315, -- Rainbow Generator
+      221315,
     },
     [100] = {
-      5418,   -- Weapon of Mass Destruction (test)
-      17162,  -- Eric Test Item A
-      23715,  -- Permanent Lung Juice Cocktail
-      23718,  -- Permanent Ground Scorpok Assay
-      23719,  -- Permanent Cerebral Cortex Compound
-      23721,  -- Permanent Gizzard Gum
-      23722,  -- Permanent R.O.I.D.S.
-      227685, -- Modified Shadow Scalpel
+      5418,
+      17162,
+      23715,
+      23718,
+      23719,
+      23721,
+      23722,
+      227685,
     },
-    -- [50000] = {
-    --   228227, -- Scroll of Overwhelming Power
-    -- },
   }
 elseif isCata then
   FriendItems = {
     [3] = {
-      42732,  -- Everfrost Razor
+      42732,
     },
     [5] = {
-      1970,   -- Restoring Balm
-      8149,   -- Voodoo Charm
-      15826,  -- Curative Animal Salve
-      16991,  -- Triage Bandage
-      17117,  -- Rat Catcher's Flute
-      20403,  -- Proxy of Nozdormu
-      22259,  -- Unbestowed Friendship Bracelet
-      23485,  -- Empty Birdcage
-      23659,  -- Fel-Tainted Morsels
-      33310,  -- The Sergeant's Machete
-      33342,  -- The Brave's Machete
-      33563,  -- Forsaken Banner
-      34954,  -- Torp's Kodo Snaffle
-      34973,  -- Re-Cursive Transmatter Injection
-      35116,  -- The Ultrasonic Screwdriver
-      35401,  -- The Greatmother's Soulcatcher
-      35736,  -- Bounty Hunter's Cage
-      36771,  -- Sturdy Crates
-      36786,  -- Bark of the Walkers
-      36956,  -- Liquid Fire of Elune
-      37187,  -- Container of Rats
-      37202,  -- Onslaught Riding Crop
-      37568,  -- Renewing Tourniquet
-      37576,  -- Renewing Bandage
-      38330,  -- Crusader's Bandage
-      38467,  -- Softknuckle Poker
-      38627,  -- Mammoth Harness
-      38676,  -- Whisker of Har'koa
-      38731,  -- Ahunae's Knife
-      40587,  -- Darkmender's Tincture
-      45001,  -- Medicated Salve
-      45080,  -- Large Femur
-      49743,  -- Sten's First Aid Kit
-      49948,  -- Calder's Bonesaw
-      50471,  -- The Heartbreaker
-      50742,  -- Tara's Tar Scraper
-      50746,  -- Tara's Tar Scraper
-      52014,  -- Herb-Soaked Bandages
-      52271,  -- Northwatch Manacles
-      52712,  -- Remote Control Fireworks
-      53120,  -- Bottled Bileberry Brew
-      56837,  -- Sturdy Manacles
-      58502,  -- Explosive Bonding Compound
-      58885,  -- Rockslide Reagent
-      58955,  -- Razgar's Fillet Knife
-      58965,  -- Deepvein's Patch Kit
-      61302,  -- Light-Touched Blades
-      63150,  -- Shovel
-      63427,  -- Worgsaw
-      65667,  -- Shovel of Mercy
-      67232,  -- Sullah's Pygmy Pen
-      71978,  -- Darkmoon Bandage
-      72110,  -- Battered Wrench
+      1970,
+      8149,
+      15826,
+      16991,
+      17117,
+      20403,
+      22259,
+      23485,
+      23659,
+      33310,
+      33342,
+      33563,
+      34954,
+      34973,
+      35116,
+      35401,
+      35736,
+      36771,
+      36786,
+      36956,
+      37187,
+      37202,
+      37568,
+      37576,
+      38330,
+      38467,
+      38627,
+      38676,
+      38731,
+      40587,
+      45001,
+      45080,
+      49743,
+      49948,
+      50471,
+      50742,
+      50746,
+      52014,
+      52271,
+      52712,
+      53120,
+      56837,
+      58502,
+      58885,
+      58955,
+      58965,
+      61302,
+      63150,
+      63427,
+      65667,
+      67232,
+      71978,
+      72110,
     },
     [7] = {
-      61323,  -- Ruby Seeds
-      62899,  -- Enchanted Imp Sack
-      63350,  -- Razor-Sharp Scorpid Barb
+      61323,
+      62899,
+      63350,
     },
     [8] = {
-      29052,  -- Warp Nether Extractor
-      33278,  -- Burning Torch
-      34368,  -- Attuned Crystal Cores
-      35943,  -- Jeremiah's Tools
-      37932,  -- Miner's Lantern
-      56821,  -- Oil Extrusion Pump
-      68678,  -- Child Safety Harness
+      29052,
+      33278,
+      34368,
+      35943,
+      37932,
+      56821,
+      68678,
     },
     [10] = {
-      17626,  -- Frostwolf Muzzle
-      17689,  -- Stormpike Training Collar
-      21267,  -- Toasting Goblet
-      22896,  -- Healing Crystal
-      22962,  -- Inoculating Crystal
-      23164,  -- Bubbly Beverage
-      30656,  -- Protovoltaic Magneto Collector
-      32321,  -- Sparrowhawk Net
-      33418,  -- Tillinghast's Plague Canister
-      34083,  -- Awakening Rod
-      34250,  -- Skill: Throw Bullet
-      35293,  -- Cenarion Horn
-      36859,  -- Snow of Eternal Slumber
-      37307,  -- Purified Ashes of Vordrassil
-      38697,  -- Jungle Punch Sample
-      40551,  -- Gore Bladder
-      41988,  -- Telluric Poultice
-      42164,  -- Hodir's Horn
-      43059,  -- Drakuru's Last Wish
-      44576,  -- Bright Flare
-      47033,  -- Light-Blessed Relic
-      50131,  -- Snagglebolt's Air Analyzer
-      52709,  -- Gnomish Playback Device
-      52819,  -- Frostgale Crystal
-      53009,  -- Juniper Berries
-      54215,  -- Vol'jin's War Drums
-      54462,  -- Moanah's Baitstick
-      54463,  -- Flameseer's Staff
-      56012,  -- Stone Knife of Sealing
-      56222,  -- Runes of Return
-      58167,  -- Spirit Totem
-      58200,  -- Techno-Grenade
-      58203,  -- Paintinator
-      60382,  -- Mylra's Knife
-      60870,  -- Barrel of Explosive Ale
-      62057,  -- Teleport Beacon
-      62326,  -- Heavy Manacles
-      62541,  -- Heavy Manacles
-      64312,  -- Totem of Freedom
-      67249,  -- Viewpoint Equalizer
-      68677,  -- Moldy Lunch
-      68679,  -- Goblin Gas Tank
-      68682,  -- Inflatable Lifesaver
-      69240,  -- Enchanted Salve
+      17626,
+      17689,
+      21267,
+      22896,
+      22962,
+      23164,
+      30656,
+      32321,
+      33418,
+      34083,
+      34250,
+      35293,
+      36859,
+      37307,
+      38697,
+      40551,
+      41988,
+      42164,
+      43059,
+      44576,
+      47033,
+      50131,
+      52709,
+      52819,
+      53009,
+      54215,
+      54462,
+      54463,
+      56012,
+      56222,
+      58167,
+      58200,
+      58203,
+      60382,
+      60870,
+      62057,
+      62326,
+      62541,
+      64312,
+      67249,
+      68677,
+      68679,
+      68682,
+      69240,
     },
     [15] = {
-      1251,   -- Linen Bandage
-      2581,   -- Heavy Linen Bandage
-      3530,   -- Wool Bandage
-      3531,   -- Heavy Wool Bandage
-      6450,   -- Silk Bandage
-      6451,   -- Heavy Silk Bandage
-      8544,   -- Mageweave Bandage
-      8545,   -- Heavy Mageweave Bandage
-      14529,  -- Runecloth Bandage
-      14530,  -- Heavy Runecloth Bandage
-      19066,  -- Warsong Gulch Runecloth Bandage
-      19067,  -- Warsong Gulch Mageweave Bandage
-      19068,  -- Warsong Gulch Silk Bandage
-      19307,  -- Alterac Heavy Runecloth Bandage
-      20065,  -- Arathi Basin Mageweave Bandage
-      20066,  -- Arathi Basin Runecloth Bandage
-      20067,  -- Arathi Basin Silk Bandage
-      20232,  -- Defiler's Mageweave Bandage
-      20234,  -- Defiler's Runecloth Bandage
-      20235,  -- Defiler's Silk Bandage
-      20237,  -- Highlander's Mageweave Bandage
-      20243,  -- Highlander's Runecloth Bandage
-      20244,  -- Highlander's Silk Bandage
-      21990,  -- Netherweave Bandage
-      21991,  -- Heavy Netherweave Bandage
-      30651,  -- Dertrok's First Wand
-      30652,  -- Dertrok's Second Wand
-      30653,  -- Dertrok's Third Wand
-      30654,  -- Dertrok's Fourth Wand
-      31129,  -- Blackwhelp Net
-      32907,  -- Wolpertinger Net
-      33621,  -- Plague Spray
-      34721,  -- Frostweave Bandage
-      34722,  -- Heavy Frostweave Bandage
-      36764,  -- Shard of the Earth
-      38573,  -- RJR Rifle
-      38640,  -- Dense Frostweave Bandage
-      38641,  -- Deprecated Frostweave Bandage [PH]
-      38643,  -- Thick Frostweave Bandage
-      39268,  -- Medallion of Mam'toth
-      44646,  -- Dalaran Bandage
-      44959,  -- Soothing Totem
-      46722,  -- Grol'dom Net
-      52481,  -- Blastshadow's Soulstone
-      53049,  -- Embersilk Bandage
-      53050,  -- Heavy Embersilk Bandage
-      53051,  -- Dense Embersilk Bandage
-      53101,  -- Tessina's Wisp Call
-      53104,  -- Tessina's Hippogryph Call
-      53105,  -- Tessina's Treant Call
-      54851,  -- Anemone Chemical Application Device
-      56180,  -- Duarn's Net UNUSED
-      56184,  -- Duarn's Net
-      58169,  -- Elementium Grapple Line
-      58966,  -- Jesana's Faerie Dragon Call
-      58967,  -- Jesana's Giant Call
-      63391,  -- Baradin's Wardens Bandage
-      64995,  -- Hellscream's Reach Bandage
+      1251,
+      2581,
+      3530,
+      3531,
+      6450,
+      6451,
+      8544,
+      8545,
+      14529,
+      14530,
+      19066,
+      19067,
+      19068,
+      19307,
+      20065,
+      20066,
+      20067,
+      20232,
+      20234,
+      20235,
+      20237,
+      20243,
+      20244,
+      21990,
+      21991,
+      30651,
+      30652,
+      30653,
+      30654,
+      31129,
+      32907,
+      33621,
+      34721,
+      34722,
+      36764,
+      38573,
+      38640,
+      38641,
+      38643,
+      39268,
+      44646,
+      44959,
+      46722,
+      52481,
+      53049,
+      53050,
+      53051,
+      53101,
+      53104,
+      53105,
+      54851,
+      56180,
+      56184,
+      58169,
+      58966,
+      58967,
+      63391,
+      64995,
     },
     [20] = {
-      17757,  -- Amulet of Spirits
-      21519,  -- Mistletoe
-      22473,  -- Antheol's Disciplinary Rod
-      23394,  -- Healing Salve
-      23693,  -- Carinda's Scroll of Retribution
-      29817,  -- Talbuk Tagger
-      29818,  -- Energy Field Modulator
-      30175,  -- Gor'drek's Ointment
-      32424,  -- Blade's Edge Ogre Brew
-      33088,  -- Brogg's Totem
-      34127,  -- Tasty Reef Fish
-      34257,  -- Fel Siphon
-      34711,  -- Core of Malice
-      34869,  -- Warsong Banner
-      36796,  -- Gavrock's Runebreaker
-      36827,  -- Blood Gem
-      36835,  -- Unholy Gem
-      36847,  -- Frost Gem
-      37708,  -- Stick
-      39157,  -- Scepter of Suggestion
-      39206,  -- Scepter of Empowerment
-      39238,  -- Scepter of Command
-      39577,  -- Rejek's Blade
-      39651,  -- Venture Co. Explosives
-      39664,  -- Scepter of Domination
-      40397,  -- Lifeblood Gem
-      42624,  -- Battered Storm Hammer
-      42894,  -- Horn of Elemental Fury
-      43206,  -- War Horn of Acherus
-      43315,  -- Sigil of the Ebon Blade
-      44817,  -- The Mischief Maker
-      44975,  -- Orb of Elune
-      46363,  -- Lifebringer Sapling
-      48104,  -- The Refleshifier
-      49202,  -- Black Gunpowder Keg
-      50053,  -- Bloodtalon Lasso
-      52044,  -- Bilgewater Cartel Promotional Delicacy Morsels
-      52073,  -- Bramblestaff
-      52484,  -- Kaja'Cola Zero-One
-      52566,  -- Motivate-a-Tron
-      53107,  -- Flameseer's Staff
-      55141,  -- Spiralung
-      55158,  -- Fake Treasure
-      55230,  -- Soul Stick
-      56798,  -- Jin'Zil's Voodoo Stick
-      57920,  -- Revantusk War Drums
-      58177,  -- Earthen Ring Proclamation
-      63079,  -- Titanium Shackles
-      63426,  -- Lethality Analyzer
-      67241,  -- Sullah's Camel Harness
-      68606,  -- Murloc Leash
-      68607,  -- Candy Cleanser
-      71085,  -- Runestaff of Nordrassil
+      17757,
+      21519,
+      22473,
+      23394,
+      23693,
+      29817,
+      29818,
+      30175,
+      32424,
+      33088,
+      34127,
+      34257,
+      34711,
+      34869,
+      36796,
+      36827,
+      36835,
+      36847,
+      37708,
+      39157,
+      39206,
+      39238,
+      39577,
+      39651,
+      39664,
+      40397,
+      42624,
+      42894,
+      43206,
+      43315,
+      44817,
+      44975,
+      46363,
+      48104,
+      49202,
+      50053,
+      52044,
+      52073,
+      52484,
+      52566,
+      53107,
+      55141,
+      55158,
+      55230,
+      56798,
+      57920,
+      58177,
+      63079,
+      63426,
+      67241,
+      68606,
+      68607,
+      71085,
     },
     [25] = {
-      13289,  -- Egan's Blaster
-      31463,  -- Zezzak's Shard
-      32966,  -- DEBUG - Headless Horseman - Start Fire
-      34979,  -- Pouch of Crushed Bloodspore
-      46885,  -- Weighted Net
-      56247,  -- Box of Crossbow Bolts
+      13289,
+      31463,
+      32966,
+      34979,
+      46885,
+      56247,
     },
     [30] = {
-      954,    -- Scroll of Strength
-      955,    -- Scroll of Intellect
-      1180,   -- Scroll of Stamina
-      1181,   -- Scroll of Spirit
-      1477,   -- Scroll of Agility II
-      1478,   -- Scroll of Protection II
-      1711,   -- Scroll of Stamina II
-      1712,   -- Scroll of Spirit II
-      1912,   -- Deprecated Reed Pipe
-      2289,   -- Scroll of Strength II
-      2290,   -- Scroll of Intellect II
-      3012,   -- Scroll of Agility
-      3013,   -- Scroll of Protection
-      4381,   -- Minor Recombobulator
-      4419,   -- Scroll of Intellect III
-      4421,   -- Scroll of Protection III
-      4422,   -- Scroll of Stamina III
-      4424,   -- Scroll of Spirit III
-      4425,   -- Scroll of Agility III
-      4426,   -- Scroll of Strength III
-      4444,   -- Black Husk Shield
-      5613,   -- Staff of the Purifier
-      6452,   -- Anti-Venom
-      6453,   -- Strong Anti-Venom
-      10305,  -- Scroll of Protection IV
-      10306,  -- Scroll of Spirit IV
-      10307,  -- Scroll of Stamina IV
-      10308,  -- Scroll of Intellect IV
-      10309,  -- Scroll of Agility IV
-      10310,  -- Scroll of Strength IV
-      11567,  -- Crystal Spire
-      17202,  -- Snowball
-      17310,  -- Aspect of Neptulon
-      18637,  -- Major Recombobulator
-      19440,  -- Powerful Anti-Venom
-      20908,  -- Festival of Nian Firework
-      21713,  -- Elune's Candle
-      22200,  -- Silver Shafted Arrow
-      22206,  -- Bouquet of Red Roses
-      22218,  -- Handful of Rose Petals
-      23337,  -- Cenarion Antidote
-      27498,  -- Scroll of Agility V
-      27499,  -- Scroll of Intellect V
-      27500,  -- Scroll of Protection V
-      27501,  -- Scroll of Spirit V
-      27502,  -- Scroll of Stamina V
-      27503,  -- Scroll of Strength V
-      31437,  -- Medicinal Drake Essence
-      31828,  -- Ritual Prayer Beads
-      32680,  -- Booterang
-      32960,  -- Elekk Dispersion Ray
-      33108,  -- Ooze Buster
-      33457,  -- Scroll of Agility VI
-      33458,  -- Scroll of Intellect VI
-      33459,  -- Scroll of Protection VI
-      33460,  -- Scroll of Spirit VI
-      33461,  -- Scroll of Stamina VI
-      33462,  -- Scroll of Strength VI
-      33865,  -- Amani Hex Stick
-      34068,  -- Weighted Jack-o'-Lantern
-      34191,  -- Handful of Snowflakes
-      34598,  -- The King's Empty Conch
-      34684,  -- Handful of Summer Petals
-      35557,  -- Huge Snowball
-      36732,  -- Potent Explosive Charges
-      37091,  -- Scroll of Intellect VII
-      37092,  -- Scroll of Intellect VIII
-      37093,  -- Scroll of Stamina VII
-      37094,  -- Scroll of Stamina VIII
-      37097,  -- Scroll of Spirit VII
-      37098,  -- Scroll of Spirit VIII
-      38515,  -- Tangled Skein Thrower
-      40686,  -- U.D.E.D.
-      40917,  -- Lord-Commander's Nullifier
-      42774,  -- Arngrim's Tooth
-      43463,  -- Scroll of Agility VII
-      43464,  -- Scroll of Agility VIII
-      43465,  -- Scroll of Strength VII
-      43466,  -- Scroll of Strength VIII
-      43467,  -- Scroll of Protection VII
-      43468,  -- Scroll of Protection VIII
-      44414,  -- Soul Lash
-      44653,  -- Volatile Acid
-      44731,  -- Bouquet of Ebon Roses
-      44915,  -- Elune's Candle
-      45073,  -- Spring Flowers
-      49138,  -- Bottle of Leeches
-      49199,  -- Infernal Power Core
-      49219,  -- Infernal Power Core
-      49882,  -- Soothing Seeds
-      50163,  -- Lovely Rose
-      52710,  -- Enchanted Conch
-      52715,  -- Butcherbot Control Gizmo
-      56069,  -- Alliance Weapon Crate
-      56227,  -- Enchanted Conch
-      57172,  -- Attuned Runestone of Binding
-      58935,  -- Gryphon Chow
-      60861,  -- Holy Thurible
-      63303,  -- Scroll of Agility IX
-      63304,  -- Scroll of Strength IX
-      63305,  -- Scroll of Intellect IX
-      63306,  -- Scroll of Stamina IX
-      63307,  -- Scroll of Spirit IX
-      63308,  -- Scroll of Protection IX
-      64637,  -- Tanrir's Overcharged Totem
-      69825,  -- Essence Gatherer
+      954,
+      955,
+      1180,
+      1181,
+      1477,
+      1478,
+      1711,
+      1712,
+      1912,
+      2289,
+      2290,
+      3012,
+      3013,
+      4381,
+      4419,
+      4421,
+      4422,
+      4424,
+      4425,
+      4426,
+      4444,
+      5613,
+      6452,
+      6453,
+      10305,
+      10306,
+      10307,
+      10308,
+      10309,
+      10310,
+      11567,
+      17202,
+      17310,
+      18637,
+      19440,
+      20908,
+      21713,
+      22200,
+      22206,
+      22218,
+      23337,
+      27498,
+      27499,
+      27500,
+      27501,
+      27502,
+      27503,
+      31437,
+      31828,
+      32680,
+      32960,
+      33108,
+      33457,
+      33458,
+      33459,
+      33460,
+      33461,
+      33462,
+      33865,
+      34068,
+      34191,
+      34598,
+      34684,
+      35557,
+      36732,
+      37091,
+      37092,
+      37093,
+      37094,
+      37097,
+      37098,
+      38515,
+      40686,
+      40917,
+      42774,
+      43463,
+      43464,
+      43465,
+      43466,
+      43467,
+      43468,
+      44414,
+      44653,
+      44731,
+      44915,
+      45073,
+      49138,
+      49199,
+      49219,
+      49882,
+      50163,
+      52710,
+      52715,
+      56069,
+      56227,
+      57172,
+      58935,
+      60861,
+      63303,
+      63304,
+      63305,
+      63306,
+      63307,
+      63308,
+      64637,
+      69825,
     },
     [35] = {
-      16103,  -- Test Enchant Boots Stamina
-      18904,  -- Zorbin's Ultra-Shrinker
-      24501,  -- Gordawg's Boulder
-      35121,  -- Wolf Bait
-      41505,  -- Thorim's Charm of Earth
-      44890,  -- To'kini's Blowgun
-      49028,  -- Nitro-Potassium Bananas
-      56576,  -- Orb of Suggestion
+      16103,
+      18904,
+      24501,
+      35121,
+      41505,
+      44890,
+      49028,
+      56576,
     },
     [40] = {
-      1713,   -- Ankh of Life
-      5323,   -- Everglow Lantern
-      8346,   -- Gauntlets of the Sea
-      11562,  -- Crystal Restore
-      18640,  -- Happy Fun Rock
-      18662,  -- Heavy Leather Ball
-      24541,  -- Medicinal Swamp Moss
-      31088,  -- Tainted Core
-      33081,  -- Voodoo Skull
-      33581,  -- Vrykul Insult
-      34255,  -- Razorthorn Flayer Gland
-      34471,  -- Vial of the Sunwell
-      34494,  -- Paper Zeppelin
-      37438,  -- Rod of Compulsion
-      38266,  -- Rotund Relic
-      38308,  -- Ethereal Essence Sphere
-      38332,  -- Modified Mojo
-      39305,  -- Tiki Hex Remover
-      39615,  -- Crusader Parachute
-      40532,  -- Living Ice Crystals
-      44114,  -- Old Spices
-      44222,  -- Dart Gun
-      44228,  -- Baby Spice
-      44804,  -- Indalamar's Debuffer
-      44812,  -- Turkey Shooter
-      44832,  -- Squirt Gun [PH]
-      50354,  -- Bauble of True Blood
-      50430,  -- Scraps of Rotting Meat
-      50726,  -- Bauble of True Blood
-      52490,  -- Stardust
-      53794,  -- Rendel's Bridle
-      55165,  -- Enchanted Sea Snack
-      56136,  -- Corrupted Egg Shell
-      56169,  -- Breathstone
-      56463,  -- Corrupted Egg Shell
-      60490,  -- The Axe of Earthly Sundering
-      60808,  -- Mutant Bush Chicken Cage
-      65162,  -- Emergency Pool Pony
-      71627,  -- Throwing Starfish
+      1713,
+      5323,
+      8346,
+      11562,
+      18640,
+      18662,
+      24541,
+      31088,
+      33081,
+      33581,
+      34255,
+      34471,
+      34494,
+      37438,
+      38266,
+      38308,
+      38332,
+      39305,
+      39615,
+      40532,
+      44114,
+      44222,
+      44228,
+      44804,
+      44812,
+      44832,
+      50354,
+      50430,
+      50726,
+      52490,
+      53794,
+      55165,
+      56136,
+      56169,
+      56463,
+      60490,
+      60808,
+      65162,
+      71627,
     },
     [45] = {
-      28369,  -- Battery Recharging Blaster
-      32698,  -- Wrangling Rope
-      34691,  -- Arcane Binder
-      49647,  -- Drum of the Soothed Earth
-      52059,  -- Murloc Leash
-      52833,  -- Modified Soul Orb
-      62794,  -- Licensed Proton Accelerator Cannon
+      28369,
+      32698,
+      34691,
+      49647,
+      52059,
+      52833,
+      62794,
     },
     [60] = {
-      32825,  -- Soul Cannon
-      34111,  -- Trained Rock Falcon
-      34121,  -- Trained Rock Falcon
-      37877,  -- Silver Feather
-      37887,  -- Seeds of Nature's Wrath
-      50851,  -- Pulsing Life Crystal
+      32825,
+      34111,
+      34121,
+      37877,
+      37887,
+      50851,
     },
     [70] = {
-      41265,  -- Eyesore Blaster
+      41265,
     },
     [80] = {
-      28131,  -- Reaver Buster Launcher
-      35278,  -- Reinforced Net
-      35506,  -- Raelorasz's Spear
-      42769,  -- Spear of Hodir
-      50031,  -- Tomusa's Hook
-      62775,  -- Barbed Fleshhook
-      63092,  -- Wyrmhunter Hooks
-      63104,  -- Elemental Nullifier
-      63393,  -- Shoulder-Mounted Drake-Dropper
+      28131,
+      35278,
+      35506,
+      42769,
+      50031,
+      62775,
+      63092,
+      63104,
+      63393,
     },
     [100] = {
-      17162,  -- Eric Test Item A
-      23715,  -- Permanent Lung Juice Cocktail
-      23718,  -- Permanent Ground Scorpok Assay
-      23719,  -- Permanent Cerebral Cortex Compound
-      23721,  -- Permanent Gizzard Gum
-      23722,  -- Permanent R.O.I.D.S.
-      28025,  -- Video Mount
-      29877,  -- Indalamar's Super Hot
-      34151,  -- Player, Draenei/Tauren
-      34152,  -- Player, Dwarf/Orc
-      34153,  -- Player, Gnome/Blood Elf
-      34154,  -- Player, Human/Undead
-      34155,  -- Player, Troll/Night Elf
-      41058,  -- Hyldnir Harpoon
-      44212,  -- SGM-3
+      17162,
+      23715,
+      23718,
+      23719,
+      23721,
+      23722,
+      28025,
+      29877,
+      34151,
+      34152,
+      34153,
+      34154,
+      34155,
+      41058,
+      44212,
     },
     [150] = {
-      46954,  -- Flaming Spears
+      46954,
     },
-    -- [50000] = {
-    --   5418,   -- Weapon of Mass Destruction (test)
-    --   28261,  -- Video Invis
-    --   29025,  -- [UNUSED]Triangulation Device
-    --   33001,  -- Reflective Dust
-    -- },
   }
 else
   FriendItems = {
     [2] = {
-      168948, -- Dried Kelp
-      194718, -- Premium Salamander Feed
+      168948,
+      194718,
     },
     [3] = {
-      42732,  -- Everfrost Razor
-      200469, -- Khadgar's Disenchanting Rod
+      42732,
+      200469,
     },
     [4] = {
-      129055, -- Shoe Shine Kit
+      129055,
     },
     [5] = {
-      1970,   -- Restoring Balm
-      8149,   -- Voodoo Charm
-      15826,  -- Curative Animal Salve
-      16991,  -- Triage Bandage
-      17117,  -- Rat Catcher's Flute
-      20403,  -- Proxy of Nozdormu
-      22259,  -- Unbestowed Friendship Bracelet
-      23485,  -- Empty Birdcage
-      23659,  -- Fel-Tainted Morsels
-      33310,  -- The Sergeant's Machete
-      33342,  -- The Brave's Machete
-      33563,  -- Forsaken Banner
-      34954,  -- Torp's Kodo Snaffle
-      34973,  -- Re-Cursive Transmatter Injection
-      35116,  -- The Ultrasonic Screwdriver
-      35401,  -- The Greatmother's Soulcatcher
-      35736,  -- Bounty Hunter's Cage
-      36771,  -- Sturdy Crates
-      36786,  -- Bark of the Walkers
-      36956,  -- Liquid Fire of Elune
-      37187,  -- Container of Rats
-      37202,  -- Onslaught Riding Crop
-      37568,  -- Renewing Tourniquet
-      37576,  -- Renewing Bandage
-      38330,  -- Crusader's Bandage
-      38467,  -- Softknuckle Poker
-      38627,  -- Mammoth Harness
-      38676,  -- Whisker of Har'koa
-      38731,  -- Ahunae's Knife
-      40587,  -- Darkmender's Tincture
-      45001,  -- Medicated Salve
-      45080,  -- Large Femur
-      49948,  -- Calder's Bonesaw
-      50471,  -- The Heartbreaker
-      50742,  -- Tara's Tar Scraper
-      50746,  -- Tara's Tar Scraper
-      52014,  -- Herb-Soaked Bandages
-      52271,  -- Northwatch Manacles
-      52712,  -- Remote Control Fireworks
-      53120,  -- Bottled Bileberry Brew
-      56837,  -- Sturdy Manacles
-      58502,  -- Explosive Bonding Compound
-      58885,  -- Rockslide Reagent
-      58955,  -- Razgar's Fillet Knife
-      58965,  -- Deepvein's Patch Kit
-      61302,  -- Light-Touched Blades
-      63150,  -- Shovel
-      63427,  -- Worgsaw
-      65667,  -- Shovel of Mercy
-      67232,  -- Sullah's Pygmy Pen
-      71978,  -- Darkmoon Bandage
-      72110,  -- Battered Wrench
-      79021,  -- Ken-Ken's Mask
-      79057,  -- Ken-Ken's Mask
-      79102,  -- Green Cabbage Seeds
-      79819,  -- Dit Da Jow
-      79932,  -- Qu Mo Mask
-      80302,  -- EZ-Gro Green Cabbage Seeds
-      80590,  -- Juicycrunch Carrot Seeds
-      80591,  -- Scallion Seeds
-      80592,  -- Mogu Pumpkin Seeds
-      80593,  -- Red Blossom Leek Seeds
-      80594,  -- Pink Turnip Seeds
-      80595,  -- White Turnip Seeds
-      85215,  -- Snakeroot Seed
-      85216,  -- Enigma Seed
-      85217,  -- Magebulb Seed
-      85219,  -- Ominous Seed
-      85267,  -- Autumn Blossom Sapling
-      85268,  -- Spring Blossom Sapling
-      85269,  -- Winter Blossom Sapling
-      89197,  -- Windshear Cactus Seed
-      89202,  -- Raptorleaf Seed
-      89233,  -- Songbell Seed
-      89326,  -- Witchberry Seeds
-      89328,  -- Jade Squash Seeds
-      89329,  -- Striped Melon Seeds
-      89880,  -- Dented Shovel
-      91806,  -- Unstable Portal Shard
-      114835, -- Rooby Reat
-      120293, -- Lukewarm Yak Roast Broth
-      133065, -- Tony Mourdain's Cleaver
-      136605, -- Solendra's Compassion
-      137299, -- Nightborne Spellblade
-      139463, -- Felbat Toxin Salve
-      142065, -- Dusk Lily Sigil
-      142262, -- Electrified Key
-      143597, -- Fruit of the Arcan'dor
-      143773, -- Contagion Counteragent
-      150759, -- Restorative Balm
-      151563, -- Hallowed Prayer Effigy
-      151570, -- Lightbound Crystal
-      151624, -- Y'mera's Arcanocrystal
-      152472, -- Chieftain's Salve
-      152630, -- Ranah's Watering Can
-      152971, -- Talisman of the Prophet
-      152995, -- Sacred Stone
-      153049, -- Scroll of Purging
-      153112, -- Scroll of Purging
-      153496, -- Tasty Treats
-      153513, -- Cleansing Tonic
-      156518, -- Lucille's Sewing Needle
-      156532, -- Inquisitor's Regalia
-      157771, -- Holy Water
-      158678, -- Antivenom
-      159470, -- Faithless Scimitar
-      159782, -- Milk Pail
-      160045, -- Antidote Salve
-      160429, -- Rope and Hook
-      160433, -- Bandages
-      160559, -- Scroll of Purification
-      160561, -- Goldfield's Knife
-      160571, -- Lucille's Sewing Needle
-      160585, -- Soulcaller Scroll
-      161247, -- Marshal's Regalia
-      162450, -- Portal Orb
-      162589, -- Alexxi's Foolproof Remedy
-      163607, -- Lucille's Sewing Needle
-      163720, -- Mildenhall Growth Formula
-      163740, -- Drust Ritual Knife
-      166972, -- Emergency Powerpack
-      166973, -- Emergency Repair Kit
-      167041, -- Coiled Current Culler
-      168410, -- First Aid Kit
-      169653, -- Potion of Mental Clarity
-      172020, -- Battered Weapon
-      173013, -- Bag of Faerie Dust
-      173148, -- Steel Cleaver
-      174197, -- Loremaster's Notebook
-      174326, -- Rough Burlap Bandages
-      177817, -- Voodoo Powder
-      180613, -- Fragile Humility Scroll
-      181364, -- Cluster of Seeds
-      183689, -- Crusader's Dressing
-      183698, -- Torturer's Key
-      183797, -- Crusader's Dressing
-      184622, -- Stygian Hammer
-      186445, -- Mikanikos' Restorative Contraption
-      186448, -- Mikanikos' Restorative Contraption
-      186695, -- Lovely Pet Bandage
-      187504, -- Mikanikos' Restorative Contraption
-      192467, -- Bandages
-      192795, -- Rejuvenating Draught
-      194052, -- Forlorn Funeral Pall
-      194434, -- Pungent Salve
-      197805, -- Suspicious Persons Scanner
-      202874, -- Healing Draught
-      203731, -- Enchanted Bandage
-      208124, -- The Dreamer's Essence
-      208738, -- Ephemeral Pear
-      208985, -- Silly Hat
-      213539, -- Nebb's Poultice
-      215145, -- Remembrance Stone
-      216687, -- Cobbled Together Bandage
-      217159, -- Nebb's Improved Poultice
-      219385, -- Antiparalytic Serum
-      224799, -- Nizrek's potion
+      1970,
+      8149,
+      15826,
+      16991,
+      17117,
+      20403,
+      22259,
+      23485,
+      23659,
+      33310,
+      33342,
+      33563,
+      34954,
+      34973,
+      35116,
+      35401,
+      35736,
+      36771,
+      36786,
+      36956,
+      37187,
+      37202,
+      37568,
+      37576,
+      38330,
+      38467,
+      38627,
+      38676,
+      38731,
+      40587,
+      45001,
+      45080,
+      49948,
+      50471,
+      50742,
+      50746,
+      52014,
+      52271,
+      52712,
+      53120,
+      56837,
+      58502,
+      58885,
+      58955,
+      58965,
+      61302,
+      63150,
+      63427,
+      65667,
+      67232,
+      71978,
+      72110,
+      79021,
+      79057,
+      79102,
+      79819,
+      79932,
+      80302,
+      80590,
+      80591,
+      80592,
+      80593,
+      80594,
+      80595,
+      85215,
+      85216,
+      85217,
+      85219,
+      85267,
+      85268,
+      85269,
+      89197,
+      89202,
+      89233,
+      89326,
+      89328,
+      89329,
+      89880,
+      91806,
+      114835,
+      120293,
+      133065,
+      136605,
+      137299,
+      139463,
+      142065,
+      142262,
+      143597,
+      143773,
+      150759,
+      151563,
+      151570,
+      151624,
+      152472,
+      152630,
+      152971,
+      152995,
+      153049,
+      153112,
+      153496,
+      153513,
+      156518,
+      156532,
+      157771,
+      158678,
+      159470,
+      159782,
+      160045,
+      160429,
+      160433,
+      160559,
+      160561,
+      160571,
+      160585,
+      161247,
+      162450,
+      162589,
+      163607,
+      163720,
+      163740,
+      166972,
+      166973,
+      167041,
+      168410,
+      169653,
+      172020,
+      173013,
+      173148,
+      174197,
+      174326,
+      177817,
+      180613,
+      181364,
+      183689,
+      183698,
+      183797,
+      184622,
+      186445,
+      186448,
+      186695,
+      187504,
+      192467,
+      192795,
+      194052,
+      194434,
+      197805,
+      202874,
+      203731,
+      208124,
+      208738,
+      208985,
+      213539,
+      215145,
+      216687,
+      217159,
+      219385,
+      224799,
     },
     [6] = {
-      164766, -- Iwen's Enchanting Rod
-      219525, -- Globe of Nourishment
+      164766,
+      219525,
     },
     [7] = {
-      61323,  -- Ruby Seeds
-      62899,  -- Enchanted Imp Sack
-      63350,  -- Razor-Sharp Scorpid Barb
-      88589,  -- Cremating Torch
-      153249, -- Y'mera's Attuning Crystal
+      61323,
+      62899,
+      63350,
+      88589,
+      153249,
     },
     [8] = {
-      33278,  -- Burning Torch
-      34368,  -- Attuned Crystal Cores
-      35943,  -- Jeremiah's Tools
-      37932,  -- Miner's Lantern
-      56821,  -- Oil Extrusion Pump
-      82311,  -- Zouchin Rations
-      82787,  -- Citron-Infused Bandages
-      84242,  -- Shado-Pan Bandages
-      128776, -- Red Wooden Sled
-      152730, -- Sumber's Totem
+      33278,
+      34368,
+      35943,
+      37932,
+      56821,
+      82311,
+      82787,
+      84242,
+      128776,
+      152730,
     },
     [10] = {
-      17626,  -- Frostwolf Muzzle
-      17689,  -- Stormpike Training Collar
-      21267,  -- Toasting Goblet
-      22962,  -- Inoculating Crystal
-      30656,  -- Protovoltaic Magneto Collector
-      32321,  -- Sparrowhawk Net
-      33418,  -- Tillinghast's Plague Canister
-      34083,  -- Awakening Rod
-      35293,  -- Cenarion Horn
-      36859,  -- Snow of Eternal Slumber
-      37307,  -- Purified Ashes of Vordrassil
-      38697,  -- Jungle Punch Sample
-      40551,  -- Gore Bladder
-      41988,  -- Telluric Poultice
-      42164,  -- Hodir's Horn
-      43059,  -- Drakuru's Last Wish
-      44576,  -- Bright Flare
-      47033,  -- Light-Blessed Relic
-      50131,  -- Snagglebolt's Air Analyzer
-      52709,  -- Gnomish Playback Device
-      52819,  -- Frostgale Crystal
-      53009,  -- Juniper Berries
-      54215,  -- Vol'jin's War Drums
-      54462,  -- Moanah's Baitstick
-      54463,  -- Flameseer's Staff
-      56012,  -- Stone Knife of Sealing
-      56222,  -- Runes of Return
-      58167,  -- Spirit Totem
-      58200,  -- Techno-Grenade
-      58203,  -- Paintinator
-      60382,  -- Mylra's Knife
-      60870,  -- Barrel of Explosive Ale
-      62057,  -- Teleport Beacon
-      62326,  -- Heavy Manacles
-      62541,  -- Heavy Manacles
-      64312,  -- Totem of Freedom
-      67249,  -- Viewpoint Equalizer
-      68679,  -- Goblin Gas Tank
-      69240,  -- Enchanted Salve
-      78947,  -- Silken Rope
-      79884,  -- Bucket of Slicky Water
-      80220,  -- Forest Remedy
-      81177,  -- Pandaren Healing Draught
-      82381,  -- Yak's Milk Flask
-      90067,  -- B. F. F. Necklace
-      106958, -- Winterwasp Antidote
-      106987, -- Sigil of Karabor
-      107656, -- Kaz's Disturbing Crate
-      112321, -- Enchanted Dust
-      118418, -- Mug of Rousing Coffee
-      119440, -- Training Shoes
-      124100, -- Moonwater Vial
-      129190, -- Rope of Friendship
-      132877, -- Eye of Azzorok
-      136386, -- Bloodstone
-      140314, -- Crab Shank
-      152278, -- Cracked Wand
-      153537, -- Animate Sphere
-      153565, -- Shackles
-      156549, -- Writ of Sacrifice
-      158190, -- Target Marker
-      158907, -- Moonstone Pendant
-      158908, -- Moonstone Weapon
-      166701, -- Warbeast Kraal Dinner Bell
-      166784, -- Narassin's Soul Gem
-      166785, -- Detoxified Blight Grenade
-      168053, -- Unusually Wise Hermit Crab
-      168811, -- Wand of Absorption
-      168891, -- Cursed Lover's Ring
-      169860, -- Tiny Dapper Hat
-      169943, -- Little Princess Cap
-      169944, -- Minuscule Fez
-      170161, -- Unusually Wise Hermit Crab
-      172955, -- Gormherd Branch
-      173870, -- Fading Glimmerdust
-      174323, -- Torch
-      175063, -- Aqir Egg Cluster
-      184292, -- Ancient Elethium Coin
-      184314, -- Broker Device
-      187943, -- Fae Net
-      191375, -- Delicate Suspension of Spores
-      191376, -- Delicate Suspension of Spores
-      191377, -- Delicate Suspension of Spores
-      193917, -- Rejuvenating Draught
-      202096, -- Armaments of the Scale
-      202112, -- Crystal Shattering Armaments
-      202271, -- Pouch of Gold Coins
-      202714, -- M.U.S.T
-      205045, -- B.B.F. Fist
-      207632, -- Dream-Attuned Crystal
-      219469, -- Fog Beast Tracker
-      223322, -- Hannan's Scythe
+      17626,
+      17689,
+      21267,
+      22962,
+      30656,
+      32321,
+      33418,
+      34083,
+      35293,
+      36859,
+      37307,
+      38697,
+      40551,
+      41988,
+      42164,
+      43059,
+      44576,
+      47033,
+      50131,
+      52709,
+      52819,
+      53009,
+      54215,
+      54462,
+      54463,
+      56012,
+      56222,
+      58167,
+      58200,
+      58203,
+      60382,
+      60870,
+      62057,
+      62326,
+      62541,
+      64312,
+      67249,
+      68679,
+      69240,
+      78947,
+      79884,
+      80220,
+      81177,
+      82381,
+      90067,
+      106958,
+      106987,
+      107656,
+      112321,
+      118418,
+      119440,
+      124100,
+      129190,
+      132877,
+      136386,
+      140314,
+      152278,
+      153537,
+      153565,
+      156549,
+      158190,
+      158907,
+      158908,
+      166701,
+      166784,
+      166785,
+      168053,
+      168811,
+      168891,
+      169860,
+      169943,
+      169944,
+      170161,
+      172955,
+      173870,
+      174323,
+      175063,
+      184292,
+      184314,
+      187943,
+      191375,
+      191376,
+      191377,
+      193917,
+      202096,
+      202112,
+      202271,
+      202714,
+      205045,
+      207632,
+      219469,
+      223322,
     },
     [12] = {
-      208068, -- Rotten Delicious
+      208068,
     },
     [15] = {
-      1251,   -- Linen Bandage
-      2581,   -- Heavy Linen Bandage
-      3530,   -- Wool Bandage
-      3531,   -- Heavy Wool Bandage
-      6450,   -- Silk Bandage
-      6451,   -- Heavy Silk Bandage
-      8544,   -- Mageweave Bandage
-      8545,   -- Heavy Mageweave Bandage
-      14529,  -- Runecloth Bandage
-      14530,  -- Heavy Runecloth Bandage
-      19066,  -- Warsong Gulch Runecloth Bandage
-      19067,  -- Warsong Gulch Mageweave Bandage
-      19068,  -- Warsong Gulch Silk Bandage
-      19307,  -- Alterac Heavy Runecloth Bandage
-      20065,  -- Arathi Basin Mageweave Bandage
-      20066,  -- Arathi Basin Runecloth Bandage
-      20067,  -- Arathi Basin Silk Bandage
-      20232,  -- Defiler's Mageweave Bandage
-      20234,  -- Defiler's Runecloth Bandage
-      20235,  -- Defiler's Silk Bandage
-      20237,  -- Highlander's Mageweave Bandage
-      20243,  -- Highlander's Runecloth Bandage
-      20244,  -- Highlander's Silk Bandage
-      21990,  -- Netherweave Bandage
-      21991,  -- Heavy Netherweave Bandage
-      30651,  -- Dertrok's First Wand
-      30652,  -- Dertrok's Second Wand
-      30653,  -- Dertrok's Third Wand
-      30654,  -- Dertrok's Fourth Wand
-      31129,  -- Blackwhelp Net
-      32907,  -- Wolpertinger Net
-      33621,  -- Plague Spray
-      34721,  -- Frostweave Bandage
-      34722,  -- Heavy Frostweave Bandage
-      36764,  -- Shard of the Earth
-      38573,  -- RJR Rifle
-      39268,  -- Medallion of Mam'toth
-      44646,  -- Dalaran Bandage
-      44959,  -- Soothing Totem
-      46722,  -- Grol'dom Net
-      52481,  -- Blastshadow's Soulstone
-      53049,  -- Embersilk Bandage
-      53050,  -- Heavy Embersilk Bandage
-      53051,  -- Dense Embersilk Bandage
-      53101,  -- Tessina's Wisp Call
-      53104,  -- Tessina's Hippogryph Call
-      53105,  -- Tessina's Treant Call
-      54851,  -- Anemone Chemical Application Device
-      56184,  -- Duarn's Net
-      58169,  -- Elementium Grapple Line
-      58966,  -- Jesana's Faerie Dragon Call
-      58967,  -- Jesana's Giant Call
-      63391,  -- Baradin's Wardens Bandage
-      64995,  -- Hellscream's Reach Bandage
-      72985,  -- Windwool Bandage
-      72986,  -- Heavy Windwool Bandage
-      79027,  -- Saltback Meat
-      82829,  -- Windwool Bandage
-      111603, -- Antiseptic Bandage
-      115475, -- Vial of Untested Serum
-      115497, -- Ashran Bandage
-      115533, -- Vial of Refined Serum
-      133940, -- Silkweave Bandage
-      133942, -- Silkweave Splint
-      136653, -- Silvery Salve
-      143636, -- Arcane Splint
-      144228, -- Dino Mojo
-      146971, -- Yseralline Poultice
-      147445, -- Ancient Draught of Regeneration
-      152395, -- Counter Spell Charm
-      152613, -- Sar'jun's Torch
-      158381, -- Tidespray Linen Bandage
-      158382, -- Deep Sea Bandage
-      158935, -- Depleted Soul Shard
-      161333, -- Ultra-Safe Electrified Alpaca Lasso
-      165762, -- Embiggifier Core
-      165815, -- Tranquilizer Dart
-      173191, -- Heavy Shrouded Cloth Bandage
-      173192, -- Shrouded Cloth Bandage
-      173691, -- Anima Drainer
-      179359, -- Sinstone Fragment
-      179921, -- Hydra Gutter
-      179978, -- Infused Animacones
-      179983, -- Infused Animacones
-      186102, -- Lady Moonberry's Wand
-      186569, -- Angry Needler Nest
-      189384, -- Ornithological Medical Kit
-      193064, -- Smoke Diffuser
-      194048, -- Wildercloth Bandage
-      194049, -- Wildercloth Bandage
-      194050, -- Wildercloth Bandage
-      197928, -- Captivating Cap
-      211943, -- Scarlet Silk Bandage
-      215133, -- Binding of Binding
-      219322, -- Malodorous Philter
-      219323, -- Gelatinous Unguent
-      219324, -- Roiling Elixir
-      224194, -- Fashion Frenzy Ribbon
-      224440, -- Weavercloth Bandage
-      224441, -- Weavercloth Bandage
-      224442, -- Weavercloth Bandage
+      1251,
+      2581,
+      3530,
+      3531,
+      6450,
+      6451,
+      8544,
+      8545,
+      14529,
+      14530,
+      19066,
+      19067,
+      19068,
+      19307,
+      20065,
+      20066,
+      20067,
+      20232,
+      20234,
+      20235,
+      20237,
+      20243,
+      20244,
+      21990,
+      21991,
+      30651,
+      30652,
+      30653,
+      30654,
+      31129,
+      32907,
+      33621,
+      34721,
+      34722,
+      36764,
+      38573,
+      39268,
+      44646,
+      44959,
+      46722,
+      52481,
+      53049,
+      53050,
+      53051,
+      53101,
+      53104,
+      53105,
+      54851,
+      56184,
+      58169,
+      58966,
+      58967,
+      63391,
+      64995,
+      72985,
+      72986,
+      79027,
+      82829,
+      111603,
+      115475,
+      115497,
+      115533,
+      133940,
+      133942,
+      136653,
+      143636,
+      144228,
+      146971,
+      147445,
+      152395,
+      152613,
+      158381,
+      158382,
+      158935,
+      161333,
+      165762,
+      165815,
+      173191,
+      173192,
+      173691,
+      179359,
+      179921,
+      179978,
+      179983,
+      186102,
+      186569,
+      189384,
+      193064,
+      194048,
+      194049,
+      194050,
+      197928,
+      211943,
+      215133,
+      219322,
+      219323,
+      219324,
+      224194,
+      224440,
+      224441,
+      224442,
     },
     [20] = {
-      17757,  -- Amulet of Spirits
-      21519,  -- Mistletoe
-      22473,  -- Antheol's Disciplinary Rod
-      23394,  -- Healing Salve
-      23693,  -- Carinda's Scroll of Retribution
-      29817,  -- Talbuk Tagger
-      29818,  -- Energy Field Modulator
-      30175,  -- Gor'drek's Ointment
-      33088,  -- Brogg's Totem
-      34127,  -- Tasty Reef Fish
-      34257,  -- Fel Siphon
-      34711,  -- Core of Malice
-      34869,  -- Warsong Banner
-      36796,  -- Gavrock's Runebreaker
-      36827,  -- Blood Gem
-      36835,  -- Unholy Gem
-      36847,  -- Frost Gem
-      37708,  -- Stick
-      39157,  -- Scepter of Suggestion
-      39206,  -- Scepter of Empowerment
-      39238,  -- Scepter of Command
-      39577,  -- Rejek's Blade
-      39651,  -- Venture Co. Explosives
-      39664,  -- Scepter of Domination
-      40397,  -- Lifeblood Gem
-      42624,  -- Battered Storm Hammer
-      42894,  -- Horn of Elemental Fury
-      43206,  -- War Horn of Acherus
-      43315,  -- Sigil of the Ebon Blade
-      44817,  -- The Mischief Maker
-      44975,  -- Orb of Elune
-      46363,  -- Lifebringer Sapling
-      48104,  -- The Refleshifier
-      49202,  -- Black Gunpowder Keg
-      52044,  -- Bilgewater Cartel Promotional Delicacy Morsels
-      52073,  -- Bramblestaff
-      52484,  -- Kaja'Cola Zero-One
-      52566,  -- Motivate-a-Tron
-      53107,  -- Flameseer's Staff
-      55141,  -- Spiralung
-      55158,  -- Fake Treasure
-      55230,  -- Soul Stick
-      56798,  -- Jin'Zil's Voodoo Stick
-      57920,  -- Revantusk War Drums
-      58177,  -- Earthen Ring Proclamation
-      63079,  -- Titanium Shackles
-      63426,  -- Lethality Analyzer
-      67241,  -- Sullah's Camel Harness
-      68606,  -- Murloc Leash
-      71085,  -- Runestaff of Nordrassil
-      77475,  -- Stack of Mantras
-      85884,  -- Sonic Emitter
-      87558,  -- Ella's Brew
-      87763,  -- Ella's Brew
-      88487,  -- Volatile Orb
-      88587,  -- Iron Belly Spirits
-      91902,  -- Universal Remote
-      93180,  -- Re-Configured Remote
-      93751,  -- Blessed Torch
-      103786, -- \"Dapper Gentleman\" Costume
-      103789, -- \"Little Princess\" Costume
-      103795, -- \"Dread Pirate\" Costume
-      103797, -- Big Pink Bow
-      110508, -- \"Fragrant\" Pheromone Fish
-      114967, -- Torch
-      116172, -- Perky Blaster
-      116810, -- \"Mad Alchemist\" Costume
-      116811, -- \"Lil' Starlet\" Costume
-      116812, -- \"Yipp-Saron\" Costume
-      118414, -- Awesomefish
-      118415, -- Grieferfish
-      118511, -- Tyfish
-      124506, -- Vial of Fel Cleansing
-      127707, -- Indestructible Bone
-      128634, -- Mysterious Brew
-      128650, -- \"Merry Munchkin\" Costume
-      130260, -- Thaedris's Elixir
-      134119, -- Overloaded Collar
-      134824, -- \"Sir Pugsington\" Costume
-      134860, -- Peddlefeet's Buffing Creme
-      142260, -- Arcane Nullifier
-      142494, -- Purple Blossom
-      142495, -- Fake Teeth
-      142496, -- Dirty Spoon
-      142497, -- Tiny Pack
-      143865, -- Abyssal Crest
-      147886, -- Battle Token
-      151135, -- Stein of Grog
-      151763, -- Crab Trap
-      151912, -- Shroud of Arcane Echoes
-      152590, -- Wicker Charm
-      158174, -- Battleworn Armor Kit
-      162140, -- Battleworn Armor Kit
-      162631, -- Souvenir Tiki Tumbler
-      163172, -- Green Glowing Puffer
-      163516, -- Blue Glowing Puffer
-      163517, -- Red Glowing Puffer
-      163518, -- Purple Glowing Puffer
-      163520, -- Orange Glowing Puffer
-      163521, -- Yellow Glowing Puffer
-      167071, -- Mechano-Treat
-      167091, -- Maedin's Scroll
-      168122, -- NRG-100
-      168525, -- Poison Globule
-      173534, -- Gormherd Branch
-      174749, -- Bone Splinter
-      183105, -- Tormentor's Rod
-      184505, -- \"Adorable Ascended\" Costume
-      184506, -- \"Flying Faerie\" Costume
-      186094, -- Siphoning Device
-      187708, -- Broken Helm
-      187816, -- Irresistible Goop
-      187839, -- Tonal Jammer
-      188002, -- Broken Helm
-      188697, -- Kinematic Micro-Life Recalibrator
-      189449, -- Jiro Scan
-      189479, -- Chromatic Rosid
-      189561, -- Tame Prime: Orixal
-      189572, -- Tame Prime: Hadeon the Stonebreaker
-      189573, -- Tame Prime: Garudeon
-      191408, -- Explosive Pie
-      191682, -- Explosive Pie
-      191854, -- Briny Seawater
-      191865, -- Bottle of Briny Seawater
-      192477, -- [PH] Primalist Keystone
-      192743, -- Wild Bushfruit
-      194447, -- Totem of Respite
-      202310, -- Defective Doomsday Device
-      202875, -- Snail Lasso
-      203706, -- Hurricane Scepter
-      205980, -- Snail Lasso
-      208884, -- Root Restoration Fruit
-      211535, -- Scroll of Shattering
-      223312, -- Trusty Hat
-      223316, -- Trusty Hat
-      229413, -- \"Dogg-Saron\" Costume
+      17757,
+      21519,
+      22473,
+      23394,
+      23693,
+      29817,
+      29818,
+      30175,
+      33088,
+      34127,
+      34257,
+      34711,
+      34869,
+      36796,
+      36827,
+      36835,
+      36847,
+      37708,
+      39157,
+      39206,
+      39238,
+      39577,
+      39651,
+      39664,
+      40397,
+      42624,
+      42894,
+      43206,
+      43315,
+      44817,
+      44975,
+      46363,
+      48104,
+      49202,
+      52044,
+      52073,
+      52484,
+      52566,
+      53107,
+      55141,
+      55158,
+      55230,
+      56798,
+      57920,
+      58177,
+      63079,
+      63426,
+      67241,
+      68606,
+      71085,
+      77475,
+      85884,
+      87558,
+      87763,
+      88487,
+      88587,
+      91902,
+      93180,
+      93751,
+      103786,
+      103789,
+      103795,
+      103797,
+      110508,
+      114967,
+      116172,
+      116810,
+      116811,
+      116812,
+      118414,
+      118415,
+      118511,
+      124506,
+      127707,
+      128634,
+      128650,
+      130260,
+      134119,
+      134824,
+      134860,
+      142260,
+      142494,
+      142495,
+      142496,
+      142497,
+      143865,
+      147886,
+      151135,
+      151763,
+      151912,
+      152590,
+      158174,
+      162140,
+      162631,
+      163172,
+      163516,
+      163517,
+      163518,
+      163520,
+      163521,
+      167071,
+      167091,
+      168122,
+      168525,
+      173534,
+      174749,
+      183105,
+      184505,
+      184506,
+      186094,
+      187708,
+      187816,
+      187839,
+      188002,
+      188697,
+      189449,
+      189479,
+      189561,
+      189572,
+      189573,
+      191408,
+      191682,
+      191854,
+      191865,
+      192477,
+      192743,
+      194447,
+      202310,
+      202875,
+      203706,
+      205980,
+      208884,
+      211535,
+      223312,
+      223316,
+      229413,
     },
     [25] = {
-      13289,  -- Egan's Blaster
-      31463,  -- Zezzak's Shard
-      34979,  -- Pouch of Crushed Bloodspore
-      46885,  -- Weighted Net
-      56247,  -- Box of Crossbow Bolts
-      74771,  -- Staff of Pei-Zhi
-      117013, -- Wand of Lightning Shield
-      152983, -- Bundle of Ranishu \"Food\"
-      153012, -- Poisoned Mojo Flask
-      169308, -- Chain of Suffering
-      170540, -- Ravenous Anima Cell
-      185775, -- Codex of Renewed Vigor
-      198088, -- Darkmoon Deck: Dance
-      198478, -- Darkmoon Deck Box: Dance
-      204274, -- Ancient Memories
-      204808, -- Empowered Temporal Gossamer
-      208846, -- Restored Dreamleaf
-      209349, -- Lydiara's Notes on Rune Reagents
-      210010, -- Erden's Notes on Symbiotic Spores
-      210011, -- Shalasar's Notes on Sophic Magic
-      210199, -- Tattered Dreamleaf
-      210881, -- Cunning Charm
-      228996, -- Relic of Crystal Connections
+      13289,
+      31463,
+      34979,
+      46885,
+      56247,
+      74771,
+      117013,
+      152983,
+      153012,
+      169308,
+      170540,
+      185775,
+      198088,
+      198478,
+      204274,
+      204808,
+      208846,
+      209349,
+      210010,
+      210011,
+      210199,
+      210881,
+      228996,
     },
     [30] = {
-      954,    -- Scroll of Strength
-      955,    -- Scroll of Intellect
-      1180,   -- Scroll of Stamina
-      1181,   -- Scroll of Versatility
-      1477,   -- Scroll of Agility II
-      1478,   -- Scroll of Protection II
-      1711,   -- Scroll of Stamina II
-      1712,   -- Scroll of Versatility II
-      2289,   -- Scroll of Strength II
-      2290,   -- Scroll of Intellect II
-      3012,   -- Scroll of Agility
-      3013,   -- Scroll of Protection
-      4381,   -- Minor Recombobulator
-      4419,   -- Scroll of Intellect III
-      4421,   -- Scroll of Protection III
-      4422,   -- Scroll of Stamina III
-      4424,   -- Scroll of Versatility III
-      4425,   -- Scroll of Agility III
-      4426,   -- Scroll of Strength III
-      4444,   -- Black Husk Shield
-      5613,   -- Staff of the Purifier
-      6452,   -- Anti-Venom
-      6453,   -- Strong Anti-Venom
-      10305,  -- Scroll of Protection IV
-      10306,  -- Scroll of Versatility IV
-      10307,  -- Scroll of Stamina IV
-      10308,  -- Scroll of Intellect IV
-      10309,  -- Scroll of Agility IV
-      10310,  -- Scroll of Strength IV
-      11567,  -- Crystal Spire
-      17202,  -- Snowball
-      17310,  -- Aspect of Neptulon
-      18637,  -- Major Recombobulator
-      19440,  -- Powerful Anti-Venom
-      21713,  -- Elune's Candle
-      22200,  -- Silver Shafted Arrow
-      22218,  -- Handful of Rose Petals
-      23337,  -- Cenarion Antidote
-      27498,  -- Scroll of Agility V
-      27499,  -- Scroll of Intellect V
-      27500,  -- Scroll of Protection V
-      27501,  -- Scroll of Versatility V
-      27502,  -- Scroll of Stamina V
-      27503,  -- Scroll of Strength V
-      31437,  -- Medicinal Drake Essence
-      31828,  -- Ritual Prayer Beads
-      32680,  -- Booterang
-      32960,  -- Elekk Dispersion Ray
-      33108,  -- Ooze Buster
-      33457,  -- Scroll of Agility VI
-      33458,  -- Scroll of Intellect VI
-      33459,  -- Scroll of Protection VI
-      33460,  -- Scroll of Versatility VI
-      33461,  -- Scroll of Stamina VI
-      33462,  -- Scroll of Strength VI
-      33865,  -- Amani Hex Stick
-      34068,  -- Weighted Jack-o'-Lantern
-      34191,  -- Handful of Snowflakes
-      34598,  -- The King's Empty Conch
-      34684,  -- Handful of Summer Petals
-      35557,  -- Huge Snowball
-      36732,  -- Potent Explosive Charges
-      37091,  -- Scroll of Intellect VII
-      37092,  -- Scroll of Intellect VIII
-      37093,  -- Scroll of Stamina VII
-      37094,  -- Scroll of Stamina VIII
-      37097,  -- Scroll of Versatility VII
-      37098,  -- Scroll of Versatility VIII
-      38515,  -- Tangled Skein Thrower
-      40686,  -- U.D.E.D.
-      40917,  -- Lord-Commander's Nullifier
-      42774,  -- Arngrim's Tooth
-      43463,  -- Scroll of Agility VII
-      43464,  -- Scroll of Agility VIII
-      43465,  -- Scroll of Strength VII
-      43466,  -- Scroll of Strength VIII
-      43467,  -- Scroll of Protection VII
-      43468,  -- Scroll of Protection VIII
-      44653,  -- Volatile Acid
-      44915,  -- Elune's Candle
-      45073,  -- Spring Flowers
-      49138,  -- Bottle of Leeches
-      49199,  -- Infernal Power Core
-      49882,  -- Soothing Seeds
-      50163,  -- Lovely Rose
-      52710,  -- Enchanted Conch
-      52715,  -- Butcherbot Control Gizmo
-      56069,  -- Alliance Weapon Crate
-      56227,  -- Enchanted Conch
-      57172,  -- Attuned Runestone of Binding
-      58935,  -- Gryphon Chow
-      60861,  -- Holy Thurible
-      63303,  -- Scroll of Agility IX
-      63304,  -- Scroll of Strength IX
-      63305,  -- Scroll of Intellect IX
-      63306,  -- Scroll of Stamina IX
-      63307,  -- Scroll of Versatility IX
-      63308,  -- Scroll of Protection IX
-      64637,  -- Tanrir's Overcharged Totem
-      69825,  -- Essence Gatherer
-      80337,  -- Ken-Ken's Mask
-      85231,  -- Bag of Clams
-      86589,  -- Ai-Li's Skymirror
-      88580,  -- Ken-Ken's Mask
-      92019,  -- The Bilgewater Molotov
-      110490, -- Larry Bugged Item
-      110492, -- Flamewrought Jewel
-      116648, -- Manufactured Love Prism
-      116651, -- True Love Prism
-      118179, -- Talbuk Lasso
-      118181, -- Clefthoof Lasso
-      118182, -- Wolf Lasso
-      118183, -- Riverbeast Lasso
-      118184, -- Elekk Lasso
-      118185, -- Boar Lasso
-      118283, -- Wolf Lasso
-      118284, -- Talbuk Lasso
-      118285, -- Riverbeast Lasso
-      118286, -- Elekk Lasso
-      118287, -- Clefthoof Lasso
-      118288, -- Boar Lasso
-      118643, -- Huge Crate of Weapons
-      119083, -- Fruit Basket
-      128632, -- Savage Snowball
-      128648, -- Yellow Snowball
-      136339, -- Spellstone of Kel'danath
-      138026, -- Empowered Charging Device
-      138733, -- Shadescale Manipulator
-      139427, -- Wild Mana Wand
-      143863, -- Fel Exfoliator
-      147420, -- Pebble
-      153219, -- Squished Demon Eye
-      156665, -- Bag of Transmutation Stones
-      156831, -- Bag of Transmutation Stones
-      158332, -- Zeth'jir Channeling Rod
-      160307, -- Raal's Hexing Stick
-      160525, -- Tongo's Head
-      166230, -- Re-Discombobulator
-      166797, -- Star Topaz
-      168407, -- Friendship Net
-      168947, -- Scroll of Bursting Power
-      169209, -- Scroll of Bursting Power
-      169446, -- Water Filled Bladder
-      169673, -- Blue Paint Filled Bladder
-      169674, -- Green Paint Filled Bladder
-      169675, -- Orange Paint Filled Bladder
-      173358, -- Invitations
-      173693, -- Jar of Maggots
-      173888, -- Shard of Self Sacrifice
-      178873, -- Concentrated Anima Vial
-      183944, -- Heron Net
-      188692, -- Pouch of Ebon Rose Petals
-      188693, -- Pouch of Red Rose Petals
-      189454, -- Feather-Plucker 3300
-      192471, -- Arch Instructor's Wand
-      193736, -- Water's Beating Heart
-      193757, -- Ruby Whelp Shell
-      193892, -- Wish's Whistle
-      194122, -- Sour Apple
-      194712, -- Empty Duck Trap
-      194731, -- Illusion Parchment: Magma Missile
-      194733, -- Illusion Parchment: Aqua Torrent
-      194734, -- Illusion Parchment: Whirling Breeze
-      194735, -- Illusion Parchment: Arcane Burst
-      194736, -- Illusion Parchment: Chilling Wind
-      194738, -- Illusion Parchment: Shadow Orb
-      194818, -- Proto-Drake Wrangler Rope
-      200120, -- Irideus' Power Core
-      202270, -- [DNT] Twice-Woven Rope
-      204473, -- Element Siphoner
-      205688, -- Glutinous Glitterscale Glob
-      206160, -- Madam Shadow's Grimoire
-      210755, -- Silent Mark of the Dreamsaber
-      210764, -- Silent Mark of the Dreamtalon
-      210766, -- Silent Mark of the Umbraclaw
-      210767, -- Silent Mark of the Dreamstag
-      212602, -- Titan Emitter
-      215142, -- Freydrin's Shillelagh
-      215158, -- Freydrin's Shillelagh
-      218124, -- Element Extractor
-      223220, -- Kaheti All-Purpose Cleanser
-      224026, -- Storm Vessel
-      225887, -- Titan Emitter
+      954,
+      955,
+      1180,
+      1181,
+      1477,
+      1478,
+      1711,
+      1712,
+      2289,
+      2290,
+      3012,
+      3013,
+      4381,
+      4419,
+      4421,
+      4422,
+      4424,
+      4425,
+      4426,
+      4444,
+      5613,
+      6452,
+      6453,
+      10305,
+      10306,
+      10307,
+      10308,
+      10309,
+      10310,
+      11567,
+      17202,
+      17310,
+      18637,
+      19440,
+      21713,
+      22200,
+      22218,
+      23337,
+      27498,
+      27499,
+      27500,
+      27501,
+      27502,
+      27503,
+      31437,
+      31828,
+      32680,
+      32960,
+      33108,
+      33457,
+      33458,
+      33459,
+      33460,
+      33461,
+      33462,
+      33865,
+      34068,
+      34191,
+      34598,
+      34684,
+      35557,
+      36732,
+      37091,
+      37092,
+      37093,
+      37094,
+      37097,
+      37098,
+      38515,
+      40686,
+      40917,
+      42774,
+      43463,
+      43464,
+      43465,
+      43466,
+      43467,
+      43468,
+      44653,
+      44915,
+      45073,
+      49138,
+      49199,
+      49882,
+      50163,
+      52710,
+      52715,
+      56069,
+      56227,
+      57172,
+      58935,
+      60861,
+      63303,
+      63304,
+      63305,
+      63306,
+      63307,
+      63308,
+      64637,
+      69825,
+      80337,
+      85231,
+      86589,
+      88580,
+      92019,
+      110490,
+      110492,
+      116648,
+      116651,
+      118179,
+      118181,
+      118182,
+      118183,
+      118184,
+      118185,
+      118283,
+      118284,
+      118285,
+      118286,
+      118287,
+      118288,
+      118643,
+      119083,
+      128632,
+      128648,
+      136339,
+      138026,
+      138733,
+      139427,
+      143863,
+      147420,
+      153219,
+      156665,
+      156831,
+      158332,
+      160307,
+      160525,
+      166230,
+      166797,
+      168407,
+      168947,
+      169209,
+      169446,
+      169673,
+      169674,
+      169675,
+      173358,
+      173693,
+      173888,
+      178873,
+      183944,
+      188692,
+      188693,
+      189454,
+      192471,
+      193736,
+      193757,
+      193892,
+      194122,
+      194712,
+      194731,
+      194733,
+      194734,
+      194735,
+      194736,
+      194738,
+      194818,
+      200120,
+      202270,
+      204473,
+      205688,
+      206160,
+      210755,
+      210764,
+      210766,
+      210767,
+      212602,
+      215142,
+      215158,
+      218124,
+      223220,
+      224026,
+      225887,
     },
     [35] = {
-      18904,  -- Zorbin's Ultra-Shrinker
-      24501,  -- Gordawg's Boulder
-      35121,  -- Wolf Bait
-      41505,  -- Thorim's Charm of Earth
-      44890,  -- To'kini's Blowgun
-      49028,  -- Nitro-Potassium Bananas
-      56576,  -- Orb of Suggestion
-      151363, -- Ticker's Rocket Launcher
-      180899, -- Riding Hook
-      193212, -- Marmoni Rescue Pack
+      18904,
+      24501,
+      35121,
+      41505,
+      44890,
+      49028,
+      56576,
+      151363,
+      180899,
+      193212,
     },
     [38] = {
-      140786, -- Ley Spider Eggs
+      140786,
     },
     [40] = {
-      1713,   -- Ankh of Life
-      5232,   -- Soulstone
-      5323,   -- Everglow Lantern
-      8346,   -- Gauntlets of the Sea
-      11562,  -- Crystal Restore
-      18640,  -- Happy Fun Rock
-      18662,  -- Heavy Leather Ball
-      31088,  -- Tainted Core
-      33081,  -- Voodoo Skull
-      33581,  -- Vrykul Insult
-      34255,  -- Razorthorn Flayer Gland
-      34471,  -- Vial of the Sunwell
-      34494,  -- Paper Zeppelin
-      37438,  -- Rod of Compulsion
-      38266,  -- Rotund Relic
-      38308,  -- Ethereal Essence Sphere
-      38332,  -- Modified Mojo
-      39305,  -- Tiki Hex Remover
-      39615,  -- Crusader Parachute
-      40532,  -- Living Ice Crystals
-      44114,  -- Old Spices
-      44222,  -- Dart Gun
-      44228,  -- Baby Spice
-      44812,  -- Turkey Shooter
-      50354,  -- Bauble of True Blood
-      50430,  -- Scraps of Rotting Meat
-      50726,  -- Bauble of True Blood
-      52490,  -- Stardust
-      53794,  -- Rendel's Bridle
-      55165,  -- Enchanted Sea Snack
-      56136,  -- Corrupted Egg Shell
-      56169,  -- Breathstone
-      56463,  -- Corrupted Egg Shell
-      60490,  -- The Axe of Earthly Sundering
-      60808,  -- Mutant Bush Chicken Cage
-      65162,  -- Emergency Pool Pony
-      71627,  -- Throwing Starfish
-      74612,  -- Red Panda Lasso
-      82468,  -- Yak Lasso
-      90883,  -- The Pigskin
-      90888,  -- Special Edition Foot Ball
-      92965,  -- Rotten Fruit
-      92980,  -- Friendly Favor
-      93668,  -- Saur Fetish
-      94525,  -- Stolen Relic of Zuldazar
-      95763,  -- Stolen Relic of Zuldazar
-      96135,  -- Stolen Relic of Zuldazar
-      96507,  -- Stolen Relic of Zuldazar
-      96879,  -- Stolen Relic of Zuldazar
-      104323, -- The Swineskin
-      104324, -- Foot Ball
-      110426, -- Goblin Hot Potato
-      110506, -- Parasitic Starfish
-      114926, -- Restorative Goldcap
-      116400, -- Silver-Plated Turkey Shooter
-      116759, -- Blixthraz's Frightening Grudgesolver
-      118190, -- Blixthraz's Frightening Grudgesolver
-      118236, -- Counterfeit Coin
-      119159, -- Happy Fun Skull
-      128505, -- Celebration Wand - Murloc
-      128506, -- Celebration Wand - Gnoll
-      128772, -- Branch of the Runewood
-      132511, -- Pump-Action Bandage Gun
-      133305, -- Corrupted Egg Shell
-      133462, -- Vial of the Sunwell
-      133706, -- Mossgill Bait
-      133928, -- Prototype Pump-Action Bandage Gun
-      133998, -- Rainbow Generator
-      133999, -- Inert Crystal
-      136927, -- Scarlet Confessional Book
-      137462, -- Jewel of Insatiable Desire
-      138884, -- Throwing Sausage
-      139333, -- Horn of Cenarius
-      139882, -- Vial of Hippogryph Pheromones
-      141005, -- Vial of Hippogryph Pheromones
-      141306, -- Wisp in a Bottle
-      141411, -- Translocation Anomaly Neutralization Crystal
-      147882, -- Celebration Wand - Trogg
-      147883, -- Celebration Wand - Quilboar
-      152574, -- Corbyn's Beacon
-      152996, -- Vrykul Toy Boat
-      153182, -- Holy Lightsphere
-      153483, -- Modified Blood Fetish
-      153571, -- Poisoned Blow Dart
-      153675, -- Scroll of Capsizing
-      155567, -- Mr. Munchykins
-      155569, -- Mayor Striggs
-      156528, -- Titan Manipulator
-      156649, -- Zandalari Effigy Amulet
-      156868, -- Crawg Poison Gland
-      158320, -- Revitalizing Voodoo Totem
-      159882, -- Bug Zapper
-      160649, -- Inoculating Extract
-      163741, -- Magic Fun Rock
-      165702, -- Shard of Vesara
-      167863, -- Pillar of the Drowned Cabal
-      167865, -- Void Stone
-      168012, -- Apexis Focusing Shard
-      169152, -- Empty Beehive
-      169305, -- Aquipotent Nautilus
-      169311, -- Ashvane's Razor Coral
-      169490, -- Relic of the Black Empire
-      173379, -- Purify Stone
-      174007, -- Purifying Draught
-      174927, -- Zan-Tien Lasso
-      175733, -- Brimming Ember Shard
-      178495, -- Shattered Helm of Domination
-      178496, -- Baron's Warhorn
-      178530, -- Wreath-A-Rang
-      180953, -- Soultwinning Scepter
-      181360, -- Brimming Ember Shard
-      182653, -- Larion Treats
-      183599, -- Tossable Head
-      183808, -- Leashed Construct
-      184017, -- Bargast's Leash
-      184313, -- Shattered Helm of Domination
-      184841, -- Lyre of Sacred Purpose
-      185720, -- Draka's Battlehorn
-      186421, -- Forbidden Necromantic Tome
-      186474, -- Korayn's Javelin
-      188761, -- Happy Fun Sphere
-      191044, -- Spider Squasher
-      193678, -- Miniature Singing Stone
-      193826, -- Trusty Dragonkin Rake
-      193856, -- Flowery's Rake
-      198047, -- Kul Tiran Red
-      198081, -- Caregiver's Charm
-      201815, -- Cloak of Many Faces
-      203714, -- Ward of Faceless Ire
-      204343, -- Trusty Dragonkin Rake
-      204388, -- Draconic Cauterizing Magma
-      204714, -- Satchel of Healing Spores
-      207390, -- Delve Ring
-      211000, -- Cunning Charm
-      217929, -- Timeless Scroll of Cleansing
-      219306, -- Burin of the Candle King
-      225656, -- Goldenglow Censer
+      1713,
+      5232,
+      5323,
+      8346,
+      11562,
+      18640,
+      18662,
+      31088,
+      33081,
+      33581,
+      34255,
+      34471,
+      34494,
+      37438,
+      38266,
+      38308,
+      38332,
+      39305,
+      39615,
+      40532,
+      44114,
+      44222,
+      44228,
+      44812,
+      50354,
+      50430,
+      50726,
+      52490,
+      53794,
+      55165,
+      56136,
+      56169,
+      56463,
+      60490,
+      60808,
+      65162,
+      71627,
+      74612,
+      82468,
+      90883,
+      90888,
+      92965,
+      92980,
+      93668,
+      94525,
+      95763,
+      96135,
+      96507,
+      96879,
+      104323,
+      104324,
+      110426,
+      110506,
+      114926,
+      116400,
+      116759,
+      118190,
+      118236,
+      119159,
+      128505,
+      128506,
+      128772,
+      132511,
+      133305,
+      133462,
+      133706,
+      133928,
+      133998,
+      133999,
+      136927,
+      137462,
+      138884,
+      139333,
+      139882,
+      141005,
+      141306,
+      141411,
+      147882,
+      147883,
+      152574,
+      152996,
+      153182,
+      153483,
+      153571,
+      153675,
+      155567,
+      155569,
+      156528,
+      156649,
+      156868,
+      158320,
+      159882,
+      160649,
+      163741,
+      165702,
+      167863,
+      167865,
+      168012,
+      169152,
+      169305,
+      169311,
+      169490,
+      173379,
+      174007,
+      174927,
+      175733,
+      178495,
+      178496,
+      178530,
+      180953,
+      181360,
+      182653,
+      183599,
+      183808,
+      184017,
+      184313,
+      184841,
+      185720,
+      186421,
+      186474,
+      188761,
+      191044,
+      193678,
+      193826,
+      193856,
+      198047,
+      198081,
+      201815,
+      203714,
+      204343,
+      204388,
+      204714,
+      207390,
+      211000,
+      217929,
+      219306,
+      225656,
     },
     [45] = {
-      28369,  -- Battery Recharging Blaster
-      32698,  -- Wrangling Rope
-      34691,  -- Arcane Binder
-      49647,  -- Drum of the Soothed Earth
-      52059,  -- Murloc Leash
-      52833,  -- Modified Soul Orb
-      62794,  -- Licensed Proton Accelerator Cannon
-      88377,  -- Turnip Paint \"Gun\"
-      207057, -- Gift of the White War Wolf
-      207083, -- Gift of the Ravenous Black Gryphon
+      28369,
+      32698,
+      34691,
+      49647,
+      52059,
+      52833,
+      62794,
+      88377,
+      207057,
+      207083,
     },
     [46] = {
-      219320, -- Viscous Coaglam
+      219320,
     },
     [50] = {
-      110009, -- Leaf of the Ancient Protectors
-      116139, -- Haunting Memento
-      147006, -- Archive of Faith
-      147007, -- The Deceiver's Grand Design
-      151957, -- Ishkar's Felshield Emitter
-      151958, -- Tarratus Keystone
-      160443, -- The Glaive of Vol'jin
-      160557, -- Pungent Onion
-      161452, -- The Glaive of Vol'jin
-      165578, -- Mirror of Entwined Fate
-      182451, -- Glimmerdust's Grand Design
-      184020, -- Tuft of Smoldering Plumage
-      184029, -- Manabound Mirror
-      207084, -- Auebry's Marker Pistol
-      212175, -- Draconic Commendation
+      110009,
+      116139,
+      147006,
+      147007,
+      151957,
+      151958,
+      160443,
+      160557,
+      161452,
+      165578,
+      182451,
+      184020,
+      184029,
+      207084,
+      212175,
     },
     [55] = {
-      74637,  -- Kiryn's Poison Vial
+      74637,
     },
     [60] = {
-      32825,  -- Soul Cannon
-      34111,  -- Trained Rock Falcon
-      34121,  -- Trained Rock Falcon
-      37877,  -- Silver Feather
-      37887,  -- Seeds of Nature's Wrath
-      50851,  -- Pulsing Life Crystal
-      127030, -- Granny's Flare Grenades
-      153679, -- Tether Shot
-      156928, -- Tether Shot
-      169279, -- Pedram's Marker Pistol
+      32825,
+      34111,
+      34121,
+      37877,
+      37887,
+      50851,
+      127030,
+      153679,
+      156928,
+      169279,
     },
     [70] = {
-      41265,  -- Eyesore Blaster
-      202642, -- Proto-Killing Spear
+      41265,
+      202642,
     },
     [80] = {
-      35278,  -- Reinforced Net
-      35506,  -- Raelorasz's Spear
-      42769,  -- Spear of Hodir
-      50031,  -- Tomusa's Hook
-      62775,  -- Barbed Fleshhook
-      63092,  -- Wyrmhunter Hooks
-      63104,  -- Elemental Nullifier
-      63393,  -- Shoulder-Mounted Drake-Dropper
-      152572, -- Sezahjin's Trusty Vulture Bow
-      152610, -- Sur'jan's Grappling Hook
-      159761, -- Grappling Hook
-      168253, -- Fathom Hook
-      185742, -- Mawsworn Chains
-      194891, -- Arcane Hook
+      35278,
+      35506,
+      42769,
+      50031,
+      62775,
+      63092,
+      63104,
+      63393,
+      152572,
+      152610,
+      159761,
+      168253,
+      185742,
+      194891,
     },
     [90] = {
-      133925, -- Fel Lash
+      133925,
     },
     [100] = {
-      41058,  -- Hyldnir Harpoon
-      44212,  -- SGM-3
-      83134,  -- Bronze Claws
-      109082, -- Barbed Harpoon
-      160739, -- Goblin Rocket Launcher
-      161422, -- Magister Umbric's Void Shard
-      200549, -- Restored Titan Artifact
-      202020, -- Chasing Storm
-      210223, -- Unstable Element
-      222976, -- Flame-Tempered Harpoon
+      41058,
+      44212,
+      83134,
+      109082,
+      160739,
+      161422,
+      200549,
+      202020,
+      210223,
+      222976,
     },
     [120] = {
-      160988, -- Goblin Incendiary Rocket Launcher
-      168430, -- Clobberbottom's Boomer
-      169681, -- BOOM-TASTIC 3000
-      211963, -- Ceiling Sweeper
+      160988,
+      168430,
+      169681,
+      211963,
     },
     [150] = {
-      46954,  -- Flaming Spears
-      153204, -- All-Seer's Eye
-      192750, -- Black Iron Javelin
+      46954,
+      153204,
+      192750,
     },
     [200] = {
-      75208,  -- Rancher's Lariat
-      86546,  -- Sky Crystal
-      89163,  -- Requisitioned Firework Launcher
-      152657, -- Target Designator
+      75208,
+      86546,
+      89163,
+      152657,
     },
-    -- [50000] = {
-    --   130867, -- Tag Toy
-    --   136403, -- Staff of Four Winds
-    --   146406, -- Vantus Rune: Tomb of Sargeras
-    --   151610, -- Vantus Rune: Antorus, the Burning Throne
-    --   153673, -- Vantus Rune: Uldir
-    --   165692, -- Vantus Rune: Battle of Dazar'alor
-    --   165733, -- Vantus Rune: Crucible of Storms
-    --   168624, -- Vantus Rune: The Eternal Palace
-    --   171203, -- Vantus Rune: Ny'alotha, the Waking City
-    --   173067, -- Vantus Rune: Castle Nathria
-    --   186662, -- Vantus Rune: Sanctum of Domination
-    --   187805, -- Vantus Rune: Sepulcher of the First Ones
-    --   189584, -- Sepulcher's Savior
-    --   198491, -- Vantus Rune: Vault of the Incarnates
-    --   198492, -- Vantus Rune: Vault of the Incarnates
-    --   198493, -- Vantus Rune: Vault of the Incarnates
-    --   204858, -- Vantus Rune: Aberrus, the Shadowed Crucible
-    --   204859, -- Vantus Rune: Aberrus, the Shadowed Crucible
-    --   204860, -- Vantus Rune: Aberrus, the Shadowed Crucible
-    --   210247, -- Vantus Rune: Amirdrassil, the Dream's Hope
-    --   210248, -- Vantus Rune: Amirdrassil, the Dream's Hope
-    --   210249, -- Vantus Rune: Amirdrassil, the Dream's Hope
-    -- },
   }
 end
 
@@ -2080,1663 +2023,1623 @@ local HarmItems
 if isEra or isForever then
   HarmItems = {
     [5] = {
-      8149,   -- Voodoo Charm
-      15826,  -- Curative Animal Salve
-      16308,  -- Northridge Crowbar
-      17117,  -- Rat Catcher's Flute
-      22259,  -- Unbestowed Friendship Bracelet
-      22432,  -- Devilsaur Barb
-      206466, -- Prairie Crown
-      208760, -- Glade Crown
-      208855, -- Rainbow Fin Albacore Chum
-      209027, -- Crab Treats
-      209057, -- Prototype Engine
-      213036, -- Water of Elune'ara
-      221199, -- Satyrweed Tincture
-      225943, -- Rancid Hunk of Flesh
+      8149,
+      15826,
+      16308,
+      17117,
+      22259,
+      22432,
+      206466,
+      208760,
+      208855,
+      209027,
+      209057,
+      213036,
+      221199,
+      225943,
     },
     [10] = {
-      9606,   -- Treant Muisek Vessel
-      9618,   -- Wildkin Muisek Vessel
-      9619,   -- Hippogryph Muisek Vessel
-      9620,   -- Faerie Dragon Muisek Vessel
-      9621,   -- Mountain Giant Muisek Vessel
-      10699,  -- Yeh'kinya's Bramble
-      17626,  -- Frostwolf Muzzle
-      17689,  -- Stormpike Training Collar
-      226472, -- Stratholme Shadow Jar
+      9606,
+      9618,
+      9619,
+      9620,
+      9621,
+      10699,
+      17626,
+      17689,
+      226472,
     },
     [15] = {
-      4559,   -- CHU's QUEST ITEM
+      4559,
     },
     [20] = {
-      1191,   -- Bag of Marbles
-      2012,   -- Deprecated Phylactery of Rot
-      4388,   -- Discombobulator Ray
-      10645,  -- Gnomish Death Ray
-      13892,  -- Kodo Kombobulator
-      17757,  -- Amulet of Spirits
-      18209,  -- Energized Sparkplug
-      22048,  -- Lord Valthalak's Amulet
-      202251, -- Bag of Pet Treats
-      227936, -- Diplomat Ring
-      232344, -- Vick's VIP Pass
+      1191,
+      2012,
+      4388,
+      10645,
+      13892,
+      17757,
+      18209,
+      22048,
+      202251,
+      227936,
+      232344,
     },
     [25] = {
-      13289,  -- Egan's Blaster
+      13289,
     },
     [30] = {
-      835,    -- Large Rope Net
-      1404,   -- Tidal Charm
-      1434,   -- Glowing Wax Stick
-      1444,   -- Deprecated Inferno Stone
-      1472,   -- Deprecated Polished Lakestone Charm
-      1704,   -- Deprecated Cold Basilisk Eye
-      1854,   -- Deprecated Brooch of the Night Watch
-      1914,   -- Deprecated Miniature Silver Hammer
-      1995,   -- Deprecated Cat's Paw
-      2091,   -- Magic Dust
-      3434,   -- Slumber Sand
-      3441,   -- Deprecated Crippling Agent
-      4479,   -- Burning Charm
-      4480,   -- Thundering Charm
-      4481,   -- Cresting Charm
-      4941,   -- Really Sticky Glue
-      5079,   -- Cold Basilisk Eye
-      5457,   -- Severed Voodoo Claw
-      6436,   -- Burning Gem
-      7344,   -- Torch of Holy Flame
-      7734,   -- Six Demon Bag
-      9328,   -- Super Snapper FX
-      9394,   -- Horned Viking Helmet
-      10588,  -- Goblin Rocket Helmet
-      10716,  -- Gnomish Shrink Ray
-      10720,  -- Gnomish Net-o-Matic Projector
-      11170,  -- Deprecated Silver Totem of Aquementas
-      11522,  -- Silver Totem of Aquementas
-      11565,  -- Crystal Yield
-      12288,  -- Encased Corrupt Ooze
-      12646,  -- Infus Emerald
-      12647,  -- Felhas Ruby
-      13213,  -- Smolderweb's Eye
-      13509,  -- Clutch of Foresight
-      13514,  -- Wail of the Banshee
-      17202,  -- Snowball
-      17310,  -- Aspect of Neptulon
-      20084,  -- Hunting Net
-      20908,  -- Festival of Nian Firework
-      21038,  -- Hardpacked Snowball
-      21713,  -- Elune's Candle
-      22200,  -- Silver Shafted Arrow
-      22206,  -- Bouquet of Red Roses
-      22218,  -- Handful of Rose Petals
-      220649, -- Merithra's Inheritence
-      228576, -- Smolderweb's Eye
-      233226, -- Ancient Zandalarian Rope
+      835,
+      1404,
+      1434,
+      1444,
+      1472,
+      1704,
+      1854,
+      1914,
+      1995,
+      2091,
+      3434,
+      3441,
+      4479,
+      4480,
+      4481,
+      4941,
+      5079,
+      5457,
+      6436,
+      7344,
+      7734,
+      9328,
+      9394,
+      10588,
+      10716,
+      10720,
+      11170,
+      11522,
+      11565,
+      12288,
+      12646,
+      12647,
+      13213,
+      13509,
+      13514,
+      17202,
+      17310,
+      20084,
+      20908,
+      21038,
+      21713,
+      22200,
+      22206,
+      22218,
+      220649,
+      228576,
+      233226,
     },
     [35] = {
-      1258,   -- Bind On Use Test Item
-      1399,   -- Magic Candle
-      1402,   -- Brimstone
-      8688,   -- Bind On Acquire Test Item
-      18904,  -- Zorbin's Ultra-Shrinker
-      220568, -- Temple Explorer's Gun Axe
-      233216, -- Freez-O-Matic Ray
+      1258,
+      1399,
+      1402,
+      8688,
+      18904,
+      220568,
+      233216,
     },
     [40] = {
-      4945,   -- Faintly Glowing Skull
-      8348,   -- Helm of Fire
-      191414, -- Skeletal Artifact
-      208773, -- Fishing Harpoon
-      208843, -- Battle Totem
-      209047, -- Gnarled Harpoon
+      4945,
+      8348,
+      191414,
+      208773,
+      208843,
+      209047,
     },
     [45] = {
-      221316, -- Premo's Poise-Demanding Uniform
+      221316,
     },
     [100] = {
-      5418,   -- Weapon of Mass Destruction (test)
-      17162,  -- Eric Test Item A
-      23715,  -- Permanent Lung Juice Cocktail
-      23718,  -- Permanent Ground Scorpok Assay
-      23719,  -- Permanent Cerebral Cortex Compound
-      23721,  -- Permanent Gizzard Gum
-      23722,  -- Permanent R.O.I.D.S.
-      227685, -- Modified Shadow Scalpel
+      5418,
+      17162,
+      23715,
+      23718,
+      23719,
+      23721,
+      23722,
+      227685,
     },
-    -- [50000] = {
-    --   228227, -- Scroll of Overwhelming Power
-    -- },
   }
 elseif isCata then
   HarmItems = {
     [3] = {
-      42732,  -- Everfrost Razor
+      42732,
     },
     [5] = {
-      8149,   -- Voodoo Charm
-      15826,  -- Curative Animal Salve
-      17117,  -- Rat Catcher's Flute
-      22259,  -- Unbestowed Friendship Bracelet
-      22432,  -- Devilsaur Barb
-      23485,  -- Empty Birdcage
-      23659,  -- Fel-Tainted Morsels
-      33310,  -- The Sergeant's Machete
-      33342,  -- The Brave's Machete
-      33554,  -- Grick's Bonesaw
-      33563,  -- Forsaken Banner
-      33806,  -- Runeseeking Pick
-      34954,  -- Torp's Kodo Snaffle
-      34973,  -- Re-Cursive Transmatter Injection
-      35116,  -- The Ultrasonic Screwdriver
-      35401,  -- The Greatmother's Soulcatcher
-      35736,  -- Bounty Hunter's Cage
-      36771,  -- Sturdy Crates
-      36786,  -- Bark of the Walkers
-      36956,  -- Liquid Fire of Elune
-      37045,  -- Kilian's Camera
-      37125,  -- Rokar's Camera
-      37187,  -- Container of Rats
-      37202,  -- Onslaught Riding Crop
-      37568,  -- Renewing Tourniquet
-      37576,  -- Renewing Bandage
-      38330,  -- Crusader's Bandage
-      38467,  -- Softknuckle Poker
-      38627,  -- Mammoth Harness
-      38676,  -- Whisker of Har'koa
-      38731,  -- Ahunae's Knife
-      40587,  -- Darkmender's Tincture
-      45001,  -- Medicated Salve
-      45080,  -- Large Femur
-      49743,  -- Sten's First Aid Kit
-      49948,  -- Calder's Bonesaw
-      50742,  -- Tara's Tar Scraper
-      50746,  -- Tara's Tar Scraper
-      52014,  -- Herb-Soaked Bandages
-      52271,  -- Northwatch Manacles
-      52712,  -- Remote Control Fireworks
-      53120,  -- Bottled Bileberry Brew
-      56837,  -- Sturdy Manacles
-      58502,  -- Explosive Bonding Compound
-      58885,  -- Rockslide Reagent
-      58955,  -- Razgar's Fillet Knife
-      58965,  -- Deepvein's Patch Kit
-      61302,  -- Light-Touched Blades
-      63150,  -- Shovel
-      63427,  -- Worgsaw
-      65667,  -- Shovel of Mercy
-      67232,  -- Sullah's Pygmy Pen
-      71978,  -- Darkmoon Bandage
-      72110,  -- Battered Wrench
+      8149,
+      15826,
+      17117,
+      22259,
+      22432,
+      23485,
+      23659,
+      33310,
+      33342,
+      33554,
+      33563,
+      33806,
+      34954,
+      34973,
+      35116,
+      35401,
+      35736,
+      36771,
+      36786,
+      36956,
+      37045,
+      37125,
+      37187,
+      37202,
+      37568,
+      37576,
+      38330,
+      38467,
+      38627,
+      38676,
+      38731,
+      40587,
+      45001,
+      45080,
+      49743,
+      49948,
+      50742,
+      50746,
+      52014,
+      52271,
+      52712,
+      53120,
+      56837,
+      58502,
+      58885,
+      58955,
+      58965,
+      61302,
+      63150,
+      63427,
+      65667,
+      67232,
+      71978,
+      72110,
     },
     [7] = {
-      61323,  -- Ruby Seeds
-      62899,  -- Enchanted Imp Sack
-      63350,  -- Razor-Sharp Scorpid Barb
+      61323,
+      62899,
+      63350,
     },
     [8] = {
-      29052,  -- Warp Nether Extractor
-      33278,  -- Burning Torch
-      34368,  -- Attuned Crystal Cores
-      35943,  -- Jeremiah's Tools
-      37932,  -- Miner's Lantern
-      56821,  -- Oil Extrusion Pump
-      68678,  -- Child Safety Harness
+      29052,
+      33278,
+      34368,
+      35943,
+      37932,
+      56821,
+      68678,
     },
     [10] = {
-      9606,   -- Treant Muisek Vessel
-      9618,   -- Beast Muisek Vessel
-      9619,   -- Hippogryph Muisek Vessel
-      9620,   -- Faerie Dragon Muisek Vessel
-      9621,   -- Mountain Giant Muisek Vessel
-      10699,  -- Yeh'kinya's Bramble
-      17626,  -- Frostwolf Muzzle
-      17689,  -- Stormpike Training Collar
-      22896,  -- Healing Crystal
-      22962,  -- Inoculating Crystal
-      28547,  -- Elemental Power Extractor
-      30656,  -- Protovoltaic Magneto Collector
-      32321,  -- Sparrowhawk Net
-      33418,  -- Tillinghast's Plague Canister
-      34083,  -- Awakening Rod
-      34250,  -- Skill: Throw Bullet
-      35293,  -- Cenarion Horn
-      36859,  -- Snow of Eternal Slumber
-      37307,  -- Purified Ashes of Vordrassil
-      38697,  -- Jungle Punch Sample
-      40551,  -- Gore Bladder
-      41988,  -- Telluric Poultice
-      42164,  -- Hodir's Horn
-      43059,  -- Drakuru's Last Wish
-      44576,  -- Bright Flare
-      47033,  -- Light-Blessed Relic
-      50131,  -- Snagglebolt's Air Analyzer
-      52709,  -- Gnomish Playback Device
-      52819,  -- Frostgale Crystal
-      53009,  -- Juniper Berries
-      54215,  -- Vol'jin's War Drums
-      54462,  -- Moanah's Baitstick
-      54463,  -- Flameseer's Staff
-      56012,  -- Stone Knife of Sealing
-      56222,  -- Runes of Return
-      56794,  -- Subjugator Devo's Whip
-      58167,  -- Spirit Totem
-      58200,  -- Techno-Grenade
-      58203,  -- Paintinator
-      60382,  -- Mylra's Knife
-      60870,  -- Barrel of Explosive Ale
-      62057,  -- Teleport Beacon
-      62326,  -- Heavy Manacles
-      62541,  -- Heavy Manacles
-      64312,  -- Totem of Freedom
-      67249,  -- Viewpoint Equalizer
-      68677,  -- Moldy Lunch
-      68679,  -- Goblin Gas Tank
-      68682,  -- Inflatable Lifesaver
-      69240,  -- Enchanted Salve
+      9606,
+      9618,
+      9619,
+      9620,
+      9621,
+      10699,
+      17626,
+      17689,
+      22896,
+      22962,
+      28547,
+      30656,
+      32321,
+      33418,
+      34083,
+      34250,
+      35293,
+      36859,
+      37307,
+      38697,
+      40551,
+      41988,
+      42164,
+      43059,
+      44576,
+      47033,
+      50131,
+      52709,
+      52819,
+      53009,
+      54215,
+      54462,
+      54463,
+      56012,
+      56222,
+      56794,
+      58167,
+      58200,
+      58203,
+      60382,
+      60870,
+      62057,
+      62326,
+      62541,
+      64312,
+      67249,
+      68677,
+      68679,
+      68682,
+      69240,
     },
     [15] = {
-      30651,  -- Dertrok's First Wand
-      30652,  -- Dertrok's Second Wand
-      30653,  -- Dertrok's Third Wand
-      30654,  -- Dertrok's Fourth Wand
-      31129,  -- Blackwhelp Net
-      32907,  -- Wolpertinger Net
-      33069,  -- Sturdy Rope
-      33621,  -- Plague Spray
-      36764,  -- Shard of the Earth
-      38573,  -- RJR Rifle
-      39268,  -- Medallion of Mam'toth
-      42480,  -- Ebon Blade Banner
-      44959,  -- Soothing Totem
-      46722,  -- Grol'dom Net
-      50741,  -- Vile Fumigator's Mask
-      52481,  -- Blastshadow's Soulstone
-      53101,  -- Tessina's Wisp Call
-      53104,  -- Tessina's Hippogryph Call
-      53105,  -- Tessina's Treant Call
-      54455,  -- Paint Bomb
-      56180,  -- Duarn's Net UNUSED
-      56184,  -- Duarn's Net
-      58169,  -- Elementium Grapple Line
-      58966,  -- Jesana's Faerie Dragon Call
-      58967,  -- Jesana's Giant Call
+      30651,
+      30652,
+      30653,
+      30654,
+      31129,
+      32907,
+      33069,
+      33621,
+      36764,
+      38573,
+      39268,
+      42480,
+      44959,
+      46722,
+      50741,
+      52481,
+      53101,
+      53104,
+      53105,
+      54455,
+      56180,
+      56184,
+      58169,
+      58966,
+      58967,
     },
     [20] = {
-      1191,   -- Bag of Marbles
-      4388,   -- Discombobulator Ray
-      10645,  -- Gnomish Death Ray
-      13892,  -- Kodo Kombobulator
-      17757,  -- Amulet of Spirits
-      18209,  -- Energized Sparkplug
-      22048,  -- Lord Valthalak's Amulet
-      22473,  -- Antheol's Disciplinary Rod
-      22783,  -- Sunwell Blade
-      22784,  -- Sunwell Orb
-      23394,  -- Healing Salve
-      23655,  -- Elven Manacles
-      23693,  -- Carinda's Scroll of Retribution
-      29513,  -- Staff of the Dreghood Elders
-      29817,  -- Talbuk Tagger
-      29818,  -- Energy Field Modulator
-      30175,  -- Gor'drek's Ointment
-      30259,  -- Voren'thal's Presence
-      31518,  -- Exorcism Feather
-      31678,  -- Mental Interference Rod
-      32424,  -- Blade's Edge Ogre Brew
-      33088,  -- Brogg's Totem
-      33796,  -- Rune of Command
-      34127,  -- Tasty Reef Fish
-      34257,  -- Fel Siphon
-      34711,  -- Core of Malice
-      34869,  -- Warsong Banner
-      36796,  -- Gavrock's Runebreaker
-      36827,  -- Blood Gem
-      36835,  -- Unholy Gem
-      36847,  -- Frost Gem
-      37708,  -- Stick
-      39157,  -- Scepter of Suggestion
-      39206,  -- Scepter of Empowerment
-      39238,  -- Scepter of Command
-      39577,  -- Rejek's Blade
-      39651,  -- Venture Co. Explosives
-      39664,  -- Scepter of Domination
-      40397,  -- Lifeblood Gem
-      42624,  -- Battered Storm Hammer
-      42894,  -- Horn of Elemental Fury
-      43206,  -- War Horn of Acherus
-      43315,  -- Sigil of the Ebon Blade
-      44889,  -- Blessed Herb Bundle
-      44975,  -- Orb of Elune
-      46363,  -- Lifebringer Sapling
-      48104,  -- The Refleshifier
-      49202,  -- Black Gunpowder Keg
-      50053,  -- Bloodtalon Lasso
-      52044,  -- Bilgewater Cartel Promotional Delicacy Morsels
-      52073,  -- Bramblestaff
-      52484,  -- Kaja'Cola Zero-One
-      52566,  -- Motivate-a-Tron
-      53107,  -- Flameseer's Staff
-      55141,  -- Spiralung
-      55158,  -- Fake Treasure
-      55230,  -- Soul Stick
-      56798,  -- Jin'Zil's Voodoo Stick
-      57920,  -- Revantusk War Drums
-      58177,  -- Earthen Ring Proclamation
-      63079,  -- Titanium Shackles
-      63426,  -- Lethality Analyzer
-      67241,  -- Sullah's Camel Harness
-      68606,  -- Murloc Leash
-      68607,  -- Candy Cleanser
-      71085,  -- Runestaff of Nordrassil
+      1191,
+      4388,
+      10645,
+      13892,
+      17757,
+      18209,
+      22048,
+      22473,
+      22783,
+      22784,
+      23394,
+      23655,
+      23693,
+      29513,
+      29817,
+      29818,
+      30175,
+      30259,
+      31518,
+      31678,
+      32424,
+      33088,
+      33796,
+      34127,
+      34257,
+      34711,
+      34869,
+      36796,
+      36827,
+      36835,
+      36847,
+      37708,
+      39157,
+      39206,
+      39238,
+      39577,
+      39651,
+      39664,
+      40397,
+      42624,
+      42894,
+      43206,
+      43315,
+      44889,
+      44975,
+      46363,
+      48104,
+      49202,
+      50053,
+      52044,
+      52073,
+      52484,
+      52566,
+      53107,
+      55141,
+      55158,
+      55230,
+      56798,
+      57920,
+      58177,
+      63079,
+      63426,
+      67241,
+      68606,
+      68607,
+      71085,
     },
     [25] = {
-      13289,  -- Egan's Blaster
-      24268,  -- Netherweave Net
-      31463,  -- Zezzak's Shard
-      32408,  -- Naj'entus Spine
-      32966,  -- DEBUG - Headless Horseman - Start Fire
-      34979,  -- Pouch of Crushed Bloodspore
-      46885,  -- Weighted Net
-      49649,  -- Impaling Spine
-      50307,  -- Infernal Spear
-      55049,  -- Fang of Goldrinn
-      55050,  -- Fang of Lo'Gosh
+      13289,
+      24268,
+      31463,
+      32408,
+      32966,
+      34979,
+      46885,
+      49649,
+      50307,
+      55049,
+      55050,
     },
     [30] = {
-      835,    -- Large Rope Net
-      1399,   -- Magic Candle
-      1404,   -- Tidal Charm
-      1434,   -- Glowing Wax Stick
-      1472,   -- Deprecated Polished Lakestone Charm
-      1704,   -- Deprecated Cold Basilisk Eye
-      1854,   -- Deprecated Brooch of the Night Watch
-      1914,   -- Deprecated Miniature Silver Hammer
-      1995,   -- Deprecated Cat's Paw
-      2091,   -- Magic Dust
-      3434,   -- Slumber Sand
-      3441,   -- Deprecated Crippling Agent
-      4479,   -- Burning Charm
-      4480,   -- Thundering Charm
-      4481,   -- Cresting Charm
-      4941,   -- Really Sticky Glue
-      5079,   -- Cold Basilisk Eye
-      5457,   -- Severed Voodoo Claw
-      6436,   -- Burning Gem
-      7734,   -- Six Demon Bag
-      9328,   -- Super Snapper FX
-      9394,   -- Horned Viking Helmet
-      10588,  -- Goblin Rocket Helmet
-      10716,  -- Gnomish Shrink Ray
-      10720,  -- Gnomish Net-o-Matic Projector
-      11170,  -- Deprecated Silver Totem of Aquementas
-      11522,  -- Silver Totem of Aquementas
-      11565,  -- Crystal Yield
-      12288,  -- Encased Corrupt Ooze
-      12646,  -- Infus Emerald
-      12647,  -- Felhas Ruby
-      13213,  -- Smolderweb's Eye
-      13509,  -- Clutch of Foresight
-      13514,  -- Wail of the Banshee
-      17202,  -- Snowball
-      17310,  -- Aspect of Neptulon
-      20084,  -- Hunting Net
-      20908,  -- Festival of Nian Firework
-      21038,  -- Hardpacked Snowball
-      21713,  -- Elune's Candle
-      22200,  -- Silver Shafted Arrow
-      22206,  -- Bouquet of Red Roses
-      22218,  -- Handful of Rose Petals
-      23337,  -- Cenarion Antidote
-      23417,  -- Sanctified Crystal
-      23835,  -- Gnomish Poultryizer
-      23995,  -- Murloc Tagger
-      30811,  -- Scroll of Demonic Unbanishing
-      30854,  -- Book of Fel Names
-      31403,  -- Sablemane's Sleeping Powder
-      31809,  -- Evergrove Wand
-      31828,  -- Ritual Prayer Beads
-      32680,  -- Booterang
-      32960,  -- Elekk Dispersion Ray
-      33108,  -- Ooze Buster
-      33606,  -- Lurielle's Pendant
-      33607,  -- Enchanted Ice Core
-      33865,  -- Amani Hex Stick
-      34068,  -- Weighted Jack-o'-Lantern
-      34191,  -- Handful of Snowflakes
-      34598,  -- The King's Empty Conch
-      34684,  -- Handful of Summer Petals
-      35557,  -- Huge Snowball
-      36732,  -- Potent Explosive Charges
-      38331,  -- Emerald Quill DEPRECATED
-      38515,  -- Tangled Skein Thrower
-      40686,  -- U.D.E.D.
-      40917,  -- Lord-Commander's Nullifier
-      41121,  -- Gnomish Lightning Generator
-      42774,  -- Arngrim's Tooth
-      43166,  -- The Bone Witch's Amulet
-      43663,  -- Stormbound Tome
-      44246,  -- Orb of Illusion
-      44414,  -- Soul Lash
-      44653,  -- Volatile Acid
-      44731,  -- Bouquet of Ebon Roses
-      44915,  -- Elune's Candle
-      45073,  -- Spring Flowers
-      49138,  -- Bottle of Leeches
-      49199,  -- Infernal Power Core
-      49219,  -- Infernal Power Core
-      49882,  -- Soothing Seeds
-      50163,  -- Lovely Rose
-      52710,  -- Enchanted Conch
-      52715,  -- Butcherbot Control Gizmo
-      56069,  -- Alliance Weapon Crate
-      56227,  -- Enchanted Conch
-      57172,  -- Attuned Runestone of Binding
-      58935,  -- Gryphon Chow
-      60861,  -- Holy Thurible
-      64637,  -- Tanrir's Overcharged Totem
-      69825,  -- Essence Gatherer
+      835,
+      1399,
+      1404,
+      1434,
+      1472,
+      1704,
+      1854,
+      1914,
+      1995,
+      2091,
+      3434,
+      3441,
+      4479,
+      4480,
+      4481,
+      4941,
+      5079,
+      5457,
+      6436,
+      7734,
+      9328,
+      9394,
+      10588,
+      10716,
+      10720,
+      11170,
+      11522,
+      11565,
+      12288,
+      12646,
+      12647,
+      13213,
+      13509,
+      13514,
+      17202,
+      17310,
+      20084,
+      20908,
+      21038,
+      21713,
+      22200,
+      22206,
+      22218,
+      23337,
+      23417,
+      23835,
+      23995,
+      30811,
+      30854,
+      31403,
+      31809,
+      31828,
+      32680,
+      32960,
+      33108,
+      33606,
+      33607,
+      33865,
+      34068,
+      34191,
+      34598,
+      34684,
+      35557,
+      36732,
+      38331,
+      38515,
+      40686,
+      40917,
+      41121,
+      42774,
+      43166,
+      43663,
+      44246,
+      44414,
+      44653,
+      44731,
+      44915,
+      45073,
+      49138,
+      49199,
+      49219,
+      49882,
+      50163,
+      52710,
+      52715,
+      56069,
+      56227,
+      57172,
+      58935,
+      60861,
+      64637,
+      69825,
     },
     [35] = {
-      16103,  -- Test Enchant Boots Stamina
-      18904,  -- Zorbin's Ultra-Shrinker
-      24269,  -- Heavy Netherweave Net
-      24501,  -- Gordawg's Boulder
-      35121,  -- Wolf Bait
-      39158,  -- Quetz'lun's Hexxing Stick
-      41505,  -- Thorim's Charm of Earth
-      41509,  -- Frostweave Net
-      44890,  -- To'kini's Blowgun
-      49028,  -- Nitro-Potassium Bananas
-      54442,  -- Embersilk Net
-      56576,  -- Orb of Suggestion
+      16103,
+      18904,
+      24269,
+      24501,
+      35121,
+      39158,
+      41505,
+      41509,
+      44890,
+      49028,
+      54442,
+      56576,
     },
     [40] = {
-      996,    -- Ring of Righteous Flame (TEST)
-      1258,   -- Bind On Use Test Item
-      2012,   -- Deprecated Phylactery of Rot
-      4945,   -- Faintly Glowing Skull
-      8688,   -- Bind On Acquire Test Item
-      24420,  -- Unique Equippable Test Item
-      28767,  -- The Decapitator
-      33581,  -- Vrykul Insult
-      34255,  -- Razorthorn Flayer Gland
-      37438,  -- Rod of Compulsion
-      38332,  -- Modified Mojo
-      38380,  -- Zul'Drak Rat
-      39615,  -- Crusader Parachute
-      44114,  -- Old Spices
-      44222,  -- Dart Gun
-      44228,  -- Baby Spice
-      44804,  -- Indalamar's Debuffer
-      44812,  -- Turkey Shooter
-      44832,  -- Squirt Gun [PH]
-      50430,  -- Scraps of Rotting Meat
-      52490,  -- Stardust
-      53794,  -- Rendel's Bridle
-      55165,  -- Enchanted Sea Snack
-      56169,  -- Breathstone
-      56847,  -- Chelsea's Nightmare
-      60490,  -- The Axe of Earthly Sundering
-      60808,  -- Mutant Bush Chicken Cage
-      65162,  -- Emergency Pool Pony
-      65357,  -- Rainbow Generator
-      69826,  -- Glacial Grenade
-      69832,  -- Burd Sticker
-      206272, -- Holy Hand Grenade
+      996,
+      1258,
+      2012,
+      4945,
+      8688,
+      24420,
+      28767,
+      33581,
+      34255,
+      37438,
+      38332,
+      38380,
+      39615,
+      44114,
+      44222,
+      44228,
+      44804,
+      44812,
+      44832,
+      50430,
+      52490,
+      53794,
+      55165,
+      56169,
+      56847,
+      60490,
+      60808,
+      65162,
+      65357,
+      69826,
+      69832,
+      206272,
     },
     [45] = {
-      23836,  -- Goblin Rocket Launcher
-      28369,  -- Battery Recharging Blaster
-      32698,  -- Wrangling Rope
-      34691,  -- Arcane Binder
-      34812,  -- Crafty's Ultra-Advanced Proto-Typical Shortening Blaster
-      35352,  -- Sage's Lightning Rod
-      35485,  -- Goblin Rocket Launcher [PH]
-      35499,  -- Ninja Grenade [PH]
-      49647,  -- Drum of the Soothed Earth
-      52059,  -- Murloc Leash
-      52833,  -- Modified Soul Orb
-      62794,  -- Licensed Proton Accelerator Cannon
-      64445,  -- Banshee Mirror
+      23836,
+      28369,
+      32698,
+      34691,
+      34812,
+      35352,
+      35485,
+      35499,
+      49647,
+      52059,
+      52833,
+      62794,
+      64445,
     },
     [60] = {
-      32825,  -- Soul Cannon
-      34111,  -- Trained Rock Falcon
-      34121,  -- Trained Rock Falcon
-      37877,  -- Silver Feather
-      37887,  -- Seeds of Nature's Wrath
-      49700,  -- SFG
-      50851,  -- Pulsing Life Crystal
-      52043,  -- Bootzooka
+      32825,
+      34111,
+      34121,
+      37877,
+      37887,
+      49700,
+      50851,
+      52043,
     },
     [70] = {
-      41265,  -- Eyesore Blaster
+      41265,
     },
     [80] = {
-      28131,  -- Reaver Buster Launcher
-      35278,  -- Reinforced Net
-      35506,  -- Raelorasz's Spear
-      42769,  -- Spear of Hodir
-      49596,  -- Cryomatic 16
-      50031,  -- Tomusa's Hook
-      62775,  -- Barbed Fleshhook
-      63092,  -- Wyrmhunter Hooks
-      63104,  -- Elemental Nullifier
-      63393,  -- Shoulder-Mounted Drake-Dropper
+      28131,
+      35278,
+      35506,
+      42769,
+      49596,
+      50031,
+      62775,
+      63092,
+      63104,
+      63393,
     },
     [100] = {
-      17162,  -- Eric Test Item A
-      23715,  -- Permanent Lung Juice Cocktail
-      23718,  -- Permanent Ground Scorpok Assay
-      23719,  -- Permanent Cerebral Cortex Compound
-      23721,  -- Permanent Gizzard Gum
-      23722,  -- Permanent R.O.I.D.S.
-      28025,  -- Video Mount
-      29877,  -- Indalamar's Super Hot
-      30292,  -- My Little Friend
-      33119,  -- Malister's Frost Wand
-      34151,  -- Player, Draenei/Tauren
-      34152,  -- Player, Dwarf/Orc
-      34153,  -- Player, Gnome/Blood Elf
-      34154,  -- Player, Human/Undead
-      34155,  -- Player, Troll/Night Elf
-      41058,  -- Hyldnir Harpoon
-      44212,  -- SGM-3
+      17162,
+      23715,
+      23718,
+      23719,
+      23721,
+      23722,
+      28025,
+      29877,
+      30292,
+      33119,
+      34151,
+      34152,
+      34153,
+      34154,
+      34155,
+      41058,
+      44212,
     },
     [150] = {
-      46954,  -- Flaming Spears
+      46954,
     },
-    -- [50000] = {
-    --   5418,   -- Weapon of Mass Destruction (test)
-    --   28261,  -- Video Invis
-    --   29025,  -- [UNUSED]Triangulation Device
-    --   34026,  -- Feathered Charm
-    -- },
   }
 else
   HarmItems = {
     [2] = {
-      168948, -- Dried Kelp
-      194718, -- Premium Salamander Feed
+      168948,
+      194718,
     },
     [3] = {
-      42732,  -- Everfrost Razor
-      200469, -- Khadgar's Disenchanting Rod
+      42732,
+      200469,
     },
     [4] = {
-      129055, -- Shoe Shine Kit
+      129055,
     },
     [5] = {
-      8149,   -- Voodoo Charm
-      15826,  -- Curative Animal Salve
-      17117,  -- Rat Catcher's Flute
-      22259,  -- Unbestowed Friendship Bracelet
-      22432,  -- Devilsaur Barb
-      23485,  -- Empty Birdcage
-      23659,  -- Fel-Tainted Morsels
-      33310,  -- The Sergeant's Machete
-      33342,  -- The Brave's Machete
-      33554,  -- Grick's Bonesaw
-      33563,  -- Forsaken Banner
-      33806,  -- Runeseeking Pick
-      34954,  -- Torp's Kodo Snaffle
-      34973,  -- Re-Cursive Transmatter Injection
-      35116,  -- The Ultrasonic Screwdriver
-      35401,  -- The Greatmother's Soulcatcher
-      35736,  -- Bounty Hunter's Cage
-      36771,  -- Sturdy Crates
-      36786,  -- Bark of the Walkers
-      36956,  -- Liquid Fire of Elune
-      37045,  -- Kilian's Camera
-      37125,  -- Rokar's Camera
-      37187,  -- Container of Rats
-      37202,  -- Onslaught Riding Crop
-      37568,  -- Renewing Tourniquet
-      37576,  -- Renewing Bandage
-      38330,  -- Crusader's Bandage
-      38467,  -- Softknuckle Poker
-      38627,  -- Mammoth Harness
-      38676,  -- Whisker of Har'koa
-      38731,  -- Ahunae's Knife
-      40587,  -- Darkmender's Tincture
-      45001,  -- Medicated Salve
-      45080,  -- Large Femur
-      49948,  -- Calder's Bonesaw
-      50742,  -- Tara's Tar Scraper
-      50746,  -- Tara's Tar Scraper
-      52014,  -- Herb-Soaked Bandages
-      52271,  -- Northwatch Manacles
-      52712,  -- Remote Control Fireworks
-      53120,  -- Bottled Bileberry Brew
-      56837,  -- Sturdy Manacles
-      58502,  -- Explosive Bonding Compound
-      58885,  -- Rockslide Reagent
-      58955,  -- Razgar's Fillet Knife
-      58965,  -- Deepvein's Patch Kit
-      61302,  -- Light-Touched Blades
-      63150,  -- Shovel
-      63427,  -- Worgsaw
-      65667,  -- Shovel of Mercy
-      67232,  -- Sullah's Pygmy Pen
-      71978,  -- Darkmoon Bandage
-      72110,  -- Battered Wrench
-      79021,  -- Ken-Ken's Mask
-      79057,  -- Ken-Ken's Mask
-      79102,  -- Green Cabbage Seeds
-      79819,  -- Dit Da Jow
-      79932,  -- Qu Mo Mask
-      80302,  -- EZ-Gro Green Cabbage Seeds
-      80590,  -- Juicycrunch Carrot Seeds
-      80591,  -- Scallion Seeds
-      80592,  -- Mogu Pumpkin Seeds
-      80593,  -- Red Blossom Leek Seeds
-      80594,  -- Pink Turnip Seeds
-      80595,  -- White Turnip Seeds
-      85215,  -- Snakeroot Seed
-      85216,  -- Enigma Seed
-      85217,  -- Magebulb Seed
-      85219,  -- Ominous Seed
-      85267,  -- Autumn Blossom Sapling
-      85268,  -- Spring Blossom Sapling
-      85269,  -- Winter Blossom Sapling
-      89197,  -- Windshear Cactus Seed
-      89202,  -- Raptorleaf Seed
-      89233,  -- Songbell Seed
-      89326,  -- Witchberry Seeds
-      89328,  -- Jade Squash Seeds
-      89329,  -- Striped Melon Seeds
-      89880,  -- Dented Shovel
-      91806,  -- Unstable Portal Shard
-      114835, -- Rooby Reat
-      133065, -- Tony Mourdain's Cleaver
-      136605, -- Solendra's Compassion
-      137299, -- Nightborne Spellblade
-      139463, -- Felbat Toxin Salve
-      142065, -- Dusk Lily Sigil
-      142262, -- Electrified Key
-      143597, -- Fruit of the Arcan'dor
-      143773, -- Contagion Counteragent
-      150759, -- Restorative Balm
-      151563, -- Hallowed Prayer Effigy
-      151570, -- Lightbound Crystal
-      151624, -- Y'mera's Arcanocrystal
-      152472, -- Chieftain's Salve
-      152630, -- Ranah's Watering Can
-      152971, -- Talisman of the Prophet
-      152995, -- Sacred Stone
-      153049, -- Scroll of Purging
-      153112, -- Scroll of Purging
-      153496, -- Tasty Treats
-      153513, -- Cleansing Tonic
-      156518, -- Lucille's Sewing Needle
-      156532, -- Inquisitor's Regalia
-      157771, -- Holy Water
-      158678, -- Antivenom
-      159470, -- Faithless Scimitar
-      159782, -- Milk Pail
-      160045, -- Antidote Salve
-      160429, -- Rope and Hook
-      160433, -- Bandages
-      160559, -- Scroll of Purification
-      160561, -- Goldfield's Knife
-      160571, -- Lucille's Sewing Needle
-      160585, -- Soulcaller Scroll
-      161247, -- Marshal's Regalia
-      162450, -- Portal Orb
-      162589, -- Alexxi's Foolproof Remedy
-      163607, -- Lucille's Sewing Needle
-      163720, -- Mildenhall Growth Formula
-      163740, -- Drust Ritual Knife
-      166972, -- Emergency Powerpack
-      166973, -- Emergency Repair Kit
-      167041, -- Coiled Current Culler
-      168410, -- First Aid Kit
-      169653, -- Potion of Mental Clarity
-      172020, -- Battered Weapon
-      173013, -- Bag of Faerie Dust
-      173148, -- Steel Cleaver
-      174197, -- Loremaster's Notebook
-      174326, -- Rough Burlap Bandages
-      177817, -- Voodoo Powder
-      180613, -- Fragile Humility Scroll
-      181364, -- Cluster of Seeds
-      183689, -- Crusader's Dressing
-      183698, -- Torturer's Key
-      183797, -- Crusader's Dressing
-      184622, -- Stygian Hammer
-      186445, -- Mikanikos' Restorative Contraption
-      186448, -- Mikanikos' Restorative Contraption
-      186695, -- Lovely Pet Bandage
-      187504, -- Mikanikos' Restorative Contraption
-      192467, -- Bandages
-      192795, -- Rejuvenating Draught
-      194052, -- Forlorn Funeral Pall
-      194434, -- Pungent Salve
-      197805, -- Suspicious Persons Scanner
-      202874, -- Healing Draught
-      208124, -- The Dreamer's Essence
-      208738, -- Ephemeral Pear
-      208985, -- Silly Hat
-      213539, -- Nebb's Poultice
-      215145, -- Remembrance Stone
-      216687, -- Cobbled Together Bandage
-      217159, -- Nebb's Improved Poultice
-      219385, -- Antiparalytic Serum
-      224799, -- Nizrek's potion
+      8149,
+      15826,
+      17117,
+      22259,
+      22432,
+      23485,
+      23659,
+      33310,
+      33342,
+      33554,
+      33563,
+      33806,
+      34954,
+      34973,
+      35116,
+      35401,
+      35736,
+      36771,
+      36786,
+      36956,
+      37045,
+      37125,
+      37187,
+      37202,
+      37568,
+      37576,
+      38330,
+      38467,
+      38627,
+      38676,
+      38731,
+      40587,
+      45001,
+      45080,
+      49948,
+      50742,
+      50746,
+      52014,
+      52271,
+      52712,
+      53120,
+      56837,
+      58502,
+      58885,
+      58955,
+      58965,
+      61302,
+      63150,
+      63427,
+      65667,
+      67232,
+      71978,
+      72110,
+      79021,
+      79057,
+      79102,
+      79819,
+      79932,
+      80302,
+      80590,
+      80591,
+      80592,
+      80593,
+      80594,
+      80595,
+      85215,
+      85216,
+      85217,
+      85219,
+      85267,
+      85268,
+      85269,
+      89197,
+      89202,
+      89233,
+      89326,
+      89328,
+      89329,
+      89880,
+      91806,
+      114835,
+      133065,
+      136605,
+      137299,
+      139463,
+      142065,
+      142262,
+      143597,
+      143773,
+      150759,
+      151563,
+      151570,
+      151624,
+      152472,
+      152630,
+      152971,
+      152995,
+      153049,
+      153112,
+      153496,
+      153513,
+      156518,
+      156532,
+      157771,
+      158678,
+      159470,
+      159782,
+      160045,
+      160429,
+      160433,
+      160559,
+      160561,
+      160571,
+      160585,
+      161247,
+      162450,
+      162589,
+      163607,
+      163720,
+      163740,
+      166972,
+      166973,
+      167041,
+      168410,
+      169653,
+      172020,
+      173013,
+      173148,
+      174197,
+      174326,
+      177817,
+      180613,
+      181364,
+      183689,
+      183698,
+      183797,
+      184622,
+      186445,
+      186448,
+      186695,
+      187504,
+      192467,
+      192795,
+      194052,
+      194434,
+      197805,
+      202874,
+      208124,
+      208738,
+      208985,
+      213539,
+      215145,
+      216687,
+      217159,
+      219385,
+      224799,
     },
     [6] = {
-      200868, -- Integrated Primal Fire
-      206964, -- Paracausal Fragment of Doomhammer
-      207024, -- Paracausal Fragment of Shalamayne
-      207165, -- Bandolier of Twisted Blades
-      207783, -- Cruel Dreamcarver
-      212449, -- Sikran's Endless Arsenal
-      219915, -- Foul Behemoth's Chelicera
+      200868,
+      206964,
+      207024,
+      207165,
+      207783,
+      212449,
+      219915,
     },
     [6] = {
-      164766, -- Iwen's Enchanting Rod
-      219525, -- Globe of Nourishment
+      164766,
+      219525,
     },
     [7] = {
-      61323,  -- Ruby Seeds
-      62899,  -- Enchanted Imp Sack
-      63350,  -- Razor-Sharp Scorpid Barb
-      153249, -- Y'mera's Attuning Crystal
+      61323,
+      62899,
+      63350,
+      153249,
     },
     [8] = {
-      33278,  -- Burning Torch
-      34368,  -- Attuned Crystal Cores
-      35943,  -- Jeremiah's Tools
-      37932,  -- Miner's Lantern
-      56821,  -- Oil Extrusion Pump
-      82311,  -- Zouchin Rations
-      128776, -- Red Wooden Sled
-      152730, -- Sumber's Totem
-      178751, -- Spare Meat Hook
-      178901, -- Vineseed
+      33278,
+      34368,
+      35943,
+      37932,
+      56821,
+      82311,
+      128776,
+      152730,
+      178751,
+      178901,
     },
     [9] = {
-      212453, -- Skyterror's Corrosive Organ
+      212453,
     },
     [10] = {
-      9606,   -- Treant Muisek Vessel
-      9618,   -- Beast Muisek Vessel
-      9619,   -- Hippogryph Muisek Vessel
-      9620,   -- Faerie Dragon Muisek Vessel
-      9621,   -- Mountain Giant Muisek Vessel
-      10699,  -- Yeh'kinya's Bramble
-      17626,  -- Frostwolf Muzzle
-      17689,  -- Stormpike Training Collar
-      22962,  -- Inoculating Crystal
-      28547,  -- Elemental Power Extractor
-      30656,  -- Protovoltaic Magneto Collector
-      32321,  -- Sparrowhawk Net
-      33418,  -- Tillinghast's Plague Canister
-      34083,  -- Awakening Rod
-      35293,  -- Cenarion Horn
-      36859,  -- Snow of Eternal Slumber
-      37307,  -- Purified Ashes of Vordrassil
-      38697,  -- Jungle Punch Sample
-      40551,  -- Gore Bladder
-      41988,  -- Telluric Poultice
-      42164,  -- Hodir's Horn
-      43059,  -- Drakuru's Last Wish
-      44576,  -- Bright Flare
-      47033,  -- Light-Blessed Relic
-      50131,  -- Snagglebolt's Air Analyzer
-      52709,  -- Gnomish Playback Device
-      52819,  -- Frostgale Crystal
-      53009,  -- Juniper Berries
-      54215,  -- Vol'jin's War Drums
-      54462,  -- Moanah's Baitstick
-      54463,  -- Flameseer's Staff
-      56012,  -- Stone Knife of Sealing
-      56222,  -- Runes of Return
-      56794,  -- Subjugator Devo's Whip
-      58167,  -- Spirit Totem
-      58200,  -- Techno-Grenade
-      58203,  -- Paintinator
-      60382,  -- Mylra's Knife
-      60870,  -- Barrel of Explosive Ale
-      62057,  -- Teleport Beacon
-      62326,  -- Heavy Manacles
-      62541,  -- Heavy Manacles
-      64312,  -- Totem of Freedom
-      67249,  -- Viewpoint Equalizer
-      68679,  -- Goblin Gas Tank
-      69240,  -- Enchanted Salve
-      78947,  -- Silken Rope
-      79884,  -- Bucket of Slicky Water
-      80220,  -- Forest Remedy
-      81177,  -- Pandaren Healing Draught
-      82381,  -- Yak's Milk Flask
-      86536,  -- Wu Kao Dart of Lethargy
-      90067,  -- B. F. F. Necklace
-      106958, -- Winterwasp Antidote
-      106987, -- Sigil of Karabor
-      107656, -- Kaz's Disturbing Crate
-      112321, -- Enchanted Dust
-      118418, -- Mug of Rousing Coffee
-      119440, -- Training Shoes
-      124100, -- Moonwater Vial
-      129190, -- Rope of Friendship
-      132877, -- Eye of Azzorok
-      136386, -- Bloodstone
-      139584, -- Sticky Bombs
-      152278, -- Cracked Wand
-      153537, -- Animate Sphere
-      153565, -- Shackles
-      156549, -- Writ of Sacrifice
-      158190, -- Target Marker
-      158907, -- Moonstone Pendant
-      158908, -- Moonstone Weapon
-      166784, -- Narassin's Soul Gem
-      166785, -- Detoxified Blight Grenade
-      168053, -- Unusually Wise Hermit Crab
-      168811, -- Wand of Absorption
-      169860, -- Tiny Dapper Hat
-      169943, -- Little Princess Cap
-      169944, -- Minuscule Fez
-      170161, -- Unusually Wise Hermit Crab
-      172955, -- Gormherd Branch
-      173870, -- Fading Glimmerdust
-      174040, -- Chains of Regret
-      174323, -- Torch
-      175063, -- Aqir Egg Cluster
-      184292, -- Ancient Elethium Coin
-      184314, -- Broker Device
-      187943, -- Fae Net
-      193917, -- Rejuvenating Draught
-      202096, -- Armaments of the Scale
-      202112, -- Crystal Shattering Armaments
-      202271, -- Pouch of Gold Coins
-      202714, -- M.U.S.T
-      205045, -- B.B.F. Fist
-      205276, -- Deepflayer Lure
-      207632, -- Dream-Attuned Crystal
-      219469, -- Fog Beast Tracker
-      223322, -- Hannan's Scythe
+      9606,
+      9618,
+      9619,
+      9620,
+      9621,
+      10699,
+      17626,
+      17689,
+      22962,
+      28547,
+      30656,
+      32321,
+      33418,
+      34083,
+      35293,
+      36859,
+      37307,
+      38697,
+      40551,
+      41988,
+      42164,
+      43059,
+      44576,
+      47033,
+      50131,
+      52709,
+      52819,
+      53009,
+      54215,
+      54462,
+      54463,
+      56012,
+      56222,
+      56794,
+      58167,
+      58200,
+      58203,
+      60382,
+      60870,
+      62057,
+      62326,
+      62541,
+      64312,
+      67249,
+      68679,
+      69240,
+      78947,
+      79884,
+      80220,
+      81177,
+      82381,
+      86536,
+      90067,
+      106958,
+      106987,
+      107656,
+      112321,
+      118418,
+      119440,
+      124100,
+      129190,
+      132877,
+      136386,
+      139584,
+      152278,
+      153537,
+      153565,
+      156549,
+      158190,
+      158907,
+      158908,
+      166784,
+      166785,
+      168053,
+      168811,
+      169860,
+      169943,
+      169944,
+      170161,
+      172955,
+      173870,
+      174040,
+      174323,
+      175063,
+      184292,
+      184314,
+      187943,
+      193917,
+      202096,
+      202112,
+      202271,
+      202714,
+      205045,
+      205276,
+      207632,
+      219469,
+      223322,
     },
     [12] = {
-      208068, -- Rotten Delicious
+      208068,
     },
     [15] = {
-      30651,  -- Dertrok's First Wand
-      30652,  -- Dertrok's Second Wand
-      30653,  -- Dertrok's Third Wand
-      30654,  -- Dertrok's Fourth Wand
-      31129,  -- Blackwhelp Net
-      32907,  -- Wolpertinger Net
-      33069,  -- Sturdy Rope
-      33621,  -- Plague Spray
-      36764,  -- Shard of the Earth
-      38573,  -- RJR Rifle
-      39268,  -- Medallion of Mam'toth
-      42480,  -- Ebon Blade Banner
-      44959,  -- Soothing Totem
-      46722,  -- Grol'dom Net
-      50741,  -- Vile Fumigator's Mask
-      52481,  -- Blastshadow's Soulstone
-      53101,  -- Tessina's Wisp Call
-      53104,  -- Tessina's Hippogryph Call
-      53105,  -- Tessina's Treant Call
-      54455,  -- Paint Bomb
-      56184,  -- Duarn's Net
-      58169,  -- Elementium Grapple Line
-      58966,  -- Jesana's Faerie Dragon Call
-      58967,  -- Jesana's Giant Call
-      79027,  -- Saltback Meat
-      115475, -- Vial of Untested Serum
-      115533, -- Vial of Refined Serum
-      152395, -- Counter Spell Charm
-      152613, -- Sar'jun's Torch
-      153024, -- Scroll of Combustion
-      158935, -- Depleted Soul Shard
-      161333, -- Ultra-Safe Electrified Alpaca Lasso
-      165723, -- Embiggifier Core
-      165762, -- Embiggifier Core
-      165815, -- Tranquilizer Dart
-      170557, -- Re-Sizer v9.0.1
-      173691, -- Anima Drainer
-      178051, -- Re-Sizer v9.0.1
-      179359, -- Sinstone Fragment
-      179921, -- Hydra Gutter
-      179978, -- Infused Animacones
-      179983, -- Infused Animacones
-      186089, -- Niya's Staff
-      186102, -- Lady Moonberry's Wand
-      186199, -- Lady Moonberry's Wand
-      186569, -- Angry Needler Nest
-      188252, -- Chains of Domination
-      189384, -- Ornithological Medical Kit
-      193064, -- Smoke Diffuser
-      197928, -- Captivating Cap
-      219322, -- Malodorous Philter
-      219323, -- Gelatinous Unguent
-      219324, -- Roiling Elixir
-      224194, -- Fashion Frenzy Ribbon
+      30651,
+      30652,
+      30653,
+      30654,
+      31129,
+      32907,
+      33069,
+      33621,
+      36764,
+      38573,
+      39268,
+      42480,
+      44959,
+      46722,
+      50741,
+      52481,
+      53101,
+      53104,
+      53105,
+      54455,
+      56184,
+      58169,
+      58966,
+      58967,
+      79027,
+      115475,
+      115533,
+      152395,
+      152613,
+      153024,
+      158935,
+      161333,
+      165723,
+      165762,
+      165815,
+      170557,
+      173691,
+      178051,
+      179359,
+      179921,
+      179978,
+      179983,
+      186089,
+      186102,
+      186199,
+      186569,
+      188252,
+      189384,
+      193064,
+      197928,
+      219322,
+      219323,
+      219324,
+      224194,
     },
     [20] = {
-      1191,   -- Bag of Marbles
-      4388,   -- Discombobulator Ray
-      10645,  -- Gnomish Death Ray
-      13892,  -- Kodo Kombobulator
-      17757,  -- Amulet of Spirits
-      22048,  -- Lord Valthalak's Amulet
-      22473,  -- Antheol's Disciplinary Rod
-      22783,  -- Sunwell Blade
-      22784,  -- Sunwell Orb
-      23394,  -- Healing Salve
-      23693,  -- Carinda's Scroll of Retribution
-      29513,  -- Staff of the Dreghood Elders
-      29817,  -- Talbuk Tagger
-      29818,  -- Energy Field Modulator
-      30175,  -- Gor'drek's Ointment
-      30259,  -- Voren'thal's Presence
-      31518,  -- Exorcism Feather
-      31678,  -- Mental Interference Rod
-      33088,  -- Brogg's Totem
-      33796,  -- Rune of Command
-      34127,  -- Tasty Reef Fish
-      34257,  -- Fel Siphon
-      34711,  -- Core of Malice
-      34869,  -- Warsong Banner
-      36796,  -- Gavrock's Runebreaker
-      36827,  -- Blood Gem
-      36835,  -- Unholy Gem
-      36847,  -- Frost Gem
-      37708,  -- Stick
-      39157,  -- Scepter of Suggestion
-      39206,  -- Scepter of Empowerment
-      39238,  -- Scepter of Command
-      39577,  -- Rejek's Blade
-      39651,  -- Venture Co. Explosives
-      39664,  -- Scepter of Domination
-      40397,  -- Lifeblood Gem
-      42624,  -- Battered Storm Hammer
-      42894,  -- Horn of Elemental Fury
-      43206,  -- War Horn of Acherus
-      43315,  -- Sigil of the Ebon Blade
-      44889,  -- Blessed Herb Bundle
-      44975,  -- Orb of Elune
-      46363,  -- Lifebringer Sapling
-      48104,  -- The Refleshifier
-      49202,  -- Black Gunpowder Keg
-      52044,  -- Bilgewater Cartel Promotional Delicacy Morsels
-      52073,  -- Bramblestaff
-      52484,  -- Kaja'Cola Zero-One
-      52566,  -- Motivate-a-Tron
-      53107,  -- Flameseer's Staff
-      55141,  -- Spiralung
-      55158,  -- Fake Treasure
-      55230,  -- Soul Stick
-      56798,  -- Jin'Zil's Voodoo Stick
-      57920,  -- Revantusk War Drums
-      58177,  -- Earthen Ring Proclamation
-      63079,  -- Titanium Shackles
-      63426,  -- Lethality Analyzer
-      67241,  -- Sullah's Camel Harness
-      68606,  -- Murloc Leash
-      71085,  -- Runestaff of Nordrassil
-      77475,  -- Stack of Mantras
-      80074,  -- Celestial Jade
-      85884,  -- Sonic Emitter
-      87558,  -- Ella's Brew
-      87763,  -- Ella's Brew
-      91902,  -- Universal Remote
-      93180,  -- Re-Configured Remote
-      93751,  -- Blessed Torch
-      93806,  -- Resonance Siphon
-      94123,  -- Attuned Crystal
-      102464, -- Black Ash
-      103786, -- \"Dapper Gentleman\" Costume
-      103789, -- \"Little Princess\" Costume
-      103795, -- \"Dread Pirate\" Costume
-      103797, -- Big Pink Bow
-      114967, -- Torch
-      116172, -- Perky Blaster
-      116810, -- \"Mad Alchemist\" Costume
-      116811, -- \"Lil' Starlet\" Costume
-      116812, -- \"Yipp-Saron\" Costume
-      118414, -- Awesomefish
-      118415, -- Grieferfish
-      118511, -- Tyfish
-      118905, -- Sinister Spores
-      124506, -- Vial of Fel Cleansing
-      127707, -- Indestructible Bone
-      128634, -- Mysterious Brew
-      128650, -- \"Merry Munchkin\" Costume
-      130260, -- Thaedris's Elixir
-      131760, -- Cleansing Ritual Focus
-      133647, -- Gift of Radiance
-      134119, -- Overloaded Collar
-      134824, -- \"Sir Pugsington\" Costume
-      134860, -- Peddlefeet's Buffing Creme
-      137538, -- Orb of Torment
-      142260, -- Arcane Nullifier
-      142494, -- Purple Blossom
-      142495, -- Fake Teeth
-      142496, -- Dirty Spoon
-      142497, -- Tiny Pack
-      151135, -- Stein of Grog
-      151763, -- Crab Trap
-      152590, -- Wicker Charm
-      153350, -- Repurposed Gilnean Staff
-      162631, -- Souvenir Tiki Tumbler
-      166230, -- Re-Discombobulator
-      167071, -- Mechano-Treat
-      167091, -- Maedin's Scroll
-      168122, -- NRG-100
-      168525, -- Poison Globule
-      169069, -- Wraps of Electrostatic Potential
-      173534, -- Gormherd Branch
-      174749, -- Bone Splinter
-      178940, -- Vashj's Signal
-      183105, -- Tormentor's Rod
-      184505, -- \"Adorable Ascended\" Costume
-      184506, -- \"Flying Faerie\" Costume
-      186094, -- Siphoning Device
-      187708, -- Broken Helm
-      187816, -- Irresistible Goop
-      187839, -- Tonal Jammer
-      188002, -- Broken Helm
-      188697, -- Kinematic Micro-Life Recalibrator
-      189449, -- Jiro Scan
-      189479, -- Chromatic Rosid
-      189561, -- Tame Prime: Orixal
-      189572, -- Tame Prime: Hadeon the Stonebreaker
-      189573, -- Tame Prime: Garudeon
-      191408, -- Explosive Pie
-      191682, -- Explosive Pie
-      191854, -- Briny Seawater
-      191865, -- Bottle of Briny Seawater
-      192477, -- [PH] Primalist Keystone
-      192743, -- Wild Bushfruit
-      194447, -- Totem of Respite
-      198355, -- Tyrhold Conduit
-      202613, -- Zaqali Chaos Grapnel
-      202875, -- Snail Lasso
-      203383, -- Notes on Dragonkin Equality
-      203390, -- Maldra's Ring of Elemental Binding
-      203706, -- Hurricane Scepter
-      205980, -- Snail Lasso
-      208884, -- Root Restoration Fruit
-      211535, -- Scroll of Shattering
-      229413, -- \"Dogg-Saron\" Costume
+      1191,
+      4388,
+      10645,
+      13892,
+      17757,
+      22048,
+      22473,
+      22783,
+      22784,
+      23394,
+      23693,
+      29513,
+      29817,
+      29818,
+      30175,
+      30259,
+      31518,
+      31678,
+      33088,
+      33796,
+      34127,
+      34257,
+      34711,
+      34869,
+      36796,
+      36827,
+      36835,
+      36847,
+      37708,
+      39157,
+      39206,
+      39238,
+      39577,
+      39651,
+      39664,
+      40397,
+      42624,
+      42894,
+      43206,
+      43315,
+      44889,
+      44975,
+      46363,
+      48104,
+      49202,
+      52044,
+      52073,
+      52484,
+      52566,
+      53107,
+      55141,
+      55158,
+      55230,
+      56798,
+      57920,
+      58177,
+      63079,
+      63426,
+      67241,
+      68606,
+      71085,
+      77475,
+      80074,
+      85884,
+      87558,
+      87763,
+      91902,
+      93180,
+      93751,
+      93806,
+      94123,
+      102464,
+      103786,
+      103789,
+      103795,
+      103797,
+      114967,
+      116172,
+      116810,
+      116811,
+      116812,
+      118414,
+      118415,
+      118511,
+      118905,
+      124506,
+      127707,
+      128634,
+      128650,
+      130260,
+      131760,
+      133647,
+      134119,
+      134824,
+      134860,
+      137538,
+      142260,
+      142494,
+      142495,
+      142496,
+      142497,
+      151135,
+      151763,
+      152590,
+      153350,
+      162631,
+      166230,
+      167071,
+      167091,
+      168122,
+      168525,
+      169069,
+      173534,
+      174749,
+      178940,
+      183105,
+      184505,
+      184506,
+      186094,
+      187708,
+      187816,
+      187839,
+      188002,
+      188697,
+      189449,
+      189479,
+      189561,
+      189572,
+      189573,
+      191408,
+      191682,
+      191854,
+      191865,
+      192477,
+      192743,
+      194447,
+      198355,
+      202613,
+      202875,
+      203383,
+      203390,
+      203706,
+      205980,
+      208884,
+      211535,
+      229413,
     },
     [25] = {
-      13289,  -- Egan's Blaster
-      24268,  -- Netherweave Net
-      31463,  -- Zezzak's Shard
-      32408,  -- Naj'entus Spine
-      34979,  -- Pouch of Crushed Bloodspore
-      46885,  -- Weighted Net
-      49649,  -- Impaling Spine
-      50307,  -- Infernal Spear
-      55049,  -- Fang of Goldrinn
-      55050,  -- Fang of Lo'Gosh
-      74771,  -- Staff of Pei-Zhi
-      86567,  -- Yaungol Wind Chime
-      104298, -- Ordon Death Chime
-      117013, -- Wand of Lightning Shield
-      117015, -- Wand of Mana Stealing
-      153012, -- Poisoned Mojo Flask
-      170540, -- Ravenous Anima Cell
-      195519, -- Kharnalex, The First Light
-      198088, -- Darkmoon Deck: Dance
-      198478, -- Darkmoon Deck Box: Dance
-      202855, -- Maldra's Ring of Elemental Binding
-      204274, -- Ancient Memories
-      204808, -- Empowered Temporal Gossamer
-      206448, -- Fyr'alath the Dreamrender
-      208846, -- Restored Dreamleaf
-      209349, -- Lydiara's Notes on Rune Reagents
-      210010, -- Erden's Notes on Symbiotic Spores
-      210011, -- Shalasar's Notes on Sophic Magic
-      210199, -- Tattered Dreamleaf
-      210881, -- Cunning Charm
-      228996, -- Relic of Crystal Connections
+      13289,
+      24268,
+      31463,
+      32408,
+      34979,
+      46885,
+      49649,
+      50307,
+      55049,
+      55050,
+      74771,
+      86567,
+      104298,
+      117013,
+      117015,
+      153012,
+      170540,
+      195519,
+      198088,
+      198478,
+      202855,
+      204274,
+      204808,
+      206448,
+      208846,
+      209349,
+      210010,
+      210011,
+      210199,
+      210881,
+      228996,
     },
     [30] = {
-      835,    -- Large Rope Net
-      1399,   -- Magic Candle
-      1434,   -- Glowing Wax Stick
-      4479,   -- Burning Charm
-      4480,   -- Thundering Charm
-      4481,   -- Cresting Charm
-      4941,   -- Really Sticky Glue
-      5079,   -- Cold Basilisk Eye
-      5457,   -- Severed Voodoo Claw
-      6436,   -- Burning Gem
-      7734,   -- Six Demon Bag
-      9328,   -- Super Snapper FX
-      10716,  -- Gnomish Shrink Ray
-      10720,  -- Gnomish Net-o-Matic Projector
-      11522,  -- Silver Totem of Aquementas
-      11565,  -- Crystal Yield
-      12288,  -- Encased Corrupt Ooze
-      12646,  -- Infus Emerald
-      12647,  -- Felhas Ruby
-      13213,  -- Smolderweb's Eye
-      13514,  -- Wail of the Banshee
-      17202,  -- Snowball
-      17310,  -- Aspect of Neptulon
-      21038,  -- Hardpacked Snowball
-      21713,  -- Elune's Candle
-      22200,  -- Silver Shafted Arrow
-      22218,  -- Handful of Rose Petals
-      23337,  -- Cenarion Antidote
-      23417,  -- Sanctified Crystal
-      23835,  -- Gnomish Poultryizer
-      23995,  -- Murloc Tagger
-      30811,  -- Scroll of Demonic Unbanishing
-      30854,  -- Book of Fel Names
-      31403,  -- Sablemane's Sleeping Powder
-      31809,  -- Evergrove Wand
-      31828,  -- Ritual Prayer Beads
-      32680,  -- Booterang
-      32960,  -- Elekk Dispersion Ray
-      33108,  -- Ooze Buster
-      33606,  -- Lurielle's Pendant
-      33607,  -- Enchanted Ice Core
-      33865,  -- Amani Hex Stick
-      34068,  -- Weighted Jack-o'-Lantern
-      34191,  -- Handful of Snowflakes
-      34598,  -- The King's Empty Conch
-      34684,  -- Handful of Summer Petals
-      35557,  -- Huge Snowball
-      36732,  -- Potent Explosive Charges
-      38515,  -- Tangled Skein Thrower
-      40354,  -- Monster Slayer's Kit
-      40686,  -- U.D.E.D.
-      40917,  -- Lord-Commander's Nullifier
-      41121,  -- Gnomish Lightning Generator
-      42774,  -- Arngrim's Tooth
-      43166,  -- The Bone Witch's Amulet
-      43663,  -- Stormbound Tome
-      44246,  -- Orb of Illusion
-      44653,  -- Volatile Acid
-      44915,  -- Elune's Candle
-      45073,  -- Spring Flowers
-      49138,  -- Bottle of Leeches
-      49199,  -- Infernal Power Core
-      49882,  -- Soothing Seeds
-      50163,  -- Lovely Rose
-      52710,  -- Enchanted Conch
-      52715,  -- Butcherbot Control Gizmo
-      56069,  -- Alliance Weapon Crate
-      56227,  -- Enchanted Conch
-      57172,  -- Attuned Runestone of Binding
-      58935,  -- Gryphon Chow
-      60861,  -- Holy Thurible
-      64637,  -- Tanrir's Overcharged Totem
-      69825,  -- Essence Gatherer
-      80337,  -- Ken-Ken's Mask
-      85231,  -- Bag of Clams
-      86589,  -- Ai-Li's Skymirror
-      92019,  -- The Bilgewater Molotov
-      93159,  -- Enchanted Sleeping Dust
-      101677, -- Thunderlord Grapple
-      110490, -- Larry Bugged Item
-      110492, -- Flamewrought Jewel
-      114983, -- Sticky Grenade Launcher
-      116119, -- Ango'rosh Sorcerer Stone
-      116648, -- Manufactured Love Prism
-      116651, -- True Love Prism
-      117438, -- Gnomish Net Launcher
-      118179, -- Talbuk Lasso
-      118181, -- Clefthoof Lasso
-      118182, -- Wolf Lasso
-      118183, -- Riverbeast Lasso
-      118184, -- Elekk Lasso
-      118185, -- Boar Lasso
-      118283, -- Wolf Lasso
-      118284, -- Talbuk Lasso
-      118285, -- Riverbeast Lasso
-      118286, -- Elekk Lasso
-      118287, -- Clefthoof Lasso
-      118288, -- Boar Lasso
-      118643, -- Huge Crate of Weapons
-      119083, -- Fruit Basket
-      122120, -- Gaze of the Darkmoon
-      128632, -- Savage Snowball
-      128648, -- Yellow Snowball
-      130233, -- Sorcerous Shadowruby Pendant
-      133580, -- Brutarg's Sword Tip
-      133585, -- Judgment of the Naaru
-      136339, -- Spellstone of Kel'danath
-      138026, -- Empowered Charging Device
-      138733, -- Shadescale Manipulator
-      139427, -- Wild Mana Wand
-      143863, -- Fel Exfoliator
-      147023, -- Leviathan's Hunger
-      147420, -- Pebble
-      153219, -- Squished Demon Eye
-      155823, -- Icy Snowball
-      156665, -- Bag of Transmutation Stones
-      156831, -- Bag of Transmutation Stones
-      156868, -- Crawg Poison Gland
-      158332, -- Zeth'jir Channeling Rod
-      160307, -- Raal's Hexing Stick
-      160525, -- Tongo's Head
-      168407, -- Friendship Net
-      168947, -- Scroll of Bursting Power
-      169209, -- Scroll of Bursting Power
-      169446, -- Water Filled Bladder
-      169673, -- Blue Paint Filled Bladder
-      169674, -- Green Paint Filled Bladder
-      169675, -- Orange Paint Filled Bladder
-      173157, -- Vial of Caustic Goo
-      173358, -- Invitations
-      173693, -- Jar of Maggots
-      177839, -- Anima Siphon
-      178873, -- Concentrated Anima Vial
-      180446, -- Curiously Corrosive Concoction
-      180661, -- Darktower Parchments: Affliction Most Foul
-      180678, -- Peck Acorn
-      180688, -- Infused Remnant of Light
-      180689, -- Pocket Embers
-      180874, -- Gargon Whistle
-      183602, -- Sticky Webbing
-      183944, -- Heron Net
-      185946, -- Long Tail Dynarats
-      186431, -- Ebonsoul Vise
-      186679, -- Scroll of Domination
-      187186, -- Orb of Deception
-      188261, -- Intrusive Thoughtcage
-      188268, -- Architect's Ingenuity Core
-      188692, -- Pouch of Ebon Rose Petals
-      188693, -- Pouch of Red Rose Petals
-      189454, -- Feather-Plucker 3300
-      189862, -- Gavel of the First Arbiter
-      192471, -- Arch Instructor's Wand
-      193757, -- Ruby Whelp Shell
-      193892, -- Wish's Whistle
-      194122, -- Sour Apple
-      194712, -- Empty Duck Trap
-      194731, -- Illusion Parchment: Magma Missile
-      194733, -- Illusion Parchment: Aqua Torrent
-      194734, -- Illusion Parchment: Whirling Breeze
-      194735, -- Illusion Parchment: Arcane Burst
-      194736, -- Illusion Parchment: Chilling Wind
-      194738, -- Illusion Parchment: Shadow Orb
-      194818, -- Proto-Drake Wrangler Rope
-      198087, -- Darkmoon Deck: Rime
-      198477, -- Darkmoon Deck Box: Rime
-      200120, -- Irideus' Power Core
-      202270, -- [DNT] Twice-Woven Rope
-      204473, -- Element Siphoner
-      206160, -- Madam Shadow's Grimoire
-      209996, -- Tethercoil Rune
-      210755, -- Silent Mark of the Dreamsaber
-      210764, -- Silent Mark of the Dreamtalon
-      210766, -- Silent Mark of the Umbraclaw
-      210767, -- Silent Mark of the Dreamstag
-      211302, -- Slumberfruit
-      212602, -- Titan Emitter
-      215142, -- Freydrin's Shillelagh
-      215158, -- Freydrin's Shillelagh
-      218124, -- Element Extractor
-      223220, -- Kaheti All-Purpose Cleanser
-      224026, -- Storm Vessel
-      225200, -- Alcor's Sunrazor
-      225887, -- Titan Emitter
+      835,
+      1399,
+      1434,
+      4479,
+      4480,
+      4481,
+      4941,
+      5079,
+      5457,
+      6436,
+      7734,
+      9328,
+      10716,
+      10720,
+      11522,
+      11565,
+      12288,
+      12646,
+      12647,
+      13213,
+      13514,
+      17202,
+      17310,
+      21038,
+      21713,
+      22200,
+      22218,
+      23337,
+      23417,
+      23835,
+      23995,
+      30811,
+      30854,
+      31403,
+      31809,
+      31828,
+      32680,
+      32960,
+      33108,
+      33606,
+      33607,
+      33865,
+      34068,
+      34191,
+      34598,
+      34684,
+      35557,
+      36732,
+      38515,
+      40354,
+      40686,
+      40917,
+      41121,
+      42774,
+      43166,
+      43663,
+      44246,
+      44653,
+      44915,
+      45073,
+      49138,
+      49199,
+      49882,
+      50163,
+      52710,
+      52715,
+      56069,
+      56227,
+      57172,
+      58935,
+      60861,
+      64637,
+      69825,
+      80337,
+      85231,
+      86589,
+      92019,
+      93159,
+      101677,
+      110490,
+      110492,
+      114983,
+      116119,
+      116648,
+      116651,
+      117438,
+      118179,
+      118181,
+      118182,
+      118183,
+      118184,
+      118185,
+      118283,
+      118284,
+      118285,
+      118286,
+      118287,
+      118288,
+      118643,
+      119083,
+      122120,
+      128632,
+      128648,
+      130233,
+      133580,
+      133585,
+      136339,
+      138026,
+      138733,
+      139427,
+      143863,
+      147023,
+      147420,
+      153219,
+      155823,
+      156665,
+      156831,
+      156868,
+      158332,
+      160307,
+      160525,
+      168407,
+      168947,
+      169209,
+      169446,
+      169673,
+      169674,
+      169675,
+      173157,
+      173358,
+      173693,
+      177839,
+      178873,
+      180446,
+      180661,
+      180678,
+      180688,
+      180689,
+      180874,
+      183602,
+      183944,
+      185946,
+      186431,
+      186679,
+      187186,
+      188261,
+      188268,
+      188692,
+      188693,
+      189454,
+      189862,
+      192471,
+      193757,
+      193892,
+      194122,
+      194712,
+      194731,
+      194733,
+      194734,
+      194735,
+      194736,
+      194738,
+      194818,
+      198087,
+      198477,
+      200120,
+      202270,
+      204473,
+      206160,
+      209996,
+      210755,
+      210764,
+      210766,
+      210767,
+      211302,
+      212602,
+      215142,
+      215158,
+      218124,
+      223220,
+      224026,
+      225200,
+      225887,
     },
     [35] = {
-      18904,  -- Zorbin's Ultra-Shrinker
-      24269,  -- Heavy Netherweave Net
-      24501,  -- Gordawg's Boulder
-      35121,  -- Wolf Bait
-      39158,  -- Quetz'lun's Hexxing Stick
-      41505,  -- Thorim's Charm of Earth
-      41509,  -- Frostweave Net
-      44890,  -- To'kini's Blowgun
-      49028,  -- Nitro-Potassium Bananas
-      54442,  -- Embersilk Net
-      56576,  -- Orb of Suggestion
-      88378,  -- Mothallus' Spinneret
-      119216, -- Super Sticky Glitter Bomb
-      151363, -- Ticker's Rocket Launcher
-      180899, -- Riding Hook
-      193212, -- Marmoni Rescue Pack
+      18904,
+      24269,
+      24501,
+      35121,
+      39158,
+      41505,
+      41509,
+      44890,
+      49028,
+      54442,
+      56576,
+      88378,
+      119216,
+      151363,
+      180899,
+      193212,
     },
     [38] = {
-      140786, -- Ley Spider Eggs
+      140786,
     },
     [40] = {
-      4945,   -- Faintly Glowing Skull
-      28767,  -- The Decapitator
-      33581,  -- Vrykul Insult
-      34255,  -- Razorthorn Flayer Gland
-      37438,  -- Rod of Compulsion
-      38332,  -- Modified Mojo
-      38380,  -- Zul'Drak Rat
-      39615,  -- Crusader Parachute
-      44114,  -- Old Spices
-      44222,  -- Dart Gun
-      44228,  -- Baby Spice
-      44812,  -- Turkey Shooter
-      50430,  -- Scraps of Rotting Meat
-      52490,  -- Stardust
-      53794,  -- Rendel's Bridle
-      55165,  -- Enchanted Sea Snack
-      56169,  -- Breathstone
-      56847,  -- Chelsea's Nightmare
-      60490,  -- The Axe of Earthly Sundering
-      60808,  -- Mutant Bush Chicken Cage
-      65162,  -- Emergency Pool Pony
-      69832,  -- Burd Sticker
-      74612,  -- Red Panda Lasso
-      82468,  -- Yak Lasso
-      88577,  -- Explosive Barrel
-      88590,  -- Nurong's Gun
-      93668,  -- Saur Fetish
-      108903, -- Tiny Iron Star
-      114125, -- Preserved Discombobulator Ray
-      114926, -- Restorative Goldcap
-      116400, -- Silver-Plated Turkey Shooter
-      116759, -- Blixthraz's Frightening Grudgesolver
-      118007, -- Mecha-Blast Rocket
-      118190, -- Blixthraz's Frightening Grudgesolver
-      118199, -- Poison Cask
-      118616, -- Olaf's Shield
-      124224, -- Mirror of the Blademaster
-      128505, -- Celebration Wand - Murloc
-      128506, -- Celebration Wand - Gnoll
-      128772, -- Branch of the Runewood
-      132500, -- Blink-Trigger Headgun
-      132501, -- Tactical Headgun
-      132502, -- Bolt-Action Headgun
-      132503, -- Reinforced Headgun
-      132504, -- Semi-Automagic Cranial Cannon
-      132505, -- Sawed-Off Cranial Cannon
-      132506, -- Double-Barreled Cranial Cannon
-      132507, -- Ironsight Cranial Cannon
-      132510, -- Gunpowder Charge
-      133706, -- Mossgill Bait
-      133761, -- Flintlocke's Headgun Prototype
-      133775, -- Gunpowder Charges
-      133928, -- Prototype Pump-Action Bandage Gun
-      133998, -- Rainbow Generator
-      133999, -- Inert Crystal
-      137329, -- Figurehead of the Naglfar
-      138116, -- Throwing Torch
-      139589, -- Poisoned Throwing Knives
-      139882, -- Vial of Hippogryph Pheromones
-      141005, -- Vial of Hippogryph Pheromones
-      141306, -- Wisp in a Bottle
-      141411, -- Translocation Anomaly Neutralization Crystal
-      142173, -- Ring of Collapsing Futures
-      144331, -- Tailored Skullblasters
-      144332, -- Rugged Skullblasters
-      144333, -- Chain Skullblasters
-      144334, -- Heavy Skullblasters
-      147882, -- Celebration Wand - Trogg
-      147883, -- Celebration Wand - Quilboar
-      151368, -- Experimental Alchemy Reagent
-      151369, -- Lightning Absorption Capsule
-      151370, -- Military Explosives
-      152574, -- Corbyn's Beacon
-      153483, -- Modified Blood Fetish
-      153571, -- Poisoned Blow Dart
-      153675, -- Scroll of Capsizing
-      156528, -- Titan Manipulator
-      156649, -- Zandalari Effigy Amulet
-      159796, -- Meatification Potion
-      159882, -- Bug Zapper
-      160052, -- Flour Bomb
-      160659, -- Hunting Rifle
-      160753, -- Sanguinating Totem
-      160833, -- Fetish of the Tormented Mind
-      165702, -- Shard of Vesara
-      165806, -- Sinister Gladiator's Maledict
-      167013, -- Fiery Brinestone Shard
-      167018, -- Azure Brinestone Shard
-      167019, -- Violet Brinestone Shard
-      167383, -- Notorious Gladiator's Maledict
-      168012, -- Apexis Focusing Shard
-      168271, -- Stolen Ramkahen Banner
-      169305, -- Aquipotent Nautilus
-      169307, -- Vision of Demise
-      169311, -- Ashvane's Razor Coral
-      169490, -- Relic of the Black Empire
-      169769, -- Remote Guidance Device
-      169816, -- Quasi-Faceted Scanner
-      169858, -- \"Bee Bee\" Gun
-      170252, -- Pouch of Gangrenous Spores
-      171373, -- Introspection
-      172672, -- Corrupted Gladiator's Maledict
-      173069, -- Darkmoon Deck: Putrescence
-      173087, -- Darkmoon Deck: Voracity
-      174927, -- Zan-Tien Lasso
-      175732, -- Tablet of Despair
-      175733, -- Brimming Ember Shard
-      177836, -- Wingpierce Javelin
-      178495, -- Shattered Helm of Domination
-      178496, -- Baron's Warhorn
-      178567, -- Kein's Runeblade
-      178809, -- Soulletting Ruby
-      178810, -- Vial of Spectral Essence
-      178826, -- Sunblood Amethyst
-      179535, -- Crumbling Pride Extractors
-      179613, -- Extra Sticky Spidey Webs
-      179938, -- Crumbling Pride Extractors
-      179939, -- Wriggling Spider Sac
-      180117, -- Empyreal Ordnance
-      180708, -- Mirror of Despair
-      181357, -- Tablet of Despair
-      181360, -- Brimming Ember Shard
-      182653, -- Larion Treats
-      184313, -- Shattered Helm of Domination
-      185720, -- Draka's Battlehorn
-      186421, -- Forbidden Necromantic Tome
-      186474, -- Korayn's Javelin
-      188254, -- Grim Eclipse
-      188265, -- Cache of Acquired Treasures
-      191044, -- Spider Squasher
-      191372, -- Residual Neural Channeling Agent
-      191373, -- Residual Neural Channeling Agent
-      191374, -- Residual Neural Channeling Agent
-      193826, -- Trusty Dragonkin Rake
-      193856, -- Flowery's Rake
-      194308, -- Manic Grieftorch
-      194872, -- Darkmoon Deck Box: Inferno
-      198047, -- Kul Tiran Red
-      198086, -- Darkmoon Deck: Inferno
-      201815, -- Cloak of Many Faces
-      204343, -- Trusty Dragonkin Rake
-      205224, -- Just a Rock
-      208321, -- Iridal, the Earth's Master
-      211000, -- Cunning Charm
-      212257, -- Potion of Unwavering Focus
-      212258, -- Potion of Unwavering Focus
-      212259, -- Potion of Unwavering Focus
-      212325, -- QA Potion of Unwavering Focus
-      212450, -- Swarmlord's Authority
-      212963, -- Fleeting Potion of Unwavering Focus
-      212964, -- Fleeting Potion of Unwavering Focus
-      212965, -- Fleeting Potion of Unwavering Focus
-      213629, -- Debugger Hat
-      224047, -- Water Blast
-      225651, -- Kaheti Shadeweaver's Emblem
+      4945,
+      28767,
+      33581,
+      34255,
+      37438,
+      38332,
+      38380,
+      39615,
+      44114,
+      44222,
+      44228,
+      44812,
+      50430,
+      52490,
+      53794,
+      55165,
+      56169,
+      56847,
+      60490,
+      60808,
+      65162,
+      69832,
+      74612,
+      82468,
+      88577,
+      88590,
+      93668,
+      108903,
+      114125,
+      114926,
+      116400,
+      116759,
+      118007,
+      118190,
+      118199,
+      118616,
+      124224,
+      128505,
+      128506,
+      128772,
+      132500,
+      132501,
+      132502,
+      132503,
+      132504,
+      132505,
+      132506,
+      132507,
+      132510,
+      133706,
+      133761,
+      133775,
+      133928,
+      133998,
+      133999,
+      137329,
+      138116,
+      139589,
+      139882,
+      141005,
+      141306,
+      141411,
+      142173,
+      144331,
+      144332,
+      144333,
+      144334,
+      147882,
+      147883,
+      151368,
+      151369,
+      151370,
+      152574,
+      153483,
+      153571,
+      153675,
+      156528,
+      156649,
+      159796,
+      159882,
+      160052,
+      160659,
+      160753,
+      160833,
+      165702,
+      165806,
+      167013,
+      167018,
+      167019,
+      167383,
+      168012,
+      168271,
+      169305,
+      169307,
+      169311,
+      169490,
+      169769,
+      169816,
+      169858,
+      170252,
+      171373,
+      172672,
+      173069,
+      173087,
+      174927,
+      175732,
+      175733,
+      177836,
+      178495,
+      178496,
+      178567,
+      178809,
+      178810,
+      178826,
+      179535,
+      179613,
+      179938,
+      179939,
+      180117,
+      180708,
+      181357,
+      181360,
+      182653,
+      184313,
+      185720,
+      186421,
+      186474,
+      188254,
+      188265,
+      191044,
+      191372,
+      191373,
+      191374,
+      193826,
+      193856,
+      194308,
+      194872,
+      198047,
+      198086,
+      201815,
+      204343,
+      205224,
+      208321,
+      211000,
+      212257,
+      212258,
+      212259,
+      212325,
+      212450,
+      212963,
+      212964,
+      212965,
+      213629,
+      224047,
+      225651,
     },
     [45] = {
-      23836,  -- Goblin Rocket Launcher
-      28369,  -- Battery Recharging Blaster
-      32698,  -- Wrangling Rope
-      34691,  -- Arcane Binder
-      34812,  -- Crafty's Ultra-Advanced Proto-Typical Shortening Blaster
-      35352,  -- Sage's Lightning Rod
-      49647,  -- Drum of the Soothed Earth
-      52059,  -- Murloc Leash
-      52833,  -- Modified Soul Orb
-      62794,  -- Licensed Proton Accelerator Cannon
-      64445,  -- Banshee Mirror
-      167870, -- G99.99 Landshark
-      179719, -- Anima Lure
-      194304, -- Iceblood Deathsnare
-      194310, -- Desperate Invoker's Codex
-      203963, -- Beacon to the Beyond
-      207057, -- Gift of the White War Wolf
-      207083, -- Gift of the Ravenous Black Gryphon
-      208615, -- Nymue's Unraveling Spindle
-      208616, -- Dreambinder, Loom of the Great Cycle
+      23836,
+      28369,
+      32698,
+      34691,
+      34812,
+      35352,
+      49647,
+      52059,
+      52833,
+      62794,
+      64445,
+      167870,
+      179719,
+      194304,
+      194310,
+      203963,
+      207057,
+      207083,
+      208615,
+      208616,
     },
     [46] = {
-      202610, -- Dragonfire Bomb Dispenser
+      202610,
     },
     [50] = {
-      116139, -- Haunting Memento
-      129372, -- Spymaster Jenri's Scope
-      134836, -- Trident
-      147017, -- Tarnished Sentinel Medallion
-      147019, -- Tome of Unraveling Sanity
-      151960, -- Carafe of Searing Light
-      151970, -- Vitality Resonator
-      155565, -- Trunksy
-      158216, -- Living Oil Canister
-      159624, -- Rotcrusted Voodoo Doll
-      160443, -- The Glaive of Vol'jin
-      160557, -- Pungent Onion
-      161452, -- The Glaive of Vol'jin
-      165576, -- Tidestorm Codex
-      168905, -- Shiver Venom Relic
-      173944, -- Forbidden Obsidian Claw
-      184021, -- Glyph of Assimilation
-      184030, -- Dreadfire Vessel
-      186422, -- Tome of Monstrous Constructions
-      186437, -- Relic of the Frozen Wastes
-      207084, -- Auebry's Marker Pistol
-      208389, -- Spear of the Wilds
-      211344, -- Miniaturizer
-      212454, -- Mad Queen's Mandate
-      219313, -- Mereldar's Toll
+      116139,
+      129372,
+      134836,
+      147017,
+      147019,
+      151960,
+      151970,
+      155565,
+      158216,
+      159624,
+      160443,
+      160557,
+      161452,
+      165576,
+      168905,
+      173944,
+      184021,
+      184030,
+      186422,
+      186437,
+      207084,
+      208389,
+      211344,
+      212454,
+      219313,
     },
     [55] = {
-      74637,  -- Kiryn's Poison Vial
+      74637,
     },
     [60] = {
-      32825,  -- Soul Cannon
-      34111,  -- Trained Rock Falcon
-      34121,  -- Trained Rock Falcon
-      37877,  -- Silver Feather
-      37887,  -- Seeds of Nature's Wrath
-      49700,  -- SFG
-      50851,  -- Pulsing Life Crystal
-      52043,  -- Bootzooka
-      127030, -- Granny's Flare Grenades
-      153679, -- Tether Shot
-      155822, -- Sedative Quill
-      156516, -- Sedative Quill
-      156928, -- Tether Shot
-      169279, -- Pedram's Marker Pistol
-      183165, -- Mawsworn Crossbow
-      192436, -- Ruby Spear
-      209999, -- Lydiara's Rune of Shadowbinding
+      32825,
+      34111,
+      34121,
+      37877,
+      37887,
+      49700,
+      50851,
+      52043,
+      127030,
+      153679,
+      155822,
+      156516,
+      156928,
+      169279,
+      183165,
+      192436,
+      209999,
     },
     [70] = {
-      41265,  -- Eyesore Blaster
-      202642, -- Proto-Killing Spear
+      41265,
+      202642,
     },
     [75] = {
-      185949, -- Korayn's Spear
+      185949,
     },
     [80] = {
-      35278,  -- Reinforced Net
-      35506,  -- Raelorasz's Spear
-      42769,  -- Spear of Hodir
-      49596,  -- Cryomatic 16
-      50031,  -- Tomusa's Hook
-      62775,  -- Barbed Fleshhook
-      63092,  -- Wyrmhunter Hooks
-      63104,  -- Elemental Nullifier
-      63393,  -- Shoulder-Mounted Drake-Dropper
-      152572, -- Sezahjin's Trusty Vulture Bow
-      152610, -- Sur'jan's Grappling Hook
-      159761, -- Grappling Hook
-      168253, -- Fathom Hook
-      185742, -- Mawsworn Chains
-      185829, -- Trueheart Spear
-      194891, -- Arcane Hook
+      35278,
+      35506,
+      42769,
+      49596,
+      50031,
+      62775,
+      63092,
+      63104,
+      63393,
+      152572,
+      152610,
+      159761,
+      168253,
+      185742,
+      185829,
+      194891,
     },
     [90] = {
-      133925, -- Fel Lash
+      133925,
     },
     [100] = {
-      33119,  -- Malister's Frost Wand
-      41058,  -- Hyldnir Harpoon
-      44212,  -- SGM-3
-      83134,  -- Bronze Claws
-      109082, -- Barbed Harpoon
-      144227, -- Soul of Frost
-      151307, -- Void Stalker's Contract
-      160739, -- Goblin Rocket Launcher
-      161422, -- Magister Umbric's Void Shard
-      163604, -- Net-o-Matic 5000
-      222976, -- Flame-Tempered Harpoon
+      33119,
+      41058,
+      44212,
+      83134,
+      109082,
+      144227,
+      151307,
+      160739,
+      161422,
+      163604,
+      222976,
     },
     [120] = {
-      160988, -- Goblin Incendiary Rocket Launcher
-      168430, -- Clobberbottom's Boomer
-      169681, -- BOOM-TASTIC 3000
-      211963, -- Ceiling Sweeper
+      160988,
+      168430,
+      169681,
+      211963,
     },
     [150] = {
-      42986,  -- The RP-GG
-      46954,  -- Flaming Spears
-      153204, -- All-Seer's Eye
-      154893, -- Faithless Trapper's Spear
-      192750, -- Black Iron Javelin
+      42986,
+      46954,
+      153204,
+      154893,
+      192750,
     },
     [200] = {
-      75208,  -- Rancher's Lariat
-      86546,  -- Sky Crystal
-      89163,  -- Requisitioned Firework Launcher
-      152657, -- Target Designator
+      75208,
+      86546,
+      89163,
+      152657,
     },
     [300] = {
-      201414, -- Qalashi Wingshredder
+      201414,
     },
-    -- [50000] = {
-    --   34026,  -- Feathered Charm
-    --   130867, -- Tag Toy
-    --   136403, -- Staff of Four Winds
-    --   146406, -- Vantus Rune: Tomb of Sargeras
-    --   151610, -- Vantus Rune: Antorus, the Burning Throne
-    --   153673, -- Vantus Rune: Uldir
-    --   165692, -- Vantus Rune: Battle of Dazar'alor
-    --   165733, -- Vantus Rune: Crucible of Storms
-    --   168624, -- Vantus Rune: The Eternal Palace
-    --   171203, -- Vantus Rune: Ny'alotha, the Waking City
-    --   173067, -- Vantus Rune: Castle Nathria
-    --   186662, -- Vantus Rune: Sanctum of Domination
-    --   187805, -- Vantus Rune: Sepulcher of the First Ones
-    --   189584, -- Sepulcher's Savior
-    --   198491, -- Vantus Rune: Vault of the Incarnates
-    --   198492, -- Vantus Rune: Vault of the Incarnates
-    --   198493, -- Vantus Rune: Vault of the Incarnates
-    --   204858, -- Vantus Rune: Aberrus, the Shadowed Crucible
-    --   204859, -- Vantus Rune: Aberrus, the Shadowed Crucible
-    --   204860, -- Vantus Rune: Aberrus, the Shadowed Crucible
-    --   210247, -- Vantus Rune: Amirdrassil, the Dream's Hope
-    --   210248, -- Vantus Rune: Amirdrassil, the Dream's Hope
-    --   210249, -- Vantus Rune: Amirdrassil, the Dream's Hope
-    --   226034, -- Vantus Rune: Nerub-ar Palace
-    --   226035, -- Vantus Rune: Nerub-ar Palace
-    --   226036, -- Vantus Rune: Nerub-ar Palace
-    -- },
   }
 end
 
--- This could've been done by checking player race as well and creating tables for those, but it's easier like this
 for _, v in pairs(FriendSpells) do
-  tinsert(v, 28880) -- Gift of the Naaru (40 yards)
+  tinsert(v, 28880)
 end
 
--- >> END OF STATIC CONFIG
 
--- temporary stuff
 
 local pendingItemRequest = {}
 local itemRequestTimeoutAt = {}
@@ -3757,7 +3660,7 @@ local checkers_Spell = setmetatable({}, {
     return func
   end,
 })
-local checkers_SpellWithMin = {} -- see getCheckerForSpellWithMinRange()
+local checkers_SpellWithMin = {}
 local checkers_Item = setmetatable({}, {
   __index = function(t, item)
     local func = function(unit, skipInCombatCheck)
@@ -3785,7 +3688,6 @@ local checkers_Interact = setmetatable({}, {
   end,
 })
 
--- helper functions
 local function copyTable(src, dst)
   if type(dst) ~= "table" then
     dst = {}
@@ -3816,7 +3718,6 @@ local function getNumSpells()
   return offset + numSpells
 end
 
--- return the spellIndex of the given spell by scanning the spellbook
 local function findSpellIdx(spellName)
   if not spellName or spellName == "" then
     return nil
@@ -3825,11 +3726,11 @@ local function findSpellIdx(spellName)
     local spell = GetSpellBookItemName(i, BOOKTYPE_SPELL)
     if spell == spellName then
       local spellType, spellID, spellInfo = GetSpellBookItemInfo(i, BOOKTYPE_SPELL)
-      if spellInfo then -- new API output available
-        if Enum.SpellBookItemType and spellInfo.itemType == Enum.SpellBookItemType.Spell and not spellInfo.isOffSpec then -- retail - filter for only active spec "SPELL"
+      if spellInfo then
+        if Enum.SpellBookItemType and spellInfo.itemType == Enum.SpellBookItemType.Spell and not spellInfo.isOffSpec then
           return spellID
         end
-      elseif spellType == "SPELL" then -- classic/era
+      elseif spellType == "SPELL" then
         return i
       end
     end
@@ -3882,7 +3783,6 @@ local function getCheckerForSpellWithMinRange(spellIdx, minRange, range, spellLi
   end
 end
 
--- minRange should be nil if there's no minRange, not 0
 local function addChecker(t, range, minRange, checker, info)
   local rc = { ["range"] = range, ["minRange"] = minRange, ["checker"] = checker, ["info"] = info }
   for i = 1, #t do
@@ -3923,9 +3823,8 @@ local function createCheckerList(spellList, itemList, interactList)
       local sid = spellList[i]
       local name, minRange, range, spellIdx = getSpellData(sid)
       if spellIdx and range then
-        -- print("### spell: " .. tostring(name) .. ", " .. tostring(minRange) .. " - " ..  tostring(range))
 
-        if minRange == 0 then -- getRange() expects minRange to be nil in this case
+        if minRange == 0 then
           minRange = nil
         end
 
@@ -3959,14 +3858,12 @@ end
 local function invalidateRangeCache(maxAge)
   local currentTime = GetTime()
   for k, v in pairs(rangeCache) do
-    -- if the entry is older than maxAge, clear this data from the cache
     if v.updateTime + maxAge < currentTime then
       rangeCache[k] = nil
     end
   end
 end
 
--- returns minRange, maxRange  or nil
 local function getRangeWithCheckerList(unit, checkerList)
   local lo, hi = 1, #checkerList
   while lo <= hi do
@@ -4029,24 +3926,19 @@ local function getRange(unit, noItems)
 end
 
 local function getCachedRange(unit, noItems, maxCacheAge)
-  -- maxCacheAge has a default of 0.1 and a maximum of 1 second
   maxCacheAge = maxCacheAge or 0.1
   maxCacheAge = maxCacheAge > 1 and 1 or maxCacheAge
 
-  -- compose cache key out of unit guid and noItems
   local guid = UnitGUID(unit)
-  -- unfortunately, caching on GUID is not possible due to secrets, using unit instead
-  local cacheKey = (isMidnight and issecretvalue(guid) and unit or guid) .. (noItems and "-1" or "-0")
+  local cacheKey = (issecretvalue(guid) and unit or guid) .. (noItems and "-1" or "-0")
   local cacheItem = rangeCache[cacheKey] or nil
 
   local currentTime = GetTime()
 
-  -- if then cache item is valid return it
   if cacheItem and cacheItem.updateTime + maxCacheAge > currentTime then
     return cacheItem.minRange, cacheItem.maxRange
   end
 
-  -- otherwise create a new or update the existing cache item
   local result = cacheItem or {}
   result.minRange, result.maxRange = getRange(unit, noItems)
   result.updateTime = currentTime
@@ -4148,6 +4040,7 @@ local minItemChecker = function(item)
   end
 end
 
+
 lib.checkerCache_Spell = lib.checkerCache_Spell or {}
 lib.checkerCache_Item = lib.checkerCache_Item or {}
 lib.miscRC = createCheckerList(nil, nil, DefaultInteractList)
@@ -4166,6 +4059,7 @@ lib.harmNoItemsRC = createCheckerList(nil, nil, DefaultInteractList)
 lib.harmNoItemsRCInCombat = {}
 
 lib.failedItemRequests = {}
+
 
 lib.CHECKERS_CHANGED = "CHECKERS_CHANGED"
 lib.MeleeRange = MeleeRange
@@ -4233,13 +4127,16 @@ function lib:GetFriendCheckersNoItems(inCombat)
   return rcIterator(inCombat and self.friendNoItemsRCInCombat or self.friendNoItemsRC)
 end
 
+
 function lib:GetHarmCheckers(inCombat)
   return rcIterator(inCombat and self.harmRCInCombat or self.harmRC)
 end
 
+
 function lib:GetHarmCheckersNoItems(inCombat)
   return rcIterator(inCombat and self.harmNoItemsRCInCombat or self.harmNoItemsRC)
 end
+
 
 function lib:GetMiscCheckers(inCombat)
   return rcIterator(inCombat and self.miscRCInCombat or self.miscRC)
@@ -4329,10 +4226,8 @@ function lib:GetRange(unit, checkVisible, noItems, maxCacheAge)
   return getCachedRange(unit, noItems, maxCacheAge)
 end
 
--- keep this for compatibility
 lib.getRange = lib.GetRange
 
--- >> Public API
 
 function lib:OnEvent(event, ...)
   if type(self[event]) == "function" then
@@ -4375,7 +4270,6 @@ function lib:UNIT_AURA(event, unit)
 end
 
 function lib:GET_ITEM_INFO_RECEIVED(event, item, success)
-  -- print("### GET_ITEM_INFO_RECEIVED: " .. tostring(item) .. ", " .. tostring(success))
   if pendingItemRequest[item] then
     pendingItemRequest[item] = nil
     itemRequestTimeoutAt[item] = nil
@@ -4398,12 +4292,10 @@ function lib:processItemRequests(itemRequests)
         itemRequests[range] = nil
         break
       elseif not C_Item.DoesItemExistByID(item) or self.failedItemRequests[item] then
-        -- print("### processItemRequests: failed: " .. tostring(item))
         tremove(items, i)
       elseif pendingItemRequest[item] and GetTime() < itemRequestTimeoutAt[item] then
-        return true -- still waiting for server response
+        return true
       elseif C_Item.GetItemInfo(item) then
-        -- print("### processItemRequests: found: " .. tostring(item))
         foundNewItems = true
         itemRequestTimeoutAt[item] = nil
         pendingItemRequest[item] = nil
@@ -4413,7 +4305,6 @@ function lib:processItemRequests(itemRequests)
         end
         tremove(items, i)
       elseif not itemRequestTimeoutAt[item] then
-        -- print("### processItemRequests: waiting: " .. tostring(item))
         itemRequestTimeoutAt[item] = GetTime() + ItemRequestTimeout
         pendingItemRequest[item] = true
         if not self.frame:IsEventRegistered("GET_ITEM_INFO_RECEIVED") then
@@ -4421,7 +4312,6 @@ function lib:processItemRequests(itemRequests)
         end
         return true
       elseif GetTime() >= itemRequestTimeoutAt[item] then
-        -- print("### processItemRequests: timeout: " .. tostring(item))
         if cacheAllItems then
           print(MAJOR_VERSION .. ": timeout for item: " .. tostring(item))
         end
@@ -4430,7 +4320,7 @@ function lib:processItemRequests(itemRequests)
         pendingItemRequest[item] = nil
         tremove(items, i)
       else
-        return true -- still waiting for server response
+        return true
       end
     end
   end
@@ -4474,7 +4364,6 @@ function lib:scheduleAuraCheck()
 end
 
 
--- << load-time initialization
 
 function lib:activate()
   if not self.frame then
@@ -4525,6 +4414,7 @@ function lib:activate()
   self:scheduleInit()
 end
 
+
 do
   lib.RegisterCallback = lib.RegisterCallback
     or function(...)
@@ -4534,5 +4424,6 @@ do
       return lib.RegisterCallback(...)
     end
 end
+
 
 lib:activate()

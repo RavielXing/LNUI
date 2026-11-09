@@ -1,44 +1,21 @@
---[[
-
-	This file is part of 'Masque', an add-on for World of Warcraft. For bug reports,
-	suggestions and license information, please visit https://github.com/SFX-WoW/Masque.
-
-	* File...: Core\Regions\NewItem.lua
-	* Author.: StormFX
-
-	'NewItem' Region
-
-]]
 
 local _, Core = ...
 
-----------------------------------------
--- WoW API
----
 
 local hooksecurefunc = hooksecurefunc
 
-----------------------------------------
--- Internal
----
 
--- @ Skins\Defaults
 local SkinBase = Core.SKIN_BASE.NewItem
 
--- @ Core\Utility
 local GetColor, GetTexCoords, SetSkinPoint = Core.GetColor, Core.GetTexCoords, Core.SetSkinPoint
 
-----------------------------------------
--- Locals
----
 
--- Skin Defaults
-local BASE_ATLAS = SkinBase.Atlas -- "bags-glow-white"
-local BASE_BLEND = SkinBase.BlendMode -- "ADD"
-local BASE_LAYER = SkinBase.DrawLayer -- "OVERLAY"
-local BASE_LEVEL = SkinBase.DrawLevel -- -2
-local BASE_SIZE = SkinBase.Size -- 37
-local BASE_USESIZE = SkinBase.UseAtlasSize -- nil
+local BASE_ATLAS = SkinBase.Atlas 
+local BASE_BLEND = SkinBase.BlendMode 
+local BASE_LAYER = SkinBase.DrawLayer 
+local BASE_LEVEL = SkinBase.DrawLevel 
+local BASE_SIZE = SkinBase.Size 
+local BASE_USESIZE = SkinBase.UseAtlasSize 
 
 local Atlas_Colors = {
 	["bags-glow-white"] = {1, 1, 1, 1},
@@ -50,11 +27,7 @@ local Atlas_Colors = {
 	["bags-glow-heirloom"] = {0, 0.8, 1, 1},
 }
 
-----------------------------------------
--- Hook
----
 
--- Counters atlas changes when using a static skin texture.
 local function Hook_SetAtlas(Region, Atlas, UseAtlasSize)
 	if Region._Exit_Hook or (not Region._MSQ_Skin) then
 		return
@@ -83,11 +56,7 @@ local function Hook_SetAtlas(Region, Atlas, UseAtlasSize)
 	Region:SetVertexColor(GetColor(Atlas_Colors[Atlas]))
 end
 
-----------------------------------------
--- Core
----
 
--- Internal skin handler for the `NewItem` region.
 function Core.Skin_NewItem(Region, Button, Skin)
 	local _mcfg = Button._MSQ_CFG
 
@@ -136,7 +105,6 @@ function Core.Skin_NewItem(Region, Button, Skin)
 
 	SetSkinPoint(Region, Button, Skin, SetAllPoints)
 
-	-- Hook
 	if not Region._MSQ_Hooked then
 		hooksecurefunc(Region, "SetAtlas", Hook_SetAtlas)
 		Region._MSQ_Hooked = true

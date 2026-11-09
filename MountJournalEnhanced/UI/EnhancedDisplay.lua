@@ -2,7 +2,6 @@ local _, ADDON = ...
 
 ADDON.Events:RegisterCallback("preloadUI", function()
 
-    -- view variant mount color
     local mountActor = MountJournal.MountDisplay.ModelScene:GetActorByTag("unwrapped")
     hooksecurefunc(mountActor, "SetModelByCreatureDisplayID", function(self, creatureDisplayID, flag, _, _, _, recursion)
         if not recursion then
@@ -32,6 +31,5 @@ ADDON.Events:RegisterCallback("preloadUI", function()
 end, "enhanced display")
 
 ADDON.Events:RegisterCallback("postloadUI", function()
-    -- trigger initial update
     ADDON.Events:TriggerEvent("OnUpdateMountDisplay")
 end , "enhanced display")

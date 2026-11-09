@@ -7,10 +7,6 @@ local highlightFrame = CreateFrame("Frame",nil,UIParent,"RematchUseParentLevelTe
 highlightFrame:Hide()
 local highlightPool = {}
 
--- highlights the given texture(s); multiple textures can be highlighted at once but if they
--- overlap they should be separated with a textureSubLevel gap between them (since highlight
--- will appear 1 textureSubLevel above each); all textures being highlighted at once should
--- have the same parent
 function rematch.textureHighlight:Show(...)
     local numHighlights = select("#",...)
     local texture = select(1,...)
@@ -18,20 +14,18 @@ function rematch.textureHighlight:Show(...)
     if not parentFrame then
         return
     end
-    -- move invisible highlight frame to cover parent frame
     highlightFrame:SetParent(parentFrame)
     highlightFrame:SetFrameStrata(parentFrame:GetFrameStrata())
     highlightFrame:SetFrameLevel(parentFrame:GetFrameLevel())
     highlightFrame:ClearAllPoints()
     highlightFrame:SetPoint("TOPLEFT",parentFrame,"TOPLEFT")
     highlightFrame:SetPoint("BOTTOMRIGHT",parentFrame,"BOTTOMRIGHT")
-    -- now apply highlights to each texture at one textureSubLevel higher
     local index = 1
     for i=1,numHighlights do
         local texture = select(i,...)
         if texture then
             if not highlightPool[index] then
-                highlightPool[index] = highlightFrame:CreateTexture(nil,"ARTWORK") -- drawLayer may change
+                highlightPool[index] = highlightFrame:CreateTexture(nil,"ARTWORK") 
             end
             local highlight = highlightPool[index]
             local drawLayer,textureSubLevel = texture:GetDrawLayer()
@@ -48,14 +42,12 @@ function rematch.textureHighlight:Show(...)
             index = index + 1
         end
     end
-    -- hide any remaining
     for i=index+1,#highlightPool do
         highlightPool[i]:Hide()
     end
     highlightFrame:Show()
 end
 
--- hides the current highlight
 function rematch.textureHighlight:Hide()
     highlightFrame:Hide()
     for _,highlight in ipairs(highlightPool) do

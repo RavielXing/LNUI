@@ -1,14 +1,8 @@
--------------------------------------------------------------------------------
----------------------------------- NAMESPACE ----------------------------------
--------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 local L = ns.locale
 
 local LibDD = LibStub:GetLibrary('LibUIDropDownMenu-4.0')
 
--------------------------------------------------------------------------------
---------------------------- UIDROPDOWNMENU_ADDSLIDER --------------------------
--------------------------------------------------------------------------------
 
 local function Custom_UIDropDownMenu_AddSlider(info, level)
     local function format(v)
@@ -31,9 +25,6 @@ local function Custom_UIDropDownMenu_AddSlider(info, level)
     LibDD:UIDropDownMenu_AddButton({customFrame = info.frame}, level)
 end
 
--------------------------------------------------------------------------------
----------------------------- WORLD MAP BUTTON MIXIN ---------------------------
--------------------------------------------------------------------------------
 
 local WorldMapOptionsButtonMixin = {}
 _G[ADDON_NAME .. 'WorldMapOptionsButtonMixin'] = WorldMapOptionsButtonMixin
@@ -97,7 +88,6 @@ function WorldMapOptionsButtonMixin:AddGroupButton(group, level)
     end
 
     if group.name == 'misc' then
-        -- find an icon from the misc nodes in the map
         for coord, node in pairs(map.nodes) do
             if node.group[1] == group then
                 icon = node.icon
@@ -164,7 +154,6 @@ function WorldMapOptionsButtonMixin:InitializeDropDown(level)
         local achievements_menu_added = false
         for i, group in ipairs(map.groups) do
 
-            -- Add a separator each time the group type changes
             if current_group_type ~= nil and current_group_type ~= group.type then
                 LibDD:UIDropDownMenu_AddSeparator()
             end
@@ -293,8 +282,6 @@ function WorldMapOptionsButtonMixin:InitializeDropDown(level)
                 }, 2)
             end
 
-            -- Only show manuscripts for the dragonflight plugin. A bit hacky, maybe
-            -- we can find a better way to do this in the future.
             if ADDON_NAME == 'HandyNotes_Dragonflight' then
                 LibDD:UIDropDownMenu_AddButton({
                     text = L['options_manuscript_rewards'],
@@ -307,7 +294,7 @@ function WorldMapOptionsButtonMixin:InitializeDropDown(level)
                 }, 2)
             end
 
-            if ns.expansion >= 11 then -- TWW and beyond
+            if ns.expansion >= 11 then 
                 LibDD:UIDropDownMenu_AddButton({
                     text = L['options_decor_rewards'],
                     isNotRadio = true,
@@ -319,7 +306,6 @@ function WorldMapOptionsButtonMixin:InitializeDropDown(level)
                 }, 2)
             end
 
-            -- Additional options tweaking the behavior of the above filters
             LibDD:UIDropDownMenu_AddSeparator(2)
             LibDD:UIDropDownMenu_AddButton({
                 text = L['options_all_transmog_rewards'],
@@ -349,11 +335,9 @@ function WorldMapOptionsButtonMixin:InitializeDropDown(level)
                 end
             }, 2)
         else
-            -- add opacity/scale menu for non-achievements
             self:AddGroupOptions(L_UIDROPDOWNMENU_MENU_VALUE, 2)
         end
     elseif level == 3 then
-        -- add opacity/scale menu for achievements
         self:AddGroupOptions(L_UIDROPDOWNMENU_MENU_VALUE, 3)
     end
 end

@@ -1,6 +1,4 @@
----@class BattleGroundEnemies
 local BattleGroundEnemies = BattleGroundEnemies
----@class Data
 local Data = select(2, ...)
 
 local L = Data.L
@@ -84,9 +82,6 @@ function name:AttachToPlayerButton(playerButton)
       return
     end
 
-    -- Arena-prep buttons may carry a SecretDisplayName from UnitName("arenaN")
-    -- when the unit identity is still secret. Pass it directly to :SetText()
-    -- (InsecureSecretArguments) and bail — no realm strip / Cyrillic conversion.
     local playerDetails = playerButton.PlayerDetails
     local secretName = playerDetails.SecretDisplayName
     if playerDetails.PlayerName == playerDetails.PlayerArenaUnitID and type(secretName) ~= "nil" then
@@ -100,10 +95,6 @@ function name:AttachToPlayerButton(playerButton)
       return
     end
 
-    -- Ambiguate is Blizzard's official realm-stripping helper.
-    --   "short" → "Name"          (realm stripped)
-    --   "none"  → "Name-Realm"    (realm preserved when present)
-    -- pcall-guarded with a legacy strsplit fallback for older clients.
     local context = self.config.ShowRealmnames and "none" or "short"
     local ok, resolvedName
     if Ambiguate then
@@ -121,7 +112,7 @@ function name:AttachToPlayerButton(playerButton)
         if Data.CyrillicToRomanian[c] then
           converted = converted .. Data.CyrillicToRomanian[c]
           if i == 1 then
-            converted = converted:gsub("^.", string.upper) --uppercase the first character
+            converted = converted:gsub("^.", string.upper) 
           end
         else
           converted = converted .. c
@@ -139,14 +130,12 @@ function name:AttachToPlayerButton(playerButton)
       return
     end
     local config = self.config
-    -- name
     self.fs:ApplyFontStringSettings(config.Text)
     self.fs:SetMaxLines(1)
     self.fs:SetWordWrap(false)
     self:SetName()
   end
 
-  -- Forward FontString methods if needed elsewhere, but mostly BGE calls ApplyAllSettings
   container.SetTextColor = function(self, ...)
     self.fs:SetTextColor(...)
   end

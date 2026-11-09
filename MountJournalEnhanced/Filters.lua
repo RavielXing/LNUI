@@ -119,7 +119,7 @@ local function FilterByColor(mountID)
         cachedColorResults = {}
     end
 
-    local squaredDistance = 10000 -- =100*100 needs probably more fine tuning
+    local squaredDistance = 10000 
     local mountColors = ColorsDB[mountID]
     if mountColors then
         for _, mountColor in pairs(mountColors) do
@@ -206,7 +206,6 @@ local function prepareSettings(settings, sourceData)
             if type(settings[key]) == "table" then
                 for subId, subValue in pairs(prepareSettings(settings[key], sourceData[key])) do
                     if not result[subId] then
-                        -- if it was somewhere true than keep it true.
                         result[subId] = subValue
                     end
                 end
@@ -391,7 +390,6 @@ function ADDON:FilterMounts()
         end
     end
 
-    -- update data provider
     local dataProvider = ADDON.Api:GetDataProvider()
     if resultCounter == 0 then
         dataProvider:Flush()
@@ -401,7 +399,6 @@ function ADDON:FilterMounts()
         local removeCounter = 0
         dataProvider:ForEach(function(data)
             if result[data.mountID] then
-                -- already in provider
                 skipAdd[data.mountID] = true
             else
                 removeCounter = removeCounter + 1

@@ -456,7 +456,6 @@ function module:TextToProfile(str,uncompressed)
 					ReloadUI()
 				end,
 				OnShow = function(self)
-					--self.button1:Disable()	--disable before some testing
 				end,
 				OnButton2 = function()
 					local name = profileName
@@ -551,7 +550,7 @@ function MRT_API:ImportProfile(profileString, profileKey)
 	end
 	local isCurrentProfile = profileKey == VMRT.Profile
 	VMRT.Profiles[profileKey] = data
-	module:SelectProfile(profileKey,true,isCurrentProfile)	--skip reload
+	module:SelectProfile(profileKey,true,isCurrentProfile)	
 	return true
 end
 

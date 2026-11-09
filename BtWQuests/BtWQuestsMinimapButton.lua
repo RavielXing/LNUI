@@ -1,7 +1,6 @@
 local ADDON_NAME = ...
 
 local GetCursorPosition = GetCursorPosition;
--- This is very important, the global functions gives different responses than the math functions
 local cos, sin = math.cos, math.sin;
 local min, max = math.min, math.max;
 local deg, rad = math.deg, math.rad;
@@ -11,9 +10,6 @@ local atan2 = math.atan2;
 local L = BtWQuests.L;
 
 local minimapShapes = {
-	-- quadrant booleans (same order as SetTexCoord)
-	-- {bottom-right, bottom-left, top-right, top-left}
-	-- true = rounded, false = squared
 	["ROUND"] 					= { true,  true,  true,  true},
 	["SQUARE"] 					= {false, false, false, false},
 	["CORNER-TOPLEFT"] 			= {false, false, false,  true},
@@ -46,10 +42,10 @@ function BtWQuestsMinimapButton_Reposition(degrees)
 	local sin = sin(angle);
 	local q = 1;
 	if cos < 0 then
-		q = q + 1;	-- lower
+		q = q + 1;	
 	end
 	if sin > 0 then
-		q = q + 2;	-- right
+		q = q + 2;	
 	end
 
 	local hRadius = Minimap:GetWidth() / 2 + 5

@@ -49,5 +49,4 @@ function AzeritePower:IsActive()
         and item:IsEquipmentSlot()
 end
 
--- register this as a possible progress bar mode
 Addon.dataProviders["azerite"] = AzeritePower

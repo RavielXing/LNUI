@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 612
+    local version = 613
     local minVersion = 1.0
 
     local function InitDB()
@@ -59,9 +59,8 @@
         end
 
         if version > (VC_DB.lastShownVersion or 0) then
+            -- lnui: 登录即弹，不再排队等其他提示框；层级已提到 FULLSCREEN_DIALOG，直接压在最前面
             self:ShowUpdateNotes()
-            VC_DB.lastShownVersion = version
-            VC_DB.firstRun = false
         end
 
         local delay = 300
@@ -93,7 +92,9 @@
         frame:RegisterForDrag("LeftButton")
         frame:SetScript("OnDragStart", frame.StartMoving)
         frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
-        frame:SetFrameStrata("DIALOG")
+        -- lnui: 更新说明要跨到 FULLSCREEN_DIALOG 并抬高帧层级。原来只设 DIALOG，和同为 DIALOG、层级默认 1 的提示框（如集合石冲突选择框）同层同序，会互相穿模
+        frame:SetFrameStrata("FULLSCREEN_DIALOG")
+        frame:SetFrameLevel(10)
         frame:SetScript("OnHide", function(self)
             if self.timer then
                 self.timer:Cancel()
@@ -182,8 +183,9 @@
         local insetParent = frame.Inset or frame
 
         local logoFrame = CreateFrame("Frame", nil, UIParent)
-        logoFrame:SetFrameStrata("TOOLTIP")
-        logoFrame:SetFrameLevel(999)
+        -- lnui: 徽标不再单独挂 TOOLTIP/999，改为跟窗口同一层级、只压在本窗口之上，避免它去盖别的提示框
+        logoFrame:SetFrameStrata("FULLSCREEN_DIALOG")
+        logoFrame:SetFrameLevel(frame:GetFrameLevel() + 1)
         logoFrame:SetSize(110, 110)
         logoFrame:SetPoint("TOPLEFT", frame, "TOPLEFT", -50, 65)
         logoFrame:EnableMouse(false)
@@ -217,7 +219,9 @@
         end
 
         local content = CreateFrame("EditBox", nil, scrollFrame)
-        content:SetSize(scrollFrame:GetWidth(), scrollFrame:GetHeight())
+        content:SetPoint("TOPLEFT", scrollFrame, "TOPLEFT", 0, 0)
+        content:SetWidth(1)
+        content:SetHeight(1)
         content:SetMultiLine(true)
         content:SetAutoFocus(false)
         content:SetFontObject("GameFontHighlight")
@@ -226,24 +230,61 @@
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
 
-        content:SetText([[|cff19CCF9[2026年11月5日更新内容][612版]：|r
-1.错误提示增强(!BaudErrorFrame)升级到20261105
-2.PVP战场框体(BattleGroundEnemiesFixed)升级到12.1.5.3
-3.冷却管理器(Coolinator)升级到169
-4.全职业天赋汇总(MurlokExport) 升级到20261104.044459
-5.姓名板助手(Platynator)升级到538
-6.便捷小工具插件(Plumber)升级到1.9.7-c
-7.背包物品同步(Syndicator)升级到289
-8.老农工具箱(LNui)升级到20261105
-9.游戏界面移动(BlizzMove)升级到3.8.6
-10.任务指南(BtWQuests)升级到2.67.0
-11.一键驱散(Decursive)升级到2.9.0-RC4
-12.大米路线规划(MythicDungeonTools)升级到6.3.30
-13.SUF头像增强(ShadowedUnitFrames)升级到4.6.15
+        content:SetText([[|cff19CCF9[2026年11月10日更新内容][613版]：|r
+1.新增：自装插件与老农整合包整合的插件冲突检测功能
+2.老农工具箱(LNui)升级到20261108
+3.客人订单助手(DFCN_PatronOffers)升级到1.96
+4.AFK屏保(AFKS)升级到1.12.1
+5.背包增强插件(Baganator)升级到846
+6.游戏界面移动(BlizzMove)升级到3.8.8
+7.任务指南(BtWQuests)升级到2.68.0
+8.全职业天赋汇总(MurlokExport) 升级到20261109.043322
+9.姓名板助手(Platynator)升级到542
+10.任务导航线(WaypointUI)升级到1.7.5
+11.Cell团队框架(Cell)升级到317_MiliUI
+12.冷却管理器(Coolinator)升级到170
+13.多米诺动作条(Dominos)升级到11.5.3
+14.地图标记(HandyNotes)各模块升级到170
+15.老农聊天条(LNuiChat)升级到20261109
+16.拍卖小助手(Auctionator)升级到343
+17.自动交接任务(AutoTurnIn)升级到12.0.6
+18.大米路线规划(MythicDungeonTools)升级到6.3.32
+19.密语管理(WhisperPop)升级到5.51
+20.库文件(!!!Libs)升级到20261108
+21.坐骑收集日志(MCL)升级到3.14.1
+22.技能栏保存(Myslot)升级到6.3.0
+23.背包物品同步(Syndicator)升级到290
+24.集合石(MeetingStoneFoehn)升级到2.0.0
+|cff959697  -- Interface\AddOns里，如有 MeetingStone 文件夹，请删除。|r
 
 |cffFF7D00温馨提示：更多历史更新，可通过[|r |cff19CCF9老|cffffb300农|cffD56AFF插|cffFF6BED件|cffFF2AA5中|cff96ff00心|r |CFFFFFFFF-|r |cffFFD100更新记录|r |cffFF7D00]查看。|r]])
 
+        -- lnui: 原来正文高度直接取滚动区高度，滚动条没有余量，第 8 条以后的更新内容滚不出来；这里按真实文字高度重算
+        local function SyncContentSize()
+            local w = scrollFrame:GetWidth()
+            if not w or w <= 1 then return end
+
+            content:SetWidth(w)
+
+            if not frame.measureText then
+                frame.measureText = frame:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+                frame.measureText:SetJustifyH("LEFT")
+                frame.measureText:SetJustifyV("TOP")
+                frame.measureText:Hide()
+            end
+            local measure = frame.measureText
+            measure:SetWidth(math.max(w - 20, 60))
+            measure:SetText(content:GetText() or "")
+            local textHeight = measure:GetStringHeight() or 0
+            measure:SetText("")
+
+            content:SetHeight(math.max(textHeight + 22, (scrollFrame:GetHeight() or 0) + 1))
+            scrollFrame:SetVerticalScroll(0)
+        end
+
         scrollFrame:SetScrollChild(content)
+        SyncContentSize()
+        frame:HookScript("OnShow", SyncContentSize)
 
         if frame.CloseButton then
             frame.CloseButton:Disable()
@@ -273,6 +314,17 @@
         end)
 
         frame:Show()
+        -- lnui: 布局落定后再校准一次正文尺寸，避免 OnShow 时滚动区宽度还没算出来
+        C_Timer.After(0, SyncContentSize)
+
+        -- lnui: 显示后再抬一次，确保排在同时弹出的其它提示框之前
+        if not InCombatLockdown() then
+            frame:Raise()
+        end
+
+        -- lnui: 真正弹出后才记为已看过，避免排队等待期间重载/小退导致更新说明以后都不再弹
+        VC_DB.lastShownVersion = version
+        VC_DB.firstRun = false
     end
 
     function VC:BroadcastToGuild()

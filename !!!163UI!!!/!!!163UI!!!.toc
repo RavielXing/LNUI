@@ -8,9 +8,9 @@
 ## Category-zhCN: 管理
 ## Category-zhTW: 管理
 ## Author: warbaby(爱不易)
-## SavedVariables: U1DBG
+## SavedVariables: U1DBG, UI163ConflictDB
 ## SavedVariablesPerCharacter: U1DB
-## Version: v20261102
+## Version: v20261107
 
 RunFirst.lua
 
@@ -50,3 +50,4 @@ PluginCore\BlizzBugsSuck.lua
 PluginCore\SharedMedia.lua
 ..\!!!Libs\LibItemUpgradeInfo-1.0\Core.lua
 PluginCore\InventoryLevel.lua
+PluginCore\ConflictNotice.lua

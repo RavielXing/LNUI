@@ -1,6 +1,3 @@
--------------------------------------------------------------------------------
----------------------------------- NAMESPACE ----------------------------------
--------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 local L = ns.locale
 local Class = ns.Class
@@ -8,30 +5,7 @@ local Group = ns.Group
 local IsInstance = ns.IsInstance
 local Requirement = ns.requirement.Requirement
 
--------------------------------------------------------------------------------
-------------------------------------- NODE ------------------------------------
--------------------------------------------------------------------------------
 
---[[
-
-Base class for all displayed nodes.
-
-    label (string): Tooltip title for this node
-    sublabel (string): Oneline string to display under label
-    group (Group): Options group for this node (display, scale, alpha)
-    fgroup (string): A category of nodes that should be focused together
-    icon (string|number): The icon texture to display
-    alpha (float): The default alpha value for this type
-    scale (float): The default scale value for this type
-    minimap (bool): Should the node be displayed on the minimap
-    parent (int|int[]): Parent map IDs to display the node on
-    quest (int|int[]): Quest IDs that cause this node to disappear
-    questAny (boolean): Hide node if *any* quests are true (default *all*)
-    questCount (boolean): Display completed quest count as rlabel
-    questDeps (int|int[]): Quest IDs that must be true to appear
-    requires (str|Requirement[]): Requirements to interact or unlock
-    rewards (Reward[]): Array of rewards for this node
---]]
 
 local Node = Class('Node', nil, {
     label = UNKNOWN,
@@ -43,10 +17,8 @@ local Node = Class('Node', nil, {
 })
 
 function Node:Initialize(attrs)
-    -- assign all attributes
     if attrs then for k, v in pairs(attrs) do self[k] = v end end
 
-    -- normalize table values
     self.quest = ns.AsTable(self.quest)
     self.questDeps = ns.AsTable(self.questDeps)
     self.parent = ns.AsIDTable(self.parent)
@@ -54,30 +26,21 @@ function Node:Initialize(attrs)
     self.group = ns.AsTable(self.group, Group)
     self.vignette = ns.AsTable(self.vignette)
 
-    -- ensure proper group(s) is/are assigned
     for _, group in pairs(self.group) do
         if not IsInstance(group, Group) then
             error('group attribute must be a Group class instance: ' .. group)
         end
     end
 
-    -- live event countdown (see ns.Intervals.LiveEvent below)
     if self.areaPOI then
         self.interval = ns.Intervals.LiveEvent({areaPoiID = self.areaPOI})
     end
 end
 
---[[
-Return the associated texture, scale and alpha value to pass to HandyNotes
-for this node.
---]]
 
 function Node:GetDisplayInfo(mapID, minimap)
     local icon = ns.GetIconPath(self.icon)
-    local scale = self.scale * self.group[1]:GetScale(mapID) -- Get scale/alpha form first (main) group
-    -- timer nodes enlarge while inside their timer window: 2.5x the default
-    -- scale in the green/red tiers, 1.8x in the yellow tier (interval nodes
-    -- have no red tier: their green window is 2.5x, the yellow window 1.8x)
+    local scale = self.scale * self.group[1]:GetScale(mapID)
     if self.interval and ns:GetOpt('interval_enlarged') then
         local isLive = IsInstance(self.interval, ns.Intervals.LiveEvent)
         if (isLive and self.interval:IsSoon()) or
@@ -92,16 +55,12 @@ function Node:GetDisplayInfo(mapID, minimap)
 
     if not minimap and WorldMapFrame.isMaximized and
         ns:GetOpt('maximized_enlarged') then
-        scale = scale * 1.3 -- enlarge on maximized world map
+        scale = scale * 1.3
     end
 
     return icon, scale, alpha
 end
 
---[[
-Return the glow POI for this node. If the node is hovered or focused, a green
-glow is applyed to help highlight the node.
---]]
 
 function Node:GetGlow(mapID, minimap, focused)
     if self.glow then
@@ -119,10 +78,6 @@ function Node:GetGlow(mapID, minimap, focused)
     end
 end
 
---[[
-Return the "collected" status of this node. A node is collected if all
-associated rewards have been obtained (achievements, toys, pets, mounts).
---]]
 
 function Node:IsCollected(type)
     for reward in self:IterateRewards() do
@@ -135,27 +90,15 @@ function Node:IsCollected(type)
     return true
 end
 
---[[
-Return the "completed" state of this node. A node is completed if any or all
-associated quests have been completed. The behavior of any vs all is switched
-with the `questAny` attribute (default: all).
-
-This method can also be overridden to check for some other form of completion,
-such as an achievement criteria.
-
-This method is *not* called if the "Show completed" setting is enabled.
---]]
 
 function Node:IsCompleted()
     if self.quest and self.questAny then
-        -- Completed if *any* attached quest ids are true
         for i, quest in ipairs(self.quest) do
             if C_QuestLog.IsQuestFlaggedCompleted(quest) then
                 return true
             end
         end
     elseif self.quest then
-        -- Completed only if *all* attached quest ids are true
         for i, quest in ipairs(self.quest) do
             if not C_QuestLog.IsQuestFlaggedCompleted(quest) then
                 return false
@@ -166,26 +109,19 @@ function Node:IsCompleted()
     return false
 end
 
---[[
-Return true if this node should be displayed.
---]]
 
 function Node:IsEnabled()
-    -- Check prerequisites
     if not self:PrerequisiteCompleted() then return false end
 
-    -- Check completed state
     if self.group == ns.groups.QUEST or not ns:GetOpt('show_completed_nodes') then
         if self:IsCompleted() then return false end
     end
 
-    -- Check faction
     if self.faction then
         if ns:GetOpt('ignore_faction_restrictions') then return true end
         if self.faction ~= ns.faction then return false end
     end
 
-    -- Check class
     if self.class then
         if ns:GetOpt('ignore_class_restrictions') then return true end
         if self.class ~= ns.class then return false end
@@ -194,9 +130,6 @@ function Node:IsEnabled()
     return true
 end
 
---[[
-Iterate over rewards that are enabled for this character.
---]]
 
 function Node:IterateRewards()
     local index, reward = 0, nil
@@ -211,14 +144,8 @@ function Node:IterateRewards()
     end
 end
 
---[[
-Return the prerequisite state of this node. A node has its prerequisites met if
-all quests defined in the `questDeps` attribute are completed. This method can
-be overridden to check for other prerequisite criteria.
---]]
 
 function Node:PrerequisiteCompleted()
-    -- Prerequisite not met if any dependent quest ids are false
     if not self.questDeps then return true end
     for i, quest in ipairs(self.questDeps) do
         if not C_QuestLog.IsQuestFlaggedCompleted(quest) then
@@ -228,19 +155,12 @@ function Node:PrerequisiteCompleted()
     return true
 end
 
---[[
-Prepare this node for display by fetching localization information for anything
-referenced in the text attributes of this node. This method is called when a
-world map containing this node is opened.
---]]
 
 function Node:Prepare()
-    -- verify chosen icon exists
     if type(self.icon) == 'string' and ns.icons[self.icon] == nil then
         error('unknown icon: ' .. self.icon)
     end
 
-    -- initialize glow POI (if glow icon available)
 
     if not self.glow then
         local icon = ns.GetGlowPath(self.icon)
@@ -268,21 +188,19 @@ function Node:Prepare()
     end
 end
 
---[[
-Render this node onto the given tooltip. Many features are optional depending
-on the attributes set on this specific node, such as setting an `rlabel` or
-`sublabel` value.
---]]
 
 function Node:Render(tooltip, focusable)
-    -- render the label text with NPC names resolved
     tooltip:SetText(ns.RenderLinks(self.label, true))
 
     local color, text
     local rlabel = self.rlabel or ''
 
+    if self.rlabelSuffix and rawget(self, 'rlabel') ~= nil then
+        rlabel = (#rlabel > 0) and (rlabel .. ' ' .. self.rlabelSuffix) or
+                     self.rlabelSuffix
+    end
+
     if self.questCount and self.quest and #self.quest then
-        -- set rlabel to a (completed / total) display for quest ids
         local count = 0
         for i, quest in ipairs(self.quest) do
             if C_QuestLog.IsQuestFlaggedCompleted(quest) then
@@ -299,7 +217,6 @@ function Node:Render(tooltip, focusable)
     end
 
     if focusable then
-        -- add an rlabel hint to use left-mouse to focus the node
         local focus = ns.GetIconLink('left_mouse', 12) ..
                           ns.status.Gray(L['focus'])
         rlabel = (#rlabel > 0) and focus .. ' ' .. rlabel or focus
@@ -310,7 +227,6 @@ function Node:Render(tooltip, focusable)
         rlabel = click .. ' ' .. ns.status.Gray(self.clabel) or click
     end
 
-    -- render top-right label text
     if #rlabel > 0 then
         local rtext = _G[tooltip:GetName() .. 'TextRight1']
         rtext:SetTextColor(1, 1, 1)
@@ -318,11 +234,9 @@ function Node:Render(tooltip, focusable)
         rtext:Show()
     end
 
-    -- optional text directly under sublabel/label for development notes
     if self.devnote and _G['HandyNotes_ZarPluginsDevelopment'] then
         tooltip:AddLine(ns.RenderLinks(self.devnote), 1, 0, 1)
     end
-    -- optional text directly under sublabel/label for development notes
     if self.areaPOI and _G['HandyNotes_ZarPluginsDevelopment'] then
         local _, scale = self:GetDisplayInfo(0, true)
         tooltip:AddLine(ns.RenderLinks('Poi ID: ' .. self.areaPOI), 0.58, 0.43,
@@ -330,12 +244,10 @@ function Node:Render(tooltip, focusable)
         tooltip:AddLine(ns.RenderLinks('scale: ' .. ('%.2f'):format(scale)),
             0.58, 0.43, 0.84)
     end
-    -- optional text directly under label
     if self.sublabel then
         tooltip:AddLine(ns.RenderLinks(self.sublabel, true), 1, 1, 1)
     end
 
-    -- display item, spell or other requirements
     if self.requires then
         for i, req in ipairs(self.requires) do
             if IsInstance(req, Requirement) then
@@ -348,8 +260,6 @@ function Node:Render(tooltip, focusable)
         end
     end
 
-    -- additional text for the node to describe where the object or
-    -- rare can be found
     if self.location and ns:GetOpt('show_notes') then
         if self.requires or self.sublabel then
             GameTooltip_AddBlankLineToTooltip(tooltip)
@@ -357,10 +267,6 @@ function Node:Render(tooltip, focusable)
         tooltip:AddLine(ns.RenderLinks(self.location), 1, 1, 1, true)
     end
 
-    -- additional text for the node to describe how to interact with the
-    -- object or summon the rare; rendered before the interval timers so
-    -- live events line up with the old interval nodes. Blank line only
-    -- when the node already has text above, otherwise it hugs the label.
     if self.note and ns:GetOpt('show_notes') then
         if self.requires or self.sublabel or self.location then
             GameTooltip_AddBlankLineToTooltip(tooltip)
@@ -368,11 +274,6 @@ function Node:Render(tooltip, focusable)
         tooltip:AddLine(ns.RenderLinks(self.note), 1, 1, 1, true)
     end
 
-    -- adds text if the node spawns in a specific rotation (live event
-    -- timers hide the line entirely when no event data is available);
-    -- always separated from the heading by a blank line. Paragraph breaks
-    -- in the text (\n\n in the note templates) render as blank lines too,
-    -- so the whole text is split on \n instead of skipping empty lines.
     if self.interval then
         local intervalText = self.interval:GetText()
         if intervalText then
@@ -382,7 +283,7 @@ function Node:Render(tooltip, focusable)
                 lines[#lines + 1] = line
             end
             if #lines > 0 and lines[#lines] == '' then
-                lines[#lines] = nil -- trailing break added by the .. '\n'
+                lines[#lines] = nil
             end
             for i, line in ipairs(lines) do
                 if line == '' then
@@ -394,8 +295,6 @@ function Node:Render(tooltip, focusable)
         end
     end
 
-    -- all rewards (achievements, pets, mounts, toys, quests) that can be
-    -- collected or completed from this node
     if self.rewards and ns:GetOpt('show_loot') then
         self:RenderRewards(tooltip)
     end
@@ -415,7 +314,6 @@ end
 function Node:RenderRewards(tooltip)
     local firstAchieve, firstOther = true, true
     for reward in self:IterateRewards() do
-        -- Add a blank line between achievements and other rewards
         local isAchieve = ns.IsInstance(reward, ns.reward.Achievement)
         local isSpacer = ns.IsInstance(reward, ns.reward.Spacer)
         if isAchieve and firstAchieve then
@@ -437,9 +335,6 @@ function Node:Unrender(tooltip)
     end
 end
 
--------------------------------------------------------------------------------
---------------------------------- COLLECTIBLE ---------------------------------
--------------------------------------------------------------------------------
 
 local Collectible = Class('Collectible', Node)
 
@@ -460,9 +355,6 @@ function Collectible:IsCompleted()
     return Node.IsCompleted(self)
 end
 
--------------------------------------------------------------------------------
------------------------------------- INTRO ------------------------------------
--------------------------------------------------------------------------------
 
 local Intro = Class('Intro', Node, {
     icon = 'quest_ay',
@@ -474,7 +366,7 @@ local Intro = Class('Intro', Node, {
 function Intro:Initialize(attrs)
     Node.Initialize(self, attrs)
     if self.quest then
-        C_QuestLog.GetTitleForQuestID(self.quest[1]) -- fetch info from server
+        C_QuestLog.GetTitleForQuestID(self.quest[1])
     end
 end
 
@@ -485,9 +377,6 @@ function Intro.getters:label()
     return UNKNOWN
 end
 
--------------------------------------------------------------------------------
-------------------------------------- ITEM ------------------------------------
--------------------------------------------------------------------------------
 
 local Item = Class('Item', Node, {icon = 454046})
 
@@ -496,7 +385,7 @@ function Item:Initialize(attrs)
     if not self.id then error('id required for Item nodes') end
 
     if not self.icon then
-        self.icon = 454046 -- temp loading icon
+        self.icon = 454046
         local item = _G.Item:CreateFromItemID(self.id)
         if not item:IsItemEmpty() then
             item:ContinueOnItemLoad(function()
@@ -514,15 +403,11 @@ end
 function Item:Render(tooltip, focusable)
     Node.Render(self, tooltip, focusable)
     GameTooltip_AddBlankLineToTooltip(tooltip)
-    -- EmbeddedItemTooltip_SetItemByID(tooltip.ItemTooltip, self.id)
     tooltip:SetItemByID(self.id)
 end
 
 function Item.getters:label() return ('{item:%d}'):format(self.id) end
 
--------------------------------------------------------------------------------
-------------------------------------- NPC -------------------------------------
--------------------------------------------------------------------------------
 
 local NPC = Class('NPC', Node)
 
@@ -533,9 +418,6 @@ end
 
 function NPC.getters:label() return ('{npc:%d}'):format(self.id) end
 
--------------------------------------------------------------------------------
----------------------------------- PETBATTLE ----------------------------------
--------------------------------------------------------------------------------
 
 local PetBattle = Class('PetBattle', NPC, {
     icon = 'paw_y',
@@ -543,9 +425,6 @@ local PetBattle = Class('PetBattle', NPC, {
     group = ns.groups.PETBATTLE
 })
 
--------------------------------------------------------------------------------
------------------------------ PROFESSION TREASURES ----------------------------
--------------------------------------------------------------------------------
 
 local ProfessionMaster = Class('ProfessionMaster', NPC, {
     scale = 0.9,
@@ -606,16 +485,13 @@ for _, profession in pairs(ns.professions) do
     end
 end
 
--------------------------------------------------------------------------------
------------------------------------- QUEST ------------------------------------
--------------------------------------------------------------------------------
 
 local Quest = Class('Quest', Node,
     {note = AVAILABLE_QUEST, group = ns.groups.QUEST})
 
 function Quest:Initialize(attrs)
     Node.Initialize(self, attrs)
-    C_QuestLog.GetTitleForQuestID(self.quest[1]) -- fetch info from server
+    C_QuestLog.GetTitleForQuestID(self.quest[1])
 end
 
 function Quest.getters:icon() return self.daily and 'quest_ab' or 'quest_ay' end
@@ -624,9 +500,6 @@ function Quest.getters:label()
     return C_QuestLog.GetTitleForQuestID(self.quest[1]) or UNKNOWN
 end
 
--------------------------------------------------------------------------------
-------------------------------------- RARE ------------------------------------
--------------------------------------------------------------------------------
 
 local Rare = Class('Rare', NPC, {scale = 1.2, group = ns.groups.RARE})
 
@@ -653,12 +526,10 @@ function Rare:IsEnabled()
     return NPC.IsEnabled(self)
 end
 
--------------------------------------------------------------------------------
----------------------------------- RARE ELITE ---------------------------------
--------------------------------------------------------------------------------
 
 local RareElite = Class('RareElite', Rare, {
     rlabel = '(' .. ns.color.Gray(L['elite']) .. ')',
+    rlabelSuffix = '(' .. ns.color.Gray(L['elite']) .. ')',
     scale = 1.8
 })
 
@@ -672,22 +543,23 @@ function RareElite.getters:icon()
     end
 end
 
-function RareElite.getters:label()
-    local label = NPC.getters.label(self)
-    if ns:GetOpt('show_npc_id') then
-        label = label .. ' (' .. ns.color.White(self.id) .. ')'
+
+local Boss = Class('Boss', Rare, {
+    rlabel = '(' .. ns.color.Gray(L['boss']) .. ')',
+    rlabelSuffix = '(' .. ns.color.Gray(L['boss']) .. ')',
+    scale = 2.5
+})
+
+function Boss.getters:icon()
+    if self:IsCollected() then
+        return 'star_skull_w'
+    elseif not self:IsCollected(ns.reward.Reputation) then
+        return 'star_skull_p'
+    else
+        return 'star_skull_g'
     end
-    return label
 end
 
-function RareElite:IsEnabled()
-    if ns:GetOpt('hide_done_rares') and self:IsCollected() then return false end
-    return NPC.IsEnabled(self)
-end
-
--------------------------------------------------------------------------------
--------------------------------- SKYRIDING RACE -------------------------------
--------------------------------------------------------------------------------
 
 local SkyridingRace = Class('SkyridingRace', Collectible,
     {icon = 1100022, group = ns.groups.SKYRIDING_RACE})
@@ -701,8 +573,6 @@ local SKYRIDING_RACE_TYPES = {
     [6] = {type = 'stormRace', label = L['sr_storm_race']}
 }
 
--- DRAGONFLIGHT ONLY: Storm Races were unlocked once a player had the
--- Algarian Stormrider mount from [Heroic Edition: Algarian Stormrider]
 function SkyridingRace.CanAddRace(raceType)
     if raceType == 'stormRace' then
         local unlocked = select(4, GetAchievementInfo(19027))
@@ -739,14 +609,12 @@ function SkyridingRace.getters:note()
     for _, race in ipairs(SKYRIDING_RACE_TYPES) do
         if self[race.type] then
             local label = race.label
-            -- SILVER
             local hasSilverTime = false
             local sTime = self[race.type][2]
             if sTime ~= nil and sTime ~= 0 then
                 sTime = Silver(sTime)
                 hasSilverTime = true
             end
-            -- GOLD
             local hasGoldTime = false
             local gTime = self[race.type][3]
             if gTime ~= nil and gTime ~= 0 then
@@ -765,9 +633,6 @@ function SkyridingRace.getters:note()
     return hasRaceType and txt or nil
 end
 
--------------------------------------------------------------------------------
------------------------------------ TREASURE ----------------------------------
--------------------------------------------------------------------------------
 
 local Treasure = Class('Treasure', Node, {
     icon = 'chest_gy',
@@ -792,18 +657,11 @@ function Treasure:IsEnabled()
     return Node.IsEnabled(self)
 end
 
--------------------------------------------------------------------------------
------------------------------------- VENDOR -----------------------------------
--------------------------------------------------------------------------------
 
 local Vendor = Class('Vendor', Collectible,
     {icon = 'bag', scale = 1.35, group = ns.groups.VENDOR})
 
--------------------------------------------------------------------------------
--------------------------------- Interval Class -------------------------------
--------------------------------------------------------------------------------
 
--- tooltip labels come from core localization
 local EVENT_TIME_LEFT = L['time_remaining'] or 'Time Remaining:'
 local EVENT_STARTS_IN = L['starts_in'] or 'Starts In:'
 local EVENT_NEXT = L['next_time'] or 'Next:'
@@ -813,15 +671,11 @@ local Interval = Class('Interval', nil, {
     format_24hrs = L['time_format_24hrs']
 })
 
--- Timezone label appended to the clock lines in tooltips; follows Blizzard's
--- Use Local Time option so the label can never contradict the value.
 local function TimezoneSuffix()
     if GetCVarBool('timeMgrUseLocalTime') then return L['local_time'] end
     return L['server_time']
 end
 
--- Read Blizzard's localized unit abbreviations from GlobalStrings so the
--- widget countdown parser works in every locale.
 local function AbbrForms(globalName, fallback)
     local abbr = _G[globalName]
     if type(abbr) ~= 'string' or abbr == '' then return {fallback} end
@@ -840,8 +694,6 @@ local HOUR_FORMS = AbbrForms('HOURS_ABBR', 'Hr')
 local MIN_FORMS = AbbrForms('MINUTES_ABBR', 'Min')
 local SEC_FORMS = AbbrForms('SECONDS_ABBR', 'Sec')
 
--- SecondsToTime drops the seconds unit, so sub-minute durations render as an
--- empty string. Show seconds explicitly during the last minute instead.
 local function FormatCountdown(secs)
     if secs < 60 then
         if secs <= 0 then return '0' .. SEC_FORMS[1] end
@@ -852,9 +704,6 @@ end
 
 ns.FormatCountdown = FormatCountdown
 
--- Seconds between the machine's wall clock and UTC (its timezone offset).
--- time() returns the UTC epoch, so the offset falls out of comparing it with
--- the local date components; clock skew affects both equally and cancels.
 local function MachineTimezoneOffset()
     local localDate = date('*t')
     local offset = localDate.hour * 3600 + localDate.min * 60 + localDate.sec -
@@ -864,10 +713,6 @@ local function MachineTimezoneOffset()
     return offset
 end
 
--- Shift a server epoch so date() renders the server's wall clock instead of
--- the machine's local time, no matter which timezone the player is in (e.g.
--- playing from abroad). C_DateAndTime.GetServerTimeLocal() returns the server
--- time offset by the server's timezone, independent of the machine's.
 local function ServerClockEpoch(serverEpoch)
     return serverEpoch + C_DateAndTime.GetServerTimeLocal() - GetServerTime() -
                MachineTimezoneOffset()
@@ -875,14 +720,11 @@ end
 
 ns.ServerClockEpoch = ServerClockEpoch
 
--- date() epoch: local or server clock, following Blizzard's Use Local Time
--- option (timeMgrUseLocalTime: 0 = server time, 1 = local time).
 local function DisplayEpoch(serverEpoch)
     if GetCVarBool('timeMgrUseLocalTime') then return serverEpoch end
     return ServerClockEpoch(serverEpoch)
 end
 
--- Refresh when the player toggles Blizzard's time display options.
 ns.addon:RegisterEvent('CVAR_UPDATE', function(_, varname)
     if varname == 'TIMEMGRUSELOCALTIME' or varname == 'TIMEMGRUSEMILITARYTIME' then
         ns.addon:Refresh()
@@ -898,7 +740,7 @@ function Interval:Initialize(attrs)
         [3] = self.initial.eu,
         [4] = self.initial.tw,
         [5] = self.initial.cn
-    } -- https://warcraft.wiki.gg/wiki/API_GetCurrentRegion
+    }
 
     if self.id then
         self.SpawnTime = self.id * self.offset +
@@ -920,7 +762,6 @@ function Interval:Next()
     return NextSpawn, TimeLeft
 end
 
--- 30/10 min yellow/green-red windows, capped at a fraction of the cycle.
 function Interval:Threshold(field, cycle)
     if field == 'yellow' then
         return math.min(1800, (cycle or self.interval) * 0.3)
@@ -928,29 +769,22 @@ function Interval:Threshold(field, cycle)
     return math.min(600, (cycle or self.interval) * 0.1)
 end
 
--- True inside the yellow (soon) window.
 function Interval:IsSoon()
     local _, TimeLeft = self:Next()
     local threshold = self:Threshold('yellow', self.interval)
     return TimeLeft and threshold and TimeLeft < threshold
 end
 
--- No third tier: IsSoon is the yellow state, IsGreen the green window.
 function Interval:IsYellow() return false end
 
--- True inside the green window, or during the first 3 minutes right after a
--- spawn (the icon stays enlarged; the tooltip text keeps its normal color).
 function Interval:IsGreen()
     local _, TimeLeft = self:Next()
     local threshold = self:Threshold('green', self.interval)
     if TimeLeft and threshold and TimeLeft < threshold then return true end
-    -- post-spawn hold: TimeLeft counts down to the *next* spawn, so the
-    -- current spawn was one interval ago; hold for the first 3 minutes
     return TimeLeft and self.interval and TimeLeft > self.interval - 180 and
                TimeLeft <= self.interval
 end
 
--- Next yellow/green boundary (drives the scale refresh), nil without a spawn.
 function Interval:NextBoundaryChange()
     local NextSpawn = self:Next()
     if not NextSpawn then return nil end
@@ -960,15 +794,12 @@ function Interval:NextBoundaryChange()
     if enterYellow > now then return enterYellow end
     local enterGreen = NextSpawn - self:Threshold('green', self.interval)
     if enterGreen > now then return enterGreen end
-    -- leaving the 3-minute post-spawn hold
     local holdEnd = NextSpawn - self.interval + 180
     if holdEnd > now then return holdEnd end
-    return NextSpawn -- already inside the window: leaving it is the change
+    return NextSpawn
 end
 
 function Interval:GetText()
-    -- clock format follows Blizzard's time format option
-    -- (timeMgrUseMilitaryTime: 0 = 12-hour clock, 1 = 24-hour clock)
     local TimeFormat = GetCVarBool('timeMgrUseMilitaryTime') and
                            self.format_24hrs or self.format_12hrs
 
@@ -985,16 +816,12 @@ function Interval:GetText()
     end
     SpawnsIn = color(SpawnsIn)
 
-    -- next spawn line, like the live events; the timezone label follows
-    -- Blizzard's Use Local Time option so it can't contradict the value
     local clockText = date(TimeFormat, DisplayEpoch(NextSpawn)) .. ' ' ..
                           TimezoneSuffix()
     local timeLine = EVENT_NEXT .. ' ' .. ns.color.Orange(clockText)
 
-    -- countdown label shared with live events; templates hold the %s
     local text
     if self.text then
-        -- two-%s templates take both values; single-%s gets the line below
         local _, placeholders = self.text:gsub('%%s', '')
         if placeholders > 1 then
             text = format(self.text, EVENT_NEXT .. ' ' .. SpawnsIn, timeLine)
@@ -1009,15 +836,9 @@ function Interval:GetText()
     return text
 end
 
--------------------------------------------------------------------------------
--------------------------------- LIVE EVENT -----------------------------------
--------------------------------------------------------------------------------
--- Server-driven event timer: any node with an `areaPOI` attribute gets one
--- automatically via Node:Initialize. Without event data GetText() returns
--- nil and the line is hidden.
 ns.Intervals = ns.Intervals or {}
 
-local scheduled = {} -- areaPoiID -> {startTime = ..., endTime = ..., duration = ..., nextStart = ...}
+local scheduled = {}
 local hasScheduler = C_EventScheduler ~= nil
 local hasAreaPOI = C_AreaPoiInfo ~= nil
 
@@ -1030,7 +851,6 @@ local function RefreshEvents()
     local now = GetServerTime()
     for _, ev in ipairs(C_EventScheduler.GetScheduledEvents() or {}) do
         if ev.areaPoiID and ev.endTime and ev.endTime > now then
-            -- cyclic events repeat; keep the nearest window
             local cur = scheduled[ev.areaPoiID]
             if not cur or ev.endTime < cur.endTime then
                 scheduled[ev.areaPoiID] = {
@@ -1040,7 +860,6 @@ local function RefreshEvents()
                         (ev.startTime and ev.endTime - ev.startTime)
                 }
             end
-            -- remember the next start after this window (the event's cycle)
             if ev.startTime and ev.startTime > now then
                 local s = scheduled[ev.areaPoiID]
                 local windowStart = s.startTime or ev.startTime
@@ -1067,7 +886,6 @@ if hasScheduler then
     end)
 end
 
--- Strip Blizzard chat-escape codes and plural forms from widget text.
 local function StripEscapes(text)
     text = text:gsub('|c%x%x%x%x%x%x%x%x', '')
     text = text:gsub('|cn[%w_]+:', '')
@@ -1077,12 +895,10 @@ local function StripEscapes(text)
     return text
 end
 
--- Escape Lua pattern metacharacters for literal matching (UTF-8 safe).
 local function EscapePattern(s)
     return s:gsub('[%^%$%(%)%%%.%[%]%*%+%-%?]', '%%%0')
 end
 
--- Number directly before a unit word: "6 Std. 8 Min." parses the 8, not the 6.
 local function NumBeforeUnit(text, forms)
     for _, form in ipairs(forms) do
         local num = text:match('(%d+)%s*' .. EscapePattern(form))
@@ -1091,7 +907,6 @@ local function NumBeforeUnit(text, forms)
     return nil
 end
 
--- Parse a rendered countdown using Blizzard's localized unit strings.
 local function ParseTimeLeft(text)
     if type(text) ~= 'string' then return nil end
     text = StripEscapes(text)
@@ -1105,8 +920,6 @@ local function ParseTimeLeft(text)
     return (d or 0) * 86400 + (h or 0) * 3600 + (m or 0) * 60 + (s or 0)
 end
 
--- Some events only expose their countdown as a "Time Left" widget on the
--- POI's tooltip widget set.
 local function WidgetSecondsLeft(areaPoiID)
     if not (hasScheduler and C_EventScheduler.GetEventUiMapID and hasAreaPOI and
         C_AreaPoiInfo.GetAreaPOIInfo and C_UIWidgetManager and
@@ -1130,17 +943,14 @@ local function WidgetSecondsLeft(areaPoiID)
 end
 
 local function EventSecondsLeft(areaPoiID)
-    -- timed map event POI: real remaining time
     if hasAreaPOI and C_AreaPoiInfo.IsAreaPOITimed and
         C_AreaPoiInfo.IsAreaPOITimed(areaPoiID) and
         C_AreaPoiInfo.GetAreaPOISecondsLeft then
         local left = C_AreaPoiInfo.GetAreaPOISecondsLeft(areaPoiID)
         if left then return left end
     end
-    -- widget-text fallback
     local left = WidgetSecondsLeft(areaPoiID)
     if left then return left end
-    -- scheduled event window end
     local sched = scheduled[areaPoiID]
     if sched and sched.endTime then
         local left = sched.endTime - GetServerTime()
@@ -1149,7 +959,6 @@ local function EventSecondsLeft(areaPoiID)
     return nil
 end
 
--- the scheduled event's window duration (color base)
 local function LiveEvent_GetDuration(areaPoiID)
     local sched = scheduled[areaPoiID]
     return sched and sched.duration
@@ -1157,15 +966,10 @@ end
 
 local LiveEvent = Class('LiveEvent', Interval, {})
 
--- Interval:Initialize reads self.initial (hardcoded spawn epochs), which
--- LiveEvent does not use; only copy the attrs.
 function LiveEvent:Initialize(attrs)
     if attrs then for k, v in pairs(attrs) do self[k] = v end end
 end
 
--- The event's cycle in seconds: the start of one window to the start of the
--- next. Nil until the schedule reports a second window, so callers that need
--- a number fall back to the window duration or their own default.
 function LiveEvent:GetCycle()
     local sched = scheduled[self.areaPoiID]
     if not (sched and sched.startTime) then return nil end
@@ -1173,16 +977,11 @@ function LiveEvent:GetCycle()
     return period > 0 and period or nil
 end
 
--- Length of one window in seconds: how long the event stays at this spot
--- before the rotation moves on (Blizzard's own duration). On a rotation that
--- hands over back to back this is also the gap between two spawns, while
--- GetCycle() is a full lap of every spot. Nil without schedule data.
 function LiveEvent:GetDuration() return LiveEvent_GetDuration(self.areaPoiID) end
 
 function LiveEvent:Next()
     if not self.areaPoiID then return false end
     local now = GetServerTime()
-    -- not started yet: next occurrence is the window start, not its end
     local sched = scheduled[self.areaPoiID]
     if sched and sched.startTime and sched.startTime > now then
         return sched.startTime, sched.startTime - now
@@ -1192,9 +991,6 @@ function LiveEvent:Next()
     return now + left, left
 end
 
--- True while the node is enlarged: green text before the event starts (10%
--- of the cycle), then for the first 5 minutes after it starts, then again
--- during the last 10% of the window (red text).
 function LiveEvent:IsSoon()
     local now = GetServerTime()
     local sched = scheduled[self.areaPoiID]
@@ -1206,16 +1002,12 @@ function LiveEvent:IsSoon()
     local left = EventSecondsLeft(self.areaPoiID)
     local duration = LiveEvent_GetDuration(self.areaPoiID) or 0
     if not left or duration <= 0 then return false end
-    -- inside the red window (matches the red tooltip text)
     if left < self:Threshold('green', duration) then return true end
-    -- first 5 minutes after the window starts (no tooltip color change)
     local windowDur = sched and sched.startTime and sched.endTime and
                           (sched.endTime - sched.startTime) or 0
     return windowDur > 0 and left > windowDur - 300 and left <= windowDur
 end
 
--- True while the tooltip shows yellow text: 30%-10% of the cycle before the
--- start, 30%-10% of the window while running (drives the 1.8x scale tier).
 function LiveEvent:IsYellow()
     local now = GetServerTime()
     local sched = scheduled[self.areaPoiID]
@@ -1232,10 +1024,6 @@ function LiveEvent:IsYellow()
             left >= self:Threshold('green', duration)
 end
 
--- Next moment the enlarged state changes (drives the scale-1.8/2.5 refresh):
--- the yellow window entry when idle, the green window entry, the window start
--- when already inside it, the end of the 5-minute post-start hold, the yellow
--- window entry while running, the red window entry, or the window end.
 function LiveEvent:NextBoundaryChange()
     local now = GetServerTime()
     local sched = scheduled[self.areaPoiID]
@@ -1243,13 +1031,11 @@ function LiveEvent:NextBoundaryChange()
         local period = self:GetCycle() or sched.duration or 0
         if period > 0 then
             local nextIn = sched.startTime - now
-            -- next state change: enter yellow, enter green, or the window
-            -- start
             local yellow = self:Threshold('yellow', period)
             if nextIn > yellow then return sched.startTime - yellow end
             local green = self:Threshold('green', period)
             if nextIn > green then return sched.startTime - green end
-            return sched.startTime -- inside the green window: leaving it is the change
+            return sched.startTime
         end
     end
     local left = EventSecondsLeft(self.areaPoiID)
@@ -1259,20 +1045,18 @@ function LiveEvent:NextBoundaryChange()
         local windowDur = sched and sched.startTime and sched.endTime and
                               (sched.endTime - sched.startTime) or 0
         if windowDur > 0 and left > windowDur - 300 and left <= windowDur then
-            return endTime - (windowDur - 300) -- post-start hold ends here
+            return endTime - (windowDur - 300)
         end
         local yellow = self:Threshold('yellow', duration)
-        if left > yellow then return endTime - yellow end -- hold over: entering yellow is the change
+        if left > yellow then return endTime - yellow end
         local green = self:Threshold('green', duration)
-        if left > green then return endTime - green end -- yellow over: entering red is the change
-        return endTime -- inside the red window: refresh when it ends
+        if left > green then return endTime - green end
+        return endTime
     end
     return nil
 end
 
 function LiveEvent:GetText()
-    -- clock format follows Blizzard's time format option
-    -- (timeMgrUseMilitaryTime: 0 = 12-hour clock, 1 = 24-hour clock)
     local TimeFormat = GetCVarBool('timeMgrUseMilitaryTime') and
                            self.format_24hrs or self.format_12hrs
 
@@ -1286,15 +1070,11 @@ function LiveEvent:GetText()
 
         local duration = LiveEvent_GetDuration(self.areaPoiID) or 0
 
-        -- time remaining: red window, then yellow, else orange
         local yellow = self:Threshold('yellow', duration)
         local red = self:Threshold('green', duration)
 
-        -- event cycle: next start minus this start (fall back to duration)
         local period = self:GetCycle() or duration
 
-        -- the upcoming start when not started; otherwise the next window's
-        -- start (weekly ritual sites report a single window -- no next)
         local nextTime
         if notStarted then
             nextTime = NextSpawn
@@ -1305,7 +1085,6 @@ function LiveEvent:GetText()
 
         local nextClock = nextTime and DisplayEpoch(nextTime)
 
-        -- cycle fraction: orange (far), yellow (soon), green (very soon)
         local nextColor = ns.color.Orange
         if period > 0 then
             if nextIn < self:Threshold('yellow', period) then
@@ -1316,7 +1095,6 @@ function LiveEvent:GetText()
             end
         end
 
-        -- not started: countdown + next start time
         if notStarted then
             local clockText = date(TimeFormat, nextClock) .. ' ' ..
                                   TimezoneSuffix()
@@ -1341,8 +1119,6 @@ function LiveEvent:GetText()
             end
         end
     else
-        -- no event schedule data for this areaPOI: hide the timer line
-        -- entirely (the node renders as if it had no interval)
         return nil
     end
 
@@ -1353,7 +1129,6 @@ end
 
 ns.Intervals.LiveEvent = LiveEvent
 
--------------------------------------------------------------------------------
 
 ns.node = {
     Collectible = Collectible,
@@ -1368,6 +1143,7 @@ ns.node = {
     Quest = Quest,
     Rare = Rare,
     RareElite = RareElite,
+    Boss = Boss,
     Treasure = Treasure,
     Vendor = Vendor
 }

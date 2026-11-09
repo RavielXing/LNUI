@@ -1,6 +1,3 @@
--------------------------------------------------------------------------------
----------------------------------- NAMESPACE ----------------------------------
--------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 local L = ns.locale
 local Map = ns.Map
@@ -33,374 +30,357 @@ local Gray = ns.status.Gray
 local POI = ns.poi.POI
 local Path = ns.poi.Path
 
--------------------------------------------------------------------------------
 
 local map = Map({id = 2437, settings = true})
-local aam = Map({id = 2536, settings = true}) -- Atal'Aman
+local aam = Map({id = 2536, settings = true})
 
--------------------------------------------------------------------------------
------------------------------------- RARES ------------------------------------
--------------------------------------------------------------------------------
 
 map.nodes[34413305] = Rare({
     id = 242023,
-    quest = 89569, -- 94683
+    quest = 89569,
     rewards = {
         Achievement({id = 62122, criteria = 111839}),
         Reputation({id = 2696, gain = 50, quest = 94683}),
-        Transmog({item = 264527, type = L['cloth']}), -- Vile Hexxer's Mantle
-        Spacer(), Section(L['shared_drops']), Mount({item = 257152, id = 2760}), -- Amani Sharptalon
-        Mount({item = 257200, id = 2775}) -- Witherbark Pango
+        Transmog({item = 264527, type = L['cloth']}),
+        Spacer(), Section(L['shared_drops']), Mount({item = 257152, id = 2760}),
+        Mount({item = 257200, id = 2775})
     }
-}) -- Necrohexxer Raz'ka
+})
 
 map.nodes[51801862] = Rare({
     id = 242024,
-    quest = 89570, -- 94697
+    quest = 89570,
     rewards = {
         Achievement({id = 62122, criteria = 111840}),
         Reputation({id = 2696, gain = 50, quest = 94697}),
-        Transmog({item = 264585, type = L['plate']}), -- Snapper Steppers
-        Transmog({item = 264617, type = L['1h_sword']}), -- Scourge's Spike
-        Spacer(), Section(L['shared_drops']), Mount({item = 257152, id = 2760}), -- Amani Sharptalon
-        Mount({item = 257200, id = 2775}) -- Witherbark Pango
+        Transmog({item = 264585, type = L['plate']}),
+        Transmog({item = 264617, type = L['1h_sword']}),
+        Spacer(), Section(L['shared_drops']), Mount({item = 257152, id = 2760}),
+        Mount({item = 257200, id = 2775})
     }
-}) -- The Snapping Scourge
+})
 
 map.nodes[51857291] = Rare({
     id = 242025,
-    quest = 89571, -- 94698
+    quest = 89571,
     rewards = {
         Achievement({id = 62122, criteria = 111841}),
         Reputation({id = 2696, gain = 50, quest = 94698}),
-        Transmog({item = 264542, type = L['leather']}), -- Skullcrusher's Mantle
-        Transmog({item = 264631, type = L['2h_sword']}), -- Harak's Skullcutter
-        Spacer(), Section(L['shared_drops']), Mount({item = 257152, id = 2760}), -- Amani Sharptalon
-        Mount({item = 257200, id = 2775}) -- Witherbark Pango
+        Transmog({item = 264542, type = L['leather']}),
+        Transmog({item = 264631, type = L['2h_sword']}),
+        Spacer(), Section(L['shared_drops']), Mount({item = 257152, id = 2760}),
+        Mount({item = 257200, id = 2775})
     }
-}) -- Skullcrusher Harak
+})
 
 map.nodes[28952444] = Rare({
     id = 242028,
     location = L['in_cave'],
-    quest = 89575, -- 94699
+    quest = 89575,
     rewards = {
         Achievement({id = 62122, criteria = 111842}),
         Reputation({id = 2696, gain = 50, quest = 94699}),
-        Transmog({item = 264557, type = L['mail']}), -- Borerplate Pauldrons
-        Transmog({item = 264640, type = L['1h_axe']}), -- Sharpened Borer Claw
-        Spacer(), Section(L['shared_drops']), Mount({item = 257152, id = 2760}), -- Amani Sharptalon
-        Mount({item = 257200, id = 2775}) -- Witherbark Pango
+        Transmog({item = 264557, type = L['mail']}),
+        Transmog({item = 264640, type = L['1h_axe']}),
+        Spacer(), Section(L['shared_drops']), Mount({item = 257152, id = 2760}),
+        Mount({item = 257200, id = 2775})
     }
-}) -- Lightwood Borer enterance 28732403
+})
 
 map.nodes[50876514] = Rare({
     id = 245975,
-    quest = 91174, -- 94700
+    quest = 91174,
     rewards = {
         Achievement({id = 62122, criteria = 111843}),
         Reputation({id = 2696, gain = 50, quest = 94700}),
-        Transmog({item = 264580, type = L['plate']}), -- Mrrlokk's Mrgl Grrdle
-        Transmog({item = 264570, type = L['mail']}), -- Reinforced Chainmrrl
-        Spacer(), Section(L['shared_drops']), Mount({item = 257152, id = 2760}), -- Amani Sharptalon
-        Mount({item = 257200, id = 2775}) -- Witherbark Pango
+        Transmog({item = 264580, type = L['plate']}),
+        Transmog({item = 264570, type = L['mail']}),
+        Spacer(), Section(L['shared_drops']), Mount({item = 257152, id = 2760}),
+        Mount({item = 257200, id = 2775})
     }
-}) -- Mrrlokk
+})
 
 map.nodes[38994997] = Rare({
     id = 247976,
-    quest = 91634, -- 94701
+    quest = 91634,
     rewards = {
         Achievement({id = 62122, criteria = 111844}),
         Reputation({id = 2696, gain = 50, quest = 94701}),
-        Transmog({item = 264911, type = L['bow']}), -- Forest Hunter's Arc
-        Transmog({item = 264627, type = L['polearm']}), -- Rav'ik's Spare Hunting Spear
-        Spacer(), Section(L['shared_drops']), Mount({item = 257152, id = 2760}), -- Amani Sharptalon
-        Mount({item = 257200, id = 2775}) -- Witherbark Pango
+        Transmog({item = 264911, type = L['bow']}),
+        Transmog({item = 264627, type = L['polearm']}),
+        Spacer(), Section(L['shared_drops']), Mount({item = 257152, id = 2760}),
+        Mount({item = 257200, id = 2775})
     },
     parent = aam.id
-}) -- Poacher Rav'ik
+})
 
 map.nodes[30484456] = Rare({
     id = 242031,
-    quest = 89578, -- 94702
+    quest = 89578,
     rewards = {
         Achievement({id = 62122, criteria = 111845}),
         Reputation({id = 2696, gain = 50, quest = 94702}),
-        Transmog({item = 264554, type = L['leather']}), -- Frilly Leather Vest
-        Transmog({item = 264620, type = L['dagger']}), -- Pufferspine Spellpierce
-        Spacer(), Section(L['shared_drops']), Mount({item = 257152, id = 2760}), -- Amani Sharptalon
-        Mount({item = 257200, id = 2775}) -- Witherbark Pango
+        Transmog({item = 264554, type = L['leather']}),
+        Transmog({item = 264620, type = L['dagger']}),
+        Spacer(), Section(L['shared_drops']), Mount({item = 257152, id = 2760}),
+        Mount({item = 257200, id = 2775})
     }
-}) -- Spinefrill
+})
 
 map.nodes[46295113] = Rare({
     id = 242032,
     location = L['in_cave'],
-    quest = 89579, -- 94703
+    quest = 89579,
     rewards = {
         Achievement({id = 62122, criteria = 111846}),
         Reputation({id = 2696, gain = 50, quest = 94703}),
-        Transmog({item = 264541, type = L['leather']}), -- Egg-Swaddling Sash
-        Transmog({item = 264528, type = L['cloth']}), -- Goop-Coated Leggings
-        Spacer(), Section(L['shared_drops']), Mount({item = 257152, id = 2760}), -- Amani Sharptalon
-        Mount({item = 257200, id = 2775}) -- Witherbark Pango
+        Transmog({item = 264541, type = L['leather']}),
+        Transmog({item = 264528, type = L['cloth']}),
+        Spacer(), Section(L['shared_drops']), Mount({item = 257152, id = 2760}),
+        Mount({item = 257200, id = 2775})
     }
-}) -- Oophaga
+})
 
 map.nodes[47773422] = Rare({
     id = 242033,
-    quest = 89580, -- 94704
+    quest = 89580,
     rewards = {
         Achievement({id = 62122, criteria = 111847}),
         Reputation({id = 2696, gain = 50, quest = 94704}),
-        Transmog({item = 264648, type = L['1h_mace']}), -- Verminscale Gavel
-        Spacer(), Section(L['shared_drops']), Mount({item = 257152, id = 2760}), -- Amani Sharptalon
-        Mount({item = 257200, id = 2775}) -- Witherbark Pango
+        Transmog({item = 264648, type = L['1h_mace']}),
+        Spacer(), Section(L['shared_drops']), Mount({item = 257152, id = 2760}),
+        Mount({item = 257200, id = 2775})
     }
-}) -- Tiny Vermin
+})
 
 map.nodes[21307055] = Rare({
     id = 242034,
-    quest = 89581, -- 94705
+    quest = 89581,
     rewards = {
         Achievement({id = 62122, criteria = 111848}),
         Reputation({id = 2696, gain = 50, quest = 94705}),
-        Transmog({item = 264586, type = L['plate']}), -- Crustacean Carapace Chestguard
-        Transmog({item = 264564, type = L['mail']}), -- Crab Wrangling Harness
-        Spacer(), Section(L['shared_drops']), Mount({item = 257152, id = 2760}), -- Amani Sharptalon
-        Mount({item = 257200, id = 2775}) -- Witherbark Pango
+        Transmog({item = 264586, type = L['plate']}),
+        Transmog({item = 264564, type = L['mail']}),
+        Spacer(), Section(L['shared_drops']), Mount({item = 257152, id = 2760}),
+        Mount({item = 257200, id = 2775})
     }
-}) -- Voidtouched Crustacean
+})
 
 map.nodes[39592097] = Rare({
     id = 242035,
     location = L['in_cave'],
-    quest = 89583, -- 94706
+    quest = 89583,
     rewards = {
         Achievement({id = 62122, criteria = 111849}),
         Reputation({id = 2696, gain = 50, quest = 94706}),
-        Transmog({item = 264559, type = L['mail']}), -- Devourer's Visage
-        Transmog({item = 264638, type = L['warglaive']}), -- Fangs of the Invader
-        Spacer(), Section(L['shared_drops']), Mount({item = 257152, id = 2760}), -- Amani Sharptalon
-        Mount({item = 257200, id = 2775}) -- Witherbark Pango
+        Transmog({item = 264559, type = L['mail']}),
+        Transmog({item = 264638, type = L['warglaive']}),
+        Spacer(), Section(L['shared_drops']), Mount({item = 257152, id = 2760}),
+        Mount({item = 257200, id = 2775})
     }
-}) -- The Devouring Invader
+})
 
 map.nodes[33718897] = Rare({
     id = 242026,
-    quest = 89572, -- 94707
+    quest = 89572,
     rewards = {
         Achievement({id = 62122, criteria = 111850}),
         Reputation({id = 2696, gain = 50, quest = 94707}),
-        Transmog({item = 264547, type = L['leather']}), -- Worn Furbolg Bindings
-        Transmog({item = 264529, type = L['cloth']}), -- Cover of the Furbolg Elder
-        Spacer(), Section(L['shared_drops']), Mount({item = 257152, id = 2760}), -- Amani Sharptalon
-        Mount({item = 257200, id = 2775}) -- Witherbark Pango
+        Transmog({item = 264547, type = L['leather']}),
+        Transmog({item = 264529, type = L['cloth']}),
+        Spacer(), Section(L['shared_drops']), Mount({item = 257152, id = 2760}),
+        Mount({item = 257200, id = 2775})
     }
-}) -- Elder Oaktalon
+})
 
 map.nodes[47682056] = Rare({
     id = 242027,
-    quest = 89573, -- 94708,
+    quest = 89573,
     rewards = {
         Achievement({id = 62122, criteria = 111851}),
         Reputation({id = 2696, gain = 50, quest = 94708}),
-        Transmog({item = 264618, type = L['1h_sword']}), -- Strangely Eelastic Blade
-        Spacer(), Section(L['shared_drops']), Mount({item = 257152, id = 2760}), -- Amani Sharptalon
-        Mount({item = 257200, id = 2775}) -- Witherbark Pango
+        Transmog({item = 264618, type = L['1h_sword']}),
+        Spacer(), Section(L['shared_drops']), Mount({item = 257152, id = 2760}),
+        Mount({item = 257200, id = 2775})
     }
-}) -- Depthborn Eelamental
+})
 
 map.nodes[46394339] = RareElite({
     id = 245691,
-    quest = 91072, -- 94709
+    quest = 91072,
     rewards = {
         Achievement({id = 62122, criteria = 111852}),
         Reputation({id = 2696, gain = 50, quest = 94709}),
-        Transmog({item = 264582, type = L['plate']}), -- Diamondback-Scale Legguards
-        Transmog({item = 264525, type = L['cloth']}), -- Wrapped Antenna Cuffs
-        Spacer(), Section(L['shared_drops']), Mount({item = 257152, id = 2760}), -- Amani Sharptalon
-        Mount({item = 257200, id = 2775}) -- Witherbark Pango
+        Transmog({item = 264582, type = L['plate']}),
+        Transmog({item = 264525, type = L['cloth']}),
+        Spacer(), Section(L['shared_drops']), Mount({item = 257152, id = 2760}),
+        Mount({item = 257200, id = 2775})
     }
-}) -- The Decaying Diamondback
+})
 
 map.nodes[45294170] = RareElite({
     id = 245692,
-    quest = 91073, -- 94710
+    quest = 91073,
     rewards = {
         Achievement({id = 62122, criteria = 111853}),
         Reputation({id = 2696, gain = 50, quest = 94710}),
-        Transmog({item = 264593, type = L['cloak']}), -- Warcloak of the Butcher
-        Transmog({item = 264643, type = L['1h_axe']}), -- Ash'an's Spare Cleaver
-        Spacer(), Section(L['shared_drops']), Mount({item = 257152, id = 2760}), -- Amani Sharptalon
-        Mount({item = 257200, id = 2775}) -- Witherbark Pango
+        Transmog({item = 264593, type = L['cloak']}),
+        Transmog({item = 264643, type = L['1h_axe']}),
+        Spacer(), Section(L['shared_drops']), Mount({item = 257152, id = 2760}),
+        Mount({item = 257200, id = 2775})
     }
-}) -- Asha the Empowered
+})
 
--------------------------------------------------------------------------------
----------------------------------- TREASURES ----------------------------------
--------------------------------------------------------------------------------
 
 map.nodes[44724409] = Treasure({
     label = L['abandoned_ritual_skull'],
     icon = 'star_chest_b',
     scale = 1.5,
-    requires = ns.requirement.Item(259361, 1000), -- Vile Essence
+    requires = ns.requirement.Item(259361, 1000),
     quest = 90794,
     rewards = {
-        Mount({item = 257444, id = 2786}) -- Hexed Vilefeather Eagle
+        Mount({item = 257444, id = 2786})
     }
-}) -- Abandoned Ritual Skull
+})
 
 map.nodes[46838186] = Treasure({
     quest = 90793,
     rewards = {
         Achievement({id = 62125, criteria = 111855}),
         Reputation({id = 2696, gain = 75, quest = 90793}),
-        Mount({item = 257223, id = 2778}) -- Ancestral War Bear
+        Mount({item = 257223, id = 2778})
     },
     pois = {
-        -- Honored Warrior's Urn:
-        POI({points = 54772240, label = '{item:259220}'}), -- Spawns Jan'alai's Chosen (255233), drops Dragonhawk Feather
-        POI({points = 34543348, label = '{item:259223}'}), -- Spawns Halazzi's Chosen (255232), drops Lynx Claw
-        POI({points = 51578491, label = '{item:259221}'}), -- Spawns Akil'zon's Chosen (255231) drops eagle talon
-        POI({points = 32698349, label = '{item:259219}'}) -- Spawns Nalorakk's Chosen (255171), drops Bear Tooth
+        POI({points = 54772240, label = '{item:259220}'}),
+        POI({points = 34543348, label = '{item:259223}'}),
+        POI({points = 51578491, label = '{item:259221}'}),
+        POI({points = 32698349, label = '{item:259219}'})
     }
-}) -- Honored Warrior's Cache
--- 93560 Triggered when clicking the cache
--- Node also appears on the minimap at 21507728, but i cant find it.
+})
 
 map.nodes[21897738] = Treasure({
     quest = 93871,
     rewards = {
-        Achievement({id = 62125, criteria = 111856}), Item({item = 265362}) -- Arsenal: Twilight Blade
+        Achievement({id = 62125, criteria = 111856}), Item({item = 265362})
     },
-    pois = { -- sealing orbs
+    pois = {
         POI({points = 24027566, label = L['sealing_orb'], quest = 93918}),
         POI({points = 26097401, label = L['sealing_orb'], quest = 93919}),
         POI({points = 26098074, label = L['sealing_orb'], quest = 93916}),
         POI({points = 23957895, label = L['sealing_orb'], quest = 93917})
     }
-}) -- Sealed Twilight Blade Bounty
+})
 
 map.nodes[20846654] = Treasure({
     quest = 90795,
     rewards = {Achievement({id = 62125, criteria = 111857})}
-}) -- Bait and Tackle
+})
 
 map.nodes[41994779] = Treasure({
     quest = 90796,
     location = L['in_small_cave'],
     rewards = {Achievement({id = 62125, criteria = 111858})}
-}) -- Burrow Bounty
+})
 
 map.nodes[52326599] = Treasure({
     quest = 90797,
     rewards = {Achievement({id = 62125, criteria = 111859})}
-}) -- Mrruk's Mangy Trove
+})
 
 map.nodes[40483595] = Treasure({
     quest = 90798,
     rewards = {Achievement({id = 62125, criteria = 111860})}
-}) -- Secret Formula
+})
 
 map.nodes[42645243] = Treasure({
     quest = 90799,
     rewards = {
-        Achievement({id = 62125, criteria = 111861}), Item({item = 255008}) -- Abandoned Eagle Egg - todo: probably placeholder ([DNT] in name), has duration: 3 days
+        Achievement({id = 62125, criteria = 111861}), Item({item = 255008})
     }
-}) -- Abandoned Nest
+})
 
--------------------------------------------------------------------------------
------------------------------ PROFESSION TREASURES ----------------------------
--------------------------------------------------------------------------------
 
-map.nodes[40395117] = PT.Alchemy({quest = 89114, id = 238535}) -- Vial of Zul'Aman Oddities
-aam.nodes[49102321] = PT.Alchemy({quest = 89116, id = 238537, parent = map.id}) -- Measured Ladle
+map.nodes[40395117] = PT.Alchemy({quest = 89114, id = 238535})
+aam.nodes[49102321] = PT.Alchemy({quest = 89116, id = 238537, parent = map.id})
 aam.nodes[33086582] = PT.Blacksmithing({
     quest = 89179,
     id = 238542,
     parent = map.id
-}) -- Carefully Racked Spear
+})
 aam.nodes[48712253] = PT.Enchanting({
     quest = 89100,
     id = 238548,
     parent = map.id
-}) -- Enchanted Amani Mask
-map.nodes[40415118] = PT.Enchanting({quest = 89106, id = 238554}) -- Loa-Blessed Dust
+})
+map.nodes[40415118] = PT.Enchanting({quest = 89106, id = 238554})
 aam.nodes[65143476] = PT.Engineering({
     quest = 89138,
     id = 238561,
     parent = map.id
-}) -- Offline Helper Bot
-map.nodes[34218780] = PT.Engineering({quest = 89140, id = 238563}) -- Handy Wrench
-map.nodes[41914591] = PT.Herbalism({quest = 89161, id = 238469}) -- Sweeping Harvester's Scythe
-map.nodes[40484935] = PT.Inscription({quest = 89068, id = 238573}) -- Leather-Bound Techniques
+})
+map.nodes[34218780] = PT.Engineering({quest = 89140, id = 238563})
+map.nodes[41914591] = PT.Herbalism({quest = 89161, id = 238469})
+map.nodes[40484935] = PT.Inscription({quest = 89068, id = 238573})
 aam.nodes[45294561] = PT.Leatherworking({
     quest = 89092,
     id = 238591,
     parent = map.id
-}) -- Bundle of Tanner's Trinkets
-map.nodes[33087891] = PT.Leatherworking({quest = 89089, id = 238588}) -- Amani Leatherworker's Tool
-map.nodes[30758397] = PT.Leatherworking({quest = 89091, id = 238590}) -- Prestigiously Racked Hide
-map.nodes[42004653] = PT.Mining({quest = 89145, id = 238597}) -- Spelunker's Lucky Charm
-aam.nodes[33296591] = PT.Mining({quest = 89149, id = 238601, parent = map.id}) -- Amani Expert's Chisel
-aam.nodes[44904517] = PT.Skinning({quest = 89167, id = 238629, parent = map.id}) -- Cadre Skinning Knife
-map.nodes[33077907] = PT.Skinning({quest = 89172, id = 238634}) -- Amani Skinning Knife
-map.nodes[40393601] = PT.Skinning({quest = 89170, id = 238632}) -- Amani Tanning Oil
-map.nodes[40534936] = PT.Tailoring({quest = 89085, id = 238619}) -- Artisan's Cover Comb
+})
+map.nodes[33087891] = PT.Leatherworking({quest = 89089, id = 238588})
+map.nodes[30758397] = PT.Leatherworking({quest = 89091, id = 238590})
+map.nodes[42004653] = PT.Mining({quest = 89145, id = 238597})
+aam.nodes[33296591] = PT.Mining({quest = 89149, id = 238601, parent = map.id})
+aam.nodes[44904517] = PT.Skinning({quest = 89167, id = 238629, parent = map.id})
+map.nodes[33077907] = PT.Skinning({quest = 89172, id = 238634})
+map.nodes[40393601] = PT.Skinning({quest = 89170, id = 238632})
+map.nodes[40534936] = PT.Tailoring({quest = 89085, id = 238619})
 
--------------------------------------------------------------------------------
----------------------------- ZUL'AMAN GLYPH HUNTER ----------------------------
--------------------------------------------------------------------------------
 
 map.nodes[19177064] = SkyridingGlyph({
     rewards = {Achievement({id = 61581, criteria = 110353})}
-}) -- Revantusk Sedge
+})
 
 map.nodes[42923436] = SkyridingGlyph({
     rewards = {Achievement({id = 61581, criteria = 110355})}
-}) -- Shadebasin Watch
+})
 
 map.nodes[53638039] = SkyridingGlyph({
     rewards = {Achievement({id = 61581, criteria = 110354})}
-}) -- Temple of Akil'zon
+})
 
 map.nodes[51482357] = SkyridingGlyph({
     rewards = {Achievement({id = 61581, criteria = 110356})}
-}) -- Temple of Jan'alai
+})
 
 map.nodes[53205448] = SkyridingGlyph({
     rewards = {Achievement({id = 61581, criteria = 110357})}
-}) -- Strait of Hexx'alor
+})
 
 map.nodes[39551977] = SkyridingGlyph({
     rewards = {Achievement({id = 61581, criteria = 110358})}
-}) -- Witherbark Bluffs
+})
 
 map.nodes[30418478] = SkyridingGlyph({
     rewards = {Achievement({id = 61581, criteria = 110359})}
-}) -- Nalorakk's Prowl
+})
 
 map.nodes[27912860] = SkyridingGlyph({
     rewards = {Achievement({id = 61581, criteria = 110360})}
-}) -- Zeb'Alar Lumberyard
+})
 
 map.nodes[24825483] = SkyridingGlyph({
     rewards = {Achievement({id = 61581, criteria = 110361})},
     parent = {2395, aam.id}
-}) -- Amani Pass
+})
 
 map.nodes[46698217] = SkyridingGlyph({
     rewards = {Achievement({id = 61581, criteria = 110362})}
-}) -- Solemn Valley
+})
 
 map.nodes[42748014] = SkyridingGlyph({
     rewards = {Achievement({id = 61581, criteria = 110363})}
-}) -- Spiritpaw Burrow
+})
 
------------------------------ MIDNIGHT LORE HUNTER ----------------------------
 
 map.nodes[30178466] = LoreObject({
     quest = 94632,
@@ -409,7 +389,7 @@ map.nodes[30178466] = LoreObject({
         Reputation({id = 2696, gain = 250, quest = 94632})
     },
     pois = {ns.poi.Entrance({31258397})}
-}) -- Tablet of Nalorakk
+})
 
 map.nodes[53108211] = LoreObject({
     quest = 94627,
@@ -417,7 +397,7 @@ map.nodes[53108211] = LoreObject({
         Achievement({id = 62104, criteria = 111772}),
         Reputation({id = 2696, gain = 250, quest = 94627})
     }
-}) -- Tablet of Akil'zon
+})
 
 map.nodes[55131762] = LoreObject({
     quest = 94631,
@@ -425,7 +405,7 @@ map.nodes[55131762] = LoreObject({
         Achievement({id = 62104, criteria = 111774}),
         Reputation({id = 2696, gain = 250, quest = 94631})
     }
-}) -- Tablet of Jan'alai
+})
 
 map.nodes[39264472] = LoreObject({
     quest = 94673,
@@ -433,7 +413,7 @@ map.nodes[39264472] = LoreObject({
         Achievement({id = 62104, criteria = 111777}),
         Reputation({id = 2696, gain = 250, quest = 94673})
     }
-}) -- Tablet of Kulzi
+})
 
 map.nodes[32083165] = LoreObject({
     quest = 94628,
@@ -441,7 +421,7 @@ map.nodes[32083165] = LoreObject({
         Achievement({id = 62104, criteria = 111773}),
         Reputation({id = 2696, gain = 250, quest = 94628})
     }
-}) -- Tablet of Halazzi
+})
 
 map.nodes[52923212] = LoreObject({
     quest = 94674,
@@ -449,9 +429,8 @@ map.nodes[52923212] = LoreObject({
         Achievement({id = 62104, criteria = 111778}),
         Reputation({id = 2696, gain = 250, quest = 94674})
     }
-}) -- Tablet of Filo
+})
 
-------------------------- MIDNIGHT: THE HIGHEST PEAKS -------------------------
 
 map.nodes[27797001] = Telescope({
     quest = 94541,
@@ -484,34 +463,32 @@ map.nodes[41854163] = Telescope({
     repfaction = 2696
 })
 
--------------------------- THE FROG AND THE PRINCESS --------------------------
 
 map.nodes[31702263] = FrogPrincess({
     rewards = {Achievement({id = 62201, criteria = 112041})}
-}) -- Princess Fita
+})
 map.nodes[68281931] = FrogPrincess({
     rewards = {Achievement({id = 62201, criteria = 112445})}
-}) -- Princess Gabiku
+})
 aam.nodes[27534005] = FrogPrincess({
     rewards = {Achievement({id = 62201, criteria = 112446})},
     parent = map.id
-}) -- Princess Jakobu
+})
 map.nodes[53945956] = FrogPrincess({
     rewards = {Achievement({id = 62201, criteria = 112447})}
-}) -- Princess Tafiki
+})
 map.nodes[29817915] = FrogPrincess({
     rewards = {Achievement({id = 62201, criteria = 112448})}
-}) -- Princess Zambina
+})
 
------------------------------ SHADOWPINE SCATTERED ----------------------------
 
 map.nodes[52687933] = Songseeker({
     rewards = {Achievement({id = 61455, criteria = 109749})}
-}) -- Songseeker Baz'wa
+})
 
 map.nodes[47338191] = Songseeker({
     rewards = {Achievement({id = 61455, criteria = 109750})}
-}) -- Songseeker Far'lan
+})
 
 map.nodes[33194347] = Songseeker({
     rewards = {Achievement({id = 61455, criteria = 109751})},
@@ -522,81 +499,78 @@ map.nodes[33194347] = Songseeker({
             32254524, 31954584, 31714646, 31624653
         })
     }
-}) -- Songseeker Jebanda
+})
 
 map.nodes[39175638] = Songseeker({
     rewards = {Achievement({id = 61455, criteria = 109752})}
-}) -- Songseeker Dova
+})
 
 map.nodes[55201810] = Songseeker({
     location = L['songseeker_ikaja_note'],
     rewards = {Achievement({id = 61455, criteria = 109753})}
-}) -- Songseeker Ikaja
+})
 
------------------------------- SPIRITPAW MARATHON -----------------------------
 
 map.nodes[32292240] = SpiritpawMarathon({
     label = '{achievement:62202}',
     note = L['spiritpaw_marathon_note'],
     rewards = {
-        Achievement({id = 62202, criteria = 112895, oneline = true}) -- Spiritpaw Marathon,
+        Achievement({id = 62202, criteria = 112895, oneline = true})
     },
     pois = {
-        POI({points = 51523279, color = 'Pink'}) -- End
+        POI({points = 51523279, color = 'Pink'})
     }
-}) -- Speak with Feevra (Achievement seems buggy not displaying on map)
+})
 
---------------------------------- GNOME ALONE ---------------------------------
 
 map.nodes[54873241] = GnomeAlone({
     rewards = {
-        Achievement({id = 62200, criteria = 112039}) -- Message in a Bottle,
+        Achievement({id = 62200, criteria = 112039})
     }
 })
 
 map.nodes[54322060] = GnomeAlone({
     rewards = {
-        Achievement({id = 62200, criteria = 112846}) -- Scrap of Singed Paper,
+        Achievement({id = 62200, criteria = 112846})
     }
 })
 
 map.nodes[45906600] = GnomeAlone({
     rewards = {
-        Achievement({id = 62200, criteria = 112847}) -- Discarded Scroll,
+        Achievement({id = 62200, criteria = 112847})
     }
 })
 
 map.nodes[46374135] = GnomeAlone({
     rewards = {
-        Achievement({id = 62200, criteria = 112845}) -- Hastily-Scribbed Note,
+        Achievement({id = 62200, criteria = 112845})
     }
 })
 
 map.nodes[35692520] = GnomeAlone({
     rewards = {
-        Achievement({id = 62200, criteria = 112844}) -- Moldy Diary,
+        Achievement({id = 62200, criteria = 112844})
     }
 })
 
 map.nodes[34791716] = GnomeAlone({
     rewards = {
-        Achievement({id = 62200, criteria = 112848}) -- Parting Note,
+        Achievement({id = 62200, criteria = 112848})
     }
 })
 
-------------------------------- PUT A PIN IN IT -------------------------------
 
 map.nodes[59247109] = PutAPinInIt({
-    label = '{npc:258933}', -- Chu'ke
+    label = '{npc:258933}',
     quest = 95005,
     rewards = {
-        Achievement({id = 62199, criteria = 112038}) -- Chu'ke found
+        Achievement({id = 62199, criteria = 112038})
     },
     rlabel = Gray('1/3')
 })
 
 map.nodes[38662378] = PutAPinInIt({
-    label = '{npc:258884}', -- Kalika
+    label = '{npc:258884}',
     quest = 95045,
     questDeps = 95005,
     note = L['kalika_note'],
@@ -608,14 +582,11 @@ map.nodes[37809011] = PutAPinInIt({
     quest = 95046,
     questDeps = 95045,
     rewards = {
-        Achievement({id = 62199, criteria = 112444}) -- Chu'ke found
+        Achievement({id = 62199, criteria = 112444})
     },
     rlabel = Gray('3/3')
 })
 
--------------------------------------------------------------------------------
------------------------------------- SAFARI -----------------------------------
--------------------------------------------------------------------------------
 
 map.nodes[49608160] = Safari.AkilFledgling({
     pois = {POI({49608160, 47207570, 56207050, 52808060, 47838752})}
@@ -640,7 +611,6 @@ map.nodes[44903540] = Safari.SwampBiter({
     pois = {POI({44903540, 46803590, 51406510, 51406480, 47474984})}
 })
 
-------------------------------- RENOWNED BEASTS -------------------------------
 
 map.nodes[47555372] = RenownedBeast({
     label = '{npc:245699}',

@@ -11,15 +11,13 @@ local FONT_CONFIG = {
 }
 
 -- ==========================================
--- 新增：检测是否在PVP实例中（随机战场、竞技场等）
+-- 新增：检测是否在PVP实例中
 -- ==========================================
 local function IsInPVPInstance()
     local _, instanceType = IsInInstance()
-    -- "pvp" = 战场（含随机战场），"arena" = 竞技场
     if instanceType == "pvp" or instanceType == "arena" then
         return true
     end
-    -- 额外兼容检查（针对某些特殊PVP场景）
     if C_PvP and C_PvP.IsArena and C_PvP.IsArena() then
         return true
     end
@@ -112,20 +110,22 @@ local function GetTargetTargetHealthBar()
     return nil
 end
 
--- 获取"目标的目标"框架本身（用于 3D 头像宿主挂载）
--- 优先取新版结构 TargetTargetFrame，其次老版全局 TargetFrameToT，
--- 最后从血条反推其父框架
-local function GetTargetTargetFrame()
-    if TargetFrame then
-        local contextual = TargetFrame.TargetFrameContent and
-                          TargetFrame.TargetFrameContent.TargetFrameContentContextual
+local function GetToTFrame(parentFrame, parentName)
+    if parentFrame and parentFrame.totFrame then
+        return parentFrame.totFrame
+    end
+    if parentName then
+        local named = _G[parentName .. "ToT"]
+        if named then return named end
+    end
+    if parentFrame and parentFrame.TargetFrameContent then
+        local contextual = parentFrame.TargetFrameContent.TargetFrameContentContextual
         if contextual and contextual.TargetTargetFrame then
             return contextual.TargetTargetFrame
         end
     end
-    if TargetFrameToT then return TargetFrameToT end
-    local totBar = GetTargetTargetHealthBar()
-    if totBar then return totBar:GetParent() end
+    if parentFrame == TargetFrame and TargetFrameToT then return TargetFrameToT end
+    if parentFrame == FocusFrame and FocusFrameToT then return FocusFrameToT end
     return nil
 end
 
@@ -149,7 +149,7 @@ local function GetPartyHealthBar(unit)
     return nil
 end
 
--- 前置声明：小队框架文字显示设置（定义见下方，供事件回调引用）
+-- 前置声明：小队框架文字显示设置
 local SetupPartyFrameText
 
 -- ==========================================
@@ -248,13 +248,11 @@ local function GetClassColor(unit)
     if UnitIsPlayer(unit) then
         local _, class = UnitClass(unit)
         if class then
-            -- 12.1 新 API，避免 RAID_CLASS_COLORS 被保护导致报错
             if C_ClassColor and C_ClassColor.GetClassColor then
                 local color = C_ClassColor.GetClassColor(class)
                 if color then
                     return color
                 end
-            -- 旧版本兼容
             elseif RAID_CLASS_COLORS and class and not (issecretvalue and issecretvalue(class)) and RAID_CLASS_COLORS[class] then
                 return RAID_CLASS_COLORS[class]
             end
@@ -264,26 +262,19 @@ local function GetClassColor(unit)
 end
 
 -- === 获取职业颜色（支持 NPC 队员按职业染色） ===
--- 普通 GetClassColor 只对玩家返回职业色；小队框架中的 NPC 队员
--- （如任务助战 NPC、追随者等）同样有职业定义，这里额外尝试读取职业。
--- 无职业或职业被 secret value 保护时返回 nil，由调用方决定回退颜色。
 local function GetPartyClassColor(unit)
     if not UnitExists(unit) then return nil end
-    -- 玩家直接走标准职业色逻辑
     if UnitIsPlayer(unit) then
         return GetClassColor(unit)
     end
-    -- NPC：尝试读取职业（部分 NPC 有职业定义，如战士/法师等）
     local _, class = UnitClass(unit)
     if class and class ~= "" then
-        -- 12.1 新 API
         if C_ClassColor and C_ClassColor.GetClassColor then
             local color = C_ClassColor.GetClassColor(class)
             if color then
                 return color
             end
         end
-        -- 旧版本兼容（需防 secret value）
         if RAID_CLASS_COLORS and class and not (issecretvalue and issecretvalue(class)) and RAID_CLASS_COLORS[class] then
             return RAID_CLASS_COLORS[class]
         end
@@ -291,7 +282,6 @@ local function GetPartyClassColor(unit)
     return nil
 end
 
--- 职业图标坐标缓存（classID -> texcoord，避免 secret classFile 当 key）
 local classIconCoordsByID = nil
 local function GetClassIconCoordsByID()
     if classIconCoordsByID and next(classIconCoordsByID) then return classIconCoordsByID end
@@ -406,7 +396,6 @@ local function ColorUnitHealthBar(unit)
     elseif unit and unit:match("^party%d$") then
         local bar = GetPartyHealthBar(unit)
         if not bar then return end
-        -- 玩家与 NPC 队员均按职业染色（NPC 无职业时保持中性灰色）
         local color = GetPartyClassColor(unit)
         if color then
             bar:SetStatusBarColor(color.r, color.g, color.b)
@@ -414,8 +403,6 @@ local function ColorUnitHealthBar(unit)
             bar:SetStatusBarTexture(CUSTOM_STATUS_BAR_TEXTURE)
             SetStatusBarTextFont(bar)
         else
-            -- 职业数据未就绪时设为中性灰色，避免长期显示错误颜色
-            -- 等待 UNIT_NAME_UPDATE 后再修正为真实职业颜色
             bar:SetStatusBarColor(0.5, 0.5, 0.5)
             bar:SetStatusBarDesaturated(true)
             bar:SetStatusBarTexture(CUSTOM_STATUS_BAR_TEXTURE)
@@ -435,8 +422,7 @@ local function ColorUnitHealthBar(unit)
     elseif unit and unit:match("^party%d$") then
         bar = GetPartyHealthBar(unit)
     end
-    
-    -- 小队血条由 SetupPartyFrameText 统一接管文字（只显示百分比），这里跳过默认刷新
+
     if bar and bar.TextString and not (unit and unit:match("^party%d$")) then
         local currentText = GetSafeText(bar.TextString)
         if currentText == nil then return end
@@ -474,11 +460,9 @@ local function AddTradeIconToTargetFrame()
     end
     
     TargetFrame.icon = CreateClassIcon(TargetFrame, 1, "TOPRIGHT", "TOPRIGHT", -14, -5)
-    
-    -- 修改：点击脚本中加入PVP环境拦截
+
     TargetFrame.icon:SetScript("OnClick", function()
         if InCombatLockdown() then return end
-        -- 新增：PVP环境下禁用点击功能（避免报错）
         if IsInPVPInstance() then return end
         if IsAltKeyDown() then
             InitiateTrade("target")
@@ -488,8 +472,7 @@ local function AddTradeIconToTargetFrame()
     end)
     
     TargetFrame.icon:EnableMouse(true)
-    
-    -- 修改：鼠标提示也加入PVP状态提示
+
     TargetFrame.icon:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         if IsInPVPInstance() then
@@ -505,12 +488,9 @@ local function AddTradeIconToTargetFrame()
         GameTooltip:Hide()
     end)
 
-    -- 修改：Update Hook中加入PVP强制隐藏
     hooksecurefunc(TargetFrame, "Update", function(self)
         if InCombatLockdown() then return end
         if not self.icon then return end
-        
-        -- 新增：PVP环境下强制隐藏图标（避免报错）
         if IsInPVPInstance() then
             self.icon:Hide()
             return
@@ -530,10 +510,6 @@ local function AddTradeIconToTargetFrame()
         end
     end)
 end
-
--- ==========================================
--- Hook 函数（必须放在 mainFrame 之前定义）
--- ==========================================
 
 local function HookPartyFrames()
     if PartyFrame and PartyFrame.PartyMemberFramePool then
@@ -590,40 +566,78 @@ local function HookMouseEvents(frame)
 end
 
 -- ==========================================
--- 3D 头像模式（FrameBuffer 合成方案）
---
--- 原理：每个头像创建独立 FrameBuffer host，内部层级（自下而上）：
---   黑色底色 < PlayerModel(ARTWORK) < 白色 MOD 控制纹理(带原生遮罩)
--- 白色控制纹理通过 AddMaskTexture 套用暴雪原生头像遮罩，
--- 在 FrameBuffer 内以 MOD 混合控制合成结果的透明区域，
--- 裁剪轮廓与原生 2D 头像完全一致，原生边框保持显示在上层。
---
--- 稳定性：模型与遮罩资源就绪并跨帧稳定后，才隐藏原生 2D 头像，
--- 避免加载期间露出未裁剪的模型；加载失败自动回退 2D 并有限重试。
+-- 3D 头像
 -- ==========================================
 
-local tx3dPlayerModel   -- 玩家头像 info（host/model/portrait/...）
-local tx3dTargetModel   -- 目标头像 info
-local tx3dToTModel      -- 目标的目标（targettarget）头像 info
-local tx3dPartyModels = {}  -- [partyFrame] = info
-
--- 各单位类型使用的原生遮罩（找不到原生遮罩时兜底使用）
-local TX3D_MASK_ATLAS = {
-    player = "UI-HUD-UnitFrame-Player-Portrait-Mask",
-    target = "CircleMask",
-    targettarget = "CircleMask",
-    party  = "CircleMask",
+local TX3D_SETTLE_SECONDS     = 0.05  -- 模型连续稳定渲染多久才交接
+local TX3D_FAST_WAIT_SECONDS  = 3     -- 快轮询窗口（秒）
+local TX3D_SLOW_WAIT_SECONDS  = 2     -- 慢等待间隔上限
+local TX3D_MAX_LAYOUT_RETRIES = 12    -- 框体布局未就绪时的重试次数
+local TX3D_BINDING_RETRIES    = 3     -- SetUnit 返回 false 时的重试次数
+local TX3D_PORTRAIT_ZOOM      = 1     -- 1 = 头部特写，0 = 全身
+local TX3D_PORTRAIT_HOOKED    = false -- 是否已挂上 SetPortraitTexture 后的补压
+local TX3D_TOT_INSET          = 2     -- 目标的目标/焦点的目标 叠加层向内收的像素（别盖住圆框描边）
+local TX3D_TOT_NUDGE_X        = 1     -- 叠加层整体位移：正=右（实测此值最居中）
+local TX3D_TOT_NUDGE_Y        = -1    -- 叠加层整体位移：正=下
+local TX3D_OVERLAY_FRAMES = {
+    "CharacterFrame",      -- 角色框（C）
+    "WardrobeFrame",       -- 幻化/外观
+    "TransmogFrame",       -- 旧版幻化框（不存在则自动跳过）
+    "InspectFrame",        -- 观察
+    "DressingRoomFrame",   -- 试衣间
+    "VoidStorageFrame",    -- 虚空仓库
+    "BankFrame",           -- 银行
+    "GuildBankFrame",      -- 公会银行
+    "MailFrame",           -- 邮箱
+    "FriendsFrame",        -- 好友
+    "GuildFrame",          -- 公会
+    "PetJournalFrame",     -- 宠物手册
+    "CollectionsJournal",  -- 收藏册
+    "AuctionHouseFrame",   -- 拍卖行
+    "SpellbookFrame",      -- 法术书
+    "AchievementsFrame",   -- 成就
+    "QuestLogFrame",       -- 任务日志
+    "CalendarFrame",       -- 日历
+    "EncounterJournal",    -- 冒险指南
 }
 
-local TX3D_RETRY_LIMIT = 5
-local TX3D_RETRY_INTERVAL = 1.5
--- 模型需连续稳定渲染超过该时长（秒）后才替换 2D 头像，保证资源就绪
-local TX3D_STABLE_TIME = 0.25
-local TX3D_CHECK_INTERVAL = 0.05
--- 单次 SetUnit 后超过该时长仍未加载则触发重试
-local TX3D_LOAD_TIMEOUT = 2
+local TX3D_EMPTY_EVENTS = {}
 
--- 读取 LNui 设置：子选项 "touxiang/3dportrait"（3D头像显示），默认关闭
+local function txPublic(v)
+    if issecretvalue and issecretvalue(v) then return false end
+    if issecrettable and issecrettable(v) then return false end
+    return true
+end
+
+local function txRead(fn, ...)
+    if type(fn) ~= "function" then return nil end
+    local ok, value = pcall(fn, ...)
+    if ok and txPublic(value) then return value end
+    return nil
+end
+
+local function txWidget(v)
+    if type(v) ~= "table" and type(v) ~= "userdata" then return false end
+    if not txPublic(v) then return false end
+    local ok, forbidden = pcall(function() return v:IsForbidden() end)
+    if ok and forbidden == true then return false end
+    return true
+end
+
+local function txNumber(v)
+    return type(v) == "number" and v == v and v > -math.huge and v < math.huge
+end
+
+local function txInCombat()
+    return txRead(InCombatLockdown) ~= false
+end
+
+local function txIsObject(v, kind)
+    if v == nil then return false end
+    local ok, matched = pcall(function() return v:IsObjectType(kind) end)
+    return ok and matched == true
+end
+
 local function Is3DPortraitEnabled()
     if U1GetCfgValue then
         return U1GetCfgValue("LNui", "touxiang/3dportrait", true) == true
@@ -631,46 +645,76 @@ local function Is3DPortraitEnabled()
     return false
 end
 
--- 查找框架上的 2D 头像贴图（兼容多种框架结构）
+local function IsInInstanceContent()
+    local inInstance = IsInInstance()
+    return inInstance == true
+end
+
+local function IsPortraitClassIconEnabled(cvar)
+    if C_CVar and C_CVar.GetCVarBool then
+        local ok, v = pcall(C_CVar.GetCVarBool, cvar)
+        if ok and type(v) == "boolean" then return v end
+    end
+    local ok2, s = pcall(C_CVar.GetCVar, cvar)
+    return ok2 and (s == "1" or s == "true")
+end
+
+local function ShouldShowClassIconInsteadOf3D(unit)
+    if not unit then return false end
+    if unit == "player" then
+        return IsPortraitClassIconEnabled("ReplaceMyPlayerPortrait")
+    end
+    if txRead(UnitIsPlayer, unit) == true then
+        return IsPortraitClassIconEnabled("ReplaceOtherPlayerPortraits")
+            or IsPortraitClassIconEnabled("ReplaceOtherPlayerPortrait")
+    end
+    return false
+end
+
+local function RectNumberProbe(x)
+    return x + 0
+end
+local function IsUsableRectNumber(v)
+    if type(v) ~= "number" then return false end
+    return pcall(RectNumberProbe, v)
+end
+
 local function FindPortraitTexture(frame)
     if not frame then return nil end
-    -- 玩家/目标框架的新版结构
     if frame == PlayerFrame and PlayerFrame.PlayerFrameContainer then
         local p = PlayerFrame.PlayerFrameContainer.PlayerPortrait
-        if p and p:IsObjectType("Texture") then return p end
+        if txIsObject(p, "Texture") then return p end
     end
     if frame == TargetFrame and TargetFrame.TargetFrameContainer then
         local p = TargetFrame.TargetFrameContainer.Portrait
-        if p and p:IsObjectType("Texture") then return p end
+        if txIsObject(p, "Texture") then return p end
     end
-    -- 常规命名查找
     local candidates = { frame.Portrait, frame.portrait }
     local name = frame:GetName()
     if name then
         candidates[#candidates + 1] = _G[name .. "Portrait"]
     end
     for _, tex in ipairs(candidates) do
-        if tex and tex:IsObjectType("Texture") then
+        if txIsObject(tex, "Texture") then
             return tex
         end
     end
-    -- 兜底：扫描直接子贴图里名字含 Portrait 的贴图（排除背景/圆环）
     for i = 1, frame:GetNumRegions() do
         local region = select(i, frame:GetRegions())
-        if region and region:IsObjectType("Texture") then
+        if txIsObject(region, "Texture") then
             local rname = region:GetName() or ""
             if rname:find("Portrait") and not rname:find("Background") and not rname:find("Ring") then
                 return region
             end
         end
     end
-    -- 二次兜底：递归扫描子框架（ToT 等小型框体的 Portrait 可能嵌在子 Frame 内）
+
     local found
     local function scan(f, depth)
         if found or not f or depth > 5 then return end
         for i = 1, f:GetNumRegions() do
             local region = select(i, f:GetRegions())
-            if region and region:IsObjectType("Texture") then
+            if txIsObject(region, "Texture") then
                 local rname = region:GetName() or ""
                 if rname:find("Portrait") and not rname:find("Background")
                    and not rname:find("Ring") and not rname:find("Mask") then
@@ -688,45 +732,23 @@ local function FindPortraitTexture(frame)
     return found
 end
 
--- 12.1.5 起，部分框架（角色框、幻化框等）的 GetRect/GetLeft/GetBottom/
--- GetWidth/GetHeight/GetCenter 在特定状态下会返回 "secret" 数值：type()
--- 仍为 "number"，但对其做任何算术运算都会报 "attempt to perform
--- arithmetic on ... (a secret number value)"。此处通过算术探测识别并
--- 剔除这类值，避免下游做矩形/距离运算时抛错。
-local function RectNumberProbe(x)
-    return x + 0
-end
-local function IsUsableRectNumber(v)
-    if type(v) ~= "number" then return false end
-    return pcall(RectNumberProbe, v)
-end
-
--- 判断 3D 模型是否真正加载出画面（GetModelFileID 返回 0/nil 表示模型数据尚未就绪）
-local function IsModelReady(model)
-    local ok, fileID = pcall(function() return model:GetModelFileID() end)
-    return ok and type(fileID) == "number" and fileID ~= 0
-end
-
--- 查找原生头像遮罩：优先读取 2D 头像贴图自身的 mask 列表，其次递归扫描框架
 local function FindPortraitMaskTexture(frame, portrait, maskAtlas)
     if not frame or not portrait then return nil end
-    -- 1) 贴图自身通过 AddMaskTexture 挂上的遮罩（最精确，轮廓必然一致）
     local ok, n = pcall(portrait.GetNumMaskTextures, portrait)
     if ok and type(n) == "number" and n > 0 then
-        for i = 0, n do
-            local mask = portrait:GetMaskTexture(i)
-            if mask and mask:IsObjectType("MaskTexture") then
+        for i = 0, n - 1 do
+            local okM, mask = pcall(portrait.GetMaskTexture, portrait, i)
+            if okM and txIsObject(mask, "MaskTexture") then
                 return mask
             end
         end
     end
-    -- 2) 递归扫描所有区域，优先 atlas 匹配，其次名字含 Portrait，最后取离头像最近的
     local results = {}
     local function scan(f, depth)
         if not f or depth > 6 then return end
         for k = 1, f:GetNumRegions() do
             local region = select(k, f:GetRegions())
-            if region and region:IsObjectType("MaskTexture") then
+            if txIsObject(region, "MaskTexture") then
                 local okA, atlas = pcall(region.GetAtlas, region)
                 local rname = region:GetName() or ""
                 local pcx, pcy = portrait:GetCenter()
@@ -758,348 +780,35 @@ local function FindPortraitMaskTexture(frame, portrait, maskAtlas)
     return results[1].mask
 end
 
--- 前置声明（Create3DHost 内部闭包引用，运行时才调用）
-local Update3DPortrait, Deactivate3D, Schedule3DRetry
-
--- 创建 3D 头像宿主：FrameBuffer + 白色 MOD 控制纹理 + 原生遮罩
-local function Create3DHost(frame, unit)
-    local portrait = FindPortraitTexture(frame)
-    if not portrait then return nil end
-    local maskAtlas = TX3D_MASK_ATLAS[unit] or "CircleMask"
-    local nativeMask = FindPortraitMaskTexture(frame, portrait, maskAtlas)
-
-    local host = CreateFrame("Frame", nil, frame)
-    host:SetFrameStrata("BACKGROUND")
-    host:SetFrameLevel(math.max(frame:GetFrameLevel() - 1, 0))
-    host:SetFlattensRenderLayers(true)
-    pcall(host.SetIsFrameBuffer, host, true)
-
-    -- 头像内部黑色底色（裁剪后露出的边缘底色，与边框协调）
-    local background = host:CreateTexture(nil, "BACKGROUND", nil, 0)
-    background:SetAllPoints(host)
-    background:SetColorTexture(0, 0, 0, 1)
-
-    -- 3D 模型层（模型在下）
-    local model = CreateFrame("PlayerModel", nil, host)
-    model:SetAllPoints(host)
-    model:SetFrameLevel(host:GetFrameLevel() + 1)
-    pcall(model.SetModelDrawLayer, model, "ARTWORK")
-    model:SetPortraitZoom(1)
-    model:EnableMouse(false)
-
-    -- MOD 控制层（控制在上）：白色 RGB 保留模型颜色，遮罩提供透明轮廓
-    local maskLayer = CreateFrame("Frame", nil, host)
-    maskLayer:SetAllPoints(host)
-    maskLayer:SetFrameLevel(host:GetFrameLevel() + 2)
-
-    local control = maskLayer:CreateTexture(nil, "ARTWORK")
-    control:SetAllPoints(maskLayer)
-    control:SetColorTexture(1, 1, 1, 1)
-    control:SetBlendMode("MOD")
-
-    local controlMask = maskLayer:CreateMaskTexture()
-    controlMask:SetAllPoints(host)
-    controlMask:SetAtlas(maskAtlas)
-    control:AddMaskTexture(controlMask)
-
-    -- 与原生遮罩完全重合：同步其位置、尺寸与全部 4 顶点纹理坐标
-    host:ClearAllPoints()
-    if nativeMask then
-        -- 原生遮罩存在时直接复用其 atlas + texcoord，保证轮廓 100% 一致
-        local okA, nativeAtlas = pcall(nativeMask.GetAtlas, nativeMask)
-        if okA and nativeAtlas and nativeAtlas ~= "" then
-            controlMask:SetAtlas(nativeAtlas)
-        end
-        local ulX, ulY, llX, llY, urX, urY, lrX, lrY = nativeMask:GetTexCoord()
-        if urX and lrX then
-            controlMask:SetTexCoord(ulX, ulY, llX, llY, urX, urY, lrX, lrY)
-        end
-        host:SetAllPoints(nativeMask)
-    else
-        host:SetAllPoints(portrait)
+local function ResolvePortraitWidgets(spec, frame)
+    if not txWidget(frame) then return nil end
+    local container
+    for _, key in ipairs(spec.containers) do
+        local c = frame[key]
+        if txWidget(c) then container = c; break end
     end
-
-    local info = {
-        host = host, model = model, portrait = portrait,
-        unit = unit, active = false, ready = false,
-        stableTime = 0, checkElapsed = 0,
-        retryCount = 0, retryPending = nil,
-        activateTime = 0, loadedUnit = nil, loadedGUID = nil, portraitHiddenByUs = false,
-        occluded = false,  -- 被覆盖界面（角色框/幻化框等）遮挡中，临时回退 2D
-    }
-    model._tx3dInfo = info
-    host:Hide()
-
-    -- 就绪检查：模型资源跨帧稳定后，才隐藏原生 2D 头像（原生 2D 在上层
-    -- 覆盖加载过程，稳定前不会露出未裁剪的模型）
-    host:SetScript("OnUpdate", function(_, elapsed)
-        if not info.active or info.ready then return end
-        info.checkElapsed = info.checkElapsed + elapsed
-        if info.checkElapsed < TX3D_CHECK_INTERVAL then return end
-        info.checkElapsed = 0
-        if IsModelReady(model) then
-            info.stableTime = info.stableTime + TX3D_CHECK_INTERVAL
-            if info.stableTime >= TX3D_STABLE_TIME then
-                info.ready = true
-                info.retryCount = 0
-                info.portraitHiddenByUs = true
-                if portrait:IsShown() then
-                    portrait:Hide()
-                end
-            end
-        else
-            info.stableTime = 0
-            if GetTime() - info.activateTime > TX3D_LOAD_TIMEOUT then
-                if info.retryCount >= TX3D_RETRY_LIMIT then
-                    -- 重试耗尽：回退 2D，等待下次事件再尝试
-                    Deactivate3D(info)
-                else
-                    Schedule3DRetry(info)
-                    info.activateTime = GetTime()
-                end
-            end
-        end
-    end)
-
-    -- 原生 2D 头像被暴雪刷新重新显示时，若 3D 已就绪则再次隐藏
-    if not portrait._tx3dGuarded then
-        portrait._tx3dGuarded = true
-        hooksecurefunc(portrait, "Show", function(self)
-            if info.ready then self:Hide() end
-        end)
-        hooksecurefunc(portrait, "SetShown", function(self, shown)
-            if shown and info.ready then self:Hide() end
-        end)
-    end
-
-    -- 事件驱动刷新
-    model:SetScript("OnEvent", function(_, event, ...)
-        local arg1 = ...
-        if event == "PLAYER_TARGET_CHANGED" then
-            -- 玩家目标变化：主目标和"目标的目标"都需要重建
-            if info.unit == "target" or info.unit == "targettarget" then
-                info.loadedUnit = nil
-                Update3DPortrait(info)
-            end
-        elseif event == "UNIT_TARGET" then
-            -- 目标的目标变化（目标本身没换，但目标切了它的目标）
-            if info.unit == "targettarget" and arg1 == "target" then
-                info.loadedUnit = nil
-                Update3DPortrait(info)
-            end
-        elseif event == "UNIT_MODEL_CHANGED" or event == "UNIT_PORTRAIT_UPDATE" then
-            if arg1 == info.unit then
-                info.loadedUnit = nil
-                Update3DPortrait(info)
-            end
-        elseif event == "GROUP_ROSTER_UPDATE" or event == "PARTY_MEMBER_ENABLE" then
-            if info.unit and info.unit:match("^party%d$") then
-                info.loadedUnit = nil
-                Update3DPortrait(info)
-            end
-        elseif event == "CVAR_UPDATE" then
-            -- 游戏"职业图标替换头像"设置切换时即时刷新 3D 头像
-            -- （ReplaceMyPlayerPortrait / ReplaceOtherPlayerPortraits，兼容单数写法）
-            if arg1 == "ReplaceMyPlayerPortrait" or arg1 == "ReplaceOtherPlayerPortraits"
-               or arg1 == "ReplaceOtherPlayerPortrait" then
-                Update3DPortrait(info)
-            end
-        end
-    end)
-    model:RegisterEvent("UNIT_MODEL_CHANGED")
-    model:RegisterEvent("UNIT_PORTRAIT_UPDATE")
-    model:RegisterEvent("CVAR_UPDATE")
-    if unit == "target" or unit == "targettarget" then
-        model:RegisterEvent("PLAYER_TARGET_CHANGED")
-        if unit == "targettarget" then
-            model:RegisterEvent("UNIT_TARGET")
-        end
-    elseif unit:match("^party") then
-        model:RegisterEvent("GROUP_ROSTER_UPDATE")
-        model:RegisterEvent("PARTY_MEMBER_ENABLE")
-    end
-
-    return info
-end
-
--- 回退到 2D 头像：隐藏 host，恢复原生贴图显示
-Deactivate3D = function(info)
-    if not info then return end
-    info.active = false
-    info.ready = false
-    info.stableTime = 0
-    if info.host then info.host:Hide() end
-    if info.portrait and info.portraitHiddenByUs then
-        info.portraitHiddenByUs = false
-        if not info.portrait:IsShown() then
-            info.portrait:Show()
+    local port
+    if container then
+        for _, key in ipairs(spec.portraits) do
+            local p = container[key]
+            if txIsObject(p, "Texture") then port = p; break end
         end
     end
-end
-
--- 3D 模型暂时无法加载时（副本/地下堡等环境），有限次数自动重试
-Schedule3DRetry = function(info)
-    if not info or info.retryPending then return end
-    if info.retryCount >= TX3D_RETRY_LIMIT then return end
-    info.retryCount = info.retryCount + 1
-    info.retryPending = true
-    C_Timer.After(TX3D_RETRY_INTERVAL, function()
-        info.retryPending = nil
-        if not info.active then return end
-        local unit = info.unit
-        if unit == "player" or (unit and UnitExists(unit) and UnitIsVisible(unit)) then
-            info.loadedUnit = nil
-            Update3DPortrait(info)
+    port = port or FindPortraitTexture(frame)
+    if not port then return nil end
+    local mask
+    if container then
+        for _, key in ipairs(spec.masks) do
+            local m = container[key]
+            if txIsObject(m, "MaskTexture") then mask = m; break end
         end
-    end)
+    end
+    if not mask then
+        mask = FindPortraitMaskTexture(frame, port, spec.maskAtlas)
+    end
+    return container, port, mask
 end
 
--- 安全获取单位身份（GUID）：12.x 的 PVP 场景下可能返回受保护的 secret value，
--- 统一转成 nil（视为身份未知），避免参与比较时报错
-local function GetUnitIdentity(unit)
-    local ok, guid = pcall(UnitGUID, unit)
-    if not ok then return nil end
-    if issecretvalue and issecretvalue(guid) then return nil end
-    if type(guid) ~= "string" or guid == "" then return nil end
-    return guid
-end
-
--- 是否处于实例内容中（副本/团队/场景/战场等）：
--- 实例内怪物/Boss 等非玩家单位受模型流式加载限制，3D 模型常无法读取，
--- 需要直接回退 2D 头像
-local function IsInInstanceContent()
-    local inInstance = IsInInstance()
-    return inInstance == true
-end
-
--- 读取游戏"职业图标替换头像"设置（Esc → 选项 → 界面 → 单位框体）：
---   ReplaceMyPlayerPortrait     = 替换我的框体头像（玩家自己的框体）
---   ReplaceOtherPlayerPortraits = 替换其他玩家单位框体头像（12.x 实为复数；
---                                个别版本/资料片为单数 ReplaceOtherPlayerPortrait，兼容两者）
-local function IsPortraitClassIconEnabled(cvar)
-    if C_CVar and C_CVar.GetCVarBool then
-        local ok, v = pcall(C_CVar.GetCVarBool, cvar)
-        if ok and type(v) == "boolean" then return v end
-    end
-    local ok2, s = pcall(C_CVar.GetCVar, cvar)
-    return ok2 and (s == "1" or s == "true")
-end
-
--- 游戏设置"用职业图标替换头像"开启时，3D 模式让位：
--- ReplaceMyPlayerPortrait=1 → 玩家框体头像用职业图标（不用 3D）
--- ReplaceOtherPlayerPortraits=1 → 其他玩家单位框体（目标是玩家/小队玩家）用职业图标（不用 3D）
--- 非玩家单位（怪物/Boss）不受该设置影响，仍走原有 3D 逻辑
-local function ShouldShowClassIconInsteadOf3D(unit)
-    if unit == "player" then
-        return IsPortraitClassIconEnabled("ReplaceMyPlayerPortrait")
-    end
-    if UnitIsPlayer(unit) then
-        return IsPortraitClassIconEnabled("ReplaceOtherPlayerPortraits")
-            or IsPortraitClassIconEnabled("ReplaceOtherPlayerPortrait")
-    end
-    return false
-end
-
--- 刷新单个 3D 头像：未启用/单位不可见时回退 2D，可见则加载模型并等待就绪
-Update3DPortrait = function(info)
-    if not info or not info.host then return end
-    -- 被覆盖界面遮挡时（角色框/幻化框等与头像区域重叠）：保持 2D 头像，
-    -- 防止 3D FrameBuffer 合成内容穿透显示在界面之上
-    if info.occluded then
-        Deactivate3D(info)
-        return
-    end
-    if not Is3DPortraitEnabled() then
-        Deactivate3D(info)
-        return
-    end
-    local unit = info.unit
-    if unit ~= "player" and not (unit and UnitExists(unit) and UnitIsVisible(unit)) then
-        Deactivate3D(info)
-        return
-    end
-    -- 副本/场景等实例中，怪物/Boss 等非玩家单位无法读取 3D 模型，
-    -- 直接回退 2D 头像（秒切，不再进入 3D 加载与重试流程）
-    if unit ~= "player" and not UnitIsPlayer(unit) and IsInInstanceContent() then
-        Deactivate3D(info)
-        return
-    end
-    -- 游戏设置"用职业图标替换头像"开启时，该单位不用 3D，
-    -- 保留原生 2D 头像（游戏会自动显示职业图标）
-    if ShouldShowClassIconInsteadOf3D(unit) then
-        Deactivate3D(info)
-        return
-    end
-    info.host:Show()
-    info.active = true
-    -- 修复：切换目标后 3D 头像不更新。
-    -- 原逻辑只用 unit token（"target"/"party1"）比较，切换后 token 不变，
-    -- 永远跳过 SetUnit，模型停留在旧目标上。
-    -- 现改用 GUID 判断真实身份：token 相同但 GUID 不同（换目标/换队员）必须重绑模型；
-    -- GUID 受保护不可读时（如 PVP 场景）按"身份未知"处理，强制重载以保证显示最新目标。
-    local guid = GetUnitIdentity(unit)
-    local sameGuid = guid ~= nil and info.loadedGUID ~= nil and guid == info.loadedGUID
-    if info.loadedUnit ~= unit or not sameGuid then
-        info.loadedUnit = unit
-        info.loadedGUID = guid
-        info.ready = false
-        info.stableTime = 0
-        info.activateTime = GetTime()
-        -- 开启 3D 模式后不做 2D→3D 来回切换：加载新模型期间直接隐藏 2D 头像
-        -- （短暂显示黑底加载态，不闪 2D），模型就绪后由 OnUpdate 切入 3D；
-        -- 仅当模型始终加载失败时，由 Deactivate3D 一次性回退 2D（永久回退，不反复切换）
-        if info.portrait then
-            info.portraitHiddenByUs = true
-            if info.portrait:IsShown() then
-                info.portrait:Hide()
-            end
-        end
-        pcall(function()
-            info.model:ClearModel()
-            info.model:SetUnit(unit)
-            info.model:SetPortraitZoom(1)
-        end)
-    end
-end
-
--- ==========================================
--- 3D 头像遮挡处理（修复 12.1.x：FrameBuffer 合成穿透覆盖界面）
---
--- 现象：打开角色框（C键）、幻化框等界面时，3D 头像的黑色轮廓/黑底
--- 会穿透显示在界面之上。原因是 3D 头像使用 FrameBuffer 合成，其合成
--- 结果在当前版本中会渲染在普通覆盖界面之上。
--- 方案：当覆盖界面与 3D 头像区域真正重叠时，临时回退原生 2D 头像；
---       界面关闭或移开后自动恢复 3D。仅在重叠时生效，不影响其他情况。
--- ==========================================
-
--- 覆盖界面名单（按需增补；与头像区域做重叠判定，仅重叠时生效）
-local TX3D_OVERLAY_FRAMES = {
-    "CharacterFrame",      -- 角色框（C键）
-    "WardrobeFrame",       -- 幻化/外观框
-    "TransmogFrame",       -- 旧版幻化框（兼容，现代版本不存在则自动跳过）
-    "InspectFrame",        -- 查看目标
-    "DressingRoomFrame",   -- 试衣间
-    "VoidStorageFrame",    -- 虚空仓库
-    "BankFrame",           -- 银行
-    "GuildBankFrame",      -- 公会银行
-    "MailFrame",           -- 邮箱
-    "FriendsFrame",        -- 好友列表
-    "GuildFrame",          -- 公会面板
-    "PetJournalFrame",     -- 宠物手册
-    "CollectionsJournal",  -- 收藏册
-    "AuctionHouseFrame",   -- 拍卖行
-    "SpellbookFrame",      -- 法术书
-    "AchievementsFrame",   -- 成就
-    "QuestLogFrame",       -- 任务日志
-    "CalendarFrame",       -- 日历
-    "EncounterJournal",    -- 冒险指南
-}
-
--- 周期刷新计时器句柄（避免重复创建）
-local TX3D_OCCLUSION_TICKER
-
--- 安全获取框架屏幕矩形（left, bottom, width, height；不可见、失败或含
--- secret 值时返回 nil）
 local function GetFrameScreenRect(f)
     if not f or (f.IsShown and not f:IsShown()) then return nil end
     local ok, l, b, w, h = pcall(f.GetRect, f)
@@ -1107,7 +816,6 @@ local function GetFrameScreenRect(f)
        and IsUsableRectNumber(w) and IsUsableRectNumber(h) then
         return l, b, w, h
     end
-    -- 兜底：GetRect 不可用时改用 GetLeft/GetBottom/GetWidth/GetHeight
     local ok2, left = pcall(f.GetLeft, f)
     local ok3, bottom = pcall(f.GetBottom, f)
     local ok4, width = pcall(f.GetWidth, f)
@@ -1120,65 +828,1022 @@ local function GetFrameScreenRect(f)
     return nil
 end
 
--- 两个屏幕矩形是否重叠（屏幕坐标 y 向上）
--- 参数经 GetFrameScreenRect 过滤后均为可用数值；此处再用 pcall 兜底，
--- 即使意外传入 secret 值也只视为不重叠，绝不向外抛错。
-local function RectsOverlapRectArith(l1, b1, w1, h1, l2, b2, w2, h2)
+local function RectsOverlapArith(l1, b1, w1, h1, l2, b2, w2, h2)
     return l1 + w1, b1 + h1, l2 + w2, b2 + h2
 end
+
 local function RectsOverlap(l1, b1, w1, h1, l2, b2, w2, h2)
     if not (l1 and b1 and w1 and h1 and l2 and b2 and w2 and h2) then return false end
-    local ok, r1, t1, r2, t2 = pcall(RectsOverlapRectArith, l1, b1, w1, h1, l2, b2, w2, h2)
+    local ok, r1, t1, r2, t2 = pcall(RectsOverlapArith, l1, b1, w1, h1, l2, b2, w2, h2)
     if not ok then return false end
     return not (r1 <= l2 or r2 <= l1 or t1 <= b2 or t2 <= b1)
 end
 
--- 判断某个 3D 头像是否被任一覆盖界面遮挡
--- 矩形取 3D 头像宿主；宿主隐藏（回退 2D 中）时改取原生头像贴图区域
-local function IsHostOccluded(info)
-    if not info then return false end
-    local hl, hb, hw, hh = GetFrameScreenRect(info.host)
-    if not hl then
-        hl, hb, hw, hh = GetFrameScreenRect(info.portrait)
+-- ==========================================
+-- 单位规格表
+-- ==========================================
+
+local TX3D_SPEC = {
+    player = {
+        suffix = "Player",
+        unit = function() return "player" end,
+        frame = function() return PlayerFrame end,
+        containers = { "PlayerFrameContainer" },
+        portraits = { "PlayerPortrait" },
+        masks = { "PlayerPortraitMask" },
+        maskAtlas = "UI-HUD-UnitFrame-Player-Portrait-Mask",
+        events = { "PLAYER_EQUIPMENT_CHANGED", "UPDATE_SHAPESHIFT_FORM", "BARBER_SHOP_CLOSE" },
+    },
+    target = {
+        suffix = "Target",
+        unit = function() return "target" end,
+        frame = function() return TargetFrame end,
+        containers = { "TargetFrameContainer" },
+        portraits = { "Portrait" },
+        masks = { "PortraitMask" },
+        maskAtlas = "CircleMask",
+        events = { "PLAYER_TARGET_CHANGED", "UNIT_CLASSIFICATION_CHANGED" },
+    },
+    focus = {
+        suffix = "Focus",
+        unit = function() return "focus" end,
+        frame = function() return FocusFrame end,
+        containers = { "TargetFrameContainer", "FocusFrameContainer" },
+        portraits = { "Portrait" },
+        masks = { "PortraitMask" },
+        maskAtlas = "CircleMask",
+        events = { "PLAYER_FOCUS_CHANGED" },
+    },
+    targettarget = {
+        suffix = "TargetTarget",
+        unit = function() return "targettarget" end,
+        frame = function() return GetToTFrame(TargetFrame, "TargetFrame") end,
+        containers = {},
+        portraits = { "Portrait" },
+        masks = { "PortraitMask" },
+        maskAtlas = "CircleMask",
+        onTop = true,
+        events = { "PLAYER_TARGET_CHANGED", "UNIT_TARGET", "GROUP_ROSTER_UPDATE" },
+    },
+    focustarget = {
+        suffix = "FocusTarget",
+        unit = function() return "focustarget" end,
+        frame = function() return GetToTFrame(FocusFrame, "FocusFrame") end,
+        containers = {},
+        portraits = { "Portrait" },
+        masks = { "PortraitMask" },
+        maskAtlas = "CircleMask",
+        onTop = true,
+        events = { "PLAYER_FOCUS_CHANGED", "UNIT_TARGET", "GROUP_ROSTER_UPDATE" },
+    },
+}
+
+local TX3D_UNITS = {}   -- [unitKey] = controller
+local TX3D_PARTY = {}   -- [partyFrame] = controller
+local TX3D_ALL = {}     -- 全部 controller（含小队），用于统一刷新遮挡状态
+local TX3D_PARTY_RETRY = 0   -- 池帧刚分配、unit 还没写入时的重试计数
+
+local previousInstance = _G.LNuiTx3D
+if previousInstance and previousInstance.Shutdown then
+    pcall(previousInstance.Shutdown)
+end
+
+local function CreatePortraitUnit(spec)
+    local host, model, controlLayer, control, controlMask, background
+    local owner, container, portrait, nativeMask
+    local resourceRegions
+    local state = { displayed = false }
+
+    local boundGUID, savedAlpha
+    local accepted, pending, queued = false, false, false
+    local generation, waitRevision, wakeQueued = 0, 0, false
+    local layoutRetries, bindingRetries = 0, 0
+    local modelRequested, cameraReady, rendererReady, setupFailed = false, false, false, false
+    local directRender = false
+    local configuring, submitting, suspended = false, false, false
+    local combatMode = false
+    local hostBaseLevel, hostEscalated = 0, false
+    local applyHostLayer
+    local anchorRegion
+    local events
+    local refresh, stage, waitForResources, retryLayout, disable, tryCombatRebind
+
+    local function token()
+        local u = spec.unit()
+        if type(u) ~= "string" or u == "" then return nil end
+        return u
     end
-    if not hl then return false end
-    for _, name in ipairs(TX3D_OVERLAY_FRAMES) do
-        local win = _G[name]
-        if win and win:IsShown() then
-            local wl, wb, ww, wh = GetFrameScreenRect(win)
-            if wl and RectsOverlap(hl, hb, hw, hh, wl, wb, ww, wh) then
-                return true
+
+    local function guidOf(unit)
+        local guid = txRead(UnitGUID, unit)
+        if type(guid) == "string" and guid ~= "" then return guid end
+        return nil
+    end
+
+    local function sameIdentity()
+        local u = token()
+        if not u then return false end
+        if u == "player" then return true end
+        local guid = guidOf(u)
+        if guid == nil then return true end
+        return boundGUID ~= nil and boundGUID == guid
+    end
+
+    local function stopWaiting()
+        pending = false
+        waitRevision = waitRevision + 1
+        wakeQueued = false
+        if events then events:SetScript("OnUpdate", nil) end
+    end
+
+    local function defer(delay, callback)
+        if wakeQueued then return end
+        wakeQueued = true
+        local revision = waitRevision
+        C_Timer.After(delay, function()
+            if revision ~= waitRevision then return end
+            wakeQueued = false
+            if suspended or not Is3DPortraitEnabled() then return end
+            callback()
+        end)
+    end
+
+    local function releaseNative()
+        state.displayed = false
+        if txWidget(host) then
+            pcall(host.SetAlpha, host, 0)
+            if applyHostLayer then applyHostLayer() end
+        end
+        if txWidget(model) then pcall(model.SetAlpha, model, 0) end
+        if savedAlpha ~= nil and txWidget(portrait) then
+            pcall(portrait.SetAlpha, portrait, savedAlpha)
+            if txRead(portrait.IsShown, portrait) == false then pcall(portrait.Show, portrait) end
+            savedAlpha = nil
+        end
+    end
+
+    local function fallback()
+        stopWaiting()
+        releaseNative()
+    end
+
+    local function eligible()
+        if suspended then return false end
+        if not Is3DPortraitEnabled() then return false end
+        local unit = token()
+        if not unit then return false, "layout" end
+        if not txWidget(owner) or not txWidget(container) or not txWidget(portrait) then
+            return false, "layout"
+        end
+        if txRead(owner.IsVisible, owner) ~= true then return false, "layout" end
+        if unit ~= "player" then
+            local exists = txRead(UnitExists, unit)
+            if exists == false then return false end
+            local visible = txRead(UnitIsVisible, unit)
+            if visible == false then return false end
+            if txRead(UnitIsPlayer, unit) == false and IsInInstanceContent() then
+                return false
             end
         end
+        if not spec.onTop then
+            if ShouldShowClassIconInsteadOf3D(unit) then return false end
+            if type(C_Secrets) == "table" and type(C_Secrets.ShouldUnitIdentityBeSecret) == "function" then
+                if txRead(C_Secrets.ShouldUnitIdentityBeSecret, unit) == true then
+                    return false
+                end
+            end
+        end
+        if txRead(UnitHasVehicleUI, unit) == true then return false end
+        if savedAlpha == nil then
+            if txRead(portrait.IsShown, portrait) ~= true then return false, "layout" end
+            if txRead(portrait.GetAlpha, portrait) == 0 then return false, "layout" end
+        end
+        return true
+    end
+
+    local function resourcesReady()
+        if not txWidget(model) or not txWidget(host) then return false end
+        local loaded = txRead(model.IsObjectLoaded, model)
+        if loaded == false then return false, "loading" end
+        local fileID = txRead(model.GetModelFileID, model)
+        if not txNumber(fileID) then return false end
+        if fileID == 0 then return false, "loading" end
+        if loaded == true and resourceRegions then
+            for _, region in ipairs(resourceRegions) do
+                if not txWidget(region) then return false end
+                if txRead(region.IsObjectLoaded, region) == false then return false, "loading" end
+            end
+        end
+        if txRead(host.IsFrameBuffer, host) == false and not directRender then return false end
+        if txRead(host.GetFlattensRenderLayers, host) == false and not directRender then return false end
+        return true
+    end
+
+    local function installAlphaGuard()
+        if not txWidget(portrait) then return end
+        portrait._tx3dState = state
+        if not TX3D_PORTRAIT_HOOKED then
+            TX3D_PORTRAIT_HOOKED = true
+            pcall(hooksecurefunc, "SetPortraitTexture", function(texture)
+                local s = texture and texture._tx3dState
+                if s and s.displayed then
+                    pcall(texture.SetAlpha, texture, 0)
+                end
+            end)
+        end
+        if portrait._tx3dGuarded then return end
+        portrait._tx3dGuarded = true
+        hooksecurefunc(portrait, "SetAlpha", function(self, alpha)
+            local s = self._tx3dState
+            if s and s.displayed and alpha ~= 0 then
+                pcall(self.SetAlpha, self, 0)
+            end
+        end)
+    end
+
+    local function clearModel()
+        if not txWidget(model) then return end
+        pcall(model.ClearModel, model)
+        modelRequested = false
+    end
+
+    local function bindModel()
+        local unit = token()
+        if not unit then return nil end
+        clearModel()
+        modelRequested = true
+        local ok, success = pcall(model.SetUnit, model, unit, false)
+        if not ok then
+            ok, success = pcall(model.SetUnit, model, unit)
+        end
+        if not ok then return nil end
+        return success
+    end
+
+    local function mutePortrait()
+        if not txWidget(portrait) then return false end
+        pcall(portrait.SetAlpha, portrait, 0)
+        if txRead(portrait.GetAlpha, portrait) == 0 then return true end
+        pcall(portrait.Hide, portrait)
+        return txRead(portrait.IsShown, portrait) == false
+    end
+
+    local function raiseHostAboveFrame()
+        if not txWidget(host) or not txWidget(container) then return false end
+        local strata = txRead(container.GetFrameStrata, container)
+        pcall(host.SetFrameStrata, host, type(strata) == "string" and strata or "MEDIUM")
+        local level = txRead(container.GetFrameLevel, container)
+        if not txNumber(level) then level = 0 end
+        pcall(host.SetFrameLevel, host, level + 6)
+        hostEscalated = true
+        return true
+    end
+
+    applyHostLayer = function()
+        if not txWidget(host) or not txWidget(container) then return false end
+        local level = txRead(container.GetFrameLevel, container)
+        if not txNumber(level) then level = 0 end
+        local strata = txRead(container.GetFrameStrata, container)
+        if spec.onTop then
+            pcall(host.SetFrameStrata, host, type(strata) == "string" and strata or "MEDIUM")
+            hostBaseLevel = level + 6
+            hostEscalated = true
+        else
+            pcall(host.SetFrameStrata, host, "BACKGROUND")
+            hostBaseLevel = math.max(level - 1, 0)
+            hostEscalated = false
+        end
+        pcall(host.SetFrameLevel, host, hostBaseLevel)
+        local hostLevel = txRead(host.GetFrameLevel, host)
+        if txNumber(hostLevel) and txWidget(model) then
+            pcall(model.SetFrameLevel, model, hostLevel + 1)
+        end
+        return true
+    end
+
+    local function anchorHost()
+        if not txWidget(host) or not txWidget(anchorRegion) then return false end
+        host:ClearAllPoints()
+        if spec.onTop then
+            host:SetPoint("TOPLEFT", anchorRegion, "TOPLEFT",
+                TX3D_TOT_INSET + TX3D_TOT_NUDGE_X, -(TX3D_TOT_INSET + TX3D_TOT_NUDGE_Y))
+            host:SetPoint("BOTTOMRIGHT", anchorRegion, "BOTTOMRIGHT",
+                -(TX3D_TOT_INSET - TX3D_TOT_NUDGE_X), (TX3D_TOT_INSET - TX3D_TOT_NUDGE_Y))
+        else
+            host:SetAllPoints(anchorRegion)
+        end
+        return true
+    end
+
+    local function showModel(alpha)
+        state.displayed = true
+        savedAlpha = alpha
+        applyHostLayer()
+        pcall(model.SetAlpha, model, 1)
+        pcall(host.SetAlpha, host, alpha)
+        if not mutePortrait() then
+            raiseHostAboveFrame()
+        end
+    end
+
+    local function buildHost()
+        host = CreateFrame("Frame", nil, container)
+        if not txWidget(host) then return false end
+        host:SetAlpha(0)
+        host:EnableMouse(false)
+        host:Hide()
+
+        background = host:CreateTexture(nil, "BACKGROUND", nil, 0)
+        background:SetAllPoints(host)
+        background:SetColorTexture(0, 0, 0, 1)
+
+        model = CreateFrame("PlayerModel", nil, host)
+        model:SetAllPoints(host)
+        model:SetAlpha(0)
+        model:EnableMouse(false)
+
+        controlLayer = CreateFrame("Frame", nil, host)
+        controlLayer:SetAllPoints(host)
+        controlLayer:EnableMouse(false)
+
+        control = controlLayer:CreateTexture(nil, "ARTWORK")
+        control:SetAllPoints(controlLayer)
+        control:SetColorTexture(1, 1, 1, 1)
+        control:SetBlendMode("MOD")
+
+        controlMask = controlLayer:CreateMaskTexture()
+        controlMask:SetAllPoints(host)
+        control:AddMaskTexture(controlMask)
+
+        resourceRegions = { controlMask, control, background }
+
+        model:SetScript("OnModelLoaded", function()
+            if not submitting then
+                cameraReady = false
+                stage(combatMode)
+            end
+        end)
+        model:SetScript("OnHide", function()
+            accepted = false
+            fallback()
+        end)
+
+        installAlphaGuard()
+        return true
+    end
+
+    local function teardown()
+        stopWaiting()
+        releaseNative()
+        if txWidget(host) then host:Hide() end
+        if txWidget(model) then pcall(model.ClearModel, model) end
+        host, model, controlLayer, control, controlMask, background = nil, nil, nil, nil, nil, nil
+        resourceRegions = nil
+        owner, container, portrait, nativeMask = nil, nil, nil, nil
+        rendererReady, cameraReady, modelRequested = false, false, false
+        directRender = false
+        boundGUID, savedAlpha = nil, nil
+    end
+
+    local function configure()
+        if txInCombat() then return false end
+        if suspended or not Is3DPortraitEnabled() then return false end
+        local frame = spec.frame()
+        if not txWidget(frame) then return false, "layout" end
+        local resolvedContainer, resolvedPortrait, resolvedMask = ResolvePortraitWidgets(spec, frame)
+        if not resolvedPortrait then return false, "layout" end
+        resolvedContainer = resolvedContainer or frame
+        if owner and (owner ~= frame or container ~= resolvedContainer
+            or portrait ~= resolvedPortrait) then
+            teardown()
+            return false, "rebuild"
+        end
+        owner, container, portrait, nativeMask =
+            frame, resolvedContainer, resolvedPortrait, resolvedMask
+
+        local anchor, maskAtlas, texcoord = portrait, spec.maskAtlas, nil
+        if txWidget(nativeMask) then
+            local atlas = txRead(nativeMask.GetAtlas, nativeMask)
+            if type(atlas) == "string" and atlas ~= "" then
+                local ok, ulX, ulY, llX, llY, urX, urY, lrX, lrY =
+                    pcall(nativeMask.GetTexCoord, nativeMask)
+                if ok and txNumber(ulX) and txNumber(lrY) then
+                    anchor, maskAtlas = nativeMask, atlas
+                    texcoord = { ulX, ulY, llX, llY, urX, urY, lrX, lrY }
+                end
+            end
+        end
+
+        local width = txRead(anchor.GetWidth, anchor)
+        local height = txRead(anchor.GetHeight, anchor)
+        if not txNumber(width) or not txNumber(height) or width <= 0 or height <= 0 then
+            anchor, texcoord = portrait, nil
+            width = txRead(portrait.GetWidth, portrait)
+            height = txRead(portrait.GetHeight, portrait)
+        end
+        if not txNumber(width) or not txNumber(height) or width <= 0 or height <= 0 then
+            return false, "layout"
+        end
+
+        if not host then
+            if not buildHost() then setupFailed = true; return false end
+        end
+
+        if not rendererReady then
+            local okFlatten = pcall(host.SetFlattensRenderLayers, host, true)
+            local okBuffer = pcall(host.SetIsFrameBuffer, host, true)
+            local check = txRead(host.IsFrameBuffer, host)
+            rendererReady = okFlatten and okBuffer and (check == nil or check == true)
+            if not rendererReady then
+                pcall(host.SetIsFrameBuffer, host, false)
+                pcall(host.SetFlattensRenderLayers, host, false)
+                directRender = true
+                rendererReady = true
+            end
+        end
+
+        if not eligible() then return false end
+
+        host:ClearAllPoints()
+        if not applyHostLayer() then return false, "layout" end
+        host:SetSize(width, height)
+        anchorRegion = anchor
+        anchorHost()
+        model:ClearAllPoints()
+        model:SetAllPoints(host)
+        model:SetFrameLevel(host:GetFrameLevel() + 1)
+        pcall(model.SetModelDrawLayer, model, "ARTWORK")
+
+        if directRender then
+            controlLayer:Hide()
+            model:ClearAllPoints()
+            model:SetPoint("TOP", host, "TOP", 0, -height * 0.125)
+            model:SetSize(width * 0.66, height * 0.825)
+            background:SetAtlas(maskAtlas)
+            if texcoord then
+                pcall(background.SetTexCoord, background,
+                    texcoord[1], texcoord[2], texcoord[3], texcoord[4],
+                    texcoord[5], texcoord[6], texcoord[7], texcoord[8])
+            end
+            pcall(background.SetVertexColor, background, 0, 0, 0, 1)
+        else
+            controlLayer:Show()
+            controlLayer:SetAllPoints(host)
+            controlLayer:SetFrameLevel(host:GetFrameLevel() + 2)
+            controlMask:SetAllPoints(host)
+            controlMask:SetAtlas(maskAtlas)
+            local applied = txRead(controlMask.GetAtlas, controlMask)
+            if applied ~= nil and applied ~= maskAtlas then return false end
+            if texcoord then
+                pcall(controlMask.SetTexCoord, controlMask,
+                    texcoord[1], texcoord[2], texcoord[3], texcoord[4],
+                    texcoord[5], texcoord[6], texcoord[7], texcoord[8])
+            end
+        end
+        if spec.onTop then
+            background:SetAtlas(maskAtlas)
+            if texcoord then
+                pcall(background.SetTexCoord, background,
+                    texcoord[1], texcoord[2], texcoord[3], texcoord[4],
+                    texcoord[5], texcoord[6], texcoord[7], texcoord[8])
+            end
+            pcall(background.SetVertexColor, background, 0, 0, 0, 1)
+        end
+        host:Show()
+        return true
+    end
+
+    retryLayout = function()
+        if setupFailed or txInCombat() or layoutRetries >= TX3D_MAX_LAYOUT_RETRIES then return end
+        local delay = math.min(0.1 * 2 ^ layoutRetries, 2)
+        layoutRetries = layoutRetries + 1
+        defer(delay, function() refresh() end)
+    end
+
+    local function retainDisplayed()
+        if savedAlpha == nil or pending or not accepted or not cameraReady then return false end
+        if not txWidget(host) or not txWidget(model) then return false end
+        if not eligible() or not sameIdentity() then return false end
+        if not resourcesReady() then return false end
+        local alpha = txRead(host.GetAlpha, host)
+        if not txNumber(alpha) or alpha <= 0 then return false end
+        if txRead(model.GetAlpha, model) ~= 1 then return false end
+        if spec.onTop then
+            mutePortrait()
+            return true
+        end
+        if txRead(portrait.GetAlpha, portrait) == 0 then return true end
+        return pcall(portrait.SetAlpha, portrait, 0)
+    end
+
+    local function retainOrFallback()
+        if not retainDisplayed() then
+            accepted = false
+            fallback()
+        end
+    end
+
+    stage = function(combatOK)
+        if not events then return end
+        combatMode = combatOK and true or false
+        if txInCombat() and not combatOK then retainOrFallback(); return end
+        if not accepted or not txWidget(model) or not sameIdentity() then
+            accepted = false
+            fallback()
+            return
+        end
+        local allowed, reason = eligible()
+        if not allowed then
+            accepted = false
+            fallback()
+            if reason == "layout" then retryLayout() end
+            return
+        end
+        if pending then return end
+        fallback()
+        pending = true
+        cameraReady = false
+        local elapsed, stable, frames = 0, 0, 0
+        events:SetScript("OnUpdate", function(_, dt)
+            if not txNumber(dt) or dt < 0 or (txInCombat() and not combatOK)
+               or not accepted or not sameIdentity() then
+                accepted = false
+                fallback()
+                return
+            end
+            local ok, reason = eligible()
+            if not ok then
+                accepted = false
+                fallback()
+                if reason == "layout" then retryLayout() end
+                return
+            end
+            elapsed = elapsed + dt
+            local ready, stateName = resourcesReady()
+            if not ready then
+                stable, frames, cameraReady = 0, 0, false
+                if elapsed >= TX3D_FAST_WAIT_SECONDS then
+                    fallback()
+                    if stateName == "loading" then
+                        waitForResources(0.5)
+                    else
+                        accepted = false
+                    end
+                end
+                return
+            end
+            if not cameraReady then
+                if not pcall(model.SetPortraitZoom, model, TX3D_PORTRAIT_ZOOM) then
+                    accepted = false; fallback(); return
+                end
+                if not pcall(model.SetAlpha, model, 1) then
+                    accepted = false; fallback(); return
+                end
+                cameraReady = true
+                stable, frames = 0, 0
+                return
+            end
+            stable, frames = stable + dt, frames + 1
+            if stable < TX3D_SETTLE_SECONDS or frames < 2 then return end
+            local alpha = txRead(portrait.GetAlpha, portrait)
+            if not txNumber(alpha) or alpha <= 0 then
+                accepted = false; fallback(); return
+            end
+            local okShow = pcall(showModel, alpha)
+            stopWaiting()
+            if not okShow then
+                accepted = false
+                fallback()
+            end
+        end)
+    end
+
+    waitForResources = function(delay)
+        defer(delay, function()
+            if txInCombat() or not accepted or not txWidget(model) or not sameIdentity() then
+                accepted = false; fallback(); return
+            end
+            local allowed, reason = eligible()
+            if not allowed then
+                accepted = false
+                fallback()
+                if reason == "layout" then retryLayout() end
+                return
+            end
+            local ready, stateName = resourcesReady()
+            if ready then
+                stage()
+            elseif stateName == "loading" then
+                waitForResources(math.min(delay * 2, TX3D_SLOW_WAIT_SECONDS))
+            else
+                accepted = false
+                fallback()
+            end
+        end)
+    end
+
+    local function queue()
+        if queued or configuring or suspended or not Is3DPortraitEnabled() then return end
+        queued = true
+        local epoch = generation
+        C_Timer.After(0, function()
+            if epoch ~= generation then return end
+            queued = false
+            if not suspended and Is3DPortraitEnabled() then refresh() end
+        end)
+    end
+
+    refresh = function()
+        if not events then return end
+        if txInCombat() then
+            if savedAlpha ~= nil and sameIdentity() and retainDisplayed() then return end
+            accepted = false
+            fallback()
+            tryCombatRebind()
+            return
+        end
+        if savedAlpha ~= nil and token() and sameIdentity() and not suspended
+           and Is3DPortraitEnabled() and retainDisplayed() then
+            return
+        end
+        accepted = false
+        fallback()
+        if setupFailed or suspended or not Is3DPortraitEnabled() then return end
+        local unit = token()
+        if not unit then return end
+        if unit ~= "player" and txRead(UnitExists, unit) ~= true then
+            if modelRequested then
+                clearModel()
+                boundGUID = nil
+            end
+            return
+        end
+        configuring = true
+        local ok, ready, reason = pcall(configure)
+        configuring = false
+        if not ok then
+            setupFailed = true
+            return
+        end
+        if not ready then
+            if reason == "layout" or reason == "rebuild" then retryLayout() end
+            return
+        end
+        if not txWidget(model) then return end
+        if not eligible() then return end
+        layoutRetries = 0
+        boundGUID = unit ~= "player" and guidOf(unit) or nil
+        submitting = true
+        local bound = bindModel()
+        submitting = false
+        if bound == false then
+            accepted = false
+            fallback()
+            if bindingRetries < TX3D_BINDING_RETRIES then
+                local delay = 0.5 * 2 ^ bindingRetries
+                bindingRetries = bindingRetries + 1
+                defer(delay, function() refresh() end)
+            end
+            return
+        end
+        if bound == nil then
+            accepted = false
+            fallback()
+            return
+        end
+        bindingRetries = 0
+        accepted = true
+        stage()
+    end
+
+    tryCombatRebind = function()
+        if setupFailed or suspended then return false end
+        if not events or not txWidget(host) or not txWidget(model) then return false end
+        if not Is3DPortraitEnabled() or not eligible() then return false end
+        local unit = token()
+        if not unit then return false end
+        if unit ~= "player" and txRead(UnitExists, unit) ~= true then return false end
+        local guid = unit ~= "player" and guidOf(unit) or nil
+        submitting = true
+        local bound = bindModel()
+        submitting = false
+        if bound == nil or bound == false then
+            accepted = false
+            return false
+        end
+        boundGUID = guid
+        accepted = true
+        stage(true)
+        return true
+    end
+
+    local unitEvents = {
+        UNIT_MODEL_CHANGED = true, UNIT_PORTRAIT_UPDATE = true,
+        UNIT_ENTERED_VEHICLE = true, UNIT_EXITED_VEHICLE = true,
+        UNIT_FLAGS = true,
+    }
+    local globalEvents = {
+        "PLAYER_ENTERING_WORLD", "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED",
+        "UI_SCALE_CHANGED", "DISPLAY_SIZE_CHANGED", "EDIT_MODE_LAYOUTS_UPDATED",
+        "CVAR_UPDATE", "ADDON_LOADED", "ADDON_RESTRICTION_STATE_CHANGED",
+        "PLAYER_EQUIPMENT_CHANGED",
+    }
+    local invalidates = {
+        PLAYER_TARGET_CHANGED = true, UNIT_MODEL_CHANGED = true, UNIT_PORTRAIT_UPDATE = true,
+        UNIT_ENTERED_VEHICLE = true, UNIT_EXITED_VEHICLE = true,
+        PLAYER_EQUIPMENT_CHANGED = true, UPDATE_SHAPESHIFT_FORM = true, BARBER_SHOP_CLOSE = true,
+    }
+
+    local function onEvent(_, event, value)
+        if not Is3DPortraitEnabled() then disable(); return end
+        if suspended then return end
+        if event == "PLAYER_REGEN_DISABLED" then
+            retainOrFallback()
+            return
+        end
+        if unitEvents[event] then
+            if not txPublic(value) then
+                accepted = false; fallback(); return
+            end
+            if value ~= token() then return end
+        elseif event == "CVAR_UPDATE" then
+            if not txPublic(value) or type(value) ~= "string" then return end
+            local key = value:lower()
+            if key ~= "replacemyplayerportrait" and key ~= "replaceotherplayerportraits"
+               and key ~= "replaceotherplayerportrait" then
+                return
+            end
+            accepted = false
+            fallback()
+            layoutRetries = 0
+            queue()
+            return
+        elseif event == "ADDON_LOADED" then
+            if value ~= "Blizzard_UnitFrame" then return end
+        end
+
+        if txInCombat() then
+            if invalidates[event] then
+                accepted = false
+                fallback()
+                tryCombatRebind()
+            else
+                retainOrFallback()
+            end
+            return
+        end
+        if invalidates[event] or event == "UNIT_CLASSIFICATION_CHANGED"
+           or event == "ADDON_RESTRICTION_STATE_CHANGED" then
+            accepted = false
+            fallback()
+        end
+        layoutRetries, bindingRetries = 0, 0
+        queue()
+    end
+
+    disable = function()
+        generation = generation + 1
+        queued, accepted = false, false
+        layoutRetries, bindingRetries = 0, 0
+        fallback()
+        if events then events:UnregisterAllEvents() end
+        if txWidget(host) then
+            host:Hide()
+            if txWidget(model) and not txInCombat() then
+                model:Hide()
+                clearModel()
+                boundGUID = nil
+            end
+        end
+        if savedAlpha ~= nil and events then
+            events:RegisterEvent("PLAYER_REGEN_ENABLED")
+        end
+    end
+
+    local function apply()
+        if not Is3DPortraitEnabled() then disable(); return end
+        if not events then
+            events = CreateFrame("Frame")
+            events:SetScript("OnEvent", onEvent)
+        end
+        for e in pairs(unitEvents) do events:RegisterEvent(e) end
+        for _, e in ipairs(globalEvents) do events:RegisterEvent(e) end
+        for _, e in ipairs(spec.events or TX3D_EMPTY_EVENTS) do events:RegisterEvent(e) end
+        queue()
+    end
+
+    local controller = {}
+    controller.apply = apply
+    controller.refresh = function() queue() end
+
+    controller.reset = function()
+        setupFailed = false
+        rendererReady = false
+        directRender = false
+        layoutRetries, bindingRetries = 0, 0
+    end
+
+    controller.suspend = function(flag)
+        if flag == suspended then return end
+        suspended = flag
+        if flag then
+            accepted = false
+            fallback()
+        elseif Is3DPortraitEnabled() then
+            queue()
+        end
+    end
+
+    controller.isOccluded = function()
+        local region = host
+        if not region or not region:IsShown() then region = portrait end
+        if not region then return false end
+        local hl, hb, hw, hh = GetFrameScreenRect(region)
+        if not hl then return false end
+        for _, name in ipairs(TX3D_OVERLAY_FRAMES) do
+            local win = _G[name]
+            if win and win:IsShown() then
+                local wl, wb, ww, wh = GetFrameScreenRect(win)
+                if wl and RectsOverlap(hl, hb, hw, hh, wl, wb, ww, wh) then
+                    return true
+                end
+            end
+        end
+        return false
+    end
+
+    controller.hasDisplay = function()
+        return savedAlpha ~= nil
+    end
+
+    controller.shutdown = function()
+        setupFailed = true
+        disable()
+        releaseNative()
+        if txWidget(host) then
+            host:SetAlpha(0)
+            host:Hide()
+        end
+        if txWidget(model) then
+            model:SetAlpha(0)
+            pcall(model.ClearModel, model)
+        end
+        if txWidget(portrait) then
+            if portrait._tx3dState == state then portrait._tx3dState = nil end
+            local alpha = txRead(portrait.GetAlpha, portrait)
+            if alpha == 0 then pcall(portrait.SetAlpha, portrait, 1) end
+        end
+        if events then
+            events:UnregisterAllEvents()
+            events:SetScript("OnUpdate", nil)
+        end
+    end
+
+    return controller
+end
+
+local function RegisterUnit(key)
+    local controller = TX3D_UNITS[key]
+    if controller then return controller end
+    controller = CreatePortraitUnit(TX3D_SPEC[key])
+    TX3D_UNITS[key] = controller
+    TX3D_ALL[#TX3D_ALL + 1] = controller
+    return controller
+end
+
+local function HookToTFrameRefresh(parentFrame, parentName, key)
+    local frame = GetToTFrame(parentFrame, parentName)
+    if not frame or frame._tx3dTotHooked then return end
+    frame._tx3dTotHooked = true
+    local function resync()
+        local api = _G.LNuiTx3D
+        local units = api and api.Units
+        local controller = units and units[key]
+        if controller then controller.apply() end
+    end
+    frame:HookScript("OnShow", resync)
+    frame:HookScript("OnHide", resync)
+end
+
+local function Init3DPortraits()
+    RegisterUnit("player")
+    RegisterUnit("target")
+    RegisterUnit("focus")
+    RegisterUnit("targettarget")
+    RegisterUnit("focustarget")
+    HookToTFrameRefresh(TargetFrame, "TargetFrame", "targettarget")
+    HookToTFrameRefresh(FocusFrame, "FocusFrame", "focustarget")
+    for _, controller in ipairs(TX3D_ALL) do
+        if controller.reset then controller.reset() end
+        controller.apply()
+    end
+end
+
+local function Refresh3DUnit(key)
+    local controller = TX3D_UNITS[key]
+    if controller then controller.apply() end
+end
+
+local function CollectPartyFrames()
+    local frames = {}
+    if PartyFrame and PartyFrame.PartyMemberFramePool then
+        local ok = pcall(function()
+            for frame in PartyFrame.PartyMemberFramePool:EnumerateActive() do
+                if frame then frames[#frames + 1] = frame end
+            end
+        end)
+        if ok and #frames > 0 then return frames end
+    end
+    for i = 1, 5 do
+        local f = _G["PartyMemberFrame" .. i]
+        if f then frames[#frames + 1] = f end
+    end
+    return frames
+end
+
+local function RefreshParty3DPortraits()
+    if not PartyFrame then return end
+    local frames = CollectPartyFrames()
+    local active, needRetry = {}, false
+    for _, frame in ipairs(frames) do
+        active[frame] = true
+        local unit = frame.unit
+        if type(unit) == "string" and unit:match("^party%d$") then
+            local controller = TX3D_PARTY[frame]
+            if controller then
+                controller.apply()
+            elseif txRead(frame.IsVisible, frame) == true then
+                controller = CreatePortraitUnit({
+                    suffix = "Party",
+                    unit = function() return frame.unit end,
+                    frame = function() return frame end,
+                    containers = {},
+                    portraits = {},
+                    masks = {},
+                    maskAtlas = "CircleMask",
+                    events = { "GROUP_ROSTER_UPDATE", "PARTY_MEMBER_ENABLE" },
+                })
+                TX3D_PARTY[frame] = controller
+                TX3D_ALL[#TX3D_ALL + 1] = controller
+                controller.apply()
+            else
+                needRetry = true
+            end
+        else
+            needRetry = true
+        end
+    end
+
+    if #frames > 0 then
+        for frame, controller in pairs(TX3D_PARTY) do
+            if not active[frame] then
+                TX3D_PARTY[frame] = nil
+                for i = #TX3D_ALL, 1, -1 do
+                    if TX3D_ALL[i] == controller then table.remove(TX3D_ALL, i) end
+                end
+                if controller.shutdown then pcall(controller.shutdown) end
+            end
+        end
+    end
+
+    if needRetry and TX3D_PARTY_RETRY < 6 then
+        TX3D_PARTY_RETRY = TX3D_PARTY_RETRY + 1
+        C_Timer.After(0.25, RefreshParty3DPortraits)
+    elseif not needRetry then
+        TX3D_PARTY_RETRY = 0
+    end
+end
+
+local function RefreshAll3DPortraits()
+    for _, controller in ipairs(TX3D_ALL) do
+        controller.apply()
+    end
+    RefreshParty3DPortraits()
+end
+
+local TX3D_OCCLUSION_TICKER
+
+local function AnyOverlayShown()
+    for _, name in ipairs(TX3D_OVERLAY_FRAMES) do
+        local win = _G[name]
+        if win and win:IsShown() then return true end
     end
     return false
 end
 
--- 按遮挡状态切换：被遮挡 → 回退 2D；解除遮挡 → 恢复 3D
-local function UpdateHostOcclusion(info)
-    if not info or not info.host then return end
-    local occluded = IsHostOccluded(info)
-    if occluded and not info.occluded then
-        info.occluded = true
-        Deactivate3D(info)
-    elseif not occluded and info.occluded then
-        info.occluded = false
-        Update3DPortrait(info)
-    end
-end
-
--- 刷新全部 3D 头像的遮挡状态（玩家/目标/目标的目标/小队）
 local function RefreshAll3DOcclusion()
-    UpdateHostOcclusion(tx3dPlayerModel)
-    UpdateHostOcclusion(tx3dTargetModel)
-    UpdateHostOcclusion(tx3dToTModel)
-    for _, info in pairs(tx3dPartyModels) do
-        UpdateHostOcclusion(info)
+    local overlaysShown = AnyOverlayShown()
+    for _, controller in ipairs(TX3D_ALL) do
+        if controller.hasDisplay() then
+            if overlaysShown and controller.isOccluded() then
+                controller.suspend(true)
+            end
+        elseif not overlaysShown then
+            controller.suspend(false)
+        end
     end
 end
 
--- 给覆盖界面挂 OnShow/OnHide/OnSizeChanged 钩子（幂等；晚加载的框架
--- 由周期刷新补挂）。事件触发即时判定，周期刷新兜底（窗口拖动/移动等）。
 local function HookOverlayWindows()
     for _, name in ipairs(TX3D_OVERLAY_FRAMES) do
         local win = _G[name]
@@ -1191,7 +1856,6 @@ local function HookOverlayWindows()
     end
 end
 
--- 初始化：登录后立即挂接并启动周期刷新（0.5 秒一次，开销极小）
 local function Init3DOcclusion()
     HookOverlayWindows()
     if not TX3D_OCCLUSION_TICKER then
@@ -1202,114 +1866,25 @@ local function Init3DOcclusion()
     end
 end
 
--- 获取/创建小队成员 3D 头像（池化框架复用，按 frame 缓存）
-local function GetOrCreatePartyModel(frame)
-    if not frame then return nil end
-    local info = tx3dPartyModels[frame]
-    if not info then
-        info = Create3DHost(frame, "party")
-        tx3dPartyModels[frame] = info
-    end
-    if info and frame.unit and frame.unit ~= info.unit then
-        info.unit = frame.unit
-        info.loadedUnit = nil
-        info.loadedGUID = nil
-    end
-    return info
-end
+_G.LNuiTx3D = {
+    Units = TX3D_UNITS,
+    Shutdown = function()
+        if TX3D_OCCLUSION_TICKER then
+            pcall(TX3D_OCCLUSION_TICKER.Cancel, TX3D_OCCLUSION_TICKER)
+            TX3D_OCCLUSION_TICKER = nil
+        end
+        for _, controller in ipairs(TX3D_ALL) do
+            if controller.shutdown then pcall(controller.shutdown) end
+        end
+        for k in pairs(TX3D_UNITS) do TX3D_UNITS[k] = nil end
+        for k in pairs(TX3D_PARTY) do TX3D_PARTY[k] = nil end
+        for i = #TX3D_ALL, 1, -1 do TX3D_ALL[i] = nil end
+    end,
+}
 
--- 刷新全部小队成员 3D 头像
-local function RefreshParty3DPortraits()
-    if not PartyFrame then return end
-    local frames = {}
-    if PartyFrame.PartyMemberFramePool then
-        for frame in PartyFrame.PartyMemberFramePool:EnumerateActive() do
-            frames[#frames + 1] = frame
-        end
-    else
-        for i = 1, 5 do
-            local f = _G["PartyMemberFrame" .. i]
-            if f then frames[#frames + 1] = f end
-        end
-    end
-    for _, frame in ipairs(frames) do
-        local unit = frame.unit
-        if unit and unit:match("^party%d$") then
-            local info = GetOrCreatePartyModel(frame)
-            if info then
-                Update3DPortrait(info)
-            end
-        end
-    end
-end
-
--- 小队框架 OnShow 时刷新 3D 头像（成员进出/换人时自动处理）
-local function HookParty3DOnShow()
-    if not PartyFrame then return end
-    local function hookOne(frame)
-        if frame and not frame._tx3dParty3DHooked then
-            frame._tx3dParty3DHooked = true
-            frame:HookScript("OnShow", function(self)
-                if self.unit and self.unit:match("^party%d$") then
-                    local info = GetOrCreatePartyModel(self)
-                    if info then
-                        Update3DPortrait(info)
-                    end
-                end
-            end)
-        end
-    end
-    if PartyFrame.PartyMemberFramePool then
-        for frame in PartyFrame.PartyMemberFramePool:EnumerateActive() do
-            hookOne(frame)
-        end
-    else
-        for i = 1, 5 do
-            hookOne(_G["PartyMemberFrame" .. i])
-        end
-    end
-end
-
--- "目标的目标"框架 OnShow 时刷新 3D 头像（ToT 框架懒加载/显隐时自动重建）
-local function HookToT3DOnShow()
-    local totFrame = GetTargetTargetFrame()
-    if not totFrame or totFrame._tx3dToT3DHooked then return end
-    totFrame._tx3dToT3DHooked = true
-    totFrame:HookScript("OnShow", function()
-        if not tx3dToTModel then
-            tx3dToTModel = Create3DHost(totFrame, "targettarget")
-        end
-        if tx3dToTModel then Update3DPortrait(tx3dToTModel) end
-    end)
-end
-
--- 刷新所有 3D 头像（玩家/目标/目标的目标/小队）
-local function RefreshAll3DPortraits()
-    Update3DPortrait(tx3dPlayerModel)
-    Update3DPortrait(tx3dTargetModel)
-    Update3DPortrait(tx3dToTModel)
-    RefreshParty3DPortraits()
-end
-
--- 初始化：为玩家/目标/目标的目标框架创建 3D 头像宿主（幂等，可重复调用）
--- 注意：无论开关状态都创建宿主，运行时切换开关无需 /reload 即可生效
-local function Init3DPortraits()
-    if not tx3dPlayerModel and PlayerFrame then
-        tx3dPlayerModel = Create3DHost(PlayerFrame, "player")
-    end
-    if not tx3dTargetModel and TargetFrame then
-        tx3dTargetModel = Create3DHost(TargetFrame, "target")
-    end
-    -- ToT 框架可能懒加载，拿不到时留待 PLAYER_TARGET_CHANGED / PLAYER_ENTERING_WORLD 补建
-    if not tx3dToTModel then
-        local totFrame = GetTargetTargetFrame()
-        if totFrame then
-            tx3dToTModel = Create3DHost(totFrame, "targettarget")
-        end
-    end
-    Update3DPortrait(tx3dPlayerModel)
-    Update3DPortrait(tx3dTargetModel)
-    Update3DPortrait(tx3dToTModel)
+if previousInstance then
+    pcall(Init3DPortraits)
+    pcall(Init3DOcclusion)
 end
 
 -- ==========================================
@@ -1325,8 +1900,7 @@ mainFrame:RegisterEvent("UNIT_MAXHEALTH")
 mainFrame:RegisterEvent("UNIT_FACTION")
 mainFrame:RegisterEvent("GROUP_ROSTER_UPDATE")
 mainFrame:RegisterEvent("PARTY_MEMBER_ENABLE")
-mainFrame:RegisterEvent("UNIT_NAME_UPDATE")  -- 新增：职业数据同步后补刷颜色
--- 新增：监听进入/离开PVP实例，用于切换职业图标显示状态
+mainFrame:RegisterEvent("UNIT_NAME_UPDATE")
 mainFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
 
 mainFrame:SetScript("OnEvent", function(self, event, ...)
@@ -1351,8 +1925,6 @@ mainFrame:SetScript("OnEvent", function(self, event, ...)
             if UnitExists("target") then ColorUnitHealthBar("target") end
             if UnitExists("focus") then ColorUnitHealthBar("focus") end
             if UnitExists("targettarget") then ColorUnitHealthBar("targettarget") end
-            
-            -- 小队血条职业染色
             for i = 1, 5 do
                 if UnitExists("party"..i) then
                     ColorUnitHealthBar("party"..i)
@@ -1362,25 +1934,14 @@ mainFrame:SetScript("OnEvent", function(self, event, ...)
             SetupPartyFrameText()
             
             ApplyFontToAllFrames()
-            
-            -- 3D 头像：登录后刷新一次，确保模型加载
-            HookParty3DOnShow()
-            HookToT3DOnShow()
             RefreshAll3DPortraits()
         end)
         
     elseif event == "PLAYER_TARGET_CHANGED" then
         ColorUnitHealthBar("target")
         ColorUnitHealthBar("targettarget")
-        if tx3dTargetModel then Update3DPortrait(tx3dTargetModel) end
-        -- 目标切换后 ToT 框架可能尚未创建，补建后刷新
-        if not tx3dToTModel then
-            local totFrame = GetTargetTargetFrame()
-            if totFrame then
-                tx3dToTModel = Create3DHost(totFrame, "targettarget")
-            end
-        end
-        if tx3dToTModel then Update3DPortrait(tx3dToTModel) end
+        Refresh3DUnit("target")
+        Refresh3DUnit("targettarget")
         local targetHealth = GetTargetHealthBar()
         local targetMana = GetTargetManaBar()
         if targetHealth then SetStatusBarTextFont(targetHealth) end
@@ -1394,9 +1955,10 @@ mainFrame:SetScript("OnEvent", function(self, event, ...)
         local focusMana = GetFocusManaBar()
         if focusHealth then SetStatusBarTextFont(focusHealth) end
         if focusMana then SetStatusBarTextFont(focusMana) end
+        Refresh3DUnit("focus")
+        Refresh3DUnit("focustarget")
         
     elseif event == "GROUP_ROSTER_UPDATE" or event == "PARTY_MEMBER_ENABLE" then
-        -- 延迟执行，等待 PartyFrame 完成框架重建
         C_Timer.After(0.3, function()
             for i = 1, 5 do
                 local pUnit = "party"..i
@@ -1407,13 +1969,12 @@ mainFrame:SetScript("OnEvent", function(self, event, ...)
             HookPartyFrames()
             SetupPartyFrameText()
 
-            -- 3D 头像：小队成员变化后刷新
-            HookParty3DOnShow()
             RefreshParty3DPortraits()
+            Refresh3DUnit("targettarget")
+            Refresh3DUnit("focustarget")
         end)
         
     elseif event == "UNIT_NAME_UPDATE" then
-        -- 单位名称/职业数据同步后，补刷职业颜色
         if unit and unit:match("^party%d$") then
             ColorUnitHealthBar(unit)
         end
@@ -1435,8 +1996,7 @@ mainFrame:SetScript("OnEvent", function(self, event, ...)
             elseif unit == "targettarget" then
                 bar = GetTargetTargetHealthBar()
             end
-            
-            -- 修复：避免提前 return 导致后续 ColorUnitHealthBar 和 party 逻辑被跳过
+
             if bar and bar.TextString then
                 local currentText = GetSafeText(bar.TextString)
                 if currentText ~= nil then
@@ -1452,23 +2012,18 @@ mainFrame:SetScript("OnEvent", function(self, event, ...)
         if unit and unit:match("^party%d$") then
             ColorUnitHealthBar(unit)
         end
-        
-    -- 新增：处理进入/离开PVP实例时的图标状态切换
+
     elseif event == "PLAYER_ENTERING_WORLD" then
         C_Timer.After(1.5, function()
-            -- 3D 头像：进入世界/切换场景后重建并刷新
             Init3DPortraits()
-            HookToT3DOnShow()
             RefreshAll3DPortraits()
             Init3DOcclusion()
             RefreshAll3DOcclusion()
             
             if TargetFrame and TargetFrame.icon then
-                -- 进入PVP实例时强制隐藏，离开后可正常显示
                 if IsInPVPInstance() then
                     TargetFrame.icon:Hide()
                 else
-                    -- 离开PVP后，如果当前目标是玩家则重新显示图标
                     if UnitExists("target") and UnitIsPlayer("target") then
                         local classID = select(3, UnitClass("target"))
                         local coord = classID and GetClassIconCoordsByID()[classID]
@@ -1483,11 +2038,10 @@ mainFrame:SetScript("OnEvent", function(self, event, ...)
     end
 end)
 
--- === 框架显示事件 Hook ===
 if TargetFrame then
     TargetFrame:HookScript("OnShow", function()
         ColorUnitHealthBar("target")
-        if tx3dTargetModel then Update3DPortrait(tx3dTargetModel) end
+        Refresh3DUnit("target")
     end)
 end
 
@@ -1503,10 +2057,7 @@ HookMouseEvents(PlayerFrame)
 HookMouseEvents(TargetFrame)
 HookMouseEvents(FocusFrame)
 
--- ==========================================
 -- 血量/能量文字格式化（万/亿简写）
--- ==========================================
-
 local numberFormatConfig = CreateAbbreviateConfig({
     {
         breakpoint = 1e10,
@@ -1595,9 +2146,6 @@ local function GetPowerValues(unit)
     return nil, nil, powerType
 end
 
--- 获取小队成员血条百分比
--- 12.x 中 UnitHealth/UnitHealthMax 可能返回 secret value（尤其PVP环境），
--- 比较与运算必须包在 pcall 内，失败时退回从血条自身取值计算
 local function GetPartyHealthPercent(statusBar, unit)
     local current, max = GetHealthValues(unit)
     local ok, percent = pcall(function()
@@ -1627,14 +2175,12 @@ local function UpdateHealthText(statusBar)
         if statusBar.RightText then statusBar.RightText:SetText("") end
         return
     end
-    -- 小队血条：只显示百分比，数值不显示
     if statusBar._touxiangIsParty or (unit and unit:match("^party%d$")) then
         local percent = GetPartyHealthPercent(statusBar, unit)
         if percent then
             if statusBar.TextString then statusBar.TextString:SetText(percent .. "%") end
             if statusBar.RightText then statusBar.RightText:SetText("") end
         else
-            -- 数值受保护无法读取时保持空白，避免显示默认数值
             if statusBar.TextString then statusBar.TextString:SetText("") end
             if statusBar.RightText then statusBar.RightText:SetText("") end
         end
@@ -1665,7 +2211,6 @@ end
 local function UpdatePowerText(statusBar)
     if not statusBar or not statusBar.unit then return end
     local unit = statusBar.unit
-    -- 小队蓝条：数值和百分比都不显示
     if statusBar._touxiangIsParty or (unit and unit:match("^party%d$")) then
         if statusBar.TextString then statusBar.TextString:SetText("") end
         if statusBar.RightText then statusBar.RightText:SetText("") end
@@ -1736,8 +2281,6 @@ local function HookPowerBar(statusBar, unit)
 end
 
 -- === 小队框架文字显示设置 ===
--- 血条：只显示百分比（数值隐藏）
--- 蓝条：数值与百分比全部隐藏
 SetupPartyFrameText = function()
     local frames = {}
     if PartyFrame and PartyFrame.PartyMemberFramePool then
@@ -1899,13 +2442,7 @@ initFrame:SetScript("OnEvent", function(self, event)
     initFrame:UnregisterEvent("PLAYER_ENTERING_WORLD")
 end)
 
-----------------------
 ------ 一些小修改 -------
-----------------------
-
--- 隐藏玩家头像伤害治疗数字
--- 配置项：CfgLNui → 原生头像增强 → 隐藏玩家头像伤害治疗数字（默认开启）
--- 开关状态动态读取：开启时拦截原生 Show/SetShown 并强制隐藏，关闭后立即恢复，无需重载界面
 local function IsPlayerHitNumberHidden()
     if U1GetCfgValue then
         return U1GetCfgValue("LNui", "touxiang/hidePlayerHitNumber", true) == true

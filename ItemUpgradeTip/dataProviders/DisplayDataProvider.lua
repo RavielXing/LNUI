@@ -1,4 +1,3 @@
----@class ItemUpgradeTipDisplayDataProviderMixin: ItemUpgradeTipDataProviderMixin
 ItemUpgradeTipDisplayDataProviderMixin = CreateFromMixins(ItemUpgradeTipDataProviderMixin)
 
 local itemCache = {}
@@ -6,7 +5,7 @@ local itemCache = {}
 function ItemUpgradeTipDisplayDataProviderMixin:OnLoad()
     ItemUpgradeTipDataProviderMixin.OnLoad(self)
     self.selectedIndexes = {}
-    self.processCountPerUpdate = 200 --Reduce flickering when updating the display
+    self.processCountPerUpdate = 200 
     self.selectedIndexes = {}
 
     local function ApplyItemInfo(entry, itemLink)
@@ -15,14 +14,12 @@ function ItemUpgradeTipDisplayDataProviderMixin:OnLoad()
         entry.itemNamePretty = icon .. " " .. self:ApplyQualityColor(entry.itemName, itemLink)
     end
 
-    -- Populate item level in any item names
     self:SetOnEntryProcessedCallback(function(entry)
         if entry.itemId == nil then
             self:NotifyCacheUsed()
             return
         end
 
-        -- Use cached item level to reduce flickering and scroll jumping up and down
         if itemCache[entry.itemId] then
             entry.itemName, _, _, _, _, _, _, _, _, entry.itemIcon = C_Item.GetItemInfo(entry.itemId);
             ApplyItemInfo(entry, itemCache[entry.itemId])
@@ -32,7 +29,6 @@ function ItemUpgradeTipDisplayDataProviderMixin:OnLoad()
 
         local item = Item:CreateFromItemID(entry.itemId)
         item:ContinueOnItemLoad(function()
-            ---@type number?
             local origItemId = item:GetItemID()
 
             if (not origItemId) then
@@ -61,7 +57,6 @@ function ItemUpgradeTipDisplayDataProviderMixin:OnShow()
     self:Refresh()
 end
 
--- Load/refresh the current view
 function ItemUpgradeTipDisplayDataProviderMixin:Refresh()
     error("This should be overridden.")
 end

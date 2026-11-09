@@ -3,7 +3,6 @@ local L = rematch.localization
 local C = rematch.constants
 local settings = rematch.settings
 
---[[ Panel Tabs ]]
 
 RematchPanelTabMixin = {}
 
@@ -40,8 +39,6 @@ function RematchPanelTabMixin:OnMouseUp()
     self:Update()
 end
 
--- Top = tabs flipped to top of dialog; Selected = current active tab; Down = mouse is down on the tab
--- {anchor,left,right,top,bottom,yoff}
 local tabLayouts = {
     Top =    {Selected =   {Down = {"BOTTOMLEFT",0,0.53125,0.328125,0,6},
                             Up =   {"BOTTOMLEFT",0,0.53125,0.328125,0,4}},
@@ -59,7 +56,7 @@ function RematchPanelTabMixin:Update()
     local yoff
     local layout = tabLayouts[self.isTopTab and "Top" or "Bottom"][self.isSelected and "Selected" or "Unselected"][self.isDown and "Down" or "Up"]
     local anchor,left,right,top,bottom,yoff = layout[1],layout[2],layout[3],layout[4],layout[5],layout[6]
-    if self.anchor~=anchor then -- don't reanchor textures every update, just when it's moving from bottom to top or vice versa
+    if self.anchor~=anchor then 
         self.anchor = anchor
         self.Back:ClearAllPoints()
         self.Highlight:ClearAllPoints()
@@ -76,7 +73,6 @@ function RematchPanelTabMixin:Update()
     self.Text:SetPoint("CENTER",0,yoff)
 end
 
---[[ Team Tabs ]]
 
 RematchTeamTabMixin = {}
 
@@ -110,35 +106,32 @@ function RematchTeamTabMixin:OnMouseUp(button)
 end
 
 function RematchTeamTabMixin:OnClick(button)
-    if rematch.dragFrame:GetCursorInfo() then -- if either team or group on cursor
-        if self.groupID and rematch.dragFrame:GetCursorInfo()==C.CURSOR_TYPE_TEAM then -- but only handle teams (can't drop groups on tabs)
+    if rematch.dragFrame:GetCursorInfo() then 
+        if self.groupID and rematch.dragFrame:GetCursorInfo()==C.CURSOR_TYPE_TEAM then 
             rematch.dragFrame:HandleReceiveDrag(self)
         else
-            rematch.dragFrame:ClearCursor() -- group is on cursor, clear it off cursor
+            rematch.dragFrame:ClearCursor() 
         end
         return
     elseif button=="RightButton" and self.groupID then
         rematch.dialog:Hide()
         rematch.menus:Show("GroupMenu",self,self.groupID,"cursor")
     elseif self.groupID and rematch.savedGroups[self.groupID] then
-        -- clicking team tab with a groupID expands that group
         if rematch.layout:GetView()~="teams" then
-            rematch.layout:ChangeView("teams") -- go to teams tab if not already there
+            rematch.layout:ChangeView("teams") 
         end
         local wasSearching = rematch.teamsPanel.List:IsSearching()
-        -- team tabs should collapse if they're expanded and in view
         if rematch.teamsPanel.List:IsHeaderExpanded(self.groupID) and rematch.teamsPanel.List:IsDataInView(self.groupID) then
             rematch.teamsPanel.List:ToggleHeader(self.groupID)
-        else -- otherwise they should be expanded and blinged
+        else 
             rematch.teamsPanel.List:ExpandHeader(self.groupID,true)
             rematch.teamsPanel.List:BlingData(self.groupID)
         end
-        if wasSearching then -- ExpandHeader will forcibly clear search; this resets it cleanly
+        if wasSearching then 
             rematch.teamsPanel.Top.SearchBox.Clear:Click()
         end
         PlaySound(C.SOUND_HEADER_CLICK)
     elseif not self.groupID then
-        -- this is a new group tab, show dialog
         rematch.dialog:ShowDialog("EditGroup",{})
     end
 end

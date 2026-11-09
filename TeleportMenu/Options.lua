@@ -1,14 +1,8 @@
 local ADDON_NAME, tpm = ...
 
---------------------------------------
--- Libraries
---------------------------------------
 
 local L = LibStub("AceLocale-3.0"):GetLocale("TeleportMenu")
 
--------------------------------------
--- Locales
---------------------------------------
 
 function tpm:GetSettingsDB()
 	TeleportMenuDB = TeleportMenuDB or {}
@@ -40,8 +34,6 @@ function tpm:IsUsingCharacterSettings()
 	return TeleportMenuCharDB and TeleportMenuCharDB.useCharacterSettings == true
 end
 
--- The first time a character switches to its own settings, they start as a copy of the
--- account settings. After that the character keeps its own, even when switching back and forth.
 function tpm:SetUsingCharacterSettings(enabled)
 	TeleportMenuCharDB = TeleportMenuCharDB or {}
 	if enabled and not TeleportMenuCharDB.settings then
@@ -63,16 +55,10 @@ root.logo:SetTexture("Interface\\Icons\\inv_hearthstonepet")
 root.logo:SetSize(30, 30)
 root.logo:Show()
 
---------------------------------------
--- Pages
---------------------------------------
 
--- All our pages are canvas pages with our own controls instead of Blizzard's vertical
--- layout. That avoids Blizzard's Defaults button, whose "All Settings" option would also
--- reset our settings. Each page gets its own Defaults button that only resets that page.
 
 local ROW_HEIGHT = 34
-local CONTROL_OFFSET = 220 -- Distance from the row label to its control
+local CONTROL_OFFSET = 220 
 
 StaticPopupDialogs["TELEPORTMENU_RESET_PAGE"] = {
 	text = L["Reset Page Confirm"],
@@ -100,7 +86,6 @@ local function HideTooltip()
 	GameTooltip:Hide()
 end
 
--- A custom settings page with a title and divider, like the Blizzard ones
 local function CreateCanvasPage(name, title)
 	local frame = CreateFrame("Frame", name, InterfaceOptionsFramePanelContainer)
 	frame.title = frame:CreateFontString(nil, "ARTWORK", "GameFontHighlightHuge")
@@ -113,7 +98,6 @@ local function CreateCanvasPage(name, title)
 	frame.rowCount = 0
 	frame.refreshers = {}
 
-	-- Updates every control on the page to the current setting values
 	function frame:Refresh()
 		for _, refresh in ipairs(self.refreshers) do
 			refresh()
@@ -124,13 +108,9 @@ local function CreateCanvasPage(name, title)
 		table.insert(self.refreshers, refresh)
 	end
 
-	-- Start hidden: the Settings panel shows the page when it's opened, so OnShow fires
-	-- every time. Without this the page counts as shown from creation (its parent doesn't
-	-- exist anymore) and OnShow never fires.
 	frame:Hide()
 	frame:SetScript("OnShow", frame.Refresh)
 
-	-- onReset resets this page's settings; the page is refreshed afterwards
 	function frame:AddDefaultsButton(onReset)
 		local button = CreateFrame("Button", nil, self, "UIPanelButtonTemplate")
 		button:SetSize(110, 22)
@@ -145,7 +125,6 @@ local function CreateCanvasPage(name, title)
 		end)
 	end
 
-	-- A row with a label on the left; the control goes CONTROL_OFFSET to the right of it
 	function frame:AddRow(text, tooltip)
 		local row = CreateFrame("Frame", nil, self)
 		row:SetPoint("TOPLEFT", self.divider, "BOTTOMLEFT", 0, -10 - self.rowCount * ROW_HEIGHT)
@@ -201,7 +180,7 @@ local function CreateCanvasPage(name, title)
 		local refreshing = false
 
 		slider:RegisterCallback(MinimalSliderWithSteppersMixin.Event.OnValueChanged, function(_, value)
-			if refreshing then -- Init also fires this; don't save values we only displayed
+			if refreshing then 
 				return
 			end
 			options[optionsKey] = value
@@ -235,9 +214,6 @@ function tpm:GetOptionsCategory(category)
 	end
 end
 
---------------------------------------
--- Toggle Lists
---------------------------------------
 
 local function SetItemIcon(frame)
 	frame.ItemIcon = frame:CreateFontString(nil, "BACKGROUND", "GameFontHighlight")
@@ -294,13 +270,11 @@ local function InitializeToggleRow(frame, elementData, isEnabled, setEnabled)
 	frame:UpdateVisual()
 end
 
--- A titled, scrollable list of { id, name, icon } entries that can each be toggled on/off.
--- isEnabled(id) and setEnabled(id, value) read and write the underlying setting.
 local function CreateToggleList(parent, title, isEnabled, setEnabled)
 	local ScrollBoxContainer = CreateFrame("Frame", nil, parent)
 
 	local ScrollBoxTitle = ScrollBoxContainer:CreateFontString(nil, "ARTWORK", "GameFontHighlightMedium")
-	ScrollBoxTitle:SetTextColor(NORMAL_FONT_COLOR:GetRGB()) -- Same yellow as the other option labels
+	ScrollBoxTitle:SetTextColor(NORMAL_FONT_COLOR:GetRGB()) 
 	ScrollBoxTitle:SetPoint("TOPLEFT", ScrollBoxContainer, 2, -8)
 	ScrollBoxTitle:SetText(title)
 
@@ -318,7 +292,7 @@ local function CreateToggleList(parent, title, isEnabled, setEnabled)
 		InitializeToggleRow(frame, elementData, isEnabled, setEnabled)
 	end)
 	ScrollUtil.InitScrollBoxListWithScrollBar(ScrollBox, ScrollBar, view)
-	ScrollUtil.AddManagedScrollBarVisibilityBehavior(ScrollBox, ScrollBar) -- Only show the scrollbar when the list doesn't fit
+	ScrollUtil.AddManagedScrollBarVisibilityBehavior(ScrollBox, ScrollBar) 
 
 	return ScrollBoxContainer, ScrollBox, view
 end
@@ -327,7 +301,7 @@ function tpm:LoadOptions()
 	local db = tpm:GetOptions()
 	local ACTIVE_CONTRIBUTORS = { "Creator: Justw8", "Contributor(s): Mythi" }
 
-	do -- Settings Landing Page
+	do 
 		local text = root:CreateFontString(nil, "ARTWORK", "GameFontNormal")
 		text:SetJustifyH("LEFT")
 		text:SetText(L["ABOUT_ADDON"])
@@ -342,14 +316,13 @@ function tpm:LoadOptions()
 		contributors:SetPoint("BOTTOMLEFT", root, 12, 20)
 	end
 
-	do -- General page
+	do 
 		local keys = { "Enabled", "Teleports:Mage:Reverse", "General:AutoClose", "Teleports:Seasonal:Only" }
-		-- Character Settings are not reset by Defaults: it chooses where settings are stored, it isn't a setting itself
 		generalFrame:AddToggle(L["Character Settings"], L["Character Settings Tooltip"], function()
 			return tpm:IsUsingCharacterSettings()
 		end, function(checked)
 			tpm:SetUsingCharacterSettings(checked)
-			generalFrame:Refresh() -- Other pages refresh when opened
+			generalFrame:Refresh() 
 			tpm:RefreshAvailableTeleports()
 		end)
 		generalFrame:AddCheckbox("Enabled", L["Enabled"], L["Enable Tooltip"])
@@ -364,7 +337,7 @@ function tpm:LoadOptions()
 		generalFrame:Refresh()
 	end
 
-	do -- Button page
+	do 
 		local keys = { "Button:Text:Show", "Button:Text:Size", "Button:Size", "Flyout:Max_Per_Row", "Button:Texture:Zoom" }
 		local function Pixels(value)
 			return L["%s px"]:format(value)
@@ -387,10 +360,9 @@ function tpm:LoadOptions()
 		buttonFrame:Refresh()
 	end
 
-	do -- Hearthstone page: toy dropdown, plus the random pool list when Random is selected
+	do 
 		local optionsKey = "Teleports:Hearthstone"
 
-		-- Owned hearthstone toys as { id, name, icon }, sorted by name
 		local function GetSortedHearthstones()
 			local hearthstones = {}
 			for id, hearthstoneInfo in pairs(tpm:GetAvailableHearthstoneToys()) do
@@ -421,7 +393,7 @@ function tpm:LoadOptions()
 		poolContainer:SetPoint("BOTTOMRIGHT", hearthstoneFrame, "BOTTOMRIGHT", -4, 0)
 
 		local function Refresh()
-			dropdown:GenerateMenu() -- Updates the selected text
+			dropdown:GenerateMenu() 
 			poolContainer:SetShown(db[optionsKey] == "rng")
 			poolScrollBox:SetDataProvider(CreateDataProvider(GetSortedHearthstones()), ScrollBoxConstants.RetainScrollPosition)
 		end
@@ -450,7 +422,6 @@ function tpm:LoadOptions()
 			end
 		end)
 
-		-- Owned hearthstones can change after login (TOYS_UPDATED), see RefreshAvailableTeleports
 		function tpm:RefreshHearthstoneOptions()
 			Refresh()
 		end
@@ -476,9 +447,6 @@ function tpm:LoadOptions()
 		container:SetPoint("BOTTOMRIGHT", teleportFiltersFrame, nil, -4, 0)
 		container:Hide()
 
-		-- 懒加载：物品数据改为"首次打开『传送过滤』设置页"时才加载。
-		-- 原逻辑在登录时（LoadOptions）就对 ItemTeleports 全表 130+ 个物品逐个
-		-- Item:CreateFromItemID 并等待全部加载，是登录后内存飙高、随后才回落的主因。
 		local sourcesLoaded = false
 		local function LoadFilterSourcesOnce()
 			if sourcesLoaded then

@@ -4,9 +4,6 @@ MRT.Options = {}
 
 local ELib,L = MRT.lib,MRT.L
 
-------------------------------------------------------------
---------------- New Options --------------------------------
-------------------------------------------------------------
 
 local OptionsFrameName = "MRTOptionsFrame"
 local Options = ELib:Template("ExRTBWInterfaceFrame",UIParent)
@@ -170,7 +167,6 @@ Options.modulesList:SetListValue(1)
 Options.modulesList.selected = 1
 Options.modulesList:Update()
 
-------------------------------------------------------------
 
 MRT.Options.InBlizzardInterface = CreateFrame( "Frame", nil )
 MRT.Options.InBlizzardInterface.name = "Method Raid Tools"
@@ -209,7 +205,6 @@ MRT.Options.InBlizzardInterface.button = ELib:Button(MRT.Options.InBlizzardInter
 	MRT.Options:Open()
 end)
 
-------------------------------------------------------------
 
 Options.scale = ELib:Slider(Options):_Size(70,8):Point("TOPRIGHT",-45,-5):Range(50,200,true):OnShow(function(self)
 	VMRT.Addon.Scale = tonumber(VMRT.Addon.Scale or "1.1") or 1 --lnui
@@ -247,69 +242,7 @@ Options.scale:SetScript("OnMouseUp",function(self,button)
 	self:Point("TOPRIGHT",-45 * (VMRT.Addon.Scale or 1),-5)
 end)
 
-----> Minimap Icon
 
---[=[
-
-local LDB = LibStub("LibDataBroker-1.1",true)
-local LDBI = LibStub("LibDBIcon-1.0",true)
-
-if LDB and LDBI then
-	local dataBroker = LDB:NewDataObject("MRT",
-		{type = "launcher", label = "Method Raid Tools", icon = "Interface\\AddOns\\"..GlobalAddonName.."\\media\\MiniMap"}
-	)
-	
-	function dataBroker.OnClick(self, button)
-		if button == "RightButton" then
-			for _,func in pairs(MRT.MiniMapMenu) do
-				func:miniMapMenu()
-			end
-			MRT.Options:UpdateModulesList()
-			ELib.ScrollDropDown.EasyMenu(self,MRT.F.menuTable,150)
-		elseif button == "LeftButton" then
-			MRT.Options:Open()
-		end
-	end
-	
-	function dataBroker.OnEnter(self)
-		GameTooltip:SetOwner(self, "ANCHOR_LEFT") 
-		GameTooltip:AddLine("Method Raid Tools") 
-		GameTooltip:AddLine(L.minimaptooltiplmp,1,1,1) 
-		GameTooltip:AddLine(L.minimaptooltiprmp,1,1,1) 
-		GameTooltip:Show() 
-		if not self.anim then
-			self.iconMini = self:CreateTexture(nil, "ARTWORK")
-			self.iconMini:SetTexture("Interface\\AddOns\\"..GlobalAddonName.."\\media\\MiniMap")
-			self.iconMini:SetSize(18,18)
-			self.iconMini:SetPoint("CENTER", self, "CENTER")
-			self.iconMini:SetVertexColor(1,.5,.5,1)
-			self.iconMini:Hide()
-
-			self.anim = self:CreateAnimationGroup()
-			self.anim:SetLooping("BOUNCE")
-			self.timer = self.anim:CreateAnimation()
-			self.timer:SetDuration(2)
-			self.timer:SetScript("OnUpdate", function(s,elapsed) 
-				self.iconMini:SetAlpha(s:GetProgress())
-			end)
-		end
-		self.anim:Play()
-		self.iconMini:Show()
-	end
-
-	function dataBroker.OnLeave(self)
-		GameTooltip:Hide()
-		if self.anim then
-			self.anim:Stop()
-			self.iconMini:Hide()
-		end
-	end
-
-	VMRT.IconDB = VMRT.IconDB or {}
-	LDBI:Register("MRT", dataBroker, VMRT.IconDB)
-end
-
-]=]
 
 local MiniMapIcon = CreateFrame("Button", "LibDBIcon10_MethodRaidTools", Minimap)
 MRT.MiniMapIcon = MiniMapIcon
@@ -439,7 +372,6 @@ local function MiniMapIconOnClick(self, button)
 			func:miniMapMenu()
 		end
 		MRT.Options:UpdateModulesList()
-		--EasyMenu(MRT.F.menuTable, MRT.Options.MiniMapDropdown, "cursor", 10 , -15, "MENU")
 		ELib.ScrollDropDown.EasyMenu(self,MRT.F.menuTable,150)
 	elseif button == "LeftButton" then
 		MRT.Options:Open()
@@ -552,7 +484,6 @@ function MRT.Options:UpdateModulesList()
 	end
 end
 
-----> Options
 local OptionsFrame_title, OptionsFrame_image, OptionsFrame_imagehat
 
 function OptionsFrame:AddSnowStorm(maxSnowflake)
@@ -1167,7 +1098,6 @@ local function pmove_OnUpdate(self,elapsed)
 	if self.isReverse and self:IsMouseOver() and IsMouseButtonDown() then
 		self.isReverse = false
 	end
-	--pmove_pos = pmove_pos + (self.isReverse and -1 or 1) * (100 / GetFramerate() * 0.333)
 	pmove_pos = pmove_pos + (self.isReverse and -1 or 1) * (100 / 60 * 0.333)
 	if self.isReverse and pmove_pos < 40 then
 		pmove_pos = 40
@@ -1260,7 +1190,7 @@ OptionsFrame.dateChecks:SetScript("OnShow",function(self)
 		OptionsFrame_image:SetTexture("Interface\\AddOns\\"..GlobalAddonName.."\\media\\OptionLogom4")
 		OptionsFrame_title:Color("FF9117")
 		if math.random(1,5) == 4 then
-			OptionsFrame_title:Color("ff0000")	--you are sith
+			OptionsFrame_title:Color("ff0000")	
 		else	
 			OptionsFrame_title:Color("00ff00")
 		end

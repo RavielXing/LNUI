@@ -1,6 +1,3 @@
--- ForeverAuras 1.1.0 retains the public WeakAuras API and WeakAurasCooldown
--- names. Claim only icon regions confirmed by GetRegion, including clones.
--- Reference: https://www.curseforge.com/wow/addons/foreverauras/files/9355908
 local _, addon = ...
 local C = addon.Constants
 local MCE = LibStub("AceAddon-3.0"):GetAddon(C.Addon.AceName)
@@ -55,8 +52,6 @@ function Adapter:Rebuild()
     local saved = _G.ForeverAurasSaved
     local displays = type(saved) == "table" and saved.displays
     if not api or type(displays) ~= "table" then return end
-    -- Enumerate this provider's displays and active clone IDs only. Never
-    -- inspect a live timer value, scan global frames, or poll each frame.
     for id in pairs(displays) do
         if not addon.IsSecretValue(id) and type(id) == "string" then
             RegisterRegion(api, id)
@@ -76,12 +71,8 @@ end
 
 function Adapter:GetTimerOption(cooldown, option)
     if option == "hideCountdownNumbers" then
-        -- This cache is maintained by ForeverAuras' own setter, including its
-        -- duration visibility policy. Without it (e.g. OmniCC), leave ownership
-        -- with the provider rather than enabling duplicate numbers.
         local hidden = PublicField(cooldown, "faHideNumbers")
         if type(hidden) == "boolean" then return hidden end
     end
-    -- ForeverAuras replaces SetDrawSwipe and controls the swipe itself.
     return nil
 end

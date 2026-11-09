@@ -14,7 +14,7 @@ Chain.ArcaneDesolation = 110011
 Chain.StrengthAmidstRuins = 110012
 
 Database:AddChain(Chain.RiseOfTheRedDawn, {
-    name = { -- Rise of the Red Dawn
+    name = { 
         type = "quest",
         id = 84717,
     },
@@ -308,7 +308,7 @@ Database:AddChain(Chain.RiseOfTheRedDawn, {
     }
 })
 Database:AddChain(Chain.ArcaneDesolation, {
-    name = BtWQuests_GetAchievementCriteriaNameDelayed(40791, 1), -- Arcane Desolation
+    name = BtWQuests_GetAchievementCriteriaNameDelayed(40791, 1), 
     expansion = EXPANSION_ID,
     range = LEVEL_RANGE,
     questline = 5664,
@@ -336,7 +336,7 @@ Database:AddChain(Chain.ArcaneDesolation, {
                 1, 
             },
         },
-        { -- Survivor's Guilt
+        { 
             type = "quest",
             id = 84223,
             x = 0,
@@ -344,7 +344,7 @@ Database:AddChain(Chain.ArcaneDesolation, {
                 1, 
             },
         },
-        { -- The Hardest Part
+        { 
             type = "quest",
             id = 83031,
             x = 0,
@@ -352,7 +352,7 @@ Database:AddChain(Chain.ArcaneDesolation, {
                 1, 
             },
         },
-        { -- Arcane Wasteland
+        { 
             type = "quest",
             id = 83499,
             x = 0,
@@ -360,7 +360,7 @@ Database:AddChain(Chain.ArcaneDesolation, {
                 1, 
             },
         },
-        { -- Lessons in Defensive Magic
+        { 
             type = "quest",
             id = 83502,
             x = 0,
@@ -368,7 +368,7 @@ Database:AddChain(Chain.ArcaneDesolation, {
                 1, 
             },
         },
-        { -- Feeling Blue
+        { 
             type = "quest",
             id = 83539,
             x = 0,
@@ -376,7 +376,7 @@ Database:AddChain(Chain.ArcaneDesolation, {
                 1, 
             },
         },
-        { -- Magic-stealing Kobolds
+        { 
             type = "quest",
             id = 83553,
             x = 0,
@@ -384,7 +384,7 @@ Database:AddChain(Chain.ArcaneDesolation, {
                 1, 2, 
             },
         },
-        { -- Trinkets, Curios and Other Powerful Objects
+        { 
             type = "quest",
             id = 83554,
             x = -1,
@@ -392,14 +392,14 @@ Database:AddChain(Chain.ArcaneDesolation, {
                 2, 
             },
         },
-        { -- Mysterious Necklace
+        { 
             type = "quest",
             id = 83555,
             connections = {
                 1, 
             },
         },
-        { -- Maybe You Shouldn't Touch That
+        { 
             type = "quest",
             id = 83556,
             x = 0,
@@ -407,7 +407,7 @@ Database:AddChain(Chain.ArcaneDesolation, {
                 1, 
             },
         },
-        { -- Trapped Between Life and Death
+        { 
             type = "quest",
             id = 83641,
             x = 0,
@@ -415,7 +415,7 @@ Database:AddChain(Chain.ArcaneDesolation, {
                 1, 
             },
         },
-        { -- Somehow We Survived
+        { 
             type = "quest",
             id = 83643,
             x = 0,
@@ -423,7 +423,7 @@ Database:AddChain(Chain.ArcaneDesolation, {
     }
 })
 Database:AddChain(Chain.StrengthAmidstRuins, {
-    name = BtWQuests_GetAchievementCriteriaNameDelayed(40791, 2), -- Strength Amidst Ruins
+    name = BtWQuests_GetAchievementCriteriaNameDelayed(40791, 2), 
     expansion = EXPANSION_ID,
     range = LEVEL_RANGE,
     questline = 5666,
@@ -455,7 +455,7 @@ Database:AddChain(Chain.StrengthAmidstRuins, {
                 1, 
             },
         },
-        { -- A Helping Hand
+        { 
             type = "quest",
             id = 83723,
             x = 0,
@@ -463,7 +463,7 @@ Database:AddChain(Chain.StrengthAmidstRuins, {
                 1, 
             },
         },
-        { -- Arcane Cold War
+        { 
             type = "quest",
             id = 83743,
             x = 0,
@@ -471,7 +471,7 @@ Database:AddChain(Chain.StrengthAmidstRuins, {
                 1, 
             },
         },
-        { -- Critical Mass
+        { 
             type = "quest",
             id = 83762,
             x = 0,
@@ -479,7 +479,7 @@ Database:AddChain(Chain.StrengthAmidstRuins, {
                 1, 2, 
             },
         },
-        { -- Preserve the Legacy
+        { 
             type = "quest",
             id = 83763,
             x = -1,
@@ -487,14 +487,14 @@ Database:AddChain(Chain.StrengthAmidstRuins, {
                 2, 
             },
         },
-        { -- Too Powerful, Too Dangerous
+        { 
             type = "quest",
             id = 83764,
             connections = {
                 1, 
             },
         },
-        { -- Farewell, City of Magic
+        { 
             type = "quest",
             id = 83773,
             x = 0,

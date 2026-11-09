@@ -1,7 +1,3 @@
---===================================================
--- 一些默认界面为了适应全lua脚本方式, 需要进行一些Hook和修改
---===================================================
----由于脚本创建template对象时，Create一调用就会执行OnLoad，所以只能重新整理
 hooksecurefunc("MagicButton_OnLoad", function(self)
 	local leftHandled = false;
 	local rightHandled = false;

@@ -77,7 +77,6 @@ checkbox:SetScript("OnClick", function(self, button)
 	if( not IsAddOnLoaded("AutoTurnIn") ) then U1LoadAddOn("AutoTurnIn") end
 	if( not IsAddOnLoaded("AutoTurnIn") ) then U1Message("请安装AutoTurnIn插件") return end
 	if(button == "RightButton") then
-		-- 12.x 设置面板只接受分类ID，按名称解析后再打开；解析不到时回退到 AceConfig 独立设置窗口
 		local categoryID = U1GetSettingCategoryIDByName("AutoTurnIn")
 		if categoryID then
 			Settings.OpenToCategory(categoryID)
@@ -90,10 +89,8 @@ checkbox:SetScript("OnClick", function(self, button)
 		self:SetChecked(not self:GetChecked())
 	else
 		if( self:GetChecked() ) then
-			-- AutoTurnIn:ConsoleComand("on")
 			AutoTurnIn:SetEnabled(true)
 		else
-			-- AutoTurnIn:ConsoleComand("off")
 			AutoTurnIn:SetEnabled(false)
 		end
 	end

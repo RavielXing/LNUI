@@ -15,7 +15,6 @@ L["|cffeda55fRight Click|r to open the configuration window"] = "|cffeda55fRight
 
 L = AL:NewLocale(AppName, "zhCN")
 if L then
---L["|cffeda55fControl + Left Click|r to lock frames"] = "|cffeda55fCtrl+点击|r锁定所有框架"
 L["|cffeda55fDrag|r to move the frame"] = "|cffeda55f拖拽|r 移动位置"
 L["|cffeda55fLeft Click|r to lock/unlock frames"] = "|cffeda55f点击|r锁定/解锁框架"
 L["|cffeda55fRight Click|r to open the configuration window"] = "|cffeda55f右击|r打开设置窗口"
@@ -28,7 +27,6 @@ end
 
 L = AL:NewLocale(AppName, "zhTW")
 if L then
---L["|cffeda55fControl + Left Click|r to lock frames"] = "|cffeda55fCtrl+左鍵|r 鎖定所有框架"
 L["|cffeda55fDrag|r to move the frame"] = "|cffeda55f拖拽|r 移動位置"
 L["|cffeda55fLeft Click|r to lock/unlock frames"] = "|cffeda55f左鍵|r 鎖定/解鎖框架"
 L["|cffeda55fRight Click|r to open the configuration window"] = "|cffeda55f右鍵|r 開啟設定視窗"

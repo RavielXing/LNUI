@@ -1,26 +1,13 @@
---------------------------------------------------------------------------------
--- Flyout
--- Reimplements flyout actions for action buttons
---------------------------------------------------------------------------------
 
 local AddonName, Addon = ...
--- All known valid flyout ids (will be computed later)
 local VALID_FLYOUT_IDS = {}
 
--- layout constants from SpellFlyout.lua
 local SPELLFLYOUT_DEFAULT_SPACING = 4
 local SPELLFLYOUT_INITIAL_SPACING = 7
 
---------------------------------------------------------------------------------
--- Spell Flyout Button
--- One of the options presented on a flyout menu
---------------------------------------------------------------------------------
 
 local SpellFlyoutButtonMixin = {}
 
---------------------------------------------------------------------------------
--- Initialization
---------------------------------------------------------------------------------
 
 function SpellFlyoutButtonMixin:Initialize()
 	self:SetAttribute("type", "spell")
@@ -31,9 +18,6 @@ function SpellFlyoutButtonMixin:Initialize()
 	self:SetScript("PostClick", self.OnPostClick)
 end
 
---------------------------------------------------------------------------------
--- SpellFlyoutButton Event Handlers
---------------------------------------------------------------------------------
 
 function SpellFlyoutButtonMixin:OnEnter()
 	if GetCVarBool("UberTooltips") then
@@ -75,9 +59,6 @@ function SpellFlyoutButtonMixin:OnPostClick(_, down)
 	self:UpdateState()
 end
 
---------------------------------------------------------------------------------
--- SpellFlyoutButton Methods
---------------------------------------------------------------------------------
 
 function SpellFlyoutButtonMixin:Update()
 	self:UpdateCooldown()
@@ -141,14 +122,9 @@ function SpellFlyoutButtonMixin:UpdateCount()
 	end
 end
 
---------------------------------------------------------------------------------
--- Spell Flyout
--- A menu of actions that are shown when you activate a spell flyout button
---------------------------------------------------------------------------------
 
 local SpellFlyoutFrameMixin = {}
 
--- secure methods
 local SpellFlyoutFrame_Toggle = [[
 	local flyoutID = ...
 	local parent = self:GetAttribute("caller")
@@ -460,7 +436,6 @@ function SpellFlyoutFrameMixin:UpdateFlyoutInfo(flyoutID)
 	return numSlots
 end
 
--- create any additional flyout buttons that we need
 function SpellFlyoutFrameMixin:Embiggen(size)
 	local buttons = self.buttons
 
@@ -507,9 +482,6 @@ function SpellFlyoutFrameMixin:ForShown(method, ...)
 	end
 end
 
---------------------------------------------------------------------------------
--- Flyout API/event manager
---------------------------------------------------------------------------------
 
 local SpellFlyout = {}
 

@@ -1,7 +1,5 @@
----@class BFBM
 local BFBM = select(2, ...)
 local L = BFBM.L
----@type AbstractFramework
 local AF = _G.AbstractFramework
 local LRI = LibStub("LibRealmInfoCN")
 
@@ -18,12 +16,8 @@ local UnitIsUnit = UnitIsUnit
 local time = time
 local TARGET_SEND_INTERVAL = 60 * 5
 
----------------------------------------------------------------------
--- data for send
----------------------------------------------------------------------
 function BFBM.UpdateDataForSend()
     if not BFBM.currentServerData.lastUpdate or not AF.IsToday(BFBM.currentServerData.lastUpdate, true) then
-        -- no data or not today
         BFBM.dataForSend = ""
         return
     end
@@ -44,13 +38,9 @@ function BFBM.UpdateDataForSend()
         }
     end
 
-    -- texplore(data)
     BFBM.dataForSend = AF.Serialize(data, true)
 end
 
----------------------------------------------------------------------
--- version check
----------------------------------------------------------------------
 local function VersionCheckReceived(version)
     if type(version) == "number" and version > BFBM.versionNum and (not BFBM_DB.lastVersionCheck or time() - BFBM_DB.lastVersionCheck >= 3600) then
         BFBM_DB.lastVersionCheck = time()
@@ -64,9 +54,6 @@ function BFBM.BroadcastVersion()
     AF.SendCommMessage_Channel(BFBM_CHK_VER_PREFIX, BFBM.versionNum, BFBM.channelName)
 end
 
----------------------------------------------------------------------
--- sending
----------------------------------------------------------------------
 function BFBM.SendData(channel)
     if AF.IsBlank(BFBM.dataForSend) then return end
 
@@ -79,9 +66,6 @@ function BFBM.SendData(channel)
     end
 end
 
----------------------------------------------------------------------
--- receiving
----------------------------------------------------------------------
 local GetItemInfoInstant = C_Item.GetItemInfoInstant
 
 local function FillItemData(_, item, itemID, _, _, data)
@@ -111,7 +95,6 @@ local function OnDataProcessFinish(_, data)
     end
     data._temp = nil
 
-    -- texplore(data)
     BFBM.UpdateLocalCache(data.server, data.lastUpdate, data.items)
 end
 
@@ -119,13 +102,10 @@ local itemLoadExecutor = AF.BuildItemLoadExecutor(FillItemData, nil, OnDataProce
 
 local function ShouldProcess(server, lastUpdate, items)
     if not BFBM_DB.data.servers[server] then
-        -- print("ShouldProcess: true, no local server data")
         return true
     elseif not BFBM_DB.data.servers[server].lastUpdate then
-        -- print("ShouldProcess: true, no local lastUpdate")
         return true
     elseif BFBM_DB.data.servers[server].lastUpdate < lastUpdate then
-        -- check if data changed
         local old = {}
         for itemID, t in pairs(BFBM_DB.data.servers[server].items) do
             old[itemID] = {
@@ -136,44 +116,35 @@ local function ShouldProcess(server, lastUpdate, items)
 
         for itemID, t in pairs(items) do
             if not old[itemID] or old[itemID].numBids ~= t.numBids or old[itemID].timeLeft ~= t.timeLeft then
-                -- print("ShouldProcess: true, newer data")
                 return true
             end
         end
     end
-    -- print("ShouldProcess: false, older data")
 end
 
 local function DataReceived(data, sender)
-    if sender == AF.player.name then return end -- ignore self
+    if sender == AF.player.name then return end 
 
-    if AF.IsEmpty(data) then return end -- empty data
-    if type(data.version) ~= "number" or data.version < BFBM.minVersion then return end --version
-    if type(data.server) ~= "string" then return end -- server
-    if type(data.lastUpdate) ~= "number" or not AF.IsToday(data.lastUpdate, true) then return end -- today
-    if type(data.items) ~= "table" or AF.IsEmpty(data.items) then return end -- items
+    if AF.IsEmpty(data) then return end 
+    if type(data.version) ~= "number" or data.version < BFBM.minVersion then return end 
+    if type(data.server) ~= "string" then return end 
+    if type(data.lastUpdate) ~= "number" or not AF.IsToday(data.lastUpdate, true) then return end 
+    if type(data.items) ~= "table" or AF.IsEmpty(data.items) then return end 
 
     if AF.IsConnectedRealm(data.server) then
-        -- NOTE: if connected realm, change to current server
         data.server = AF.player.realm
     else
-        --! CN only
-        -- NOTE: if a part of connected realm, change to the first connected realm
         local server = LRI.GetConnectedRealmName(data.server, true)
         if server then
             data.server = server
         end
     end
 
-    if not ShouldProcess(data.server, data.lastUpdate, data.items) then return end -- process
+    if not ShouldProcess(data.server, data.lastUpdate, data.items) then return end 
 
     itemLoadExecutor:Submit(AF.GetKeys(data.items), data)
 end
 
----------------------------------------------------------------------
--- sending/receiving (whisper, for Mists only)
----------------------------------------------------------------------
--- local targetLastRequest = {}
 local targetLastSend = {}
 
 function BFBM.RequestDataNeedDecisionForTarget()
@@ -194,52 +165,19 @@ function BFBM.RequestDataNeedDecisionForTarget()
     AF.SendCommMessage_Whisper(BFBM_SEND_PREFIX, BFBM.dataForSend, fullname, nil, nil, nil, true)
 end
 
--- local function RequestReceived(data, sender)
---     if InCombatLockdown() then return end
---     if AF.IsEmpty(data) then return end
 
---     local server, lastUpdate = unpack(data)
---     if type(server) ~= "string" or type(lastUpdate) ~= "number" then return end
---     print("RequestReceived from", sender, "for", server, "lastUpdate", lastUpdate)
---     -- lastUpdate = time() -- TEST
 
---     local sendResp
 
---     if not BFBM_DB.data.servers[server] then
---         print("sendResp: no local data for", server)
---         sendResp = true
---     elseif not BFBM_DB.data.servers[server].lastUpdate or BFBM_DB.data.servers[server].lastUpdate < lastUpdate then
---         print("sendResp: local data older for", server)
---         sendResp = true
---     else
---         print("no need to send response to", sender)
---     end
 
---     if sendResp then
---         AF.SendCommMessage_Whisper(BFBM_RESP_PREFIX, 1, sender)
---     end
--- end
 
--- local function ResponseReceived(_, sender)
---     if InCombatLockdown() then return end
---     if AF.IsBlank(BFBM.dataForSend) then return end
 
---     local lastSend = targetLastSend[sender]
---     if lastSend and time() - lastSend < TARGET_SEND_INTERVAL then return end
---     targetLastSend[sender] = time()
 
---     print("ResponseReceived from", sender, "- sending data")
 
---     AF.SendCommMessage_Whisper(BFBM_SEND_PREFIX, BFBM.dataForSend, sender, nil, nil, nil, true)
--- end
 
 if AF.isMists then
     BFBM:RegisterEvent("PLAYER_TARGET_CHANGED", BFBM.RequestDataNeedDecisionForTarget)
 end
 
----------------------------------------------------------------------
--- instance receiving
----------------------------------------------------------------------
 local function InstanceStateChange(_, info)
     if info.isIn then
         AF.UnregisterComm(BFBM_SEND_PREFIX)
@@ -276,9 +214,6 @@ function BFBM.DisableInstanceReceiving(disable)
     end
 end
 
----------------------------------------------------------------------
--- group joined
----------------------------------------------------------------------
 local function GROUP_JOINED()
     BFBM.SendData("group")
 end

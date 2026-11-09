@@ -1,14 +1,7 @@
---[[------------------------------------------------------------
-cfg参数：
-- options = { caption1, value1, caption2, value2, ... } or function
----------------------------------------------------------------]]
 local LibDD = LibStub("LibUIDropDownMenu-4.0")
 
 local __type = "drop"
 
---[[------------------------------------------------------------
-事件
----------------------------------------------------------------]]
 local function titleOnEnter(self)
     if(not self._disabled)then
         local r,g,b = self.title:GetFontObject():GetTextColor();
@@ -22,9 +15,6 @@ local function titleOnLeave(self)
     end
 end
 
---[[------------------------------------------------------------
-控件的自定义方法
----------------------------------------------------------------]]
 local methods = {}
 
 local function childOnEnter(self)
@@ -89,7 +79,6 @@ end
 
 function methods:CtlOnSearch(text)
     CtlUpdateSearchText(self, self.title, self._cfg.text, text)
-    --TODO: 搜索选项
 end
 
 function methods:CtlPlace(parent, cfg, last)
@@ -99,13 +88,9 @@ function methods:CtlPlace(parent, cfg, last)
     self.title:SetText(cfg.text);
 
     LibDD:UIDropDownMenu_Initialize(self.menu, dropDownInitialize);
-    --UIDropDownMenu_SetWidth(self.menu, parent:GetWidth() - CtlGetLeftPadding(self) - 56); --暂时不根据缩进设置宽度
     LibDD:UIDropDownMenu_SetWidth(self.menu, 130);
 end
 
---[[------------------------------------------------------------
-生成初始化,注意,不能返回wrapper, 反正GetChildren那里都不会使用wrapper
----------------------------------------------------------------]]
 local idx = 0
 local creator = function()
     idx = idx + 1;
@@ -122,7 +107,6 @@ local creator = function()
     WW(ct.menu):SetScale(0.85):TR(-30, -27):un();
     _G[btnName.."Button"]:HookScript("OnEnter", childOnEnter)
     _G[btnName.."Button"]:HookScript("OnLeave", childOnLeave)
-    --menu.displayMode = "MENU";
     CtlExtend(ct);
     CtlExtend(ct, methods);
     return ct;

@@ -1,22 +1,3 @@
--- Copyright (c) 2010-2014 by Robert G. Jakabosky <bobby@neoawareness.com>
---
--- Permission is hereby granted, free of charge, to any person obtaining a copy
--- of this software and associated documentation files (the "Software"), to deal
--- in the Software without restriction, including without limitation the rights
--- to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
--- copies of the Software, and to permit persons to whom the Software is
--- furnished to do so, subject to the following conditions:
---
--- The above copyright notice and this permission notice shall be included in
--- all copies or substantial portions of the Software.
---
--- THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
--- IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
--- FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
--- AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
--- LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
--- OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
--- THE SOFTWARE.
 local _, ADDONSELF = ...
 local require = ADDONSELF.luapb.require
 
@@ -40,7 +21,6 @@ local bxor = bit.bxor
 local lshift = bit.lshift
 local arshift = bit.arshift
 
--- ZigZag encode
 
 local fmts = {
 	'>I1', '>I2', '>I3',
@@ -55,10 +35,8 @@ local function normalize_number(num)
 	if len < 8 then
 		if len <= 6 then
 			if len == 0 then return 0 end
-			-- small enough to use Lua numbers.
 			return sunpack(fmts[len], num), 'number'
 		end
-		-- make sure string is 8 bytes long.
 		num = '\0' .. num
 	end
 	return num, 'string'
@@ -93,7 +71,6 @@ local function zigzag32(num)
 	return bxor(lshift(num, 1), arshift(num, 31))
 end
 
--- ZigZag decode
 
 local function unzigzag_raw64(num)
 	local h,l = sunpack('>I4I4', num)
@@ -104,7 +81,6 @@ local function unzigzag_raw64(num)
 		end
 		l = 0xFFFFFFFF - l
 		if h == 0 then
-			-- sign extend
 			h = -1
 		else
 			h = -h
@@ -120,10 +96,8 @@ local function unzigzag_raw64(num)
 	return spack('>i4i4', h, l)
 end
 
--- handle LuaJIT 2.x int64_t and uint64_t cdata numbers
 local function unzigzag_cdata64(num)
 	local high_bit = false
-	-- we need to work with a positive number
 	if num < 0 then
 		high_bit = true
 		num = 0x8000000000000000 + num
@@ -155,7 +129,6 @@ local function unzigzag32(num)
 	return bxor(arshift(num, 1), -band(num, 1))
 end
 
--- module(...)
 
 _M.normalize_number = normalize_number
 

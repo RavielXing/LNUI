@@ -56,5 +56,5 @@ Database:AddExpansion(BtWQuests.Constant.Expansions.Midnight, {
 
 BtWQuests.Constant.Restrictions.MidnightToF = -120001;
 BtWQuests.Constant.Restrictions.NotMidnightToF = -120002;
-Database:AddCondition(BtWQuests.Constant.Restrictions.MidnightToF, { type = "quest", id = 90806 }) -- "Threads of Fate"
-Database:AddCondition(BtWQuests.Constant.Restrictions.NotMidnightToF, { type = "quest", id = 90806, status = { "pending" } }) -- "Threads of Fate"
+Database:AddCondition(BtWQuests.Constant.Restrictions.MidnightToF, { type = "quest", id = 90806 }) 
+Database:AddCondition(BtWQuests.Constant.Restrictions.NotMidnightToF, { type = "quest", id = 90806, status = { "pending" } }) 

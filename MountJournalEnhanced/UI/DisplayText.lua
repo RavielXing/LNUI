@@ -1,8 +1,8 @@
 local _, ADDON = ...
 
 local function updateSourceText(replace, sourceText)
-    sourceText = sourceText:gsub("[|]n$","") -- trim trailing new line
-    sourceText = sourceText:gsub("[|]n$","") -- sometimes with added blank line
+    sourceText = sourceText:gsub("[|]n$","") 
+    sourceText = sourceText:gsub("[|]n$","") 
 
     local text, count = sourceText:gsub(":%s?|r%s?[^|]+|n", ":|r "..replace.."|n", 1)
     if count == 0 then
@@ -45,7 +45,6 @@ local function replaceTextWithLinks()
             end
         end
     elseif ADDON.isRetail and ADDON.DB.Source.Drop[spellId] and ADDON.DB.Source.Drop[spellId] ~= true then
-        -- no map pins in classic yet
         local _, _, sourceText = C_MountJournal.GetMountInfoExtraByID(mountId)
         local mapId = ADDON.DB.Source.Drop[spellId][1]
         local x = ADDON.DB.Source.Drop[spellId][2]
@@ -61,7 +60,6 @@ local function replaceTextWithLinks()
         end
 
     elseif ADDON.DB.Source.Instance[spellId] and ADDON.DB.Source.Instance[spellId] ~= true then
-        -- no encounter links in classic yet
         local _, _, sourceText = C_MountJournal.GetMountInfoExtraByID(mountId)
         local encounterId = ADDON.DB.Source.Instance[spellId][1]
         local difficultyId = ADDON.DB.Source.Instance[spellId][2]
@@ -71,7 +69,6 @@ local function replaceTextWithLinks()
             updateSourceText(link, sourceText)
         end
     elseif ADDON.DB.Source.Shop[spellId] or sourceType == 10 then
-        -- https://warcraft.wiki.gg/wiki/Hyperlinks#storecategory can only open to certain categories. mounts are not among them yet. (see: SetItemRef)
         local text = "|cffffd000|Hstorecategory:services|h["..BATTLE_PET_SOURCE_10.."]|h|r"
         MountJournal.MountDisplay.InfoButton.Source:SetText(text)
     end

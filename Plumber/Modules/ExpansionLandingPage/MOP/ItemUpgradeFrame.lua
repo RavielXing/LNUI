@@ -29,10 +29,10 @@ end
 
 
 local Currencies = {
-	395,    --Justice Points
-	396,    --Valor Points
-	Constants.CurrencyConsts.CLASSIC_HONOR_CURRENCY_ID,     --Honor 1901
-	Constants.CurrencyConsts.CONQUEST_POINTS_CURRENCY_ID,   --Conquests 390
+	395,    
+	396,    
+	Constants.CurrencyConsts.CLASSIC_HONOR_CURRENCY_ID,     
+	Constants.CurrencyConsts.CONQUEST_POINTS_CURRENCY_ID,   
 };
 
 function LandingPageUtil.CreateItemUpgradeFrame(parent)

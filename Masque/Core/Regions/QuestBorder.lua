@@ -1,55 +1,27 @@
---[[
-
-	This file is part of 'Masque', an add-on for World of Warcraft. For bug reports,
-	suggestions and license information, please visit https://github.com/SFX-WoW/Masque.
-
-	* File...: Core\Regions\QuestBorder.lua
-	* Author.: StormFX
-
-	Quest Item Border Texture
-
-]]
 
 local _, Core = ...
 
-----------------------------------------
--- WoW API
----
 
 local hooksecurefunc = hooksecurefunc
 
-----------------------------------------
--- Internal
----
 
--- @ Skins\Defaults
 local SkinRoot = Core.SKIN_BASE
 
--- @ Core\Utility
 local GetColor, GetTexCoords, SetSkinPoint = Core.GetColor, Core.GetTexCoords, Core.SetSkinPoint
 
-----------------------------------------
--- Locals
----
 
 local SkinBase = SkinRoot.QuestBorder
 
--- Skin Defaults
-local BASE_BLEND = SkinRoot.BlendMode -- "BLEND"
-local BASE_BORDER = SkinBase.Border -- [[Interface\ContainerFrame\UI-Icon-QuestBang]]
-local BASE_LAYER = SkinBase.DrawLayer -- "OVERLAY"
-local BASE_LEVEL = SkinBase.DrawLevel -- 2
-local BASE_SIZE = SkinRoot.Size -- 36
-local BASE_TEXTURE = SkinBase.Texture -- [[Interface\ContainerFrame\UI-Icon-QuestBorder]]
+local BASE_BLEND = SkinRoot.BlendMode 
+local BASE_BORDER = SkinBase.Border 
+local BASE_LAYER = SkinBase.DrawLayer 
+local BASE_LEVEL = SkinBase.DrawLevel 
+local BASE_SIZE = SkinRoot.Size 
+local BASE_TEXTURE = SkinBase.Texture 
 
--- String Constants
 local HOOK_TEXTURE = "SetTexture"
 
-----------------------------------------
--- Hook
----
 
--- Counters changes to a button's 'QuestBorder' texture.
 local function Hook_SetTexture(Region, Texture)
 	if Region._Exit_Hook or (not Region._MSQ_Skin) then
 		return
@@ -73,11 +45,7 @@ local function Hook_SetTexture(Region, Texture)
 	Region._Exit_Hook = nil
 end
 
-----------------------------------------
--- Core
----
 
--- Internal skin handler for the `QuestBorder` region.
 function Core.Skin_QuestBorder(Region, Button, Skin)
 	local _mcfg = Button._MSQ_CFG
 

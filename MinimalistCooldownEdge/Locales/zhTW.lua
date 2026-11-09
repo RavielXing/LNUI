@@ -1,14 +1,11 @@
--- zhTW.lua (Traditional Chinese)
 local L = LibStub("AceLocale-3.0"):NewLocale("MinimalistCooldownEdge", "zhTW")
 if not L then return end
 
 L["MINIAURAS_COUNTDOWN_COLORS_NOTICE"] = "MiniAuras 會自行管理倒數門檻顏色。請在 MiniAuras > Misc > Countdown Colours 中設定。"
 L["MINIAURAS_SWIPE_ALPHA_DESC"] = "0% = 完全透明，100% = 完全變暗。套用於所有 MiniAuras 模組群組；80% 與 MiniAuras 自身繪製的冷卻遮罩一致。"
 
--- Core
 L["MiniAuras test command is unavailable."] = "MiniAuras 測試指令不可用。"
 
--- Category Names
 L["Action Bars"] = "動作列"
 L["Nameplates"] = "名條"
 L["Unit Frames"] = "單位框架"
@@ -16,7 +13,6 @@ L["Party / Raid Frames"] = "小隊/團隊框架"
 L["CooldownManager"] = "CooldownManager"
 L["MiniAuras"] = "MiniAuras"
 
--- Group Headers
 L["General"] = "一般"
 L["Typography (Cooldown Numbers)"] = "字體排版（冷卻數字）"
 L["Swipe Animation"] = "掃動動畫"
@@ -28,7 +24,6 @@ L["Positioning"] = "定位"
 L["CooldownManager Viewers"] = "CooldownManager 檢視器"
 L["MiniAuras Frame Types"] = "MiniAuras 框架類型"
 
--- Toggles & Settings
 L["Enable %s"] = "啟用 %s"
 L["Toggle styling for this category."] = "切換此分類的樣式。"
 L["Font Face"] = "字體"
@@ -67,12 +62,10 @@ L["Reset %s"] = "重設 %s"
 L["Revert this category to default settings."] = "將此分類恢復為預設設定。"
 L["Toggle MiniAuras' built-in test icons using /miniauras test."] = "使用 /miniauras test 切換 MiniAuras 內建測試圖示。"
 
--- Outline Values
 L["None"] = "無"
 L["Thick"] = "粗"
 L["Mono"] = "單色"
 
--- Anchor Point Values
 L["Bottom Right"] = "右下"
 L["Bottom Left"] = "左下"
 L["Top Right"] = "右上"
@@ -83,7 +76,6 @@ L["Bottom"] = "下"
 L["Left"] = "左"
 L["Right"] = "右"
 
--- General Tab
 L["Factory Reset (All)"] = "恢復原廠設定（全部）"
 L["Resets the entire profile to default values and reloads the UI."] = "將整個設定檔重設為預設值並重新載入介面。"
 L["Import / Export"] = "匯入 / 匯出"
@@ -107,19 +99,15 @@ L["Failed to decode import string."] = "匯入字串解碼失敗。"
 L["Failed to decompress import string."] = "匯入字串解壓失敗。"
 L["Failed to deserialize import string."] = "匯入字串反序列化失敗。"
 
--- Banner
 L["BANNER_DESC"] = "為你的冷卻提供精簡設定。選擇左側的分類即可開始。"
 
--- Chat Messages
 L["%s settings reset."] = "%s 設定已重設。"
 L["Profile reset. Reloading UI..."] = "設定檔已重設。正在重新載入介面..."
 
--- Status Indicators
 L["ON"] = "開"
 L["OFF"] = "關"
 L["Retired"] = "已移除"
 
--- General Dashboard
 L["Enable categories styling"] = "啟用分類樣式"
 L["LIVE_CONTROLS_DESC"] = "變更會立即生效。只啟用你真正會用到的分類，讓介面更精簡。"
 L["COMPACT_PARTY_AURA_TEXT_DESC"] = "啟用小隊/團隊框架是此分類的總開關。啟用團隊光環文字會將相同樣式套用到 Blizzard 團隊框架。"
@@ -127,12 +115,10 @@ L["PARTY_RAID_FRAMES_RETIRED_DESC"] = "小隊/團隊框架支援已移除。自 
 L["PARTY_RAID_FRAMES_AURAS_TITLE"] = "開發中的新插件：Raid Frame Auras"
 L["PARTY_RAID_FRAMES_AURAS_DESC"] = "Raid Frame Auras 現已上架 CurseForge。它之所以與 MiniCE 分開，是因為它使用自己的覆蓋框架，而不是去美化 Blizzard 現有的圖示，因此更適合作為獨立插件。"
 
--- Links
 L["Copy this link to open the CurseForge project page in your browser."] = "複製此連結即可在瀏覽器中開啟 CurseForge 專案頁面。"
 L["Copy this link to open Raid Frame Auras on CurseForge."] = "複製此連結即可在 CurseForge 上開啟 Raid Frame Auras。"
 L["Copy this link to view other projects from Anahkas on CurseForge."] = "複製此連結即可查看 Anahkas 在 CurseForge 上的其他專案。"
 
--- Help
 L["Help & Support"] = "幫助與支援"
 L["Project"] = "專案"
 L["Useful Addons"] = "實用插件"
@@ -145,21 +131,17 @@ L["Copy this link to open the MiniAuras CurseForge page in your browser."] = "�
 L["HELP_PVPTAB_DESC"] = "讓 TAB 在 PvP 中只選中玩家。非常適合競技場和戰場。"
 L["Copy this link to open Smart PvP Tab Targeting on CurseForge."] = "複製此連結即可開啟 Smart PvP Tab Targeting 的 CurseForge 頁面。"
 
--- Quick Toggles Dashboard
 L["QUICK_TOGGLES_DESC"] = "在一個地方切換你的主要冷卻分類。"
 
--- Danger Zone / Maintenance
 L["DANGER_ZONE_DESC"] = "此操作無法撤銷。你的設定檔將被完全重設，並重新載入介面。"
 L["MAINTENANCE_DESC"] = "將此分類恢復為出廠預設設定。其他分類不受影響。"
 
--- Category Descriptions
 L["ACTIONBAR_DESC"] = "美化動作列上的冷卻。"
 L["NAMEPLATE_DESC"] = "美化敵對與友方名條上的冷卻。"
 L["UNITFRAME_DESC"] = "美化目標、焦點及其他支援單位框架上的光環冷卻。"
 L["COOLDOWNMANAGER_DESC"] = "美化 CooldownManager 圖示冷卻。"
 L["MINIAURAS_DESC"] = "美化 MiniAuras 冷卻圖示。"
 
--- Dynamic Text Colors
 L["Dynamic Text Colors"] = "動態文字顏色"
 L["Color by Remaining Time"] = "依剩餘時間上色"
 L["Dynamically colors the countdown text based on how much time is left."] = "依剩餘時間動態改變倒數文字顏色。"
@@ -172,19 +154,16 @@ L["Threshold (seconds)"] = "門檻（秒）"
 L["Default Color"] = "預設顏色"
 L["Color used when the remaining time exceeds all thresholds."] = "當剩餘時間超過所有門檻時所使用的顏色。"
 
--- Abbreviation
 L["Abbreviate Above"] = "縮寫門檻"
 L["Abbreviate Above (seconds)"] = "縮寫門檻（秒）"
 L["Cooldown numbers above this threshold will be abbreviated (e.g. 5m instead of 300)."] = "超過此門檻的冷卻數字將被縮寫（例如顯示5m而不是300）。"
 L["ABBREV_THRESHOLD_DESC"] = "控制冷卻數字何時切換為縮寫格式。超過此門檻的計時器將顯示縮寫值，如5m或1h。"
 
--- MyDRs / sArena
 L["MYDRS_SWIPE_ALPHA_DESC"] = "0% = 完全透明，100% = 完全變暗。此分類啟用期間會取代 MyDRs 的 Cooldown Swipe Alpha 設定；100% 與 MyDRs 自身繪製的冷卻遮罩一致。"
 L["MyDRs test command is unavailable."] = "MyDRs 測試指令不可用。"
 L["Toggle MyDRs' built-in test icons using /mydrs test."] = "使用 /mydrs test 切換 MyDRs 內建測試圖示。"
 L["sArena slash command is unavailable."] = "sArena 斜線指令不可用。"
 
--- Category Names
 L["Player Auras"] = "玩家光環"
 L["CooldownManagerCentered"] = "CooldownManagerCentered"
 L["HealerCC"] = "HealerCC"
@@ -196,7 +175,6 @@ L["ShinyAuras"] = "ShinyAuras"
 L["Dominos"] = "Dominos"
 L["ElvUI"] = "ElvUI"
 
--- Group Headers
 L["Swipe Edge"] = "掃動邊緣"
 L["MiniAuras Module Groups"] = "MiniAuras 模組群組"
 L["sArena Cooldown Types"] = "sArena 冷卻類型"
@@ -205,7 +183,6 @@ L["Buff Styling"] = "增益樣式"
 L["Debuff Styling"] = "減益樣式"
 L["External Defensive Buffs Styling"] = "外部防禦增益樣式"
 
--- Toggles & Settings
 L["Style Buffs"] = "美化增益"
 L["Style Debuffs"] = "美化減益"
 L["Style External Defensive Buffs"] = "美化外部防禦增益"
@@ -270,15 +247,12 @@ L["Applies to MiniAuras Alerts, Healer CC, Kick Timer, Precognition, Trinkets, a
 L["Show sArena test frames using /sarena test."] = "使用 /sarena test 顯示 sArena 測試框架。"
 L["Hide sArena test frames using /sarena hide."] = "使用 /sarena hide 隱藏 sArena 測試框架。"
 
--- Import / Export
 L["Import string is too large."] = "匯入字串過大。"
 L["Import profile contains invalid data."] = "匯入的設定檔包含無效資料。"
 L["Failed to apply imported profile."] = "無法套用匯入的設定檔。"
 
--- Chat Messages
 L["Some changes require a UI reload to be fully applied.\n\nReload the interface now?"] = "部分變更需要重新載入介面才能完全生效。\n\n是否立即重新載入介面？"
 
--- Addon Integrations
 L["Addon Integrations"] = "插件整合"
 L["ADDON_INTEGRATIONS_DESC"] = "啟用或停用將外部冷卻路由至 MiniCE 分類的選用插件橋接。"
 L["Routes ShinyAuras cooldowns through the Unit Frames category. Disable this if you want ShinyAuras to keep its native countdowns untouched."] = "透過單位框架分類路由 ShinyAuras 的冷卻。若希望 ShinyAuras 保留其原生倒數不變，請停用此項。"
@@ -287,11 +261,9 @@ L["Routes supported Bartender4 action bar cooldowns through the Action Bars cate
 L["Routes supported ElvUI action bar, unit frame, and nameplate cooldowns through MiniCE categories. Disable this if you want ElvUI to keep its native cooldown styling untouched."] = "透過 MiniCE 分類路由受支援的 ElvUI 動作列、單位框架與名條冷卻。若希望 ElvUI 保留其原生冷卻樣式不變，請停用此項。"
 L["CooldownManagerCentered also styles %s. This may add a small performance cost. Disable CMC timer fonts if you want MiniCE to remain the only owner of those viewer timers."] = "CooldownManagerCentered 也會美化 %s，這可能帶來些微效能負擔。若希望 MiniCE 是這些檢視器計時器的唯一管理者，請停用 CMC 計時字型。"
 
--- Help
 L["HELP_ARENADR_DESC"] = "直接在競技場名條上追蹤敵方遞減效果。"
 L["Copy this link to open ArenaDR Nameplates on CurseForge."] = "複製此連結即可在 CurseForge 上開啟 ArenaDR Nameplates。"
 
--- Category Descriptions
 L["BETTERBLIZZFRAMES_UNITFRAME_CONFLICT_WARNING"] = "BetterBlizzFrames 已啟用，因此 MiniCE 的單位框架美化已停用，以避免可能的衝突。專用的 BetterBlizzFrames 轉接器即將推出。"
 L["BETTERBLIZZPLATES_NAMEPLATE_CONFLICT_WARNING"] = "BetterBlizzPlates 已啟用，因此 MiniCE 的名條美化已停用，以避免可能的衝突。"
 L["PLAYERAURA_DESC"] = "美化 Blizzard 玩家增益與減益冷卻。"
@@ -302,7 +274,6 @@ L["TELLMEWHEN_DESC"] = "美化 TellMeWhen 的冷卻文字與掃動邊緣。"
 L["TELLMEWHEN_TIMER_OPTIONS_NOTICE"] = "計時器可見性、計時器文字、陰影方向與 GCD 顯示仍由 TellMeWhen 控制。掃動邊緣的可見性與厚度在此控制。"
 L["TELLMEWHEN_EDGE_SCALE_DESC"] = "在 MiniCE 啟用後縮放 TellMeWhen 的掃動邊緣。"
 
--- Dynamic Text Colors
 L["Allow Threshold Colors"] = "允許門檻顏色"
 L["Allows the global \"Color by Remaining Time\" thresholds to override this category's static text color."] = "允許全域的「依剩餘時間上色」門檻覆蓋此分類的靜態文字顏色。"
 L["Behavior"] = "行為"
@@ -313,12 +284,9 @@ L["Threshold Transition Offset"] = "門檻轉換偏移"
 L["Moves the start of each next color band. Negative values switch slightly earlier."] = "移動下一個顏色區段的起始點。負值會讓切換提前一些。"
 L["Beyond Thresholds Color"] = "超過門檻顏色"
 
--- Abbreviation
 L["Show Tenths Below (seconds)"] = "低於此值顯示小數（秒）"
 L["Cooldown numbers below this threshold will show one decimal place (e.g. 8.7). Set 0 to disable."] = "低於此門檻的冷卻數字將顯示一位小數（例如 8.7）。設為 0 可停用。"
 
--- Performance Warning
 L["PERF_WARNING_DESC"] = "此功能可能影響效能並導致 FPS 下降，請僅在效能較強的設備上使用。"
 
--- Font Options
 L["Game Default"] = "遊戲預設"

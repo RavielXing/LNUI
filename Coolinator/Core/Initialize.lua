@@ -1,4 +1,3 @@
----@class addonTableCoolinator
 local addonTable = select(2, ...)
 
 addonTable.CallbackRegistry = CreateFromMixins(CallbackRegistryMixin)
@@ -17,7 +16,6 @@ local function ImportExisting()
   local spec = addonTable.Utilities.GetSpecID()
   local existing = addonTable.Core.GetExistingLayoutName()
   local assignments = addonTable.Config.Get(addonTable.Config.Options.DESIGN_ASSIGNMENTS)
-  -- Import existing layout (if set)
   if existing and (assignments[spec] == nil or assignments[spec] == addonTable.Constants.DefaultName) then
     local designs = addonTable.Config.Get(addonTable.Config.Options.DESIGNS)[spec]
     local newName = addonTable.Locales.IMPORTED_X:format(existing)
@@ -63,7 +61,6 @@ function addonTable.Core.Initialize()
 end
 
 -- lnui: 提前定义，避免在 163UI 运行时加载（登录已完成）时，
--- 事件回调先于本文件末尾的定义执行，导致 "attempt to call a nil value"
 function addonTable.Core.GetCurrentDesign()
   local spec = addonTable.Utilities.GetSpecID()
   local assignment = addonTable.Config.Get(addonTable.Config.Options.DESIGN_ASSIGNMENTS)[spec]
@@ -109,7 +106,7 @@ frame:RegisterEvent("ACTIVE_PLAYER_SPECIALIZATION_CHANGED")
 frame:RegisterEvent("TRAIT_CONFIG_UPDATED")
 frame:RegisterEvent("UPDATE_SHAPESHIFT_FORM")
 frame:RegisterEvent("LOADING_SCREEN_ENABLED")
-frame:RegisterEvent("PVP_MATCH_STATE_CHANGED") -- Cooldowns sometimes reset on this event (PvP Shuffle rounds)
+frame:RegisterEvent("PVP_MATCH_STATE_CHANGED") 
 frame:RegisterUnitEvent("UNIT_PET", "player")
 if C_EventUtils.IsEventValid("ACTIVE_TALENT_GROUP_CHANGED") then
   frame:RegisterEvent("ACTIVE_TALENT_GROUP_CHANGED")
@@ -154,11 +151,6 @@ frame:SetScript("OnEvent", function(_, eventName, data1, data2)
 end)
 
 -- lnui: 163UI 在登录完成后勾选启用本插件时，登录已结束，
--- ContinueOnPlayerLogin 会在本文件主代码块执行期间就同步调用回调，
--- 而此时 GetCDMOrderAurasOnly(ApplyLayout.lua)、GetCurrentDesign(本文件末尾) 等
--- 尚未定义，会直接报 "attempt to call a nil value" 并中断加载。
--- 因此把回调主体延迟一帧执行：C_AddOns.LoadAddOn 是同步的，
--- 等下一帧时钟回调时全部文件必然已加载完毕。
 local function OnPlayerLoginFinished()
   if not addonTable.Core.GetCDMOrderAurasOnly or not addonTable.Core.GetCurrentDesign then
     C_Timer.After(0, OnPlayerLoginFinished)

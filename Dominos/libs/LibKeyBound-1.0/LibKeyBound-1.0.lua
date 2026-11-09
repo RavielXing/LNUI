@@ -1,50 +1,23 @@
---[[
-Name: LibKeyBound-1.0
-Revision: $Rev: 126 $
-Author(s): Gello, Maul, Toadkiller, Tuller
-Website: http://www.wowace.com/wiki/LibKeyBound-1.0
-Documentation: http://www.wowace.com/wiki/LibKeyBound-1.0
-SVN: http://svn.wowace.com/wowace/trunk/LibKeyBound-1.0
-Description: An intuitive keybindings system: mouseover frame, click keys or buttons.
-Dependencies: CallbackHandler-1.0
---]]
 
 local MAJOR = 'LibKeyBound-1.0'
 local MINOR = 100000 + 4
 
---[[
-	LibKeyBound-1.0
-		ClickBinder by Gello and TrinityBinder by Maul -> keyBound by Tuller -> LibKeyBound library by Toadkiller
-
-		Functions needed to implement
-			button:GetHotkey() - returns the current hotkey assigned to the given button
-
-		Functions to implement if using a custom keybindings system:
-			button:SetKey(key) - binds the given key to the given button
-			button:FreeKey(key) - unbinds the given key from all other buttons
-			button:ClearBindings() - removes all keys bound to the given button
-			button:GetBindings() - returns a string listing all bindings of the given button
-			button:GetActionName() - what we're binding to, used for printing
---]]
 
 local LibKeyBound, oldminor = LibStub:NewLibrary(MAJOR, MINOR)
 
-if not LibKeyBound then return end -- no upgrade needed
+if not LibKeyBound then return end
 
 local _G = _G
 local NUM_MOUSE_BUTTONS = 31
 
--- CallbackHandler
 LibKeyBound.events = LibKeyBound.events or _G.LibStub('CallbackHandler-1.0'):New(LibKeyBound)
 
 local L = LibKeyBoundLocale10
 LibKeyBound.L = L
--- ToDo delete global LibKeyBoundLocale10 at some point
 LibKeyBound.Binder = LibKeyBound.Binder or {}
 
 local SaveBindings = SaveBindings or AttemptToSaveBindings
 
--- #NODOC
 function LibKeyBound:Initialize()
 	do
 		local f = CreateFrame('Frame', 'KeyboundDialog', UIParent, BackdropTemplateMixin and "BackdropTemplate" or nil)
@@ -90,7 +63,6 @@ function LibKeyBound:Initialize()
 		desc:SetPoint('BOTTOMRIGHT', -18, 48)
 		desc:SetText(format(L.BindingsHelp, GetBindingText('ESCAPE')))
 
-		-- Per character bindings checkbox
 		local perChar = CreateFrame('CheckButton', 'KeyboundDialogCheck', f, 'UICheckButtonTemplate')
 		_G[perChar:GetName() .. 'Text']:SetText(CHARACTER_SPECIFIC_KEYBINDINGS)
 
@@ -104,7 +76,6 @@ function LibKeyBound:Initialize()
 			LoadBindings(current)
 		end)
 
-		-- Okay bindings checkbox
 		local okayBindings = CreateFrame('CheckButton', 'KeyboundDialogOkay', f, 'UIPanelButtonTemplate')
 		okayBindings:SetSize(100, 20)
 		getglobal(okayBindings:GetName() .. 'Text'):SetText(OKAY)
@@ -134,7 +105,6 @@ function LibKeyBound:Initialize()
 			LibKeyBound:Deactivate()
 		end)
 
-		-- Cancel bindings checkbox
 		local cancelBindings = CreateFrame('CheckButton', 'KeyboundDialogCancel', f, 'UIPanelButtonTemplate')
 		cancelBindings:SetSize(100, 20)
 		getglobal(cancelBindings:GetName() .. 'Text'):SetText(CANCEL)
@@ -154,7 +124,6 @@ function LibKeyBound:Initialize()
 			LibKeyBound:Deactivate()
 		end)
 
-		--position buttons
 		perChar:SetPoint('BOTTOMLEFT', 14, 32)
 		cancelBindings:SetPoint('BOTTOMRIGHT', -14, 14)
 		okayBindings:SetPoint('RIGHT', cancelBindings, 'LEFT')
@@ -171,30 +140,8 @@ function LibKeyBound:Initialize()
 end
 
 
--- Default color to indicate bindable frames in your mod.
 LibKeyBound.colorKeyBoundMode = LibKeyBound.colorKeyBoundMode or { 0, 1, 1, 0.5 }
 
---[[
-LibKeyBound:SetColorKeyBoundMode([r][, g][, b][, a])
---]]
---[[
-Arguments:
-	number - red, default 0
-	number - green, default 0
-	number - blue, default 0
-	number - alpha, default 1
-
-Example:
-	if (MyMod.keyBoundMode) then
-		overlayFrame:SetBackdropColor(LibKeyBound:GetColorKeyBoundMode())
-	end
-	...
-	local r, g, b, a = LibKeyBound:GetColorKeyBoundMode()
-
-Notes:
-	* Returns the color to use on your participating buttons during KeyBound Mode
-	* Values are unpacked and ready to use as color arguments
---]]
 function LibKeyBound:SetColorKeyBoundMode(r, g, b, a)
 	r, g, b, a = r or 0, g or 0, b or 0, a or 1
 	LibKeyBound.colorKeyBoundMode[1] = r
@@ -204,24 +151,6 @@ function LibKeyBound:SetColorKeyBoundMode(r, g, b, a)
 	LibKeyBound.events:Fire('LIBKEYBOUND_MODE_COLOR_CHANGED')
 end
 
---[[
-Returns:
-	* number - red
-	* number - green
-	* number - blue
-	* number - alpha
-
-Example:
-	if (MyMod.keyBoundMode) then
-		overlayFrame:SetBackdropColor(LibKeyBound:GetColorKeyBoundMode())
-	end
-	...
-	local r, g, b, a = LibKeyBound:GetColorKeyBoundMode()
-
-Notes:
-	* Returns the color to use on your participating buttons during KeyBound Mode
-	* Values are unpacked and ready to use as color arguments
---]]
 function LibKeyBound:GetColorKeyBoundMode()
 	return unpack(LibKeyBound.colorKeyBoundMode)
 end
@@ -243,14 +172,6 @@ function LibKeyBound:PLAYER_REGEN_DISABLED()
 end
 
 
---[[
-Notes:
-	* Switches KeyBound Mode between on and off
-
-Example:
-	local LibKeyBound = LibStub('LibKeyBound-1.0')
- 	LibKeyBound:Toggle()
---]]
 function LibKeyBound:Toggle()
 	if (LibKeyBound:IsShown()) then
 		LibKeyBound:Deactivate()
@@ -260,14 +181,6 @@ function LibKeyBound:Toggle()
 end
 
 
---[[
-Notes:
-	* Switches KeyBound Mode to on
-
-Example:
-	local LibKeyBound = LibStub('LibKeyBound-1.0')
- 	LibKeyBound:Activate()
---]]
 function LibKeyBound:Activate()
 	if not self:IsShown() then
 		if InCombatLockdown() then
@@ -285,14 +198,6 @@ function LibKeyBound:Activate()
 end
 
 
---[[
-Notes:
-	* Switches KeyBound Mode to off
-
-Example:
-	local LibKeyBound = LibStub('LibKeyBound-1.0')
- 	LibKeyBound:Deactivate()
---]]
 function LibKeyBound:Deactivate()
 	if self:IsShown() then
 		self.enabled = nil
@@ -304,41 +209,11 @@ function LibKeyBound:Deactivate()
 end
 
 
---[[
-Returns:
-	boolean - true if KeyBound Mode is currently on
-
-Example:
-	local LibKeyBound = LibStub('LibKeyBound-1.0')
- 	local isKeyBoundMode = LibKeyBound:IsShown()
- 	if (isKeyBoundMode) then
- 		-- Do something
- 	else
- 		-- Do another thing
- 	end
-
-Notes:
-	* Is KeyBound Mode currently on
---]]
 function LibKeyBound:IsShown()
 	return self.enabled
 end
 
 
---[[
-Arguments:
-	table - the button frame
-
-Example:
-		local button = this
-		LibKeyBound:Set(button)
-
-Notes:
-	 * Sets up button for keybinding
-	 * Call this in your OnEnter script for the button
-	 * Current bindings are shown in the tooltip
-	 * Primary binding is shown in green in the button text
---]]
 function LibKeyBound:Set(button)
 	local bindFrame = self.frame
 
@@ -361,23 +236,6 @@ function LibKeyBound:Set(button)
 end
 
 
---[[
-Arguments:
-	string - the keyString to shorten
-
-Returns:
-	string - the shortened displayString
-
-Example:
-	local key1 = GetBindingKey(button:GetName())
-	local displayKey = LibKeyBound:ToShortKey(key1)
-	return displayKey
-
-Notes:
-	* Shortens the key text (returned from GetBindingKey etc.)
-	* Result is suitable for display on a button
-	* Can be used for your button:GetHotkey() return value
---]]
 function LibKeyBound:ToShortKey(key)
 	if key then
 		key = key:upper()
@@ -425,7 +283,7 @@ function LibKeyBound:ToShortKey(key)
 end
 
 
---[[ Binder Widget ]]--
+
 
 function LibKeyBound.Binder:Create()
 	local binder = CreateFrame('Button')
@@ -490,12 +348,10 @@ function LibKeyBound.Binder:OnKeyDown(key)
 		return
 	end
 
-	-- dont bind unmodified left or right button
 	if (key == 'LeftButton' or key == 'RightButton') and not IsModifierKeyDown() then
 		return
 	end
 
-	--handle mouse button substitutions
 	if key == 'LeftButton' then
 		key = 'BUTTON1'
 	elseif key == 'RightButton' then
@@ -506,7 +362,6 @@ function LibKeyBound.Binder:OnKeyDown(key)
 		key = key:upper()
 	end
 
-	--apply modifiers
 	if IsModifierKeyDown() then
 		if IsShiftKeyDown() then
 			key = 'SHIFT-' .. key
@@ -568,7 +423,7 @@ function LibKeyBound.Binder:OnLeave()
 end
 
 
---[[ Update Functions ]]--
+
 
 function LibKeyBound.Binder:ToBinding(button)
 	return format('CLICK %s:LeftButton', button:GetName())

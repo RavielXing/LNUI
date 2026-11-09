@@ -1,6 +1,4 @@
----@class BFC
 local BFC = select(2, ...)
----@type AbstractFramework
 local AF = _G.AbstractFramework
 local L = BFC.L
 
@@ -10,7 +8,6 @@ local GetProfessions = GetProfessions
 local GetProfessionInfo = GetProfessionInfo
 local GetTradeSkillDisplayName = C_TradeSkillUI.GetTradeSkillDisplayName
 local GetBaseProfessionInfo = C_TradeSkillUI.GetBaseProfessionInfo
--- local GetChildProfessionInfo = C_TradeSkillUI.GetChildProfessionInfo
 local GetProfessionInfoByRecipeID = C_TradeSkillUI.GetProfessionInfoByRecipeID
 local GetAllRecipeIDs = C_TradeSkillUI.GetAllRecipeIDs
 local GetRecipeInfo = C_TradeSkillUI.GetRecipeInfo
@@ -22,14 +19,11 @@ local publishFrame, progressBar
 local modeDropdown, currentServerCheckButton, taglineEditBox, craftingFeeEditBox, charList, addButton
 local LoadCharacters, CreateAddButton
 
----------------------------------------------------------------------
--- recipes
----------------------------------------------------------------------
 local specialRecipes = {
-    [414564] = true, -- 咒怨布
-    [414565] = true, -- 凌虐之皮
-    [414566] = true, -- 天灾之鳞
-    [414567] = true, -- 死灵合金
+    [414564] = true, 
+    [414565] = true, 
+    [414566] = true, 
+    [414567] = true, 
 }
 
 local function CacheRecipes(prof)
@@ -38,31 +32,24 @@ local function CacheRecipes(prof)
 
     wipe(prof.recipes)
     local recipeIDs = GetAllRecipeIDs()
-    -- local all, learned = 0, 0
 
     if recipeIDs then
         for _, recipeID in ipairs(recipeIDs) do
             local professionID = GetProfessionInfoByRecipeID(recipeID).professionID
             if BFC.validChildSkillLines[professionID] or specialRecipes[recipeID] then
-                -- all = all + 1
                 local recipeInfo = GetRecipeInfo(recipeID)
                 if recipeInfo and recipeInfo.learned then
-                    -- learned = learned + 1
                     tinsert(prof.recipes, recipeID)
                 end
             end
         end
 
-        -- prof.allRecipesLearned = all == learned
     end
     BFC.UpdateLearnedProfessions()
     BFC.UpdateSendingData()
     CloseTradeSkill()
 end
 
----------------------------------------------------------------------
--- cache
----------------------------------------------------------------------
 local function CacheProfessions(prof)
     if prof.id ~= 0 then
         OpenTradeSkill(prof.id)
@@ -82,17 +69,12 @@ local function CacheProfessions(prof)
     end
 end
 
----------------------------------------------------------------------
--- create frame
----------------------------------------------------------------------
 local function CreatePublishFrame()
     publishFrame = AF.CreateFrame(BFCMainFrame, "BFCPublishFrame")
-    -- AF.ApplyDefaultBackdropWithColors(publishFrame, {0, 1, 0, 0.1}, "none")
     AF.SetPoint(publishFrame, "TOPLEFT", BFCMainFrame, 10, -40)
     AF.SetPoint(publishFrame, "BOTTOMRIGHT", BFCMainFrame, -10, 10)
     publishFrame:Hide()
 
-    -- enable
     modeDropdown = AF.CreateDropdown(publishFrame)
     AF.SetFrameLevel(modeDropdown, 70)
     AF.SetPoint(modeDropdown, "TOPLEFT", publishFrame)
@@ -134,7 +116,6 @@ local function CreatePublishFrame()
         L["Syncs automatically every few minutes instead of in real time"]
     )
 
-    -- currentServerOnly
     currentServerCheckButton = AF.CreateCheckButton(publishFrame, L["Show only characters on current server"])
     AF.SetPoint(currentServerCheckButton, "TOPLEFT", modeDropdown, "BOTTOMLEFT", 0, -8)
     currentServerCheckButton:SetOnCheck(function(checked)
@@ -145,7 +126,6 @@ local function CreatePublishFrame()
         BFC.ScheduleNextSync(true)
     end)
 
-    -- tagline
     local taglinePane = AF.CreateTitledPane(publishFrame, L["Tagline"], nil, 110)
     AF.SetPoint(taglinePane, "TOPLEFT", publishFrame, 0, -55)
     AF.SetPoint(taglinePane, "TOPRIGHT", publishFrame, 0, -55)
@@ -168,7 +148,6 @@ local function CreatePublishFrame()
         bytesText:SetFormattedText("%d / %d", #text, TAGLINE_MAX_BYTES)
     end)
 
-    -- crafting fee
     local craftingFeePane = AF.CreateTitledPane(publishFrame, L["Crafting Fee"], nil, 45)
     AF.SetPoint(craftingFeePane, "TOPLEFT", taglinePane, "BOTTOMLEFT", 0, -15)
     AF.SetPoint(craftingFeePane, "TOPRIGHT", taglinePane, "BOTTOMRIGHT", 0, -15)
@@ -188,7 +167,6 @@ local function CreatePublishFrame()
     AF.SetPoint(goldIcon, "RIGHT", -5, 0)
     goldIcon:SetText(AF.EscapeAtlas("Coin-Gold"))
 
-    -- characters and professions
     local charProfPane = AF.CreateTitledPane(publishFrame, L["Characters and Professions"])
     AF.SetPoint(charProfPane, "TOPLEFT", craftingFeePane, "BOTTOMLEFT", 0, -15)
     AF.SetPoint(charProfPane, "BOTTOMRIGHT")
@@ -211,9 +189,6 @@ local function LoadConfigs()
     end
 end
 
----------------------------------------------------------------------
--- create character pane
----------------------------------------------------------------------
 local panes = {}
 
 local function Pane_ShowCacheInfo(button)
@@ -279,14 +254,12 @@ end
 local function CreateCharacterPane()
     local pane = AF.CreateBorderedFrame(charList.slotFrame, nil, nil, nil, "widget")
 
-    -- name
     local nameText = AF.CreateFontString(pane, "name", "white")
     pane.nameText = nameText
     AF.SetPoint(nameText, "LEFT", pane, "TOPLEFT", 5, -10)
     AF.SetPoint(nameText, "RIGHT", pane, "TOPRIGHT", -5, -10)
     nameText:SetJustifyH("LEFT")
 
-    -- prof1
     local prof1Button = AF.CreateButton(pane, "prof1", "accent_hover", nil, 20)
     prof1Button.parent = pane
     pane.prof1Button = prof1Button
@@ -317,7 +290,6 @@ local function CreateCharacterPane()
         prfo1CheckBox:SetEnabled(true)
     end)
 
-    -- prof2
     local prof2Button = AF.CreateButton(pane, "prof2", "accent_hover", nil, 20)
     prof2Button.parent = pane
     pane.prof2Button = prof2Button
@@ -348,7 +320,6 @@ local function CreateCharacterPane()
         prfo2CheckBox:SetEnabled(true)
     end)
 
-    -- delete
     local delButton = AF.CreateButton(pane, nil, "red_hover", 21, 21)
     delButton:SetTexture(AF.GetIcon("Close"), {16, 16}, {"CENTER", 0, 0})
     AF.SetPoint(delButton, "TOPRIGHT", pane)
@@ -365,15 +336,11 @@ local function CreateCharacterPane()
         end
     end)
 
-    -- load
     pane.Load = Pane_Load
 
     return pane
 end
 
----------------------------------------------------------------------
--- load
----------------------------------------------------------------------
 CreateAddButton = function()
     addButton = AF.CreateButton(charList.slotFrame, L["Add Current Character"], "accent_hover")
 
@@ -395,14 +362,12 @@ CreateAddButton = function()
                 id = prof1 or 0,
                 lastScanned = 0,
                 recipes = {},
-                -- allRecipesLearned = false,
             },
             prof2 = {
                 enabled = true,
                 id = prof2 or 0,
                 lastScanned = 0,
                 recipes = {},
-                -- allRecipesLearned = false,
             },
         }
         tinsert(BFC_DB.publish.characters, t)
@@ -428,7 +393,6 @@ LoadCharacters = function()
 
         if t.name == AF.player.fullName then
             currentCharacterFound = true
-            -- current player always first
             tinsert(widgets, 1, panes[i])
             panes[i]:Load(i, t, true)
         else
@@ -437,7 +401,6 @@ LoadCharacters = function()
         end
     end
 
-    -- current player not found
     if not currentCharacterFound then
         if not addButton then CreateAddButton() end
         tinsert(widgets, 1, addButton)
@@ -445,19 +408,10 @@ LoadCharacters = function()
         addButton:Hide()
     end
 
-    -- set
     charList:SetWidgets(widgets)
 
-    -- hide unused
-    -- for i = #widgets + 1, #panes do
-    --     print("hide", i)
-    --     panes[i]:Hide()
-    -- end
 end
 
----------------------------------------------------------------------
--- show
----------------------------------------------------------------------
 AF.RegisterCallback("BFC_ShowFrame", function(_, which)
     if which == "Publish" then
         if not publishFrame then
@@ -465,7 +419,6 @@ AF.RegisterCallback("BFC_ShowFrame", function(_, which)
             LoadConfigs()
             LoadCharacters()
         end
-        -- AF.SetHeight(BFCMainFrame, 575)
         publishFrame:Show()
     else
         if publishFrame then

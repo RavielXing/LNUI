@@ -1,10 +1,4 @@
-﻿--[[
-	Localization_zhCN.lua
-	2008/12/4 Modified by xuxianhe@gmail.com
-
-	Simple Chinese : 简体中文
---]]
-
+﻿
 local L = LibStub('AceLocale-3.0'):NewLocale('Dominos-Progress', 'zhCN')
 if not L then return end
 

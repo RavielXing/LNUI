@@ -32,26 +32,20 @@ function ProgressBarModule:Unload()
 end
 
 function ProgressBarModule:OnFirstLoad()
-	-- remove UI components we're replacing
 	if StatusTrackingBarManager then
 		StatusTrackingBarManager:UnregisterAllEvents()
 		StatusTrackingBarManager:Hide()
 	end
 
-	-- initialize configuration settings
 	Addon.Config:Init()
 
-	-- register events
-	-- common events
 	self:RegisterEvent("PLAYER_ENTERING_WORLD")
 	self:RegisterEvent("PLAYER_UPDATE_RESTING")
 	self:RegisterEvent("UPDATE_EXHAUSTION")
 
-	-- xp bar events
 	self:RegisterEvent("PLAYER_XP_UPDATE")
 	self:RegisterEvent("PLAYER_LEVEL_UP")
 
-	-- reputation events
 	self:RegisterEvent("UPDATE_FACTION")
 
 	if C_Reputation and C_Reputation.GetMajorFactionData then
@@ -59,34 +53,28 @@ function ProgressBarModule:OnFirstLoad()
 		self:RegisterEvent("MAJOR_FACTION_UNLOCKED", "UpdateAllBars")
 	end
 
-	-- honor events
 	if Addon.dataProviders['honor'] then
 		self:RegisterEvent("HONOR_LEVEL_UPDATE")
 		self:RegisterEvent("HONOR_XP_UPDATE")
 	end
 
-	-- artifact events
 	if Addon.dataProviders['artifact'] then
 		self:RegisterEvent("ARTIFACT_XP_UPDATE")
 		self:RegisterEvent("UNIT_INVENTORY_CHANGED")
 	end
 
-	-- azerite events
 	if Addon.dataProviders['azerite'] then
 		self:RegisterEvent("AZERITE_ITEM_EXPERIENCE_CHANGED")
 	end
 
-	-- gold events
 	if Addon.dataProviders['gold'] then
 		self:RegisterEvent("PLAYER_MONEY")
 	end
 
-	-- addon and library callbacks
 	Dominos.RegisterCallback(self, "OPTIONS_MENU_LOADING")
 	LibStub("LibSharedMedia-3.0").RegisterCallback(self, 'LibSharedMedia_Registered')
 end
 
--- events
 function ProgressBarModule:OPTIONS_MENU_LOADING()
 	self:AddOptionsPanel()
 end

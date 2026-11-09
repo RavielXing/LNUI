@@ -324,7 +324,7 @@ CoreDependCall("Blizzard_ChallengesUI", function()
     -- 不用半角 "-"：按 FRIZQT 字体实测（20 磅），"+" 墨迹 8x8，"-" 只有 5x2，衬得太小；
     -- U+2212 为 8x2，与 "+" 等宽、笔画同为 2px，两个状态才配成一对
     local function FoldGlyph()
-        return IsPanelCollapsed() and "+" or "−"
+        return IsPanelCollapsed() and "+" or "="
     end
 
     UpdateFoldButton = function()
@@ -339,10 +339,10 @@ CoreDependCall("Blizzard_ChallengesUI", function()
 
     -- 折叠按钮的位置参数：X 负值向左，Y 正值向上（Y 越大越靠上）
     local FOLD_BTN_OFFSET_X = -6
-    local FOLD_BTN_OFFSET_Y = 3
+    local FOLD_BTN_OFFSET_Y = 2.5
     -- 未取到关闭按钮时，相对 PVEFrame 右上角的备用参数
     local FOLD_BTN_FALLBACK_X = -44
-    local FOLD_BTN_FALLBACK_Y = -3
+    local FOLD_BTN_FALLBACK_Y = -2.5
 
     local function CreateFoldButton()
         if foldBtn then return end

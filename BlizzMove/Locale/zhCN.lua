@@ -1,11 +1,8 @@
--- Please use the Localization App on CurseForge to update this file
--- https://legacy.curseforge.com/wow/addons/blizzmove/localization
 local name, _ = ...
 
 local L = LibStub("AceLocale-3.0"):NewLocale(name, "zhCN")
 if not L then return end
 
--- BlizzMove
 L["Addon authors can enable support for their own custom frames by utilizing the BlizzMoveAPI functions"] = "插件作者可以通过调用 BlizzMoveAPI 函数来支持其自定义框架"
 L["All frames"] = "所有框架"
 L["ALT + %s to re-attach a child window."] = "ALT + %s 重新吸附子窗口。"

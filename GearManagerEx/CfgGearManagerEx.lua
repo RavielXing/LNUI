@@ -15,7 +15,6 @@ U1RegisterAddon("GearManagerEx", {
         return true
     end,
 
-    -------- Options --------
     {
         var = "toolbar",
         default = 1,
@@ -26,15 +25,10 @@ U1RegisterAddon("GearManagerEx", {
         text = LOCALE_zhCN and "一键脱光/穿回" or "一鍵脫光/穿回",
         callback = function(cfg, v, loading) GearManagerEx:QuickStrip() end,
     },
-    --[[{
-        text = "按鍵綁定",
-        callback = function(cfg, v, loading) CoreUIShowKeyBindingFrame("HEADER_GEARMANAGEREX_TITLE") end,
-    },--]]
     {
         text = LOCALE_zhCN and '重置快捷条' or '重置快捷條',
         callback = function(cfg, v, loading)
             return loading or GearManagerExToolBarCheckFrameButton and GearManagerExToolBarCheckFrameButton:Click()
         end,
     },
-    --]]
 });

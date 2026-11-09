@@ -1,59 +1,30 @@
---[[
-
-	This file is part of 'Masque', an add-on for World of Warcraft. For bug reports,
-	suggestions and license information, please visit https://github.com/SFX-WoW/Masque.
-
-	* File...: Core\Button.lua
-	* Author.: StormFX, JJSheets
-
-	Button-Skinning API
-
-]]
 
 local _, Core = ...
 
-----------------------------------------
--- Lua API
----
 
 local _G, pairs, type = _G, pairs, type
 
-----------------------------------------
--- WoW API
----
 
 local hooksecurefunc = hooksecurefunc
 local GetContainerNumSlots = ContainerFrame_GetContainerNumSlots or C_Container.GetContainerNumSlots
 
-----------------------------------------
--- Internal
----
 
--- @ Skins\Blizzard_*
 local DEF_SKIN = Core.DEFAULT_SKIN
 
--- @ Skins\Skins
 local Skin_Data = Core.Skins
 
--- @ Skins\Regions
 local TypeConfig = Core.TypeConfig
 
--- @ Core\Core
 local GetMasqueConfig = Core.GetMasqueConfig
 
--- @ Core\Regions\Icon
 local SetEmpty = Core.SetEmpty
 
--- @ Core\Regions\*
 local Skin_AutoCast, Skin_Backdrop, Skin_Cooldown = Core.Skin_AutoCast, Core.Skin_Backdrop, Core.Skin_Cooldown
 local Skin_Gloss, Skin_Icon, Skin_IconBorder = Core.Skin_Gloss, Core.Skin_Icon, Core.Skin_IconBorder
 local Skin_Mask, Skin_NewItem, Skin_Normal = Core.Skin_Mask, Core.Skin_NewItem, Core.Skin_Normal
 local Skin_QuestBorder, Skin_Shadow, Skin_Text = Core.Skin_QuestBorder, Core.Skin_Shadow, Core.Skin_Text
 local Skin_Texture, Update_SpellAlert, Update_AssistedCombatHighlight = Core.Skin_Texture, Core.Update_SpellAlert, Core.Update_AssistedCombatHighlight
 
-----------------------------------------
--- Locals
----
 
 local Empty_Table = {}
 
@@ -64,11 +35,7 @@ local IsBackground = {
 	["Interface\\ContainerFrame\\BagsItemSlot2x"] = true,
 }
 
-----------------------------------------
--- Helpers
----
 
--- Toggles the `Icon` backdrops on item buttons.
 local function SetItemButtonTexture(Button, Limit)
 	local Region = Button.Icon or Button.icon or _G[Button:GetName().."IconTexture"]
 
@@ -84,7 +51,6 @@ local function SetItemButtonTexture(Button, Limit)
 	SetEmpty(Button, IsEmpty, Limit)
 end
 
--- Toggles the button art on action buttons.
 local function UpdateButtonArt(Button)
 	local _mcfg = Button._MSQ_CFG
 	local Enabled = _mcfg and _mcfg.Enabled
@@ -113,7 +79,6 @@ local function UpdateButtonArt(Button)
 	end
 end
 
--- Updates the state textures on bag buttons.
 local function UpdateTextures(Button, Limit)
 	local _mcfg = Button._MSQ_CFG
 	local Skin = _mcfg and _mcfg.Skin
@@ -152,20 +117,13 @@ local function UpdateTextures(Button, Limit)
 	end
 end
 
-----------------------------------------
--- Hooks
----
 
--- Hook to counter 'Icon' backdrops for item buttons.
--- @ Interface/AddOns/Blizzard_ItemButton/Mainline/ItemButtonTemplate.lua
 local function Hook_SetItemButtonTexture(Button, Texture)
 	if Button._MSQ_Exit_SetItemButtonTexture then return end
 
 	SetItemButtonTexture(Button)
 end
 
--- Hook to counter action button texture changes.
--- @ Interface/AddOns/Blizzard_ActionBar/Mainline/ActionButton.lua
 local function Hook_UpdateButtonArt(Button)
 	if Button._MSQ_Exit_UpdateButtonArt then return end
 
@@ -193,8 +151,6 @@ local function Hook_UpdateButtonArt(Button)
 	end
 end
 
--- Hook to counter `HotKey` position changes.
--- @ Interface/AddOns/Blizzard_ActionBar/Mainline/ActionButton.lua
 local function Hook_UpdateHotKeys(Button, ActionButtonType)
 	if Button._MSQ_Exit_UpdateHotKeys then return end
 
@@ -211,25 +167,18 @@ local function Hook_UpdateHotKeys(Button, ActionButtonType)
 	end
 end
 
--- Hook to counter bag button state texture changes.
--- @ Interface/AddOns/Blizzard_ActionBar/Mainline/MainMenuBarBagButtons.lua
 local function Hook_UpdateTextures(Button)
 	if Button._MSQ_Exit_UpdateTextures then return end
 
 	UpdateTextures(Button)
 end
 
-----------------------------------------
--- Core
----
 
--- Blizzard Skins
 local BaseSkin = {
 	["Blizzard Classic"] = true,
 	["Blizzard Modern"] = true,
 }
 
--- List of methods to hook.
 local Hook_Methods = {
 	SetItemButtonTexture = Hook_SetItemButtonTexture,
 	UpdateButtonArt = Hook_UpdateButtonArt,
@@ -237,14 +186,11 @@ local Hook_Methods = {
 	UpdateTextures = Hook_UpdateTextures,
 }
 
--- Internal skin handler for buttons.
 function Core.SkinButton(Button, Regions, SkinID, Backdrop, Shadow, Gloss, Colors, Scale, Pulse)
 	if not Button then return end
 
-	-- Get the button's settings table.
 	local _mcfg = GetMasqueConfig(Button)
 
-	-- Force an update.
 	_mcfg:ForceUpdate()
 
 	local subType = _mcfg.SubType
@@ -267,7 +213,6 @@ function Core.SkinButton(Button, Regions, SkinID, Backdrop, Shadow, Gloss, Color
 		Pulse = true
 	end
 
-	-- Update the basics
 	_mcfg.Shape = Skin.Shape
 	_mcfg.Enabled = Enabled
 	_mcfg.BaseSkin = BaseSkin[SkinID]
@@ -282,7 +227,6 @@ function Core.SkinButton(Button, Regions, SkinID, Backdrop, Shadow, Gloss, Color
 		Colors = Empty_Table
 	end
 
-	-- [[ Mask ]]
 
 	local Mask_Skin = Skin.Mask
 
@@ -294,12 +238,10 @@ function Core.SkinButton(Button, Regions, SkinID, Backdrop, Shadow, Gloss, Color
 		Skin_Mask(Button, Mask_Skin)
 	end
 
-	-- [[ Backdrop ]]
 
 	Backdrop = (Backdrop and Enabled) or nil
 	Skin_Backdrop(Backdrop, Button, Skin.Backdrop, Colors.Backdrop)
 
-	-- [[ Icon ]]
 
 	local Hide_Icon
 
@@ -318,13 +260,11 @@ function Core.SkinButton(Button, Regions, SkinID, Backdrop, Shadow, Gloss, Color
 		Skin_Icon(Icon, Button, Skin.Icon, Hide_Icon)
 	end
 
-	-- [[ Shadow ]]
 
 	Shadow = (Shadow and Enabled) or nil
 
 	Skin_Shadow(Shadow, Button, Skin.Shadow, Colors.Shadow)
 
-	-- [[ Normal ]]
 
 	local Normal = Regions.Normal
 
@@ -332,7 +272,6 @@ function Core.SkinButton(Button, Regions, SkinID, Backdrop, Shadow, Gloss, Color
 		Skin_Normal(Normal, Button, Skin.Normal, Colors.Normal)
 	end
 
-	-- [[ IconBorder ]]
 
 	local IconBorder = Regions.IconBorder
 
@@ -340,12 +279,10 @@ function Core.SkinButton(Button, Regions, SkinID, Backdrop, Shadow, Gloss, Color
 		Skin_IconBorder(IconBorder, Button, Skin.IconBorder)
 	end
 
-	-- [[ Gloss ]]
 
 	Gloss = (Gloss and Enabled) or nil
 	Skin_Gloss(Gloss, Button, Skin.Gloss, Colors.Gloss)
 
-	-- [[ NewItem ]]
 
 	local NewItem = Regions.NewItem
 
@@ -353,7 +290,6 @@ function Core.SkinButton(Button, Regions, SkinID, Backdrop, Shadow, Gloss, Color
 		Skin_NewItem(NewItem, Button, Skin.NewItem)
 	end
 
-	-- [[ QuestBorder ]]
 
 	local QuestBorder = Regions.QuestBorder
 
@@ -361,7 +297,6 @@ function Core.SkinButton(Button, Regions, SkinID, Backdrop, Shadow, Gloss, Color
 		Skin_QuestBorder(QuestBorder, Button, Skin.QuestBorder)
 	end
 
-	-- [[ Iteration ]]
 
 	local typeConfig = TypeConfig[subType] or TypeConfig.Default
 
@@ -370,11 +305,9 @@ function Core.SkinButton(Button, Regions, SkinID, Backdrop, Shadow, Gloss, Color
 			local region = Regions[layer]
 
 			if region then
-				-- Text
 				if config.Type == "FontString" then
 					Skin_Text(layer, region, Button, Skin[layer])
 
-				-- Texture
 				else
 					Skin_Texture(layer, region, Button, Skin[layer], Colors[layer])
 				end
@@ -382,24 +315,19 @@ function Core.SkinButton(Button, Regions, SkinID, Backdrop, Shadow, Gloss, Color
 		end
 	end
 
-	-- [[ Type-Specific Functions ]]
 
-	-- Toggle item button backdrops.
 	if Button.SetItemButtonTexture then
 		SetItemButtonTexture(Button, true)
 	end
 
-	-- Update action button art.
 	if Button.UpdateButtonArt then
 		UpdateButtonArt(Button)
 	end
 
-	-- Update bag button textures.
 	if Button.UpdateTextures then
 		UpdateTextures(Button, true)
 	end
 
-	-- [[ Hooks ]]
 
 	for Method, Hook in pairs(Hook_Methods) do
 		if Button[Method] then
@@ -420,7 +348,6 @@ function Core.SkinButton(Button, Regions, SkinID, Backdrop, Shadow, Gloss, Color
 		end
 	end
 
-	-- [[ Cooldown ]]
 
 	local Cooldown = Regions.Cooldown
 
@@ -430,7 +357,6 @@ function Core.SkinButton(Button, Regions, SkinID, Backdrop, Shadow, Gloss, Color
 
 	if _mcfg.isActionType then
 
-		-- [[ LoC Cooldown ]]
 
 		local CooldownLoC = Regions.CooldownLoC
 
@@ -438,12 +364,10 @@ function Core.SkinButton(Button, Regions, SkinID, Backdrop, Shadow, Gloss, Color
 			Skin_Cooldown(CooldownLoC, Button, Skin.CooldownLoC, nil, nil, true)
 		end
 
-		-- [[ AutoCast ]]
 
 		Skin_AutoCast(Button, Skin)
 	end
 
-	-- [[ ChargeCooldown ]]
 
 	local ChargeCooldown = Regions.ChargeCooldown or Button.chargeCooldown
 	local ChargeCooldown_Skin = Skin.ChargeCooldown
@@ -454,11 +378,9 @@ function Core.SkinButton(Button, Regions, SkinID, Backdrop, Shadow, Gloss, Color
 		Skin_Cooldown(ChargeCooldown, Button, ChargeCooldown_Skin)
 	end
 
-	-- [[ SpellAlert ]]
 
 	Update_SpellAlert(Button)
 
-	-- [[ AssistedCombatHighlight ]]
 
 	local AssistedCombatHighlight = Button.AssistedCombatHighlightFrame
 

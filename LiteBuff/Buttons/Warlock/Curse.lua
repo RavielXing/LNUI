@@ -1,9 +1,3 @@
-------------------------------------------------------------
--- Curse.lua
---
--- 沐风
--- 2025/8/13
-------------------------------------------------------------
 
 if select(2, UnitClass("player")) ~= "WARLOCK" then return end
 
@@ -25,9 +19,9 @@ local function RegisterCurseByList()
 	wipe(curseNames)
 	wipe(spellList)
 	local curseList = {
-		334275, -- 疲劳
-		702, -- 虚弱
-		1714, -- 语言
+		334275, 
+		702, 
+		1714, 
 	}
 	for _, spellId in next, curseList do
 		if (IsSpellKnown(spellId)) then

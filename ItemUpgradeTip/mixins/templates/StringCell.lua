@@ -1,21 +1,11 @@
----@class ItemUpgradeTipStringCellTemplateMixin: ItemUpgradeTipCellMixin & TableBuilderCellMixin
----@field OnLineEnter fun()
----@field OnLineLeave fun()
----@field UpdateTooltip fun()?
----@field continuableContainer ContinuableContainer?
----@field columnName string
----@field text FontString
 ItemUpgradeTipStringCellTemplateMixin = CreateFromMixins(ItemUpgradeTipCellMixin, TableBuilderCellMixin)
 
----@param columnName string
 function ItemUpgradeTipStringCellTemplateMixin:Init(columnName)
     self.columnName = columnName
 
     self.text:SetJustifyH("LEFT")
 end
 
----@param rowData table
----@param index number
 function ItemUpgradeTipStringCellTemplateMixin:Populate(rowData, index)
     ItemUpgradeTipCellMixin.Populate(self, rowData, index)
 
@@ -41,8 +31,6 @@ function ItemUpgradeTipStringCellTemplateMixin:ShowTooltip()
     GameTooltip:Show()
 end
 
--- Used to prevent tooltip triggering too late and interfering with another
--- tooltip
 function ItemUpgradeTipStringCellTemplateMixin:CancelContinuable()
     if self.continuableContainer ~= nil then
         self.continuableContainer:Cancel()
@@ -61,7 +49,7 @@ end
 
 function ItemUpgradeTipStringCellTemplateMixin:OnEnter()
     if ItemUpgradeTipCellMixin.OnEnter ~= nil then
-        ItemUpgradeTipCellMixin.OnEnter(self) ---@diagnostic disable-line: redundant-parameter
+        ItemUpgradeTipCellMixin.OnEnter(self) 
     end
 
     self:CancelContinuable()
@@ -71,7 +59,7 @@ end
 
 function ItemUpgradeTipStringCellTemplateMixin:OnLeave()
     if ItemUpgradeTipCellMixin.OnLeave ~= nil then
-        ItemUpgradeTipCellMixin.OnLeave(self) ---@diagnostic disable-line: redundant-parameter
+        ItemUpgradeTipCellMixin.OnLeave(self) 
     end
 
     self.UpdateTooltip = nil

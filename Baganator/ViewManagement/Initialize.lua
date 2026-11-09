@@ -1,4 +1,3 @@
----@class addonTableBaganator
 local addonTable = select(2, ...)
 
 local currentFrameGroup
@@ -84,24 +83,18 @@ local function SetupBackpackHooks()
     if not backpackView:IsShown() then
       addonTable.CallbackRegistry:TriggerEvent("BagShow")
     end
-    -- Delay so that triggering from a keyboard shortcut won't type the shortcut
-    -- in the search box
     C_Timer.After(0, function()
       backpackView.SearchWidget.SearchBox:SetFocus()
     end)
   end)
 
-  -- Backpack button
   table.insert(bagButtons, MainMenuBarBackpackButton)
-  -- Bags 1-4, hookscript so that changing bags remains
   for i = 0, 3 do
     table.insert(bagButtons, _G["CharacterBag" .. i .. "Slot"])
   end
-  -- Reagent bag
   if CharacterReagentBag0Slot then
     table.insert(bagButtons, CharacterReagentBag0Slot)
   end
-  -- Keyring bag
   if KeyRingButton then
     table.insert(bagButtons, KeyRingButton)
   end
@@ -111,8 +104,6 @@ local function SetupBackpackHooks()
 
   local function DirectToggleOnly()
     local stack = debugstack()
-    -- Check to ensure we're not opening when OpenClose.lua will handle the
-    -- auto-open and auto-close
     if stack:match("OpenAllBags") or stack:match("CloseAllBags") then
       return
     end
@@ -125,10 +116,8 @@ local function SetupBackpackHooks()
 
   ToggleAllBags = ToggleBackpackView
 
-  -- Used to open the bags when a loot toast is clicked
   hooksecurefunc("OpenBag", function()
     local stack = debugstack()
-    -- This hook is only for toasts
     if stack:match("AlertFrameSystems.lua") then
       addonTable.CallbackRegistry:TriggerEvent("BagShow")
     end
@@ -155,7 +144,7 @@ local function SetupBackpackView(frameGroup)
     SetPositions()
   end
 
-  local success = pcall(SetPositions) -- work around broken values
+  local success = pcall(SetPositions)
   if not success then
     ResetPositions()
   end
@@ -200,15 +189,6 @@ local function SetupBackpackView(frameGroup)
     end
   end)
 
-  --Handled by OpenClose.lua
-  --[[hooksecurefunc("OpenAllBags", function()
-    backpackView:Show()
-    backpackView:UpdateForCharacter(Syndicator.API.GetCurrentCharacter(), true)
-  end)
-
-  hooksecurefunc("CloseAllBags", function()
-    backpackView:Hide()
-  end)]]
 end
 
 local function SetupBankView(frameGroup)
@@ -241,15 +221,15 @@ local function SetupBankView(frameGroup)
     SetPositions()
   end
 
-  local success = pcall(SetPositions) -- work around broken values
+  local success = pcall(SetPositions)
   if not success then
     ResetPositions()
   end
 
   local function GetSelectedBankTab(entity)
-    if type(entity) == "string" then -- Character bank
+    if type(entity) == "string" then
       return addonTable.Constants.BankTabType.Character
-    elseif type(entity) == "number" then -- Warband bank
+    elseif type(entity) == "number" then
       return addonTable.Constants.BankTabType.Warband
     end
   end
@@ -264,14 +244,14 @@ local function SetupBankView(frameGroup)
     end
 
     local selectedTab = GetSelectedBankTab(entity)
-    if selectedTab == addonTable.Constants.BankTabType.Character then -- Character bank
+    if selectedTab == addonTable.Constants.BankTabType.Character then
       bankView:SetShown(entity ~= bankView.Character.lastCharacter or not bankView:IsShown())
       bankView:UpdateViewToCharacter(entity)
-    elseif selectedTab == addonTable.Constants.BankTabType.Warband then -- Warband bank
+    elseif selectedTab == addonTable.Constants.BankTabType.Warband then
       subView = subView or addonTable.Config.Get(addonTable.Config.Options.WARBAND_CURRENT_TAB)
       bankView:SetShown(addonTable.Config.Get(addonTable.Config.Options.BANK_CURRENT_TAB) ~= addonTable.Constants.BankTabType.Warband or not bankView:IsShown())
       bankView:UpdateViewToWarband(entity, subView)
-    else -- Keep current tab
+    else
       bankView:SetShown(not bankView:IsShown())
       if bankView:IsShown() then
         bankView:UpdateView()
@@ -285,11 +265,11 @@ local function SetupBankView(frameGroup)
     end
 
     local selectedTab = GetSelectedBankTab(entity)
-    if selectedTab == addonTable.Constants.BankTabType.Character then -- Character bank
+    if selectedTab == addonTable.Constants.BankTabType.Character then
       local characterName = entity or Syndicator.API.GetCurrentCharacter()
       bankView:Show()
       bankView:UpdateViewToCharacter(characterName)
-    elseif selectedTab == addonTable.Constants.BankTabType.Warband then -- Warband bank
+    elseif selectedTab == addonTable.Constants.BankTabType.Warband then
       subView = subView or addonTable.Config.Get(addonTable.Config.Options.WARBAND_CURRENT_TAB)
       bankView:Show()
       bankView:UpdateViewToWarband(entity, subView)
@@ -364,7 +344,7 @@ local function SetupGuildView(frameGroup)
     SetPositions()
   end
 
-  local success = pcall(SetPositions) -- work around broken values
+  local success = pcall(SetPositions)
   if not success then
     ResetPositions()
   end
@@ -429,10 +409,6 @@ local hidden = CreateFrame("Frame")
 hidden:Hide()
 
 local function HideDefaultBackpack()
-  --Retail: 1-6 are regular bags
-  --Wrath: 1-5 are regular bags, 6 is keyring
-  --Era: Doing 1-6 gets the right result even if it hides more frames than
-  --needed
   for i = 1, 6 do
     _G["ContainerFrame" .. i]:SetParent(hidden)
   end
@@ -443,8 +419,6 @@ local function HideDefaultBackpack()
     local frame = CreateFrame("Frame")
     frame:RegisterEvent("VARIABLES_LOADED")
     frame:SetScript("OnEvent", function()
-      -- Prevent glitchy tutorial popups that cannot be closed from showing
-      -- These would ordinarily be attached to the Blizzard bag frames
       SetCVarBitfield("closedInfoFrames", LE_FRAME_TUTORIAL_HUD_REVAMP_BAG_CHANGES, true)
       SetCVarBitfield("closedInfoFrames", LE_FRAME_TUTORIAL_BAG_SLOTS_AUTHENTICATOR, true)
       SetCVarBitfield("closedInfoFrames", LE_FRAME_TUTORIAL_MOUNT_EQUIPMENT_SLOT_FRAME, true)
@@ -457,17 +431,16 @@ local function HideDefaultBackpack()
 end
 
 local function HideDefaultBank()
-  -- 7 to 13 are bank bags
   for i = 7, 13 do
     if _G["ContainerFrame" .. i] then
       _G["ContainerFrame" .. i]:SetParent(hidden)
     end
   end
 
-  BankFrame:SetParent(hidden)
   BankFrame:SetScript("OnHide", nil)
   BankFrame:SetScript("OnEvent", nil)
   BankFrame:SetScript("OnShow", nil)
+  BankFrame:SetParent(hidden)
 
   if BankFrame.BankPanel and BankFrame.BankPanel.MoneyDisplay then
     BankFrame.BankPanel.MoneyDisplay:UnregisterAllEvents()
@@ -481,15 +454,12 @@ local function SetupCharacterSelect(frameGroup)
 
   local function SetPositions()
     characterSelect:ClearAllPoints()
-    -- Fix for setting storing frame instead of just the frame name in previous
-    -- versions, also makes the frame snap to the backpack when it is
-    -- enabled/disabled
     local setting = addonTable.Config.Get(addonTable.Config.Options.CHARACTER_SELECT_POSITION)
     if type(setting[2]) == "table" or type(setting[2]) == "string" then
       setting[2] = nil
     end
     local anchor = CopyTable(setting)
-    if setting[2] == nil then -- Accommodate renamed backpack frames
+    if setting[2] == nil then
       anchor[2] = addonTable.ViewManagement.GetBackpackFrame() or UIParent
       setting[2] = anchor[2]:GetName()
     end
@@ -501,7 +471,7 @@ local function SetupCharacterSelect(frameGroup)
     SetPositions()
   end
 
-  local success = pcall(SetPositions) -- work around broken values
+  local success = pcall(SetPositions)
   if not success then
     ResetPositions()
   end
@@ -543,7 +513,7 @@ local function SetupCurrencyPanel(frameGroup)
       setting[2] = nil
     end
     local anchor = CopyTable(setting)
-    if setting[2] == nil then -- Accommodate renamed backpack frames
+    if setting[2] == nil then
       anchor[2] = addonTable.ViewManagement.GetBackpackFrame() or UIParent
       setting[2] = anchor[2]:GetName()
     end
@@ -555,7 +525,7 @@ local function SetupCurrencyPanel(frameGroup)
     SetPositions()
   end
 
-  local success = pcall(SetPositions) -- work around broken values
+  local success = pcall(SetPositions)
   if not success then
     ResetPositions()
   end
@@ -582,17 +552,33 @@ local function SetupCurrencyPanel(frameGroup)
 end
 
 function addonTable.ViewManagement.Initialize()
-  -- Use xpcall to so that if Blizzard reworks a component the rest of the
-  -- other component initialisations won't fail
 
   xpcall(function()
     SetupBackpackHooks()
     HideDefaultBackpack()
   end, CallErrorHandler)
 
-  xpcall(function()
-    HideDefaultBank()
-  end, CallErrorHandler)
+  if addonTable.Constants.IsForever then
+    Syndicator.CallbackRegistry:RegisterCallback("Ready", function()
+      if next(Syndicator.API.GetCharacter(Syndicator.API.GetCurrentCharacter()).bankTabs) ~= nil then
+        HideDefaultBank()
+      else
+        BankFrame:SetAlpha(0)
+        local frame = CreateFrame("Frame")
+        frame:RegisterEvent("BANKFRAME_OPENED")
+        frame:SetScript("OnEvent", function()
+          frame:UnregisterEvent("BANKFRAME_OPENED")
+          C_Timer.After(0, function()
+            HideDefaultBank()
+          end)
+        end)
+      end
+    end)
+  else
+    xpcall(function()
+      HideDefaultBank()
+    end, CallErrorHandler)
+  end
 
   xpcall(function()
     local info = C_XMLUtil.GetTemplateInfo("BackpackTokenTemplate")

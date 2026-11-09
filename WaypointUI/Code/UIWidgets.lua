@@ -13,7 +13,7 @@ local UIDEF = {
     ItemMask  = UIKit.Define.Texture{ path = Path.Root .. "\\Art\\Shared\\Mask-ItemSlot" }
 }
 
-do -- Item Slot
+do 
     local BACKGROUND_SIZE = UIKit.Define.Fill{ delta = -12 }
     local ITEM_SIZE = UIKit.Define.Fill{ delta = 4 }
 

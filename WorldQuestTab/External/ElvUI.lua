@@ -9,14 +9,13 @@ local _defaultSettings = {
 local ElvUIExternal = CreateAndInitFromMixin(WQT_ExternalMixin, name, _defaultSettings);
 
 function ElvUIExternal:OnLoad()
-	-- WindTools has it's own skinning, leave it to them
 	if (C_AddOns.IsAddOnLoaded("ElvUI_WindTools")) then return; end
 
 	local settings = self.activeSettings;
 	do
 		local category = self:GenerateSettingsCategory();
 
-		do -- Enable
+		do 
 			local data = self:GenerateEnableSetting(category);
 			data:SetIsDisabledFunction(function()
 				local E = unpack(ElvUI);
@@ -44,7 +43,7 @@ function ElvUIExternal:OnLoad()
 	end
 
 	if (blizzardSkins.worldmap) then
-		do -- Tab
+		do 
 			local tab = WQT_QuestMapTab;
 			tab:CreateBackdrop();
 			tab:Size(30, 40);
@@ -69,37 +68,30 @@ function ElvUIExternal:OnLoad()
 			tab.HighlightTexture:SetAllPoints()
 		end
 
-		do -- QuestScrollframe
-			-- Sort
+		do 
 			local sort = WQT_ListContainer:GetSortDropdown();
 			local width = sort:GetWidth();
 			S:HandleDropDownBox(sort, width);
 
-			-- Filter
 			local filter = WQT_ListContainer:GetFilterDropdown();
 			local isFilterButton = true;
 			local filterDirection = "right";
 			S:HandleButton(filter, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, isFilterButton, filterDirection);
 
-			-- Searchbox
 			local searchBox = WQT_ListContainer:GetSearchBox();
 			S:HandleEditBox(searchBox);
 
-			-- Filterbar
 			local filterBar = WQT_ListContainer:GetFilterBar();
 			filterBar.leftPadding = 0;
 			filterBar.rightPadding = 0;
 			filterBar:SetAlpha(0.8);
 
-			-- Scrollbar
 			local scrollBar = WQT_ListContainer:GetScrollBar();
 			S:HandleTrimScrollBar(scrollBar);
 
-			-- Borderframe
 			local borderFrame = WQT_ListContainer:GetBorderFrame();
 			borderFrame:SetAlpha(0);
 
-			-- Background
 			local function BackgroundUpdated()
 				WQT_ListContainer.Background:SetDrawLayer("BACKGROUND", -1);
 				WQT_ListContainer.Background:SetVertexColor(1, 0.5, 1);
@@ -115,7 +107,6 @@ function ElvUIExternal:OnLoad()
 			end
 			WQT_CallbackRegistry:RegisterCallback("WQT.ScrollList.BackgroundUpdated", BackgroundUpdated);
 
-			-- Quest List
 			local function OnAcquiredQuestFrame(_, frame, data, isNew)
 				if (not isNew) then return; end
 
@@ -150,11 +141,9 @@ function ElvUIExternal:OnLoad()
 			scrollBox:RegisterCallback(ScrollBoxListMixin.Event.OnInitializedFrame, OnInitializedQuestFrame);
 		end
 
-		do -- Settings
-			-- Title
+		do 
 			WQT_SettingsFrame.TitleText:FontTemplate(nil, 16)
 
-			-- Background
 			local borderFrame = WQT_SettingsFrame.BorderFrame;
 			borderFrame:SetAlpha(0);
 			WQT_SettingsFrame.Background:SetDrawLayer("BACKGROUND", -1);
@@ -163,11 +152,9 @@ function ElvUIExternal:OnLoad()
 			WQT_SettingsFrame:StripTextures();
 			WQT_SettingsFrame:SetTemplate("Transparent");
 
-			-- Scrollbar
 			local scrollBar = WQT_SettingsFrame.ScrollBar;
 			S:HandleTrimScrollBar(scrollBar);
 
-			-- Settings list
 			local function UpdateCategoryExpandedTexture(frame, expanded)
 				if (not frame.collapseTex) then return; end
 				expanded = type(expanded) == "nil" and frame.isExpanded or expanded;
@@ -247,14 +234,14 @@ function ElvUIExternal:OnLoad()
 			scrollBox:RegisterCallback(ScrollBoxListMixin.Event.OnInitializedFrame, OnInitializedSettingFrame);
 		end
 
-		do -- FullScreenContainer
+		do 
 			WQT_WorldMapContainer:StripTextures();
 			WQT_WorldMapContainer:SetTemplate('Transparent');
 		end
 	end
 
 	if (blizzardSkins.taxi) then
-		do -- Flightmap
+		do 
 			local insideX = 2;
 			local insideY = 2;
 			HandleButtonWithInside(WQT_FlightMapContainerButton, insideX, insideY);

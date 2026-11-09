@@ -43,7 +43,6 @@ local function BuildTraitToggle(nodeId)
 
     local ElvSkin = ADDON.UI:GetElvUI('Skins')
     if ElvSkin then
-        -- from Collectables.lua HandleDynamicFlightButton
         button:SetPushedTexture(0)
         button:GetHighlightTexture():SetColorTexture(1, 1, 1, .25)
         button:SetNormalTexture(0)
@@ -105,7 +104,6 @@ local function checkInitialTraitSelection()
 end
 
 ADDON.Events:RegisterCallback("loadUI", function()
-    -- make sure first node in traits are selected
     if C_MountJournal.IsDragonridingUnlocked() then
         checkInitialTraitSelection()
 

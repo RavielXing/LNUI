@@ -1,4 +1,3 @@
--- TODO: add support for showing owned decor quantity (e.g. 2 in storage / 1 in house)
 
 function CanIMogIt:IsItemDecor(itemLink)
     local catalogEntryInfo = C_HousingCatalog.GetCatalogEntryInfoByItem(itemLink)
@@ -18,7 +17,6 @@ end
 
 
 function CanIMogIt:CalculateDecorText(itemLink)
-    -- Calculates if player owns decor
     if not CanIMogItOptions["showDecorItems"] then
         return CanIMogIt.NOT_TRANSMOGABLE, CanIMogIt.NOT_TRANSMOGABLE
     end
@@ -32,8 +30,6 @@ function CanIMogIt:CalculateDecorText(itemLink)
     end
 end
 
--- Init catalog searcher when Blizzard's housing catalog cache gets reset (GARRISON_HIDE_LANDING_PAGE is the best timed approximation I could find)
--- Storage quantity lookup functionality stops when that cache reset happens (very often btw, e.g. every time a player swaps zones), so this is a necessicity unfortunately
 local function InitDecor()
     if not CanIMogItOptions["showDecorItems"] then return end
     C_HousingCatalog.CreateCatalogSearcher()

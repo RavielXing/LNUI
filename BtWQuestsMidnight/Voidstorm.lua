@@ -65,10 +65,10 @@ Database:AddChain(Chain.IntoTheAbyss, {
     items = {
         {
             variations = {
-                { -- Voidstorm
+                { 
                     type = "quest",
                     id = 89388,
-                    restrictions = { -- Voidstorm
+                    restrictions = { 
                         type = "quest",
                         id = 89388,
                         status = { "active", "completed", },
@@ -84,7 +84,7 @@ Database:AddChain(Chain.IntoTheAbyss, {
                 1, 
             },
         },
-        { -- Rising Storm
+        { 
             type = "quest",
             id = 92061,
             x = 0,
@@ -92,7 +92,7 @@ Database:AddChain(Chain.IntoTheAbyss, {
                 1, 
             },
         },
-        { -- Magisters' Terrace: Homecoming
+        { 
             type = "quest",
             id = 86543,
             x = 0,
@@ -100,7 +100,7 @@ Database:AddChain(Chain.IntoTheAbyss, {
                 1, 
             },
         },
-        { -- No Fear of the Dark
+        { 
             type = "quest",
             id = 86549,
             x = 0,
@@ -108,7 +108,7 @@ Database:AddChain(Chain.IntoTheAbyss, {
                 1, 2, 
             },
         },
-        { -- A Matter of Strife and Death
+        { 
             type = "quest",
             id = 86557,
             x = -1,
@@ -116,14 +116,14 @@ Database:AddChain(Chain.IntoTheAbyss, {
                 2, 
             },
         },
-        { -- Save a Piece of Mind
+        { 
             type = "quest",
             id = 86558,
             connections = {
                 1, 
             },
         },
-        { -- The Far, Far Frontier
+        { 
             type = "quest",
             id = 86559,
             x = 0,
@@ -131,7 +131,7 @@ Database:AddChain(Chain.IntoTheAbyss, {
                 1, 2, 
             },
         },
-        { -- A Strange, Different World
+        { 
             type = "quest",
             id = 86561,
             x = -1,
@@ -139,14 +139,14 @@ Database:AddChain(Chain.IntoTheAbyss, {
                 2, 
             },
         },
-        { -- Dancing with Death
+        { 
             type = "quest",
             id = 86562,
             connections = {
                 1, 
             },
         },
-        { -- No Prayer for the Wicked
+        { 
             type = "quest",
             id = 86565,
             x = 0,
@@ -204,7 +204,7 @@ Database:AddChain(Chain.TheNightsVeil, {
                 1, 
             },
         },
-        { -- Reliable Enemies
+        { 
             type = "quest",
             id = 86536,
             x = 0,
@@ -212,7 +212,7 @@ Database:AddChain(Chain.TheNightsVeil, {
                 1, 2, 3, 
             },
         },
-        { -- Work Disruption
+        { 
             type = "quest",
             id = 86531,
             x = -2,
@@ -220,21 +220,21 @@ Database:AddChain(Chain.TheNightsVeil, {
                 3, 4, 
             },
         },
-        { -- First, The Shells
+        { 
             type = "quest",
             id = 86530,
             connections = {
                 2, 3, 
             },
         },
-        { -- A Cracked Holokey
+        { 
             type = "quest",
             id = 86528,
             connections = {
                 1, 2, 
             },
         },
-        { -- Second, The Fuel
+        { 
             type = "quest",
             id = 86538,
             x = -1,
@@ -242,14 +242,14 @@ Database:AddChain(Chain.TheNightsVeil, {
                 2, 
             },
         },
-        { -- Network Insecurity
+        { 
             type = "quest",
             id = 86537,
             connections = {
                 1, 
             },
         },
-        { -- A Naaru!
+        { 
             type = "quest",
             id = 86539,
             x = 0,
@@ -257,7 +257,7 @@ Database:AddChain(Chain.TheNightsVeil, {
                 1, 2, 3, 
             },
         },
-        { -- Agents of Darkness
+        { 
             type = "quest",
             id = 88768,
             x = -2,
@@ -265,21 +265,21 @@ Database:AddChain(Chain.TheNightsVeil, {
                 3, 
             },
         },
-        { -- Third, Blow It Up
+        { 
             type = "quest",
             id = 86540,
             connections = {
                 2, 
             },
         },
-        { -- Just In Case...
+        { 
             type = "quest",
             id = 86541,
             connections = {
                 1, 
             },
         },
-        { -- Flicker in the Dark
+        { 
             type = "quest",
             id = 86542,
             x = 0,
@@ -287,7 +287,7 @@ Database:AddChain(Chain.TheNightsVeil, {
                 1, 
             },
         },
-        { -- Overwhelmed
+        { 
             type = "quest",
             id = 89249,
             x = 0,
@@ -295,7 +295,7 @@ Database:AddChain(Chain.TheNightsVeil, {
                 1, 
             },
         },
-        { -- Post-Mortem
+        { 
             type = "quest",
             id = 86544,
             x = 0,
@@ -303,7 +303,7 @@ Database:AddChain(Chain.TheNightsVeil, {
                 1, 
             },
         },
-        { -- The Light's Brand
+        { 
             type = "quest",
             id = 86545,
             x = 0,
@@ -377,7 +377,7 @@ Database:AddChain(Chain.DawnOfReckoning, {
                 1, 
             },
         },
-        { -- Friend or Fiend
+        { 
             type = "quest",
             id = 86509,
             x = 0,
@@ -385,7 +385,7 @@ Database:AddChain(Chain.DawnOfReckoning, {
                 1, 
             },
         },
-        { -- Domus Penumbra
+        { 
             type = "quest",
             id = 86510,
             x = 0,
@@ -393,7 +393,7 @@ Database:AddChain(Chain.DawnOfReckoning, {
                 1, 
             },
         },
-        { -- The Lay of the Beast
+        { 
             type = "quest",
             id = 90571,
             x = 0,
@@ -401,7 +401,7 @@ Database:AddChain(Chain.DawnOfReckoning, {
                 1, 
             },
         },
-        { -- Edge of the Abyss
+        { 
             type = "quest",
             id = 86511,
             x = 0,
@@ -409,7 +409,7 @@ Database:AddChain(Chain.DawnOfReckoning, {
                 1, 2, 
             },
         },
-        { -- The Harvest
+        { 
             type = "quest",
             id = 86512,
             x = -1,
@@ -417,14 +417,14 @@ Database:AddChain(Chain.DawnOfReckoning, {
                 2, 
             },
         },
-        { -- Face the Tide
+        { 
             type = "quest",
             id = 86513,
             connections = {
                 1, 
             },
         },
-        { -- Lady of the Pit
+        { 
             type = "quest",
             id = 86514,
             x = 0,
@@ -432,7 +432,7 @@ Database:AddChain(Chain.DawnOfReckoning, {
                 1, 2, 3, 
             },
         },
-        { -- Hollow Hunger
+        { 
             type = "quest",
             id = 86515,
             x = -2,
@@ -440,21 +440,21 @@ Database:AddChain(Chain.DawnOfReckoning, {
                 3, 
             },
         },
-        { -- All Become Prey
+        { 
             type = "quest",
             id = 86516,
             connections = {
                 2, 
             },
         },
-        { -- Vanished in the Void
+        { 
             type = "quest",
             id = 86517,
             connections = {
                 1, 
             },
         },
-        { -- The Mantle of Predation
+        { 
             type = "quest",
             id = 86518,
             x = 0,
@@ -462,7 +462,7 @@ Database:AddChain(Chain.DawnOfReckoning, {
                 1, 
             },
         },
-        { -- Abyssus, Abyssum
+        { 
             type = "quest",
             id = 86519,
             x = 0,
@@ -470,7 +470,7 @@ Database:AddChain(Chain.DawnOfReckoning, {
                 1, 
             },
         },
-        { -- Hunt the Light
+        { 
             type = "quest",
             id = 86520,
             x = 0,
@@ -478,7 +478,7 @@ Database:AddChain(Chain.DawnOfReckoning, {
                 1, 
             },
         },
-        { -- Nexus-Point Xenas: Eclipse
+        { 
             type = "quest",
             id = 86521,
             x = 0,
@@ -486,7 +486,7 @@ Database:AddChain(Chain.DawnOfReckoning, {
                 1, 
             },
         },
-        { -- Daylight is Breaking
+        { 
             type = "quest",
             id = 86522,
             x = 0,
@@ -533,7 +533,7 @@ Database:AddChain(Chain.TheVoidPeersBack, {
         {
             type = "npc",
             id = 236908,
-            visible = { -- Scholarly Pursuits
+            visible = { 
                 type = "quest",
                 id = 88755,
                 status = { "pending", },
@@ -543,10 +543,10 @@ Database:AddChain(Chain.TheVoidPeersBack, {
                 3, 
             },
         },
-        { -- Scholarly Pursuits
+        { 
             type = "quest",
             id = 88755,
-            visible = { -- Scholarly Pursuits
+            visible = { 
                 type = "quest",
                 id = 88755,
                 status = { "active", "completed", },
@@ -559,7 +559,7 @@ Database:AddChain(Chain.TheVoidPeersBack, {
         {
             type = "npc",
             id = 236930,
-            visible = { -- Scholarly Pursuits
+            visible = { 
                 type = "quest",
                 id = 88755,
                 status = { "pending", },
@@ -569,7 +569,7 @@ Database:AddChain(Chain.TheVoidPeersBack, {
                 2, 
             },
         },
-        { -- A Bigger Beast
+        { 
             type = "quest",
             id = 87388,
             x = -1,
@@ -577,14 +577,14 @@ Database:AddChain(Chain.TheVoidPeersBack, {
                 2, 3, 
             },
         },
-        { -- Sampling the Local Fare
+        { 
             type = "quest",
             id = 87391,
             connections = {
                 1, 2, 
             },
         },
-        { -- Yolks on You
+        { 
             type = "quest",
             id = 88653,
             x = -1,
@@ -592,14 +592,14 @@ Database:AddChain(Chain.TheVoidPeersBack, {
                 2, 
             },
         },
-        { -- Void is in the Air
+        { 
             type = "quest",
             id = 87672,
             connections = {
                 1, 
             },
         },
-        { -- Violent Conclusions
+        { 
             type = "quest",
             id = 88708,
             x = 0,
@@ -649,7 +649,7 @@ Database:AddChain(Chain.ShadowPuppets, {
                 1, 
             },
         },
-        { -- The Conquered Heroes
+        { 
             type = "quest",
             id = 91145,
             x = 0,
@@ -657,7 +657,7 @@ Database:AddChain(Chain.ShadowPuppets, {
                 1, 2, 
             },
         },
-        { -- Flickering Light
+        { 
             type = "quest",
             id = 91146,
             x = -1,
@@ -665,14 +665,14 @@ Database:AddChain(Chain.ShadowPuppets, {
                 2, 
             },
         },
-        { -- Cut Her Strings
+        { 
             type = "quest",
             id = 91147,
             connections = {
                 1, 
             },
         },
-        { -- Strung Along
+        { 
             type = "quest",
             id = 91148,
             x = 0,
@@ -680,7 +680,7 @@ Database:AddChain(Chain.ShadowPuppets, {
                 1, 
             },
         },
-        { -- Bury Me Not
+        { 
             type = "quest",
             id = 91149,
             x = 0,
@@ -731,7 +731,7 @@ Database:AddChain(Chain.TheNethersent, {
                 1, 
             },
         },
-        { -- The Nethersent
+        { 
             type = "quest",
             id = 90782,
             x = 0,
@@ -820,7 +820,7 @@ Database:AddChain(Chain.TheNightbreaker, {
                 1, 
             },
         },
-        { -- Overwhelming Darkness
+        { 
             type = "quest",
             id = 90910,
             x = 0,
@@ -828,7 +828,7 @@ Database:AddChain(Chain.TheNightbreaker, {
                 1, 2, 
             },
         },
-        { -- Smothered in the Crib
+        { 
             type = "quest",
             id = 91339,
             x = -1,
@@ -836,14 +836,14 @@ Database:AddChain(Chain.TheNightbreaker, {
                 2, 
             },
         },
-        { -- For Violence's Sake
+        { 
             type = "quest",
             id = 91340,
             connections = {
                 1, 
             },
         },
-        { -- Unlimited
+        { 
             type = "quest",
             id = 91341,
             x = 0,
@@ -851,7 +851,7 @@ Database:AddChain(Chain.TheNightbreaker, {
                 1, 
             },
         },
-        { -- Ambition's Reward
+        { 
             type = "quest",
             id = 91343,
             x = 0,
@@ -897,10 +897,10 @@ Database:AddChain(Chain.PathogenicProblem, {
     items = {
         {
             variations = {
-                { -- Message to the Molt
+                { 
                     type = "quest",
                     id = 91557,
-                    restrictions = { -- Message to the Molt
+                    restrictions = { 
                         type = "quest",
                         id = 91557,
                         status = { "active", "completed", },
@@ -916,7 +916,7 @@ Database:AddChain(Chain.PathogenicProblem, {
                 1, 2, 
             },
         },
-        { -- Pestilent Petals
+        { 
             type = "quest",
             id = 91558,
             x = -1,
@@ -924,14 +924,14 @@ Database:AddChain(Chain.PathogenicProblem, {
                 2, 3, 
             },
         },
-        { -- Virulent Vermin
+        { 
             type = "quest",
             id = 91559,
             connections = {
                 1, 2, 
             },
         },
-        { -- Expunging Explorers
+        { 
             type = "quest",
             id = 91560,
             x = -1,
@@ -939,14 +939,14 @@ Database:AddChain(Chain.PathogenicProblem, {
                 2, 
             },
         },
-        { -- Calculated Culling
+        { 
             type = "quest",
             id = 93801,
             connections = {
                 1, 
             },
         },
-        { -- Bloodborne Pathogen
+        { 
             type = "quest",
             id = 91561,
             x = 0,
@@ -987,10 +987,10 @@ Database:AddChain(Chain.AVoiceInside, {
     items = {
         {
             variations = {
-                { -- The Illusion of Motion
+                { 
                     type = "quest",
                     id = 91884,
-                    restrictions = { -- The Illusion of Motion
+                    restrictions = { 
                         type = "quest",
                         id = 91884,
                         status = { "active", "completed", },
@@ -1006,7 +1006,7 @@ Database:AddChain(Chain.AVoiceInside, {
                 1, 
             },
         },
-        { -- Drain You
+        { 
             type = "quest",
             id = 91885,
             x = 0,
@@ -1073,7 +1073,7 @@ Database:AddChain(Chain.ShadowguardsShadow, {
                 1, 
             },
         },
-        { -- Risk for Research
+        { 
             type = "quest",
             id = 92390,
             x = 0,
@@ -1081,7 +1081,7 @@ Database:AddChain(Chain.ShadowguardsShadow, {
                 1, 
             },
         },
-        { -- Object Exorcism
+        { 
             type = "quest",
             id = 92155,
             x = 0,
@@ -1089,7 +1089,7 @@ Database:AddChain(Chain.ShadowguardsShadow, {
                 1, 
             },
         },
-        { -- It Follows Me
+        { 
             type = "quest",
             id = 92156,
             x = 0,
@@ -1097,7 +1097,7 @@ Database:AddChain(Chain.ShadowguardsShadow, {
                 1, 
             },
         },
-        { -- Ritual Activity
+        { 
             type = "quest",
             id = 92157,
             x = 0,
@@ -1105,7 +1105,7 @@ Database:AddChain(Chain.ShadowguardsShadow, {
                 1, 
             },
         },
-        { -- Let It In
+        { 
             type = "quest",
             id = 92158,
             x = 0,
@@ -1113,7 +1113,7 @@ Database:AddChain(Chain.ShadowguardsShadow, {
                 1, 
             },
         },
-        { -- A Final Destination
+        { 
             type = "quest",
             id = 92159,
             x = 0,
@@ -1164,7 +1164,7 @@ Database:AddChain(Chain.AGiftGivenFreely, {
                 1, 
             },
         },
-        { -- O Lonely Star
+        { 
             type = "quest",
             id = 92603,
             x = 0,
@@ -1172,7 +1172,7 @@ Database:AddChain(Chain.AGiftGivenFreely, {
                 1, 2, 
             },
         },
-        { -- Speak in Blood
+        { 
             type = "quest",
             id = 92604,
             x = -1,
@@ -1180,14 +1180,14 @@ Database:AddChain(Chain.AGiftGivenFreely, {
                 2, 
             },
         },
-        { -- Honest as Bone
+        { 
             type = "quest",
             id = 92605,
             connections = {
                 1, 
             },
         },
-        { -- Take Up Your Gift
+        { 
             type = "quest",
             id = 92606,
             x = 0,
@@ -1195,7 +1195,7 @@ Database:AddChain(Chain.AGiftGivenFreely, {
                 1, 
             },
         },
-        { -- And Carve New Shapes
+        { 
             type = "quest",
             id = 92607,
             x = 0,
@@ -1259,12 +1259,12 @@ Database:AddChain(Chain.BreakingTheTriad, {
         },
         {
             variations = {
-                { -- Voidscar Arena: The Hate Spire
+                { 
                     type = "quest",
                     id = 91566,
                     restrictions = 923,
                 },
-                { -- Voidscar Arena: The Grief Spire
+                { 
                     type = "quest",
                     id = 91565,
                 },
@@ -1276,12 +1276,12 @@ Database:AddChain(Chain.BreakingTheTriad, {
         },
         {
             variations = {
-                { -- Voidscar Arena: The Bastion of Might
+                { 
                     type = "quest",
                     id = 94845,
                     restrictions = 923,
                 },
-                { -- Voidscar Arena: The Bastion of Valor
+                { 
                     type = "quest",
                     id = 91583,
                 },
@@ -1293,12 +1293,12 @@ Database:AddChain(Chain.BreakingTheTriad, {
         },
         {
             variations = {
-                { -- Voidscar Arena: For My Horde
+                { 
                     type = "quest",
                     id = 94844,
                     restrictions = 923,
                 },
-                { -- Voidscar Arena: For My Alliance
+                { 
                     type = "quest",
                     id = 91597,
                 },
@@ -1309,12 +1309,12 @@ Database:AddChain(Chain.BreakingTheTriad, {
         },
         {
             variations = {
-                { -- Voidscar Arena: Pre-Provoked Violence
+                { 
                     type = "quest",
                     id = 94848,
                     restrictions = 923,
                 },
-                { -- Voidscar Arena: Pre-Provoked Violence
+                { 
                     type = "quest",
                     id = 91598,
                 },
@@ -1326,12 +1326,12 @@ Database:AddChain(Chain.BreakingTheTriad, {
         },
         {
             variations = {
-                { -- Voidscar Arena: A Familiar Grudge
+                { 
                     type = "quest",
                     id = 94849,
                     restrictions = 923,
                 },
-                { -- Voidscar Arena: A Familiar Grudge
+                { 
                     type = "quest",
                     id = 91599,
                 },
@@ -1342,12 +1342,12 @@ Database:AddChain(Chain.BreakingTheTriad, {
         },
         {
             variations = {
-                { -- Voidscar Arena: Setting It Aside
+                { 
                     type = "quest",
                     id = 94855,
                     restrictions = 923,
                 },
-                { -- Voidscar Arena: Setting It Aside
+                { 
                     type = "quest",
                     id = 91600,
                 },
@@ -1357,7 +1357,7 @@ Database:AddChain(Chain.BreakingTheTriad, {
                 1, 2, 
             },
         },
-        { -- Voidscar Arena: Two Against One
+        { 
             type = "quest",
             id = 91603,
             x = -1,
@@ -1365,14 +1365,14 @@ Database:AddChain(Chain.BreakingTheTriad, {
                 2, 
             },
         },
-        { -- Voidscar Arena: The Wrong Side
+        { 
             type = "quest",
             id = 91605,
             connections = {
                 1, 
             },
         },
-        { -- Voidscar Arena: Clearing House
+        { 
             type = "quest",
             id = 91606,
             x = 0,
@@ -1380,7 +1380,7 @@ Database:AddChain(Chain.BreakingTheTriad, {
                 1, 
             },
         },
-        { -- Voidscar Arena: Breaking the Triad
+        { 
             type = "quest",
             id = 91694,
             aside = true,
@@ -1427,10 +1427,10 @@ Database:AddChain(Chain.GoLowGoLoud, {
     items = {
         {
             variations = {
-                { -- The Brewing Storm
+                { 
                     type = "quest",
                     id = 92657,
-                    restrictions = { -- The Brewing Storm
+                    restrictions = { 
                         type = "quest",
                         id = 92657,
                         status = { "active", "completed", },
@@ -1446,7 +1446,7 @@ Database:AddChain(Chain.GoLowGoLoud, {
                 1, 2, 
             },
         },
-        { -- Tactical Acquisition
+        { 
             type = "quest",
             id = 92658,
             x = -1,
@@ -1454,14 +1454,14 @@ Database:AddChain(Chain.GoLowGoLoud, {
                 2, 3, 
             },
         },
-        { -- Resource Denial
+        { 
             type = "quest",
             id = 92659,
             connections = {
                 1, 2, 
             },
         },
-        { -- Null Implements
+        { 
             type = "quest",
             id = 92660,
             x = -1,
@@ -1469,14 +1469,14 @@ Database:AddChain(Chain.GoLowGoLoud, {
                 2, 
             },
         },
-        { -- Hammer Meet Anvil
+        { 
             type = "quest",
             id = 92661,
             connections = {
                 1, 
             },
         },
-        { -- Core Collapse
+        { 
             type = "quest",
             id = 92662,
             x = 0,
@@ -1526,7 +1526,7 @@ Database:AddChain(Chain.SecretsInTheDark, {
                 1, 
             },
         },
-        { -- It's Not Just a Rock!
+        { 
             type = "quest",
             id = 92939,
             x = 0,
@@ -1534,7 +1534,7 @@ Database:AddChain(Chain.SecretsInTheDark, {
                 1, 
             },
         },
-        { -- Sifting Through Void
+        { 
             type = "quest",
             id = 92944,
             x = 0,
@@ -1542,7 +1542,7 @@ Database:AddChain(Chain.SecretsInTheDark, {
                 1, 
             },
         },
-        { -- Buried in the Dark
+        { 
             type = "quest",
             id = 92946,
             x = 0,
@@ -1550,7 +1550,7 @@ Database:AddChain(Chain.SecretsInTheDark, {
                 1, 
             },
         },
-        { -- In Over My Head
+        { 
             type = "quest",
             id = 92948,
             x = 0,
@@ -1597,10 +1597,10 @@ Database:AddChain(Chain.OathsToFamily, {
     items = {
         {
             variations = {
-                { -- Oaths and Heirlooms
+                { 
                     type = "quest",
                     id = 90838,
-                    restrictions = { -- Oaths and Heirlooms
+                    restrictions = { 
                         type = "quest",
                         id = 90838,
                         status = { "active", "completed", },
@@ -1616,7 +1616,7 @@ Database:AddChain(Chain.OathsToFamily, {
                 1, 2, 
             },
         },
-        { -- Fits of Lucidity
+        { 
             type = "quest",
             id = 90844,
             x = -1,
@@ -1624,14 +1624,14 @@ Database:AddChain(Chain.OathsToFamily, {
                 2, 
             },
         },
-        { -- Distant Memories
+        { 
             type = "quest",
             id = 90845,
             connections = {
                 1, 
             },
         },
-        { -- Truth From Power
+        { 
             type = "quest",
             id = 90847,
             x = 0,
@@ -1639,7 +1639,7 @@ Database:AddChain(Chain.OathsToFamily, {
                 1, 
             },
         },
-        { -- She Started the Fire
+        { 
             type = "quest",
             id = 90848,
             x = 0,
@@ -1647,7 +1647,7 @@ Database:AddChain(Chain.OathsToFamily, {
                 1, 2, 
             },
         },
-        { -- Eating Their Own
+        { 
             type = "quest",
             id = 90851,
             x = -1,
@@ -1655,14 +1655,14 @@ Database:AddChain(Chain.OathsToFamily, {
                 2, 
             },
         },
-        { -- Techno-Magnetic Pulse
+        { 
             type = "quest",
             id = 90852,
             connections = {
                 1, 
             },
         },
-        { -- Bursting at the Seams
+        { 
             type = "quest",
             id = 93396,
             x = 0,
@@ -1670,7 +1670,7 @@ Database:AddChain(Chain.OathsToFamily, {
                 1, 
             },
         },
-        { -- Repress the Oppressors
+        { 
             type = "quest",
             id = 90858,
             x = 0,
@@ -1678,7 +1678,7 @@ Database:AddChain(Chain.OathsToFamily, {
                 1, 
             },
         },
-        { -- Shedding the Yoke
+        { 
             type = "quest",
             id = 90860,
             x = 0,
@@ -1727,7 +1727,7 @@ Database:AddChain(Chain.ToBeChanged, {
                 1, 
             },
         },
-        { -- What We Leave Behind
+        { 
             type = "quest",
             id = 91533,
             x = 0,
@@ -1735,7 +1735,7 @@ Database:AddChain(Chain.ToBeChanged, {
                 1, 2, 
             },
         },
-        { -- Home Sweet Grave
+        { 
             type = "quest",
             id = 91535,
             x = -1,
@@ -1743,14 +1743,14 @@ Database:AddChain(Chain.ToBeChanged, {
                 2, 
             },
         },
-        { -- Like a Weed
+        { 
             type = "quest",
             id = 91536,
             connections = {
                 1, 
             },
         },
-        { -- Confronting It
+        { 
             type = "quest",
             id = 91537,
             x = 0,
@@ -1758,7 +1758,7 @@ Database:AddChain(Chain.ToBeChanged, {
                 1, 
             },
         },
-        { -- Unchecked Emotions
+        { 
             type = "quest",
             id = 91541,
             x = 0,
@@ -1766,7 +1766,7 @@ Database:AddChain(Chain.ToBeChanged, {
                 1, 
             },
         },
-        { -- The Town Inside Me
+        { 
             type = "quest",
             id = 91542,
             x = 0,
@@ -1774,7 +1774,7 @@ Database:AddChain(Chain.ToBeChanged, {
                 1, 2, 3, 
             },
         },
-        { -- Familiar Energies
+        { 
             type = "quest",
             id = 91544,
             x = -2,
@@ -1782,21 +1782,21 @@ Database:AddChain(Chain.ToBeChanged, {
                 3, 
             },
         },
-        { -- Retaking Control
+        { 
             type = "quest",
             id = 91543,
             connections = {
                 2, 
             },
         },
-        { -- Running Amok
+        { 
             type = "quest",
             id = 91963,
             connections = {
                 1, 
             },
         },
-        { -- Stronger Than Before
+        { 
             type = "quest",
             id = 91545,
             x = 0,
@@ -1804,7 +1804,7 @@ Database:AddChain(Chain.ToBeChanged, {
                 1, 
             },
         },
-        { -- To Be Changed
+        { 
             type = "quest",
             id = 91546,
             x = 0,
@@ -1855,7 +1855,7 @@ Database:AddChain(Chain.ADanceWithTheDevil, {
                 1, 
             },
         },
-        { -- A Born Killer
+        { 
             type = "quest",
             id = 90914,
             x = 0,
@@ -1863,7 +1863,7 @@ Database:AddChain(Chain.ADanceWithTheDevil, {
                 1, 
             },
         },
-        { -- Artifice of Aggression
+        { 
             type = "quest",
             id = 90915,
             x = 0,
@@ -1871,7 +1871,7 @@ Database:AddChain(Chain.ADanceWithTheDevil, {
                 1, 
             },
         },
-        { -- Seek to Destroy
+        { 
             type = "quest",
             id = 90916,
             x = 0,
@@ -1879,7 +1879,7 @@ Database:AddChain(Chain.ADanceWithTheDevil, {
                 1, 2, 
             },
         },
-        { -- Harvester of Savagery
+        { 
             type = "quest",
             id = 90917,
             x = -1,
@@ -1887,14 +1887,14 @@ Database:AddChain(Chain.ADanceWithTheDevil, {
                 2, 
             },
         },
-        { -- The Unforgiven
+        { 
             type = "quest",
             id = 90918,
             connections = {
                 1, 
             },
         },
-        { -- The Fiend That Failed
+        { 
             type = "quest",
             id = 90919,
             x = 0,
@@ -1902,7 +1902,7 @@ Database:AddChain(Chain.ADanceWithTheDevil, {
                 1, 
             },
         },
-        { -- Warmth for the Soul
+        { 
             type = "quest",
             id = 90920,
             x = 0,
@@ -1910,7 +1910,7 @@ Database:AddChain(Chain.ADanceWithTheDevil, {
                 1, 2, 
             },
         },
-        { -- Shepherd of Fear
+        { 
             type = "quest",
             id = 90923,
             x = -1,
@@ -1918,14 +1918,14 @@ Database:AddChain(Chain.ADanceWithTheDevil, {
                 2, 
             },
         },
-        { -- The Fallen Wake
+        { 
             type = "quest",
             id = 90922,
             connections = {
                 1, 
             },
         },
-        { -- The Wicked End
+        { 
             type = "quest",
             id = 90924,
             x = 0,
@@ -1976,7 +1976,7 @@ Database:AddChain(Chain.ADomanaarsBestFriend, {
                 1, 
             },
         },
-        { -- Harvest of Darkness
+        { 
             type = "quest",
             id = 91363,
             x = 0,
@@ -1984,7 +1984,7 @@ Database:AddChain(Chain.ADomanaarsBestFriend, {
                 1, 
             },
         },
-        { -- Belly of the Beast
+        { 
             type = "quest",
             id = 91380,
             x = 0,
@@ -1992,7 +1992,7 @@ Database:AddChain(Chain.ADomanaarsBestFriend, {
                 1, 
             },
         },
-        { -- Mighty and Superior
+        { 
             type = "quest",
             id = 91382,
             x = 0,
@@ -2029,7 +2029,7 @@ Database:AddChain(Chain.AMorePotentFoe, {
                 1, 
             },
         },
-        { -- Truth of the Past
+        { 
             type = "quest",
             id = 92505,
             x = 0,
@@ -2037,7 +2037,7 @@ Database:AddChain(Chain.AMorePotentFoe, {
                 1, 
             },
         },
-        { -- The Soul Price
+        { 
             type = "quest",
             id = 92506,
             x = 0,
@@ -2045,7 +2045,7 @@ Database:AddChain(Chain.AMorePotentFoe, {
                 1, 
             },
         },
-        { -- A More Potent Foe
+        { 
             type = "quest",
             id = 92507,
             x = 0,
@@ -2053,7 +2053,7 @@ Database:AddChain(Chain.AMorePotentFoe, {
                 1, 2, 
             },
         },
-        { -- The Mark of Sacrifice
+        { 
             type = "quest",
             id = 92508,
             x = -1,
@@ -2061,14 +2061,14 @@ Database:AddChain(Chain.AMorePotentFoe, {
                 2, 
             },
         },
-        { -- One Cruel Implement
+        { 
             type = "quest",
             id = 92509,
             connections = {
                 1, 
             },
         },
-        { -- Dark Infusion
+        { 
             type = "quest",
             id = 92510,
             x = 0,
@@ -2076,7 +2076,7 @@ Database:AddChain(Chain.AMorePotentFoe, {
                 1, 
             },
         },
-        { -- Event Horizon
+        { 
             type = "quest",
             id = 92511,
             x = 0,
@@ -2084,7 +2084,7 @@ Database:AddChain(Chain.AMorePotentFoe, {
                 1, 
             },
         },
-        { -- Devourer
+        { 
             type = "quest",
             id = 92512,
             x = 0,
@@ -2113,11 +2113,11 @@ Database:AddChain(Chain.OtherBoth, {
     expansion = EXPANSION_ID,
     range = LEVEL_RANGE,
     items = {
-        { -- Bloodying the Plain
+        { 
             type = "quest",
             id = 92641,
         },
-        { -- The Last Push
+        { 
             type = "quest",
             id = 95276,
         },
@@ -2205,20 +2205,6 @@ Database:AddCategory(CATEGORY_ID, {
             type = "chain",
             id = Chain.AMorePotentFoe,
         },
---[==[@debug@
-        {
-            type = "chain",
-            id = Chain.OtherAlliance,
-        },
-        {
-            type = "chain",
-            id = Chain.OtherHorde,
-        },
-        {
-            type = "chain",
-            id = Chain.OtherBoth,
-        },
---@end-debug@]==]
     },
 })
 

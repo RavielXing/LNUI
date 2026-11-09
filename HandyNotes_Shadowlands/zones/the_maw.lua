@@ -1,6 +1,3 @@
--------------------------------------------------------------------------------
----------------------------------- NAMESPACE ----------------------------------
--------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local L = ns.locale
@@ -9,6 +6,7 @@ local Map = ns.RiftMap
 local Collectible = ns.node.Collectible
 local NPC = ns.node.NPC
 local Rare = ns.node.Rare
+local RareElite = ns.node.RareElite
 local Treasure = ns.node.Treasure
 
 local Achievement = ns.reward.Achievement
@@ -31,9 +29,6 @@ local NECROLORD = ns.covenants.NEC
 local NIGHTFAE = ns.covenants.FAE
 local VENTHYR = ns.covenants.VEN
 
--------------------------------------------------------------------------------
-------------------------------------- MAP -------------------------------------
--------------------------------------------------------------------------------
 
 local map = Map({id = 1543, phased = false, settings = true})
 
@@ -54,11 +49,10 @@ function map:CanDisplay(node, coord, minimap)
     return Map.CanDisplay(self, node, coord, minimap)
 end
 
-local ext = Map({id = 1822}) -- Extractor's Sanatorium
-local pitu = Map({id = 1820}) -- Pit of Anguish (upper)
-local pitl = Map({id = 1821}) -- Pit of Anguish (lower)
+local ext = Map({id = 1822}) 
+local pitu = Map({id = 1820}) 
+local pitl = Map({id = 1821}) 
 
--- Enabler functions for rewards tied to the Hand of Nilganihmaht mount
 local HasNilg = function()
     return select(11, C_MountJournal.GetMountInfoByID(1503))
 end
@@ -79,14 +73,11 @@ map.nodes[85502900] = ns.node.Node({
     OnClick = function()
         if not InCombatLockdown() then C_Map.OpenWorldMap(1911) end
     end
-}) -- Torghast map
+}) 
 
--------------------------------------------------------------------------------
------------------------------------- INTRO ------------------------------------
--------------------------------------------------------------------------------
 
 local MawIntro = Class('MawIntro', ns.node.Intro, {
-    quest = 62907, -- Eye of the Jailor activation
+    quest = 62907, 
     label = L['return_to_the_maw'],
     note = L['maw_intro_note']
 })
@@ -95,8 +86,8 @@ map.intro = MawIntro({
     rewards = {
         Quest({
             id = {
-                62882, -- Setting the Ground Rules
-                60287 -- Rule 1: Have an Escape Plan
+                62882, 
+                60287 
             }
         })
     }
@@ -104,9 +95,6 @@ map.intro = MawIntro({
 
 map.nodes[80306280] = map.intro
 
--------------------------------------------------------------------------------
------------------------------------- RARES ------------------------------------
--------------------------------------------------------------------------------
 
 map.nodes[25923116] = Rare({
     id = 157964,
@@ -116,32 +104,32 @@ map.nodes[25923116] = Rare({
     rlabel = ns.status.LightBlue('+80 ' .. L['rep']),
     rewards = {
         Achievement({id = 14744, criteria = 49841}),
-        Transmog({item = 186222, slot = L['mail']}) -- Grips of the Coldheart Adjutant
+        Transmog({item = 186222, slot = L['mail']}) 
     }
-}) -- Adjutant Dekaris
+}) 
 
-map.nodes[19324172] = Rare({
+map.nodes[19324172] = RareElite({
     id = 170301,
     quest = 60788,
     noassault = NIGHTFAE,
     note = L['apholeias_note'],
     rlabel = ns.status.LightBlue('+100 ' .. L['rep']),
     rewards = {
-        Achievement({id = 14744, criteria = 49842}), Item({item = 182327}) -- Dominion Etching: Loss
+        Achievement({id = 14744, criteria = 49842}), Item({item = 182327}) 
     }
-}) -- Apholeias, Herald of Loss
+}) 
 
-map.nodes[39014119] = Rare({
+map.nodes[39014119] = RareElite({
     id = 157833,
     quest = 57469,
     noassault = KYRIAN,
     rlabel = ns.status.LightBlue('+100 ' .. L['rep']),
     rewards = {
         Achievement({id = 14744, criteria = 49843}),
-        Transmog({item = 186223, slot = L['mail']}), -- Coif of the Molten Horror
-        Toy({item = 184312}) -- Borr-Geth's Fiery Brimstone
+        Transmog({item = 186223, slot = L['mail']}), 
+        Toy({item = 184312}) 
     }
-}) -- Borr-Geth
+}) 
 
 map.nodes[27731305] = Rare({
     id = 171317,
@@ -149,23 +137,23 @@ map.nodes[27731305] = Rare({
     rlabel = ns.status.LightBlue('+80 ' .. L['rep']),
     rewards = {
         Achievement({id = 14744, criteria = 49844}),
-        Transmog({item = 183887, slot = L['1h_sword']}) -- Suirhtaned, Blade of the Heir
+        Transmog({item = 183887, slot = L['1h_sword']}) 
     },
     pois = {
-        POI({28601930}) -- during venthyr assault, change place to here
+        POI({28601930}) 
     }
-}) -- Conjured Death
+}) 
 
-map.nodes[60964805] = Rare({
+map.nodes[60964805] = RareElite({
     id = 160770,
     quest = 62281,
     note = L['in_cave'],
     rlabel = ns.status.LightBlue('+100 ' .. L['rep']),
     rewards = {
         Achievement({id = 14744, criteria = 49845}),
-        Transmog({item = 186220, slot = L['mail']}) -- Stygian Chestcage
+        Transmog({item = 186220, slot = L['mail']}) 
     }
-}) -- Darithis the Bleak
+}) 
 
 map.nodes[49128175] = Rare({
     id = 158025,
@@ -173,70 +161,70 @@ map.nodes[49128175] = Rare({
     rlabel = ns.status.LightBlue('+80 ' .. L['rep']),
     rewards = {
         Achievement({id = 14744, criteria = 49846}),
-        Transmog({item = 186611, slot = L['leather']}), -- Taraxis Treads
-        Toy({item = 183901}) -- Bonestorm Top
+        Transmog({item = 186611, slot = L['leather']}), 
+        Toy({item = 183901}) 
     }
-}) -- Darklord Taraxis
+}) 
 
-map.nodes[61334129] = Rare({
+map.nodes[61334129] = RareElite({
     id = 179779,
     quest = 64251,
     note = L['deomen_note'],
     rewards = {
         Achievement({id = 15107, criteria = 52286}),
-        Transmog({item = 187385, slot = L['mail']}), -- Vortex Piercing Headgear
-        Transmog({item = 187367, slot = L['1h_sword']}) -- Deomen's Vortex Blade
+        Transmog({item = 187385, slot = L['mail']}), 
+        Transmog({item = 187367, slot = L['1h_sword']}) 
     },
     pois = {
-        POI({63274368}) -- Entrance
+        POI({63274368}) 
     }
-}) -- Deomen the Vortex
+}) 
 
-map.nodes[28086058] = Rare({
+map.nodes[28086058] = RareElite({
     id = 170711,
     quest = 60909,
     noassault = NECROLORD,
     rlabel = ns.status.LightBlue('+100 ' .. L['rep']),
     rewards = {
         Achievement({id = 14744, criteria = 49847}),
-        Transmog({item = 186209, slot = L['cloth']}) -- Blood-Spattered Gloves of Death
+        Transmog({item = 186209, slot = L['cloth']}) 
     }
-}) -- Dolos <Death's Knife>
+}) 
 
-map.nodes[23765341] = Rare({
+map.nodes[23765341] = RareElite({
     id = 170774,
     quest = 60915,
     noassault = NIGHTFAE,
     rlabel = ns.status.LightBlue('+100 ' .. L['rep']),
     rewards = {
         Achievement({id = 14744, criteria = 49848}),
-        Transmog({item = 186563, slot = L['polearm']}) -- Spear of the Impaler
+        Transmog({item = 186563, slot = L['polearm']}) 
     }
-}) -- Eketra <The Impaler>
+}) 
 
-map.nodes[42342108] = Rare({
+map.nodes[42342108] = RareElite({
     id = 169827,
     quest = 60666,
     note = L['ekphoras_note'],
     rlabel = ns.status.LightBlue('+100 ' .. L['rep']),
     rewards = {
-        Achievement({id = 14744, criteria = 49849}), Item({item = 182328}) -- Dominion Etching: Grief
+        Achievement({id = 14744, criteria = 49849}), Item({item = 182328}) 
     }
-}) -- Ekphoras, Herald of Grief
+}) 
 
-map.nodes[19194608] = Rare({ -- was 27584966
+map.nodes[19194608] = Rare({ 
     id = 154330,
     quest = 57509,
     noassault = NIGHTFAE,
     rlabel = ns.status.LightBlue('+80 ' .. L['rep']),
     rewards = {
         Achievement({id = 14744, criteria = 49850}),
-        Transmog({item = 186212, slot = L['cloth']}), -- Eternas' Braided Waistcord
-        Pet({item = 183407, id = 3037}) -- Contained Essence of Dread
+        Transmog({item = 186212, slot = L['cloth']}), 
+        Pet({item = 183407, id = 3037}) 
     }
-}) -- Eternas the Tormentor
+}) 
 
-map.nodes[20586935] = Rare({
+map.nodes[20586935] = RareElite({
     id = 170303,
     quest = 62260,
     note = L['exos_note'],
@@ -244,20 +232,20 @@ map.nodes[20586935] = Rare({
     fgroup = 'nilganihmaht_group',
     rewards = {
         Achievement({id = 14744, criteria = 49851}),
-        Item({item = 183066, quest = 63160}), -- Korrath's Grimoire: Aleketh
-        Item({item = 183067, quest = 63161}), -- Korrath's Grimoire: Belidir
-        Item({item = 183068, quest = 63162}), -- Korrath's Grimoire: Gyadrek
-        Item({item = 186606, bag = true, IsEnabled = NilgEnabled}) -- Nilganihmaht's Signet Ring
+        Item({item = 183066, quest = 63160}), 
+        Item({item = 183067, quest = 63161}), 
+        Item({item = 183068, quest = 63162}), 
+        Item({item = 186606, bag = true, IsEnabled = NilgEnabled}) 
     }
-}) -- Exos, Herald of Domination
+}) 
 
-map.nodes[17714953] = Rare({
+map.nodes[17714953] = RareElite({
     id = 179460,
     quest = 64164,
     note = L['fallen_charger_note'],
     rewards = {
         Achievement({id = 15107, criteria = 52292}),
-        Mount({item = 186659, id = 1502}) -- Fallen Charger's Reins
+        Mount({item = 186659, id = 1502}) 
     },
     pois = {
         Path({
@@ -276,32 +264,32 @@ map.nodes[17714953] = Rare({
             48928415, 55528687
         })
     }
-}) -- Fallen Charger
+}) 
 
-map.nodes[30775000] = Rare({
+map.nodes[30775000] = RareElite({
     id = 175012,
     quest = 62788,
     note = L['ikras_note'],
     rlabel = ns.status.LightBlue('+100 ' .. L['rep']),
     rewards = {
         Achievement({id = 14744, criteria = 50621}),
-        Transmog({item = 186214, slot = L['leather']}) -- Maw Snakeskin Boots
+        Transmog({item = 186214, slot = L['leather']}) 
     }
-}) -- Ikras the Devourer
+}) 
 
-map.nodes[16945102] = Rare({
+map.nodes[16945102] = RareElite({
     id = 162849,
     quest = 60987,
     rlabel = ns.status.LightBlue('+100 ' .. L['rep']),
     rewards = {
         Achievement({id = 14744, criteria = 49852}),
-        Transmog({item = 185892, slot = L['2h_sword']}), -- Stygia-Etched Decapitator
-        Toy({item = 184292}) -- Ancient Elethium Coin
+        Transmog({item = 185892, slot = L['2h_sword']}), 
+        Toy({item = 184292}) 
     },
     pois = {
-        POI({18904410}) -- during nightfae assault, change place to here
+        POI({18904410}) 
     }
-}) -- Morguliax <Lord of Decapitation>
+}) 
 
 map.nodes[45507376] = Rare({
     id = 158278,
@@ -310,9 +298,9 @@ map.nodes[45507376] = Rare({
     rlabel = ns.status.LightBlue('+80 ' .. L['rep']),
     rewards = {
         Achievement({id = 14744, criteria = 49853}),
-        Transmog({item = 186236, slot = L['leather']}) -- Devourer's Shadehide Jerkin
+        Transmog({item = 186236, slot = L['leather']}) 
     }
-}) -- Nascent Devourer
+}) 
 
 map.nodes[48801830] = Rare({
     id = 164064,
@@ -320,9 +308,9 @@ map.nodes[48801830] = Rare({
     rlabel = ns.status.LightBlue('+80 ' .. L['rep']),
     rewards = {
         Achievement({id = 14744, criteria = 49854}),
-        Transmog({item = 186238, slot = L['cloth']}) -- Mantle of the Prime Collector
+        Transmog({item = 186238, slot = L['cloth']}) 
     }
-}) -- Obolos <Prime Adjutant>
+}) 
 
 map.nodes[23692139] = Rare({
     id = 172577,
@@ -331,27 +319,27 @@ map.nodes[23692139] = Rare({
     rlabel = ns.status.LightBlue('+80 ' .. L['rep']),
     rewards = {
         Achievement({id = 14744, criteria = 49855}),
-        Transmog({item = 186211, slot = L['cloth']}), -- Pantaloons of the Condemned Bard
-        Toy({item = 181794}) -- Orophea's Lyre
+        Transmog({item = 186211, slot = L['cloth']}), 
+        Toy({item = 181794}) 
     },
     pois = {
-        POI({26772932}) -- Eurydea's Amulet
+        POI({26772932}) 
     }
-}) -- Orophea
+}) 
 
-map.nodes[32946646] = Rare({
+map.nodes[32946646] = RareElite({
     id = 170634,
     quest = 60884,
     rlabel = ns.status.LightBlue('+100 ' .. L['rep']),
     rewards = {
         Achievement({id = 14744, criteria = 49856}),
-        Item({item = 183066, quest = 63160}), -- Korrath's Grimoire: Aleketh
-        Item({item = 183067, quest = 63161}), -- Korrath's Grimoire: Belidir
-        Item({item = 183068, quest = 63162}), -- Korrath's Grimoire: Gyadrek
-        Transmog({item = 185945, slot = L['staff']}), -- Shadeweaver's Spire
-        Toy({item = 181794}) -- Orophea's Lyre
+        Item({item = 183066, quest = 63160}), 
+        Item({item = 183067, quest = 63161}), 
+        Item({item = 183068, quest = 63162}), 
+        Transmog({item = 185945, slot = L['staff']}), 
+        Toy({item = 181794}) 
     }
-}) -- Shadeweaver Zeris
+}) 
 
 map.nodes[35974156] = Rare({
     id = 166398,
@@ -360,43 +348,43 @@ map.nodes[35974156] = Rare({
     rlabel = ns.status.LightBlue('+80 ' .. L['rep']),
     rewards = {
         Achievement({id = 14744, criteria = 49857}),
-        Transmog({item = 186613, slot = L['mail']}) -- Rhovus' Linked Greaves
+        Transmog({item = 186613, slot = L['mail']}) 
     }
-}) -- Soulforger Rhovus
+}) 
 
-map.nodes[28701204] = Rare({
+map.nodes[28701204] = RareElite({
     id = 170302,
-    quest = 60789, -- 62722?
+    quest = 60789, 
     note = L['talaporas_note'],
     noassault = VENTHYR,
     rlabel = ns.status.LightBlue('+100 ' .. L['rep']),
     rewards = {
         Achievement({id = 14744, criteria = 49858}),
-        Transmog({item = 184107, slot = L['cloak']}), -- Borogove Cloak
-        Item({item = 182326}) -- Dominion Etching: Pain
+        Transmog({item = 184107, slot = L['cloak']}), 
+        Item({item = 182326}) 
     }
-}) -- Talaporas, Herald of Pain
+}) 
 
-map.nodes[27397152] = Rare({
+map.nodes[27397152] = RareElite({
     id = 170731,
     quest = 60914,
     noassault = NECROLORD,
     rlabel = ns.status.LightBlue('+100 ' .. L['rep']),
     rewards = {
         Achievement({id = 14744, criteria = 49859}),
-        Transmog({item = 186234, slot = L['plate']}) -- Girdle of the Death Speaker
+        Transmog({item = 186234, slot = L['plate']}) 
     }
-}) -- Thanassos <Death's Voice>
+}) 
 
-map.nodes[69044897] = Rare({
+map.nodes[69044897] = RareElite({
     id = 179805,
-    quest = 64258, -- 64439?
+    quest = 64258, 
     rewards = {
         Achievement({id = 15107, criteria = 52289}),
-        Transmog({item = 187364, slot = L['1h_sword']}), -- Maldraxxi Traitor's Blade
-        Transmog({item = 187374, slot = L['cloth']}) -- Balthier's Waistcord
+        Transmog({item = 187364, slot = L['1h_sword']}), 
+        Transmog({item = 187374, slot = L['cloth']}) 
     }
-}) -- Traitor Balthier
+}) 
 
 map.nodes[37446212] = Rare({
     id = 172862,
@@ -406,7 +394,7 @@ map.nodes[37446212] = Rare({
     rlabel = ns.status.LightBlue('+80 ' .. L['rep']),
     rewards = {
         Achievement({id = 14744, criteria = 49860}),
-        Transmog({item = 186228, slot = L['plate']}) -- Helm of the Skittish Hero
+        Transmog({item = 186228, slot = L['plate']}) 
     },
     pois = {
         Path({
@@ -414,27 +402,26 @@ map.nodes[37446212] = Rare({
             37346068, 37446212
         })
     }
-}) -- Yero the Skittish
+}) 
 
-map.nodes[66404400] = Rare({
+map.nodes[66404400] = RareElite({
     id = 177444,
     quest = 64152,
     rewards = {
         Achievement({id = 15107, criteria = 52287}),
         Achievement({id = 14943, criteria = 51681}),
-        Transmog({item = 187359, slot = L['shield']}), -- Ylva's Water Dish
-        Transmog({item = 186217, slot = L['leather']}), -- Supple Helhound Leather Pants
-        Transmog({item = 187393, slot = L['plate']}), -- Sterling Hound-Handler's Gauntlets
+        Transmog({item = 187359, slot = L['shield']}), 
+        Transmog({item = 186217, slot = L['leather']}), 
+        Transmog({item = 187393, slot = L['plate']}), 
         Item({
             item = 186970,
             quest = 62683,
             note = '{item:186727}',
             IsEnabled = NilgEnabled
-        }) -- Feeder's Hand and Key / Seal Breaker Key
+        }) 
     }
-}) -- Ylva, Mate of Guarm
+}) 
 
--------------------------------------------------------------------------------
 
 map.nodes[36034433] = Rare({
     id = 179853,
@@ -444,9 +431,9 @@ map.nodes[36034433] = Rare({
     rift = 2,
     rewards = {
         Achievement({id = 15107, criteria = 52297}),
-        Transmog({item = 187361, slot = L['bow']}) -- Rift-Bound Shadow Piercer
+        Transmog({item = 187361, slot = L['bow']}) 
     }
-}) -- Blinding Shadow
+}) 
 
 map.nodes[49307274] = Rare({
     id = 179851,
@@ -456,8 +443,8 @@ map.nodes[49307274] = Rare({
     note = L['rift_rare_only_note'],
     rewards = {
         Achievement({id = 15107, criteria = 52293}),
-        Transmog({item = 187363, slot = L['polearm']}), -- Orguluus' Spear
-        Transmog({item = 187398, slot = L['leather']}) -- Chestguard of the Shadeguard
+        Transmog({item = 187363, slot = L['polearm']}), 
+        Transmog({item = 187398, slot = L['leather']}) 
     },
     rift = 2,
     pois = {
@@ -472,7 +459,7 @@ map.nodes[49307274] = Rare({
             49717414, 49497367, 49307274
         })
     }
-}) -- Guard Orguluus
+}) 
 
 map.nodes[27672526] = Rare({
     id = 179735,
@@ -483,47 +470,40 @@ map.nodes[27672526] = Rare({
     rift = 2,
     rewards = {
         Achievement({id = 15107, criteria = 52284}),
-        Transmog({item = 187360, slot = L['offhand']}), -- Orb of Enveloping Rifts
-        Transmog({item = 187389, slot = L['mail']}), -- Lord of Shade's Binders
-        Toy({item = 187139}), -- Bottled Shade Heart
-        Item({item = 186605, bag = true, IsEnabled = NilgEnabled}) -- Nilganihmaht's Runed Band
+        Transmog({item = 187360, slot = L['offhand']}), 
+        Transmog({item = 187389, slot = L['mail']}), 
+        Toy({item = 187139}), 
+        Item({item = 186605, bag = true, IsEnabled = NilgEnabled}) 
     }
-}) -- Torglluun
+}) 
 
--------------------------------------------------------------------------------
----------------------------------- TREASURES ----------------------------------
--------------------------------------------------------------------------------
 
 map.nodes[69214521] = Treasure({
     quest = 64256,
     rlabel = ns.status.LightBlue(L['plus_research']),
     rewards = {
         Achievement({id = 15099, criteria = 52243}),
-        -- Transmog({item = 187014}), -- Shackler's Spiked Shoulders
-        -- Transmog({item = 187018}), -- Ritualist's Shoulder Scythes
-        -- Transmog({item = 187019}), -- Infiltrator's Shoulderguards
-        Transmog({item = 187026, slot = L['cloak']}), -- Field Warden's Torture Kit
-        Transmog({item = 187240, slot = L['cloak']}) -- Field Warden's Watchful Eye
+        Transmog({item = 187026, slot = L['cloak']}), 
+        Transmog({item = 187240, slot = L['cloak']}) 
     }
-}) -- Helsworn Chest
+}) 
 
 ext.nodes[62263305] = Treasure({
     quest = 64575,
     label = L['hidden_anima_cache'],
     rift = 1,
     parent = map.id
-}) -- Hidden Anima Cache
+}) 
 
 map.nodes[66526129] = Treasure({
     quest = 64261,
     note = L['in_cave'],
     rewards = {
         Achievement({id = 15099, criteria = 52244}),
-        Item({item = 187352, note = L['neck']}) -- Jeweled Heart of Ezekiel
+        Item({item = 187352, note = L['neck']}) 
     }
-}) -- Jeweled Heart
+}) 
 
--------------------------------------------------------------------------------
 
 local Lore = Class('MawLore', Treasure, {
     rlabel = ns.status.LightBlue('+150 ' .. L['rep']),
@@ -541,7 +521,7 @@ ext.nodes[73121659] = Lore({
         Achievement({id = 14761, criteria = 49908}),
         Item({item = 183060, quest = 63157})
     }
-}) -- Box of Torments
+}) 
 
 map.nodes[35764553] = Lore({
     quest = 63163,
@@ -550,7 +530,7 @@ map.nodes[35764553] = Lore({
         Achievement({id = 14761, criteria = 49914}),
         Item({item = 183069, quest = 63163})
     }
-}) -- Tormentor's Notes
+}) 
 
 map.nodes[19363340] = Lore({
     quest = 63159,
@@ -559,11 +539,8 @@ map.nodes[19363340] = Lore({
         Achievement({id = 14761, criteria = 49910}),
         Item({item = 183063, quest = 63159})
     }
-}) -- Words of the Warden
+}) 
 
--------------------------------------------------------------------------------
----------------------------- BONUS OBJECTIVE BOSSES ---------------------------
--------------------------------------------------------------------------------
 
 local BonusBoss = Class('BonusBoss', NPC, {
     icon = 'peg_rd',
@@ -574,12 +551,12 @@ local BonusBoss = Class('BonusBoss', NPC, {
 
 map.nodes[28204450] = BonusBoss({
     id = 169102,
-    quest = 61136, -- 63380
+    quest = 61136, 
     rewards = {
         Achievement({id = 14660, criteria = 49485}),
-        Transmog({item = 186616, slot = L['mail']}) -- Bindings of Screaming Death
+        Transmog({item = 186616, slot = L['mail']}) 
     }
-}) -- Agonix
+}) 
 
 map.nodes[34087453] = BonusBoss({
     id = 170787,
@@ -587,28 +564,28 @@ map.nodes[34087453] = BonusBoss({
     noassault = NECROLORD,
     rewards = {
         Achievement({id = 14660, criteria = 49487}),
-        Transmog({item = 186617, slot = L['plate']}) -- Death's Hammer Stompers
+        Transmog({item = 186617, slot = L['plate']}) 
     }
-}) -- Akros <Death's Hammer>
+}) 
 
 map.nodes[28712513] = BonusBoss({
     id = 168693,
     quest = 61346,
     rewards = {
         Achievement({id = 14660, criteria = 49484}),
-        Item({item = 183070, quest = 63164}), -- Mawsworn Orders
-        Transmog({item = 186618, slot = L['mail']}) -- Willbreaker's Chain
+        Item({item = 183070, quest = 63164}), 
+        Transmog({item = 186618, slot = L['mail']}) 
     }
-}) -- Cyrixia <The Willbreaker>
+}) 
 
 map.nodes[25831479] = BonusBoss({
     id = 162452,
     quest = 59230,
     rewards = {
         Achievement({id = 14660, criteria = 49476}),
-        Transmog({item = 186619, slot = L['plate']}) -- Bloodspattered Shoulders of the Flayer
+        Transmog({item = 186619, slot = L['plate']}) 
     }
-}) -- Dartanos <Flayer of Souls>
+}) 
 
 map.nodes[19205740] = BonusBoss({
     id = 162844,
@@ -616,12 +593,12 @@ map.nodes[19205740] = BonusBoss({
     noassault = NIGHTFAE,
     rewards = {
         Achievement({id = 14660, criteria = 50410}),
-        Item({item = 183066, quest = 63160}), -- Korrath's Grimoire: Aleketh
-        Item({item = 183067, quest = 63161}), -- Korrath's Grimoire: Belidir
-        Item({item = 183068, quest = 63162}), -- Korrath's Grimoire: Gyadrek
-        Transmog({item = 186620, slot = L['leather']}) -- Rezara's Fencing Grips
+        Item({item = 183066, quest = 63160}), 
+        Item({item = 183067, quest = 63161}), 
+        Item({item = 183068, quest = 63162}), 
+        Transmog({item = 186620, slot = L['leather']}) 
     }
-}) -- Dath Rezara <Lord of Blades>
+}) 
 
 map.nodes[31982122] = BonusBoss({
     id = 158314,
@@ -629,18 +606,18 @@ map.nodes[31982122] = BonusBoss({
     note = L['drifting_sorrow_note'],
     rewards = {
         Achievement({id = 14660, criteria = 49475}),
-        Transmog({item = 186622, slot = L['cloth']}) -- Robe of Drifting Sorrow
+        Transmog({item = 186622, slot = L['cloth']}) 
     }
-}) -- Drifting Sorrow
+}) 
 
 map.nodes[60456478] = BonusBoss({
     id = 172523,
     quest = 62209,
     rewards = {
         Achievement({id = 14660, criteria = 49490}),
-        Transmog({item = 186224, slot = L['mail']}) -- Beastwarren Houndmaster's Treads
+        Transmog({item = 186224, slot = L['mail']}) 
     }
-}) -- Houndmaster Vasanok
+}) 
 
 map.nodes[20782968] = BonusBoss({
     id = 162965,
@@ -648,9 +625,9 @@ map.nodes[20782968] = BonusBoss({
     noassault = NIGHTFAE,
     rewards = {
         Achievement({id = 14660, criteria = 49481}),
-        Transmog({item = 186623, slot = L['cloth']}) -- Lost Soul's Mantle
+        Transmog({item = 186623, slot = L['cloth']}) 
     }
-}) -- Huwerath
+}) 
 
 map.nodes[30846866] = BonusBoss({
     id = 170692,
@@ -658,18 +635,18 @@ map.nodes[30846866] = BonusBoss({
     noassault = NECROLORD,
     rewards = {
         Achievement({id = 14660, criteria = 49486}),
-        Transmog({item = 186624, slot = L['cloak']}) -- Death Wing Drape
+        Transmog({item = 186624, slot = L['cloak']}) 
     }
-}) -- Krala <Death's Wings>
+}) 
 
 map.nodes[27311754] = BonusBoss({
     id = 171316,
     quest = 61125,
     rewards = {
         Achievement({id = 14660, criteria = 49488}),
-        Transmog({item = 186625, slot = L['leather']}) -- Hood of Malevolence
+        Transmog({item = 186625, slot = L['leather']}) 
     }
-}) -- Malevolent Stygia
+}) 
 
 map.nodes[38642880] = BonusBoss({
     id = 172207,
@@ -677,41 +654,41 @@ map.nodes[38642880] = BonusBoss({
     rewards = {
         Achievement({id = 14660, criteria = 50408}),
         Achievement({id = 14761, criteria = 49909}),
-        Item({item = 183061, quest = 63158}) -- Wailing Coin
+        Item({item = 183061, quest = 63158}) 
     }
-}) -- Odalrik
+}) 
 
 map.nodes[25364875] = BonusBoss({
     id = 162845,
     quest = 60991,
     rewards = {
         Achievement({id = 14660, criteria = 49480}),
-        Transmog({item = 186626, slot = L['cloth']}) -- Bloodwicking Bands
+        Transmog({item = 186626, slot = L['cloth']}) 
     }
-}) -- Orrholyn <Lord of Bloodletting>
+}) 
 
 map.nodes[22674223] = BonusBoss({
     id = 175821,
-    quest = 63044, -- 63388 ??
+    quest = 63044, 
     noassault = NIGHTFAE,
     note = L['in_cave'],
     rewards = {
         Achievement({id = 14660, criteria = 51058}),
-        Transmog({item = 186627, slot = L['leather']}) -- Belt of Ten Thousand Tails
+        Transmog({item = 186627, slot = L['leather']}) 
     },
     pois = {
-        POI({20813927}) -- Cave entrance
+        POI({20813927}) 
     }
-}) -- Ratgusher
+}) 
 
 map.nodes[26173744] = BonusBoss({
     id = 162829,
     quest = 60992,
     rewards = {
         Achievement({id = 14660, criteria = 49479}),
-        Transmog({item = 186628, slot = L['plate']}) -- Razkazzar's Axe Grippers
+        Transmog({item = 186628, slot = L['plate']}) 
     }
-}) -- Razkazzar <Lord of Axes>
+}) 
 
 map.nodes[55626318] = BonusBoss({
     id = 172521,
@@ -719,12 +696,12 @@ map.nodes[55626318] = BonusBoss({
     note = L['in_cave'] .. ' ' .. L['sanngror_note'],
     rewards = {
         Achievement({id = 14660, criteria = 49489}),
-        Pet({item = 183410, id = 3040}) -- Sharpclaw
+        Pet({item = 183410, id = 3040}) 
     },
     pois = {
-        POI({55806753}) -- Cave entrance
+        POI({55806753}) 
     }
-}) -- Sanngror the Torturer
+}) 
 
 pitu.nodes[41767921] = BonusBoss({
     id = 172524,
@@ -732,13 +709,13 @@ pitu.nodes[41767921] = BonusBoss({
     note = L['in_cave'] .. ' ' .. L['nexus_cave_anguish_upper'],
     rewards = {
         Achievement({id = 14660, criteria = 49491}),
-        Transmog({item = 186240, slot = L['cloak']}) -- Broodmotherhide Cloak
+        Transmog({item = 186240, slot = L['cloak']}) 
     },
     pois = {
-        POI({54407920}) -- Cave entrance
+        POI({54407920}) 
     },
     parent = map.id
-}) -- Skittering Broodmother
+}) 
 
 map.nodes[36253744] = BonusBoss({
     id = 165047,
@@ -746,16 +723,16 @@ map.nodes[36253744] = BonusBoss({
     noassault = KYRIAN,
     rewards = {
         Achievement({id = 14660, criteria = 49482}),
-        Transmog({item = 186630, slot = L['plate']}) -- Spark Deflecting Girdle
+        Transmog({item = 186630, slot = L['plate']}) 
     }
-}) -- Soulsmith Yol-Mattar
+}) 
 
 map.nodes[36844480] = BonusBoss({
     id = 156203,
     quest = 62539,
     noassault = KYRIAN,
     rewards = {Achievement({id = 14660, criteria = 50409})}
-}) -- Stygian Incinerator
+}) 
 
 map.nodes[40705959] = BonusBoss({
     id = 173086,
@@ -764,13 +741,10 @@ map.nodes[40705959] = BonusBoss({
     note = L['valis_note'],
     rewards = {
         Achievement({id = 14660, criteria = 49492}),
-        Transmog({item = 186632, slot = L['leather']}) -- Rune Covered Bindings
+        Transmog({item = 186632, slot = L['leather']}) 
     }
-}) -- Valis the Cruel
+}) 
 
--------------------------------------------------------------------------------
------------------------------- CHAOTIC RIFTSTONES -----------------------------
--------------------------------------------------------------------------------
 
 local Riftstone = Class('Riftstone', ns.node.NPC, {
     id = 174962,
@@ -780,44 +754,39 @@ local Riftstone = Class('Riftstone', ns.node.NPC, {
     note = L['chaotic_riftstone_note']
 })
 
--------------------------------------------------------------------------------
 
 map.nodes[19184778] = Riftstone({
     icon = 'portal_rd',
     fgroup = 'riftstone1',
     pois = {Line({19184778, 25211784})}
-}) -- Tremaculum <=> Crucible
+}) 
 
 map.nodes[25211784] = Riftstone({icon = 'portal_rd', fgroup = 'riftstone1'})
 
--------------------------------------------------------------------------------
 
 map.nodes[23433121] = Riftstone({
     icon = 'portal_bl',
     fgroup = 'riftstone2',
     pois = {Line({23433121, 34804362})}
-}) -- Calcis <=> Cauldron
+}) 
 
 map.nodes[34804362] = Riftstone({icon = 'portal_bl', fgroup = 'riftstone2'})
 
--------------------------------------------------------------------------------
 
 map.nodes[68773673] = Riftstone({
     icon = 'portal_gn',
     fgroup = 'riftstone3',
     pois = {Line({68773673, 33925666})}
-}) -- Desmotaeron <=> Perdition Hold
+}) 
 
 map.nodes[33925666] = Riftstone({icon = 'portal_gn', fgroup = 'riftstone3'})
 
--------------------------------------------------------------------------------
 
 map.nodes[19776617] = Riftstone({
     icon = 'portal_pp',
     pois = {Arrow({19776617, 34794350})}
-}) -- Perdition Hold => Cauldron
+}) 
 
--------------------------------------------------------------------------------
 
 map.nodes[48284145] = NPC({
     group = ns.groups.RIFTSTONE,
@@ -828,16 +797,13 @@ map.nodes[48284145] = NPC({
     requires = ns.requirement.Venari(61600),
     scale = 1.3,
     pois = {
-        Arrow({48284145, 33935677}), -- Perdition Hold
-        Arrow({48284145, 34181473}), -- The Tremaculum
-        Arrow({48284145, 53426364}), -- The Beastwarrens
-        Arrow({48284145, 68883680}) -- Desmotaeron
+        Arrow({48284145, 33935677}), 
+        Arrow({48284145, 34181473}), 
+        Arrow({48284145, 53426364}), 
+        Arrow({48284145, 68883680}) 
     }
 })
 
--------------------------------------------------------------------------------
------------------------------------ GRAPPLES ----------------------------------
--------------------------------------------------------------------------------
 
 local GRAPPLES = {
     17574994, 20753838, 20764394, 21553194, 22014819, 22174389, 22475485,
@@ -847,11 +813,10 @@ local GRAPPLES = {
     30591312, 30942597, 31221584, 31351499, 32194490, 32674369, 32904238,
     33102066, 33374532, 33584024, 34074701, 34463889, 34624440, 36244139,
     36264642, 37844512, 40334904, 41184945, 41304785, 42264174,
-    -- Perdition Hold
     20506783, 22167106, 22237079, 22956723, 23017146, 23076836, 23676572,
     23717533, 24866552, 25456554, 26116811, 26306726, 27896168, 30756551,
     31316530, 31655664, 32056840, 32426772, 33286365, 33295928, 33767056,
-    34237005, 35006680, -- Beast Warrens
+    34237005, 35006680, 
     44996655, 47608194, 48397060, 49377318, 49997460, 50027306, 51427820,
     52177614, 52247887, 52957021, 53157840, 53266871, 53726760, 53917700,
     54486713, 54987622, 55247788
@@ -867,9 +832,6 @@ for _, coord in ipairs(GRAPPLES) do
     })
 end
 
--------------------------------------------------------------------------------
--------------------------------- STYGIAN CACHES -------------------------------
--------------------------------------------------------------------------------
 
 local Cache = Class('Cache', ns.node.Node, {
     group = ns.groups.STYGIAN_CACHES,
@@ -904,15 +866,12 @@ map.nodes[50808390] = Cache()
 map.nodes[56196307] = Cache({
     note = L['in_cave'],
     pois = {
-        POI({55806753}) -- Cave entrance
+        POI({55806753}) 
     }
 })
 map.nodes[61505080] = Cache()
 pitl.nodes[46896760] = Cache({parent = map.id})
 
--------------------------------------------------------------------------------
---------------------------------- STYGIA NEXUS --------------------------------
--------------------------------------------------------------------------------
 
 local Nexus = Class('StygiaNexus', NPC, {
     group = ns.groups.STYGIA_NEXUS,
@@ -920,7 +879,7 @@ local Nexus = Class('StygiaNexus', NPC, {
     id = 177632,
     requires = ns.requirement.Item(184870),
     scale = 1.25,
-    rift = 2 -- can see in both phases
+    rift = 2 
 })
 
 map.nodes[16015170] = Nexus({note = L['nexus_npc_portal']})
@@ -1033,9 +992,6 @@ pitl.nodes[67185536] = Nexus({
     parent = map.id
 })
 
--------------------------------------------------------------------------------
----------------------------- HELGARDE SUPPLY CACHE ----------------------------
--------------------------------------------------------------------------------
 
 local HELGARDE = ns.node.Node({
     quest = 62682,
@@ -1045,7 +1001,7 @@ local HELGARDE = ns.node.Node({
     icon = 'chest_gy',
     scale = 0.8,
     rewards = {
-        Item({item = 186727, quest = 62682}) -- Seal Breaker Key
+        Item({item = 186727, quest = 62682}) 
     }
 })
 
@@ -1082,9 +1038,6 @@ map.nodes[68704260] = HELGARDE
 map.nodes[69204530] = HELGARDE
 map.nodes[71204820] = HELGARDE
 
--------------------------------------------------------------------------------
-------------------------------- MAWSWORN CACHES -------------------------------
--------------------------------------------------------------------------------
 
 local ramp_cache = L['mawsworn_cache_ramparts_note'] .. '\n\n' ..
                        L['mawsworn_cache_quest_note']
@@ -1098,28 +1051,28 @@ local MawswornC = Class('MawswornC', Treasure, {
     assault = NECROLORD,
     rewards = {
         Achievement({id = 15039, criteria = {id = 1, qty = true}}),
-        Item({item = 186573, quest = 63594}) -- Defense Plans
+        Item({item = 186573, quest = 63594}) 
     },
     pois = {
-        POI({37196363}) -- Overcharged Centurion
+        POI({37196363}) 
     }
 })
 
-local MAW_CACHE1 = MawswornC({quest = 64209, icon = 'chest_yw'}) -- object=369141
-local MAW_CACHE2 = MawswornC({quest = 63815, icon = 'chest_pp'}) -- object=368205
+local MAW_CACHE1 = MawswornC({quest = 64209, icon = 'chest_yw'}) 
+local MAW_CACHE2 = MawswornC({quest = 63815, icon = 'chest_pp'}) 
 local MAW_CACHE3 = MawswornC({
     quest = 63816,
     icon = 'chest_nv',
     note = tower_cache
-}) -- object=368206
+}) 
 local MAW_CACHE4 = MawswornC({
     quest = 63817,
     icon = 'chest_gn',
     note = tower_cache
-}) -- object=368207
-local MAW_CACHE5 = MawswornC({quest = 63818, icon = 'chest_pk'}) -- object=368208
-local MAW_CACHE6 = MawswornC({quest = 63825, icon = 'chest_lm'}) -- object=368213
-local MAW_CACHE7 = MawswornC({quest = 63826, icon = 'chest_tl'}) -- object=368214
+}) 
+local MAW_CACHE5 = MawswornC({quest = 63818, icon = 'chest_pk'}) 
+local MAW_CACHE6 = MawswornC({quest = 63825, icon = 'chest_lm'}) 
+local MAW_CACHE7 = MawswornC({quest = 63826, icon = 'chest_tl'}) 
 
 map.nodes[27806170] = MAW_CACHE1
 map.nodes[35126980] = MAW_CACHE1
@@ -1132,9 +1085,6 @@ map.nodes[32756506] = MAW_CACHE6
 map.nodes[32055633] = MAW_CACHE7
 map.nodes[33795741] = MAW_CACHE7
 
--------------------------------------------------------------------------------
------------------------------- RIFT HIDDEN CACHES -----------------------------
--------------------------------------------------------------------------------
 
 local RiftCache = Class('RiftCache', Treasure, {
     label = L['rift_hidden_cache'],
@@ -1143,7 +1093,7 @@ local RiftCache = Class('RiftCache', Treasure, {
     assault = NIGHTFAE,
     rewards = {
         Achievement({id = 15001, criteria = {id = 1, qty = true}}),
-        Transmog({item = 187251}) -- Shaded Skull Shoulderguards
+        Transmog({item = 187251}) 
     }
 })
 
@@ -1168,9 +1118,6 @@ map.nodes[19104620] = RIFT_CACHE6
 map.nodes[20604740] = RIFT_CACHE6
 map.nodes[22624623] = RIFT_CACHE6
 
--------------------------------------------------------------------------------
--------------------------------- ANIMA VESSELS --------------------------------
--------------------------------------------------------------------------------
 
 local Vessel = Class('AnimaVessel', Treasure, {
     label = L['stolen_anima_vessel'],
@@ -1178,79 +1125,73 @@ local Vessel = Class('AnimaVessel', Treasure, {
     group = ns.groups.ANIMA_VESSEL
 })
 
--- In the rift
 local RIFT_VESSEL1 = Vessel({
     icon = 'chest_rd',
     fgroup = 'rv1',
     quest = 64265,
     rift = 1
-}) -- object=369227
+}) 
 local RIFT_VESSEL2 = Vessel({
     icon = 'chest_bl',
     fgroup = 'rv2',
     quest = 64269,
     rift = 1
-}) -- object=369235
+}) 
 local RIFT_VESSEL3 = Vessel({
     icon = 'chest_yw',
     fgroup = 'rv3',
     quest = 64270,
     rift = 1
-}) -- object=369236
--- Necrolord assault
+}) 
 local NEC_VESSEL1 = Vessel({
     icon = 'chest_rd',
     fgroup = 'nv1',
     quest = 64044,
     assault = NECROLORD
-}) -- object=368946
+}) 
 local NEC_VESSEL2 = Vessel({
     icon = 'chest_bl',
     fgroup = 'nv2',
     quest = 64045,
     assault = NECROLORD
-}) -- object=368947
--- Venthyr assault
+}) 
 local VEN_VESSEL1 = Vessel({
     icon = 'chest_rd',
     fgroup = 'vv1',
     quest = 64055,
     assault = VENTHYR
-}) -- object=368948
+}) 
 local VEN_VESSEL2 = Vessel({
     icon = 'chest_bl',
     fgroup = 'vv2',
     quest = 64056,
     assault = VENTHYR
-}) -- object=368949
--- Kyrian assault
+}) 
 local KYR_VESSEL1 = Vessel({
     icon = 'chest_rd',
     fgroup = 'kv1',
     quest = 64057,
     assault = KYRIAN
-}) -- object=368950
+}) 
 local KYR_VESSEL2 = Vessel({
     icon = 'chest_bl',
     fgroup = 'kv2',
     quest = 64058,
     assault = KYRIAN
-}) -- object=368951
--- Night Fae assault
+}) 
 local FAE_VESSEL1 = Vessel({
     icon = 'chest_rd',
     fgroup = 'fv1',
     quest = 64059,
     assault = NIGHTFAE
-}) -- object=368952
+}) 
 local FAE_VESSEL2 = Vessel({
     icon = 'chest_bl',
     fgroup = 'fv2',
     quest = 64060,
     assault = NIGHTFAE
-}) -- object=368953
+}) 
 
--- In the rift
 map.nodes[47437620] = ns.Clone(RIFT_VESSEL1, {note = L['in_cave']})
 map.nodes[47798651] = ns.Clone(RIFT_VESSEL1, {note = L['nexus_cave_roar']})
 map.nodes[51008544] = ns.Clone(RIFT_VESSEL1, {note = L['nexus_cave_howl']})
@@ -1260,7 +1201,6 @@ map.nodes[36264215] = RIFT_VESSEL2
 map.nodes[38474846] = ns.Clone(RIFT_VESSEL2, {note = L['in_cave']})
 map.nodes[44554761] = RIFT_VESSEL2
 map.nodes[27464950] = RIFT_VESSEL3
--- Necrolord Assault
 map.nodes[30555837] = NEC_VESSEL1
 map.nodes[32286588] = NEC_VESSEL1
 map.nodes[34106170] = NEC_VESSEL1
@@ -1268,7 +1208,6 @@ map.nodes[36716805] = NEC_VESSEL1
 map.nodes[25905520] = NEC_VESSEL2
 map.nodes[33707480] = NEC_VESSEL2
 map.nodes[34205988] = NEC_VESSEL2
--- Venthyr Assault
 map.nodes[23431665] = VEN_VESSEL1
 map.nodes[25201250] = VEN_VESSEL1
 map.nodes[27401650] = VEN_VESSEL1
@@ -1277,7 +1216,6 @@ map.nodes[26201960] = VEN_VESSEL2
 map.nodes[29601160] = VEN_VESSEL2
 map.nodes[32701480] = VEN_VESSEL2
 ext.nodes[73685062] = ns.Clone(VEN_VESSEL2, {parent = map.id})
--- Kyrian Assault
 map.nodes[32594092] = KYR_VESSEL1
 map.nodes[32604340] = KYR_VESSEL1
 map.nodes[37504500] = KYR_VESSEL1
@@ -1285,7 +1223,6 @@ map.nodes[34103580] = KYR_VESSEL2
 map.nodes[36604010] = KYR_VESSEL2
 map.nodes[38364869] = KYR_VESSEL2
 map.nodes[45424774] = KYR_VESSEL2
--- Night Fae assault
 map.nodes[19103320] = FAE_VESSEL1
 map.nodes[25303330] = FAE_VESSEL1
 map.nodes[25303820] = FAE_VESSEL1
@@ -1295,9 +1232,6 @@ map.nodes[18604260] = FAE_VESSEL2
 map.nodes[18905030] = FAE_VESSEL2
 map.nodes[22704850] = FAE_VESSEL2
 
--------------------------------------------------------------------------------
---------------------------------- WHO SENT YOU --------------------------------
--------------------------------------------------------------------------------
 
 local Blackguard = Class('MawswornBlackguard', ns.node.Node, {
     group = ns.groups.MAWSWORN_BLACKGUARD,
@@ -1352,9 +1286,6 @@ map.nodes[56805680] = BLACKGUARD
 map.nodes[58605480] = BLACKGUARD
 map.nodes[58606280] = BLACKGUARD
 
--------------------------------------------------------------------------------
--------------------------------- ZOVAAL'S VAULT -------------------------------
--------------------------------------------------------------------------------
 
 local Vault = Class('ZovaalVault', NPC, {
     id = 179883,
@@ -1365,9 +1296,9 @@ local Vault = Class('ZovaalVault', NPC, {
     note = L['zovault_note'],
     rift = 1,
     rewards = {
-        Transmog({item = 187251}), -- Shaded Skull Shoulderguards
-        Toy({item = 187113}), -- Personal Ball and Chain
-        Toy({item = 187416}) -- Jailer's Cage
+        Transmog({item = 187251}), 
+        Toy({item = 187113}), 
+        Toy({item = 187416}) 
     }
 })
 
@@ -1376,37 +1307,34 @@ map.nodes[47257968] = Vault({pois = {Arrow({47257968, 44545150})}})
 map.nodes[62176427] = Vault({pois = {Arrow({62176427, 44545150})}})
 map.nodes[66405820] = Vault({pois = {Arrow({66405820, 44545150})}})
 
--------------------------------------------------------------------------------
------------------------------- COVENANT ASSAULTS ------------------------------
--------------------------------------------------------------------------------
 
 local NECROLORD_ASSAULT_REWARDS = {
-    Achievement({id = 15000, criteria = 51720}), -- United Front
+    Achievement({id = 15000, criteria = 51720}), 
     Spacer(), Achievement({
         id = 15032,
         criteria = {
-            52000, -- Dead On Their Feet
-            52001, -- Here's an Axe, Get to Work!
-            52002, -- You and What Army
-            52003, -- An Embarrassment of Corpses
-            52004, -- Putting a Plan Together
-            52005, -- Centurions March!
-            52006, -- Pulling His Chain
-            52007, -- Splash Damage
-            52008, -- Get to the Point
-            52009 -- Somebody Feed Kevin
+            52000, 
+            52001, 
+            52002, 
+            52003, 
+            52004, 
+            52005, 
+            52006, 
+            52007, 
+            52008, 
+            52009 
         }
-    }), -- Breaking Their Hold
+    }), 
     Spacer(), Achievement({
         id = 15037,
         criteria = {
-            52044, -- Cutter Fin
-            52045, -- Kearnen the Blade
-            52046, -- Winslow Swan
-            52047, -- Boil Master Yetch
-            52048 -- Flytrap
+            52044, 
+            52045, 
+            52046, 
+            52047, 
+            52048 
         }
-    }), -- This Army
+    }), 
     Spacer(), Achievement({
         id = 15039,
         criteria = ({
@@ -1414,41 +1342,41 @@ local NECROLORD_ASSAULT_REWARDS = {
             qty = true,
             suffix = L['necrolord_assault_quantity_note']
         })
-    }), -- Up For Grabs
-    Spacer(), Section('{item:185992}'), Mount({item = 186103, id = 1477}), -- Undying Darkhound
-    Pet({item = 186557, id = 3114}) -- Fodder
+    }), 
+    Spacer(), Section('{item:185992}'), Mount({item = 186103, id = 1477}), 
+    Pet({item = 186557, id = 3114}) 
 }
 
 local VENTHYR_ASSAULT_REWARDS = {
-    Achievement({id = 15000, criteria = 51721}), -- United Front
+    Achievement({id = 15000, criteria = 51721}), 
     Spacer(), Achievement({
         id = 15033,
         criteria = {
-            52017, -- Terrorizing the Tremaculum
-            52018, -- Weapons of the Tremaculum
-            52019, -- That's a Good Trick
-            52020, -- Fangcrack's Fan Club
-            52021, -- A Tea for Every Occasion
-            52022, -- Duelist's Challenge
-            52023, -- If Even One is Worthy
-            52024, -- They Grow Up So Quickly
-            52025, -- The Skyhunt
-            52026 -- Wrath of the Party Hearld
+            52017, 
+            52018, 
+            52019, 
+            52020, 
+            52021, 
+            52022, 
+            52023, 
+            52024, 
+            52025, 
+            52026 
         }
-    }), -- Taking the Tremaculum
+    }), 
     Spacer(), Achievement({
         id = 15042,
         criteria = {
-            52065, -- Simone
-            52066, -- Laurent
-            52067, -- Archivist Fane
-            52068, -- The Countess
-            52069, -- Kael'thas Sunstrider
-            52070, -- Lost Sybille
-            52071, -- Vulca
-            52072 -- Iven
+            52065, 
+            52066, 
+            52067, 
+            52068, 
+            52069, 
+            52070, 
+            52071, 
+            52072 
         }
-    }), -- Tea for the Troubled
+    }), 
     Spacer(), Achievement({
         id = 15043,
         criteria = ({
@@ -1456,12 +1384,12 @@ local VENTHYR_ASSAULT_REWARDS = {
             qty = true,
             suffix = L['venthyr_assault_quantity_note']
         })
-    }), -- Hoarder of Torghast
-    Spacer(), Section('{item:185990}'), Mount({item = 185996, id = 1378}) -- Harvester's Dreadwing
+    }), 
+    Spacer(), Section('{item:185990}'), Mount({item = 185996, id = 1378}) 
 }
 
 local NIGHT_FAE_ASSAULT_REWARDS = {
-    Achievement({id = 15000, criteria = 51722}), -- United Front
+    Achievement({id = 15000, criteria = 51722}), 
     Spacer(), Achievement({
         id = 15001,
         criteria = ({
@@ -1469,40 +1397,40 @@ local NIGHT_FAE_ASSAULT_REWARDS = {
             qty = true,
             suffix = L['night_fae_assault_quantity_note']
         })
-    }), -- Jailer's Personal Stash
+    }), 
     Spacer(), Achievement({
         id = 15036,
         criteria = {
-            52031, -- Clean Out the Crucible
-            52032, -- Looming Darkness
-            52033, -- No Soul Left Behind
-            52034, -- Snail Stomping
-            52035, -- Just Don't Ask Me to Spell It
-            52036, -- Double Dromans
-            52037, -- That's Going to Sting
-            52038, -- The Soul Blade
-            52039, -- A Shady Place
-            52040 -- Heavy Handed Tactics
+            52031, 
+            52032, 
+            52033, 
+            52034, 
+            52035, 
+            52036, 
+            52037, 
+            52038, 
+            52039, 
+            52040 
         }
-    }), -- Rooting Out the Evil
+    }), 
     Spacer(), Achievement({
         id = 15044,
         criteria = {
-            52078, -- Elder Gwenna
-            52079, -- Foreman Thorodir
-            52080, -- Te'zan
-            52081, -- Warden Casad
-            52082, -- Kivarr
-            52083 -- Guardian Kota
+            52078, 
+            52079, 
+            52080, 
+            52081, 
+            52082, 
+            52083 
         }
-    }), -- Krrprripripkraak's Heroes
-    Spacer(), Section('{item:185991}'), Mount({item = 186000, id = 1476}), -- Wild Hunt Legsplitter
-    Pet({item = 186547, id = 3116}), -- Invasive Buzzer
-    Item({item = 185052, quest = 63608, covenant = NIGHTFAE}) -- Hippo Soul
+    }), 
+    Spacer(), Section('{item:185991}'), Mount({item = 186000, id = 1476}), 
+    Pet({item = 186547, id = 3116}), 
+    Item({item = 185052, quest = 63608, covenant = NIGHTFAE}) 
 }
 
 local KYRIAN_ASSAULT_REWARDS = {
-    Achievement({id = 15000, criteria = 51723}), -- United Front
+    Achievement({id = 15000, criteria = 51723}), 
     Spacer(), Achievement({
         id = 15004,
         criteria = ({
@@ -1510,22 +1438,22 @@ local KYRIAN_ASSAULT_REWARDS = {
             qty = true,
             suffix = L['kyrian_assault_quantity_note1']
         })
-    }), -- A Sly Fox
+    }), 
     Spacer(), Achievement({
         id = 15034,
         criteria = {
-            52010, -- Mine's Bigger
-            52011, -- Heart and Soul,
-            52012, -- No One Floats Down Here
-            52013, -- Encouraging Words
-            52014, -- Courage of the Soul
-            52015, -- Saved By The Bells
-            52016, -- United In Pride
-            52041, -- The Ember Count
-            52042, -- Kill The Flame
-            52043 -- The Dreadful Blend
+            52010, 
+            52011, 
+            52012, 
+            52013, 
+            52014, 
+            52015, 
+            52016, 
+            52041, 
+            52042, 
+            52043 
         }
-    }), -- Wings Against the Flames
+    }), 
     Spacer(), Achievement({
         id = 15041,
         criteria = ({
@@ -1533,12 +1461,11 @@ local KYRIAN_ASSAULT_REWARDS = {
             qty = true,
             suffix = L['kyrian_assault_quantity_note2']
         })
-    }), -- The Zovaal Shuffle
-    Spacer(), Section('{item:185993}'), Pet({item = 186546, id = 3103}), -- Copperback Etherwyrm
-    Toy({item = 187185}) -- Vesper of Faith
+    }), 
+    Spacer(), Section('{item:185993}'), Pet({item = 186546, id = 3103}), 
+    Toy({item = 187185}) 
 }
 
--------------------------------------------------------------------------------
 
 local ASSAULTS = {
     [NECROLORD.assault] = NECROLORD_ASSAULT_REWARDS,
@@ -1549,7 +1476,6 @@ local ASSAULTS = {
 
 ns.hooks.legend.Add(nil, ASSAULTS)
 
--------------------------------------------------------------------------------
 
 local Assault = Class('Assault', ns.node.Node, {
     scale = 1.5,
@@ -1589,7 +1515,7 @@ map.nodes[33865473] = Assault({
     assault_quest = NECROLORD.assault,
     note = L['necrolord_assault_note'],
     rewards = NECROLORD_ASSAULT_REWARDS
-}) -- Necrolord Assault
+}) 
 
 map.nodes[29461808] = Assault({
     label = L['venthyr_assault'],
@@ -1597,7 +1523,7 @@ map.nodes[29461808] = Assault({
     assault_quest = VENTHYR.assault,
     note = L['venthyr_assault_note'],
     rewards = VENTHYR_ASSAULT_REWARDS
-}) -- Venthyr Assault
+}) 
 
 map.nodes[22004412] = Assault({
     label = L['night_fae_assault'],
@@ -1605,7 +1531,7 @@ map.nodes[22004412] = Assault({
     assault_quest = NIGHTFAE.assault,
     note = L['night_fae_assault_note'],
     rewards = NIGHT_FAE_ASSAULT_REWARDS
-}) -- Night Fae Assault
+}) 
 
 map.nodes[41134541] = Assault({
     label = L['kyrian_assault'],
@@ -1613,28 +1539,24 @@ map.nodes[41134541] = Assault({
     assault_quest = KYRIAN.assault,
     note = L['kyrian_assault_note'],
     rewards = KYRIAN_ASSAULT_REWARDS
-}) -- Kryian Assault
+}) 
 
--------------------------------------------------------------------------------
---------------------------------- NILGANIHMAHT --------------------------------
--------------------------------------------------------------------------------
 
 local Nilganihmaht = Class('Nilganihmaht', Collectible, {
-    -- quest=64202,
     id = 179572,
     icon = 1391724,
     fgroup = 'nilganihmaht_group',
     rift = 2,
     rewards = {
-        Mount({item = 186713, id = 1503}) -- Hand of Nilganihmaht
+        Mount({item = 186713, id = 1503}) 
     },
     pois = {
-        POI({25603260}), -- Cave entrance
-        Arrow({25503680, 30846063}), -- Stone Ring quest=64197
-        Arrow({25503680, 19213225}), -- Gold Band quest=64199
-        Arrow({25503680, 27672526}), -- Runed Band quest=64198
-        Arrow({25503680, 20586935}), -- Signet Ring quest=64201
-        Arrow({25503680, 66045739}) -- Silver Ring quest=64200
+        POI({25603260}), 
+        Arrow({25503680, 30846063}), 
+        Arrow({25503680, 19213225}), 
+        Arrow({25503680, 27672526}), 
+        Arrow({25503680, 20586935}), 
+        Arrow({25503680, 66045739}) 
     }
 })
 
@@ -1661,7 +1583,6 @@ end
 
 map.nodes[25503680] = Nilganihmaht()
 
--------------------------------------------------------------------------------
 
 local StoneRing = Class('StoneRing', Collectible, {
     item = 186603,
@@ -1670,7 +1591,7 @@ local StoneRing = Class('StoneRing', Collectible, {
     fgroup = 'nilganihmaht_group',
     rewards = {Item({item = 186603, bag = true})},
     IsCompleted = NilgCompleted
-}) -- Nilganihmaht's Stone Ring
+}) 
 
 function StoneRing.getters:note()
     local function status(i, item)
@@ -1695,7 +1616,6 @@ end
 
 map.nodes[30846063] = StoneRing()
 
--------------------------------------------------------------------------------
 
 map.nodes[19213225] = Collectible({
     icon = 1027823,
@@ -1703,34 +1623,32 @@ map.nodes[19213225] = Collectible({
     note = L['nilg_gold_band_note'],
     fgroup = 'nilganihmaht_group',
     rewards = {
-        Item({item = 186608, bag = true}) -- Nilganihmaht's Gold Band
+        Item({item = 186608, bag = true}) 
     },
     pois = {
-        POI({18873798}), -- Starting point
+        POI({18873798}), 
         Path({
             18873798, 17883838, 16763960, 17273816, 16283815, 15373793,
             16063678, 16813555, 17643428, 18473317, 19213225
         })
     },
     IsCompleted = NilgCompleted
-}) -- Nilganihmaht's Gold Band
+}) 
 
--------------------------------------------------------------------------------
 
 local SilverRing = Class('SilverRing', Collectible, {
-    -- quest=64207,
     icon = 1043909,
     item = 186607,
-    requires = ns.requirement.Item(186727, 4), -- Seal Breaker Key
+    requires = ns.requirement.Item(186727, 4), 
     fgroup = 'nilganihmaht_group',
     rewards = {
-        Item({item = 186607, bag = true}) -- Nilganimahts Silver Ring
+        Item({item = 186607, bag = true}) 
     },
     pois = {
-        POI({65646003, quest = 62680}) -- The Harrower's Key Ring
+        POI({65646003, quest = 62680}) 
     },
     IsCompleted = NilgCompleted
-}) -- Nilganimahts Silver Ring
+}) 
 
 function SilverRing.getters:note()
     local function status(i, quest)
@@ -1755,9 +1673,6 @@ end
 
 map.nodes[66045739] = SilverRing()
 
--------------------------------------------------------------------------------
----------------------------------- TORMENTORS ---------------------------------
--------------------------------------------------------------------------------
 
 map.nodes[85375524] = Class('Tormentor', ns.node.Node, {
     label = L['tormentors'],
@@ -1768,54 +1683,54 @@ map.nodes[85375524] = Class('Tormentor', ns.node.Node, {
         Achievement({
             id = 15054,
             criteria = {
-                52104, -- Kazj the Sentinel
-                51644, -- Promathiz
-                52103, -- Sentinel Shakorzeth
-                51661, -- Intercessor Razzra
-                51653, -- Gruukuuek the Elder
-                52102, -- Algel the Haunter
-                51648, -- Malleus Grakizz
-                51654, -- Gralebboih
-                51639, -- The Mass of Souls
-                52105, -- Manifestation of Pain
-                51655, -- Versya the Damned
-                52101, -- Zul'gath the Flayer
-                52106, -- Golmak the Monstrosity
-                51643, -- Sentinel Pyrophus
-                51660 -- Mugrem the Soul Devourer
+                52104, 
+                51644, 
+                52103, 
+                51661, 
+                51653, 
+                52102, 
+                51648, 
+                51654, 
+                51639, 
+                52105, 
+                51655, 
+                52101, 
+                52106, 
+                51643, 
+                51660 
             }
-        }), Transmog({item = 186003, slot = L['bow'], note = '{npc:177981}'}), -- Versya's Stygian Longbow
-        Transmog({item = 186009, slot = L['staff'], note = '{npc:177980}'}), -- Corrupted Elder Branch
-        Transmog({item = 186006, slot = L['2h_axe'], note = '{npc:178882}'}), -- Kazj's Stygian Splitter
-        Transmog({item = 186010, slot = L['1h_mace'], note = '{npc:178002}'}), -- Lost Attendant's Scepter
-        Transmog({item = 186007, slot = L['1h_mace'], note = '{npc:177330}'}), -- Cudgel of the Tin Sentinel
-        Transmog({item = 186004, slot = L['dagger'], note = '{npc:178004}'}), -- Kris of Dark Temptation
-        Transmog({item = 186005, slot = L['dagger'], note = '{npc:178899}'}), -- Stygian Pain Borer
-        Transmog({item = 186012, slot = L['shield'], note = '{npc:177972}'}), -- Inferno Blast Shield
-        Transmog({item = 186239, slot = L['cloak'], note = '{npc:178897}'}), -- Drape of the Phantasm
-        Transmog({item = 186213, slot = L['cloth'], note = '{npc:178899}'}), -- Bindings of Manifest Pain
-        Transmog({item = 186210, slot = L['cloth'], note = '{npc:177427}'}), -- Diabolic Soul Veil
-        Transmog({item = 186241, slot = L['cloth'], note = '{npc:177331}'}), -- Insulated Thermal Leggings
-        Transmog({item = 186208, slot = L['cloth'], note = '{npc:177330}'}), -- Padded Insouls
-        Transmog({item = 186218, slot = L['leather'], note = '{npc:177972}'}), -- Fire-Tempered Armor Cinch
-        Transmog({item = 186237, slot = L['leather'], note = '{npc:177979}'}), -- Gormhide Pauldrons
-        Transmog({item = 186219, slot = L['leather'], note = '{npc:177331}'}), -- Pyrophus' Wrist Ties
-        Transmog({item = 186215, slot = L['leather'], note = '{npc:177427}'}), -- Soul Stranglers
-        Transmog({item = 186225, slot = L['mail'], note = '{npc:178883}'}), -- Shoulder Joint Spindles
-        Transmog({item = 186226, slot = L['mail'], note = '{npc:177980}'}), -- Cinch of Petrified Vines
-        Transmog({item = 186227, slot = L['mail'], note = '{npc:178897}'}), -- Jangling Chain Manacles
-        Transmog({item = 186242, slot = L['mail'], note = '{npc:178886}'}), -- Zul'gath's Chain Coif
-        Transmog({item = 186221, slot = L['mail'], note = '{npc:178898}'}), -- Seared-Link Sabatons
-        Transmog({item = 186231, slot = L['plate'], note = '{npc:178004}'}), -- Gloves of Fervent Intercession
-        Transmog({item = 186229, slot = L['plate'], note = '{npc:178898}'}), -- Lavafused Breastplate
-        Transmog({item = 186235, slot = L['plate'], note = '{npc:178886}'}), -- Shadow-Wreathed Vambraces
-        Transmog({item = 186233, slot = L['plate'], note = '{npc:177981}'}), -- Spaulders of the Skyborn Damned
-        Pet({item = 186449, id = 3117, note = '{npc:177979}'}), -- Amaranthine Stinger
-        Spacer(), ns.reward.Section('{item:185972}'), -- Tormentor's Cache
-        Transmog({item = 186977, slot = L['cloak'], indent = true}), -- Beastcaller's Skull Crescent
-        Transmog({item = 186978, slot = L['cloak'], indent = true}), -- Borrowed Eye Crescent
-        Transmog({item = 186562, slot = L['cloak'], indent = true}), -- Tormentor's Manacled Backplate
-        Mount({item = 185973, id = 1475, indent = true}) -- Chain of Bahmethra
+        }), Transmog({item = 186003, slot = L['bow'], note = '{npc:177981}'}), 
+        Transmog({item = 186009, slot = L['staff'], note = '{npc:177980}'}), 
+        Transmog({item = 186006, slot = L['2h_axe'], note = '{npc:178882}'}), 
+        Transmog({item = 186010, slot = L['1h_mace'], note = '{npc:178002}'}), 
+        Transmog({item = 186007, slot = L['1h_mace'], note = '{npc:177330}'}), 
+        Transmog({item = 186004, slot = L['dagger'], note = '{npc:178004}'}), 
+        Transmog({item = 186005, slot = L['dagger'], note = '{npc:178899}'}), 
+        Transmog({item = 186012, slot = L['shield'], note = '{npc:177972}'}), 
+        Transmog({item = 186239, slot = L['cloak'], note = '{npc:178897}'}), 
+        Transmog({item = 186213, slot = L['cloth'], note = '{npc:178899}'}), 
+        Transmog({item = 186210, slot = L['cloth'], note = '{npc:177427}'}), 
+        Transmog({item = 186241, slot = L['cloth'], note = '{npc:177331}'}), 
+        Transmog({item = 186208, slot = L['cloth'], note = '{npc:177330}'}), 
+        Transmog({item = 186218, slot = L['leather'], note = '{npc:177972}'}), 
+        Transmog({item = 186237, slot = L['leather'], note = '{npc:177979}'}), 
+        Transmog({item = 186219, slot = L['leather'], note = '{npc:177331}'}), 
+        Transmog({item = 186215, slot = L['leather'], note = '{npc:177427}'}), 
+        Transmog({item = 186225, slot = L['mail'], note = '{npc:178883}'}), 
+        Transmog({item = 186226, slot = L['mail'], note = '{npc:177980}'}), 
+        Transmog({item = 186227, slot = L['mail'], note = '{npc:178897}'}), 
+        Transmog({item = 186242, slot = L['mail'], note = '{npc:178886}'}), 
+        Transmog({item = 186221, slot = L['mail'], note = '{npc:178898}'}), 
+        Transmog({item = 186231, slot = L['plate'], note = '{npc:178004}'}), 
+        Transmog({item = 186229, slot = L['plate'], note = '{npc:178898}'}), 
+        Transmog({item = 186235, slot = L['plate'], note = '{npc:178886}'}), 
+        Transmog({item = 186233, slot = L['plate'], note = '{npc:177981}'}), 
+        Pet({item = 186449, id = 3117, note = '{npc:177979}'}), 
+        Spacer(), ns.reward.Section('{item:185972}'), 
+        Transmog({item = 186977, slot = L['cloak'], indent = true}), 
+        Transmog({item = 186978, slot = L['cloak'], indent = true}), 
+        Transmog({item = 186562, slot = L['cloak'], indent = true}), 
+        Mount({item = 185973, id = 1475, indent = true}) 
     },
     getters = {
         rlabel = function(self)
@@ -1826,9 +1741,6 @@ map.nodes[85375524] = Class('Tormentor', ns.node.Node, {
     }
 })()
 
--------------------------------------------------------------------------------
--------------------------------- MISCELLANEOUS --------------------------------
--------------------------------------------------------------------------------
 
 map.nodes[23184238] = Collectible({
     id = 179038,
@@ -1839,12 +1751,12 @@ map.nodes[23184238] = Collectible({
     assault = NIGHTFAE,
     rift = 2,
     rewards = {
-        Pet({item = 186191, id = 3099}) -- Infused Etherwyrm
+        Pet({item = 186191, id = 3099}) 
     },
     pois = {
-        POI({19214376, 19903240, 23604040}) -- Elusive Keybinder
+        POI({19214376, 19903240, 23604040}) 
     }
-}) -- Infused Etherwyrm
+}) 
 
 map.nodes[36506740] = Collectible({
     id = 179008,
@@ -1852,13 +1764,13 @@ map.nodes[36506740] = Collectible({
     quest = {64008, 64009, 64010, 64011, 64013},
     note = L['lilabom_note'],
     rewards = {
-        Pet({item = 186188, id = 3098}) -- Lil'Abom
+        Pet({item = 186188, id = 3098}) 
     },
     pois = {
-        POI({27505670, 30306330, 32215608, quest = 64010}), -- Head
-        POI({39906260, quest = 64011}), -- Torso
-        POI({29376732, quest = 64013}), -- Legs
-        POI({38505850, quest = 64008}), -- Right Hand
+        POI({27505670, 30306330, 32215608, quest = 64010}), 
+        POI({39906260, quest = 64011}), 
+        POI({29376732, quest = 64013}), 
+        POI({38505850, quest = 64008}), 
         Path({
             38505850,
             37855857,
@@ -1867,11 +1779,11 @@ map.nodes[36506740] = Collectible({
             37336038,
             37456122,
             quest = 64008
-        }), -- Right Hand
-        Arrow({37456122, 37806250, quest = 64008}), -- Right Hand
-        POI({33306580, 39286648, quest = 64009}) -- Spare Arm
+        }), 
+        Arrow({37456122, 37806250, quest = 64008}), 
+        POI({33306580, 39286648, quest = 64009}) 
     }
-}) -- Lil'Abom
+}) 
 
 map.nodes[42164448] = Collectible({
     id = 179083,
@@ -1881,36 +1793,36 @@ map.nodes[42164448] = Collectible({
     assault = KYRIAN,
     rewards = {
         Achievement({id = 15004, oneline = true}),
-        Pet({item = 186539, id = 3101}) -- Sly
+        Pet({item = 186539, id = 3101}) 
     },
     pois = {
-        POI({40715157, quest = 64024}), -- assault 1
-        POI({38023973, quest = 64022, questDeps = 64024}), -- assault 2
-        POI({32904417, quest = 64023, questDeps = 64022}) -- assault 3
+        POI({40715157, quest = 64024}), 
+        POI({38023973, quest = 64022, questDeps = 64024}), 
+        POI({32904417, quest = 64023, questDeps = 64022}) 
     }
-}) -- Sly
+}) 
 
 map.nodes[46914169] = NPC({
     id = 162804,
     icon = 3527519,
     note = L['venari_note'],
     rewards = {
-        Achievement({id = 14895, oneline = true}), -- 'Ghast Five
+        Achievement({id = 14895, oneline = true}), 
         Section(C_Map.GetMapInfo(1543).name), Spacer(),
-        Item({item = 184613, quest = 63177, note = L['Apprehensive']}), -- Encased Riftwalker Essence
-        Item({item = 184653, quest = 63217, note = L['Tentative']}), -- Animated Levitating Chain
-        Item({item = 180949, quest = 61600, note = L['Tentative']}), -- Animaflow Stabilizer
-        Item({item = 184605, quest = 63092, note = L['Tentative']}), -- Sigil of the Unseen
-        Item({item = 184588, quest = 63091, note = L['Ambivalent']}), -- Soul-Stabilizing Talisman
-        Item({item = 184870, note = L['Appreciative']}), -- Stygia Dowser
+        Item({item = 184613, quest = 63177, note = L['Apprehensive']}), 
+        Item({item = 184653, quest = 63217, note = L['Tentative']}), 
+        Item({item = 180949, quest = 61600, note = L['Tentative']}), 
+        Item({item = 184605, quest = 63092, note = L['Tentative']}), 
+        Item({item = 184588, quest = 63091, note = L['Ambivalent']}), 
+        Item({item = 184870, note = L['Appreciative']}), 
         Spacer(), Section(L['torghast']), Spacer(),
-        Item({item = 184620, quest_account = 63202, note = L['Apprehensive']}), -- Vessel of Unforunate Spirits
-        Item({item = 184615, quest_account = 63183, note = L['Apprehensive']}), -- Extradimensional Pockets
-        Item({item = 184901, quest_account = 63523, note = L['Apprehensive']}), -- Broker Traversal Enhancer
-        Item({item = 184617, quest_account = 63193, note = L['Tentative']}), -- Bangle of Seniority
-        Item({item = 184621, quest_account = 63204, note = L['Ambivalent']}), -- Ritual Prism of Fortune
-        Item({item = 184618, quest_account = 63200, note = L['Cordial']}), -- Rank Insignia: Acquisitionist
-        Item({item = 184619, quest_account = 63201, note = L['Cordial']}), -- Loupe of Unusual Charm
-        Item({item = 180952, quest_account = 61144, note = L['Appreciative']}) -- Possibility Matrix
+        Item({item = 184620, quest_account = 63202, note = L['Apprehensive']}), 
+        Item({item = 184615, quest_account = 63183, note = L['Apprehensive']}), 
+        Item({item = 184901, quest_account = 63523, note = L['Apprehensive']}), 
+        Item({item = 184617, quest_account = 63193, note = L['Tentative']}), 
+        Item({item = 184621, quest_account = 63204, note = L['Ambivalent']}), 
+        Item({item = 184618, quest_account = 63200, note = L['Cordial']}), 
+        Item({item = 184619, quest_account = 63201, note = L['Cordial']}), 
+        Item({item = 180952, quest_account = 61144, note = L['Appreciative']}) 
     }
-}) -- Ve'nari
+}) 

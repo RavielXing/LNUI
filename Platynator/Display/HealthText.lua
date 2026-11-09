@@ -1,4 +1,3 @@
----@class addonTablePlatynator
 local addonTable = select(2, ...)
 
 local curve = addonTable.Display.Utilities.Get01HiddenCurve()

@@ -6,9 +6,6 @@ function AF.ShowDemo()
         return
     end
 
-    -----------------------------------------------------------------------------
-    --                              headered frame                             --
-    -----------------------------------------------------------------------------
     local demo = AF.CreateHeaderedFrame(AF.UIParent, "AF_DEMO",
         AF.GetIconString("AF", 16) .. AF.GetGradientText("AbstractFramework", "blazing_tangerine", "vivid_raspberry")
         .. " " .. AF.WrapTextInColor(AF.GetAddOnVersion(AF.name) .. " Demo", "white"), 710, 520)
@@ -18,7 +15,6 @@ function AF.ShowDemo()
 
     local moverTestFrames = {}
 
-    -- background
     demo:SetScript("OnShow", function()
         if not DEV_BACKGROUND then
             DEV_BACKGROUND = CreateFrame("Frame", "DEV_BACKGROUND", nil, "BackdropTemplate")
@@ -45,17 +41,12 @@ function AF.ShowDemo()
 
     demo:Show()
 
-    -- netstats
     local ns = AF.CreateNetStatsPane(demo.header, "RIGHT", true, true)
     AF.SetPoint(ns, "RIGHT", demo.header.closeBtn, "LEFT", -5, 0)
 
-    -- fps
     local fps = AF.CreateFPSPane(demo.header, "RIGHT")
     AF.SetPoint(fps, "RIGHT", ns, "LEFT", -230, 0)
 
-    -----------------------------------------------------------------------------
-    --                                 github                                  --
-    -----------------------------------------------------------------------------
     local github = AF.CreateEditBox(demo, nil, 350, 20)
     AF.SetPoint(github, "TOPRIGHT", demo, "BOTTOMRIGHT")
     github:SetBackdropBorderColor(AF.GetColorRGB("accent"))
@@ -64,15 +55,9 @@ function AF.ShowDemo()
     github:SetCursorPosition(0)
 
 
-    -----------------------------------------------------------------------------
-    --                         apply combat protection                         --
-    -----------------------------------------------------------------------------
     AF.ApplyCombatProtectionToFrame(demo)
 
 
-    -----------------------------------------------------------------------------
-    --                                  button                                 --
-    -----------------------------------------------------------------------------
     local b1 = AF.CreateButton(demo, "Button A", "accent", 100, 20)
     AF.SetPoint(b1, "TOPLEFT", 10, -10)
     b1:SetTooltip("Tooltip Title", "This is a tooltip")
@@ -110,9 +95,6 @@ function AF.ShowDemo()
     tipsBtn:SetTips("Tips Button", "This button shows tips when hovered over")
 
 
-    -----------------------------------------------------------------------------
-    --                               check button                              --
-    -----------------------------------------------------------------------------
     local cb1 = AF.CreateCheckButton(demo, "Check boxes")
     AF.SetPoint(cb1, "TOPLEFT", b1, "BOTTOMLEFT", 0, -10)
     AF.SetTooltip(cb1, "TOPLEFT", 0, 2, "Check Button", "The hit rectangle of these check buttons are different")
@@ -127,9 +109,6 @@ function AF.ShowDemo()
     AF.SetPoint(cb3, "TOPLEFT", cb2, "BOTTOMLEFT", 0, -7)
 
 
-    -----------------------------------------------------------------------------
-    --                                 edit box                                --
-    -----------------------------------------------------------------------------
     local eb1 = AF.CreateEditBox(demo, "Edit Box", 200, 20)
     AF.SetPoint(eb1, "TOPLEFT", cb3, "BOTTOMLEFT", 0, -10)
     eb1:SetOnTextChanged(function(text)
@@ -159,30 +138,18 @@ function AF.ShowDemo()
     cb4:SetChecked(true)
 
 
-    -----------------------------------------------------------------------------
-    --                              bordered frame                             --
-    -----------------------------------------------------------------------------
     local bf1 = AF.CreateBorderedFrame(demo, nil, 150, 150, nil, "accent")
     AF.SetPoint(bf1, "TOPLEFT", b3, "BOTTOMLEFT", 0, -10)
 
 
-    -----------------------------------------------------------------------------
-    --                               font string                               --
-    -----------------------------------------------------------------------------
     local fs1 = AF.CreateFontString(bf1, "Bordered Frame", "gray")
     AF.SetPoint(fs1, "TOPLEFT", 5, -5)
 
 
-    -----------------------------------------------------------------------------
-    --                               titled pane                               --
-    -----------------------------------------------------------------------------
     local tp1 = AF.CreateTitledPane(demo, "Titled Pane", 140, 100)
     AF.SetPoint(tp1, "TOPLEFT", bf1, 5, -30)
 
 
-    -----------------------------------------------------------------------------
-    --                               button group                              --
-    -----------------------------------------------------------------------------
     local bf2 = AF.CreateBorderedFrame(demo, nil, 100)
     bf2:SetLabel("Button Group")
     AF.SetPoint(bf2, "TOPLEFT", eb4, "BOTTOMLEFT", 0, -27)
@@ -214,12 +181,8 @@ function AF.ShowDemo()
     end)
 
 
-    -----------------------------------------------------------------------------
-    --                               scroll frame                              --
-    -----------------------------------------------------------------------------
     local sf1 = AF.CreateScrollFrame(demo, nil, 150, 150)
     AF.SetPoint(sf1, "TOPLEFT", bf1, "BOTTOMLEFT", 0, -10)
-    -- AF.SetPoint(sf1, "TOPRIGHT", bf1, "BOTTOMRIGHT", 0, -10)
 
     sf1.tex = AF.CreateGradientTexture(sf1.scrollContent, "VERTICAL", {0.96, 0.26, 0.41, 1}, {0.24, 0.23, 0.57, 1})
     AF.SetPoint(sf1.tex, "TOPLEFT", sf1.scrollContent, 1, -1)
@@ -232,9 +195,6 @@ function AF.ShowDemo()
     sf1:SetContentHeight(20)
 
 
-    -----------------------------------------------------------------------------
-    --                                  switch                                 --
-    -----------------------------------------------------------------------------
     local sw1 = AF.CreateSwitch(demo, 150, 20)
     AF.SetPoint(sw1, "TOPLEFT", sf1, "BOTTOMLEFT", 0, -10)
     sw1:SetLabels({
@@ -270,9 +230,6 @@ function AF.ShowDemo()
     sw1:SetSelectedValue(20)
 
 
-    -----------------------------------------------------------------------------
-    --                                  slider                                 --
-    -----------------------------------------------------------------------------
     local sl1 = AF.CreateSlider(tp1, "Scale", 130, 0.5, 2, 0.01)
     AF.SetPoint(sl1, "TOPLEFT", 5, -40)
     AF.SetTooltip(sl1, "TOPLEFT", 0, 20, "Set scale of AF.UIParent", "If scale is too small, there can be some display issues", "It's highly recommended to do a UI reload after changing scale")
@@ -303,12 +260,12 @@ function AF.ShowDemo()
     AF.SetPoint(sl3, "TOPLEFT", sl2, "BOTTOMLEFT", 45, -30)
     sl3:UpdateWordWrap()
     sl3:SetTooltip("Vertical Slider")
-    sl3:SetValue(0) -- for percentage, set value * 100
+    sl3:SetValue(0) 
     sl3:SetOnValueChanged(function(value)
-        AF.Print("VERTICAL_OnSliderValueChanged:", value) -- for percentage, get value / 100
+        AF.Print("VERTICAL_OnSliderValueChanged:", value) 
     end)
     sl3:SetAfterValueChanged(function(value)
-        AF.Print("VERTICAL_AfterSliderValueChanged:", value) -- for percentage, get value / 100
+        AF.Print("VERTICAL_AfterSliderValueChanged:", value) 
     end)
 
     local sl4 = AF.CreateSlider(tp1, "Font Size", 130, -5, 5, 1)
@@ -319,9 +276,6 @@ function AF.ShowDemo()
     end)
 
 
-    -----------------------------------------------------------------------------
-    --                               scroll list                               --
-    -----------------------------------------------------------------------------
     local slist1 = AF.CreateScrollList(demo, nil, 5, 5, 7, 20, 5)
     AF.SetWidth(slist1, 150)
     AF.SetPoint(slist1, "TOPLEFT", bf1, "TOPRIGHT", 10, 0)
@@ -332,9 +286,6 @@ function AF.ShowDemo()
     slist1:SetWidgets(widgets)
 
 
-    -----------------------------------------------------------------------------
-    --                             cascading menu                              --
-    -----------------------------------------------------------------------------
     local cm = AF.CreateCascadingMenuButton(demo, 150)
     AF.SetPoint(cm, "TOP", b6, 0, -15)
     AF.SetPoint(cm, "LEFT", slist1, "RIGHT", 10, 0)
@@ -431,10 +382,6 @@ function AF.ShowDemo()
         end)
     end
 
-    -----------------------------------------------------------------------------
-    --                                 dropdown                                --
-    -----------------------------------------------------------------------------
-    -- normal dropdown (items <= 10)
     local dd1 = AF.CreateDropdown(demo, 150)
     AF.SetPoint(dd1, "TOPLEFT", cm, "BOTTOMLEFT", 0, -30)
     dd1:SetTooltip("Normal Dropdown 1")
@@ -448,7 +395,6 @@ function AF.ShowDemo()
     end
     dd1:SetItems(items)
 
-    -- normal dropdown (items > 10)
     local dd2 = AF.CreateDropdown(demo, 150)
     AF.SetPoint(dd2, "TOPLEFT", dd1, "BOTTOMLEFT", 0, -30)
     AF.SetTooltip(dd2, "TOPLEFT", 0, 2, "Normal Dropdown 2")
@@ -462,12 +408,10 @@ function AF.ShowDemo()
     end
     dd2:SetItems(items)
 
-    -- empty dropdown
     local dd3 = AF.CreateDropdown(demo, 150)
     AF.SetPoint(dd3, "TOPLEFT", dd2, "BOTTOMLEFT", 0, -30)
     dd3:SetLabel("Empty Dropdown")
 
-    -- disabled dropdown
     local dd4 = AF.CreateDropdown(demo, 150)
     AF.SetPoint(dd4, "TOPLEFT", dd3, "BOTTOMLEFT", 0, -30)
     dd4:SetLabel("Disabled Dropdown")
@@ -475,13 +419,10 @@ function AF.ShowDemo()
     dd4:SetItems({
         {
             ["text"] = "Item 0",
-            -- ["value"] = "item0" -- if value not set, value = text
         }
     })
     dd4:SetSelectedValue("Item 0")
-    -- dd4:SetSelectedValue("item0")
 
-    -- font dropdown
     local dd5 = AF.CreateDropdown(demo, 150, 10)
     AF.SetPoint(dd5, "TOPLEFT", dd4, "BOTTOMLEFT", 0, -30)
     dd5:SetLabel("Font Dropdown")
@@ -500,7 +441,6 @@ function AF.ShowDemo()
         dd5:SetItems(items)
     end
 
-    -- texture dropdown
     local dd6 = AF.CreateDropdown(demo, 150, 10)
     AF.SetPoint(dd6, "TOPLEFT", dd5, "BOTTOMLEFT", 0, -30)
     dd6:SetLabel("Texture Dropdown")
@@ -518,7 +458,6 @@ function AF.ShowDemo()
         dd6:SetItems(items)
     end
 
-    -- vertical mini dropdown
     local dd7 = AF.CreateDropdown(demo, 100, 10, "vertical")
     AF.SetPoint(dd7, "TOPLEFT", dd6, "BOTTOMLEFT", 0, -30)
     dd7:SetTooltip("Mini Dropdown (V)")
@@ -531,7 +470,6 @@ function AF.ShowDemo()
     end
     dd7:SetItems(items)
 
-    -- horizontal mini dropdown
     local dd8 = AF.CreateDropdown(demo, 100, 10, "horizontal")
     AF.SetPoint(dd8, "TOPLEFT", dd7, "BOTTOMLEFT", 0, -30)
     dd8:SetLabel("Mini Dropdown (H)")
@@ -544,9 +482,6 @@ function AF.ShowDemo()
     dd8:SetItems(items)
 
 
-    -----------------------------------------------------------------------------
-    --                              color picker                               --
-    -----------------------------------------------------------------------------
     local cp1 = AF.CreateColorPicker(demo, "Color Picker", true, function(r, g, b, a)
         AF.Print("ColorPicker1_OnChange:", r, g, b, a)
     end, function(r, g, b, a)
@@ -565,9 +500,6 @@ function AF.ShowDemo()
     cp3:SetEnabled(false)
 
 
-    -----------------------------------------------------------------------------
-    --                                 dialog1                                 --
-    -----------------------------------------------------------------------------
     local dialog1Btn = AF.CreateButton(demo, "Dialog1", "accent_hover", 75, 20)
     AF.SetPoint(dialog1Btn, "TOPLEFT", cp3, "BOTTOMLEFT", 0, -10)
     dialog1Btn:SetScript("OnClick", function()
@@ -578,24 +510,17 @@ function AF.ShowDemo()
     end)
 
 
-    -----------------------------------------------------------------------------
-    --                                 dialog2                                 --
-    -----------------------------------------------------------------------------
     local dialog2Btn = AF.CreateButton(demo, "Dialog2", "accent_hover", 75, 20)
     AF.SetPoint(dialog2Btn, "TOPLEFT", dialog1Btn, "TOPRIGHT", -1, 0)
 
-    -- content
     local form = CreateFrame("Frame", nil, demo)
 
-    -- NOTE: use WIDTH for pixel perfect
 
     local dialogEB = AF.CreateEditBox(form, "type somthing", 172, 20)
     AF.SetPoint(dialogEB, "TOPLEFT")
-    -- AF.SetPoint(eb5, "TOPRIGHT")
 
     local dialogDD = AF.CreateDropdown(form, 172)
     AF.SetPoint(dialogDD, "TOPLEFT", dialogEB, "BOTTOMLEFT", 0, -7)
-    -- AF.SetPoint(dd9, "TOPRIGHT", eb5, "BOTTOMRIGHT", 0, -7)
     local items = {}
     for i = 1, 7 do
         tinsert(items, {["text"] = "Item " .. i})
@@ -633,9 +558,6 @@ function AF.ShowDemo()
     end)
 
 
-    -----------------------------------------------------------------------------
-    --                              message dialog                             --
-    -----------------------------------------------------------------------------
     local msgDialogBtn = AF.CreateButton(demo, "MessageDialog", "accent_hover", 150, 20)
     AF.SetPoint(msgDialogBtn, "TOPLEFT", dialog1Btn, "BOTTOMLEFT", 0, -7)
     msgDialogBtn:SetScript("OnClick", function()
@@ -646,9 +568,6 @@ function AF.ShowDemo()
     end)
 
 
-    -----------------------------------------------------------------------------
-    --                              global dialog                              --
-    -----------------------------------------------------------------------------
     local globalDialogBtn = AF.CreateButton(demo, "GlobalDialog", "accent_hover", 150, 20)
     AF.SetPoint(globalDialogBtn, "TOPLEFT", msgDialogBtn, "BOTTOMLEFT", 0, -7)
     globalDialogBtn.count = 0
@@ -666,9 +585,6 @@ function AF.ShowDemo()
     end)
 
 
-    -----------------------------------------------------------------------------
-    --                               scroll text                               --
-    -----------------------------------------------------------------------------
     local bf3 = AF.CreateBorderedFrame(demo, nil, 530, 20)
     AF.SetPoint(bf3, "TOPLEFT", bf2, "BOTTOMLEFT", 0, -10)
 
@@ -678,9 +594,6 @@ function AF.ShowDemo()
     st:SetText("World of Warcraft, often abbreviated as WoW, is a massively multiplayer online roleplaying game (MMORPG) developed by Blizzard Entertainment and released on November 23, 2004, on the 10th anniversary of the Warcraft franchise, three years after its announcement on September 2, 2001. It is the fourth released game set in the Warcraft universe, and takes place four years after the events of Warcraft III: The Frozen Throne.", "gold")
 
 
-    -----------------------------------------------------------------------------
-    --                             animated resize                             --
-    -----------------------------------------------------------------------------
     local b10 = AF.CreateButton(demo, "Animated Resize", "accent_hover", 150, 20)
     AF.SetPoint(b10, "TOPLEFT", bf3, "BOTTOMLEFT", 0, -10)
 
@@ -712,15 +625,12 @@ function AF.ShowDemo()
         end
     end)
 
-    -- both
     local b11 = AF.CreateButton(bf4, "Both+", "hotpink", 100, 20)
     AF.SetPoint(b11, "BOTTOMLEFT", 10, 10)
 
-    -- height
     local b12 = AF.CreateButton(bf4, "Height+", "hotpink", 100, 20)
     AF.SetPoint(b12, "BOTTOMLEFT", b11, "TOPLEFT", 0, -1)
 
-    -- width
     local b13 = AF.CreateButton(bf4, "Width+", "hotpink", 100, 20)
     AF.SetPoint(b13, "BOTTOMLEFT", b12, "TOPLEFT", 0, -1)
 
@@ -795,9 +705,6 @@ function AF.ShowDemo()
     end)
 
 
-    -----------------------------------------------------------------------------
-    --                                status bar                               --
-    -----------------------------------------------------------------------------
     local function OnUpdate(self, elapsed)
         self.elapsed = (self.elapsed or 0) + elapsed
         if self.elapsed >= 0.02 then
@@ -844,9 +751,6 @@ function AF.ShowDemo()
     end)
 
 
-    -----------------------------------------------------------------------------
-    --                                  popups                                 --
-    -----------------------------------------------------------------------------
     local bf5 = AF.CreateBorderedFrame(demo, nil, 370, 20)
     AF.SetPoint(bf5, "BOTTOMLEFT", b10, "BOTTOMRIGHT", 10, 0)
 
@@ -888,9 +792,6 @@ function AF.ShowDemo()
         end
     end)
 
-    -----------------------------------------------------------------------------
-    --                                 calendar                                --
-    -----------------------------------------------------------------------------
     local dw = AF.CreateCalendarButton(demo, 150)
     AF.SetPoint(dw, "TOPLEFT", globalDialogBtn, "BOTTOMLEFT", 0, -7)
     local niceDays = {}
@@ -907,9 +808,6 @@ function AF.ShowDemo()
         AF.Print(dt.year, dt.month, dt.day, dt.timestamp)
     end)
 
-    -----------------------------------------------------------------------------
-    --                                  mover                                  --
-    -----------------------------------------------------------------------------
     local mbf = AF.CreateBorderedFrame(demo, nil, 290, 20)
     AF.SetPoint(mbf, "TOPLEFT", bar3, "TOPRIGHT", 10, 0)
 
@@ -969,23 +867,17 @@ function AF.ShowDemo()
         AF.CreateMover(f, group, "Test Mover " .. id, function(p, x, y) AF.Print("MTF" .. id .. ":", p, x, y) end)
     end
 
-    -- group1
     CreateMoverTestFrame(1, "Test 1", "TOPLEFT")
     CreateMoverTestFrame(2, "Test 1", "LEFT")
-    -- CreateMoverTestFrame(3, "Test 1", "BOTTOMLEFT")
     CreateMoverTestFrame(4, "Test 1", "TOP")
     CreateMoverTestFrame(5, "Test 1", "CENTER")
 
-    -- group2
     CreateMoverTestFrame(6, "Test 2", "TOPRIGHT")
     CreateMoverTestFrame(7, "Test 2", "RIGHT")
     CreateMoverTestFrame(8, "Test 2", "BOTTOM")
     CreateMoverTestFrame(9, "Test 2", "BOTTOMRIGHT")
 
 
-    -----------------------------------------------------------------------------
-    --                                 helptip                                 --
-    -----------------------------------------------------------------------------
     local htBtn = AF.CreateButton(demo, "HelpTip", "gold", nil, 20)
     AF.SetPoint(htBtn, "TOPLEFT", undoBtn, "TOPRIGHT", 5, 0)
     AF.SetPoint(htBtn, "RIGHT", cm)
@@ -1026,7 +918,6 @@ function AF.ShowDemo()
             widget = cm,
             position = "RIGHT",
             text = "Cascading Menu\n(Single HelpTip)",
-            -- glow = true,
             callback = function()
                 AF.Print("HelpTip viewed and closed")
             end
@@ -1034,9 +925,6 @@ function AF.ShowDemo()
         AF.ShowHelpTipGroup(tips)
     end)
 
-    -----------------------------------------------------------------------------
-    --                               drag sorter                               --
-    -----------------------------------------------------------------------------
     local dsbf = AF.CreateBorderedFrame(demo, nil, nil, 20)
     AF.SetPoint(dsbf, "TOPLEFT", mbf, "BOTTOMLEFT", 0, -10)
     AF.SetPoint(dsbf, "RIGHT", demo, -10, 0)

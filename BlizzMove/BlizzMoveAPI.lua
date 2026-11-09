@@ -1,20 +1,17 @@
--- upvalue the globals
 local LibStub = LibStub;
 local pairs = pairs;
 local string_match = string.match;
 
 local name = ... or "BlizzMove";
----@type BlizzMove
-local BlizzMove = LibStub("AceAddon-3.0"):GetAddon(name); ---@diagnostic disable-line: assign-type-mismatch
+local BlizzMove = LibStub("AceAddon-3.0"):GetAddon(name);
 if not BlizzMove then return; end
 
 _G.BlizzMoveAPI = {};
----@class BlizzMoveAPI
 local BlizzMoveAPI = _G.BlizzMoveAPI;
 
 BlizzMoveAPI.Versions = {
     Forever = BlizzMove.Versions.Forever,
-    Standard = BlizzMove.Versions.Standard, -- standard retail
+    Standard = BlizzMove.Versions.Standard,
     Midnight = BlizzMove.Versions.Midnight,
     TWW = BlizzMove.Versions.TWW,
     DF = BlizzMove.Versions.DF,
@@ -27,17 +24,12 @@ BlizzMoveAPI.Versions = {
     Wrath = BlizzMove.Versions.Wrath,
     TBC = BlizzMove.Versions.TBC,
     Vanilla = BlizzMove.Versions.Vanilla,
-    Mainline = BlizzMove.Versions.Mainline, -- fallback for Retail and Forever
-    Classic = BlizzMove.Versions.Classic, -- fallback for non-Retail non-Forever flavors
-    Fallback = BlizzMove.Versions.Fallback, -- fallback when none of the above is matched
+    Mainline = BlizzMove.Versions.Mainline,
+    Classic = BlizzMove.Versions.Classic,
+    Fallback = BlizzMove.Versions.Fallback,
 }
 if table.freeze then table.freeze(BlizzMoveAPI.Versions) end
 
---- @return string rawVersion
---- @return number mayor
---- @return number minor
---- @return number patch
---- @return number versionInt
 function BlizzMoveAPI:GetVersion()
     local rawVersion = BlizzMove.Config.version;
 
@@ -57,7 +49,6 @@ function BlizzMoveAPI:ToggleDebugPrints()
     BlizzMove:Print("Debug prints have been:", (BlizzMove.DB.DebugPrints and "Enabled") or "Disabled");
 end
 
---- @param framesTable BlizzMoveAPI_FrameTable
 function BlizzMoveAPI:RegisterFrames(framesTable)
     for frameName, frameData in pairs(framesTable) do
         if not BlizzMove:ValidateFrame(frameName, frameData) then
@@ -74,7 +65,6 @@ function BlizzMoveAPI:RegisterFrames(framesTable)
     end
 end
 
---- @param addOnFramesTable BlizzMoveAPI_AddonFrameTable
 function BlizzMoveAPI:RegisterAddOnFrames(addOnFramesTable)
     for addOnName, framesTable in pairs(addOnFramesTable) do
         for frameName, frameData in pairs(framesTable) do
@@ -96,13 +86,10 @@ function BlizzMoveAPI:UnregisterFrame(addOnName, frameName, permanent)
     return BlizzMove:UnregisterFrame(addOnName, frameName, permanent);
 end
 
---- @return table<string, string> # Returns a table with the addon name as key and value
 function BlizzMoveAPI:GetRegisteredAddOns()
     return BlizzMove:GetRegisteredAddOns();
 end
 
---- @param addOnName ?string # The name of the addon, defaults to BlizzMove (i.e. framexml frames)
---- @return table<string, string> # Returns a table with the frame name as key and value
 function BlizzMoveAPI:GetRegisteredFrames(addOnName)
     return BlizzMove:GetRegisteredFrames(addOnName);
 end

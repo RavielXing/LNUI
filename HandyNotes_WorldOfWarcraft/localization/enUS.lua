@@ -2,9 +2,6 @@ local ADDON_NAME, ns = ...
 local L = ns.NewLocale('enUS')
 if not L then return end
 
--------------------------------------------------------------------------------
------------------------------------- COMMON -----------------------------------
--------------------------------------------------------------------------------
 
 L['anniversary_note'] = '{note:Only available during the yearly anniversary event!}'
 
@@ -22,9 +19,6 @@ L['lower_floor'] = 'On the lower floor.'
 L['bl_rare_note'] = 'All rares in {location:Blasted Lands} can drop either {item:8244} or {item:10593} which you can exchange for items at {npc:7363}.'
 L['takk_note'] = 'Literally Leaps from Spot to Spot (Counterclockwise)'
 
--------------------------------------------------------------------------------
------------------------------- ZUL'GURUB (10.0.7) -----------------------------
--------------------------------------------------------------------------------
 
 L['zg_unlock_note_01'] = '1. {dot:Blue} Collect the {item:203735} from the ghost-filled room below {npc:52148} in the {location:Altar of Blood}.'
 L['zg_unlock_note_02'] = '2. Defeat at least two bosses so that {npc:52148} can be engaged in combat.\n\n{npc:52059} can drop {item:68824}\n{npc:52151} can drop {item:68823}.'

@@ -124,7 +124,6 @@ do
 			end
 		end
 		
-		-- Reset all bindings set on this predictor
 		ClearOverrideBindings(self)
 	end
 

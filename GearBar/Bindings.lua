@@ -1,10 +1,7 @@
--- 按键绑定初始化
 local function InitBindings()
-    -- 创建绑定分类
     BINDING_HEADER_GEARBAR = "GearBar"
     BINDING_HEADER_GEARBAR_INVENTORYBAR_BUTTON = "装备栏按钮"
     
-    -- 装备栏按钮
     BINDING_NAME_GEARBAR_BUTTON1 = "装备栏按钮 1"
     BINDING_NAME_GEARBAR_BUTTON2 = "装备栏按钮 2"
     BINDING_NAME_GEARBAR_BUTTON3 = "装备栏按钮 3"
@@ -24,7 +21,6 @@ local function InitBindings()
     BINDING_NAME_GEARBAR_BUTTON18 = "装备栏按钮 18"
 end
 
--- 注册到插件加载事件
 local bindingFrame = CreateFrame("Frame")
 bindingFrame:RegisterEvent("ADDON_LOADED")
 bindingFrame:SetScript("OnEvent", function(self, event, addon)

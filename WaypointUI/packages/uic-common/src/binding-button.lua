@@ -15,7 +15,7 @@ local UIDEF = {
     UIBindingButton_Entry       = UICCommonPreload.ATLAS{ inset = 14, left = 799 / 1024, right = 892 / 1024, top = 7 / 512, bottom = 48 / 512 }
 }
 
-do -- Binding Button
+do 
     local TEXT_ALPHA_BOUND = 1
     local TEXT_ALPHA_UNBOUND = 0.5
 

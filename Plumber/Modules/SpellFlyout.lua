@@ -1,4 +1,3 @@
---Unused
 
 local _, addon = ...
 local API = addon.API;
@@ -23,7 +22,7 @@ local function SetupClampedFrame(frame)
 	frame:SetClampRectInsets(-offset, offset, offset, -offset);
 end
 
-do --SpellFlyout Main
+do 
 	SpellFlyout:Hide();
 	SpellFlyout:SetFrameStrata("FULLSCREEN");
 
@@ -119,9 +118,6 @@ do --SpellFlyout Main
 	end
 
 	function SpellFlyout:OnMouseDown(button)
-		--if self.activeAction then
-		--    print(button, self.activeAction)
-		--end
 	end
 
 	function SpellFlyout:Init()
@@ -254,7 +250,6 @@ do --SpellFlyout Main
 	end
 
 	function SpellFlyout:SetOwner(owner)
-		--owner is ActionBarButton
 		self.owner = owner;
 	end
 
@@ -276,7 +271,7 @@ do --SpellFlyout Main
 end
 
 
-do  --Action Bar Addon Supports
+do  
 	local ActionGetter = {};
 
 	local DirectionGetter = {};
@@ -288,7 +283,6 @@ do  --Action Bar Addon Supports
 
 	function SpellFlyout:UpdateCompatibleAddOns()
 		local addons = {
-			--LibActionButton-1.0
 			"ElvUI", "NDui",
 		};
 
@@ -308,7 +302,6 @@ do  --Action Bar Addon Supports
 	SpellFlyout:RegisterEvent("PLAYER_ENTERING_WORLD");
 
 
-	-- ActionGetter
 	function ActionGetter.Blizzard(focus)
 		if focus.action and type(focus.action) == "number" then
 			return focus.action
@@ -327,7 +320,6 @@ do  --Action Bar Addon Supports
 	SpellFlyout.GetActionFromMouseFocus = ActionGetter.LibActionButton;
 
 
-	-- DirectionGetter
 	function DirectionGetter.Blizzard(focus)
 		return focus.bar and focus.bar.flyoutDirection or "UP"
 	end
@@ -364,7 +356,6 @@ do  --Action Bar Addon Supports
 	end
 
 
-	-- ScaleGetter
 	function ScaleGetter.Blizzard(focus)
 		return focus:GetParent():GetScale()
 	end
@@ -372,7 +363,7 @@ do  --Action Bar Addon Supports
 end
 
 
-do  --FlyoutButtonMixin
+do  
 	function FlyoutButtonMixin:OnLoad()
 		local file = "Interface/AddOns/Plumber/Art/Frame/SpellFlyout";
 
@@ -470,7 +461,6 @@ do  --FlyoutButtonMixin
 	end
 
 
-	--Default Actions
 	function FlyoutButtonMixin:SetRandomFavoritePet()
 		self.tooltipMethod = "SetSpellByID";
 		self.id = 243819;
@@ -494,7 +484,7 @@ do  --FlyoutButtonMixin
 			self.id = petGUID;
 			local icon = select(9, C_PetJournal.GetPetInfoByPetID(petGUID));
 			self.Icon:SetTexture(icon);
-		elseif speciesID then   --Summoning not owned pet causes errors
+		elseif speciesID then   
 			local speciesName, icon = C_PetJournal.GetPetInfoBySpeciesID(speciesID);
 			self.tooltipText = speciesName;
 			self.Icon:SetTexture(icon);

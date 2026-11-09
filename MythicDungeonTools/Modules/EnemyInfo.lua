@@ -4,11 +4,6 @@ local UI = MDT.UI
 local Theme, Fonts = UI.Theme, UI.Fonts
 local db
 
--- Enemy info lives in two cards. Hovering an enemy shows the compact hover card beside it. It goes the moment the cursor
--- leaves the enemy, unless Ctrl is held, which keeps it open and on its enemy while the cursor passes over others, so
--- its spells can be hovered and linked. Pinning (its pin button or
--- the right-click menu) opens an expanded pinned card in the same spot, which stays until closed while the map keeps
--- working. Any number of enemies can be pinned at once; each card drags by its title, anywhere on the map.
 
 local DEFAULT_DISPLAY_ID = 39490
 local UNKNOWN_SPELL_ICON = 134400
@@ -17,16 +12,11 @@ local SPELL_ICON_SIZE = 18
 local STATUS_ICON_SIZE = 14
 local TOOLTIP_ICON_SIZE = 12
 local CHARACTERISTIC_ICON_SIZE = 16
----Gap between an enemy and its card.
 local CARD_OFFSET = 30
 local MODEL_ROTATION_SPEED = math.pi / 4
----Pinned card frame levels: the back card's, the gap between cards, which leaves room for a card's own frames, and how
----many front cards stack in order below the dialogs' level 100.
 local PINNED_LEVEL_BASE, PINNED_LEVEL_STEP, PINNED_STACKED = 5, 15, 6
 
----Pin and close buttons in the header; UI.CloseButton is this size.
 local HEADER_BUTTON_SIZE = 24
----Card padding: full at the sides, trimmed at top and bottom, where the header button already leaves room.
 local PAD_X, PAD_Y = "md", "sm"
 
 local LAYOUT = {
@@ -40,8 +30,6 @@ local LAYOUT = {
   },
 }
 
----Icons shown only for enemies that are stealthed or detect stealth. 166057 is spells/eyeblue.blp, the eye the game
----draws above NPCs with stealth detection.
 local STEALTH_FLAGS = {
   { key = "stealth", label = "Enemy Info NPC Stealth", icon = "Interface\\ICONS\\ability_stealth", coords = UI.Icon.ZOOMED_COORDS },
   { key = "stealthDetect", label = "Enemy Info NPC Stealth Detect", icon = 166057 },
@@ -74,7 +62,6 @@ local CHARACTERISTICS = {
   { key = "Mind Soothe", icon = "Interface\\ICONS\\spell_holy_mindsooth" },
 }
 
----Spell flags in display order. devKey toggles the flag on the hovered spell row in dev mode.
 local SPELL_STATUSES = {
   { key = "interruptible", atlas = "icons_16x16_interrupt", label = L["Interruptible"], devKey = "I" },
   { key = "magic", atlas = "icons_16x16_magic", label = L["Magic"], devKey = "M" },
@@ -95,43 +82,13 @@ do
   DEV_HELP = table.concat(lines, "\n")
 end
 
----@class MDT.EnemyInfoSpellItem : MDT.UI.ListItem
----@field spellId number
----@field name string
----@field icon string|number
----@field statuses table[] entries of SPELL_STATUSES set on the spell
----@field font MDT.UI.FontRole the spell name's font
----@field more integer? on the hover card's last row: how many spells it leaves out
----@field moreFont MDT.UI.FontRole?
 
----@class MDT.EnemyCard : Frame
----@field kind "hover"|"pinned"
----@field content MDT.UI.Control
----@field model table
----@field modelHost MDT.UI.Control
----@field modelData table? the enemy data the model shows
----@field blip table? the enemy blip the card shows
----@field enemyIdx integer?
----@field cloneIdx integer?
----@field spells MDT.EnemyInfoSpellItem[]?
----@field dragHandle table? the pinned card's title, which drags it
----@field dragOffsetX number? where the cursor holds the card while it drags, from its top left
----@field dragOffsetY number?
----@field escape table? closes the pinned card on Escape
 
----@type MDT.EnemyCard?
 local hoverCard
----Open pinned cards, the front one last, and closed ones kept for reuse.
----@type MDT.EnemyCard[], MDT.EnemyCard[]
 local pinnedCards, sparePinnedCards = {}, {}
----The enemy the hover card belongs to, and the last enemy the cursor entered while Ctrl kept the card on another one.
 local hoverBlip, heldOverBlip
----Where the hover card last showed and for which enemy, so pinning from the right-click menu opens in the same spot.
 local lastSpot
 
----@param spells table? the enemy's spells by spell id
----@param font MDT.UI.FontRole
----@return MDT.EnemyInfoSpellItem[]
 local function spellItems(spells, font)
   local spellIds = {}
   for spellId in pairs(spells or {}) do spellIds[#spellIds + 1] = spellId end
@@ -139,7 +96,6 @@ local function spellItems(spells, font)
   local items = {}
   for _, spellId in ipairs(spellIds) do
     if not C_Spell.IsSpellDataCached(spellId) then C_Spell.RequestLoadSpellData(spellId) end
-    -- Spells that only exist on beta or PTR have no info on live.
     local info = C_Spell.GetSpellInfo(spellId)
     local statuses, flags = {}, {}
     for _, status in ipairs(SPELL_STATUSES) do
@@ -158,19 +114,12 @@ local function spellItems(spells, font)
   return items
 end
 
----The map reuses its enemy frames whenever it redraws, so a pinned card knows its enemy by enemy and clone index.
----@param blip table
----@return MDT.EnemyCard?
 local function pinnedCardFor(blip)
   for _, card in ipairs(pinnedCards) do
     if card.enemyIdx == blip.enemyIdx and card.cloneIdx == blip.cloneIdx then return card end
   end
 end
 
----What a pinned card's enemy clone fills from: its frame on the map, or the same fields from the dungeon data while
----the clone is on another floor. nil once the clone is gone.
----@param card MDT.EnemyCard
----@return table?
 local function pinnedEnemyBlip(card)
   local data = MDT.dungeonEnemies[db.currentDungeonIdx][card.enemyIdx]
   local clone = data and data.clones[card.cloneIdx]
@@ -180,12 +129,10 @@ local function pinnedEnemyBlip(card)
   return { data = data, clone = clone, enemyIdx = card.enemyIdx, cloneIdx = card.cloneIdx }
 end
 
----@param card MDT.EnemyCard
 local function cardEnemy(card)
   return card.enemyIdx and MDT.dungeonEnemies[db.currentDungeonIdx][card.enemyIdx] or nil
 end
 
----The enemy of the front pinned card.
 function MDT:GetEnemyInfoEnemyIdx()
   local front = pinnedCards[#pinnedCards]
   return front and front.enemyIdx or nil
@@ -225,8 +172,6 @@ local function onDevKey(row, key)
   MDT:UpdateEnemyInfoFrame()
 end
 
----One spell: its icon, its name and its status icons on the right. The hover card's last row also counts the spells
----it leaves out, right after the name.
 local SpellRow = {}
 
 function SpellRow:OnCreate()
@@ -255,8 +200,6 @@ function SpellRow:OnCreate()
   self:EnableKeyboard(false)
 end
 
----The name runs up to the status icons. With a "+N more", the name gives up only the room the count needs, and the
----count follows it.
 function SpellRow:kitLayoutName()
   local name, more, gap = self.kitName, self.kitMore, Theme.Space("xs")
   name:ClearAllPoints()
@@ -270,15 +213,12 @@ function SpellRow:kitLayoutName()
   more:SetWidth(moreWidth)
   local room = self:GetWidth() - SPELL_ICON_SIZE - Theme.Space("sm") - self.kitStatusWidth - moreWidth - Theme.Space("sm")
   local nameWidth = math.ceil(name:GetUnboundedStringWidth())
-  -- Rows are bound before the list places them; OnSizeChanged lays the name out again once the row has a width.
-  -- At least 1: a width of 0 lets the client size the name to its text.
   if self:GetWidth() > 0 then nameWidth = math.max(1, math.min(nameWidth, room)) end
   name:SetWidth(nameWidth)
   more:ClearAllPoints()
   more:SetPoint("LEFT", name, "RIGHT", Theme.Space("sm"), 0)
 end
 
----@param item MDT.EnemyInfoSpellItem
 function SpellRow:Bind(item)
   self.spellId = item.spellId
   UI.Icon.SetZoomed(self.kitIcon, item.icon)
@@ -326,7 +266,6 @@ local function insertSpellLink(item)
   end
 end
 
----@param card MDT.EnemyCard
 local function linkSpells(card)
   local enemy = cardEnemy(card)
   local items = card.spells or {}
@@ -343,14 +282,11 @@ local function setModel(card, data)
   card.modelData = data
   local model = card.model
   if data.displayId then model:SetDisplayInfo(data.displayId) else model:SetCreature(data.id or DEFAULT_DISPLAY_ID) end
-  -- ResetModel comes from the template's mixin, which not every client version has.
   local resetModel = rawget(model, "ResetModel")
   if resetModel then resetModel(model) end
   model:SetPosition(0, 0, 0)
 end
 
----The hover card lists its first spells and counts the rest on the last row; the pinned card scrolls through all of
----them.
 local function spellList(content, card, layout)
   local items = card.spells
   local rows = math.min(#items, layout.spells)
@@ -370,7 +306,6 @@ local function spellList(content, card, layout)
     height = rows * SPELL_ROW_HEIGHT + math.max(0, rows - 1) * gap,
     onHover = function(item, _, row)
       showSpellTooltip(row, item)
-      -- The dev keys edit the enemy of the card the row is in.
       row.card = card
       if card.kind == "pinned" and db.devMode then row:EnableKeyboard(true) end
     end,
@@ -386,12 +321,6 @@ end
 
 local pin
 
----Fills a card for one enemy clone. Both cards put the portrait on the left and the spells on the right. The hover card
----puts health, forces and efficiency above its spells. The pinned card lists health and forces, efficiency, level and
----NPC id under the portrait, lists every spell, shows what the enemy is affected by, dev help and Link Spells, and
----swaps the pin button for a close button.
----@param card MDT.EnemyCard
----@param blip table the enemy's map blip
 local function fill(card, blip)
   db = MDT:GetDB()
   local data, clone = blip.data, blip.clone
@@ -406,7 +335,6 @@ local function fill(card, blip)
   local contentWidth = layout.width - Theme.Space(PAD_X) * 2
   content:SetWidth(contentWidth)
   content:Batch(function()
-    -- G45: Unleashed Imp #2. A long name wraps rather than running under the button.
     local title = L[data.name]
     if clone.g then title = string.format(L["G%d:"], clone.g).." "..title end
     if not data.isBoss then title = title.." #"..blip.cloneIdx end
@@ -454,7 +382,6 @@ local function fill(card, blip)
       local stats = UI.Stack(portrait, { id = "stats", gap = 0 })
       UI.Text(stats, { id = "health", text = L["Health"]..": "..MDT:FormatEnemyHealth(health), font = small, color = "text.muted" })
       UI.Text(stats, { id = "forces", text = L["Enemy Info NPC Enemy Forces"]..": "..forcesText, font = small, color = "text.muted" })
-      -- Stealth icons get a line of their own, as the labelled lines fill the column.
       if #stealthFlags > 0 then stealthIcons(UI.Row(stats, { gap = "xs" })) end
       detail("efficiency", L["Efficiency Score"]..": "..MDT:GetEfficiencyScoreString(count, data.health))
       detail("level", string.format(L["Level %d %s"], data.level, L[data.creatureType]))
@@ -502,7 +429,6 @@ local function fill(card, blip)
     local actions = UI.Row(content, { align = "end" })
     UI.Button(actions, { id = "linkSpells", text = L["Link Spells"], onClick = function() linkSpells(card) end })
   end)
-  -- The model is the card's own frame; it sits on the placeholder the layout just placed.
   local model = card.model
   model:ClearAllPoints()
   model:SetPoint("TOPLEFT", card.modelHost, "TOPLEFT", 1, -1)
@@ -510,8 +436,6 @@ local function fill(card, blip)
   model:SetFrameLevel(card.modelHost:GetFrameLevel() + 2)
   setModel(card, data)
   if pinned then
-    -- The kit frames in the card take the mouse, so the card itself never sees a drag that starts on them. A handle
-    -- over the title, above them, drags it instead, like a dialog's title bar.
     local header, name = content:Find("header"), content:Find("name")
     local handle = card.dragHandle
     handle:ClearAllPoints()
@@ -522,13 +446,11 @@ local function fill(card, blip)
   end
 end
 
----Gives a card a position before it is filled, so its spell list measures a real view.
 local function anchorAt(card, blip)
   card:ClearAllPoints()
   card:SetPoint("TOPLEFT", blip, "BOTTOMRIGHT", CARD_OFFSET, 0)
 end
 
----Beside the enemy like the old tooltip: below and right of it, flipped up or left at the window's edges.
 local function placeBeside(card, blip)
   local main = MDT.main_frame
   card:ClearAllPoints()
@@ -550,8 +472,6 @@ end
 
 local showHover
 
----While the hover card shows: it stays while Ctrl is held or the cursor is on its enemy or the card. Releasing Ctrl
----over another enemy moves the card to that enemy.
 local function watchHover(card)
   if IsControlKeyDown() then return end
   local waiting = heldOverBlip
@@ -561,8 +481,6 @@ local function watchHover(card)
   hideHover()
 end
 
----Puts a card's top left at left, top (in its own units), moved only as far as it must to stay on the map. It is
----anchored to the map's frame, so panning or zooming the map leaves it in place.
 local function placeOnMap(card, left, top)
   local canvas = MDT.main_frame.scrollFrame
   local ratio = canvas:GetEffectiveScale() / card:GetEffectiveScale()
@@ -588,8 +506,6 @@ local function followCursor(card)
   placeOnMap(card, x / scale - card.dragOffsetX, y / scale - card.dragOffsetY)
 end
 
----Stacks the pinned cards in their order, the front one on top. They share the DIALOG strata with MDT's dialogs, which
----start at level 100, so only the front few get levels of their own and the rest share the lowest.
 local function stackPinned()
   local count = #pinnedCards
   for i, card in ipairs(pinnedCards) do
@@ -597,8 +513,6 @@ local function stackPinned()
   end
 end
 
----Puts a pinned card in front of the others, and first in line for Escape.
----@param card MDT.EnemyCard
 local function bringToFront(card)
   for i = #pinnedCards, 1, -1 do
     if pinnedCards[i] == card then table.remove(pinnedCards, i) end
@@ -608,7 +522,6 @@ local function bringToFront(card)
   UI.Escape.Push(card.escape)
 end
 
----Whether the frame the cursor is on belongs to a card, so a click that lands on a dialog above it does not count.
 local function holdsMouseFocus(card)
   for _, focus in ipairs(GetMouseFoci()) do
     local frame = focus
@@ -620,17 +533,10 @@ local function holdsMouseFocus(card)
   return false
 end
 
----Kit controls that only lay out or show text. Every kit control takes the mouse, so a press on them never reaches the
----card; the card drags from them instead. Anything else, buttons, the spell list or the model, keeps its own handling.
 local DRAG_THROUGH = { Stack = true, Row = true, Text = true, Heading = true }
----How far the cursor moves with the button down before a press on a card's text becomes a drag, in screen pixels.
 local DRAG_THRESHOLD = 4
 
----The pinned card a press at the cursor drags from its content: the cursor is on the card's layout or text only. A press
----on the card itself or its title drags through their own scripts.
----@return MDT.EnemyCard?
 local function cardUnderContentPress()
-  ---@type table? kit controls carry their class in .kit
   local frame = GetMouseFoci()[1]
   if not (frame and frame.kit and DRAG_THROUGH[frame.kit.name]) then return nil end
   while frame do
@@ -644,7 +550,6 @@ end
 
 local startDrag
 
----Drags the card once the cursor moves far enough with the button still down; a press released before that is a click.
 local function watchPress(card)
   local x, y = GetCursorPosition()
   UI.Script(card, "OnUpdate", function()
@@ -654,8 +559,6 @@ local function watchPress(card)
   end)
 end
 
----A click on a pinned card behind another brings it to the front, and a press on its layout or text can drag it. The
----kit frames in a card take its clicks, so the card watches every click instead of its own.
 local frontWatcher = CreateFrame("Frame")
 UI.Script(frontWatcher, "OnEvent", function(_, _, button)
   local pressed = button == "LeftButton" and cardUnderContentPress()
@@ -669,11 +572,6 @@ UI.Script(frontWatcher, "OnEvent", function(_, _, button)
   end
 end)
 
----Drags a card with the cursor until the button is released, in front of the others. StartMoving can only keep a frame
----on the screen, not on the map.
----@param card MDT.EnemyCard
----@param x number? where the press began, in screen pixels; the card keeps its place under it. The cursor by default.
----@param y number?
 startDrag = function(card, x, y)
   bringToFront(card)
   if not x then x, y = GetCursorPosition() end
@@ -682,10 +580,8 @@ startDrag = function(card, x, y)
   UI.Script(card, "OnUpdate", followCursor)
 end
 
----@param kind "hover"|"pinned"
----@return MDT.EnemyCard
 local function createCard(kind)
-  local card = CreateFrame("Frame", nil, MDT.main_frame) --[[@as MDT.EnemyCard]]
+  local card = CreateFrame("Frame", nil, MDT.main_frame)
   card.kind = kind
   card:SetClampedToScreen(true)
   card:EnableMouse(true)
@@ -703,15 +599,12 @@ local function createCard(kind)
     UI.Script(card.model, "OnEnter", nil)
     card.dragHandle = CreateFrame("Frame", nil, card)
     card.dragHandle:EnableMouse(true)
-    -- The card's own padding drags it too.
     for _, frame in ipairs({ card, card.dragHandle }) do
       frame:RegisterForDrag("LeftButton")
       UI.Script(frame, "OnDragStart", function() startDrag(card) end)
       UI.Script(frame, "OnDragStop", function() stopDrag(card) end)
     end
     card.escape = { close = function() card:Hide() end }
-    -- Every way a pinned card goes, its close button, Escape or the window closing, ends here. Hiding it again keeps it
-    -- closed when it went with the window.
     UI.Script(card, "OnHide", function()
       card:Hide()
       stopDrag(card)
@@ -735,7 +628,6 @@ local function createCard(kind)
     end)
     UI.Script(card, "OnUpdate", watchHover)
   end
-  -- A model set while its frame has never been drawn can stay blank, so it is set again once the card shows.
   UI.HookScript(card.model, "OnShow", function() if card.modelData then setModel(card, card.modelData) end end)
   card:Hide()
   return card
@@ -743,16 +635,12 @@ end
 
 local watchingMapSize = false
 
----Opens a pinned card for an enemy where its hover card was, or beside the enemy. An enemy that is already pinned
----brings its card to the front instead.
----@param blip table
 pin = function(blip)
   hideHover()
   local card = pinnedCardFor(blip)
   if card then return bringToFront(card) end
   if not watchingMapSize then
     watchingMapSize = true
-    -- Keeps the pinned cards on the map when the window changes size.
     UI.HookScript(MDT.main_frame.scrollFrame, "OnSizeChanged", function()
       for _, pinned in ipairs(pinnedCards) do keepOnMap(pinned) end
     end)
@@ -762,7 +650,6 @@ pin = function(blip)
   anchorAt(card, blip)
   fill(card, blip)
   if spot then
-    -- Grows down from the hover card's top left.
     placeOnMap(card, spot.left, spot.top)
   else
     placeBeside(card, blip)
@@ -773,8 +660,6 @@ pin = function(blip)
   frontWatcher:RegisterEvent("GLOBAL_MOUSE_DOWN")
 end
 
----@param blip table
----@param place fun(card: MDT.EnemyCard, blip: table)? where the card goes; beside the enemy by default
 showHover = function(blip, place)
   hoverCard = hoverCard or createCard("hover")
   hoverBlip, heldOverBlip = blip, nil
@@ -785,11 +670,6 @@ showHover = function(blip, place)
   hoverCard:Show()
 end
 
----Shows the hover card for an enemy portrait in a pull row, beside the row like the pull's card. The portrait stands in
----for the enemy on the map: the card stays while the cursor is on it.
----@param portraitFrame table the portrait in the row
----@param portrait MDT.SidebarPortrait
----@param row table
 function MDT:ShowEnemyCardBesideRow(portraitFrame, portrait, row)
   db = MDT:GetDB()
   local data = MDT.dungeonEnemies[db.currentDungeonIdx][portrait.enemyIdx]
@@ -800,10 +680,6 @@ function MDT:ShowEnemyCardBesideRow(portraitFrame, portrait, row)
   showHover(portraitFrame, function(card) MDT:PlaceBesidePullRow(card, row) end)
 end
 
----Called by enemy blips on enter and leave. Entering shows the hover card for that enemy right away, unless Ctrl holds
----the card on another enemy; leaving lets the card's own watch hide it once the cursor is off the enemy.
----@param blip table
----@param shown boolean
 function MDT:DisplayBlipTooltip(blip, shown)
   if not shown or MDT:IsPullLabelHovered() or MDT:IsEnemyDragging() then return end
   if pinnedCardFor(blip) then return end
@@ -814,36 +690,27 @@ function MDT:DisplayBlipTooltip(blip, shown)
   showHover(blip)
 end
 
----Pins the enemy info card for a blip. The right-click menu and the dev panel open it through here.
----@param blip table
 function MDT:ShowEnemyInfoFrame(blip)
   pin(blip)
 end
 
----Hides the enemy hover card; pinned cards stay.
 function MDT:HideEnemyHoverCard()
   hideHover()
 end
 
----Whether the enemy hover card is open.
----@return boolean
 function MDT:IsEnemyHoverCardShown()
   return hoverCard ~= nil and hoverCard:IsShown()
 end
 
----What the open enemy hover card belongs to: an enemy on the map or a portrait in a pull row.
----@return table?
 function MDT:GetEnemyHoverCardOwner()
   return MDT:IsEnemyHoverCardShown() and hoverBlip or nil
 end
 
----Closes the hover card and every pinned card.
 function MDT:CloseEnemyInfo()
   hideHover()
   for i = #pinnedCards, 1, -1 do pinnedCards[i]:Hide() end
 end
 
----Refills the pinned cards after dev edits or map changes, and closes those whose enemy clone is gone.
 function MDT:UpdateEnemyInfoFrame()
   for i = #pinnedCards, 1, -1 do
     local card = pinnedCards[i]
@@ -857,22 +724,16 @@ function MDT:UpdateEnemyInfoFrame()
   end
 end
 
----Refreshes health and forces after the key level changed.
 function MDT:UpdateEnemyInfoData()
   MDT:UpdateEnemyInfoFrame()
   if hoverCard and hoverCard:IsShown() and hoverBlip then fill(hoverCard, hoverBlip) end
 end
 
----Test and dev access to the cards.
----@param kind "hover"|"pinned"
----@return MDT.EnemyCard?
 function MDT:GetEnemyInfoCard(kind)
   if kind == "pinned" then return pinnedCards[#pinnedCards] end
   return hoverCard
 end
 
----Test access to the open pinned cards, the front one last.
----@return MDT.EnemyCard[]
 function MDT:GetEnemyInfoPinnedCards()
   return { unpack(pinnedCards) }
 end

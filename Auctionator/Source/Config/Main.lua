@@ -217,7 +217,6 @@ function Auctionator.Config.InitializeCharacterConfig()
 end
 
 function Auctionator.Config.Get(name)
-  -- This is ONLY if a config is asked for before variables are loaded
   if AUCTIONATOR_CONFIG == nil then
     return Auctionator.Config.Defaults[name]
   elseif AUCTIONATOR_CHARACTER_CONFIG ~= nil then

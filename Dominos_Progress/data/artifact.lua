@@ -34,5 +34,4 @@ function ArtifactPower:IsActive()
     return HasArtifactEquipped() and not (C_ArtifactUI.IsEquippedArtifactMaxed() or IsEquippedArtifactDisabled())
 end
 
--- register this as a possible progress bar mode
 Addon.dataProviders['artifact'] = ArtifactPower

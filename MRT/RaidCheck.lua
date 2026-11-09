@@ -17,11 +17,10 @@ local module = ExRT:New("RaidCheck",ExRT.L.raidcheck)
 local ELib,L = ExRT.lib,ExRT.L
 
 module.db.tableFood = not ExRT.isClassic and {
---Haste		Mastery		Crit		Versa		Int		Str 		Agi		Stam		Stam		Special
 						[185736]=5,
 [257413]=5,	[257418]=5,	[257408]=5,	[257422]=5,	[259449]=10,	[259452]=10,	[259448]=10,	[259453]=10,	[288074]=5,
 [257415]=10,	[257420]=10,	[257410]=10,	[257424]=10,	[259455]=14,	[259456]=14,	[259454]=14,	[259457]=10,	[288075]=10,
-								[290468]=10,	[290469]=10,	[290467]=10,	--85 actually
+								[290468]=10,	[290469]=10,	[290467]=10,	
 								[285719]=5,	[285720]=5,	[285721]=5,	[288074]=5,	[288075]=10,	[286171]=10,
 								[297117]=14,	[297118]=14,	[297116]=14,
 [297034]=14,	[297035]=14,	[297039]=14,	[297037]=14,							[297119]=14,	[297040]=14,
@@ -31,7 +30,6 @@ module.db.tableFood = not ExRT.isClassic and {
 	[18222]=true,
 	[18125]=true,	[18141]=true,
 
-	--tbc
 	[33257]=true,	[33257]=true,	[35272]=true,	[45245]=true,	[33254]=true,	[33254]=true,	[35272]=true,	[33254]=true,	[33268]=true,
 	[33263]=true,	[33263]=true,	[33263]=true,	[33259]=true,	[33261]=true,	[33261]=true,	[33256]=true,	[43764]=true,	[43722]=true,	[33265]=true,	[45619]=true,
 
@@ -39,22 +37,19 @@ module.db.tableFood = not ExRT.isClassic and {
 	[44100]=true,	[43771]=true,	[33272]=true,	[19705]=true,	[19710]=true,	[19706]=true,	[19708]=true,	[46899]=true,	[19709]=true,
 	[25941]=true,	[40323]=true,	[42293]=true,	[25694]=true,	[19711]=true,	[24870]=true,
 
-	--wotlk
 	[57367]=true,	[57327]=true,	[57294]=true,	[57360]=true,	[57291]=true,	[57327]=true,	[57332]=true,	[57356]=true,
 	[57325]=true,	[57358]=true,	[57325]=true,	[57365]=true,	[57329]=true,	[57332]=true,	[57329]=true,	[57334]=true,
 	[57371]=true,	[57360]=true,	[57079]=true,	[57097]=true,	[57334]=true,	[57139]=true,	[57286]=true,	[57100]=true,
 	[57102]=true,	[57288]=true,	[53284]=true,	[57111]=true,	[57286]=true,	[57107]=true,	[57288]=true,
 
 
-	--cata
 	[95879]=true,	[91338]=true,	[87635]=true,	[87552]=true,	[87549]=true,	[87556]=true,	[87564]=true,	[87554]=true,	[87562]=true,	
 	[87550]=true,	[87699]=true,	[87548]=true,	[87551]=true,	[87561]=true,	[87563]=true,	[87634]=true,	[87555]=true,	[87557]=true,	
 	[87558]=true,	[87559]=true,	[87697]=true,	[87560]=true,	[100368]=true,	[100373]=true,	[100375]=true,	[100377]=true,	[87565]=true,	
 	[87546]=true,	[87547]=true,	[87545]=true,
 
-	--mop
 	[104283]=true,	[104280]=true,	[104277]=true,	[104275]=true,	[104272]=true,
-	[146808]=true,	[146807]=true,	[146806]=true,	[146805]=true,	[146804]=true,	[146809]=true,--5.4 food
+	[146808]=true,	[146807]=true,	[146806]=true,	[146805]=true,	[146804]=true,	[146809]=true,
 	[104282]=true,	[104279]=true,	[104276]=true,	[104274]=true,	[104271]=true,
 	[104281]=true,	[104278]=true,	[104264]=true,	[104273]=true,	[104267]=true,
 
@@ -62,7 +57,7 @@ module.db.tableFood = not ExRT.isClassic and {
 module.db.StaminaFood = {[201638]=true,[259457]=true,[288075]=true,[288074]=true,[297119]=true,[297040]=true,}
 
 module.db.tableFood_headers = ExRT.isClassic and {0,375} or {0,5,10,14}
-module.db.tableFlask = not ExRT.isClassic and {	--overwritten later on for retail
+module.db.tableFlask = not ExRT.isClassic and {	
 	[1236763]=90,	[1239355]=90,	[1235057]=90,	[1239755]=90,	[1236767]=90,
 	[1235111]=90,	[1235110]=90,	[1235108]=90,
 
@@ -84,7 +79,6 @@ module.db.tableFlask = not ExRT.isClassic and {	--overwritten later on for retai
 	[17545]=true,	[17537]=true,
 	[11334]=true,
 
-	--tbc
 	[28518]=true,	[28540]=true,	[28520]=true,	[28521]=true,	[28519]=true,	[42735]=true,
 	[41609]=true,	[46837]=true,	[41608]=true,	[46839]=true,	[41610]=true,	[41611]=true,
 	[40572]=true,	[40576]=true,	[40567]=true,	[40568]=true,	[40573]=true,	[40575]=true,
@@ -94,89 +88,85 @@ module.db.tableFlask = not ExRT.isClassic and {	--overwritten later on for retai
 	[11406]=true,	[28496]=true,	[28489]=true,	[28515]=true,	[38910]=true,	[38927]=true,	[28511]=true,
 	[28537]=true,	[28513]=true,	[28512]=true,	[28536]=true,	[28538]=true,
 
-	--wotlk
 	[53760]=true,	[53755]=true,	[67019]=true,	[53758]=true,	[54212]=true,	[62380]=true,	[53752]=true,	[53760]=true,	
 	[53755]=true,	[53758]=true,	[54212]=true,	
 	[28497]=true,	[33721]=true,	[60347]=true,	[53749]=true,	[60346]=true,	[53746]=true,	[60345]=true,	[53764]=true,
 	[53748]=true,	[60344]=true,	[60341]=true,	[53763]=true,	[53751]=true,	[60340]=true,	[53747]=true,	[60343]=true,
 	[63729]=true,	
 
-	--cata
 	[79631]=true,	[109933]=true,	[79477]=true,	[79635]=true,	[79480]=true,	[79468]=true,	[79481]=true,	[79632]=true,	
 	[79474]=true,	[91722]=true,	[80532]=true,
 	[79471]=true,	[79470]=true,	[79472]=true,	[92731]=true,	[79469]=true,	[92729]=true,	[94160]=true,	[92730]=true,	
 	[92725]=true,
 
-	--sod
 	[1213886]=true,	[1213892]=true,	[1213901]=true,	[1213897]=true,
 	[1213904]=true,	[1213914]=true,
 
-	--mop
 	[105694]=true,	[105693]=true,	[105691]=true,	[105689]=true,	[105696]=true,
 }
 module.db.tableFlask_headers = ExRT.isClassic and {0,1} or {0,70,90}
 module.db.tablePotion = ExRT.isMoP and {
-	[105702]=true,	--Int
-	[105697]=true,	--Agi	
-	[105706]=true,	--Str
-	[105709]=true,	--Mana 30k
-	[105701]=true,	--Mana 45k
-	[105707]=true,	--Run haste
-	[105698]=true,	--Armor
-	[105708]=true,	--Health
-	[105704]=true,	--Mana + Health [alchim]
-	[125282]=true,	--Kafa Boost
+	[105702]=true,	
+	[105697]=true,	
+	[105706]=true,	
+	[105709]=true,	
+	[105701]=true,	
+	[105707]=true,	
+	[105698]=true,	
+	[105708]=true,	
+	[105704]=true,	
+	[125282]=true,	
 } or {
-	[188024]=true,	--Run haste
-	[250871]=true,	--Mana
-	[252753]=true,	--Mana channel
-	[250872]=true,	--Mana+hp
+	[188024]=true,	
+	[250871]=true,	
+	[252753]=true,	
+	[250872]=true,	
 
-	[279152]=true,	--Agi
-	[279151]=true,	--Int
-	[279154]=true,	--Stamina
-	[279153]=true,	--Str
-	[251231]=true,	--Armor
+	[279152]=true,	
+	[279151]=true,	
+	[279154]=true,	
+	[279153]=true,	
+	[251231]=true,	
 
-	[298152]=true,	--Int
-	[298146]=true,	--Agi
-	[298153]=true,	--Stamina
-	[298154]=true,	--Str
-	[298155]=true,	--Armor
+	[298152]=true,	
+	[298146]=true,	
+	[298153]=true,	
+	[298154]=true,	
+	[298155]=true,	
 
-	[298225]=true,	--Potion of Empowered Proximity
-	[298317]=true,	--Potion of Focused Resolve
-	[300714]=true,	--Potion of Unbridled Fury
-	[300741]=true,	--Potion of Wild Mending
+	[298225]=true,	
+	[298317]=true,	
+	[300714]=true,	
+	[300741]=true,	
 
 
-	[251316]=true,	--Potion of Bursting Blood
-	[269853]=true,	--Potion of Rising Death
+	[251316]=true,	
+	[269853]=true,	
 
-	[250873]=true,	--Invis
-	[250878]=true,	--Run haste
-	[251143]=true,	--Fall
+	[250873]=true,	
+	[250878]=true,	
+	[251143]=true,	
 
-	[307159]=true,	--Agi
-	[307162]=true,	--Int
-	[307163]=true,	--Stam
-	[307164]=true,	--Str
-	[307160]=true,	--Armor
+	[307159]=true,	
+	[307162]=true,	
+	[307163]=true,	
+	[307164]=true,	
+	[307160]=true,	
 
-	[307161]=true,	--Mana sleep
-	[307194]=true,	--Mana+hp
-	[307193]=true,	--Mana
+	[307161]=true,	
+	[307194]=true,	
+	[307193]=true,	
 
-	[307497]=true,	--Potion of Deathly Fixation
-	[307494]=true,	--Potion of Empowered Exorcisms
-	[307496]=true,	--Potion of Divine Awakening
-	[307495]=true,	--Potion of Phantom Fire
-	[322302]=true,	--Potion of Sacrificial Anima
-	[344314]=true,	--Run
-	[307199]=true,	--Potion of Soul Purity
-	[342890]=true,	--Potion of Unhindered Passing
-	[307196]=true,	--Potion of Shadow Sight
-	[307195]=true,	--Invis
+	[307497]=true,	
+	[307494]=true,	
+	[307496]=true,	
+	[307495]=true,	
+	[322302]=true,	
+	[344314]=true,	
+	[307199]=true,	
+	[342890]=true,	
+	[307196]=true,	
+	[307195]=true,	
 
 	[370607]=true,
 	[371028]=true,
@@ -209,7 +199,6 @@ module.db.hsSpells = {
 	[105708] = true,
 	[156438] = true,
 	[188016] = true,
-	--[188018] = true,
 	[250870] = true,
 	[301308] = true,
 
@@ -237,7 +226,6 @@ module.db.tableVers = {[1126]=true,}
 module.db.tableMastery = {[462854]=true,}
 module.db.tableMove = {[381758]=true,[381732]=true,[381741]=true,[381746]=true,[381748]=true,[381750]=true,[381749]=true,[381751]=true,[381752]=true,[381753]=true,[381754]=true,[381756]=true,[381757]=true,}
 module.db.tableVantus = {
-	--uldir
 	[269276] = 1,
 	[269405] = 2,
 	[269408] = 3,
@@ -247,7 +235,6 @@ module.db.tableVantus = {
 	[269412] = 7,
 	[269413] = 8,
 
-	--ep
 	[298622] = 1,
 	[298640] = 2,
 	[298642] = 3,
@@ -257,7 +244,6 @@ module.db.tableVantus = {
 	[298646] = 7,
 	[302914] = 8,
 
-	--Nyl
 	[306475] = 1,
 	[306480] = 2,
 	[306476] = 3,
@@ -271,7 +257,6 @@ module.db.tableVantus = {
 	[313554] = 11,
 	[313556] = 12,
 
-	--CN
 	[311445] = 1,
 	[334132] = 2,
 	[311448] = 3,
@@ -283,7 +268,6 @@ module.db.tableVantus = {
 	[311452] = 9,
 	[334131] = 10,
 
-	--SoD
 	[354384] = 1,
 	[354385] = 2,
 	[354386] = 3,
@@ -295,7 +279,6 @@ module.db.tableVantus = {
 	[354392] = 9,
 	[354393] = 10,
 
-	--VotI
 	[384233] = 1,	[384234] = 2,	[384235] = 3,
 	[384229] = 1,	[384228] = 2,	[384227] = 3,
 	[384192] = 1,	[384203] = 2,	[384201] = 3,
@@ -313,7 +296,6 @@ module.db.minFoodLevelToActual = {
 }
 
 module.db.tableScrolls = not ExRT.isClassic and {} or {
-	--tbc
 	[33077]=true,
 	[33082]=true,
 	[33079]=true,
@@ -327,7 +309,6 @@ module.db.tableScrolls = not ExRT.isClassic and {} or {
 	[12177]=true,
 	[12175]=true,
 
-	--wotlk
 	[58451]=true,	[48099]=true,	[43194]=true,	[48103]=true,	[58450]=true,	[58448]=true,	[69377]=true,	[43199]=true,
 	[58449]=true,	[48102]=true,	[43196]=true,	[58453]=true,	[58452]=true,	[69994]=true,	[48100]=true,	[43198]=true,
 	[48104]=true,	[43195]=true,	[48101]=true,	[43197]=true,
@@ -336,23 +317,17 @@ module.db.tableFoodIsBest = {}
 
 if not ExRT.isClassic and UnitLevel'player' > 50 then
 	module.db.tableFood = {
-	--Haste		Mastery		Crit		Versa		Int		Str 		Agi		Stam		Stam		Special
 	[308488]=30,	[308506]=30,	[308434]=30,	[308514]=30,	[327708]=20,	[327706]=20,	[327709]=20,	[308525]=30,	[327707]=30,	[308637]=30,
 	[308474]=18,	[308504]=18,	[308430]=18,	[308509]=18,	[327704]=18,	[327701]=18,	[327705]=18,	[327702]=18,	[308525]=18,
-									--[341449]=20,
 
-	--Haste		Mastery		Crit		Versa		Int		Str 		Agi		Stam		Stam		Special
 	[382145]=70,	[382150]=70,	[382146]=70,	[382149]=70,	[396092]=90,					[382246]=70,
 															[382247]=90,
-	--HasteCrit	HasteVers	VersMastery	StamStr		StamAgi		StamInt		HasteMastery	CritVers	CritMastery
 	[382152]=90,	[382153]=90,	[382157]=90,	[382230]=70,	[382231]=70,	[382232]=70,	[382154]=90,	[382155]=90,	[382156]=90,
 							[382234]=90,	[382235]=90,	[382236]=90,
 	}
 	module.db.tableFoodIsBest = {
-	--Haste		Mastery		Crit		Versa		Int		Str 		Agi		Stam		Stam		Special
 	[382145]=70,	[382150]=70,	[382146]=70,	[382149]=70,	[396092]=90,					[382246]=70,
 															[382247]=90,
-	--HasteCrit	HasteVers	VersMastery	StamStr		StamAgi		StamInt		HasteMastery	CritVers	CritMastery
 	[382152]=90,	[382153]=90,	[382157]=90,	[382230]=70,	[382231]=70,	[382232]=70,	[382154]=90,	[382155]=90,	[382156]=90,
 							[382234]=90,	[382235]=90,	[382236]=90,
 	}
@@ -390,12 +365,12 @@ if ExRT.isMoP then
 	}
 elseif ExRT.isCata then
 	module.db.classicBuffs = {
-		{"druid","5% Stats",136078,{[79061]=true,[90363]=true,[79063]=true}},	--Gift of the Wild
-		{"int","Int",135932,{[79058]=true,[61316]=true,[54424]=true,[79038]=true}},	--Arcane Intellect
+		{"druid","5% Stats",136078,{[79061]=true,[90363]=true,[79063]=true}},	
+		{"int","Int",135932,{[79058]=true,[61316]=true,[54424]=true,[79038]=true}},	
 		{"spd","SPD",135932,{[79058]=true,[61316]=true,[52109]=true,[77747]=true,[53646]=true,[79038]=true}},
-		{"str","Str+Agi",132333,{[57330]=true,[93435]=true,[8076]=true,[6673]=true}},	--Battle Shout
-		{"ap","AP",136110,{[53138]=true,[19506]=true,[79102]=true,[30808]=true}},	--Battle Shout
-		{"stamina","Stamina",135987,{[79105]=true,[90364]=true,[6307]=true,[469]=true}},	--Power Word: Fortitude
+		{"str","Str+Agi",132333,{[57330]=true,[93435]=true,[8076]=true,[6673]=true}},	
+		{"ap","AP",136110,{[53138]=true,[19506]=true,[79102]=true,[30808]=true}},	
+		{"stamina","Stamina",135987,{[79105]=true,[90364]=true,[6307]=true,[469]=true}},	
 		{"mp5","MP5",135908,{[79102]=true,[5677]=true,[54424]=true}},
 		{"crit","Crit",136112,{[24932]=true,[393387]=true,[51470]=true,[51701]=true,[90309]=true,[24604]=true}},
 		{"hastecast","Cast speed",136057,{[24907]=true,[49868]=true,[2895]=true}},
@@ -403,52 +378,52 @@ elseif ExRT.isCata then
 	}
 elseif ExRT.isLK then
 	module.db.classicBuffs = {
-		{"druid","Druid",136078,{[48470]=9,[26991]=8,[21850]=7,[21849]=6,[1126]=1,[5232]=2,[5234]=4,[6756]=3,[8907]=5,[9884]=6,[9885]=7,[26990]=8,[48469]=9,[69381]=9}},	--Gift of the Wild
-		{"int","Int",135932,{[43002]=7,[27126]=6,[10157]=5,[10156]=4,[1461]=3,[1460]=2,[1459]=1,[23028]=5,[27127]=6,[42995]=7,[61316]=3,[61024]=7}},	--Arcane Intellect
-		{"ap","AP",132333,{[6673]=1,[5242]=2,[6192]=3,[11549]=4,[11550]=5,[11551]=6,[25289]=7,[2048]=8,[47436]=9}},	--Battle Shout
-		{"spirit","Spirit",135946,{[27681]=4,[32999]=5,[48074]=6,[14752]=1,[14818]=2,[14819]=3,[27841]=4,[25312]=5,[48073]=6}},	--Prayer of Spirit
-		{"armor","Armor",135926,{[588]=1,[7128]=2,[602]=3,[1006]=4,[10951]=5,[10952]=6,[25431]=7,[48040]=8,[48168]=9}},	--Inner Fire
-		{"shadow","Shadow",136121,{[48170]=5,[25433]=4,[10958]=3,[976]=1,[10957]=2,[27683]=3,[39374]=4,[48169]=5}},	--Shadow Protection
-		{"stamina","Stamina",135987,{[1243]=1,[21562]=5,[21564]=6,[25392]=7,[48162]=8,[1244]=2,[1245]=3,[2791]=4,[10937]=5,[10938]=6,[25389]=7,[48161]=8}},	--Power Word: Fortitude
+		{"druid","Druid",136078,{[48470]=9,[26991]=8,[21850]=7,[21849]=6,[1126]=1,[5232]=2,[5234]=4,[6756]=3,[8907]=5,[9884]=6,[9885]=7,[26990]=8,[48469]=9,[69381]=9}},	
+		{"int","Int",135932,{[43002]=7,[27126]=6,[10157]=5,[10156]=4,[1461]=3,[1460]=2,[1459]=1,[23028]=5,[27127]=6,[42995]=7,[61316]=3,[61024]=7}},	
+		{"ap","AP",132333,{[6673]=1,[5242]=2,[6192]=3,[11549]=4,[11550]=5,[11551]=6,[25289]=7,[2048]=8,[47436]=9}},	
+		{"spirit","Spirit",135946,{[27681]=4,[32999]=5,[48074]=6,[14752]=1,[14818]=2,[14819]=3,[27841]=4,[25312]=5,[48073]=6}},	
+		{"armor","Armor",135926,{[588]=1,[7128]=2,[602]=3,[1006]=4,[10951]=5,[10952]=6,[25431]=7,[48040]=8,[48168]=9}},	
+		{"shadow","Shadow",136121,{[48170]=5,[25433]=4,[10958]=3,[976]=1,[10957]=2,[27683]=3,[39374]=4,[48169]=5}},	
+		{"stamina","Stamina",135987,{[1243]=1,[21562]=5,[21564]=6,[25392]=7,[48162]=8,[1244]=2,[1245]=3,[2791]=4,[10937]=5,[10938]=6,[25389]=7,[48161]=8}},	
 	}
 elseif ExRT.isBC then
 	module.db.classicBuffs = {
-		{"druid","Druid",136078,{[26991]=8,[21850]=7,[21849]=6,[1126]=1,[5232]=2,[5234]=4,[6756]=3,[8907]=5,[9884]=6,[9885]=7,[26990]=8,}},	--Gift of the Wild
-		{"int","Int",135932,{[27126]=6,[10157]=5,[10156]=4,[1461]=3,[1460]=2,[1459]=1,[23028]=5,[27127]=6,}},	--Arcane Intellect
-		{"ap","AP",132333,{[6673]=1,[5242]=2,[6192]=3,[11549]=4,[11550]=5,[11551]=6,[25289]=7,[2048]=8,}},	--Battle Shout
-		{"spirit","Spirit",135946,{[27681]=4,[32999]=5,[14752]=1,[14818]=2,[14819]=3,[27841]=4,[25312]=5,}},	--Prayer of Spirit
-		{"armor","Armor",135926,{[588]=1,[7128]=2,[602]=3,[1006]=4,[10951]=5,[10952]=6,[25431]=7,}},	--Inner Fire
-		{"shadow","Shadow",136121,{[25433]=4,[10958]=3,[976]=1,[10957]=2,[27683]=3,[39374]=4,}},	--Shadow Protection
-		{"stamina","Stamina",135987,{[1243]=1,[21562]=5,[21564]=6,[25392]=7,[1244]=2,[1245]=3,[2791]=4,[10937]=5,[10938]=6,[25389]=7,}},	--Power Word: Fortitude
+		{"druid","Druid",136078,{[26991]=8,[21850]=7,[21849]=6,[1126]=1,[5232]=2,[5234]=4,[6756]=3,[8907]=5,[9884]=6,[9885]=7,[26990]=8,}},	
+		{"int","Int",135932,{[27126]=6,[10157]=5,[10156]=4,[1461]=3,[1460]=2,[1459]=1,[23028]=5,[27127]=6,}},	
+		{"ap","AP",132333,{[6673]=1,[5242]=2,[6192]=3,[11549]=4,[11550]=5,[11551]=6,[25289]=7,[2048]=8,}},	
+		{"spirit","Spirit",135946,{[27681]=4,[32999]=5,[14752]=1,[14818]=2,[14819]=3,[27841]=4,[25312]=5,}},	
+		{"armor","Armor",135926,{[588]=1,[7128]=2,[602]=3,[1006]=4,[10951]=5,[10952]=6,[25431]=7,}},	
+		{"shadow","Shadow",136121,{[25433]=4,[10958]=3,[976]=1,[10957]=2,[27683]=3,[39374]=4,}},	
+		{"stamina","Stamina",135987,{[1243]=1,[21562]=5,[21564]=6,[25392]=7,[1244]=2,[1245]=3,[2791]=4,[10937]=5,[10938]=6,[25389]=7,}},	
 	}
 else
 	module.db.classicBuffs = {
-		{"druid","Druid",136078,{[21850]=7,[21849]=6,[1126]=1,[5232]=2,[5234]=4,[6756]=3,[8907]=5,[9884]=6,[9885]=7,}},	--Gift of the Wild
-		{"int","Int",135932,{[10157]=5,[10156]=4,[1461]=3,[1460]=2,[1459]=1,[23028]=5}},	--Arcane Intellect
-		{"ap","AP",132333,{[6673]=1,[5242]=2,[6192]=3,[11549]=4,[11550]=5,[11551]=6,[25289]=7,}},	--Battle Shout
-		{"spirit","Spirit",135946,{[27681]=4,[14752]=1,[14818]=2,[14819]=3,[27841]=4,}},	--Prayer of Spirit
-		{"armor","Armor",135926,{[588]=1,[7128]=2,[602]=3,[1006]=4,[10951]=5,[10952]=6,}},	--Inner Fire
-		{"shadow","Shadow",136121,{[10958]=3,[976]=1,[10957]=2,[27683]=3,}},	--Shadow Protection
-		{"stamina","Stamina",135987,{[1243]=1,[21562]=5,[21564]=6,[1244]=2,[1245]=3,[2791]=4,[10937]=5,[10938]=6,}},	--Power Word: Fortitude
+		{"druid","Druid",136078,{[21850]=7,[21849]=6,[1126]=1,[5232]=2,[5234]=4,[6756]=3,[8907]=5,[9884]=6,[9885]=7,}},	
+		{"int","Int",135932,{[10157]=5,[10156]=4,[1461]=3,[1460]=2,[1459]=1,[23028]=5}},	
+		{"ap","AP",132333,{[6673]=1,[5242]=2,[6192]=3,[11549]=4,[11550]=5,[11551]=6,[25289]=7,}},	
+		{"spirit","Spirit",135946,{[27681]=4,[14752]=1,[14818]=2,[14819]=3,[27841]=4,}},	
+		{"armor","Armor",135926,{[588]=1,[7128]=2,[602]=3,[1006]=4,[10951]=5,[10952]=6,}},	
+		{"shadow","Shadow",136121,{[10958]=3,[976]=1,[10957]=2,[27683]=3,}},	
+		{"stamina","Stamina",135987,{[1243]=1,[21562]=5,[21564]=6,[1244]=2,[1245]=3,[2791]=4,[10937]=5,[10938]=6,}},	
 	}
 end
 if ExRT.isCata then
 
 elseif ExRT.isLK then
-	module.db.classicBuffs[#module.db.classicBuffs+1] = {"bom","BoM",135908,{[19740]=1,[19834]=2,[19835]=3,[19836]=4,[19837]=5,[19838]=6,[25291]=7,[27140]=8,[48931]=9,[48932]=10,[25782]=6,[25916]=7,[27141]=8,[48933]=9,[48934]=10}}	--Blessing of Might
-	module.db.classicBuffs[#module.db.classicBuffs+1] = {"bow","BoW",135970,{[19742]=1,[19850]=2,[19852]=3,[19853]=4,[19854]=5,[25290]=6,[27142]=7,[48935]=8,[48936]=9,[25894]=5,[25918]=6,[27143]=7,[48937]=8,[48938]=9}}	--Blessing of Wisdom
-	module.db.classicBuffs[#module.db.classicBuffs+1] = {"bok","BoK",135993,{[20217]=1,[25898]=1,[69378]=1}}	--Blessing of Kings
-	module.db.classicBuffs[#module.db.classicBuffs+1] = {"bos","BoS",135911,{[25899]=1,[20911]=1}}	--Greater Blessing of Sanctuary
+	module.db.classicBuffs[#module.db.classicBuffs+1] = {"bom","BoM",135908,{[19740]=1,[19834]=2,[19835]=3,[19836]=4,[19837]=5,[19838]=6,[25291]=7,[27140]=8,[48931]=9,[48932]=10,[25782]=6,[25916]=7,[27141]=8,[48933]=9,[48934]=10}}	
+	module.db.classicBuffs[#module.db.classicBuffs+1] = {"bow","BoW",135970,{[19742]=1,[19850]=2,[19852]=3,[19853]=4,[19854]=5,[25290]=6,[27142]=7,[48935]=8,[48936]=9,[25894]=5,[25918]=6,[27143]=7,[48937]=8,[48938]=9}}	
+	module.db.classicBuffs[#module.db.classicBuffs+1] = {"bok","BoK",135993,{[20217]=1,[25898]=1,[69378]=1}}	
+	module.db.classicBuffs[#module.db.classicBuffs+1] = {"bos","BoS",135911,{[25899]=1,[20911]=1}}	
 elseif ExRT.isBC then
-	module.db.classicBuffs[#module.db.classicBuffs+1] = {"bom","BoM",135908,{[19740]=1,[19834]=2,[19835]=3,[19836]=4,[19837]=5,[19838]=6,[25291]=7,[27140]=8,[25782]=6,[25916]=7,[27141]=8}}	--Blessing of Might
-	module.db.classicBuffs[#module.db.classicBuffs+1] = {"bow","BoW",135970,{[19742]=1,[19850]=2,[19852]=3,[19853]=4,[19854]=5,[25290]=6,[27142]=7,[25894]=5,[25918]=6,[27143]=7,}}	--Blessing of Wisdom
-	module.db.classicBuffs[#module.db.classicBuffs+1] = {"bok","BoK",135993,{[20217]=1,[25898]=1,}}	--Blessing of Kings
-	module.db.classicBuffs[#module.db.classicBuffs+1] = {"bos","BoS",135967,{[1038]=1,[25895]=1,}}	--Blessing of Kings
+	module.db.classicBuffs[#module.db.classicBuffs+1] = {"bom","BoM",135908,{[19740]=1,[19834]=2,[19835]=3,[19836]=4,[19837]=5,[19838]=6,[25291]=7,[27140]=8,[25782]=6,[25916]=7,[27141]=8}}	
+	module.db.classicBuffs[#module.db.classicBuffs+1] = {"bow","BoW",135970,{[19742]=1,[19850]=2,[19852]=3,[19853]=4,[19854]=5,[25290]=6,[27142]=7,[25894]=5,[25918]=6,[27143]=7,}}	
+	module.db.classicBuffs[#module.db.classicBuffs+1] = {"bok","BoK",135993,{[20217]=1,[25898]=1,}}	
+	module.db.classicBuffs[#module.db.classicBuffs+1] = {"bos","BoS",135967,{[1038]=1,[25895]=1,}}	
 elseif (ExRT.isClassic and UnitFactionGroup("player") == "Alliance") or ExRT.isFE then
-	module.db.classicBuffs[#module.db.classicBuffs+1] = {"bom","BoM",135908,{[19740]=1,[19834]=2,[19835]=3,[19836]=4,[19837]=5,[19838]=6,[25291]=7,[25782]=6,[25916]=7,}}	--Blessing of Might
-	module.db.classicBuffs[#module.db.classicBuffs+1] = {"bow","BoW",135970,{[19742]=1,[19850]=2,[19852]=3,[19853]=4,[19854]=5,[25290]=6,[25894]=5,[25918]=6,}}	--Blessing of Wisdom
-	module.db.classicBuffs[#module.db.classicBuffs+1] = {"bok","BoK",135993,{[20217]=1,[25898]=1,}}	--Blessing of Kings
-	module.db.classicBuffs[#module.db.classicBuffs+1] = {"bos","BoS",135967,{[1038]=1,[25895]=1,}}	--Blessing of Kings
+	module.db.classicBuffs[#module.db.classicBuffs+1] = {"bom","BoM",135908,{[19740]=1,[19834]=2,[19835]=3,[19836]=4,[19837]=5,[19838]=6,[25291]=7,[25782]=6,[25916]=7,}}	
+	module.db.classicBuffs[#module.db.classicBuffs+1] = {"bow","BoW",135970,{[19742]=1,[19850]=2,[19852]=3,[19853]=4,[19854]=5,[25290]=6,[25894]=5,[25918]=6,}}	
+	module.db.classicBuffs[#module.db.classicBuffs+1] = {"bok","BoK",135993,{[20217]=1,[25898]=1,}}	
+	module.db.classicBuffs[#module.db.classicBuffs+1] = {"bos","BoS",135967,{[1038]=1,[25895]=1,}}	
 end
 module.db.tableClassicBuff = {}
 if ExRT.isClassic or ExRT.isFE then
@@ -556,14 +531,6 @@ local function GetHs(arg1)
 	toChat(h)
 end
 
---[[
-	Check Types:
-
-	1 - to chat
-	2 - ready check
-	3 - ready check (self)
-	nil - self
-]]
 
 local function PublicResults(msg,chat_type)
 	if msg == "" or not msg then
@@ -746,7 +713,7 @@ local function GetFood(checkType)
 						if module.db.StaminaFood[spellId] and stats then
 							stats = ceil( stats / 1.5 )
 						end
-						stats = foodType or stats			---ALERT HERE, stats must be first; replace on future updates
+						stats = foodType or stats			
 						if module.db.tableFoodIsBest[spellId] then
 							stats = module.db.tableFoodIsBest[spellId]
 						end
@@ -1019,7 +986,7 @@ local function GetRaidBuffs(checkType)
 			if f[k] > 0 and f[-k] then
 				isAnyBuff = false
 				result = result .. buffsList[k][1] .. " ("..f[k].."), "
-			elseif f[buffsListLen + k] > 0 and not f[-k] and (UnitLevel'player' == 50 and not (ExRT.isClassic or ExRT.isFE)) then	--check for minor buffs (7%), but only in BfA actually
+			elseif f[buffsListLen + k] > 0 and not f[-k] and (UnitLevel'player' == 50 and not (ExRT.isClassic or ExRT.isFE)) then	
 				isAnyBuff = false
 				result = result .. buffsList[k][1] .. " ("..f[buffsListLen + k].."), "
 			end
@@ -1158,7 +1125,6 @@ local function GetOils(checkType)
 	end
 end
 
---SCROLLS
 local function GetScrolls(checkType)
 	if C_Secrets and C_Secrets.ShouldAurasBeSecret() then
 		return
@@ -1476,12 +1442,6 @@ function module.options:Load()
 		info.justifyH = "CENTER" 
 	end
 
-	--[[
-	self.fontOutline = ELib:Check(self.tab.tabs[2],L.cd2OtherSetOutline,VMRT.RaidCheck.ReadyCheckFontOutline):Point("LEFT",self.dropDownFont,"RIGHT",5,0):OnClick(function(self) 
-		VMRT.RaidCheck.ReadyCheckFontOutline = self:GetChecked()
-		module:UpdateVisual()
-	end)
-	]]
 
 
 
@@ -1549,35 +1509,6 @@ function module.options:Load()
 		VMRT.RaidCheck.ConsDisableForStarter = self:GetChecked()
 	end)
 
-	--[[
-	self.chkReadyCheckConsumablesFlaskClick = ELib:Check(self.tab.tabs[3],L.RaidCheckConsFlaskClick,VMRT.RaidCheck.ConsFlaskClick):Point("TOPLEFT",self.chkReadyCheckConsumablesDisableForRL,"BOTTOMLEFT",0,-15):OnClick(function(self) 
-		VMRT.RaidCheck.ConsFlaskClick = self:GetChecked()
-	end)
-
-	self.chkReadyCheckConsumablesFlaskName = ELib:Edit(self.tab.tabs[3]):Size(100,20):Point("TOPLEFT",self.chkReadyCheckConsumablesFlaskClick,"BOTTOMLEFT",200,-5):Text(VMRT.RaidCheck.ConsFlaskName or "191320"):OnChange(function(self)
-		VMRT.RaidCheck.ConsFlaskName = tonumber(self:GetText() or "") or self:GetText()
-		if VMRT.RaidCheck.ConsFlaskName == "" then
-			VMRT.RaidCheck.ConsFlaskName = nil
-		end
-		local icon, name
-		if VMRT.RaidCheck.ConsFlaskName then
-			icon = select(5, GetItemInfoInstant(VMRT.RaidCheck.ConsFlaskName))
-
-			name = GetItemInfo(VMRT.RaidCheck.ConsFlaskName)
-
-			if not name and type(VMRT.RaidCheck.ConsFlaskName) == "number" then
-				local item = Item:CreateFromItemID(VMRT.RaidCheck.ConsFlaskName)
-				
-				item:ContinueOnItemLoad(function()
-					local name = item:GetItemName() 
-					local icon = item:GetItemIcon()
-					self:RightText((icon and "|T"..icon..":0|t" or "")..(name or "???"))
-				end)
-			end
-		end
-		self:RightText((icon and "|T"..icon..":0|t" or "")..(name or "???"))
-	end):LeftText(L.RaidCheckConsFlaskName):Tooltip(L.RaidCheckConsFlaskNameTooltip)
-	]]
 
 
 	self.chkReadyCheckOilItemID = ELib:Check(self.tab.tabs[3],L.RaidCheckOwnOilItem,VMRT.RaidCheck.OilOwnItemMode):Point("TOPLEFT",self.chkReadyCheckConsumablesDisableForRL,"BOTTOMLEFT",0,-5):OnClick(function(self) 
@@ -1606,9 +1537,6 @@ function module.options:Load()
 
 	if ExRT.isClassic or ExRT.isFE then
 		self.tab.tabs[3].button:Hide()
-		--self.tab.tabs[1].button:Hide()
-		--self.tab.tabs[2].button:ClearAllPoints()
-		--self.tab.tabs[2].button:SetPoint("TOPLEFT", 10, 24)
 		self.tab:SetTo(2)
 
 		self.chkReadyCheckColDecLine:Hide()
@@ -1711,10 +1639,7 @@ end
 
 do
 	local KitSlots = {
-		5,	--INVSLOT_CHEST
-		--7,	--INVSLOT_LEGS
-		--10,	--INVSLOT_HAND
-		--8,	--INVSLOT_FEET
+		5,	
 	}
 	if not (ExRT.isClassic or ExRT.isFE) then
 		wipe(KitSlots)
@@ -1727,7 +1652,6 @@ do
 		L_EncName = "^加固（%+[0-9]+ "
 		TimeLeftPatt = "（([^）]-)）$"
 	elseif ExRT.locale ~= "ruRU" and ExRT.locale ~= "enGB" and ExRT.locale ~= "enUS" then
-		--L_EncName = "%(%+%d+[^%)]+%) %(%d+"
 		L_EncName = "%(%+%d+[^%)]+%) ?%(%d+"
 	end
 
@@ -1769,8 +1693,8 @@ end
 
 do
 	local OilSlots = {
-		16,	--INVSLOT_MAINHAND
-		17,	--INVSLOT_OFFHAND
+		16,	
+		17,	
 	}
 	local oilTypes = nil
 	function module:OilCheck()
@@ -2132,8 +2056,6 @@ local function RCW_AddIcon(parent,texture)
 	icon:SetScript("OnLeave",RCW_LineOnLeave)
 
 	icon.texture:SetTexCoord(.1,.9,.1,.9)
-	--icon.text = ELib:Text(icon,"100",8):Point("BOTTOMRIGHT",4,0):Right():Color(0,1,0)
-	--icon.bigText = ELib:Text(icon,"",10):Point("CENTER",0,0):Center():Color(1,1,1)
 
 	icon.text = icon:CreateFontString(nil,"ARTWORK","ExRTFontNormal")
 	icon.text:SetPoint("BOTTOMRIGHT",4,0)
@@ -2200,7 +2122,7 @@ function module.frame:UpdateCols()
 		RCW_iconsListDebugIcons[RCW_iconsList_ORIGIN+colsAdd] = 136210
 		local header = module.frame.headers[RCW_iconsList_ORIGIN+colsAdd]
 		if not header then
-			header = ELib:Text(module.frame.headers,"",10):Color(1,1,1):Point("BOTTOMLEFT",module.frame.headers[RCW_iconsList_ORIGIN+colsAdd-1],"BOTTOMLEFT",30,0)--:Font(VMRT.RaidCheck.ReadyCheckFont or ExRT.F.defFont,(VMRT.RaidCheck.ReadyCheckFontSize or 12)-2)
+			header = ELib:Text(module.frame.headers,"",10):Color(1,1,1):Point("BOTTOMLEFT",module.frame.headers[RCW_iconsList_ORIGIN+colsAdd-1],"BOTTOMLEFT",30,0)
 			module.frame.headers[RCW_iconsList_ORIGIN+colsAdd] = header
 		end
 		header:SetText(RCW_iconsListHeaders[RCW_iconsList_ORIGIN+colsAdd])
@@ -2212,7 +2134,7 @@ function module.frame:UpdateCols()
 		RCW_iconsListDebugIcons[RCW_iconsList_ORIGIN+colsAdd] = 132281
 		local header = module.frame.headers[RCW_iconsList_ORIGIN+colsAdd]
 		if not header then
-			header = ELib:Text(module.frame.headers,"",10):Color(1,1,1):Point("BOTTOMLEFT",module.frame.headers[RCW_iconsList_ORIGIN+colsAdd-1],"BOTTOMLEFT",30,0)--:Font(VMRT.RaidCheck.ReadyCheckFont or ExRT.F.defFont,(VMRT.RaidCheck.ReadyCheckFontSize or 12)-2)
+			header = ELib:Text(module.frame.headers,"",10):Color(1,1,1):Point("BOTTOMLEFT",module.frame.headers[RCW_iconsList_ORIGIN+colsAdd-1],"BOTTOMLEFT",30,0)
 			module.frame.headers[RCW_iconsList_ORIGIN+colsAdd] = header
 		end
 		header:SetText(RCW_iconsListHeaders[RCW_iconsList_ORIGIN+colsAdd])
@@ -2297,7 +2219,6 @@ function module.frame:Create()
 		line.classLeft = line:CreateTexture(nil,"BACKGROUND",nil,5)
 		line.classLeft:SetPoint("TOPLEFT",-5,0)
 		line.classLeft:SetPoint("BOTTOMLEFT",-5,0)
-		--line.classLeft:SetWidth(160)
 		line.classLeft:SetPoint("RIGHT",5,0)
 		line.classLeft:SetColorTexture(1,1,1,1)
 
@@ -2365,7 +2286,6 @@ function module.frame:UpdateFont()
 	end
 
 end
---module.frame:Create()
 
 do
 	local scheduledUpdate
@@ -2393,14 +2313,13 @@ do
 	local line = CreateFrame("Frame",nil,module.frame)
 	module.frame.timeLeftLine = line
 
-	local cR1,cG1,cB1 = 1,.2,.2	--Started
-	local cR3,cG3,cB3 = .6,.6,.2	--Mid
-	local cR2,cG2,cB2 = .2,.7,.2	--Finished
+	local cR1,cG1,cB1 = 1,.2,.2	
+	local cR3,cG3,cB3 = .6,.6,.2	
+	local cR2,cG2,cB2 = .2,.7,.2	
 
 	local WIDTH,WIDTH2 = 430+60+30,18
 
 	line:SetSize(WIDTH,18)
-	--line:SetPoint("BOTTOMLEFT",module.frame,"TOPLEFT",0,-50)
 	line:SetPoint("TOPLEFT",module.frame,"TOPLEFT",0,0)
 
 	line.back = line:CreateTexture(nil,"BACKGROUND")
@@ -2435,7 +2354,6 @@ do
 			width = 1
 		end
 		line.back:SetWidth(width)
-		--line.time:SetFormattedText("%d",t)
 	end)
 	line.Stop = function(self)
 		stop = true
@@ -2520,7 +2438,6 @@ do
 			progress = progress * (1 / 0.66)
 		end
 
-		--self.time:SetText(progress < 1 and totalResponced.."/"..total or "")
 		self.time:SetText(totalResponced.."/"..total)
 
 		local r,g,b = fR - (fR - tR) * progress,fG - (fG - tG) * progress,fB - (fB - tB) * progress
@@ -2528,7 +2445,6 @@ do
 	end
 
 
-	--Fix header strata
 	local frame = CreateFrame("Frame",nil,module.frame)
 	frame:SetPoint("TOP")
 	frame:SetSize(1,1)
@@ -2601,7 +2517,7 @@ function module.frame:UpdateLinesSize(large)
 	end
 end
 
-local testRandomNames = {	--Top parses on WCL :)
+local testRandomNames = {	
 	"Dredd",
 	"Tygar","Lexk","Zoot","Creams","Critcapped","Dragonaut","Kimence","Raarticuno","Tek","Vodia","Waffles","Bovice","Katbus","Sassuke","Thriser","Variety","Xennov","Drshockalu","Illson","Ushnark","Angelista","Beezy","Blankies","Bujusima","Creamydee","Cutemeatball","Dmb","Garwyn","Sharoon","Shrode","Zhava",
 	"Inkline","Fog","Lukn","Vanq","Coziness","Detore","Mcdoogal","Scubastevee",
@@ -2633,7 +2549,6 @@ function module.frame:UpdateRoster()
 	for i=1,(self.isTest and ((ExRT.isClassic or ExRT.isFE) and 40 or math.random(0,1)*10+20) or 40) do
 		local name,subgroup,_,class,unit
 		if self.isTest then
-			--name = format("%s %d","raid",i)
 			name = testRandomNames[i]
 			if #name > 2 then
 				local del = math.random(2,#name)
@@ -2923,7 +2838,6 @@ function module.frame:UpdateData(onlyLine)
 							line.move.texture:SetTexture(auraData.icon)
 							line.move.text:SetText("")
 	
-							--buffCount = buffCount + 1
 						elseif (ExRT.isClassic or ExRT.isFE) and module.db.tableClassicBuff[auraData.spellId] then
 							local data = module.db.tableClassicBuff[auraData.spellId]
 	
@@ -3172,7 +3086,6 @@ function module.frame:UpdateData(onlyLine)
 end
 
 module.frame:SetScript("OnEvent",function(self,event,unit)
-	--This can stop updating after UI hiding (Alt+Z)
 	if not self:IsVisible() then
 		self:UnregisterAllEvents()
 		return
@@ -3472,7 +3385,6 @@ do
 			ExRT.F.ScheduleTimer(function() module.main:READY_CHECK_CONFIRM("raid"..i,r==1,"TEST") end, y/1000)
 		end
 	end
-	--/run GMRT.A.RaidCheck:ReadyCheckTest()
 end
 
 function module.main:READY_CHECK_FINISHED()
@@ -3511,7 +3423,7 @@ module.db.prevReqAntispam = 0
 function module:addonMessage(sender, prefix, type, ver, ...)
 	if prefix == "raidcheck" then
 		if sender then
-			ver = max(tonumber(ver or "0") or 0,3910)	--set min ver to 3910
+			ver = max(tonumber(ver or "0") or 0,3910)	
 			if type == "DUR" then
 				local val = ...
 				val = tonumber(val or "100") or 100
@@ -3631,8 +3543,8 @@ addonMsgFrame:RegisterEvent("CHAT_MSG_ADDON")
 
 if (not (ExRT.isClassic or ExRT.isFE)) and UnitLevel'player' >= 60 then
 	local IS_DF = true
-	local IS_TWW = true	--UnitLevel'player' > 70
-	local IS_MN = true	--UnitLevel'player' > 80
+	local IS_TWW = true	
+	local IS_MN = true	
 
 	local consumables_size = 44
 
@@ -3855,12 +3767,10 @@ if (not (ExRT.isClassic or ExRT.isFE)) and UnitLevel'player' >= 60 then
 		button.timeleft = button:CreateFontString(nil,"ARTWORK","GameFontWhite")
 		button.timeleft:SetPoint("BOTTOM",button,"TOP",0,1)
 		button.timeleft:SetFont(button.timeleft:GetFont(),8,"OUTLINE")
-		--button.timeleft:SetTextColor(0,1,0,1)
 
 		button.count = button:CreateFontString(nil,"ARTWORK","GameFontWhite")
 		button.count:SetPoint("BOTTOMRIGHT",button,"BOTTOMRIGHT",-1,1)
 		button.count:SetFont(button.timeleft:GetFont(),10,"OUTLINE")
-		--button.count:SetTextColor(0,1,0,1)
 
 		if i == 2 or i == 3 or i == 4 or i == 5 or i == 7 or i == 8 then
 			button.click = CreateFrame("Button",nil,button,"SecureActionButtonTemplate")
@@ -4193,7 +4103,7 @@ if (not (ExRT.isClassic or ExRT.isFE)) and UnitLevel'player' >= 60 then
 			local oilCount = GetItemCount(oilItemID,false,true)
 			self.buttons.oil.count:SetText(oilCount)
 			self.buttons.oiloh.count:SetText(oilCount)
-			if type(oilItemID) == 'number' and oilItemID < 0 then	--for spell enchants
+			if type(oilItemID) == 'number' and oilItemID < 0 then	
 				if not InCombatLockdown() then
 					local spellName = GetSpellInfo(-oilItemID)
 					self.buttons.oil.click:SetAttribute("spell", spellName)
@@ -4274,7 +4184,7 @@ if (not (ExRT.isClassic or ExRT.isFE)) and UnitLevel'player' >= 60 then
 		if VMRT.RaidCheck.OnlyUnlimRune then
 			runeCount = 0
 		end
-		if runeUnlim and runeUnlim > 0 and (IS_TWW or VMRT.RaidCheck.OnlyUnlimRune) then	--no rune yet
+		if runeUnlim and runeUnlim > 0 and (IS_TWW or VMRT.RaidCheck.OnlyUnlimRune) then	
 			self.buttons.rune.count:SetText("")
 			if not InCombatLockdown() then
 				self.buttons.rune.texture:SetTexture(rune_unlim_texture)
@@ -4451,10 +4361,6 @@ if (not (ExRT.isClassic or ExRT.isFE)) and UnitLevel'player' >= 60 then
 	end)
 
 	module.consumables.Test = function(isRL)
-		--module.consumables:SetParent(UIParent)
-		--module.consumables:ClearAllPoints()
-		--module.consumables:SetPoint("CENTER")
 		module.consumables:GetScript("OnEvent")(module.consumables,"READY_CHECK",isRL and UnitName'player' or "")
 	end
-	--/run GMRT.A.RaidCheck.consumables.Test(true)
 end

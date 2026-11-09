@@ -1,6 +1,4 @@
----@class BFC
 local BFC = select(2, ...)
----@type AbstractFramework
 local AF = _G.AbstractFramework
 local L = BFC.L
 
@@ -18,9 +16,6 @@ local updateRequired
 
 local ALL = _G.ALL
 
----------------------------------------------------------------------
--- create
----------------------------------------------------------------------
 local function CreateBrowseFrame()
     browseFrame = AF.CreateFrame(BFCMainFrame, "BFCBrowseFrame")
     AF.SetPoint(browseFrame, "TOPLEFT", BFCMainFrame, 10, -40)
@@ -31,7 +26,6 @@ local function CreateBrowseFrame()
         end
     end)
 
-    -- profession
     local professionDropdown = AF.CreateDropdown(browseFrame, 120, 9, "vertical", nil, nil, "LEFT")
     AF.SetPoint(professionDropdown, "TOPLEFT")
     for _, p in pairs(BFC.GetProfessionList()) do
@@ -57,7 +51,6 @@ local function CreateBrowseFrame()
 
     professionDropdown:SetSelectedValue(0)
 
-    -- search
     local searchBox = AF.CreateEditBox(browseFrame, _G.SEARCH, nil, 20)
     AF.SetPoint(searchBox, "TOPLEFT", professionDropdown, "TOPRIGHT", 10, 0)
     AF.SetPoint(searchBox, "RIGHT", browseFrame)
@@ -66,24 +59,17 @@ local function CreateBrowseFrame()
         LoadList()
     end)
 
-    -- refresh
-    -- refreshButton = AF.CreateButton(searchBox, L["Refresh List"], "accent")
-    -- refreshButton:SetAllPoints()
-    -- AF.ShowCalloutGlow(refreshButton, true)
 
-    -- list
     list = AF.CreateScrollList(browseFrame, "BFCBrowseFrameList", 5, 5, 22, 20, 1)
     AF.SetPoint(list, "TOPLEFT", browseFrame, 0, -30)
     AF.SetPoint(list, "TOPRIGHT", browseFrame, 0, -30)
 
-    -- show stale
     showStaleCB = AF.CreateCheckButton(browseFrame, L["Show Stale"], function(checked)
         BFC_DB.showStale = checked
         LoadList()
     end)
     AF.SetPoint(showStaleCB, "TOPLEFT", list, "BOTTOMLEFT", 0, -10)
 
-    -- show blacklisted
     showBlacklistedCB = AF.CreateCheckButton(browseFrame, L["Show Blacklisted"], function(checked)
         BFC_DB.showBlacklisted = checked
         LoadList()
@@ -91,9 +77,6 @@ local function CreateBrowseFrame()
     AF.SetPoint(showBlacklistedCB, "TOPLEFT", showStaleCB, 165, 0)
 end
 
----------------------------------------------------------------------
--- pane
----------------------------------------------------------------------
 local panes = {}
 
 local function Pane_Load(pane, id, t)
@@ -101,43 +84,28 @@ local function Pane_Load(pane, id, t)
     pane.t = t
     pane.isSelf = BFC.battleTag == id
 
-    -- name
     pane.nameButton:SetText(AF.ToShortName(t.name))
-    -- pane.nameButton:SetTextColor((BFC_DB.blacklist[pane.id] or BFC.IsStale(t.lastUpdate)) and "darkgray" or t.class)
     pane.nameButton:SetTextColor(BFC_DB.blacklist[pane.id] and "darkgray" or t.class)
 
-    -- fee
     pane.craftingFeeText:SetText(t.craftingFee and BFC.FormatFee(t.craftingFee) or BFC.UNKNOWN_CRAFTING_FEE)
 
-    -- professions
     if BFC_DB.blacklist[pane.id] then
         pane.professionText:SetText(AF.WrapTextInColor(L["Blacklisted"], "red"))
         t.inInstance = nil
     elseif BFC.IsStale(t.lastUpdate) then
         pane.professionText:SetText(AF.WrapTextInColor(L["Stale"], "darkgray"))
         t.inInstance = nil
-    -- elseif t.inInstance then
-    --     pane.professionText:SetText(AF.WrapTextInColor(L["In Instance"], "firebrick"))
     else
         pane.professionText:SetText(BFC.GetProfessionString(t._services, 12))
     end
 
-    -- favorite
     pane.favoriteButton:SetTexture(BFC_DB.favorite[pane.id] and AF.GetIcon("Star_Filled") or AF.GetIcon("Star"))
     pane.favoriteButton:SetTextureColor(BFC_DB.favorite[pane.id] and "gold" or "darkgray")
 
-    -- block
     pane.blockButton:SetTextureColor(BFC_DB.blacklist[pane.id] and "red" or "darkgray")
 
-    -- busy
     pane.busyTexture:SetShown(t.inInstance)
 
-    --[==[@debug@
-    -- if id == BFC.battleTag then
-    --     pane.nameButton:SetText("Abcdefghjkmn")
-    --     pane.professionText:SetText(BFC.GetProfessionString(BFC.validSkillLines, 12))
-    -- end
-    --@end-debug@]==]
 end
 
 local function Pane_OnEnter(pane)
@@ -163,7 +131,6 @@ local function CreatePane()
     pane:SetOnEnter(Pane_OnEnter)
     pane:SetOnLeave(Pane_OnLeave)
 
-    -- name
     local nameButton = AF.CreateButton(pane, "name", "gray_hover", 110, 20, nil, nil, "", nil, "AF_FONT_CHAT")
     pane.nameButton = nameButton
     AF.SetPoint(nameButton, "TOPLEFT", pane)
@@ -175,30 +142,25 @@ local function CreatePane()
         BFC.ShowDetailFrame(pane)
     end)
 
-    -- busy
     local busyTexture = AF.CreateGradientTexture(nameButton, "HORIZONTAL", AF.GetColorTable("firebrick", 0.3), "none", nil, "BACKGROUND")
     pane.busyTexture = busyTexture
     AF.SetOnePixelInside(busyTexture)
     busyTexture:Hide()
 
-    -- crafting fee
     local craftingFeeText = AF.CreateFontString(pane, nil, "gold")
     pane.craftingFeeText = craftingFeeText
     AF.SetPoint(craftingFeeText, "RIGHT", pane, "LEFT", 160, 0)
     craftingFeeText:SetJustifyH("RIGHT")
 
-    -- sep
     local sep = AF.CreateSeparator(pane, 20, 1, "black", nil, true, true)
     AF.SetPoint(sep, "TOPLEFT", 165)
 
-    -- professions
     local professionText = AF.CreateFontString(pane)
     pane.professionText = professionText
     AF.SetPoint(professionText, "LEFT", 170, 0)
     professionText:SetJustifyH("LEFT")
     professionText:SetJustifyV("MIDDLE")
 
-    -- block
     local blockButton = AF.CreateButton(pane, nil, "gray_hover", 20, 20, nil, nil, "")
     pane.blockButton = blockButton
     AF.SetPoint(blockButton, "TOPRIGHT", pane)
@@ -223,7 +185,6 @@ local function CreatePane()
     blockButton:HookOnEnter(function() Pane_OnEnter(pane) end)
     blockButton:HookOnLeave(function() Pane_OnLeave(pane) end)
 
-    -- favorite
     local favoriteButton = AF.CreateButton(pane, nil, "gray_hover", 20, 20, nil, nil, "")
     pane.favoriteButton = favoriteButton
     AF.SetPoint(favoriteButton, "TOPRIGHT", blockButton, "TOPLEFT", 1, 0)
@@ -240,15 +201,11 @@ local function CreatePane()
     favoriteButton:HookOnEnter(function() Pane_OnEnter(pane) end)
     favoriteButton:HookOnLeave(function() Pane_OnLeave(pane) end)
 
-    -- load
     pane.Load = Pane_Load
 
     return pane
 end
 
----------------------------------------------------------------------
--- update
----------------------------------------------------------------------
 local function Comparator(a, b)
     if a.isSelf ~= b.isSelf then
         return a.isSelf
@@ -272,8 +229,7 @@ function BFC.UpdateCraftingServicesOnMyServer(t)
 
     for id, pt in pairs(t.professions) do
         for _, crafter in pairs(pt) do
-            if AF.IsConnectedRealm(crafter[1]) then -- and (crafter[3] == AF.player.faction or not crafter[3]) then
-                -- NOTE: same realm
+            if AF.IsConnectedRealm(crafter[1]) then 
                 if not t._services[id] then t._services[id] = {} end
                 t._services[id][crafter[1]] = true
             end
@@ -289,17 +245,16 @@ local function ShouldShow(id, t)
     BFC.UpdateCraftingServicesOnMyServer(t)
 
     if BFC.battleTag == id then
-        -- always show self
         return true
     end
 
     local names = AF.TableToString(t._services, " ", true)
 
-    return (BFC_DB.showStale or not BFC.IsStale(t.lastUpdate) or BFC_DB.favorite[id] or BFC_DB.blacklist[id]) -- stale
-        and (BFC_DB.showBlacklisted or not BFC_DB.blacklist[id]) -- blacklisted
-        and not AF.IsEmpty(t._services) -- has professions, and can craft on my server
-        and (selectedProfession == 0 or t._services[selectedProfession]) -- match selected profession
-        and (keywords == "" or (strfind(strlower(t.name), keywords) or strfind(strlower(t.tagline), keywords) or strfind(names, keywords))) -- match keyword
+    return (BFC_DB.showStale or not BFC.IsStale(t.lastUpdate) or BFC_DB.favorite[id] or BFC_DB.blacklist[id]) 
+        and (BFC_DB.showBlacklisted or not BFC_DB.blacklist[id]) 
+        and not AF.IsEmpty(t._services) 
+        and (selectedProfession == 0 or t._services[selectedProfession]) 
+        and (keywords == "" or (strfind(strlower(t.name), keywords) or strfind(strlower(t.tagline), keywords) or strfind(names, keywords))) 
 end
 
 LoadList = function()
@@ -328,22 +283,18 @@ function BFC.UpdateList()
     if browseFrame and browseFrame:IsShown() then
         local scroll = list:GetScroll()
         LoadList()
-        list:SetScroll(scroll) -- restore scroll position
+        list:SetScroll(scroll) 
     else
         updateRequired = true
     end
 end
 
----------------------------------------------------------------------
--- show
----------------------------------------------------------------------
 AF.RegisterCallback("BFC_ShowFrame", function(_, which)
     if which == "Browse" then
         if not browseFrame then
             CreateBrowseFrame()
             LoadList()
         end
-        -- AF.SetHeight(BFCMainFrame, 650)
         showStaleCB:SetChecked(BFC_DB.showStale)
         showBlacklistedCB:SetChecked(BFC_DB.showBlacklisted)
         browseFrame:Show()

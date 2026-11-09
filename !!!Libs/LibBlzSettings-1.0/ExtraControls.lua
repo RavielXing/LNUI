@@ -1,42 +1,8 @@
---[[
-    This is an extension of LibBlzSettings that provides some common controls that Blizzard does not use in the settings interface (and naturally does not implement).
-]]
 
 local LibBlzSettings = LibStub("LibBlzSettings-1.0")
 
 local CONTROL_TYPE = LibBlzSettings.CONTROL_TYPE
 
-----------------------------------------
---- Editbox Control
---- Author: KeiraMetz88, Sanluli36li
---- 
---- To use this control, define an XML template in your addon that inherits from "SettingsListElementTemplate" and set the mixin to "LibBlzSettingsEditboxControlMixin", for example:
---- "_____" should be changed to a unique prefix (such as your addon name) to prevent conflicts with other addons
---[[
-
-<Frame name="_____EditboxControlTemplate" inherits="SettingsListElementTemplate" mixin="LibBlzSettingsEditboxControlMixin" virtual="true">
-    <Size x="280" y="26"/>
-    <Scripts>
-        <OnLoad method="OnLoad"/>
-    </Scripts>
-</Frame>
-
-]]
---- Then define your settings in the settings table:
---[[
-
-{
-    controlType = CONTROL_TYPE.EDITBOX,
-    settingType = SETTING_TYPE.ADDON_VARIABLE,
-    name = "This is a Editbox",
-    tooltip = "This is Editbox Tooltip",
-    key = "settingsKey",
-    default = "Default Value",
-    template = "_____EditboxControlTemplate"
-},
-
-]]
-----------------------------------------
 CONTROL_TYPE.EDITBOX = 4
 
 LibBlzSettingsEditboxControlMixin = CreateFromMixins(SettingsControlMixin)
@@ -66,8 +32,8 @@ function LibBlzSettingsEditboxControlMixin:OnLoad()
         editbox:SetTextColor(0.5, 0.5, 0.5)
     end)
 
-    self.Editbox:SetScript("OnEnterPressed", EditBox_ClearFocus)    -- 回车清楚焦点
-    self.Editbox:SetScript("OnEscapePressed", EditBox_ClearFocus)   -- ESC清除焦点
+    self.Editbox:SetScript("OnEnterPressed", EditBox_ClearFocus)    
+    self.Editbox:SetScript("OnEscapePressed", EditBox_ClearFocus)   
 end
 
 function LibBlzSettingsEditboxControlMixin:Init(initializer)
@@ -76,12 +42,11 @@ function LibBlzSettingsEditboxControlMixin:Init(initializer)
     local setting = self:GetSetting()
     local initTooltip = GenerateClosure(Settings.InitTooltip, initializer:GetName(), initializer:GetTooltip())
 
-    -- self.Editbox:Init(setting:GetValue(), initTooltip)
 
     self.Editbox:SetText(setting:GetValue())
     self.Editbox:SetTooltipFunc(initTooltip)
     self.Editbox:SetScript("OnTextChanged", function(editbox, userInput)
-        if userInput and not IMECandidatesFrame:IsShown() then  -- 限制: 用户输入/输入法框体未显示
+        if userInput and not IMECandidatesFrame:IsShown() then  
             self:OnEditboxValueChanged(editbox:GetText())
         end
     end)
@@ -147,42 +112,6 @@ LibBlzSettings.RegisterControl(
     {}
 )
 
-----------------------------------------
---- Checkbox and Editbox Control
---- Author: KeiraMetz88, Sanluli36li
---- 
---- To use this control, define an XML template in your addon that inherits from "SettingsListElementTemplate" and set the mixin to "LibBlzSettingsCheckboxEditboxControlMixin", for example:
---- "_____" should be changed to a unique prefix (such as your addon name) to prevent conflicts with other addons
---[[
-
-<Frame name="_____CheckboxEditboxControlTemplate" inherits="SettingsListElementTemplate" mixin="LibBlzSettingsCheckboxEditboxControlMixin" virtual="true">
-    <Size x="280" y="26"/>
-    <Scripts>
-        <OnLoad method="OnLoad"/>
-    </Scripts>
-</Frame>
-
-]]
---- Then define your settings in the settings table:
---[[
-
-{
-    controlType = CONTROL_TYPE.CHECKBOX_AND_EDITBOX,
-    settingType = SETTING_TYPE.ADDON_VARIABLE,
-    name = "Checkbox and Editbox",
-    tooltip = "Tooltip",
-    key = "checkboxSettingsKey",
-    default = true,
-    editbox = {
-        settingType = SETTING_TYPE.ADDON_VARIABLE,
-        key = "editboxSettingsKey",
-        default = "Default Value",
-    }
-    template = "_____CheckboxEditboxControlTemplate"
-},
-
-]]
-----------------------------------------
 CONTROL_TYPE.CHECKBOX_AND_EDITBOX = 24
 
 LibBlzSettingsCheckboxEditboxControlMixin = CreateFromMixins(SettingsListElementMixin)
@@ -215,8 +144,8 @@ function LibBlzSettingsCheckboxEditboxControlMixin:OnLoad()
         editbox:SetTextColor(0.5, 0.5, 0.5)
     end)
 
-    self.Editbox:SetScript("OnEnterPressed", EditBox_ClearFocus)    -- 回车清楚焦点
-    self.Editbox:SetScript("OnEscapePressed", EditBox_ClearFocus)   -- ESC清除焦点
+    self.Editbox:SetScript("OnEnterPressed", EditBox_ClearFocus)    
+    self.Editbox:SetScript("OnEscapePressed", EditBox_ClearFocus)   
 
     Mixin(self.Editbox, DefaultTooltipMixin)
 
@@ -247,14 +176,13 @@ function LibBlzSettingsCheckboxEditboxControlMixin:Init(initializer)
     self.Editbox:SetTooltipFunc(initEditboxTooltip)
     self.Editbox:SetText(editboxSetting:GetValue())
     self.Editbox:SetScript("OnTextChanged", function(editbox, userInput)
-        if userInput and not IMECandidatesFrame:IsShown() then  -- 限制: 用户输入/输入法框体未显示
+        if userInput and not IMECandidatesFrame:IsShown() then  
             self:OnEditboxValueChanged(editbox:GetText())
         end
     end)
 
     self.Editbox:SetEnabled(cbSetting:GetValue())
 
-    -- Defaults...
     local function OnCheckboxSettingValueChanged(o, setting, value)
 		self.Checkbox:SetValue(value)
 		self:EvaluateState()
@@ -346,38 +274,6 @@ LibBlzSettings.RegisterControl(
     { inherits = CONTROL_TYPE.CHECKBOX }
 )
 
-----------------------------------------
---- Color Control
---- Author: Sanluli36li
---- 
---- To use this control, define an XML template in your addon that inherits from "SettingsListElementTemplate" and set the mixin to LibBlzSettingsColorControlMixin, for example:
---- "_____" should be changed to a unique prefix (such as your addon name) to prevent conflicts with other addons
---[[
-
-<Frame name="_____ColorControlTemplate" inherits="SettingsListElementTemplate" mixin=LibBlzSettingsColorControlMixin virtual="true">
-    <Size x="280" y="26"/>
-    <Scripts>
-        <OnLoad method="OnLoad"/>
-    </Scripts>
-</Frame>
-
-]]
---- Then define your settings in the settings table:
---[[
-
-{
-    controlType = 5,
-    settingType = SETTING_TYPE.ADDON_VARIABLE,
-    name = "Select your Color",
-    tooltip = "Tooltip",
-    key = "color",
-    default = "#7f7f7f",
-    hasOpacity = true,      -- If true, the color picker can select the transparent channel
-    template = "_____ColorControlTemplate"
-},
-
-]]
-----------------------------------------
 CONTROL_TYPE.COLOR = 5
 
 LibBlzSettingsColorControlMixin = CreateFromMixins(SettingsControlMixin)

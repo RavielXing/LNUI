@@ -4,10 +4,8 @@ local C = rematch.constants
 local settings = rematch.settings
 rematch.petHerder = {}
 
--- one of "cage", "favorite", "leveling", "marker:1"-"marker:8" and "marker:0"
 local actionID
 
--- sets dialog text based on whether an action chosen in the PetHerderPicker dialog
 local function updateDialogText()
     local canvas = rematch.dialog.Canvas
     local actionID = rematch.petHerder:GetActionID()
@@ -36,7 +34,6 @@ rematch.events:Register(rematch.petHerder,"PLAYER_LOGIN",function(self)
 		refreshFunc = function(self,info,subject,firstRun)
 			if firstRun then
                 ClearCursor()
-				--rematch.layout:SummonView("pets")
                 updateDialogText()
                 rematch.petHerder:SetActionID(nil)
 				self.PetHerderPicker:Update()
@@ -52,32 +49,27 @@ rematch.events:Register(rematch.petHerder,"PLAYER_LOGIN",function(self)
 				rematch.dialog:ChangeLayout("Cage")
 			elseif actionID~="cage" and dialogLayout~="Default" then
 				rematch.dialog:ChangeLayout("Default")
-			else -- selecting/unselecting an action may change elements enough to need a resize
+			else 
 				rematch.dialog:Resize()
-                rematch.frame:Update() -- also may need to show/hide badges
+                rematch.frame:Update() 
 			end
 		end,
 	})
 
 end)
 
--- sets the local actionID (typically from PetHerderPicker dialog)
 function rematch.petHerder:SetActionID(newActionID)
     actionID = newActionID or nil
 end
 
--- returns the action chosen in the PerHerderPicker dialog control (or nil if no action chosen)
 function rematch.petHerder:GetActionID()
     return actionID
 end
 
--- returns true if dialog is up and an action chosen
 function rematch.petHerder:IsTargeting()
     return self:GetActionID() and rematch.dialog:GetOpenDialog()=="PetHerder"
 end
 
--- meant to be called in a pet's OnEnter (so there is a pet under the mouse), makes the crosshairs dimmed if
--- the pet can't be targeted with the current action
 function rematch.petHerder:SetCursorForPetID(petID)
     local actionID = rematch.petHerder:GetActionID()
     local petInfo = rematch.petInfo:Fetch(petID)
@@ -90,7 +82,6 @@ function rematch.petHerder:SetCursorForPetID(petID)
     end
 end
 
--- called from the OnClick of a petID, performs the chosen action if there is one
 function rematch.petHerder:HerdPetID(petID)
     local actionID = rematch.petHerder:GetActionID()
     local petInfo = rematch.petInfo:Fetch(petID)
@@ -102,8 +93,8 @@ function rematch.petHerder:HerdPetID(petID)
 
     local markerID = tonumber(actionID:match("marker:(%d+)"))
 
-    local needsUpdate -- change to true if a pet has an action that may reflect as a change in the pet list
-    local warning -- change to a tooltipBody to display at the cursor when an action can't be completed
+    local needsUpdate 
+    local warning 
 
     if actionID=="cage" then
         if petInfo.idType~="pet" then
@@ -154,11 +145,9 @@ function rematch.petHerder:HerdPetID(petID)
         needsUpdate = true
     end
 
-    -- if an action couldn't be done and has a warning, show it as a tooltip at the cursor
     if warning then
         rematch.tooltip:ShowSimpleTooltip(self,nil,warning,"cursor")            
     end
-    -- if an action requires an update to the pet list/queue/UI, udpate it
     if needsUpdate then
         rematch.filters:ForceUpdate()
         rematch.frame:Update()   

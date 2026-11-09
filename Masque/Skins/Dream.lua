@@ -1,42 +1,19 @@
---[[
-
-	This file is part of 'Masque', an add-on for World of Warcraft. For bug reports,
-	suggestions and license information, please visit https://github.com/SFX-WoW/Masque.
-
-	* File...: Skins\Dream.lua
-	* Author.: StormFX, JJSheets
-
-	"Dream" Skin
-
-]]
 
 local _, Core = ...
 
-----------------------------------------
--- Internal
----
 
--- @ Locales\enUS
 local L = Core.Locale
 
-----------------------------------------
--- Dream
----
 
 Core.AddSkin("Dream", {
-	-- API_VERSION = Template.API_VERSION,
 	Shape = "Square",
 	Template = "Blizzard Classic",
 
-	-- Info
 	Authors = Core.Authors,
 	Description = L["A square skin with trimmed icons and a semi-transparent background."],
 	Discord = Core.Discord,
-	-- Version = Template.Version,
 	Websites = Core.Websites,
 
-	-- Skin
-	-- Mask = Template.Mask,
 	Backdrop = {
 		Color = {0, 0, 0, 0.5},
 		UseColor = true,
@@ -46,9 +23,7 @@ Core.AddSkin("Dream", {
 		Width = 30,
 		Height = 30,
 	},
-	-- Shadow = Template.Shadow,
 	Normal = Core._Hidden,
-	-- Disabled = Template.Disabled,
 	Pushed = {
 		Texture = [[Interface\Buttons\UI-Quickslot-Depress]],
 		DrawLevel = 1,
@@ -104,7 +79,6 @@ Core.AddSkin("Dream", {
 		Width = 34,
 		Height = 34,
 	},
-	-- Gloss = Template.Gloss,
 	NewAction = {
 		Atlas = "bags-newitem",
 		BlendMode = "ADD",
@@ -152,36 +126,20 @@ Core.AddSkin("Dream", {
 		OffsetX = 2,
 		OffsetY = -1,
 	},
-	-- Duration = Template.Duration,
-	-- Name = Template.Name,
 	Highlight = {
 		Texture = [[Interface\Buttons\ButtonHilight-Square]],
 		Width = 30,
 		Height = 30,
 	},
-	-- [ TextOverlayContainer (Retail) ]
-	-- Count = Template.Count,
-	-- HotKey = Template.HotKey,
-	-- [ AutoCastOverlay ]
 	AutoCast_Frame = {
 		Width = 37,
 		Height = 37,
-		-- Point = "CENTER",
-		-- RelPoint = "CENTER",
-		-- OffsetX = 0,
-		-- OffsetY = 0,
-		-- SetAllPoints = nil,
 		Classic = {
 			Width = 24,
 			Height = 24,
-			-- Point = "CENTER",
-			-- RelPoint = "CENTER",
 			OffsetX = 0.5,
-			-- OffsetY = -0.5,
-			-- SetAllPoints = nil,
 		},
 	},
-	-- AutoCast_Shine = Template.AutoCast_Shine,
 	AutoCast_Mask = {
 		Texture = [[Interface\AddOns\Masque\Textures\Square\AutoCast-Mask]],
 		Width = 28,
@@ -195,11 +153,8 @@ Core.AddSkin("Dream", {
 			Atlas = "UI-HUD-ActionBar-PetAutoCast-Corners",
 			Width = 56,
 			Height = 56,
-			-- OffsetX = 0,
-			-- OffsetY = 0,
 		},
 	},
-	-- [ Cooldowns ]
 	Cooldown = {
 		Texture = [[Interface\AddOns\Masque\Textures\Square\Mask]],
 		EdgeTexture = [[Interface\AddOns\Masque\Textures\Square\Edge]],
@@ -210,7 +165,6 @@ Core.AddSkin("Dream", {
 	},
 	CooldownLoC = "Cooldown",
 	ChargeCooldown = "Cooldown",
-	-- [ SpellAlerts ]
 	SpellAlert = {
 		Width = 34,
 		Height = 34,

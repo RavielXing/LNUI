@@ -1,49 +1,24 @@
---[[
-
-	This file is part of 'Masque', an add-on for World of Warcraft. For bug reports,
-	suggestions and license information, please visit https://github.com/SFX-WoW/Masque.
-
-	* File...: Core\Regions\SpellAlert.lua
-	* Author.: StormFX
-
-	'SpellAlert' Region
-
-]]
 
 local _, Core = ...
 
-----------------------------------------
--- Lua API
----
 
 local error, type = error, type
 
-----------------------------------------
--- Internal
----
 
--- @ Locales\enUS
 local L = Core.Locale
 
--- @ Core\Utility
 local GetFlipBookAnimation = Core.GetFlipBookAnimation
 
-----------------------------------------
--- Locals
----
 
--- Base Strings
 local BASE_ALTGLOW = "UI-HUD-RotationHelper-ProcAltGlow"
 local BASE_LOOP = "UI-HUD-ActionBar-Proc-Loop-Flipbook"
 local BASE_START = "UI-HUD-ActionBar-Proc-Start-Flipbook"
 local BASE_UID = "_uID_SAA"
 
--- Loop Strings
 local LOOP_CLASSIC = "SpellAlert-Loop-Classic"
 local LOOP_MODERN = "SpellAlert-Loop-Modern"
 local LOOP_MODLITE = "SpellAlert-Loop-Modern-Lite"
 
--- Path Strings
 local PATH_BASE = [[Interface\AddOns\Masque\Textures\]]
 local PATH_CIRCLE = PATH_BASE..[[Circle\]]
 local PATH_HEXAGON = PATH_BASE..[[Hexagon\]]
@@ -51,7 +26,6 @@ local PATH_HEXATED = PATH_BASE..[[Hexagon-Rotated\]]
 local PATH_MODERN = PATH_BASE..[[Modern\]]
 local PATH_SQUARE = PATH_BASE..[[Square\]]
 
--- String Constants
 local STR_ALTGLOW = "SpellAlert-AltGlow"
 local STR_CENTER = "CENTER"
 local STR_CIRCLE = "Circle"
@@ -62,20 +36,14 @@ local STR_MODERN = "Modern"
 local STR_MODLITE = "Modern-Lite"
 local STR_SQUARE = "Square"
 
--- Type Strings
 local TYPE_STRING = "string"
 local TYPE_TABLE = "table"
 
--- Internal Settings
 
--- Default Masque Textures
--- Size: 512 x 512
--- Grid: 6 Rows, 5 Columns, 30 Frames
 local SIZE_ALTGLOW = 49
 local SIZE_CLASSIC = 64
 local SIZE_MODERN = 84
 
--- Overlay Textures
 local Overlays = {
 	Circle = {
 		Ants = PATH_CIRCLE.."SpellAlert-Ants",
@@ -87,7 +55,6 @@ local Overlays = {
 	},
 }
 
--- AltGlow Settings
 local AltGlows = {
 	[STR_CIRCLE] = {
 		Texture = PATH_CIRCLE..STR_ALTGLOW,
@@ -116,7 +83,6 @@ local AltGlows = {
 	},
 }
 
--- Flipbook Settings
 local FlipBooks = {
 	[STR_CLASSIC] = {
 		[STR_CIRCLE] = {
@@ -201,7 +167,6 @@ local FlipBooks = {
 	},
 }
 
--- List of flipbooks.
 local FlipBook_List = {
 	[0] = L["None"],
 	[STR_CLASSIC] = STR_CLASSIC,
@@ -209,11 +174,7 @@ local FlipBook_List = {
 	[STR_MODLITE] = "Modern Lite",
 }
 
-----------------------------------------
--- Helpers
----
 
--- Skins a spell alert overlay.
 local function Skin_Overlay(Button, Region, Skin, Shape)
 	local Paths = Overlays[Shape] or Overlays.Square
 
@@ -230,9 +191,7 @@ local function Skin_Overlay(Button, Region, Skin, Shape)
 	Region._MSQ_Shape = Shape
 end
 
--- Updates an animation.
 local function Update_Animation(Animation, Style)
-	-- Custom
 	if Style then
 		Animation:SetFlipBookFrameHeight(Style.FrameHeight or 0)
 		Animation:SetFlipBookFrameWidth(Style.FrameWidth or 0)
@@ -240,7 +199,6 @@ local function Update_Animation(Animation, Style)
 		Animation:SetFlipBookRows(Style.Rows or 6)
 		Animation:SetFlipBookColumns(Style.Columns or 5)
 
-	-- Default
 	else
 		Animation:SetFlipBookFrameHeight(0)
 		Animation:SetFlipBookFrameWidth(0)
@@ -250,18 +208,15 @@ local function Update_Animation(Animation, Style)
 	end
 end
 
--- Updates a start animation.
 local function Update_StartAnimation(Region)
 	local AnimGroup = Region and Region.ProcStartAnim
 	local FlipAnim = AnimGroup and GetFlipBookAnimation(AnimGroup)
 
 	if FlipAnim then
-		-- Disabled
 		if Region._No_Start or Region._Loop_Only then
 			FlipAnim:SetDuration(0)
 			Region.ProcStartFlipbook:Hide()
 
-		-- Enabled
 		else
 			FlipAnim:SetDuration(0.7)
 			Region.ProcStartFlipbook:Show()
@@ -269,11 +224,9 @@ local function Update_StartAnimation(Region)
 	end
 end
 
--- Resets spell alert flipbooks.
 local function Reset_FlipBooks(Region, Button, Width, Height)
 	Region._Loop_Only = nil
 
-	-- [ ProcStart ]
 
 	local Start_Group = Region.ProcStartAnim
 
@@ -281,7 +234,6 @@ local function Reset_FlipBooks(Region, Button, Width, Height)
 		local Start_Animation = GetFlipBookAnimation(Start_Group)
 		local Start_Flipbook = Region.ProcStartFlipbook
 
-		-- Verify there's a start animation.
 		if Start_Flipbook and Start_Animation then
 			Start_Flipbook:SetAtlas(BASE_START)
 			Start_Flipbook:ClearAllPoints()
@@ -289,9 +241,7 @@ local function Reset_FlipBooks(Region, Button, Width, Height)
 
 			local Button_Width, Button_Height = Button._MSQ_CFG:GetFrameSize()
 
-			-- Default + Skin Size
 			if Width and Height then
-				-- Set the frame size relative to the skin.
 				Region:SetSize(Width, Height)
 
 				local Width = 160 * (Width / (Button_Width * 1.4))
@@ -299,12 +249,9 @@ local function Reset_FlipBooks(Region, Button, Width, Height)
 
 				Start_Flipbook:SetSize(Width, Height)
 
-			-- Default
 			else
-				-- Set the frame size relative to the button.
 				Region:SetSize(Button_Width * 1.4, Button_Height * 1.4)
 
-				-- Defaults to 150 x 150, causing visual scaling-up on transition.
 				Start_Flipbook:SetSize(160, 160)
 			end
 
@@ -312,9 +259,7 @@ local function Reset_FlipBooks(Region, Button, Width, Height)
 		end
 	end
 
-	-- [ ProcLoop ]
 
-	-- Loop Animation
 	local Loop_Group = Region.ProcLoop
 
 	if Loop_Group then
@@ -324,7 +269,6 @@ local function Reset_FlipBooks(Region, Button, Width, Height)
 		Update_Animation(Loop_Animation)
 	end
 
-	-- [ AltGlow ]
 
 	local AltGlow = Region.ProcAltGlow
 
@@ -333,7 +277,6 @@ local function Reset_FlipBooks(Region, Button, Width, Height)
 	end
 end
 
--- Skins spell alert flipbooks.
 local function Skin_FlipBooks(Region, Button, Skin, UpdateUID)
 	local _mcfg = Button._MSQ_CFG
 	local Reset = true
@@ -343,21 +286,16 @@ local function Skin_FlipBooks(Region, Button, Skin, UpdateUID)
 		local Style = _mcfg.SpellAlertStyle
 		local Style_Enabled = Style and (Style ~= 0)
 
-		-- Nested Skins
 		local Style_Skin = (Style_Enabled and Skin[Style]) or Skin
 
-		-- [ Alert Frame ]
 
-		-- Get the frame's skin size relative to scaling.
 		Width, Height = _mcfg:GetScaleSize(Style_Skin.Width, Style_Skin.Height)
 
-		-- Set the frame size relative to the button.
 		Width = Width * 1.4
 		Height = Height * 1.4
 
 		Region:SetSize(Width, Height)
 
-		-- [ Animations ]
 
 		local Shape = _mcfg.Shape
 		local Shape_Style
@@ -371,12 +309,10 @@ local function Skin_FlipBooks(Region, Button, Skin, UpdateUID)
 		end
 
 		if Shape_Style then
-			-- Don't reset.
 			Reset = nil
 
 			local Loop_Texture = Shape_Style.LoopTexture
 
-			-- [ ProcStart ]
 
 			local Start_Group = Region.ProcStartAnim
 
@@ -384,7 +320,6 @@ local function Skin_FlipBooks(Region, Button, Skin, UpdateUID)
 				local Start_Animation = GetFlipBookAnimation(Start_Group)
 				local Start_Flipbook = Region.ProcStartFlipbook
 
-				-- Verify there's a start animation.
 				if Start_Flipbook and Start_Animation then
 					local Start_Texture = Shape_Style.StartTexture
 
@@ -403,13 +338,10 @@ local function Skin_FlipBooks(Region, Button, Skin, UpdateUID)
 				end
 			end
 
-			-- [ ProcLoop ]
 
-			-- Start with the LCG field.
 			local Loop_Group = Region.ProcLoopAnim or Region.ProcLoop
 
 			if Loop_Group then
-				-- Assign for the default UI.
 				Region.ProcLoopAnim = Loop_Group
 
 				local Loop_Animation = GetFlipBookAnimation(Loop_Group)
@@ -418,7 +350,6 @@ local function Skin_FlipBooks(Region, Button, Skin, UpdateUID)
 				Update_Animation(Loop_Animation, Shape_Style)
 			end
 
-			-- [ AltGlow ]
 
 			local AltGlow = Region.ProcAltGlow
 
@@ -445,19 +376,16 @@ local function Skin_FlipBooks(Region, Button, Skin, UpdateUID)
 		Reset_FlipBooks(Region, Button, Width, Height)
 	end
 
-	-- Update the uID if the skin changed.
 	if UpdateUID then
 		_mcfg:UpdateUID(BASE_UID)
 	end
 end
 
--- Updates a spell alert overlay.
 local function Update_Overlay(Button, Region)
 	if Region.spark then
 		local _mcfg = Button._MSQ_CFG
 		local Shape = _mcfg.Shape
 
-		-- Update the skin if the shape has changed.
 		if Region._MSQ_Shape ~= Shape then
 			local bSkin = _mcfg.Skin
 			local Skin = bSkin and bSkin.SpellAlert
@@ -467,16 +395,13 @@ local function Update_Overlay(Button, Region)
 	end
 end
 
--- Updates spell alert flipbooks.
 local function Update_SpellActivationAlert(Button, Region)
 	if not Region.ProcStartAnim then return end
 
-	-- Animation Settings
 	local db = Core.db.profile.SpellAlert
 	local State = db.State
 	local Style = db.Style
 
-	-- Set before the skin is applied.
 	Region._No_Start = (State == 2 and true) or nil
 
 	local _mcfg = Button._MSQ_CFG
@@ -486,31 +411,22 @@ local function Update_SpellActivationAlert(Button, Region)
 	local Skin_Changed = _mcfg:NeedsUpdate(BASE_UID)
 	local Style_Changed = _mcfg.SpellAlertStyle ~= Style
 
-	-- Update the flipbooks.
 	if Skin_Changed or Style_Changed then
 		_mcfg.SpellAlertStyle = Style
 		Skin_FlipBooks(Region, Button, Skin, Skin_Changed)
 	end
 
-	-- Update the start animation.
 	Update_StartAnimation(Region)
 
-	-- Prevent the loop texture from being visible during the start animation.
 	Region.ProcLoopFlipbook:SetAlpha(0)
 
-	-- Disable spell alerts completely.
-	-- Must be called after the skin is applied.
 	if State == 0 then
 		ActionButtonSpellAlertManager:HideAlert(Button)
 		return
 	end
 end
 
-----------------------------------------
--- Hooks
----
 
--- Hook for modern spell alerts.
 local function Hook_ShowAlert(Frame, Button)
 	if not Button._MSQ_CFG then return end
 
@@ -522,15 +438,10 @@ local function Hook_ShowAlert(Frame, Button)
 end
 
 if ActionButtonSpellAlertManager then
-	-- @ Interface\AddOns\Blizzard_ActionBar\Mainline\ActionButton.lua
 	hooksecurefunc(ActionButtonSpellAlertManager, "ShowAlert", Hook_ShowAlert)
 end
 
-----------------------------------------
--- Core
----
 
--- Calls the appropriate update function.
 local function Update_SpellAlert(Button, Region)
 	if not Button._MSQ_CFG then return end
 
@@ -544,7 +455,7 @@ local function Update_SpellAlert(Button, Region)
 		end
 	else
 		Overlay = Button.overlay or Button._ButtonGlow
-		ProcGlow = Button.SpellActivationAlert --or Button._ProcGlow
+		ProcGlow = Button.SpellActivationAlert 
 	end
 
 	if Overlay then
@@ -556,16 +467,11 @@ end
 
 Core.FlipBook_List = FlipBook_List
 
--- Internal skin handler for the `SpellAlert` region.
 Core.Update_SpellAlert = Update_SpellAlert
 
-----------------------------------------
--- API
----
 
 local API = Core.API
 
--- Adds an overlay texture set.
 function API:AddSpellAlert(Shape, Glow, Ants)
 	if type(Shape) ~= TYPE_STRING or Overlays[Shape] then
 		if Core.Debug then
@@ -594,7 +500,6 @@ function API:AddSpellAlert(Shape, Glow, Ants)
 	Overlays[Shape] = Paths
 end
 
--- Adds a custom flipbook set.
 function API:AddSpellAlertFlipBook(Style, Shape, Data)
 	if type(Style) ~= TYPE_STRING then
 		if Core.Debug then
@@ -628,7 +533,6 @@ function API:AddSpellAlertFlipBook(Style, Shape, Data)
 	FlipBook_List[Style] = FlipBook_List[Style] or Style
 end
 
--- Returns an overlay texture set.
 function API:GetSpellAlert(Shape)
 	if type(Shape) ~= TYPE_STRING then
 		if Core.Debug then
@@ -644,7 +548,6 @@ function API:GetSpellAlert(Shape)
 	end
 end
 
--- Returns a custom flipbook set.
 function API:GetSpellAlertFlipBook(Style, Shape)
 	if type(Style) ~= TYPE_STRING then
 		if Core.Debug then
@@ -663,7 +566,6 @@ function API:GetSpellAlertFlipBook(Style, Shape)
 	return Style_Data and Style_Data[Shape]
 end
 
--- API wrapper for the Update_SpellAlert function.
 function API:UpdateSpellAlert(Button, Region)
 	if type(Button) ~= TYPE_TABLE then
 		return

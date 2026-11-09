@@ -16,9 +16,7 @@ L["Feedback & Update Link"] = "https://www.curseforge.com/wow/addons/maillogger"
 local locale = GetLocale()
 
 if locale == "enUS" then
-	--Tips
 	L["MAILLOGGER TIPS"] = "|cFFBA55D3MailLogger|r Tips:Use |cFF00BFFF/maillogger|r |cFFFF4500gui|r or |cFF00BFFF/ml|r |cFFFF4500gui|r open Option Interface, Use |cFF00BFFF/maillogger|r |cFFFF9000all|r or |cFF00BFFF/ml|r |cFFFF9000all|r open All Logs, |cFF00BFFF/maillogger|r |cFFFF9000tl|r or |cFF00BFFF/ml|r |cFFFF9000tl|r open Trade Logs, |cFF00BFFF/maillogger|r |cFFFF9000ml|r or |cFF00BFFF/ml|r |cFFFF9000ml|r open Mail Logs, Use |cFF00BFFF/maillogger|r |cFFFF9000all|r or |cFF00BFFF/ml|r |cFFFF9000sm|r open Sent Mail Logs, Use |cFF00BFFF/maillogger|r |cFFFF9000all|r or |cFF00BFFF/ml|r |cFFFF9000rm|r open Received Mail Logs."
-	--Trades
 	L["MAILLOGGER_TEXT_TRADE_ERROR"] = "Trade with %s failed, caused by %s."
 	L["MAILLOGGER_TEXT_TRADE_SUCCEED"] = "Trade with %s succeed."
 	L["MAILLOGGER_TEXT_TRADE_ITEMS_RECEIVE"] = " Received #num# item(s), included #item# (#quantity#)."
@@ -26,17 +24,13 @@ if locale == "enUS" then
 	L["MAILLOGGER_TEXT_TRADE_MONEY_RECEIVE"] = " Received %s."
 	L["MAILLOGGER_TEXT_TRADE_MONEY_GIVE"] = " Gave %s."
 	L["MAILLOGGER_TEXT_TRADE_ENCHANTMENT"] = " Item %s got Enchantment %s."
-	--补全
 	L["MAILLOGGER_TEXT_UNKNOWN"] = "Unknown"
-	-- Gold, Silver, Copper
 	L["g"] = "g"
 	L["s"] = "s"
 	L["c"] = "c"
 
 elseif locale == "zhCN" then
-	--Tips
 	L["MAILLOGGER TIPS"] = "|cFFBA55D3MailLogger|r命令行提示：使用|cFF00BFFF/maillogger|r |cFFFF4500gui|r或者|cFF00BFFF/ml|r |cFFFF4500gui|r显示设置窗口，使用|cFF00BFFF/maillogger|r |cFFFF9000all|r或者|cFF00BFFF/ml|r |cFFFF9000all|r显示全部记录，|cFF00BFFF/maillogger|r |cFFFF9000tl|r或者|cFF00BFFF/ml|r |cFFFF9000tl|r显示交易记录，|cFF00BFFF/maillogger|r |cFFFF9000ml|r或者|cFF00BFFF/ml|r |cFFFF9000ml|r显示邮件记录，|cFF00BFFF/maillogger|r |cFFFF9000all|r或者|cFF00BFFF/ml|r |cFFFF9000sm|r显示发件记录，使用|cFF00BFFF/maillogger|r |cFFFF9000all|r或者|cFF00BFFF/ml|r |cFFFF9000rm|r显示收件记录。"
-	--交易
 	L["MAILLOGGER_TEXT_TRADE_ERROR"] = "与<%s>的交易失败了，因为<%s>。"
 	L["MAILLOGGER_TEXT_TRADE_SUCCEED"] = "与<%s>的交易成功了。"
 	L["MAILLOGGER_TEXT_TRADE_MONEY_RECEIVE"] = "收入%s。"
@@ -44,15 +38,11 @@ elseif locale == "zhCN" then
 	L["MAILLOGGER_TEXT_TRADE_ITEMS_RECEIVE"] = "获得#item#(#quantity#)等#num#件物品。"
 	L["MAILLOGGER_TEXT_TRADE_ITEMS_GIVE"] = "给予#item#(#quantity#)等#num#件物品。"
 	L["MAILLOGGER_TEXT_TRADE_ENCHANTMENT"] = "物品%s获得了附魔<%s>。"
-	--补全
 	L["MAILLOGGER_TEXT_UNKNOWN"] = "未知目标"
-	-- 金、银、铜
 	L["g"] = "金"
 	L["s"] = "银"
 	L["c"] = "铜"
-	--载入提示文字
 	L["|cFFBA55D3MailLogger|r v%s|cFFB0C4DE has been loaded.|r"] = "|cFFBA55D3MailLogger|r v%s已|cFFB0C4DE成功|r加载！"
-	--Config界面文字
 	L["|cFFFFC040By:|r |cFF9382C9Aoikaze|r-|cFFFF66FFZeroZone|r-|cFFDE2910CN|r"] = "|cFFFFC040By:|r |cFF9382C9Aoikaze|r-|cFFFF66FF零界|r-|cFFDE2910CN|r"
 	L["|cFFFF33CCFeedback & Update: |r"] = "|cFFFF33CC反馈与更新：|r"
 	L["Enable |cFFBA55D3MailLogger|r"] = "启用|cFFBA55D3MailLogger|r"
@@ -114,14 +104,11 @@ elseif locale == "zhCN" then
 	L["All Dates"] = "全部日期"
 	L["Only This"] = "仅该角色"
 	L["All Chars"] = "所有角色"
-	-- 默认物品本地化
 	L["Conjured Crystal Water"] = "魔法晶水"
 	L["Conjured Cinnamon Roll"] = "魔法肉桂面包"
 	L["Major Healthstone"] = "特效治疗石"
-elseif locale == "zhTW" then --Taiwan is a part of China forever
-    --Tips
+elseif locale == "zhTW" then 
 	L["MAILLOGGER TIPS"] = "|cFFBA55D3MailLogger|r命令列提示：使用|cFF00BFFF/maillogger|r |cFFFF4500gui|r或者|cFF00BFFF/ml|r |cFFFF4500gui|r顯示設定視窗，使用|cFF00BFFF/maillogger|r |cFFFF9000all|r或者|cFF00BFFF/ml|r |cFFFF9000all|r顯示全部記錄，|cFF00BFFF/maillogger|r |cFFFF9000tl|r或者|cFF00BFFF/ml|r |cFFFF9000tl|r顯示交易記錄，|cFF00BFFF/maillogger|r |cFFFF9000ml|r或者|cFF00BFFF/ml|r |cFFFF9000ml|r顯示郵件記錄，|cFF00BFFF/maillogger|r |cFFFF9000all|r或者|cFF00BFFF/ml|r |cFFFF9000sm|r顯示發件記錄，使用|cFF00BFFF/maillogger|r |cFFFF9000all|r或者|cFF00BFFF/ml|r |cFFFF9000rm|r顯示收件記錄。"
-	--交易
     L["MAILLOGGER_TEXT_TRADE_ERROR"] = "與<%s>的交易失敗了，因為<%s>。"
     L["MAILLOGGER_TEXT_TRADE_SUCCEED"] = "與<%s>的交易成功了。"
     L["MAILLOGGER_TEXT_TRADE_MONEY_RECEIVE"] = "收入%s。"
@@ -129,15 +116,11 @@ elseif locale == "zhTW" then --Taiwan is a part of China forever
     L["MAILLOGGER_TEXT_TRADE_ITEMS_RECEIVE"] = "獲得#item#(#quantity#)等#num#件物品。"
     L["MAILLOGGER_TEXT_TRADE_ITEMS_GIVE"] = "給予#item#(#quantity#)等#num#件物品。"
     L["MAILLOGGER_TEXT_TRADE_ENCHANTMENT"] = "物品%s獲得了附魔<%s>。"
-    --補全
     L["MAILLOGGER_TEXT_UNKNOWN"] = "未知目標"
-	-- 金、銀、銅
 	L["g"] = "金"
 	L["s"] = "銀"
 	L["c"] = "銅"
-    --載入提示文字
     L["|cFFBA55D3MailLogger|r v%s|cFFB0C4DE has been loaded.|r"] = "|cFFBA55D3MailLogger|r v%s已|cFFB0C4DE成功|r載入！"
-    --Config介面文字
     L["|cFFFFC040By:|r |cFF9382C9Aoikaze|r-|cFFFF66FFZeroZone|r-|cFFDE2910CN|r"] = "|cFFFFC040By:|r |cFF9382C9Aoikaze|r-|cFFFF66FF零界|r-|cFFDE2910CN|r"
     L["|cFFFF33CCFeedback & Update: |r"] = "|cFFFF33CC回饋與更新：|r"
     L["Enable |cFFBA55D3MailLogger|r"] = "啟用|cFFBA55D3MailLogger|r"
@@ -198,14 +181,11 @@ elseif locale == "zhTW" then --Taiwan is a part of China forever
 	L["All Dates"] = "全部日期"
 	L["Only This"] = "僅此角色"
 	L["All Chars"] = "所有角色"
-	-- 默认物品本地化
 	L["Conjured Crystal Water"] = "魔法晶水"
 	L["Conjured Cinnamon Roll"] = "魔法肉桂麵包"
 	L["Major Healthstone"] = "極效治療石"
-	elseif locale == "ruRU" then --Translation into Russian ZamestoTV
-	--Tips
+	elseif locale == "ruRU" then 
 	L["MAILLOGGER TIPS"] = "|cFFBA55D3MailLogger|r Подсказки: Используйте |cFF00BFFF/maillogger|r |cFFFF4500gui|r или |cFF00BFFF/ml|r |cFFFF4500gui|r для открытия окна настроек, |cFF00BFFF/maillogger|r |cFFFF9000all|r или |cFF00BFFF/ml|r |cFFFF9000all|r для просмотра всех записей, |cFF00BFFF/maillogger|r |cFFFF9000tl|r или |cFF00BFFF/ml|r |cFFFF9000tl|r для просмотра записей о торговле, |cFF00BFFF/maillogger|r |cFFFF9000ml|r или |cFF00BFFF/ml|r |cFFFF9000ml|r для просмотра записей о почте, |cFF00BFFF/maillogger|r |cFFFF9000sm|r или |cFF00BFFF/ml|r |cFFFF9000sm|r для просмотра записей об отправленных письмах, |cFF00BFFF/maillogger|r |cFFFF9000rm|r или |cFF00BFFF/ml|r |cFFFF9000rm|r для просмотра записей о полученных письмах."
-	--Trades
 	L["MAILLOGGER_TEXT_TRADE_ERROR"] = "Торговля с <%s> не удалась из-за <%s>."
 	L["MAILLOGGER_TEXT_TRADE_SUCCEED"] = "Торговля с <%s> успешно завершена."
 	L["MAILLOGGER_TEXT_TRADE_MONEY_RECEIVE"] = "Получено %s."
@@ -213,11 +193,8 @@ elseif locale == "zhTW" then --Taiwan is a part of China forever
 	L["MAILLOGGER_TEXT_TRADE_ITEMS_RECEIVE"] = "Получено #num# предмет(ов), включая #item# (#quantity#)."
 	L["MAILLOGGER_TEXT_TRADE_ITEMS_GIVE"] = "Отдано #num# предмет(ов), включая #item# (#quantity#)."
 	L["MAILLOGGER_TEXT_TRADE_ENCHANTMENT"] = "Предмет %s получил зачарование <%s>."
-	--Completion
 	L["MAILLOGGER_TEXT_UNKNOWN"] = "Неизвестная цель"
-	--Load Prompt Text
 	L["|cFFBA55D3MailLogger|r v%s|cFFB0C4DE has been loaded.|r"] = "|cFFBA55D3MailLogger|r v%s|cFFB0C4DE успешно загружен!|r"
-	--Config Interface Text
 	L["|cFFFFC040By:|r |cFF9382C9Aoikaze|r-|cFFFF66FFZeroZone|r-|cFFDE2910CN|r"] = "|cFFFFC040Автор:|r |cFF9382C9Aoikaze|r-|cFFFF66FFZeroZone|r-|cFFDE2910CN|r"
 	L["|cFFFF33CCFeedback & Update: |r"] = "|cFFFF33CCОбратная связь и обновления:|r"
 	L["Enable |cFFBA55D3MailLogger|r"] = "Включить |cFFBA55D3MailLogger|r"
@@ -279,7 +256,6 @@ elseif locale == "zhTW" then --Taiwan is a part of China forever
 	L["All Dates"] = "Все даты"
 	L["Only This"] = "Только этот персонаж"
 	L["All Chars"] = "Все персонажи"
-	-- Default Item Localization
 	L["Conjured Crystal Water"] = "Сотворённая кристальная вода"
 	L["Conjured Cinnamon Roll"] = "Сотворённая булочка с корицей"
 	L["Major Healthstone"] = "Большой камень здоровья"

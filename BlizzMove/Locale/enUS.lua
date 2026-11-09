@@ -1,15 +1,9 @@
--- Please use the Localization App on CurseForge to update this file
--- https://legacy.curseforge.com/wow/addons/blizzmove/localization
 local name, _ = ...
 
 local debug = false
---[==[@debug@
-debug = true
---@end-debug@]==]
 
 local L = LibStub("AceLocale-3.0"):NewLocale(name, "enUS", true, debug)
 
--- BlizzMove
 L["Addon authors can enable support for their own custom frames by utilizing the BlizzMoveAPI functions"] = "Addon authors can enable support for their own custom frames by utilizing the BlizzMoveAPI functions"
 L["All frames"] = "All frames"
 L["ALT + %s to re-attach a child window."] = "ALT + %s to re-attach a child window."

@@ -48,16 +48,12 @@ local function TryHideTooltip(frame)
 	end
 end
 
---[[
-For ease of debugging with internal tools, dropdowns are prevented from automatically
-closing when clicked outside when either the edit menu or editor is shown.
-]]--
+
 EventRegistry:RegisterCallback("UIEditor.EditorVisibilityChanged", function(o, show)
 	isEditorShown = show;
 end);
 
 do
-	-- Handles closing dropdowns under the correct circumstances.
 	local event = "GLOBAL_MOUSE_DOWN";
 
 	local function HandlesGlobalMouseEvent(focus, buttonName)
@@ -70,7 +66,6 @@ do
 			return;
 		end
 
-		-- Only interested in the top focus.
 		local foci = GetMouseFoci();
 		if not HandlesGlobalMouseEvent(foci[1], buttonName) then
 			manager:HandleGlobalMouseEvent(buttonName, event);
@@ -78,13 +73,8 @@ do
 	end);
 end
 
---[[
-KSLMenu descriptions, element descriptions, and menus objects are private and are
-exposed externally using proxies. A menu object's proxy is a menu frame so that
-external code can continue to pass the frame to required APIs like SetPoint().
---]]
 
-local enableProxyReporting = false; -- For debugging purposes only.
+local enableProxyReporting = false; 
 local Proxies = CreateProxyDirectory("Menu.lua", enableProxyReporting);
 
 MenuAttributeDelegate:SetScript("OnAttributeChanged", function(self, attribute, value)
@@ -108,11 +98,6 @@ MenuAttributeDelegate:SetScript("OnAttributeChanged", function(self, attribute, 
 	end
 end);
 
---[[
-All descriptions in the menu hierarchy are assigned a single shared properties
-table to store information shared across all menus, and to store callbacks for
-menu structure changes.
---]]
 local KSLSharedMenuPropertiesMixin = {};
 KSLSharedMenuPropertiesMixin.__index = KSLSharedMenuPropertiesMixin;
 
@@ -189,11 +174,6 @@ local function CreateSharedMenuProperties(menuMixin)
 	return properties;
 end
 
---[[
-Base menu description contains the information to express layout rules and size constraints,
-the collections to store child element descriptions, and the initializers used to populate
-the description frame.the description frame. Child element description are also base menu descriptions.
-]]
 
 local KSLBaseMenuDescriptionMixin = CreateFromMixinsPrivate(ProxyConvertablePrivateMixin);
 
@@ -449,19 +429,13 @@ function KSLBaseMenuDescriptionMixin:GetResetters()
 	return self.resetters;
 end
 
---
---[[
-The root menu description is the start of the menu hierarchy. Although all of the
-child menu descriptions technically have access to the shared menu properties,
-it is expected that any menu event registration occur on this root description.
-]]--
+
 local KSLRootMenuDescriptionMixin = CreateFromMixinsPrivate(KSLBaseMenuDescriptionMixin);
 KSLRootMenuDescriptionMixin.__index = KSLRootMenuDescriptionMixin;
 
 function KSLRootMenuDescriptionMixin:Init(proxy, menuMixin)
 	KSLBaseMenuDescriptionMixin.Init(self, proxy);
 
-	-- A single shared menu properties is created for the entire menu hierarchy.
 	self.sharedMenuProperties = CreateSharedMenuProperties(menuMixin);
 end
 
@@ -481,10 +455,7 @@ function KSLRootMenuDescriptionMixin:AddMenuReleasedCallback(callback)
 	self:GetSharedMenuProperties():AddMenuReleasedCallback(callback);
 end
 
---[[
-KSLMenu element descriptions represent each individual menu element. Adding menu element
-descriptions into an existing element description creates a submenu.
-]]--
+
 local KSLMenuElementDescriptionMixin = CreateFromMixinsPrivate(KSLBaseMenuDescriptionMixin);
 KSLMenuElementDescriptionMixin.__index = KSLMenuElementDescriptionMixin;
 
@@ -607,7 +578,6 @@ do
 	RootMenuDescriptionProxyMixin.AddQueuedDescription = AddQueuedDescription;
 	MenuElementDescriptionProxyMixin.AddQueuedDescription = AddQueuedDescription;
 
-	-- Proxy and description passed simply to avoid an extra ToProxy() call.
 	local function InsertQueuedDescriptions(descriptionProxy, description)
 		local queuedProxies = descriptionProxy.queuedProxies;
 		descriptionProxy.queuedProxies = nil;
@@ -628,10 +598,6 @@ do
 	RootMenuDescriptionProxyMixin.Insert = Insert;
 	MenuElementDescriptionProxyMixin.Insert = Insert;
 
-	--[[
-	EnumerateElementDescriptions cannot be forwarded in CreateProxyMixin above because
-	the function iterator will return the private objects instead of proxies.
-	]]
 	local function ipairs_proxy(tbl)
 		local function Iterator(tbl, index)
 			index = index + 1;
@@ -870,55 +836,34 @@ do
 	function MenuElementDescriptionProxyMixin:Pick(menuInputContext, menuInputButtonName)
 		assert(menuInputContext, "MenuElementDescriptionProxyMixin:Pick() called without an input context.");
 
-		--[[
-		Pick() is not normally callable through a disabled button using the standard menu templates, however we need
-		to account for the case where Pick is called through custom implementations.
-		]]--
+		
 		local canSelect = securecallfunction(SecureCanSelect, self);
 		if not canSelect then
 			return false;
 		end
 
-		--[[
-		If a responder callback is not set, then the menu will not change. Selecting a submenu root should
-		never cause the menu to close.
-		]]--
+		
 		local response = nil;
 		local willRespond = self.responder ~= nil;
 		if willRespond then
-			-- Use the default response if it exists. This is supplied by checkbox and radio descriptions.
 			local descriptionResponse = securecallfunction(SecureGetDefaultResponse, self, menuInputContext, menuInputButtonName);
 			if descriptionResponse then
 				response = descriptionResponse;
 			end
 
-			--[[
-			A reponse returned from the responder should always override a default response. This is intended
-			so that a menu can be forced to close when it would otherwise remain open, which is common in cases
-			where a checkbox or radio is changed.
-			]]--
+			
 			local description = Proxies:ToPrivate(self);
 			local overrideResponse = securecallfunction(SecureCallResponder, self, description, menuInputContext, menuInputButtonName);
 			if overrideResponse then
 				response = overrideResponse;
 			end
 
-			--[[
-			There may not be a menu containing the description if the description was picked
-			using a stepper or rotated via mouse wheel. If there is a menu, send it the
-			response so it can refresh, reinitialize, or close as directed.
-			]]
 			description:SendResponseToMenu(response);
 		end
 		return willRespond, response;
 	end
 end
 
---[[
-A single shared factory is used for all menu elements. ReleaseAll() is removed from this
-factory to prevent accidentally flushing everything when only one submenu was intended to
-be closed.
-]]
 local MenuElementFactory = CreateFrameFactory();
 MenuElementFactory.ReleaseAll = nil;
 
@@ -957,11 +902,7 @@ local function MeasureExtents(regions)
 	for index, region in ipairs(regions) do
 		local left, bottom, width, height = region:GetRect();
 
-		--[[
-		If the rect is invalid and any of these are nil, the assumption is that the extents are being measured
-		on a menu that is being closed (or is otherwise invalid and will be subsequently refreshed) and we can
-		return values knowing that they'll be updated before they're relevant.
-		]]--
+		
 		if left and bottom and width and height then
 			l = math.min(l, left);
 			r = math.max(r, left + width);
@@ -972,17 +913,8 @@ local function MeasureExtents(regions)
 	return r - l, t - b;
 end
 
---[[
-Note that we don't expect frame extents to change when reinitializing a frame, otherwise we'll potentially
-breach the screen bounds and create either the problem of a mispositioned menu, or flipping the menu across
-it's parent menu.
 
-We still need to do another layout pass because initializing the frame may have overwritten the common
-width we assigned.
-]]--
 local function CallInitializers(frame, menu, compositor)
-	-- Always set a constant reference size so that measurements are not inconsistently affected by regions
-	-- that use points to define their size.
 	local templateInfo = MenuElementFactory:GetTemplateInfoCache():GetTemplateInfo(frame.frameTemplateOrFrameType);
 	if templateInfo then
 		frame:SetSize(templateInfo.width, templateInfo.height);
@@ -996,8 +928,6 @@ local function CallInitializers(frame, menu, compositor)
 	local menuProxy = menu:ToProxy();
 
 	description:GetInitializers():ExecuteRange(function(index, initializer)
-		-- Use the size returned from the initializer. This is intended to be overridable
-		-- as each initializer in the list represents an extension of control.
 		local w, h = initializer(frame, descriptionProxy, menuProxy);
 		if w and h then
 			width, height = w, h;
@@ -1005,7 +935,6 @@ local function CallInitializers(frame, menu, compositor)
 	end);
 
 	if (not width) or (not height) then
-		-- Calculate the size based on all the regions created by the compositor.
 		if not compositor then
 			compositor = menu.elementCompositors:GetValue(frame);
 		end
@@ -1023,12 +952,8 @@ local function CallInitializers(frame, menu, compositor)
 		height = Round(height);
 		frame:SetSize(width, height);
 	else
-		-- Assume the size was set in the initializer. It's current size will be it's desired size.
 	end
 
-	-- All of the initializers need to be called prior to calling the post initializer because
-	-- each initializer can contribute to the regions available, and those regions need to be attached
-	-- before attempting to traverse the entire hierarchy as is done in RecurseSetupFontString().
 	description:GetFinalInitializer():CallFunctionIfSet(frame, descriptionProxy, menuProxy);
 end
 
@@ -1038,13 +963,7 @@ local function ResetMenuElement(pool, frame, new)
 	if not new then
 		TryHideTooltip(frame);
 
-		--[[
-		Clear scripts to ensure they cannot be called when the pool removes this frame's anchors.
-		Any callback assigned to the menu description will be unavailable now that the
-		compositor has flushed the state associated with the frame. However, by the time
-		we reach this function, this frame should have already been explicitly hidden by the menu
-		system during close, causing the OnLeave to be called if it were necessary.
-		]]--
+		
 		frame:SetScript("OnEnter", nil);
 		frame:SetScript("OnLeave", nil);
 		frame:SetParent(frameDummy);
@@ -1056,27 +975,19 @@ end
 local function InitializeElementDescription(menu, elementDescription, factory, factoryArgs)
 	elementDescription.menu = menu;
 
-	-- Call the factory. 'childFrame' and 'initializer' in factoryArgs will be available on return.
 	elementDescription.elementFactory:CallFunction(factory);
 
-	-- 'childFrame' and 'initializer' are assigned before returning from the factory above.
 	local childFrame = factoryArgs.childFrame;
 	local initializer = factoryArgs.initializer;
 	wipe(factoryArgs);
 
 	elementDescription.frame = childFrame;
 
-	-- 'childFrame' and 'initializer' are assigned before returning from the factory above.
 	childFrame.GetElementDescription = function(frame)
 		return elementDescription:ToProxy();
 	end;
 
-	--[[
-	InitializationOrder - It is very important that we insert this initializer at the front of the
-	array because the element description object will frequently have had initializers added before
-	the factory was invoked, and these initializers are intended to be called in least to
-	most specialized order.
-	]]--
+	
 	if initializer then
 		local frontIndex = 1;
 		elementDescription:AddInitializer(initializer, frontIndex);
@@ -1084,13 +995,10 @@ local function InitializeElementDescription(menu, elementDescription, factory, f
 end
 
 local function InitializeFrame(frame, menu)
-	--[[
-	All menu elements are expected to have an initial anchor to TOPLEFT. This is a contract
-	also expected of custom templates that are used sas menu elements.
-	]]--
+	
 	frame:ClearAllPoints();
-	frame:SetPoint("TOPLEFT"); -- Workaround to force a valid rect prior to calling initializer.
-	frame:GetHeight(); -- Workaround to force a valid rect prior to calling initializer.
+	frame:SetPoint("TOPLEFT"); 
+	frame:GetHeight(); 
 
 	CallInitializers(frame, menu);
 
@@ -1107,7 +1015,6 @@ end
 function KSLMenuMixin:SetMenuDescription(menuDescription)
 	self.menuDescription = menuDescription;
 
-	-- In a secure context, the factoryArgs table can be passed to securecallfunction without tainting execution.
 	local factoryArgs = {};
 	if self.frames:IsEmpty() or menuDescription:CanReacquireFrames() then
 		self.menuDescription = menuDescription;
@@ -1121,7 +1028,6 @@ function KSLMenuMixin:SetMenuDescription(menuDescription)
 				error(string.format("KSLMenuMixin:SetMenuDescription: Failed to create a frame from pool for frame template or frame type '%s'", frameTemplateOrFrameType));
 			end
 
-			-- ID is for our test harness, it has no significance elsewhere.
 			childFrame:SetID(1001);
 
 			factoryArgs.childFrame = childFrame;
@@ -1130,30 +1036,15 @@ function KSLMenuMixin:SetMenuDescription(menuDescription)
 			local menuFrame = self:ToProxy();
 			childFrame:SetParent(menuFrame);
 
-			-- Used to acquire the template info cache for resizing during the initialization step.
 			childFrame.frameTemplateOrFrameType = frameTemplateOrFrameType;
 
-			--[[
-			KSLMenu frames have 'ignoreAllChildren' set to prevent any cosmetic regions
-			from being included in the layout calculation. We opt-in the frames that we
-			expect to be included in the menu's layout list.
-			]]--
+			
 			childFrame.includeInLayout = true;
 
-			--[[
-			Child frames can be RLF frames, and their Layout() call at initialization time informs the
-			menu of their desired size. At the end of those initializations, the menu will reassign common
-			widths to the frames that we do not want overwritten by a Layout() call when the frame is shown.
-			It should be assumed that after a frame initializes, all resizing is on the responsibility of the
-			menu. We also don't want the perf hit of an additional Layout() call if we've already done it
-			(~3ms saved on human body 2 face options).
-			]]--
+			
 			childFrame.skipLayoutOnShow = true;
 
-			--[[
-			Raise the frame level to ensure that the contents are always above the menu frame
-			in case the menu's contents occupy some frame levels.
-			]]--
+			
 			childFrame:SetFrameLevel(menuFrame:GetFrameLevel() + 20);
 
 			self.frames:Insert(childFrame);
@@ -1167,16 +1058,9 @@ function KSLMenuMixin:SetMenuDescription(menuDescription)
 			securecallfunction(InitializeElementDescription, self, elementDescription, Factory, factoryArgs);
 		end
 	else
-		--[[
-		This is meant for a rare circumstances like character creation where it is too expensive
-		to flush out and reacquire new frames for every element. Instead, every frame is reassigned
-		new element description data and then reinitialized. If you need a breakpoint here,
-		open a character creation customization dropdown, then mouse-wheel to change selections.
-		]]--
+		
 
-		--[[
-		This factory only captures the initializer because we're not interested in fetching a frame from the pool.
-		]]--
+		
 		local function Factory(frameTemplateOrFrameType, initializer)
 			factoryArgs.initializer = initializer;
 		end;
@@ -1192,7 +1076,6 @@ function KSLMenuMixin:SetMenuDescription(menuDescription)
 		securecallfunction(InitializeFrame, frame, self);
 	end;
 
-	--After all initializers have been called, continue with layout.
 	self:PerformLayout();
 end
 
@@ -1203,7 +1086,6 @@ function KSLMenuMixin:ToDebugString()
 end
 
 function KSLMenuMixin:Open(menuDescription, onElementMouseDown, onElementEnter, onElementLeave)
-	-- Retain these wrappers in case the description is replaced.
 	self.onElementMouseDown = onElementMouseDown;
 	self.onElementEnter = onElementEnter;
 	self.onElementLeave = onElementLeave;
@@ -1211,7 +1093,6 @@ function KSLMenuMixin:Open(menuDescription, onElementMouseDown, onElementEnter, 
 	self:SetMenuDescription(menuDescription);
 end
 
---Values were taken from character customization and are accepted default values.
 local function AutoCalculateColumns(count)
 	if count > 36 then
 		return 4;
@@ -1230,7 +1111,6 @@ local function AutoCalculateColumnsAndRows(count)
 end
 
 local function TransformColumnsAndRows(count, columns, rows, maxRows)
-	-- If there are too many rows, redistribute them across columns.
 	if maxRows and rows > maxRows then
 		columns = math.ceil(count / maxRows);
 		rows = math.ceil(count / columns);
@@ -1254,7 +1134,6 @@ function KSLMenuMixin:MeasureFrameExtents()
 	width = Round(width);
 	height = Round(height);
 
-	--assert(height > 1, "KSLMenuMixin:MeasureFrameExtents(): Couldn't obtain a valid height for the frame. Set the size at the end of your initializer.");
 	return width, height, totalHeight;
 end
 
@@ -1269,51 +1148,23 @@ local function SecureGetChildExtentPadding(menuFrame)
 end
 
 function KSLMenuMixin:PerformLayout()
-	--[[
-	GetTop() is returning inconsistently between openings despite it's anchor being fixed in space.
-	Will need to create a simpler test case for us to understand this misbehavior, but in the meantime,
-	setting the size to 1,1 appears to force the GetTop() call to return accurately each time.
-	]]--
+	
 	local menuFrame = self:ToProxy();
 	menuFrame:SetSize(1, 1);
 
-	--[[
-	Obtaining the size of a frame is complicated by a case in character customization where
-	the frame will compact itself if the menu requires multiple columns. We would normally know
-	if a multiple columns are necessary from the number of frames alone, however in this case,
-	design wants the menu to compact instead of reposition if the menu would exceed the screen bounds.
-
-	We cannot know if the menu would exceed the screen bounds unless we first measure the frame height,
-	which implies we have to initialize the frame first.
-
-	After we have the final extents of each frame, we apply the largest width of any frame to all frames
-	so that the menu elements are easy to navigate. While this may not be desireable in some undiscovered
-	cases in the future, this is desireable as the default case.
-
-	So the required order is:
-	1) Resize each frame inside their initializer (done prior to the PerformLayout() call).
-	2) Measure frame extents.
-
-	If a grid,
-	3a) Calculate grid columns and rows.
-	3b) If callbacks are provided, allow frames to do compaction, then measure frame extents again.
-
-	4) Resize all frames to a common width.
-	]]--
+	
 
 	local finalColumns = 1;
 	local finalRows = nil;
 
 	local childMaxWidth, childMaxHeight, childTotalHeight = self:MeasureFrameExtents();
 
-	-- To avoid cramping, an additional amount of padding can be added.
 	local childPadWidth, childPadHeight = securecallfunction(SecureGetChildExtentPadding, menuFrame);
 	childMaxWidth = childMaxWidth + childPadWidth;
 
 	if self.menuDescription:HasGridLayout() then
 		local size = self.frames:GetSize();
 
-		-- The # of columns will be auto calculated if it is not provided.
 		local columns, rows;
 		local gridColumns = self.menuDescription:GetGridColumns();
 		if gridColumns > 0 then
@@ -1323,10 +1174,7 @@ function KSLMenuMixin:PerformLayout()
 			columns, rows = AutoCalculateColumnsAndRows(size);
 		end
 
-		--[[
-		If a compaction margin is provided, then the menu will compact. This overrides any
-		menu repositioning that could occur along the vertical axis.
-		]]--
+		
 		local compactionMargin = self.menuDescription:GetCompactionMargin();
 		if compactionMargin > 0 then
 			local maxMenuHeight = math.max(0, menuFrame:GetTop() - compactionMargin);
@@ -1336,10 +1184,7 @@ function KSLMenuMixin:PerformLayout()
 			finalColumns, finalRows = columns, rows;
 		end
 
-		--[[
-		The final column and row count may be required by some frames to override their extents.
-		If this occurs, we will have to recalculate the ideal frame size again.
-		]]--
+		
 		local recalculateSize = false;
 
 		for index, frame in self.frames:Enumerate() do
@@ -1357,22 +1202,13 @@ function KSLMenuMixin:PerformLayout()
 		end
 	end
 
-	-- Get the insets so that we can calculate fitting in the interior of the menu.
 	local left, top, right, bottom = securecallfunction(SecureGetInset, menuFrame);
 
-	--[[
-	Children are assigned a uniform width for cursor hit tests. If either a minimum or maximum menu
-	width is provided, then these children's widths may be modified as appropriate.
-	]]--
+	
 	local childWidth = childMaxWidth;
 	local minimumWidth = math.floor(self.menuDescription:GetMinimumWidth());
 	local maximumWidth = math.floor(self.menuDescription:GetMaximumWidth());
 
-	-- RLF
-	--[[
-	Also note that none of these keys will be cleared if the compositor is disabled, so ensure
-	that all of these calls continue to be made unconditionally.
-	]]
 	menuFrame:SetMinimumWidth(((minimumWidth > 0) and minimumWidth) or nil);
 	menuFrame:SetMaximumWidth(((maximumWidth > 0) and maximumWidth) or nil);
 	menuFrame:SetWidthPadding(left + right);
@@ -1380,8 +1216,6 @@ function KSLMenuMixin:PerformLayout()
 
 	if minimumWidth > 0 then
 		assert(minimumWidth <= (((maximumWidth > 0) and maximumWidth) or math.huge), "Menu minimum width cannot be greater than maximum width.");
-		-- Children are widened to fit.
-		-- See Resolution in the settings menu for an example.
 		local interior = minimumWidth - (left + right);
 		if (childWidth * finalColumns) < interior then
 			childWidth = math.max(interior / finalColumns, childMaxWidth);
@@ -1390,11 +1224,7 @@ function KSLMenuMixin:PerformLayout()
 
 	if maximumWidth > 0 then
 		assert(maximumWidth >= minimumWidth, "Menu maximum width cannot be less than minimum width.");
-		--[[
-		Children as compacted to fit. The expectation with this mode is that the children
-		are configured to truncate to account for not fitting. Make sure the only factor
-		controlling the extent is not only the element's text.
-		]]--
+		
 		local interior = maximumWidth - (left + right);
 		if (childWidth * finalColumns) > interior then
 			childWidth = (interior / finalColumns);
@@ -1403,11 +1233,7 @@ function KSLMenuMixin:PerformLayout()
 		end
 	end
 
-	--[[
-	The common width is applied to all frames. Also, anchor utilities below do not care if the
-	frame is an RLF, so we need to ensure the extents are set so that the grid size can be
-	calculated correctly.
-	]]--
+	
 
 	childWidth = Round(childWidth);
 	for index, frame in self.frames:Enumerate() do
@@ -1465,30 +1291,13 @@ function KSLMenuMixin:PerformLayout()
 		end
 	end
 
-	--[[
-	A layout frame is ideal for the menu because it will conform to all of the child contents, however because we
-	have already directed children to do RLF calls, resize, or expicitly overwrite their size, we don't want the RLF
-	behavior to call Layout() on all of the children again.
-
-	This is avoided by having the menu template define 'skipChildLayout' = true, allowing the children to be included
-	in the extent calculations, but not make additional Layout() calls.
-
-	All of the elements have been resized, continue with the final menu Layout().
-	]]--
+	
 	menuFrame:Layout();
 
-	--[[
-	After the layout is done, we can check if the menu overflowed any area of the screen and flip it along
-	the appropriate axis if necessary. Note that if this was a grid menu with the compaction margin provided,
-	this will have no effect along the vertical axis.
-	]]--
+	
 	self:FlipPositionIfOffscreen();
 
-	--[[
-	After any menu position has been inverted, finish by clamping to screen. If this is a new menu, the menu
-	will not be clamped to screen before this call. Note that if this was an existing menu being reinitialized,
-	we would not expect the position to change as we don't want a menu changing size as children update.
-	]]--
+	
 	menuFrame:SetClampedToScreen(true);
 end
 
@@ -1552,7 +1361,6 @@ do
 		local menuFrame = self:ToProxy();
 		local l, r, t, b = RegionUtil.GetBounds(menuFrame);
 		if not l or not r or not t or not b then
-			-- If we cannot obtain bounds, then we cannot determine if the menu is offscreen.
 			return;
 		end
 
@@ -1581,7 +1389,6 @@ do
 				local flipped = false;
 				local point, relativeKey, relativePoint, x, y = menuFrame:GetPoint(index);
 				local asContextMenu = menuFrame.asContextMenu;
-				-- Context menus can only ever be flipped vertically. They clamp horizontally.
 				if (not asContextMenu) and overflowHorizontal then
 					if ShouldFlipHorizontally(point, relativePoint) then
 						FlipPoint(menuFrame, point, relativeKey, relativePoint, -x, y);
@@ -1591,8 +1398,6 @@ do
 
 				if (not flipped) and overflowVertical then
 					if asContextMenu then
-						-- A context menu frame is always anchored to the UI origin, so to flip we
-						-- replace the menu's point and retain it's relative point.
 						menuFrame:ClearPoint(point);
 						local flipPoint = GetContextMenuFlipVerticalPoint(point);
 						menuFrame:SetPoint(flipPoint, relativeKey, relativePoint, x, y);
@@ -1609,7 +1414,6 @@ end
 
 local function ReinitializeFrame(self, frame, isCompositorEnabled)
 	local compositor;
-	-- Compositor check avoids iterating over the secure map if we don't need to.
 	if isCompositorEnabled then
 		compositor = self.elementCompositors:GetValue(frame);
 		if compositor then
@@ -1630,15 +1434,7 @@ function KSLMenuMixin:ReinitializeAll()
 end
 
 function KSLMenuMixin:DiscardChildFrames()
-	--[[
-	Releasing the compositors will cause any keys assigned or changed to be discarded.
-	All frame cleanup that is contingent on these keys must be finished prior to this
-	release.
-
-	This will also restore any restricted APIs that were disallowed by the
-	compositor like SetParent() which will be needed once the frame pool reset
-	function is called.
-	]]--
+	
 
 	local isCompositorEnabled = self.menuDescription:IsCompositorEnabled();
 	for index, frame in self.frames:Enumerate() do
@@ -1648,7 +1444,6 @@ function KSLMenuMixin:DiscardChildFrames()
 			resetter(frame);
 		end);
 
-		-- Compositor check avoids iterating over the secure map if we don't need to.
 		if isCompositorEnabled then
 			local compositor = self.elementCompositors:GetValue(frame);
 			if compositor then
@@ -1670,17 +1465,13 @@ function KSLMenuMixin:Close(closeReason)
 
 	menuFrame.ScrollBox:RemoveDataProvider();
 
-	-- All scripts must be finished before the compositor flushes our keys.
 
 	if self.onCloseCallback then
 		self.onCloseCallback(menuFrame, closeReason);
 	end
 
-	-- Hide is necessary here to ensure any OnLeave scripts are fired on child frames before
-	-- the compositor flushes our keys.
 	menuFrame:Hide();
 
-	-- Warning! All state on menu and its children will be flushed.
 	self:DiscardChildFrames();
 
 	self.compositor:Detach();
@@ -1929,26 +1720,15 @@ function KSLMenuManagerMixin:RemoveMenu(menu, closeReason)
 
 	local proxy = menu:ToProxy();
 
-	-- All scripts must be finished before the compositor flushes our keys.
-	-- Notify listeners that the menu is closing.
 	menu.menuDescription:GetMenuReleasedCallbacks():ExecuteRange(function(index, onReleased)
 		onReleased(proxy, closeReason);
 	end);
 
-	--[[
-	Close the menu. On return this needs to have finished executing all supported scripts and
-	callbacks registered on the menu description object, as the compositor will have flushed our
-	keys.
-	]]--
+	
 	menu:Close(closeReason);
 
-	--[[
-	The proxy for a menu must be manually removed because a pool frame is never
-	dereferenced and will always persist.
-	]]
 	Proxies:RemoveProxy(proxy);
 
-	-- Renable any scrolling we disabled when the menu was opened.
 	local data = self.disabledScrollRegionData;
 	if data and data.menu == menu then
 		data.region:SetScrollAllowed(true);
@@ -2034,7 +1814,6 @@ local function ResetMenu(pool, frame, new)
 	frame:SetParent(nil);
 	frame:SetToDefaults();
 
-	-- Reset back to a non-zero size otherwise menu shows up very tiny and broken.
 	frame:SetSize(1, 1);
 
 	Pool_HideAndClearAnchors(pool, frame);
@@ -2052,46 +1831,23 @@ end
 function KSLMenuManagerMixin:AcquireMenu(params)
 	local menuDescription = params.menuDescription;
 
-	--[[
-	Menus are parented to WorldFrame because UIParent is hidden in certain fullscreen UIs.
-	We apply the scale of the appropriate parent to the menu to get the desired base scale.
-	]]--
+	
 	local proxy = securecallfunction(AcquireMenuFrame, self);
-	-- ID is for our test harness, it has no significance elsewhere.
 	proxy:SetID(1000);
-	--assert(select("#", proxy:GetRegions()) == 0);
-	--assert(select("#", proxy:GetChildren()) == 0);
 
 	proxy:ClearScrollLayout();
 
 	local menu = CreateFromMixinsPrivate(KSLMenuMixin);
 
-	--[[
-	Normally all proxies are tables with private references to the object. Since the frame
-	is the proxy, we'll need to set the private reference manually, and then remove it once
-	the frame is returned to the pool. Frames are never released from these pools so it is
-	important we clear the private reference, else the menu object will never get gc'ed.
-	--]]
 	SetPrivateReference(proxy, menu);
 
-	--[[
-	A previous menu object may be in the proxy directory if it hasn't been gc'ed yet.
-	We want that assert to ensure that we evaluate each case individually.
-	--]]
 	local permitOverwrite = true;
 	menu:Init(self, proxy, permitOverwrite);
 
-	--[[
-	Important! After this Init() call, all value changes to this frame will be
-	discarded once this frame is reclaimed.
-	--]]
 	securecallfunction(SecureGenerate, proxy, menuDescription);
 
 	local parent = GetAppropriateTopLevelParent();
 
-	--[[ Some tools exist on the Tooltip strata. Raise the menu strata to match if
-	that case is encountered.
-	--]]
 	local strata = "FULLSCREEN_DIALOG";
 	local ownerRegion = params.ownerRegion;
 	if ownerRegion and ownerRegion.GetFrameStrata then
@@ -2124,18 +1880,12 @@ function KSLMenuManagerMixin:AcquireMenu(params)
 	proxy:SetWindow(window);
 	proxy:SetScale(parent:GetScale());
 
-	--[[
-	KSLMenu is initially unclamped until after we've calculated any overflow and performed
-	any necessary anchor swapping.
-	--]]
 	proxy:SetClampedToScreen(false);
 
 	return menu;
 end
 
 local function ExecuteMenuReponseCallbacks(menu, description)
-	-- KSLMenu response callbacks exist in the SharedMenuProperties, so descriptions on any menu level will cause
-	-- the listeners to be notified.
 	description:GetMenuResponseCallbacks():ExecuteRange(function(index, onMenuResponse)
 		onMenuResponse(menu, description:ToProxy());
 	end);
@@ -2170,22 +1920,12 @@ local function CanSubmenuProxyRespond(description)
 end
 
 function KSLMenuManagerMixin:AttributeRespond(menu, description, response)
-	--[[
-	CloseAll and 'nil' are equivalent in behavior. For brevity, responders generally do not return
-	anything, which causes the entire menu to close. While that is frequently desirable, checkboxes
-	have a Refresh default behavior, so any of these controls that should cause the menu to close need
-	to explicitly return CloseAll (or set the default response type).
-	]]--
+	
 
-	-- Still on the fence about requiring an elect-in for this, but for now
-	-- enable it by default. Known examples where this is used:
-	-- Communities recruitment "Looking For" menu
 	local canReinitializeHierarchy = true;
 	local parentMenu = menu.parentMenu;
 
 	if (response == nil) or (response == KSLMenuResponse.CloseAll) then
-		-- If the description has elements, but the submenu is omitted, treat it as
-		-- if there are no elements.
 		local canCloseMenus = not description:HasElements();
 		if not canCloseMenus then
 			canCloseMenus = description:IsSubmenuDeactivated() or securecallfunction(CanSubmenuProxyRespond, description);
@@ -2198,15 +1938,10 @@ function KSLMenuManagerMixin:AttributeRespond(menu, description, response)
 	elseif response == KSLMenuResponse.Close then
 		self:CloseMenu(menu);
 	elseif response == KSLMenuResponse.Refresh then
-		-- Reinitialize every option in the enclosing menu.
 		securecallfunction(SecureReinitializeAll, menu);
 
-		-- Reinitialize the child menu that is attached to this description, if one exists. This is to
-		-- account for cases where a radio or checkbox is also a submenu and selecting an option influences
-		-- the open submenu.
 		securecallfunction(SecureReinitializeChildMenus, description);
 	elseif response == KSLMenuResponse.Open then
-		-- No action
 	end
 
 	if canReinitializeHierarchy and parentMenu then
@@ -2214,9 +1949,6 @@ function KSLMenuManagerMixin:AttributeRespond(menu, description, response)
 		ReinitializeHierarchy(parentMenu);
 	end
 
-	-- The response callbacks are called last in case the menus needed to be regenerated to update their
-	-- options and selected state. For example in Hierlooms, choosing a class requires the options in the root
-	-- menu to be regenerated, which needs to be done prior to evaluating any new selected options.
 	ExecuteMenuReponseCallbacks(menu, description);
 end
 
@@ -2227,9 +1959,6 @@ function KSLMenuManagerMixin:Respond(menu, description, response)
 	MenuAttributeDelegate:SetAttribute("respond", true);
 end
 
--- This is only intended to be called externally when DeactivateSubmenu() is used to prevent
--- automatic opening of the submenu on mouseover or click. This is for cases where design
--- wants the submenu to only open when a nested button is clicked.
 function KSLMenuManagerMixin:ForceOpenSubmenu(menu, description)
 	if description:HasElements() then
 		self:GenerateSubmenu(description, menu:GetLevel(), description.frame);
@@ -2307,8 +2036,6 @@ end
 
 function KSLMenuManagerMixin:GenerateMenuInternal(params)
 	local menuDescription = params.menuDescription;
-	-- If the menu has no entries, we don't bother even acquiring one. This can occur with context
-	-- menus that are generated with conditional options.
 	if not menuDescription:HasElements() then
 		return nil;
 	end
@@ -2321,22 +2048,14 @@ function KSLMenuManagerMixin:GenerateMenuInternal(params)
 	menu.parentDescription = menuDescription;
 	menu.parentMenu = menuDescription.menu;
 
-	--[[
-	KSLMenu scale should be the same scale of it's parent, but the character customization
-	case downscales the controls and the menu scale needs to change to match. This shouldn't
-	generally be needed.
-	--]]
 
-	-- Notify listeners that the description was added.
 	menuDescription:GetMenuAcquiredCallbacks():ExecuteRange(function(index, onAcquired)
 		onAcquired(menu:ToProxy());
 	end);
 
-	-- Anchors must be valid prior to opening the menu so that all point measurements are retrievable.
 	menuPositionFunc(menu:ToProxy());
 
 	local function OnMouseDown(frame)
-		-- The enter is discarded when we stop the timer, but we still need to process the leave.
 		self:ProcessMouseEventLeaveData();
 		self:ClearMouseEventData();
 
@@ -2355,10 +2074,6 @@ function KSLMenuManagerMixin:GenerateMenuInternal(params)
 
 	local proxy = menu:ToProxy();
 
-	-- The NineSlice utility creates a frame with frame level 500. To avoid interlacing with this frame
-	-- we always need to add 500 to the menu's frame level. If there isn't an owner region, set the frame level
-	-- arbitrarily high so it will hopefully be above everything, as there are some frames on the FULLSCREEN_DIALOG
-	-- with questionably high frame levels.
 	local frameLevel;
 	local ownerRegion = params.ownerRegion;
 	if ownerRegion and ownerRegion.GetFrameLevel then
@@ -2379,11 +2094,7 @@ function KSLMenuManagerMixin:GenerateMenuInternal(params)
 		self:OnMenuLeave();
 	end);
 
-	--[[
-	If an owner region becomes invisible, we generally want the root menu to close along with it.
-	In this instance this behavior is undesireable, the .ignoreOwner key should be set. Note that
-	this will require exposing a parameter to OpenMenu, OpenContextMenu, proxies, and utility file.
-	]]--
+	
 	if ownerRegion and not params.ignoreOwner then
 		proxy:SetScript("OnUpdate", function(dt)
 			if not ownerRegion:IsVisible() then
@@ -2395,10 +2106,6 @@ function KSLMenuManagerMixin:GenerateMenuInternal(params)
 
 	self.menus:Insert(menu);
 
-	--[[
-	Any scroll controller or SMF under the mouse has scrolling disabled once a menu is opened above it.
-	The region will be renabled once the menu is closed.
-	]]
 	if level == 1 then
 		securecallfunction(self.DisableScrollableRegions, self, menu);
 	end
@@ -2434,13 +2141,11 @@ function KSLMenuManagerMixin:DisableScrollableRegions(menu)
 end
 
 function KSLMenuManagerMixin:OpenMenuInternal(params)
-	-- Ensure all other menus are closed first.
 	self:CloseMenus();
 
 	local RootMenuLevel = 1;
 	params.level = RootMenuLevel;
 
-	-- The level of retained menus when the cursor exits the menu bounds.
 	self:SetRetainMenuLevel(RootMenuLevel);
 
 	return self:GenerateMenuInternal(params);
@@ -2461,10 +2166,7 @@ function KSLMenuManagerMixin:OpenMenu(ownerRegion, menuDescription, anchor)
 end
 
 function KSLMenuManagerMixin:OpenContextMenu(ownerRegion, menuDescription)
-	--[[
-	The region is required for closing the menu when the region becomes hidden,
-	but otherwise the menu should open at the position of the cursor.
-	]]--
+	
 	assert(ownerRegion, "KSLMenuManagerMixin:OpenContextMenu(ownerRegion, menuDescription): ownerRegion was not provided.");
 
 	local function SetMenuPosition(menuFrame)
@@ -2565,12 +2267,7 @@ do
 		return securecallfunction(SecureCreateMenuElementDescription);
 	end
 
-	--[[
-	KSLMenu descriptions are always regenerated before the menu is displayed, so any additions
-	made by an addon should always appear regardless of the menu description having already
-	been created. However, if the addon wants to affect the dropdown's displayed selected
-	state, then we need to inform the dropdown to update after the changes are made.
-	]]--
+	
 	local generatedDescriptions = {};
 
 	local function SecureModifyMenu(ownerRegion, description, ...)
@@ -2607,8 +2304,6 @@ do
 			callback(ownerRegion, description, description.contextData);
 		end
 
-		-- Do not provide an owner context as we want one auto-generated to enable addons to use
-		-- the same callback if they choose to do so.
 		return ModifyMenuRegistry:RegisterCallbackWithHandle(tag, Callback);
 	end
 

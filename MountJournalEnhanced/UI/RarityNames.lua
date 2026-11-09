@@ -5,8 +5,8 @@ local LibMountsRarity
 
 local function RestoreOriginalColor(collected, button)
     if collected then
-        button.name:SetTextColor(1.0, 0.82, 0) -- reset original colors
-        button.name:SetFontObject("GameFontNormal") -- reset for hooked elvui
+        button.name:SetTextColor(1.0, 0.82, 0) 
+        button.name:SetFontObject("GameFontNormal") 
     else
         button.name:SetTextColor(0.5, 0.5, 0.5)
         button.name:SetFontObject("GameFontDisable")

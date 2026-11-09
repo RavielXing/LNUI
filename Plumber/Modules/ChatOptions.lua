@@ -17,10 +17,9 @@ local ANY_AUTO_LEAVE_CHANNEL = false;
 local ChatOptions = CreateFrame("Frame");
 
 ChatOptions.unleavableChannel = {
-	[32] = true,    --Newcomer Chat
-	[35] = true,    --War Within Test Discussion
+	[32] = true,    
+	[35] = true,    
 
-	--Chromie Time
 	[36] = true,
 	[37] = true,
 	[38] = true,
@@ -47,8 +46,6 @@ function ChatOptions:Hook()
 		Menu.ModifyMenu("MENU_CHAT_FRAME_CHANNEL", function(owner, rootDescription, contextData)
 			if not self.enabled then return end;
 
-			--local info = localID and C_ChatInfo.GetChannelInfoFromIdentifier(localID);    --Data not immediately available
-			--if not (info and (info.channelType == 0 or info.channelType == 1)) then return end;     --Enum.PermanentChatChannelType
 
 			local isInit = true;
 			local canLeaveChannel = false;
@@ -58,7 +55,6 @@ function ChatOptions:Hook()
 
 				local buttonDescription;
 
-				--Leave Button
 				buttonDescription = rootDescription:CreateButton(L["Chat Leave"], function(...)
 					local localID = ChatOptions:GetContextMenuChatTarget();
 					if ChatOptions:CanLeaveChannel() then
@@ -73,7 +69,6 @@ function ChatOptions:Hook()
 					button:Disable();
 
 					if isInit then
-						--Due to function calling order the chatTarget is available after menu is created
 						C_Timer.After(0, function()
 							if button:IsVisible() then
 								canLeaveChannel = ChatOptions:CanLeaveChannel();
@@ -86,7 +81,6 @@ function ChatOptions:Hook()
 					end
 				end)
 
-				--Leave On All Characters
 				buttonDescription = rootDescription:CreateButton(L["Chat Leave All Characters"], function(...)
 					local localID = ChatOptions:GetContextMenuChatTarget();
 					if ChatOptions:CanLeaveChannel() then
@@ -122,7 +116,6 @@ function ChatOptions:Hook()
 					button:Disable();
 
 					if isInit then
-						--Due to function calling order the chatTarget is available after menu is created
 						C_Timer.After(0, function()
 							if button:IsVisible() then
 								canLeaveChannel = ChatOptions:CanLeaveChannel();
@@ -144,7 +137,7 @@ function ChatOptions:SetupStaticPopup()
 	self.popupInserted = true;
 	if StaticPopupDialogs then
 		StaticPopupDialogs[STATIC_POPUP_WHICH] = {
-			text = "",		-- supplied dynamically.
+			text = "",		
 			button1 = YES or "Yes",
 			button2 = NO or "No",
 			OnShow = function(_self, data)

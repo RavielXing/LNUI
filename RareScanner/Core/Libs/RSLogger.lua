@@ -1,27 +1,20 @@
------------------------------------------------------------------------
--- AddOn namespace.
------------------------------------------------------------------------
 local ADDON_NAME, private = ...
 
 local LibTime = LibStub("LibTime-1.0")
 
 local RSLogger = private.NewLib("RareScannerLogger")
 
--- RareScanner libraries
 local RSConstants = private.ImportLib("RareScannerConstants")
 
 function RSLogger:CreateChatFrame(name)
-	-- Closes current window if exists
 	if (self.RARESCANNER_CHAT_FRAME) then
 		local curChatName = GetChatWindowInfo(self.RARESCANNER_CHAT_FRAME:GetID());
-		-- Avoids closing General or Combat Log
 		if (curChatName ~= COMBAT_LOG and curChatName ~= COMMUNITIES_DEFAULT_CHANNEL_NAME) then
 			FCF_Close(self.RARESCANNER_CHAT_FRAME);
 		end
 	end
 		
 	if (name) then		
-		-- Show if it already exists
 		local exists = false
 		for i = 1, NUM_CHAT_WINDOWS do
 			local chatName, _, _, _, _, _, shown, _, _, _ = GetChatWindowInfo(i);
@@ -39,7 +32,6 @@ function RSLogger:CreateChatFrame(name)
 			end
 		end
 		
-		-- Creates a new window if it doesnt exist
 		if (not exists) then
 			self.RARESCANNER_CHAT_FRAME = FCF_OpenNewWindow(name)
 			ChatFrame_RemoveAllMessageGroups(self.RARESCANNER_CHAT_FRAME)
@@ -54,7 +46,6 @@ function RSLogger:CreateChatFrame(name)
 end
 
 function RSLogger:PrintMessage(message)
-	-- Cannot use RSConfigDB in this class
 	local printMessage
 	if (private.db.display.displayTimestampChatMessage) then
 		local timeStamp = LibTime.GetTimeString("LocalTime",true,true)
@@ -63,7 +54,6 @@ function RSLogger:PrintMessage(message)
 		printMessage = string.format("|cFFFFFF00%s", message)  --lnui
 	end
 	
-	-- Prints to custom chat frame or default
 	if (self.RARESCANNER_CHAT_FRAME) then
 		self.RARESCANNER_CHAT_FRAME:AddMessage(printMessage)
 	else
@@ -75,7 +65,6 @@ function RSLogger:PrintDebugMessage(message)
 	if (RSConstants.DEBUG_MODE) then
 		local printMessage = string.format("|cFFDC143C[RareScanner]: |cFFFFFFFF%s", tostring(message))
 	
-		-- Prints to custom chat frame or default
 		if (self.RARESCANNER_CHAT_FRAME) then
 			self.RARESCANNER_CHAT_FRAME:AddMessage(printMessage)
 		else
@@ -101,10 +90,8 @@ function RSLogger:PrintDebugMessageItemID(receivedItemID, message)
 end
 
 function RSLogger:PrintTelemetryMessage(message)
-	-- Prints telemetry messages to custom chat frame or default
 	local printMessage = string.format("|cFFFFFF00%s", tostring(message))
 
-	-- Prints to custom chat frame or default
 	if (self.RARESCANNER_CHAT_FRAME) then
 		self.RARESCANNER_CHAT_FRAME:AddMessage(printMessage)
 	else
@@ -116,7 +103,6 @@ function RSLogger:PrintTelemetryDebugMessage(message)
 	if (RSConstants.DEBUG_MODE) then
 		local printMessage = string.format("|cFFDC143C[RareScanner]: |cFFFFFFFF%s", tostring(message))
 
-		-- Prints to custom chat frame or default
 		if (self.RARESCANNER_CHAT_FRAME) then
 			self.RARESCANNER_CHAT_FRAME:AddMessage(printMessage)
 		else

@@ -2,74 +2,14 @@ local SI, L = unpack((select(2, ...)))
 local Module = SI:NewModule("Progress", "AceEvent-3.0")
 local Tooltip = SI:GetModule("Tooltip")
 
----@class SingleQuestEntry
----@field type "single"
----@field expansion number?
----@field index number
----@field name string
----@field questID number
----@field reset "none" | "daily" | "weekly"
----@field persists boolean
----@field fullObjective boolean
 
----@class AnyQuestEntry
----@field type "any"
----@field expansion number?
----@field index number
----@field name string
----@field questID number[]
----@field reset "none" | "daily" | "weekly"
----@field persists boolean
----@field fullObjective boolean
 
----@class QuestListEntry
----@field type "list"
----@field expansion number?
----@field index number
----@field name string
----@field questID number[]
----@field unlockQuest number?
----@field reset "none" | "daily" | "weekly"
----@field persists boolean
----@field threshold number?
----@field questAbbr table<number, string>?
----@field progress boolean
----@field onlyOnOrCompleted boolean
----@field questName table<number, string>?
----@field separateLines string[]?
 
----@class CustomEntry
----@field type "custom"
----@field expansion number?
----@field index number
----@field name string
----@field reset "none" | "daily" | "weekly"
----@field func fun(store: table, entry: CustomEntry): nil
----@field showFunc fun(store: table, entry: CustomEntry): string?
----@field resetFunc nil | fun(store: table, entry: CustomEntry): nil
----@field tooltipFunc nil | fun(store: table, entry: CustomEntry, toon: string): nil
----@field relatedQuest number[]?
 
----@alias ProgressEntry SingleQuestEntry | AnyQuestEntry | QuestListEntry | CustomEntry
 
----@class QuestStore
----@field show boolean?
----@field objectiveType string?
----@field isComplete boolean?
----@field isFinish boolean?
----@field numFulfilled number?
----@field numRequired number?
----@field leaderboardCount number?
----@field text string?
----@field [number] string?
 
----@class QuestListStore
----@field show boolean?
----@field [number] QuestStore?
 
----@type table<string, ProgressEntry>
 local presets = {
-  -- Great Vault (Raid)
   ["great-vault-raid"] = {
     type = "custom",
     index = 1,
@@ -123,7 +63,6 @@ local presets = {
       store.unlocked = unlocked
       store.rewardWaiting = rewardWaiting
     end,
-    -- addition info
     activityCompare = function(left, right)
       return left.index < right.index
     end,
@@ -134,7 +73,6 @@ local presets = {
       [16] = "M",
     },
   },
-  -- Great Vault (World)
   ["great-vault-world"] = {
     type = "custom",
     index = 2,
@@ -188,12 +126,10 @@ local presets = {
       store.unlocked = unlocked
       store.rewardWaiting = rewardWaiting
     end,
-    -- addition info
     activityCompare = function(left, right)
       return left.index < right.index
     end,
   },
-  -- A Call to Delves
   ["call-to-delves"] = {
     type = "single",
     index = 3,
@@ -203,7 +139,6 @@ local presets = {
     persists = false,
     fullObjective = false,
   },
-  -- Delver's Bounty
   ["delvers-bounty"] = {
     type = "single",
     index = 3.1,
@@ -213,7 +148,6 @@ local presets = {
     persists = false,
     fullObjective = false,
   },
-  -- The World Awaits
   ["the-world-awaits"] = {
     type = "single",
     index = 4,
@@ -223,7 +157,6 @@ local presets = {
     persists = false,
     fullObjective = false,
   },
-  -- Emissary of War
   ["emissary-of-war"] = {
     type = "single",
     index = 5,
@@ -233,7 +166,6 @@ local presets = {
     persists = false,
     fullObjective = false,
   },
-  -- A Call to Battle
   ["call-to-battle"] = {
     type = "single",
     index = 6,
@@ -243,7 +175,6 @@ local presets = {
     persists = false,
     fullObjective = false,
   },
-  -- Brawl Weekly
   ["brawl-weekly"] = {
     type = "single",
     index = 7,
@@ -253,42 +184,39 @@ local presets = {
     persists = true,
     fullObjective = false,
   },
-  -- Timewalking
   ["timewalking"] = {
     type = "any",
     index = 8,
     name = L["Timewalking Weekend Event"],
     questID = {
-      93607, -- An Original Path Through Time - CLA Timewalking
-      93608, -- A Burning Path Through Time - TBC Timewalking
-      93610, -- A Frozen Path Through Time - WLK Timewalking
-      93611, -- A Shattered Path Through Time - CTM Timewalking
-      93612, -- A Shrouded Path Through Time - MOP Timewalking
-      93613, -- A Savage Path Through Time - WOD Timewalking
-      93614, -- A Fel Path Through Time - LEG Timewalking
-      93627, -- A Scarred Path Through Time - BFA Timewalking
-      93628, -- A Shadowed Path Through Time - SL Timewalking
-      93497, -- A Soaring Path Through Time - DF Timewalking
+      93607, 
+      93608, 
+      93610, 
+      93611, 
+      93612, 
+      93613, 
+      93614, 
+      93627, 
+      93628, 
+      93497, 
     },
     reset = "weekly",
     persists = false,
     fullObjective = false,
   },
-  -- Island Expedition
   ["bfa-island"] = {
     type = "any",
     expansion = 7,
     index = 1,
     name = ISLANDS_HEADER,
     questID = {
-      53436, -- Alliance
-      53435, -- Horde
+      53436, 
+      53435, 
     },
     reset = "weekly",
     persists = true,
     fullObjective = false,
   },
-  -- Horrific Vision
   ["bfa-horrific-vision"] = {
     type = "list",
     expansion = 7,
@@ -304,7 +232,7 @@ local presets = {
       57845,
       57841,
     },
-    unlockQuest = 58634, -- Opening the Gateway
+    unlockQuest = 58634, 
     reset = "weekly",
     persists = false,
     questAbbr = {
@@ -330,47 +258,42 @@ local presets = {
       [57841] = L["Vision Boss Only"],
     },
   },
-  -- N'Zoth Assaults
   ["bfa-nzoth-assault"] = {
     type = "list",
     expansion = 7,
     index = 3,
     name = WORLD_MAP_THREATS,
     questID = {
-      -- Uldum
-      57157, -- Assault: The Black Empire
-      55350, -- Assault: Amathet Advance
-      56308, -- Assault: Aqir Unearthed
-      -- Vale of Eternal Blossoms
-      56064, -- Assault: The Black Empire
-      57008, -- Assault: The Warring Clans
-      57728, -- Assault: The Endless Swarm
+      57157, 
+      55350, 
+      56308, 
+      56064, 
+      57008, 
+      57728, 
     },
-    unlockQuest = 57362, -- Deeper Into the Darkness
+    unlockQuest = 57362, 
     reset = "weekly",
     persists = false,
     threshold = 3,
     progress = true,
     onlyOnOrCompleted = true,
   },
-  -- Lesser Visions of N'Zoth
   ["bfa-lesser-vision"] = {
     type = "any",
     expansion = 7,
     index = 4,
     name = L["Lesser Visions of N'Zoth"],
     questID = {
-      58151, -- Minions of N'Zoth
-      58155, -- A Hand in the Dark
-      58156, -- Vanquishing the Darkness
-      58167, -- Preventative Measures
-      58168, -- A Dark, Glaring Reality
+      58151, 
+      58155, 
+      58156, 
+      58167, 
+      58168, 
     },
     reset = "daily",
     persists = false,
     fullObjective = false,
   },
-  -- Replenish the Reservoir
   ["sl-replenish-the-reservoir"] = {
     type = "any",
     expansion = 8,
@@ -378,15 +301,14 @@ local presets = {
     persists = true,
     index = 1,
     questID = {
-      61981, -- Venthyr
-      61982, -- Kyrian
-      61983, -- Necrolord
-      61984, -- Night Fae
+      61981, 
+      61982, 
+      61983, 
+      61984, 
     },
     fullObjective = true,
     reset = "weekly",
   },
-  -- Return Lost Souls
   ["sl-return-lost-souls"] = {
     type = "any",
     expansion = 8,
@@ -414,7 +336,6 @@ local presets = {
     fullObjective = true,
     reset = "weekly",
   },
-  -- Shaping Fate
   ["sl-shaping-fate"] = {
     type = "single",
     expansion = 8,
@@ -425,23 +346,21 @@ local presets = {
     fullObjective = true,
     reset = "weekly",
   },
-  -- Covenant Assaults
   ["sl-covenant-assault"] = {
     type = "any",
     expansion = 8,
     index = 4,
     name = L["Covenant Assaults"],
     questID = {
-      63823, -- Night Fae Assault
-      63822, -- Venthyr Assault
-      63824, -- Kyrian Assault
-      63543, -- Necrolord Assault
+      63823, 
+      63822, 
+      63824, 
+      63543, 
     },
     reset = "weekly",
     persists = false,
     fullObjective = false,
   },
-  -- Patterns Within Patterns
   ["sl-patterns-within-patterns"] = {
     type = "single",
     expansion = 8,
@@ -452,37 +371,35 @@ local presets = {
     persists = true,
     fullObjective = false,
   },
-  -- Aiding the Accord
   ["df-aiding-the-accord"] = {
     type = "any",
     expansion = 9,
     index = 2,
     name = L["Aiding the Accord"],
     questID = {
-      70750, -- Aiding the Accord
-      72068, -- Aiding the Accord: A Feast For All
-      72373, -- Aiding the Accord: The Hunt is On
-      72374, -- Aiding the Accord: Dragonbane Keep
-      72375, -- Aiding the Accord: The Isles Call
-      75259, -- Aiding the Accord: Zskera Vault
-      75859, -- Aiding the Accord: Sniffenseeking
-      75860, -- Aiding the Accord: Researchers Under Fire
-      75861, -- Aiding the Accord: Suffusion Camp
-      77254, -- Aiding the Accord: Time Rift
-      77976, -- Aiding the Accord: Dreamsurge
-      78446, -- Aiding the Accord: Superbloom
-      78447, -- Aiding the Accord: Emerald Bounty
-      78861, -- Aiding the Accord
-      80385, -- Last Hurrah: Dragon Isles
-      80386, -- Last Hurrah: Zaralek Caverns and Time Rifts
-      80388, -- Last Hurrah: Emerald Dream
-      80389, -- Last Hurrah
+      70750, 
+      72068, 
+      72373, 
+      72374, 
+      72375, 
+      75259, 
+      75859, 
+      75860, 
+      75861, 
+      77254, 
+      77976, 
+      78446, 
+      78447, 
+      78861, 
+      80385, 
+      80386, 
+      80388, 
+      80389, 
     },
     reset = "weekly",
     persists = true,
     fullObjective = true,
   },
-  -- Community Feast
   ["df-community-feast"] = {
     type = "single",
     expansion = 9,
@@ -493,7 +410,6 @@ local presets = {
     persists = false,
     fullObjective = false,
   },
-  -- Siege on Dragonbane Keep
   ["df-siege-on-dragonbane-keep"] = {
     type = "single",
     expansion = 9,
@@ -504,28 +420,26 @@ local presets = {
     persists = false,
     fullObjective = false,
   },
-  -- Grand Hunt
   ["df-grand-hunt"] = {
     type = "list",
     expansion = 9,
     index = 5,
     name = L["Grand Hunt"],
     questID = {
-      70906, -- Epic
-      71136, -- Rare
-      71137, -- Uncommon
+      70906, 
+      71136, 
+      71137, 
     },
     reset = "weekly",
     persists = false,
     progress = false,
     onlyOnOrCompleted = false,
     questName = {
-      [70906] = MAW_BUFF_QUALITY_STRING_EPIC, -- Epic
-      [71136] = MAW_BUFF_QUALITY_STRING_RARE, -- Rare
-      [71137] = MAW_BUFF_QUALITY_STRING_UNCOMMON, -- Uncommon
+      [70906] = MAW_BUFF_QUALITY_STRING_EPIC, 
+      [71136] = MAW_BUFF_QUALITY_STRING_RARE, 
+      [71137] = MAW_BUFF_QUALITY_STRING_UNCOMMON, 
     },
   },
-  -- Trial of Elements
   ["df-trial-of-elements"] = {
     type = "single",
     expansion = 9,
@@ -536,7 +450,6 @@ local presets = {
     persists = false,
     fullObjective = false,
   },
-  -- Trial of Flood
   ["df-trial-of-flood"] = {
     type = "single",
     expansion = 9,
@@ -547,78 +460,76 @@ local presets = {
     persists = false,
     fullObjective = false,
   },
-  -- Primal Storms Core
   ["df-primal-storms-core"] = {
     type = "list",
     expansion = 9,
     index = 8,
     name = L["Primal Storms Core"],
     questID = {
-      73162, -- Storm's Fury
-      72686, -- Storm Surge
-      70723, -- Earth
-      70752, -- Water
-      70753, -- Air
-      70754, -- Fire
+      73162, 
+      72686, 
+      70723, 
+      70752, 
+      70753, 
+      70754, 
     },
     reset = "weekly",
     persists = false,
     progress = false,
     onlyOnOrCompleted = false,
     questName = {
-      [73162] = L["Storm's Fury"], -- Storm's Fury
-      [72686] = L["Storm Surge"], -- Storm Surge
-      [70723] = YELLOW_FONT_COLOR_CODE .. L["Earth Core"] .. FONT_COLOR_CODE_CLOSE, -- Earth
-      [70752] = "|cff42a4f5" .. L["Water Core"] .. FONT_COLOR_CODE_CLOSE, -- Water
-      [70753] = "|cffe4f2f5" .. L["Air Core"] .. FONT_COLOR_CODE_CLOSE, -- Air
-      [70754] = ORANGE_FONT_COLOR_CODE .. L["Fire Core"] .. FONT_COLOR_CODE_CLOSE, -- Fire
+      [73162] = L["Storm's Fury"], 
+      [72686] = L["Storm Surge"], 
+      [70723] = YELLOW_FONT_COLOR_CODE .. L["Earth Core"] .. FONT_COLOR_CODE_CLOSE, 
+      [70752] = "|cff42a4f5" .. L["Water Core"] .. FONT_COLOR_CODE_CLOSE, 
+      [70753] = "|cffe4f2f5" .. L["Air Core"] .. FONT_COLOR_CODE_CLOSE, 
+      [70754] = ORANGE_FONT_COLOR_CODE .. L["Fire Core"] .. FONT_COLOR_CODE_CLOSE, 
     },
   },
-  -- Primal Storms Elementals
   ["df-primal-storms-elementals"] = {
     type = "list",
     expansion = 9,
     index = 9,
     name = L["Primal Storms Elementals"],
     questID = {
-      73991, -- Emblazion -- Fire
-      74005, -- Infernum
-      74006, -- Kain Firebrand
-      74016, -- Neela Firebane
-      73989, -- Crystalus -- Water
-      73993, -- Frozion
-      74027, -- Rouen Icewind
-      74009, -- Iceblade Trio
-      73986, -- Bouldron -- Earth
-      73998, -- Gravlion
-      73999, -- Grizzlerock
-      74039, -- Zurgaz Corebreaker
-      73995, -- Gaelzion -- Air
-      74007, -- Karantun
-      74022, -- Pipspark Thundersnap
-      74038, -- Voraazka
+      73991, 
+      74005, 
+      74006, 
+      74016, 
+      73989, 
+      73993, 
+      74027, 
+      74009, 
+      73986, 
+      73998, 
+      73999, 
+      74039, 
+      73995, 
+      74007, 
+      74022, 
+      74038, 
     },
     reset = "daily",
     persists = false,
     progress = false,
     onlyOnOrCompleted = false,
     questName = {
-      [73991] = ORANGE_FONT_COLOR_CODE .. L["Emblazion"] .. FONT_COLOR_CODE_CLOSE, -- Emblazion -- Fire
-      [74005] = ORANGE_FONT_COLOR_CODE .. L["Infernum"] .. FONT_COLOR_CODE_CLOSE, -- Infernum
-      [74006] = ORANGE_FONT_COLOR_CODE .. L["Kain Firebrand"] .. FONT_COLOR_CODE_CLOSE, -- Kain Firebrand
-      [74016] = ORANGE_FONT_COLOR_CODE .. L["Neela Firebane"] .. FONT_COLOR_CODE_CLOSE, -- Neela Firebane
-      [73989] = "|cff42a4f5" .. L["Crystalus"] .. FONT_COLOR_CODE_CLOSE, -- Crystalus -- Water
-      [73993] = "|cff42a4f5" .. L["Frozion"] .. FONT_COLOR_CODE_CLOSE, -- Frozion
-      [74027] = "|cff42a4f5" .. L["Rouen Icewind"] .. FONT_COLOR_CODE_CLOSE, -- Rouen Icewind
-      [74009] = "|cff42a4f5" .. L["Iceblade Trio"] .. FONT_COLOR_CODE_CLOSE, -- Iceblade Trio
-      [73986] = YELLOW_FONT_COLOR_CODE .. L["Bouldron"] .. FONT_COLOR_CODE_CLOSE, -- Bouldron -- Earth
-      [73998] = YELLOW_FONT_COLOR_CODE .. L["Gravlion"] .. FONT_COLOR_CODE_CLOSE, -- Gravlion
-      [73999] = YELLOW_FONT_COLOR_CODE .. L["Grizzlerock"] .. FONT_COLOR_CODE_CLOSE, -- Grizzlerock
-      [74039] = YELLOW_FONT_COLOR_CODE .. L["Zurgaz Corebreaker"] .. FONT_COLOR_CODE_CLOSE, -- Zurgaz Corebreaker
-      [73995] = "|cffe4f2f5" .. L["Gaelzion"] .. FONT_COLOR_CODE_CLOSE, -- Gaelzion -- Air
-      [74007] = "|cffe4f2f5" .. L["Karantun"] .. FONT_COLOR_CODE_CLOSE, -- Karantun
-      [74022] = "|cffe4f2f5" .. L["Pipspark Thundersnap"] .. FONT_COLOR_CODE_CLOSE, -- Pipspark Thundersnap
-      [74038] = "|cffe4f2f5" .. L["Voraazka"] .. FONT_COLOR_CODE_CLOSE, -- Voraazka
+      [73991] = ORANGE_FONT_COLOR_CODE .. L["Emblazion"] .. FONT_COLOR_CODE_CLOSE, 
+      [74005] = ORANGE_FONT_COLOR_CODE .. L["Infernum"] .. FONT_COLOR_CODE_CLOSE, 
+      [74006] = ORANGE_FONT_COLOR_CODE .. L["Kain Firebrand"] .. FONT_COLOR_CODE_CLOSE, 
+      [74016] = ORANGE_FONT_COLOR_CODE .. L["Neela Firebane"] .. FONT_COLOR_CODE_CLOSE, 
+      [73989] = "|cff42a4f5" .. L["Crystalus"] .. FONT_COLOR_CODE_CLOSE, 
+      [73993] = "|cff42a4f5" .. L["Frozion"] .. FONT_COLOR_CODE_CLOSE, 
+      [74027] = "|cff42a4f5" .. L["Rouen Icewind"] .. FONT_COLOR_CODE_CLOSE, 
+      [74009] = "|cff42a4f5" .. L["Iceblade Trio"] .. FONT_COLOR_CODE_CLOSE, 
+      [73986] = YELLOW_FONT_COLOR_CODE .. L["Bouldron"] .. FONT_COLOR_CODE_CLOSE, 
+      [73998] = YELLOW_FONT_COLOR_CODE .. L["Gravlion"] .. FONT_COLOR_CODE_CLOSE, 
+      [73999] = YELLOW_FONT_COLOR_CODE .. L["Grizzlerock"] .. FONT_COLOR_CODE_CLOSE, 
+      [74039] = YELLOW_FONT_COLOR_CODE .. L["Zurgaz Corebreaker"] .. FONT_COLOR_CODE_CLOSE, 
+      [73995] = "|cffe4f2f5" .. L["Gaelzion"] .. FONT_COLOR_CODE_CLOSE, 
+      [74007] = "|cffe4f2f5" .. L["Karantun"] .. FONT_COLOR_CODE_CLOSE, 
+      [74022] = "|cffe4f2f5" .. L["Pipspark Thundersnap"] .. FONT_COLOR_CODE_CLOSE, 
+      [74038] = "|cffe4f2f5" .. L["Voraazka"] .. FONT_COLOR_CODE_CLOSE, 
     },
     separateLines = {
       [1] = ORANGE_FONT_COLOR_CODE .. L["Fire"] .. FONT_COLOR_CODE_CLOSE,
@@ -627,26 +538,24 @@ local presets = {
       [13] = "|cffe4f2f5" .. L["Air"] .. FONT_COLOR_CODE_CLOSE,
     },
   },
-  -- Sparks of Life
   ["df-sparks-of-life"] = {
     type = "any",
     expansion = 9,
     index = 10,
     name = L["Sparks of Life"],
     questID = {
-      72646, -- The Waking Shores
-      72647, -- Ohn'ahran Plains
-      72648, -- The Azure Span
-      72649, -- Thaldraszus
-      74871, -- The Forbidden Reach
-      75305, -- Zaralek Cavern
-      78097, -- Emerald Dream
+      72646, 
+      72647, 
+      72648, 
+      72649, 
+      74871, 
+      75305, 
+      78097, 
     },
     reset = "weekly",
     persists = false,
     fullObjective = false,
   },
-  -- A Worthy Ally: Loamm Niffen
   ["df-a-worthy-ally-loamm-niffen"] = {
     type = "single",
     expansion = 9,
@@ -657,7 +566,6 @@ local presets = {
     persists = true,
     fullObjective = false,
   },
-  -- Fighting is Its Own Reward
   ["df-fighting-is-its-own-reward"] = {
     type = "single",
     expansion = 9,
@@ -668,30 +576,28 @@ local presets = {
     persists = true,
     fullObjective = false,
   },
-  -- Researchers Under Fire
   ["df-researchers-under-fire"] = {
     type = "list",
     expansion = 9,
     index = 13,
     name = L["Researchers Under Fire"],
     questID = {
-      75630, -- Epic
-      75629, -- Rare
-      75628, -- Uncommon
-      75627, -- Common
+      75630, 
+      75629, 
+      75628, 
+      75627, 
     },
     reset = "weekly",
     persists = false,
     progress = false,
     onlyOnOrCompleted = false,
     questName = {
-      [75630] = MAW_BUFF_QUALITY_STRING_EPIC, -- Epic
-      [75629] = MAW_BUFF_QUALITY_STRING_RARE, -- Rare
-      [75628] = MAW_BUFF_QUALITY_STRING_UNCOMMON, -- Uncommon
-      [75627] = MAW_BUFF_QUALITY_STRING_COMMON, -- Common
+      [75630] = MAW_BUFF_QUALITY_STRING_EPIC, 
+      [75629] = MAW_BUFF_QUALITY_STRING_RARE, 
+      [75628] = MAW_BUFF_QUALITY_STRING_UNCOMMON, 
+      [75627] = MAW_BUFF_QUALITY_STRING_COMMON, 
     },
   },
-  -- Disciple of Fyrakk
   ["df-disciple-of-fyrakk"] = {
     type = "single",
     expansion = 9,
@@ -702,7 +608,6 @@ local presets = {
     persists = false,
     fullObjective = false,
   },
-  -- Secured Shipment
   ["df-secured-shipment"] = {
     type = "any",
     expansion = 9,
@@ -716,7 +621,6 @@ local presets = {
     persists = false,
     fullObjective = false,
   },
-  -- Time Rift
   ["df-time-rift"] = {
     type = "single",
     expansion = 9,
@@ -727,7 +631,6 @@ local presets = {
     persists = false,
     fullObjective = false,
   },
-  -- Dreamsurge
   ["df-dreamsurge"] = {
     type = "single",
     expansion = 9,
@@ -738,7 +641,6 @@ local presets = {
     persists = false,
     fullObjective = false,
   },
-  -- A Worthy Ally: Dream Wardens
   ["df-a-worthy-ally-dream-wardens"] = {
     type = "single",
     expansion = 9,
@@ -749,7 +651,6 @@ local presets = {
     persists = true,
     fullObjective = false,
   },
-  -- The Superbloom
   ["df-the-superbloom"] = {
     type = "single",
     expansion = 9,
@@ -760,7 +661,6 @@ local presets = {
     persists = true,
     fullObjective = false,
   },
-  -- Blooming Dreamseeds
   ["df-blooming-dreamseeds"] = {
     type = "single",
     expansion = 9,
@@ -771,22 +671,20 @@ local presets = {
     persists = true,
     fullObjective = false,
   },
-  -- Shipment of Goods
   ["df-shipment-of-goods"] = {
     type = "list",
     expansion = 9,
     index = 21,
     name = L["Shipment of Goods"],
     questID = {
-      78427, -- Great Crates!
-      78428, -- Crate of the Art
+      78427, 
+      78428, 
     },
     reset = "weekly",
     persists = false,
     progress = true,
     onlyOnOrCompleted = false,
   },
-  -- The Big Dig: Traitor's Rest
   ["df-the-big-dig-traitors-rest"] = {
     type = "single",
     expansion = 9,
@@ -797,25 +695,23 @@ local presets = {
     persists = true,
     fullObjective = false,
   },
-  -- Services Requested
   ["df-services-requested"] = {
     type = "any",
     expansion = 9,
     index = 23,
     name = L["Services Requested"],
     questID = {
-      70589, -- Blacksmithing Services Requested
-      70591, -- Engineering Services Requested
-      70592, -- Inscription Services Requested
-      70593, -- Jewelcrafting Services Requested
-      70594, -- Leatherworking Services Requested
-      70595, -- Tailoring Services Requested
+      70589, 
+      70591, 
+      70592, 
+      70593, 
+      70594, 
+      70595, 
     },
     reset = "weekly",
     persists = true,
     fullObjective = false,
   },
-  -- TWW Weekly Cache
   ["tww-weekly-cache"] = {
     type = "list",
     expansion = 10,
@@ -838,7 +734,6 @@ local presets = {
       [84739] = L["Fourth Cache"],
     },
   },
-  -- TWW Season 3 Weekly Cache
   ["tww-s3-weekly-cache"] = {
     type = "list",
     expansion = 10,
@@ -861,30 +756,29 @@ local presets = {
       [91178] = L["Fourth Cache"],
     },
   },
-  -- Lesser Keyflame
   ["tww-lesser-keyflame"] = {
     type = "list",
     expansion = 10,
     index = 2,
     name = L["Lesser Keyflame"],
     questID = {
-      76169, -- Glow in the Dark
-      76394, -- Shadows of Flavor
-      76600, -- Right Between the Gyros-Optics
-      76733, -- Tater Trawl
-      76997, -- Lost in Shadows
-      78656, -- Hose It Down
-      78915, -- Squashing the Threat
-      78933, -- The Sweet Eclipse
-      78972, -- Harvest Havoc
-      79158, -- Seeds of Salvation
-      79173, -- Supply the Effort
-      79216, -- Web of Manipulation
-      79346, -- Chew On That
-      80004, -- Crab Grab
-      80562, -- Blossoming Delight
-      81574, -- Sporadic Growth
-      81632, -- Lizard Looters
+      76169, 
+      76394, 
+      76600, 
+      76733, 
+      76997, 
+      78656, 
+      78915, 
+      78933, 
+      78972, 
+      79158, 
+      79173, 
+      79216, 
+      79346, 
+      80004, 
+      80562, 
+      81574, 
+      81632, 
     },
     reset = "weekly",
     persists = true,
@@ -892,19 +786,18 @@ local presets = {
     progress = true,
     onlyOnOrCompleted = true,
   },
-  -- PvP Weekly
   ["tww-pvp-weekly"] = {
     type = "any",
     expansion = 10,
     index = 4,
     name = L["PvP Weekly"],
     questID = {
-      80184, -- Preserving in Battle
-      80185, -- Preserving Solo
-      80186, -- Preserving in War
-      80187, -- Preserving in Skirmishes
-      80188, -- Preserving in Arenas
-      80189, -- Preserving Teamwork
+      80184, 
+      80185, 
+      80186, 
+      80187, 
+      80188, 
+      80189, 
     },
     reset = "weekly",
     persists = true,
@@ -916,108 +809,94 @@ local presets = {
     index = 6,
     name = L["The Severed Threads"],
     questID = {
-      80670, -- Eyes of the Weaver
-      80671, -- Blade of the General
-      80672, -- Hand of the Vizier
+      80670, 
+      80671, 
+      80672, 
     },
     reset = "weekly",
     persists = true,
     fullObjective = false,
   },
-  -- The Call of the Worldsoul
   ["tww-the-call-of-the-worldsoul"] = {
     type = "any",
     expansion = 10,
     index = 7,
     name = L["The Call of the Worldsoul"],
     questID = {
-      -- https://wago.tools/db2/QuestLineXQuest?filter[QuestLineID]=5572&page=1&sort[OrderIndex]=asc
-      82482, -- Worldsoul: Snuffling
-      82516, -- Worldsoul: Forging a Pact
-      82483, -- Worldsoul: Spreading the Light
-      82453, -- Worldsoul: Encore!
-      82489, -- Worldsoul: The Dawnbreaker
-      82659, -- Worldsoul: Nerub-ar Palace
-      87417, -- Worldsoul: Dungeons
-      91052, -- Worldsoul: Overcharged Delves
-      87419, -- Worldsoul: Delves
-      82490, -- Worldsoul: Priory of the Sacred Flame
-      82491, -- Worldsoul: Ara-Kara, City of Echoes
-      82492, -- Worldsoul: City of Threads
-      82493, -- Worldsoul: The Dawnbreaker
-      82494, -- Worldsoul: Ara-Kara, City of Echoes
-      82496, -- Worldsoul: City of Threads
-      82497, -- Worldsoul: The Stonevault
-      82498, -- Worldsoul: Darkflame Cleft
-      82499, -- Worldsoul: Priory of the Sacred Flame
-      82500, -- Worldsoul: The Rookery
-      82501, -- Worldsoul: The Dawnbreaker
-      82502, -- Worldsoul: Ara-Kara, City of Echoes
-      82503, -- Worldsoul: Cinderbrew Meadery
-      82504, -- Worldsoul: City of Threads
-      82505, -- Worldsoul: The Stonevault
-      82506, -- Worldsoul: Darkflame Cleft
-      82507, -- Worldsoul: Priory of the Sacred Flame
-      82508, -- Worldsoul: The Rookery
-      82509, -- Worldsoul: Nerub-ar Palace
-      82510, -- Worldsoul: Nerub-ar Palace
-      89514, -- Worldsoul: Horrific Visions Revisited
-      87424, -- Worldsoul: World Bosses
-      82511, -- Worldsoul: Awakening Machine
-      82512, -- Worldsoul: World Boss
-      89492, -- Worldsoul: Dastardly Duos in the Dome!
-      87423, -- Worldsoul: Undermine Explorer
-      82488, -- Worldsoul: Darkflame Cleft
-      91855, -- Worldsoul: K'aresh World Quests
-      82487, -- Worldsoul: The Stonevault
-      82486, -- Worldsoul: The Rookery
-      82485, -- Worldsoul: Cinderbrew Meadery
-      82452, -- Worldsoul: World Quests
-      87422, -- Worldsoul: Undermine World Quests
-      82495, -- Worldsoul: Cinderbrew Meadery
-      89502, -- Worldsoul: Nightfall
+      82482, 
+      82516, 
+      82483, 
+      82453, 
+      82489, 
+      82659, 
+      87417, 
+      91052, 
+      87419, 
+      82490, 
+      82491, 
+      82492, 
+      82493, 
+      82494, 
+      82496, 
+      82497, 
+      82498, 
+      82499, 
+      82500, 
+      82501, 
+      82502, 
+      82503, 
+      82504, 
+      82505, 
+      82506, 
+      82507, 
+      82508, 
+      82509, 
+      82510, 
+      89514, 
+      87424, 
+      82511, 
+      82512, 
+      89492, 
+      87423, 
+      82488, 
+      91855, 
+      82487, 
+      82486, 
+      82485, 
+      82452, 
+      87422, 
+      82495, 
+      89502, 
     },
     reset = "weekly",
     persists = true,
     fullObjective = false,
   },
-  -- The Call of the Worldsoul
   ["tww-archives"] = {
     type = "any",
     expansion = 10,
     index = 7.1,
     name = L["Archives"],
     questID = {
-      -- https://wago.tools/db2/QuestLineXQuest?filter[QuestLineID]=5572&page=1&sort[OrderIndex]=asc
-      82679, -- Archives: Seeking History
-      82678, -- Archives: The First Disc
+      82679, 
+      82678, 
     },
     reset = "weekly",
     persists = true,
     fullObjective = false,
   },
-  -- The Call of the Worldsoul
   ["tww-delves"] = {
     type = "any",
     expansion = 10,
     index = 7.2,
     name = L["Delves"],
     questID = {
-      -- https://wago.tools/db2/QuestLineXQuest?filter[QuestLineID]=5572&page=1&sort[OrderIndex]=asc
-      -- 82708, -- Delves: Nerubian Menace
-      -- 82707, -- Delves: Earthen Defense
-      82706, -- Delves: Worldwide Research
-      -- 82709, -- Delves: Percussive Archaeology
-      -- 82710, -- Delves: Empire-ical Exploration
-      -- 82711, -- Delves: Lost and Found
-      -- 82712, -- Delves: Trouble Up and Down Khaz Algar
-      -- 82746, -- Delves: Breaking Tough to Loot Stuff
+      82706, 
     },
     reset = "weekly",
     persists = true,
     fullObjective = false,
   },
-  -- The Theater Troupe
   ["tww-the-theater-trope"] = {
     type = "single",
     expansion = 10,
@@ -1028,7 +907,6 @@ local presets = {
     persists = true,
     fullObjective = false,
   },
-  -- Spreading the Light
   ["tww-spreading-the-light"] = {
     type = "single",
     expansion = 10,
@@ -1039,7 +917,6 @@ local presets = {
     persists = false,
     fullObjective = false,
   },
-  -- Gearing Up for Trouble
   ["tww-gearing-up-for-trouble"] = {
     type = "single",
     expansion = 10,
@@ -1050,27 +927,26 @@ local presets = {
     persists = true,
     fullObjective = false,
   },
-  -- Special Assignments
   ["tww-special-assignments"] = {
     type = "list",
     expansion = 10,
     index = 11,
     name = L["TWW Special Assignments"],
     questID = {
-      82355, -- Special Assignment: Cinderbee Surge (Completing)
-      81647, -- Special Assignment: Titanic Resurgence (Completing)
-      81649, -- Special Assignment: Titanic Resurgence (Completing)
-      81650, -- Special Assignment: Titanic Resurgence (Completing)
-      81691, -- Special Assignment: Shadows Below (Completing)
-      83229, -- Special Assignment: When the Deeps Stir (Completing)
-      82852, -- Special Assignment: Lynx Rescue (Completing)
-      82787, -- Special Assignment: Rise of the Colossals (Completing)
-      82414, -- Special Assignment: A Pound of Cure (Completing)
-      82531, -- Special Assignment: Bombs from Behind (Completing)
-      85487, -- Special Assignment: Boom! Headshot! (Completing)
-      85488, -- Special Assignment: Security Detail (Completing)
-      89294, -- Special Assignment: Aligned Views (Completing)
-      89293, -- Special Assignment: Overshadowed (Completing)
+      82355, 
+      81647, 
+      81649, 
+      81650, 
+      81691, 
+      83229, 
+      82852, 
+      82787, 
+      82414, 
+      82531, 
+      85487, 
+      85488, 
+      89294, 
+      89293, 
     },
     reset = "weekly",
     persists = false,
@@ -1078,7 +954,6 @@ local presets = {
     progress = true,
     onlyOnOrCompleted = true,
   },
-  -- Rollin' Down in the Deeps
   ["tww-rollin-down-in-the-deeps"] = {
     type = "single",
     expansion = 10,
@@ -1089,28 +964,26 @@ local presets = {
     persists = true,
     fullObjective = false,
   },
-  -- Weekly Dungeon Quest from Biergoth
   ["tww-biergoth-dungeon-quest"] = {
     type = "any",
     expansion = 10,
     index = 13,
     name = L["Biergoth Dungeon Quest"],
     questID = {
-      83432, -- The Rookery
-      83436, -- Cinderbrew Meadery
-      83443, -- Darkflame Cleft
-      83457, -- The Stonevault
-      83458, -- Priory of the Sacred Flame
-      83459, -- The Dawnbreaker
-      83465, -- Ara-Kara, City of Echoes
-      83469, -- City of Threads
-      86203, -- Operation: Floodgate
+      83432, 
+      83436, 
+      83443, 
+      83457, 
+      83458, 
+      83459, 
+      83465, 
+      83469, 
+      86203, 
     },
     reset = "weekly",
     persists = false,
     fullObjective = false,
   },
-  -- The Key to Success
   ["tww-the-key-to-success"] = {
     type = "single",
     expansion = 10,
@@ -1121,38 +994,37 @@ local presets = {
     persists = true,
     fullObjective = false,
   },
-  -- TWW Services Requested
   ["tww-services-requested"] = {
     type = "list",
     expansion = 10,
     index = 15,
     name = L["TWW Profession Weeklies"],
     questID = {
-      84127, -- Blacksmithing Services Requested
-      84128, -- Engineering Services Requested
-      84129, -- Inscription Services Requested
-      84130, -- Jewelcrafting Services Requested
-      84131, -- Leatherworking Services Requested
-      84132, -- Tailoring Services Requested
-      84133, -- Alchemy Services Requested
-      83103, -- Acquiring Aqirite
-      83102, -- Bismuth is Business
-      83104, -- Identifying Ironclaw
-      83106, -- Null Pebble Excavation
-      83105, -- Rush-order Requisition
-      83097, -- Cinder and Storm
-      83100, -- Cracking the Shell
-      82993, -- From Shadows
-      83098, -- Snap and Crackle
-      82992, -- Stormcharged Goods
-      84086, -- A Rare Necessity
-      84084, -- Just a Pinch
-      84085, -- The Power of Potential
-      82970, -- A Bloom and A Blossom
-      82962, -- A Handful of Luredrops
-      82965, -- Light and Shadow
-      82958, -- Little Blessings
-      82916, -- When Fungi Bloom
+      84127, 
+      84128, 
+      84129, 
+      84130, 
+      84131, 
+      84132, 
+      84133, 
+      83103, 
+      83102, 
+      83104, 
+      83106, 
+      83105, 
+      83097, 
+      83100, 
+      82993, 
+      83098, 
+      82992, 
+      84086, 
+      84084, 
+      84085, 
+      82970, 
+      82962, 
+      82965, 
+      82958, 
+      82916, 
     },
     reset = "weekly",
     persists = true,
@@ -1160,24 +1032,23 @@ local presets = {
     progress = true,
     onlyOnOrCompleted = true,
   },
-  -- TWW Treatise
   ["tww-algari-treatise"] = {
     type = "list",
     expansion = 10,
     index = 16,
     name = L["TWW Algari Treatise"],
     questID = {
-      83725, -- Algari Treatise on Alchemy
-      83726, -- Algari Treatise on Blacksmithing
-      83727, -- Algari Treatise on Enchanting
-      83728, -- Algari Treatise on Engineering
-      83729, -- Algari Treatise on Herbalism
-      83730, -- Algari Treatise on Inscription
-      83731, -- Algari Treatise on Jewelcrafting
-      83732, -- Algari Treatise on Leatherworking
-      83733, -- Algari Treatise on Mining
-      83734, -- Algari Treatise on Skinning
-      83735, -- Algari Treatise on Tailoring
+      83725, 
+      83726, 
+      83727, 
+      83728, 
+      83729, 
+      83730, 
+      83731, 
+      83732, 
+      83733, 
+      83734, 
+      83735, 
     },
     reset = "weekly",
     persists = false,
@@ -1198,7 +1069,6 @@ local presets = {
       [83735] = L["Algari Treatise on Tailoring"],
     },
   },
-  -- Anniversary Restored Coffer Key
   ["tww-anniversary-restored-coffer-key"] = {
     type = "single",
     expansion = 10,
@@ -1209,42 +1079,37 @@ local presets = {
     persists = true,
     fullObjective = false,
   },
-  -- Siren Isle Weekly
   ["tww-siren-isle-weekly"] = {
     type = "list",
     expansion = 10,
     index = 18,
     name = L["Siren Isle Weekly"],
     questID = {
-      -- Vrykul invasion
-      84852, -- Legacy of the Vrykul
-      84680, -- Rock 'n Stone Revival
-      83932, -- Historical Documents
-      84432, -- Longship Landing
-      84248, -- A Ritual of Runes
-      84222, -- Secure the Perimeter
-      -- Pirate invasion
-      84851, -- Tides of Greed
-      83753, -- Cannon Karma
-      84299, -- Pirate Plunder
-      84619, -- Ooker Dooker Literature Club
-      83827, -- Silence the Song
-      84001, -- Cart Blanche
-      -- Naga invasion
-      84850, -- Serpent's Wrath
-      85589, -- Ruffled Pages
-      84430, -- Crystal Crusade
-      85051, -- Beach Comber
-      84627, -- Three Heads of the Deep
+      84852, 
+      84680, 
+      83932, 
+      84432, 
+      84248, 
+      84222, 
+      84851, 
+      83753, 
+      84299, 
+      84619, 
+      83827, 
+      84001, 
+      84850, 
+      85589, 
+      84430, 
+      85051, 
+      84627, 
     },
-    unlockQuest = 84725, -- The Circlet Calls
+    unlockQuest = 84725, 
     reset = "weekly",
     persists = false,
     threshold = 6,
     progress = true,
     onlyOnOrCompleted = true,
   },
-  -- Free C.H.E.T.T. List
   ["tww-free-chett-list"] = {
     type = "single",
     expansion = 10,
@@ -1255,26 +1120,25 @@ local presets = {
     persists = false,
     fullObjective = false,
   },
-  -- C.H.E.T.T. List
   ["tww-chett-list"] = {
     type = "list",
     expansion = 10,
     index = 20,
     name = L["C.H.E.T.T. List"],
     questID = {
-      86915, -- Side with a Cartel
-      86917, -- Ship Right
-      86918, -- Reclaimed Scrap
-      86919, -- Side Gig
-      86920, -- War Mode Violence
-      86923, -- Go Fish
-      86924, -- Gotta Catch at Least a Few
-      87302, -- Rare Rivals
-      87303, -- Clean the Sidestreets
-      87304, -- Time to Vacate
-      87305, -- Desire to D.R.I.V.E.
-      87306, -- Kaja Cruising
-      87307, -- Garbage Day
+      86915, 
+      86917, 
+      86918, 
+      86919, 
+      86920, 
+      86923, 
+      86924, 
+      87302, 
+      87303, 
+      87304, 
+      87305, 
+      87306, 
+      87307, 
     },
     reset = "weekly",
     persists = true,
@@ -1297,7 +1161,6 @@ local presets = {
       [87307] = L["Garbage Day"],
     },
   },
-  -- Urge to Surge
   ["tww-urge-to-surge"] = {
     type = "single",
     expansion = 10,
@@ -1308,7 +1171,6 @@ local presets = {
     persists = true,
     fullObjective = false,
   },
-  -- Many Jobs, Handle It!
   ["tww-many-jobs-handle-it"] = {
     type = "single",
     expansion = 10,
@@ -1319,7 +1181,6 @@ local presets = {
     persists = true,
     fullObjective = false,
   },
-  -- Reduce, Reuse, Resell
   ["tww-reduce-reuse-resell"] = {
     type = "single",
     expansion = 10,
@@ -1330,7 +1191,6 @@ local presets = {
     persists = true,
     fullObjective = false,
   },
-  -- The Flame Burns Eternal
   ["tww-nightfall-scenario"] = {
     type = "single",
     expansion = 10,
@@ -1341,19 +1201,18 @@ local presets = {
     persists = true,
     fullObjective = false,
   },
-  -- Nightfall Daily
   ["tww-nightfall-daily"] = {
     type = "list",
     expansion = 10,
     index = 25,
     name = L["Nightfall Daily"],
     questID = {
-      87475, -- Sureki Incursion: Hold the Wall
-      87477, -- Sureki Incursion: Southern Swarm
-      87480, -- Sureki Incursion: The Eastern Assault
-      88711, -- Radiant Incursion: Toxins and Pheromones
-      88916, -- Radiant Incursion: Sureki's End
-      88945, -- Radiant Incursion: Rak-Zakaz
+      87475, 
+      87477, 
+      87480, 
+      88711, 
+      88916, 
+      88945, 
     },
     reset = "daily",
     persists = false,
@@ -1361,7 +1220,6 @@ local presets = {
     progress = true,
     onlyOnOrCompleted = true,
   },
-  -- More Than Just a Phase
   ["tww-more-than-just-a-phase"] = {
     type = "single",
     expansion = 10,
@@ -1372,7 +1230,6 @@ local presets = {
     persists = true,
     fullObjective = false,
   },
-  -- Ecological Succession
   ["tww-ecological-succession"] = {
     type = "single",
     expansion = 10,
@@ -1383,68 +1240,63 @@ local presets = {
     persists = true,
     fullObjective = false,
   },
-  -- K'aresh Warrants
   ["tww-karesh-warrants"] = {
     type = "any",
     expansion = 10,
     index = 28,
     name = L["K'aresh Warrants"],
     questID = {
-      90122, -- Eliminate Xy'vox the Twisted
-      90123, -- Eliminate Hollowbane
-      90124, -- Eliminate Shatterpulse
-      90125, -- Eliminate Purple Peat
-      90126, -- Eliminate Grubber
-      90127, -- Eliminate Arcana-Monger So'zer
+      90122, 
+      90123, 
+      90124, 
+      90125, 
+      90126, 
+      90127, 
     },
     reset = "weekly",
     persists = false,
     fullObjective = false,
   },
-  -- Midnight Meta Quest
   ["mn-meta-quest"] = {
     type = "any",
     expansion = 11,
     index = 2,
     name = L["Midnight Meta Quest"],
     questID = {
-      -- https://wago.tools/db2/QuestLabel?filter%5BLabelID%5D=6072&page=1
-      93766, -- Midnight: World Quests
-      93767, -- Midnight: Arcantina
-      93769, -- Midnight: Housing
-      93889, -- Midnight: Saltheril's Soiree
-      93890, -- Midnight: Abundance
-      93891, -- Midnight: Legends of the Haranir
-      93892, -- Midnight: Stormarion Assault
-      93909, -- Midnight: Delves
-      93910, -- Midnight: Prey
-      93911, -- Midnight: Dungeons
-      93912, -- Midnight: Raid
-      93913, -- Midnight: World Boss
-      94457, -- Midnight: Battlegrounds
-      95842, -- Midnight: Void Assaults
-      95843, -- Midnight: Ritual Sites
+      93766, 
+      93767, 
+      93769, 
+      93889, 
+      93890, 
+      93891, 
+      93892, 
+      93909, 
+      93910, 
+      93911, 
+      93912, 
+      93913, 
+      94457, 
+      95842, 
+      95843, 
     },
     reset = "weekly",
     persists = false,
     fullObjective = false,
   },
-  -- Special Assignments
   ["mn-special-assignments"] = {
     type = "list",
     expansion = 11,
     index = 3,
     name = L["Midnight Special Assignments"],
     questID = {
-      -- https://wago.tools/db2/QuestV2CliTask?filter%5BField_12_0_5_66330_001_lang%5D=Special%20Assignment&page=1
-      91390, -- Special Assignment: What Remains of a Temple Broken
-      91796, -- Special Assignment: Ours Once More!
-      92063, -- Special Assignment: A Hunter's Regret
-      92139, -- Special Assignment: Shade and Claw
-      92145, -- Special Assignment: The Grand Magister's Drink
-      93013, -- Special Assignment: Push Back the Light
-      93244, -- Special Assignment: Agents of the Shield
-      93438, -- Special Assignment: Precision Excision
+      91390, 
+      91796, 
+      92063, 
+      92139, 
+      92145, 
+      93013, 
+      93244, 
+      93438, 
     },
     reset = "weekly",
     persists = false,
@@ -1452,65 +1304,61 @@ local presets = {
     progress = true,
     onlyOnOrCompleted = true,
   },
-  -- Midnight Weekly Dungeon Quest
   ["mn-dungeon-quest"] = {
     type = "any",
     expansion = 11,
     index = 4,
     name = L["Midnight Dungeon Quest"],
     questID = {
-      -- https://wago.tools/db2/QuestLabel?filter%5BLabelID%5D=4887&page=1
-      93751, -- Windrunner Spire
-      93752, -- Murder Row
-      93753, -- Magisters' Terrace
-      93754, -- Maisara Caverns
-      93755, -- Den of Nalorakk
-      93756, -- The Blinding Vale
-      93757, -- Voidscar Arena
-      93758, -- Nexus-Point Xenas
+      93751, 
+      93752, 
+      93753, 
+      93754, 
+      93755, 
+      93756, 
+      93757, 
+      93758, 
     },
     reset = "weekly",
     persists = false,
     fullObjective = false,
   },
-  -- Midnight Prey Normal
   ["mn-prey-normal"] = {
     type = "list",
     expansion = 11,
     index = 5,
     name = L["Midnight Prey Normal"],
     questID = {
-      -- https://wago.tools/db2/QuestLabel?filter%5BLabelID%5D=6036&page=1
-      91124, -- Prey: Dengzag, the Darkened Blaze (Normal)
-      91123, -- Prey: Grothoz, the Burning Shadow (Normal)
-      91122, -- Prey: Thorn-Witch Liset (Normal)
-      91121, -- Prey: Thornspeaker Edgath (Normal)
-      91120, -- Prey: Neydra the Starving (Normal)
-      91119, -- Prey: Lost Theldrin (Normal)
-      91118, -- Prey: Vylenna the Defector (Normal)
-      91117, -- Prey: Knight-Errant Bloodshatter (Normal)
-      91116, -- Prey: Imperator Enigmalia (Normal)
-      91115, -- Prey: Executor Kaenius (Normal)
-      91114, -- Prey: Consul Nebulor (Normal)
-      91113, -- Prey: Praetor Singularis (Normal)
-      91112, -- Prey: Crusader Luxia Maxwell (Normal)
-      91111, -- Prey: High Vindicator Vureem (Normal)
-      91110, -- Prey: Lamyne of the Undercroft (Normal)
-      91109, -- Prey: Petyoll the Razorleaf (Normal)
-      91108, -- Prey: Lieutenant Blazewing (Normal)
-      91107, -- Prey: Ranger Swiftglade (Normal)
-      91106, -- Prey: The Wing of Akil'zon (Normal)
-      91105, -- Prey: The Talon of Jan'alai (Normal)
-      91104, -- Prey: Zadu, Fist of Nalorakk (Normal)
-      91103, -- Prey: Jo'zolo the Breaker (Normal)
-      91102, -- Prey: Nexus-Edge Hadim (Normal)
-      91101, -- Prey: Phaseblade Talasha (Normal)
-      91100, -- Prey: Deliah Gloomsong (Normal)
-      91099, -- Prey: Mordril Shadowfell (Normal)
-      91098, -- Prey: L-N-0R the Recycler (Normal)
-      91097, -- Prey: Senior Tinker Ozwold (Normal)
-      91096, -- Prey: Magistrix Emberlash (Normal)
-      91095, -- Prey: Magister Sunbreaker (Normal)
+      91124, 
+      91123, 
+      91122, 
+      91121, 
+      91120, 
+      91119, 
+      91118, 
+      91117, 
+      91116, 
+      91115, 
+      91114, 
+      91113, 
+      91112, 
+      91111, 
+      91110, 
+      91109, 
+      91108, 
+      91107, 
+      91106, 
+      91105, 
+      91104, 
+      91103, 
+      91102, 
+      91101, 
+      91100, 
+      91099, 
+      91098, 
+      91097, 
+      91096, 
+      91095, 
     },
     reset = "weekly",
     persists = false,
@@ -1518,44 +1366,42 @@ local presets = {
     progress = true,
     onlyOnOrCompleted = true,
   },
-  -- Midnight Prey Hard
   ["mn-prey-hard"] = {
     type = "list",
     expansion = 11,
     index = 6,
     name = L["Midnight Prey Hard"],
     questID = {
-      -- https://wago.tools/db2/QuestLabel?filter%5BLabelID%5D=6036&page=1
-      91255, -- Prey: Dengzag, the Darkened Blaze (Hard)
-      91254, -- Prey: Grothoz, the Burning Shadow (Hard)
-      91253, -- Prey: Thorn-Witch Liset (Hard)
-      91252, -- Prey: Thornspeaker Edgath (Hard)
-      91251, -- Prey: Neydra the Starving (Hard)
-      91250, -- Prey: Lost Theldrin (Hard)
-      91249, -- Prey: Vylenna the Defector (Hard)
-      91248, -- Prey: Knight-Errant Bloodshatter (Hard)
-      91247, -- Prey: Imperator Enigmalia (Hard)
-      91246, -- Prey: Executor Kaenius (Hard)
-      91245, -- Prey: Consul Nebulor (Hard)
-      91244, -- Prey: Praetor Singularis (Hard)
-      91243, -- Prey: Crusader Luxia Maxwell (Hard)
-      91242, -- Prey: High Vindicator Vureem (Hard)
-      91240, -- Prey: Lamyne of the Undercroft (Hard)
-      91238, -- Prey: Petyoll the Razorleaf (Hard)
-      91236, -- Prey: Lieutenant Blazewing (Hard)
-      91234, -- Prey: Ranger Swiftglade (Hard)
-      91232, -- Prey: The Wing of Akil'zon (Hard)
-      91230, -- Prey: The Talon of Jan'alai (Hard)
-      91228, -- Prey: Zadu, Fist of Nalorakk (Hard)
-      91226, -- Prey: Jo'zolo the Breaker (Hard)
-      91224, -- Prey: Nexus-Edge Hadim (Hard)
-      91222, -- Prey: Phaseblade Talasha (Hard)
-      91220, -- Prey: Deliah Gloomsong (Hard)
-      91218, -- Prey: Mordril Shadowfell (Hard)
-      91216, -- Prey: L-N-0R the Recycler (Hard)
-      91214, -- Prey: Senior Tinker Ozwold (Hard)
-      91212, -- Prey: Magistrix Emberlash (Hard)
-      91210, -- Prey: Magister Sunbreaker (Hard)
+      91255, 
+      91254, 
+      91253, 
+      91252, 
+      91251, 
+      91250, 
+      91249, 
+      91248, 
+      91247, 
+      91246, 
+      91245, 
+      91244, 
+      91243, 
+      91242, 
+      91240, 
+      91238, 
+      91236, 
+      91234, 
+      91232, 
+      91230, 
+      91228, 
+      91226, 
+      91224, 
+      91222, 
+      91220, 
+      91218, 
+      91216, 
+      91214, 
+      91212, 
+      91210, 
     },
     reset = "weekly",
     persists = false,
@@ -1563,44 +1409,42 @@ local presets = {
     progress = true,
     onlyOnOrCompleted = true,
   },
-  -- Midnight Prey Nightmare
   ["mn-prey-nightmare"] = {
     type = "list",
     expansion = 11,
     index = 7,
     name = L["Midnight Prey Nightmare"],
     questID = {
-      -- https://wago.tools/db2/QuestLabel?filter%5BLabelID%5D=6036&page=1
-      91269, -- Prey: Dengzag, the Darkened Blaze (Nightmare)
-      91268, -- Prey: Grothoz, the Burning Shadow (Nightmare)
-      91267, -- Prey: Thorn-Witch Liset (Nightmare)
-      91266, -- Prey: Thornspeaker Edgath (Nightmare)
-      91265, -- Prey: Neydra the Starving (Nightmare)
-      91264, -- Prey: Lost Theldrin (Nightmare)
-      91263, -- Prey: Vylenna the Defector (Nightmare)
-      91262, -- Prey: Knight-Errant Bloodshatter (Nightmare)
-      91261, -- Prey: Imperator Enigmalia (Nightmare)
-      91260, -- Prey: Executor Kaenius (Nightmare)
-      91259, -- Prey: Consul Nebulor (Nightmare)
-      91258, -- Prey: Praetor Singularis (Nightmare)
-      91257, -- Prey: Crusader Luxia Maxwell (Nightmare)
-      91256, -- Prey: High Vindicator Vureem (Nightmare)
-      91241, -- Prey: Lamyne of the Undercroft (Nightmare)
-      91239, -- Prey: Petyoll the Razorleaf (Nightmare)
-      91237, -- Prey: Lieutenant Blazewing (Nightmare)
-      91235, -- Prey: Ranger Swiftglade (Nightmare)
-      91233, -- Prey: The Wing of Akil'zon (Nightmare)
-      91231, -- Prey: The Talon of Jan'alai (Nightmare)
-      91229, -- Prey: Zadu, Fist of Nalorakk (Nightmare)
-      91227, -- Prey: Jo'zolo the Breaker (Nightmare)
-      91225, -- Prey: Nexus-Edge Hadim (Nightmare)
-      91223, -- Prey: Phaseblade Talasha (Nightmare)
-      91221, -- Prey: Deliah Gloomsong (Nightmare)
-      91219, -- Prey: Mordril Shadowfell (Nightmare)
-      91217, -- Prey: L-N-0R the Recycler (Nightmare)
-      91215, -- Prey: Senior Tinker Ozwold (Nightmare)
-      91213, -- Prey: Magistrix Emberlash (Nightmare)
-      91211, -- Prey: Magister Sunbreaker (Nightmare)
+      91269, 
+      91268, 
+      91267, 
+      91266, 
+      91265, 
+      91264, 
+      91263, 
+      91262, 
+      91261, 
+      91260, 
+      91259, 
+      91258, 
+      91257, 
+      91256, 
+      91241, 
+      91239, 
+      91237, 
+      91235, 
+      91233, 
+      91231, 
+      91229, 
+      91227, 
+      91225, 
+      91223, 
+      91221, 
+      91219, 
+      91217, 
+      91215, 
+      91213, 
+      91211, 
     },
     reset = "weekly",
     persists = false,
@@ -1608,7 +1452,6 @@ local presets = {
     progress = true,
     onlyOnOrCompleted = true,
   },
-  -- A Nightmarish Task
   ["mn-a-nightmarish-task"] = {
     type = "single",
     expansion = 11,
@@ -1619,7 +1462,6 @@ local presets = {
     persists = false,
     fullObjective = false,
   },
-  -- Abundant Offerings
   ["mn-abundant-offerings"] = {
     type = "single",
     expansion = 11,
@@ -1630,105 +1472,100 @@ local presets = {
     persists = false,
     fullObjective = false,
   },
-  -- Legends of the Haranir
   ["mn-legends-of-the-haranir"] = {
     type = "any",
     expansion = 11,
     index = 9,
     name = L["Legends of the Haranir"],
     questID = {
-      88993, -- Wey'nan's Ward
-      88994, -- The Cauldron of Echoes
-      88995, -- Aln'hara's Bloom
-      88996, -- The Echoless Flame
-      88997, -- Russula's Outreach
-      88998, -- Root of the World
-      88999, -- Sky's Hope
+      88993, 
+      88994, 
+      88995, 
+      88996, 
+      88997, 
+      88998, 
+      88999, 
     },
-    unlockQuest = 89268, -- Lost Legends
+    unlockQuest = 89268, 
     reset = "weekly",
     persists = false,
     fullObjective = false,
   },
-  -- Harandar Daily Wanted
   ["mn-harandar-daily-wanted"] = {
     type = "any",
     expansion = 11,
     index = 10,
     name = L["Harandar Daily Wanted"],
     questID = {
-      91970, -- WANTED: Gelatonius
-      91980, -- WANTED: Hellebora's Thorn
-      91982, -- WANTED: Toadshade's Petals
-      91998, -- WANTED: Muckmire's Choking Vines
-      92010, -- WANTED: Slewstalk's Stalks
-      92012, -- WANTED: Gorebarb's Pincers
-      92013, -- WANTED: Dionaea's Thorntusks
+      91970, 
+      91980, 
+      91982, 
+      91998, 
+      92010, 
+      92012, 
+      92013, 
     },
     reset = "daily",
     persists = false,
     fullObjective = false,
   },
-  -- Fortify the Runestones
   ["mn-fortify-the-runestones"] = {
     type = "any",
     expansion = 11,
     index = 11,
     name = L["Fortify the Runestones"],
     questID = {
-      90573, -- Fortify the Runestones: Magisters
-      90574, -- Fortify the Runestones: Blood Knights
-      90575, -- Fortify the Runestones: Farstriders
-      90576, -- Fortify the Runestones: Shades of the Row
+      90573, 
+      90574, 
+      90575, 
+      90576, 
     },
     reset = "weekly",
     persists = false,
     fullObjective = false,
   },
-  -- Midnight Saltheril's Haven
   ["mn-saltherils-haven"] = {
     type = "list",
     expansion = 11,
     index = 12,
     name = L["Midnight Saltheril's Haven"],
     questID = {
-      -- https://wago.tools/db2/QuestLabel?filter%5BLabelID%5D=5316&page=1
-      89276, -- Light Snacks
-      89277, -- Illuminate the Space
-      89278, -- Minding Our Duty
-      91971, -- Hitting the Hammer
-      91972, -- Hold the Watch
-      91973, -- Naga Blades
-      91974, -- Sunfire to the Blade
-      91975, -- That's Our Wood
-      91976, -- Lightbloom Dimmed
-      91977, -- Less Lawless
-      91978, -- Taxing the Tideborne
-      91979, -- Chop It Down
-      91983, -- Lovely Plumage
-      91984, -- Sungrub Silk
-      91985, -- ?
-      91986, -- Put a Little Snap in Their Step
-      91987, -- Potted Lashers
-      91988, -- Brightwing Conservation
-      91989, -- Ghostland Peppers
-      91990, -- Sunset to Sea
-      91991, -- A Little Errand
-      91992, -- Where Has the Wine Gone?
-      91993, -- Diminutive Demand
-      91994, -- Pyrepetal Purposes
-      91995, -- What Horrible Magic
-      91996, -- Fit for a Magister
-      91997, -- Power Clean
-      91999, -- A Bit of Bloodthistle
-      92000, -- Bring the Ruckus
-      92001, -- One Smuggler to Another
-      92002, -- Dangerous Showpieces
-      92003, -- Artisanal Replicas
-      92004, -- Shady Dealings
-      92005, -- Throw the Dice
-      92006, -- We Need a Refill
-      92007, -- Begged, Borrowed, or Stolen
+      89276, 
+      89277, 
+      89278, 
+      91971, 
+      91972, 
+      91973, 
+      91974, 
+      91975, 
+      91976, 
+      91977, 
+      91978, 
+      91979, 
+      91983, 
+      91984, 
+      91985, 
+      91986, 
+      91987, 
+      91988, 
+      91989, 
+      91990, 
+      91991, 
+      91992, 
+      91993, 
+      91994, 
+      91995, 
+      91996, 
+      91997, 
+      91999, 
+      92000, 
+      92001, 
+      92002, 
+      92003, 
+      92004, 
+      92005, 
+      92006, 
+      92007, 
     },
     reset = "weekly",
     persists = false,
@@ -1736,7 +1573,6 @@ local presets = {
     progress = true,
     onlyOnOrCompleted = true,
   },
-  -- Saltheril's Soiree
   ["mn-saltherils-soiree"] = {
     type = "single",
     expansion = 11,
@@ -1747,7 +1583,6 @@ local presets = {
     persists = true,
     fullObjective = false,
   },
-  -- Stormarion Assault
   ["mn-stormarion-assault"] = {
     type = "single",
     expansion = 11,
@@ -1758,7 +1593,6 @@ local presets = {
     persists = false,
     fullObjective = false,
   },
-  -- Research Console: Exploring the Void
   ["mn-research-console-exploring-the-void"] = {
     type = "single",
     expansion = 11,
@@ -1769,23 +1603,21 @@ local presets = {
     persists = false,
     fullObjective = false,
   },
-  -- Midnight Sparks of War
   ["mn-sparks-of-war"] = {
     type = "any",
     expansion = 11,
     index = 16,
     name = L["Midnight Sparks of War"],
     questID = {
-      93423, -- Sparks of War: Eversong Woods
-      93424, -- Sparks of War: Zul'Aman
-      93425, -- Sparks of War: Harandar
-      93426, -- Sparks of War: Voidstorm
+      93423, 
+      93424, 
+      93425, 
+      93426, 
     },
     reset = "weekly",
     persists = false,
     fullObjective = false,
   },
-  -- Preparing for Battle
   ["mn-preparing-for-battle"] = {
     type = "single",
     expansion = 11,
@@ -1796,7 +1628,6 @@ local presets = {
     persists = false,
     fullObjective = false,
   },
-  -- Carve Your Way
   ["mn-carve-your-way"] = {
     type = "single",
     expansion = 11,
@@ -1807,46 +1638,37 @@ local presets = {
     persists = false,
     fullObjective = false,
   },
-  -- Midnight Profession Weeklies
   ["mn-profession-weeklies"] = {
     type = "list",
     expansion = 11,
     index = 19,
     name = L["Midnight Profession Weeklies"],
     questID = {
-      93690, -- Alchemy Services Requested
-      93691, -- Blacksmithing Services Requested
-      93692, -- Engineering Services Requested
-      93693, -- Inscription Services Requested
-      93694, -- Jewelcrafting Services Requested
-      93695, -- Leatherworking Services Requested
-      93696, -- Tailoring Services Requested
-      -- https://wago.tools/db2/QuestLabel?filter%5BLabelID%5D=6079&page=1
-      -- Enchanting
-      93697, -- ?
-      93698, -- Splintered Radiance
-      93699, -- A Ray of Sunlight
-      -- https://wago.tools/db2/QuestLabel?filter%5BLabelID%5D=6080&page=1
-      -- Herbalism
-      93700, -- Experience Tranquility
-      93701, -- ?
-      93702, -- The Root of Life
-      93703, -- Sin'dorei Vices
-      93704, -- Traditional Harvests
-      -- https://wago.tools/db2/QuestLabel?filter%5BLabelID%5D=6082&page=1
-      -- Mining
-      93705, -- Copper for Your Thoughts?
-      93706, -- Aggressive Tin-dencies
-      93707, -- ?
-      93708, -- Conductive Metals
-      93709, -- Stocking the Staples
-      -- https://wago.tools/db2/QuestLabel?filter%5BLabelID%5D=6083&page=1
-      -- Skinning
-      93710, -- Tempered in Darkness
-      93711, -- The Chill of the Void
-      93712, -- Style and Skill
-      93713, -- ?
-      93714, -- Minor Scales
+      93690, 
+      93691, 
+      93692, 
+      93693, 
+      93694, 
+      93695, 
+      93696, 
+      93697, 
+      93698, 
+      93699, 
+      93700, 
+      93701, 
+      93702, 
+      93703, 
+      93704, 
+      93705, 
+      93706, 
+      93707, 
+      93708, 
+      93709, 
+      93710, 
+      93711, 
+      93712, 
+      93713, 
+      93714, 
     },
     reset = "weekly",
     persists = true,
@@ -1854,24 +1676,23 @@ local presets = {
     progress = true,
     onlyOnOrCompleted = true,
   },
-  -- Midnight Thalassian Treatise
   ["mn-thalassian-treatise"] = {
     type = "list",
     expansion = 11,
     index = 20,
     name = L["Midnight Thalassian Treatise"],
     questID = {
-      95127, -- Thalassian Treatise on Alchemy
-      95128, -- Thalassian Treatise on Blacksmithing
-      95129, -- Thalassian Treatise on Enchanting
-      95138, -- Thalassian Treatise on Engineering
-      95130, -- Thalassian Treatise on Herbalism
-      95131, -- Thalassian Treatise on Inscription
-      95133, -- Thalassian Treatise on Jewelcrafting
-      95134, -- Thalassian Treatise on Leatherworking
-      95135, -- Thalassian Treatise on Mining
-      95136, -- Thalassian Treatise on Skinning
-      95137, -- Thalassian Treatise on Tailoring
+      95127, 
+      95128, 
+      95129, 
+      95138, 
+      95130, 
+      95131, 
+      95133, 
+      95134, 
+      95135, 
+      95136, 
+      95137, 
     },
     reset = "weekly",
     persists = false,
@@ -1892,27 +1713,25 @@ local presets = {
       [95137] = L["Thalassian Treatise on Tailoring"],
     },
   },
-  -- Midnight Void Assaults
   ["mn-void-assaults"] = {
     type = "any",
     expansion = 11,
     index = 21,
     name = L["Midnight Void Assaults"],
     questID = {
-      94385, -- Void Assaults: Eversong Woods
-      94386, -- Void Assaults: Eversong Woods
+      94385, 
+      94386, 
     },
     reset = "weekly",
     persists = false,
     fullObjective = false,
   },
-  -- Midnight 12.1 - The Coiled Isle and Vaults of Atal'Utek
   ["mn-purging-the-vaults"] = {
     type = "single",
     expansion = 11,
     index = 22,
     name = L["Purging the Vaults"],
-    questID = 95520, -- The Coiled Isle: Purging the Vaults
+    questID = 95520, 
     reset = "weekly",
     persists = false,
     fullObjective = false,
@@ -1922,17 +1741,13 @@ local presets = {
     expansion = 11,
     index = 23,
     name = L["Turn Back the Surge"],
-    questID = 96995, -- The Coiled Isle: Turn Back the Surge
+    questID = 96995, 
     reset = "weekly",
     persists = false,
     fullObjective = false,
   },
 }
 
----update the progress of quest to the store
----@param store QuestStore
----@param questID number
----@return boolean show is completed or on quest
 local function UpdateQuestStore(store, questID)
   wipe(store)
 
@@ -1951,15 +1766,8 @@ local function UpdateQuestStore(store, questID)
     local leaderboardCount = C_QuestLog.GetNumQuestObjectives(questID)
     for i = 1, leaderboardCount do
       local text, objectiveType, _, numFulfilled, numRequired = GetQuestObjectiveInfo(questID, i, false)
-      ---@cast text string
-      ---@cast objectiveType "item"|"object"|"monster"|"reputation"|"log"|"event"|"player"|"progressbar"
-      ---@cast _ boolean
-      ---@cast numFulfilled number
-      ---@cast numRequired number
 
       if not text and not C_QuestLog.IsOnQuest(questID) then
-        -- some quest (like A Worthy Ally: Loamm Niffen) is display on map to remind players to accpet,
-        -- but don't have any objective yet, this is not on quest, nor world quest that we should track
 
         store.show = false
 
@@ -2001,15 +1809,8 @@ local function UpdateQuestStore(store, questID)
   end
 end
 
----reset the progress of quest to the store
----@param store QuestStore
----@param persists boolean
 local function ResetQuestStore(store, persists)
   if not store.show or store.isComplete or not persists then
-    -- the store should be wiped if any of the following conditions are met:
-    -- 1. is not on quest
-    -- 2. is completed
-    -- 3. is not persistent
 
     wipe(store)
 
@@ -2017,10 +1818,6 @@ local function ResetQuestStore(store, persists)
   end
 end
 
----show the progress of quest
----@param store QuestStore
----@param entry SingleQuestEntry|AnyQuestEntry
----@return string?
 local function ShowQuestStore(store, entry)
   if not store.show then
     return
@@ -2037,10 +1834,6 @@ local function ShowQuestStore(store, entry)
   end
 end
 
----show the progress of quest list
----@param store QuestListStore
----@param entry QuestListEntry
----@return string?
 local function ShowQuestListStore(store, entry)
   if not store.show then
     return
@@ -2066,12 +1859,8 @@ local function ShowQuestListStore(store, entry)
   return completed .. "/" .. total
 end
 
----handle tooltip of quest
 local function TooltipQuestStore(_, arg)
   local store, entry, toon = unpack(arg)
-  ---@cast store QuestStore
-  ---@cast entry SingleQuestEntry|AnyQuestEntry
-  ---@cast toon string
 
   local tip = Tooltip:AcquireIndicatorTip(2, "LEFT", "RIGHT")
   tip:AddHeader(SI:ClassColorToon(toon), entry.name)
@@ -2090,12 +1879,8 @@ local function TooltipQuestStore(_, arg)
   tip:Show()
 end
 
----handle tooltip of quest list
 local function TooltipQuestListStore(_, arg)
   local store, entry, toon = unpack(arg)
-  ---@cast store QuestListStore
-  ---@cast entry QuestListEntry
-  ---@cast toon string
 
   local tip = Tooltip:AcquireIndicatorTip(2, "LEFT", "RIGHT")
   tip:AddHeader(SI:ClassColorToon(toon), entry.name)
@@ -2121,7 +1906,6 @@ local function TooltipQuestListStore(_, arg)
       local questText
       if entry.progress then
         if not store.show or not store[questID] then
-          -- do nothing
         elseif store[questID].isComplete then
           questText = SI.questCheckMark
         elseif store[questID].isFinish then
@@ -2146,12 +1930,8 @@ local function TooltipQuestListStore(_, arg)
   tip:Show()
 end
 
----wrap tooltip of custom entry
 local function TooltipCustomEntry(_, arg)
   local store, entry, toon = unpack(arg)
-  ---@cast store table
-  ---@cast entry CustomEntry
-  ---@cast toon string
 
   if entry.tooltipFunc then
     entry.tooltipFunc(store, entry, toon)
@@ -2188,31 +1968,30 @@ function Module:OnInitialize()
   end
 
   local map = {
-    [1] = "great-vault-pvp", -- PvP Conquest
-    [2] = "bfa-island", -- Island Expedition
-    [3] = "bfa-horrific-vision", -- Horrific Vision
-    [4] = "bfa-nzoth-assault", -- N'Zoth Assaults
-    [5] = "bfa-lesser-vision", -- Lesser Visions of N'Zoth
-    [7] = "sl-covenant-assault", -- Covenant Assaults
-    [8] = "the-world-awaits", -- The World Awaits
-    [9] = "emissary-of-war", -- Emissary of War
-    [10] = "sl-patterns-within-patterns", -- Patterns Within Patterns
-    [11] = "df-renown", -- Dragonflight Renown
-    [12] = "df-aiding-the-accord", -- Aiding the Accord
-    [13] = "df-community-feast", -- Community Feast
-    [14] = "df-siege-on-dragonbane-keep", -- Siege on Dragonbane Keep
-    [15] = "df-grand-hunt", -- Grand Hunt
-    [16] = "df-trial-of-elements", -- Trial of Elements
-    [17] = "df-trial-of-flood", -- Trial of Flood
-    [18] = "df-primal-storms-core", -- Primal Storms Core
-    [19] = "df-primal-storms-elementals", -- Primal Storms Elementals
-    [20] = "df-sparks-of-life", -- Sparks of Life
-    [21] = "df-a-worthy-ally-loamm-niffen", -- A Worthy Ally: Loamm Niffen
-    [22] = "df-fighting-is-its-own-reward", -- Fighting is Its Own Reward
+    [1] = "great-vault-pvp", 
+    [2] = "bfa-island", 
+    [3] = "bfa-horrific-vision", 
+    [4] = "bfa-nzoth-assault", 
+    [5] = "bfa-lesser-vision", 
+    [7] = "sl-covenant-assault", 
+    [8] = "the-world-awaits", 
+    [9] = "emissary-of-war", 
+    [10] = "sl-patterns-within-patterns", 
+    [11] = "df-renown", 
+    [12] = "df-aiding-the-accord", 
+    [13] = "df-community-feast", 
+    [14] = "df-siege-on-dragonbane-keep", 
+    [15] = "df-grand-hunt", 
+    [16] = "df-trial-of-elements", 
+    [17] = "df-trial-of-flood", 
+    [18] = "df-primal-storms-core", 
+    [19] = "df-primal-storms-elementals", 
+    [20] = "df-sparks-of-life", 
+    [21] = "df-a-worthy-ally-loamm-niffen", 
+    [22] = "df-fighting-is-its-own-reward", 
   }
 
   for i = 1, 22 do
-    -- enable status migration
     if SI.db.Tooltip["Progress" .. i] ~= nil and map[i] then
       SI.db.Progress.Enable[map[i]] = SI.db.Tooltip["Progress" .. i]
     end
@@ -2221,7 +2000,6 @@ function Module:OnInitialize()
 
   for _, db in pairs(SI.db.Toons) do
     if db.Progress then
-      -- old database migration
       for oldKey, newKey in pairs(map) do
         if db.Progress[oldKey] then
           db.Progress[newKey] = db.Progress[oldKey]
@@ -2229,39 +2007,30 @@ function Module:OnInitialize()
         end
       end
 
-      -- database cleanup
       for key in pairs(db.Progress) do
         if not presets[key] and not SI.db.Progress.User[key] then
           db.Progress[key] = nil
         else
-          -- check store type
           local entry = presets[key] or SI.db.Progress.User[key]
           local store = db.Progress[key]
 
           if type(store) ~= "nil" then
-            -- store contains somethings
             if entry.type == "list" then
-              ---@cast entry QuestListEntry
               if type(store) ~= "table" then
-                -- broken store, should be table
                 db.Progress[key] = {}
               end
 
               for _, questID in ipairs(entry.questID) do
                 if store[questID] == true then
-                  -- simple boolean for list entry
                   store[questID] = {
                     show = true,
                   }
                 elseif type(store[questID]) ~= "table" then
-                  -- broken store or false, should be table or nil
                   store[questID] = nil
                 end
               end
             elseif entry.type ~= "custom" then
-              ---@cast entry SingleQuestEntry|AnyQuestEntry
               if type(store) ~= "table" then
-                -- broken store, should be table
                 db.Progress[key] = {}
               end
             end
@@ -2283,12 +2052,7 @@ function Module:OnEnable()
   self:UpdateAll()
 end
 
----sort entry
----@param left string
----@param right string
----@return boolean
 local function sortDisplay(left, right)
-  -- sort display by order, then presets over user, then expansion, then index, then key
   local leftOrder = SI.db.Progress.Order[left] or 50
   local rightOrder = SI.db.Progress.Order[right] or 50
   if leftOrder ~= rightOrder then
@@ -2338,9 +2102,6 @@ function Module:BuildDisplayOrder()
   sort(self.displayAll, sortDisplay)
 end
 
----update progress entry
----@param key string
----@param entry ProgressEntry
 function Module:UpdateEntry(key, entry)
   local db = SI.db.Toons[SI.thisToon].Progress
   if not db[key] then
@@ -2349,13 +2110,9 @@ function Module:UpdateEntry(key, entry)
   local store = db[key]
 
   if entry.type == "single" then
-    ---@cast entry SingleQuestEntry
-    ---@cast store QuestStore
 
     UpdateQuestStore(store, entry.questID)
   elseif entry.type == "any" then
-    ---@cast entry AnyQuestEntry
-    ---@cast store QuestStore
     for _, questID in ipairs(entry.questID) do
       local show = UpdateQuestStore(store, questID)
       if show then
@@ -2363,8 +2120,6 @@ function Module:UpdateEntry(key, entry)
       end
     end
   elseif entry.type == "list" then
-    ---@cast entry QuestListEntry
-    ---@cast store QuestListStore
     wipe(store)
 
     if entry.unlockQuest then
@@ -2378,7 +2133,6 @@ function Module:UpdateEntry(key, entry)
       UpdateQuestStore(store[questID], questID)
     end
   elseif entry.type == "custom" then
-    ---@cast entry CustomEntry
     entry.func(store, entry)
   end
 end
@@ -2393,10 +2147,6 @@ function Module:UpdateAll()
   end
 end
 
----reset progress entry
----@param key string
----@param entry ProgressEntry
----@param toon string
 function Module:ResetEntry(key, entry, toon)
   local store = SI.db.Toons[toon].Progress and SI.db.Toons[toon].Progress[key]
   if not store then
@@ -2404,18 +2154,12 @@ function Module:ResetEntry(key, entry, toon)
   end
 
   if entry.type == "single" then
-    ---@cast entry SingleQuestEntry
-    ---@cast store QuestStore
 
     ResetQuestStore(store, entry.persists)
   elseif entry.type == "any" then
-    ---@cast entry AnyQuestEntry
-    ---@cast store QuestStore
 
     ResetQuestStore(store, entry.persists)
   elseif entry.type == "list" then
-    ---@cast entry QuestListEntry
-    ---@cast store QuestListStore
 
     for _, questID in ipairs(entry.questID) do
       if store[questID] then
@@ -2423,7 +2167,6 @@ function Module:ResetEntry(key, entry, toon)
       end
     end
   elseif entry.type == "custom" then
-    ---@cast entry CustomEntry
     if entry.resetFunc then
       entry.resetFunc(store, entry)
     end
@@ -2543,9 +2286,6 @@ do
 
   local options
 
-  ---Add user entry to option
-  ---@param key string
-  ---@param entry ProgressEntry
   local function AddUserEntryToOption(key, entry)
     options.args.Enable.args.User.args[key] = {
       order = entry.index,
@@ -2632,8 +2372,6 @@ do
     }
   end
 
-  ---Clean store of user entry
-  ---@param key string
   function Module:CleanUserEntryStore(key)
     for _, db in pairs(SI.db.Toons) do
       if db.Progress and db.Progress[key] then
@@ -2642,9 +2380,6 @@ do
     end
   end
 
-  ---Add user entry
-  ---@param entry ProgressEntry
-  ---@return string key
   function Module:AddUserEntry(entry)
     local maxIndex = 0
     for _, oldEntry in pairs(SI.db.Progress.User) do
@@ -2673,17 +2408,13 @@ do
     return key
   end
 
-  ---Delete user entry
-  ---@param key string
   function Module:DeleteUserEntry(key)
-    -- clean up database
     SI.db.Progress.User[key] = nil
     SI.db.Progress.Order[key] = nil
     SI.db.Progress.Enable[key] = nil
 
     Module:CleanUserEntryStore(key)
 
-    -- remove from options
     options.args.Enable.args.User.args[key] = nil
     options.args.Sorting.args[key] = nil
     options.args.User.args[key] = nil
@@ -2692,7 +2423,6 @@ do
   end
 
   function Module:BuildOptions(order)
-    ---@type SingleQuestEntry
     local userSingleEntry = {
       type = "single",
       name = "",
@@ -2889,18 +2619,12 @@ do
   end
 end
 
----reset progress entry
----@param entry ProgressEntry
----@param questID number
 function Module:IsEntryContainsQuest(entry, questID)
   if entry.type == "single" then
-    ---@cast entry SingleQuestEntry
     return entry.questID == questID
   elseif entry.type == "any" or entry.type == "list" then
-    ---@cast entry AnyQuestEntry|QuestListEntry
     return tContains(entry.questID, questID)
   elseif entry.type == "custom" and entry.relatedQuest then
-    ---@cast entry CustomEntry
     return tContains(entry.relatedQuest, questID)
   end
 end
@@ -2941,30 +2665,21 @@ function Module:ShowTooltip(tooltip, columns, showall, preshow)
       local line = tooltip:AddLine(NORMAL_FONT_COLOR_CODE .. entry.name .. FONT_COLOR_CODE_CLOSE)
       for toon, t in cpairs(SI.db.Toons, true) do
         local store = t.Progress and t.Progress[key]
-        -- check if current toon is showing
-        -- don't add columns
         if store and columns[toon .. 1] then
-          ---@cast store table|QuestStore|QuestListStore
           local text, hoverFunc, hoverArg
           if entry.type == "custom" then
-            ---@cast entry CustomEntry
-            ---@cast store table
             text = entry.showFunc(store, entry)
             if entry.tooltipFunc then
               hoverFunc = TooltipCustomEntry
               hoverArg = { store, entry, toon }
             end
           elseif entry.type == "single" or entry.type == "any" then
-            ---@cast entry SingleQuestEntry|AnyQuestEntry
-            ---@cast store QuestStore
             text = ShowQuestStore(store, entry)
             if entry.fullObjective then
               hoverFunc = TooltipQuestStore
               hoverArg = { store, entry, toon }
             end
           elseif entry.type == "list" then
-            ---@cast entry QuestListEntry
-            ---@cast store QuestListStore
             text = ShowQuestListStore(store, entry)
             hoverFunc = TooltipQuestListStore
             hoverArg = { store, entry, toon }

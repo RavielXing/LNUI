@@ -1,11 +1,7 @@
----@class AbstractFramework
 local AF = select(2, ...)
 
 local issecretvalue = issecretvalue
 
----------------------------------------------------------------------
--- function
----------------------------------------------------------------------
 do
     local f = CreateFrame("Frame")
     AF.FrameSetSize = f.SetSize
@@ -29,9 +25,6 @@ do
     AF.TextureHide = t.Hide
 end
 
----------------------------------------------------------------------
--- OnEnter/OnLeave
----------------------------------------------------------------------
 function AF.InvokeOnEnter(region)
     if region.HasScript and region:HasScript("OnEnter") then
         region:GetScript("OnEnter")(region)
@@ -44,13 +37,8 @@ function AF.InvokeOnLeave(region)
     end
 end
 
----------------------------------------------------------------------
--- AF_BaseWidgetMixin
----------------------------------------------------------------------
----@class AF_BaseWidgetMixin
 AF_BaseWidgetMixin = {}
 
--- OnShow
 function AF_BaseWidgetMixin:SetOnShow(func)
     self:SetScript("OnShow", func)
 end
@@ -69,7 +57,6 @@ function AF_BaseWidgetMixin:InvokeOnShow()
     self:GetScript("OnShow")(self)
 end
 
--- OnHide
 function AF_BaseWidgetMixin:SetOnHide(func)
     self:SetScript("OnHide", func)
 end
@@ -88,7 +75,6 @@ function AF_BaseWidgetMixin:InvokeOnHide()
     self:GetScript("OnHide")(self)
 end
 
--- OnEnter
 function AF_BaseWidgetMixin:SetOnEnter(func)
     self:SetScript("OnEnter", func)
 end
@@ -107,7 +93,6 @@ function AF_BaseWidgetMixin:InvokeOnEnter()
     self:GetScript("OnEnter")(self)
 end
 
--- OnLeave
 function AF_BaseWidgetMixin:SetOnLeave(func)
     self:SetScript("OnLeave", func)
 end
@@ -126,7 +111,6 @@ function AF_BaseWidgetMixin:InvokeOnLeave()
     self:GetScript("OnLeave")(self)
 end
 
--- OnClick
 function AF_BaseWidgetMixin:SetOnMouseDown(func)
     self:SetScript("OnMouseDown", func)
 end
@@ -141,7 +125,6 @@ function AF_BaseWidgetMixin:GetOnMouseDown()
     end
 end
 
--- OnMouseUp
 function AF_BaseWidgetMixin:SetOnMouseUp(func)
     self:SetScript("OnMouseUp", func)
 end
@@ -156,7 +139,6 @@ function AF_BaseWidgetMixin:GetOnMouseUp()
     end
 end
 
--- OnMouseWheel
 function AF_BaseWidgetMixin:SetOnMouseWheel(func)
     self:SetScript("OnMouseWheel", func)
 end
@@ -171,7 +153,6 @@ function AF_BaseWidgetMixin:GetOnMouseWheel()
     end
 end
 
--- OnLoad
 function AF_BaseWidgetMixin:SetOnLoad(func)
     self:SetScript("OnLoad", func)
 end
@@ -186,7 +167,6 @@ function AF_BaseWidgetMixin:GetOnLoad()
     end
 end
 
--- OnEnable
 function AF_BaseWidgetMixin:SetOnEnable(func)
     if self:HasScript("OnEnable") then
         self:SetScript("OnEnable", func)
@@ -207,7 +187,6 @@ function AF_BaseWidgetMixin:GetOnEnable()
     end
 end
 
--- OnDisable
 function AF_BaseWidgetMixin:SetOnDisable(func)
     if self:HasScript("OnDisable") then
         self:SetScript("OnDisable", func)
@@ -228,7 +207,6 @@ function AF_BaseWidgetMixin:GetOnDisable()
     end
 end
 
--- OnUpdate
 function AF_BaseWidgetMixin:SetOnUpdate(func)
     if self:HasScript("OnUpdate") then
         self:SetScript("OnUpdate", func)
@@ -249,7 +227,6 @@ function AF_BaseWidgetMixin:GetOnUpdate()
     end
 end
 
--- OnSizeChanged
 function AF_BaseWidgetMixin:SetOnSizeChanged(func)
     if self:HasScript("OnSizeChanged") then
         self:SetScript("OnSizeChanged", func)
@@ -270,12 +247,8 @@ function AF_BaseWidgetMixin:GetOnSizeChanged()
     end
 end
 
--- BlockMouse
----@param block boolean
---- this function uses EnableMouse and SetScript("OnMouseWheel") to block mouse events
 function AF_BaseWidgetMixin:BlockMouse(block)
     self:EnableMouse(block)
-    -- NOTE: EnableMouseWheel dose not work
     if block then
         self:SetScript("OnMouseWheel", AF.noop)
     else
@@ -301,9 +274,6 @@ function AF_BaseWidgetMixin:Toggle()
     end
 end
 
----------------------------------------------------------------------
--- enable / disable
----------------------------------------------------------------------
 function AF.SetEnabled(isEnabled, ...)
     if isEnabled == nil then isEnabled = false end
 
@@ -339,9 +309,6 @@ function AF.Disable(...)
     AF.SetEnabled(false, ...)
 end
 
----------------------------------------------------------------------
--- show / hide
----------------------------------------------------------------------
 function AF.Show(...)
     for i = 1, select("#", ...) do
         local w = select(i, ...)
@@ -371,9 +338,6 @@ function AF.Toggle(...)
     end
 end
 
----------------------------------------------------------------------
--- check
----------------------------------------------------------------------
 function AF.SetChecked(checked, ...)
     for i = 1, select("#", ...) do
         local w = select(i, ...)
@@ -383,12 +347,6 @@ function AF.SetChecked(checked, ...)
     end
 end
 
----------------------------------------------------------------------
--- frame level relative to parent
----------------------------------------------------------------------
----@param frame Frame
----@param level number|nil default 0
----@param relativeTo Frame|nil default parent
 function AF.SetFrameLevel(frame, level, relativeTo)
     level = level or 0
     relativeTo = relativeTo or frame:GetParent()
@@ -398,9 +356,6 @@ function AF.SetFrameLevel(frame, level, relativeTo)
     frame:SetFrameLevel(AF.Clamp(relativeTo:GetFrameLevel() + level, 0, 10000))
 end
 
----------------------------------------------------------------------
--- backdrops
----------------------------------------------------------------------
 function AF.ClearBackdrop(frame)
     if frame.ClearBackdrop then
         frame:ClearBackdrop()
@@ -439,10 +394,6 @@ function AF.ApplyDefaultBackdropColors(frame)
     frame:SetBackdropBorderColor(AF.GetColorRGB("border"))
 end
 
----@param frame Frame
----@param color string|table|nil color name defined in Color.lua or color table
----@param borderColor string|table|nil color name defined in Color.lua or color table
----@param borderSize number|nil size of the border, default 1
 function AF.ApplyDefaultBackdropWithColors(frame, color, borderColor, borderSize)
     color = color or "background"
     borderColor = borderColor or "border"
@@ -460,13 +411,6 @@ function AF.ApplyDefaultBackdropWithColors(frame, color, borderColor, borderSize
     end
 end
 
----------------------------------------------------------------------
--- backdrop highlight
----------------------------------------------------------------------
----@param frame Frame uses OnEnter and OnLeave to change the backdrop color
----@param target Frame|nil if set then the target will be highlighted instead of the frame
----@param borderHighlightColor string|table|nil color name defined in Color.lua or color table
----@param backgroundHighlightColor string|table|nil color name defined in Color.lua or color table
 function AF.SetBackdropHighlight(frame, target, borderHighlightColor, backgroundHighlightColor)
     target = target or frame
     assert(frame and target and target.GetBackdrop, "AF.SetBackdropHighlight: target must have a backdrop.")
@@ -500,14 +444,6 @@ function AF.SetBackdropHighlight(frame, target, borderHighlightColor, background
     end)
 end
 
----------------------------------------------------------------------
--- drag
----------------------------------------------------------------------
----@param frame Frame draggable frame
----@param target Frame|nil if set then the target will be moved instead of the frame
----@param notUserPlaced boolean|nil
----@param onDragStart function|nil
----@param onDragStop function|nil
 function AF.SetDraggable(frame, target, notUserPlaced, onDragStart, onDragStop)
     target = target or frame
     target:SetMovable(true)
@@ -515,7 +451,7 @@ function AF.SetDraggable(frame, target, notUserPlaced, onDragStart, onDragStop)
     frame:SetMouseClickEnabled(true)
     frame:SetScript("OnDragStart", function()
         if onDragStart then onDragStart(target) end
-        target:StartMoving(true) -- set to true to prevent weird behavior?
+        target:StartMoving(true) 
         if notUserPlaced then target:SetUserPlaced(false) end
     end)
     frame:SetScript("OnDragStop", function()
@@ -524,15 +460,8 @@ function AF.SetDraggable(frame, target, notUserPlaced, onDragStart, onDragStop)
     end)
 end
 
----------------------------------------------------------------------
--- attach to cursor
----------------------------------------------------------------------
 local GetCursorPosition = GetCursorPosition
 
----@param frame Frame
----@param anchorPoint string|nil e.g. "CENTER", "TOPLEFT", etc.
----@param offsetX number|nil
----@param offsetY number|nil
 function AF.AttachToCursor(frame, anchorPoint, offsetX, offsetY)
     assert(frame and frame.HasScript and frame:HasScript("OnUpdate"), "AF.AttachToCursor: frame must have 'OnUpdate' script.")
 
@@ -572,9 +501,6 @@ function AF.DetachFromCursor(frame)
     end
 end
 
----------------------------------------------------------------------
--- mouse focus
----------------------------------------------------------------------
 function AF.GetMouseFocus()
     if GetMouseFoci then
         return GetMouseFoci()[1]
@@ -583,9 +509,6 @@ function AF.GetMouseFocus()
     end
 end
 
----------------------------------------------------------------------
--- toggle protected frames
----------------------------------------------------------------------
 local frames = {}
 
 local function ToggleProtectedFrames()

@@ -913,13 +913,11 @@ local function _SetCell(tooltip, lineNum, colNum, value, font, justification, co
         cells[i] = false
     end
 
-    -- Create the cell
     if not cell then
         cell = AcquireCell(tooltip, provider)
         cells[colNum] = cell
     end
 
-    -- Anchor the cell
     cell:SetPoint("LEFT", tooltip.columns[colNum])
     cell:SetPoint("RIGHT", tooltip.columns[rightColNum])
     cell:SetPoint("TOP", line)

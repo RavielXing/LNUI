@@ -115,7 +115,6 @@ local function tdDropDown_Initialize(self, dropdown, level)
 		LibDD:UIDropDownMenu_AddButton(info, level)
     end
 
-    --增加删除全部的功能
     if #list > 0 and level == 1 then
 		LibDD:UIDropDownMenu_AddSeparator(level)
 
@@ -156,11 +155,11 @@ local function CreateDropDown(profile, short, move, click, over, short_hook)
 	tdDropDownDB[profile] = tdDropDownDB[profile] or {}
 
 	local name = editbox:GetName() or profile
-	local dropdown = LibDD:Create_UIDropDownMenu(name.."Dropdown", editbox) --CreateFrame("Frame", name.."Dropdown", editbox, UIDropDownMenuTemplate)
+	local dropdown = LibDD:Create_UIDropDownMenu(name.."Dropdown", editbox) 
 
 	local width = editbox:GetWidth()
 	if short or short_hook then
-		editbox:SetWidth(width - 19) --hookSetWidth(editbox, width)
+		editbox:SetWidth(width - 19) 
 	end
 	if short_hook then
 		hooksecurefunc(editbox, "SetWidth", hookSetWidth)
@@ -169,7 +168,6 @@ local function CreateDropDown(profile, short, move, click, over, short_hook)
         for i=1, editbox:GetNumPoints() do
 			local point, relative, rpoint, x, y = editbox:GetPoint(i)
 			if string.find(point, "RIGHT") then
-				--editbox:ClearAllPoints()
 				editbox:SetPoint(point, relative, rpoint, x - 19, y)
 			end
 		end

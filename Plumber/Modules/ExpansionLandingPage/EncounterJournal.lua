@@ -1,7 +1,7 @@
 local _, addon = ...
 local API = addon.API;
 local L = addon.L;
-local LandingPageUtil = addon.LandingPageUtil; ---@class LandingPageUtil
+local LandingPageUtil = addon.LandingPageUtil; 
 local GetEncounterProgress = LandingPageUtil.GetEncounterProgress;
 
 
@@ -11,15 +11,15 @@ local EJ_GetInstanceInfo = EJ_GetInstanceInfo;
 local EJ_GetEncounterInfoByIndex = EJ_GetEncounterInfoByIndex;
 
 
-local SHOW_LOOT = true;    --Boss achievements and loot
+local SHOW_LOOT = true;    
 
 local JournalInstanceIDs = {};
 
 if addon.IS_MISTS then
 	JournalInstanceIDs = {
-		317,    --Mogu'shan Vaults
-		330,    --Heart of Fear
-		320,    --Terrace of Endless Spring
+		317,    
+		330,    
+		320,    
 	};
 end
 
@@ -303,7 +303,6 @@ do
 	function AchievementButtonMixin:ShowAchievementTooltip()
 		local tooltip = GameTooltip;
 		tooltip:SetOwner(self, "ANCHOR_RIGHT");
-		--tooltip:SetAchievementByID(self.achievementID);
 
 		local id, name, points, completed, month, day, year, description, flags, icon, rewardText, isGuild, wasEarnedByMe = GetAchievementInfo(self.achievementID);
 		tooltip:SetText(name, 1, 0.82, 0, 1, true);
@@ -326,12 +325,12 @@ do
 				for i = 1, numCriteria do
 					criteriaString, criteriaType, completed, quantity, reqQuantity, charName, flags, assetID, quantityString = GetAchievementCriteriaInfo(id, i);
 
-					if criteriaType == 8 and assetID then     --Meta, CRITERIA_TYPE_ACHIEVEMENT
+					if criteriaType == 8 and assetID then     
 						_, lineText = GetAchievementInfo(assetID);
-					elseif bit.band(flags, 1) == 1 then     --EVALUATION_TREE_FLAG_PROGRESS_BAR = 1
+					elseif bit.band(flags, 1) == 1 then     
 						criteriaString = criteriaString or "";
 						lineText = quantity.."/"..reqQuantity.." "..criteriaString;
-					else    --TextStrings
+					else    
 						lineText = criteriaString;
 					end
 
@@ -357,7 +356,6 @@ do
 	end
 
 	if C_ContentTracking then
-		--Retail
 		function AchievementButtonMixin:IsAchievementTracked()
 			local id = self.achievementID;
 			local trackType = Enum.ContentTrackingType.Achievement;
@@ -404,7 +402,6 @@ do
 			end
 		end
 	else
-		--Classic
 		function AchievementButtonMixin:IsAchievementTracked()
 			local id = self.achievementID;
 			local trackedIDs = {GetTrackedAchievements()};
@@ -447,7 +444,6 @@ do
 			end
 
 			if not InCombatLockdown() then
-				--This is not event-driven in Classic
 				WatchFrame_Update();
 			end
 
@@ -567,7 +563,6 @@ do
 		self.Icon:SetTexture(itemInfo.icon);
 		self.Name:SetText(itemInfo.name);
 
-		--local hexColor = itemInfo.itemQuality or "ffffffff";
 		local quality = C_Item.GetItemQualityByID(itemInfo.link) or 1;
 		local color = ColorManager.GetColorDataForItemQuality(quality);
 		local r, g, b = color.r, color.g, color.b;
@@ -609,7 +604,6 @@ do
 		if not subtext then
 			local _, itemType, itemSubType, itemEquipLoc, icon, classID, subClassID = C_Item.GetItemInfoInstant(self.itemID);
 			if classID == 15 and subClassID == 0 then
-				--Tier Tokens
 			else
 				subtext = itemSubType;
 			end
@@ -959,7 +953,6 @@ do
 		ScrollView:AddTemplate("HeaderTitle", HeaderTitle_Create);
 
 
-		--Dropdowns
 		local buttonWidth = math.floor(frameWidth * 0.5 - 16);
 		local DifficultyDropdown = LandingPageUtil.CreateDropdownButton(f);
 		f.DifficultyDropdown = DifficultyDropdown;
@@ -986,7 +979,6 @@ do
 		"UPDATE_INSTANCE_INFO",
 		"BOSS_KILL",
 		"ACHIEVEMENT_EARNED",
-		--"EJ_LOOT_DATA_RECIEVED",
 	};
 
 	if C_EventUtils.IsEventValid("CONTENT_TRACKING_UPDATE") then
@@ -1018,18 +1010,16 @@ do
 	end
 
 	function RaidTabMixin:GetInstanceData(journalInstanceID)
-		--journalInstanceID
-		--EJ_DIFFICULTIES
 
 		local name, _, _, _, _, _, _, _, _, mapID = EJ_GetInstanceInfo(journalInstanceID);
 		if not name then return end;
 
 		local difficultyID = LandingPageUtil.GetBaseRaidDifficulty();
-		EJ_SetDifficulty(difficultyID);   --This is essential otherwise "EJ_GetEncounterInfoByIndex" returns nil
+		EJ_SetDifficulty(difficultyID);   
 
 		local encounters = {};
 		local i = 1;
-		local bossName, description, journalEncounterID, _, _, _, dungeonEncounterID = EJ_GetEncounterInfoByIndex(i, journalInstanceID);    --No dungeonEncounterID in Classic
+		local bossName, description, journalEncounterID, _, _, _, dungeonEncounterID = EJ_GetEncounterInfoByIndex(i, journalInstanceID);    
 
 		while journalEncounterID do
 			if not dungeonEncounterID then
@@ -1193,7 +1183,6 @@ do
 		ScrollView:AddTemplate("ListButton", ListButton_Create, ListButton_OnAcquired, ListButton_OnRemoved);
 
 
-		--Init LeftSection (This section, achievements and loot, will be disabled on Timerunning characters)
 		local offsetY = 16;
 		local categoryButtonHeight = 32;
 		local lineGap = 8;
@@ -1253,7 +1242,6 @@ do
 		end
 	end
 
-	--Frame Update
 	function RaidTabMixin:OnUpdate(elapsed)
 		self.t = self.t + elapsed;
 		if self.t >= 0.2 then

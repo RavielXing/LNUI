@@ -24,7 +24,6 @@ local ITEM_LEVEL_BONUS_IDS = {
 };
 
 local BLACKLIST_ITEMS = {
-    --[268280] = true
 };
 
 local TRACK_LABELS = {
@@ -149,24 +148,20 @@ function Upgrade:GetCurrentTrack()
 end
 
 function Upgrade:BuildItemLink(itemId)
-    -- Check if upgradeable
     if (not self:IsUpgradeable(itemId)) then
         return string.format("item:%d", itemId);
     end
 
-    -- Get base item level
     local _, _, baseItemLevel = C_Item.GetDetailedItemLevelInfo(itemId);
     if (not baseItemLevel) then
         return string.format("item:%d", itemId);
     end
 
-    -- Get target upgrade
     local upgrade = self:GetCurrentTrack();
     if (not upgrade) then
         return string.format("item:%d", itemId);
     end
 
-    -- Get the correct specId
     local slotId = DB:Get("filters.slotId");
     local specId = DB:Get("filters.specId");
     local classId = Character:GetCurrentClassId();
@@ -179,10 +174,8 @@ function Upgrade:BuildItemLink(itemId)
         specId = Character:GetCurrentSpecId();
     end
 
-    -- Calculate bonus IDs needed
     local bonusIds = {};
 
-    -- 1. Use stored bonus IDs from favorites
     local storedBonusIds = Favorites:GetBonusIds(itemId, specId);
     if (storedBonusIds) then
         for _, id in ipairs(storedBonusIds) do
@@ -191,35 +184,18 @@ function Upgrade:BuildItemLink(itemId)
     end
 
     if (Query:GetItemSource(itemId) ~= "custom") then
-        -- 2. New Midnight raid has a fixed item level
-        -- if (Query:IsItemFromRaid(itemId, 1592)) then
-        --     local difficultyId = Query:GetRaidDifficultyId();
 
-        --     if (difficultyId == DifficultyUtil.ID.PrimaryRaidLFR) then
-        --         table.insert(bonusIds, 13789);
-        --     elseif (difficultyId == DifficultyUtil.ID.PrimaryRaidNormal) then
-        --         table.insert(bonusIds, 13788);
-        --     elseif (difficultyId == DifficultyUtil.ID.PrimaryRaidHeroic) then
-        --         table.insert(bonusIds, 13787);
-        --     elseif (difficultyId == DifficultyUtil.ID.PrimaryRaidMythic) then
-        --         table.insert(bonusIds, 13786);
-        --     end
-        -- else
-            -- 3. Item level adjustment bonus
             local levelDiff    = upgrade.ilvl - baseItemLevel;
             local levelBonusId = ITEM_LEVEL_BONUS_IDS[levelDiff];
             if (levelBonusId) then
                 table.insert(bonusIds, levelBonusId);
             end
 
-            -- 4. Upgrade track bonus (champion/hero/myth)
             if (upgrade.bonusId) then
                 table.insert(bonusIds, upgrade.bonusId);
             end
-        -- end
     end
 
-    -- 5. Special item bonus
     local specialItemId = itemId;
     local catalystItem = KeystoneLoot.CatalystDatabase[itemId];
     if (catalystItem) then
@@ -231,10 +207,8 @@ function Upgrade:BuildItemLink(itemId)
         table.insert(bonusIds, specialItem.bonusId);
     end
 
-    -- 6. Always add 1674 (epic)
     table.insert(bonusIds, 1674);
 
-    -- 7. Optional enchant and/or gems from favorites
     local enchant = Favorites:GetEnchant(itemId, specId) or "";
     local gems    = Favorites:GetGems(itemId, specId);
     local gem1    = gems and gems[1] or "";
@@ -243,7 +217,6 @@ function Upgrade:BuildItemLink(itemId)
     local gem4    = gems and gems[4] or "";
     local extras  = string.format("%s:%s:%s:%s:%s", enchant, gem1, gem2, gem3, gem4);
 
-    -- 8. Midnight Season 2 bonus rings and amulets
     local _, _, _, itemEquipLoc = C_Item.GetItemInfoInstant(itemId);
     if (
             gem1 == "" and gem2 == "" and gem3 == "" and gem4 == ""
@@ -251,7 +224,6 @@ function Upgrade:BuildItemLink(itemId)
         table.insert(bonusIds, 13534);
     end
 
-    -- Build link
     local playerLevel = UnitLevel("player");
     local numBonusIds = #bonusIds;
     local bonusString = table.concat(bonusIds, ":");

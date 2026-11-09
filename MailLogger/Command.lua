@@ -1,9 +1,7 @@
--- 版本控制：2.0.9优化代码
 
 local AddonName, Addon = ...
 local L = Addon.L
 
--- 显示UI元素
 local function ShowUIElements(show)
     Addon.Output.dropdowntitle:SetShown(show)
     Addon.Output.dropdownlist:SetShown(show)
@@ -11,7 +9,6 @@ local function ShowUIElements(show)
     Addon.Calendar.background:Show(show)
 end
 
--- 打印交易记录并刷新日历
 local function PrintAndRefresh(mode)
     Addon:PrintTradeLog(mode, nil)
     Addon:GetAvailableDate()
@@ -24,24 +21,22 @@ SLASH_MLC2 = "/ml"
 SlashCmdList["MLC"] = function(Command)
     local cmd = Command:lower()
 
-    -- 确保所有UI元素已初始化
     if not Addon.Output.background then
         Addon.SetWindow:Initialize()
         Addon.Output:Initialize()
         Addon.Calendar:Initialize()
     end
 
-    -- 映射命令到相应的模式
     local commandModes = {
         all = "ALL",
         tradelog = "TRADE",
-        tl = "TRADE",  -- 添加对 /tl 的支持
+        tl = "TRADE",  
         maillog = "MAIL",
-        ml = "MAIL",   -- 添加对 /ml 的支持
+        ml = "MAIL",   
         sent = "SMAIL",
-        sm = "SMAIL", -- 添加对 /sm 的支持
+        sm = "SMAIL", 
         received = "RMAIL",
-        rm = "RMAIL"  -- 添加对 /rm 的支持
+        rm = "RMAIL"  
     }
 
     local mode = commandModes[cmd]
@@ -49,12 +44,11 @@ SlashCmdList["MLC"] = function(Command)
     if cmd == "gui" then
         Addon.SetWindow.background:SetShown(not Addon.SetWindow.background:IsShown())
     elseif mode then
-        ShowUIElements(true)  -- 显示UI元素
-        PrintAndRefresh(mode) -- 打印交易记录并刷新日历
+        ShowUIElements(true)  
+        PrintAndRefresh(mode) 
     else
         print(L["MAILLOGGER TIPS"])
     end
 end
 
--- 支持通过 SlashCmdList["ml"] 调用（CfgMailLogger.lua 中 163UI 配置面板回调使用）
 SlashCmdList["ml"] = SlashCmdList["MLC"]

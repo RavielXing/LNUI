@@ -1,7 +1,4 @@
----@class addonTableBaganator
 local addonTable = select(2, ...)
--- Refresh bags so that searches for #locked reflect the new unlocked status of
--- a particular lockbox
 local events = {
   "UNIT_SPELLCAST_START",
   "UNIT_SPELLCAST_FAILED",

@@ -4,7 +4,6 @@ local LSM = LibStub("LibSharedMedia-3.0")
 local L = LibStub("AceLocale-3.0"):GetLocale("Dominos-CastBar")
 
 local ICON_OVERRIDES = {
-    -- replace samwise with cog (usually indicative of a trade skill)
     [136235] = 136243
 }
 
@@ -100,7 +99,6 @@ function CastBar:GetDefaults()
 
         useSpellReactionColors = true,
 
-        -- default to the spell queue window for latency padding
         latencyPadding = tonumber(GetCVar("SpellQueueWindow")),
 
         displayLayer = 'HIGH',
@@ -113,7 +111,6 @@ function CastBar:CanSetShowStates()
     return false
 end
 
--- the cast bar always shows with the override and pet battle UIs
 function CastBar:CanShowInOverrideUI()
     return false
 end
@@ -122,7 +119,6 @@ function CastBar:CanShowInPetBattleUI()
     return false
 end
 
--- force the casting bar to show with the override ui/pet battle ui
 function CastBar:ShowingInOverrideUI()
     return true
 end
@@ -154,9 +150,6 @@ CastBar:Extend("OnLoadSettings", function(self)
     self:SetProperty("reaction", "neutral")
 end)
 
---------------------------------------------------------------------------------
--- Game Events
---------------------------------------------------------------------------------
 
 function CastBar:OnEvent(event, ...)
     local func = self[event]
@@ -189,10 +182,6 @@ function CastBar:RegisterEvents()
     LSM.RegisterCallback(self, "LibSharedMedia_Registered")
 end
 
--- channeling events
--- Channel cast GUIDs can sometimes be nil, so we use "nil" as a default to
--- identify those casts. I would prefer using spellID, but that value is secret
--- post Midnight
 function CastBar:UNIT_SPELLCAST_CHANNEL_START(event, unitTarget, castGUID, spellID, castBarID)
     local castID
     if castBarID then
@@ -219,7 +208,6 @@ function CastBar:UNIT_SPELLCAST_CHANNEL_UPDATE(event, unitTarget, castGUID, spel
         castID = "nil"
     end
 
-    -- castID shouldn't be secret, so this comparision should be safe
     if castID ~= self:GetProperty("castID") then
         return
     end
@@ -244,7 +232,6 @@ function CastBar:UNIT_SPELLCAST_CHANNEL_STOP(event, unitTarget, castGUID, spellI
     self:SetProperty("state", "stopped")
 end
 
--- empower events
 function CastBar:UNIT_SPELLCAST_EMPOWER_START(event, unitTarget, castGUID, spellID, castBarID)
     local castID
     if castBarID then
@@ -295,7 +282,6 @@ function CastBar:UNIT_SPELLCAST_EMPOWER_STOP(event, unitTarget, castGUID, spellI
     self:SetProperty("state", "stopped")
 end
 
--- spellcast events
 function CastBar:UNIT_SPELLCAST_START(event, unitTarget, castGUID, spellID, castBarID)
     local castID
     if castBarID then
@@ -384,9 +370,6 @@ function CastBar:UNIT_SPELLCAST_DELAYED(event, unitTarget, castGUID, spellID, ca
     self:UpdateCasting()
 end
 
---------------------------------------------------------------------------------
--- Addon Events
---------------------------------------------------------------------------------
 
 function CastBar:LibSharedMedia_Registered(event, mediaType, key)
     if mediaType == LSM.MediaType.STATUSBAR and key == self:GetTextureID() then
@@ -396,9 +379,6 @@ function CastBar:LibSharedMedia_Registered(event, mediaType, key)
     end
 end
 
---------------------------------------------------------------------------------
--- Cast Bar Property Events
---------------------------------------------------------------------------------
 
 function CastBar:GetProperty(key)
     return self.props[key]
@@ -489,9 +469,6 @@ function CastBar:texture_update(textureID)
     self.timer:SetTexture(textureID)
 end
 
---------------------------------------------------------------------------------
--- Cast Bar Methods
---------------------------------------------------------------------------------
 
 function CastBar:Layout()
     self:TrySetSize(self:GetDesiredWidth(), self:GetDesiredHeight())
@@ -582,8 +559,6 @@ function CastBar:UpdateEmpowering()
         local startTime = startTimeMs / 1000
         local endTime
 
-        -- HACK: use hardcoded values in Midnight because the return of
-        -- GetUnitEmpowerHoldAtMaxTime is currently a secret
         if numEmpowerStages > 0 then
             local holdTimeMs = GetUnitEmpowerHoldAtMaxTime(unit)
             if (issecretvalue and issecretvalue(holdTimeMs)) then
@@ -662,8 +637,6 @@ function CastBar:SetupDemo()
     local spellID = getRandomSpellID()
     local name, iconID, castTime = getSpellInfo(spellID)
 
-    -- use the spell cast time if we have it, otherwise set a default one
-    -- of a few seconds
     if not (castTime and castTime > 0) then
         castTime = 3
     else
@@ -681,7 +654,6 @@ function CastBar:SetupDemo()
     self.timer:SetShowLatency(self:Displaying("latency"))
     self.timer:Start(0, 0, castTime)
 
-    -- loop the demo if it is still visible
     C_Timer.After(castTime, function()
         if self.menuShown and self:GetProperty("state") == "demo" then
             self:SetupDemo()
@@ -689,9 +661,6 @@ function CastBar:SetupDemo()
     end)
 end
 
---------------------------------------------------------------------------------
--- Cast Bar Configuration
---------------------------------------------------------------------------------
 
 function CastBar:SetDesiredWidth(width)
     self.sets.w = tonumber(width)
@@ -711,7 +680,6 @@ function CastBar:GetDesiredHeight()
     return self.sets.h or 32
 end
 
--- font
 function CastBar:SetFontID(fontID)
     self.sets.font = fontID
     self:SetProperty("font", self:GetFontID())
@@ -723,7 +691,6 @@ function CastBar:GetFontID()
     return self.sets.font or "Friz Quadrata TT"
 end
 
--- texture
 function CastBar:SetTextureID(textureID)
     self.sets.texture = textureID
     self:SetProperty("texture", self:GetTextureID())
@@ -735,7 +702,6 @@ function CastBar:GetTextureID()
     return self.sets.texture or "blizzard"
 end
 
--- display
 function CastBar:SetDisplay(part, enable)
     self.sets.display[part] = enable
     self:Layout()
@@ -745,7 +711,6 @@ function CastBar:Displaying(part)
     return self.sets.display[part]
 end
 
--- latency padding
 function CastBar:SetLatencyPadding(value)
     self.sets.latencyPadding = value
     self:Layout()
@@ -769,9 +734,6 @@ function CastBar:UseSpellReactionColors()
     return self.sets.useSpellReactionColors
 end
 
---------------------------------------------------------------------------------
--- Cast Bar Right Click Menu
---------------------------------------------------------------------------------
 
 CastBar.contextMenu = Dominos.Frame.contextMenu:Extend {
     {
@@ -834,7 +796,6 @@ CastBar.contextMenu = Dominos.Frame.contextMenu:Extend {
     }
 }
 
--- show a cast while the menu is open, so there is something to style
 function CastBar:OnMenuShown()
     self.menuShown = true
 
@@ -852,5 +813,4 @@ function CastBar:OnMenuHidden()
     end
 end
 
--- exports
 Addon.CastBar = CastBar

@@ -1,6 +1,4 @@
----@class Data
 local Data = select(2, ...)
----@class BattleGroundEnemies
 local BattleGroundEnemies = BattleGroundEnemies
 local LSM = LibStub("LibSharedMedia-3.0")
 local L = Data.L
@@ -146,8 +144,6 @@ local healthBar = BattleGroundEnemies:NewButtonModule({
   generalOptions = generalOptions,
   events = { "UpdateHealth", "ArenaOpponentShown", "ArenaOpponentHidden" },
   flags = {
-    -- Healthbar is auto-managed by SetModulePositions: full button width,
-    -- height = button height minus the power bar. Don't expose per-player-count UI for it.
     HiddenFromPerPlayerCountUI = true,
   },
   enabledInThisExpansion = true,
@@ -163,7 +159,7 @@ local healthBarText = BattleGroundEnemies:NewButtonModule({
   events = { "UpdateHealth" },
   enabledInThisExpansion = true,
   attachSettingsToButton = false,
-  order = 1.1, -- This will sort it right after Healthbar
+  order = 1.1, 
 })
 
 function healthBar:AttachToPlayerButton(playerButton)
@@ -172,7 +168,6 @@ function healthBar:AttachToPlayerButton(playerButton)
   playerButton.healthBar:SetValue(1)
   playerButton.healthBar:SetClipsChildren(true)
 
-  -- Mix in Blizzard's SmoothStatusBarMixin for lerped health transitions.
   playerButton.powerBarUsedHeight = 0
 
   if CreateUnitHealPredictionCalculator then
@@ -240,10 +235,6 @@ function healthBar:AttachToPlayerButton(playerButton)
   end
 
   function playerButton.healthBar:UpdateHealth(unitID, health, healthMissing, healthPercent, maxHealth)
-    -- Fetch live health if arguments are missing. 12.0.7: UnitHealth/UnitHealthMax
-    -- (UnitTokenPvPRestrictedForAddOns) return nil instead of erroring on
-    -- compound/restricted tokens, so the old pcall is redundant — a nil falls
-    -- through to the keep-prior guard below.
     if not health and unitID then
       health = UnitHealth(unitID)
     end
@@ -251,8 +242,6 @@ function healthBar:AttachToPlayerButton(playerButton)
       maxHealth = UnitHealthMax(unitID)
     end
 
-    -- Dead: force health to 0, hide prediction. Range only needs to exist
-    -- (any range shows an empty bar at 0) — don't re-hammer it per write.
     if playerButton.isDead then
       if not self._rangeSetAt then
         self:SetMinMaxValues(0, maxHealth or 1)
@@ -264,23 +253,10 @@ function healthBar:AttachToPlayerButton(playerButton)
       return
     end
 
-    -- If pcall fell back to nil, don't clobber the bar — keep prior values.
-    -- SetMinMaxValues/SetValue require numbers and will error on nil.
     if not health or not maxHealth then
       return
     end
 
-    -- Blizzard-shaped range handling (CompactUnitFrame model): the range is
-    -- NOT re-set on every health write — Blizzard sets it in a separate
-    -- function on UNIT_MAXHEALTH and SetValue()s health alone. Post-12.0.7
-    -- maxHealth is a FRESH SECRET object per read, so the old per-write
-    -- SetMinMaxValues re-based the bar's range against a new secret up to
-    -- ~60x/s while SetValue raced it. Refresh the range only when:
-    --   * _rangeDirty — the UNIT_MAXHEALTH event fired for this button
-    --     (playerButton:UNIT_MAXHEALTH), i.e. the max ACTUALLY changed;
-    --   * the writing token CHANGES (plain string compare — never secrets):
-    --     a new read basis deserves a matching new range;
-    --   * it was never set (fresh/reset bar).
     if self._rangeDirty or self._rangeBasisTok ~= unitID or not self._rangeSetAt then
       self:SetMinMaxValues(0, maxHealth)
       self._rangeDirty = nil
@@ -297,16 +273,6 @@ function healthBar:AttachToPlayerButton(playerButton)
       local mainTex = self:GetStatusBarTexture()
       local barWidth = self:GetWidth()
 
-      -- #4-S1: the anchor relationships for the 4 heal-prediction sub-bars are
-      -- INVARIANT across calls — each pins to the moving right/left edge of the
-      -- previous bar's StatusBar texture with offset 0, and the engine re-follows
-      -- that edge as SetValue resizes the texture. So set the anchors ONCE (lazy,
-      -- behind predictionAnchorsSet) instead of ClearAllPoints + 2x SetPoint per
-      -- bar on every UNIT_HEALTH (~300-410/s). The flag is cleared on a texture
-      -- swap (ApplyAllSettings) so we re-anchor to the new mainTex; width is
-      -- cached and re-applied on resize (SetModulePositions). The main healthBar
-      -- has no StatusBar texture until ApplyAllSettings runs, so this must be lazy
-      -- here, not in AttachToPlayerButton.
       local _, playerHeal, otherHeal, _ = calc:GetIncomingHeals()
       if not self.predictionAnchorsSet then
         playerButton.myHealPrediction:SetPoint("TOPLEFT", mainTex, "TOPRIGHT", 0, 0)
@@ -322,9 +288,6 @@ function healthBar:AttachToPlayerButton(playerButton)
         self.predictionAnchorsSet = true
       end
 
-      -- barWidth (= healthBar width) only changes on a button resize. Cache it so
-      -- we skip 4 SetWidth + layout-dirty per fire in steady state. Invalidated in
-      -- playerButton:SetModulePositions (the sole place the bar width changes).
       if self.cachedBarWidth ~= barWidth then
         playerButton.myHealPrediction:SetWidth(barWidth)
         playerButton.otherHealPrediction:SetWidth(barWidth)
@@ -360,17 +323,9 @@ function healthBar:AttachToPlayerButton(playerButton)
     end
   end
 
-  -- Reset is called from SetupButtonForNewPlayer when this button gets
-  -- recycled to represent a different player (new BG, new opponent in
-  -- this slot, etc.). Restore the bar to its initial 100% state and hide
-  -- all overlays so stale values from the previous player don't bleed
-  -- through. Distinct from the "token lost mid-match" path, which keeps
-  -- the last value (DeleteActiveUnitID no longer touches the bar).
   function playerButton.healthBar:Reset()
     self:SetMinMaxValues(0, 1)
     self:SetValue(1)
-    -- New occupant = new range basis (see the Blizzard-shaped range handling
-    -- in UpdateHealth): force the first write to establish a fresh range.
     self._rangeBasisTok = nil
     self._rangeSetAt = nil
     self._rangeDirty = nil
@@ -403,10 +358,6 @@ function healthBar:AttachToPlayerButton(playerButton)
     end
     local config = self.config
     self:SetStatusBarTexture(LSM:Fetch("statusbar", config.Texture))
-    -- #4-S1: SetStatusBarTexture can swap the underlying texture object, which
-    -- invalidates the one-shot heal-prediction anchors (they pin to it). Clear the
-    -- flag so the next UpdateHealth re-anchors to the current texture. Placed before
-    -- the playerDetails early-return below so it fires whenever the texture swaps.
     self.predictionAnchorsSet = nil
     self.Background:SetVertexColor(unpack(config.Background))
     if not config.HealthPrediction_Enabled then
@@ -441,7 +392,7 @@ end
 function healthBarText:AttachToPlayerButton(playerButton)
   local container = CreateFrame("Frame", nil, playerButton)
   container:SetSize(60, 20)
-  container:SetFrameLevel(playerButton:GetFrameLevel() + 20) -- Ensure it's clickable
+  container:SetFrameLevel(playerButton:GetFrameLevel() + 20) 
 
   container.fs = BattleGroundEnemies.MyCreateFontString(container)
   container.fs:SetWordWrap(false)
@@ -469,13 +420,6 @@ function healthBarText:AttachToPlayerButton(playerButton)
       return
     end
 
-    -- Test mode override: synthetic values when the test harness is active.
-    -- Skip FAKE players: their health is always computed via FakeUnitHealth(), so
-    -- a nil here means a settings re-apply churn (ApplyAllSettings ->
-    -- UpdateHealthText(nil,...)), NOT missing data. Forcing 50% on them blanked
-    -- the simulated value on every unrelated settings change. Falling through
-    -- instead hits the keep-last-value guard below, preserving the sim. Real
-    -- players that genuinely lack health data still get the 50% fallback.
     if
       BattleGroundEnemies:IsTestmodeActive()
       and not (playerButton.PlayerDetails and playerButton.PlayerDetails.isFakePlayer)
@@ -488,44 +432,10 @@ function healthBarText:AttachToPlayerButton(playerButton)
       end
     end
 
-    -- Missing live values: don't clobber the text — return early and leave
-    -- the last shown value in place. This matches the healthBar:UpdateHealth
-    -- behavior up at line ~254 ("If pcall fell back to nil, don't clobber
-    -- the bar — keep prior values"). Without this guard we Hide() on every
-    -- nil-yielding update path (raidNtarget that resolved to a non-existent
-    -- unit, ScanTargets sweeps that pre-empt a real read, etc.) and Show()
-    -- on the next real update — that's the rapid flash.
-    -- Secret values are NOT excluded: AbbreviateNumbers / SetFormattedText
-    -- both have SecretArguments="AllowedWhenTainted" per Blizzard's API
-    -- docs, so they accept and display secret values without tainting.
     if not health or not maxHealth then
-      -- Missing values: keep the last shown text. Diagnostic print kept
-      -- below as a commented block — re-enable to debug a future flash.
-      -- local diagBtn = playerButton.PlayerIsEnemy
-      --     and playerButton.PlayerDetails
-      --     and playerButton.PlayerDetails.PlayerName
-      --     or nil
-      -- if diagBtn then
-      --   local issecret = issecretvalue or function() return false end
-      --   local function tag(v)
-      --     if v == nil then return "nil" end
-      --     if issecret(v) then return "secret" end
-      --     return tostring(v)
-      --   end
-      --   print(string.format(
-      --     "|cffaa66ff[BGEF text]|r %s SKIP-keep-last u=%s h=%s hM=%s hp=%s mh=%s",
-      --     diagBtn, tostring(unitID), tag(health), tag(healthMissing),
-      --     tag(healthPercent), tag(maxHealth)
-      --   ))
-      -- end
       return
     end
 
-    -- Defense-in-depth pcall around the format/set calls. AbbreviateNumbers
-    -- and the SetText / SetFormattedText methods all accept secret args
-    -- per API docs, so this should rarely fire — but if any unexpected
-    -- error occurs, treat it the same as nil values: keep the last shown
-    -- text rather than hiding (which would cause flash).
     local _, _ = pcall(function()
       if config.HealthTextType == "health" then
         self.fs:SetText(AbbreviateNumbers(health))
@@ -541,21 +451,6 @@ function healthBarText:AttachToPlayerButton(playerButton)
       end
     end)
 
-    -- if not ok then
-    --   -- pcall failed (unexpected). Keep last shown value rather than
-    --   -- hiding (matches the nil-values branch above). Re-enable the
-    --   -- print block here to surface the error if a flash recurs.
-    --   local diagBtn = playerButton.PlayerIsEnemy
-    --       and playerButton.PlayerDetails
-    --       and playerButton.PlayerDetails.PlayerName
-    --       or nil
-    --   if diagBtn then
-    --     print(string.format(
-    --       "|cffaa66ff[BGEF text]|r %s SKIP-pcall-err u=%s err=%s",
-    --       diagBtn, tostring(unitID), tostring(err)
-    --     ))
-    --   end
-    -- end
   end
 
   function container:UpdateHealth(unitID, health, healthMissing, healthPercent, maxHealth)
@@ -568,15 +463,12 @@ function healthBarText:AttachToPlayerButton(playerButton)
     end
     local config = self.config
 
-    -- Force default for existing profiles
     if config.UseButtonWidthAsWidth == nil then
       config.UseButtonWidthAsWidth = true
     end
 
-    -- Migration Logic: If this is a new setup, try to copy from the old healthBar.HealthText sub-table
     local oldBarConfig = playerButton.healthBar and playerButton.healthBar.config
     if oldBarConfig and oldBarConfig.HealthText and not self.hasMigrated then
-      -- Only migrate if the new config matches defaults (meaning it hasn't been touched yet)
       if config.FontSize == healthTextDefaultSettings.FontSize then
         Mixin(config, oldBarConfig.HealthText)
         self.hasMigrated = true
@@ -634,17 +526,6 @@ function healthBarText:AttachToPlayerButton(playerButton)
     self:UpdateHealthText(nil, nil, nil, nil, nil)
   end
 
-  -- Reset is called when the button gets recycled for a new player AND
-  -- when the module is disabled via config. Hide the FontString and clear
-  -- its string so a recycled button never re-shows the PREVIOUS occupant's
-  -- "X%" between BGs (UpdateHealthText's keep-last-on-nil guard and
-  -- ApplyAllSettings's unconditional Show would otherwise re-expose it).
-  -- The SetText("") MUST be guarded by GetFont(): ApplyModuleSettings can
-  -- call Reset on the disable path before the font has been set on the
-  -- FontString, and SetText errors with "Font not set" when no font is set.
-  -- GetFont() returns nil until SetFont has run (same idiom as Blizzard's
-  -- SecureUtil and this addon's ObjectiveAndRespawn/TargetIndicatorNumeric
-  -- Resets). The "" literal carries no secret value, so this is secret-safe.
   function container:Reset()
     self.fs:Hide()
     if self.fs:GetFont() then

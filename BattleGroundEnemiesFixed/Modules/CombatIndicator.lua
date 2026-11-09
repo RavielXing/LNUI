@@ -1,6 +1,4 @@
----@class BattleGroundEnemies
 local BattleGroundEnemies = BattleGroundEnemies
----@class Data
 local Data = select(2, ...)
 local LibSpellIconSelector = LibStub("LibSpellIconSelector")
 local L = Data.L
@@ -36,7 +34,7 @@ local defaultSettings = {
   },
 }
 
-local Icons = { --one of the two (or both) must be enabled, otherwise u won't see an icon
+local Icons = { 
   "Combat",
   "OutOfCombat",
 }
@@ -69,7 +67,7 @@ local generalOptions = function(location)
           end,
           func = function(option)
             local locationn = location[Icons[i]]
-            local optiontable = {} --hold a copy of the option table for the OnOkayButtonPressed otherweise the table will be empty
+            local optiontable = {} 
             Mixin(optiontable, option)
             LibSpellIconSelector:Show(locationn.Icon, function(spelldata)
               Data.SetOption(locationn, optiontable, spelldata.icon)
@@ -93,9 +91,6 @@ local generalOptions = function(location)
     max = 30,
     step = 0.05,
     order = 3,
-    -- Visually clamp old DB values < 1.0 up to the new minimum, without
-    -- migrating the saved value. If the user moves the slider, the new
-    -- (>= 1.0) value is written back via the standard set path.
     get = function(option)
       local v = Data.GetOption(location, option)
       if type(v) ~= "number" or v < 1.0 then
@@ -131,11 +126,7 @@ local function getState(inCombat)
   end
 end
 
--- Shared ticker: single timer updates all active buttons instead of one ticker per button.
 local sharedTicker = nil
--- Last seen UpdatePeriod from a button's config. Cached so StartCombatIndicatorTicker()
--- (called from BattleGroundEnemies:Enable()) can resume the ticker even when no
--- per-button ApplyAllSettings has fired yet.
 local lastKnownPeriod = 5
 
 local function UpdateAllCombatIndicators()
@@ -160,9 +151,6 @@ local function StartSharedTicker(updatePeriod)
   if sharedTicker then
     sharedTicker:Cancel()
   end
-  -- Defensive floor: even if a saved profile has a stale value below 1.0
-  -- (older mins were 0.5, then 0.01), enforce 1.0 as the actual ticker
-  -- rate so the new performance floor holds for everyone.
   if type(updatePeriod) ~= "number" or updatePeriod < 1.0 then
     updatePeriod = 1.0
   end
@@ -170,10 +158,6 @@ local function StartSharedTicker(updatePeriod)
   sharedTicker = CTimerNewTicker(updatePeriod, UpdateAllCombatIndicators)
 end
 
--- Explicit start/stop for BattleGroundEnemies:Enable()/Disable(). Disable() must
--- be able to fully stop the ticker so it doesn't keep firing while the user is
--- outside PvP. Enable() must be able to resume it without waiting for the
--- per-button ApplyAllSettings chain to eventually trigger StartSharedTicker.
 function BattleGroundEnemies:StartCombatIndicatorTicker()
   StartSharedTicker(lastKnownPeriod)
 end
@@ -199,7 +183,6 @@ function combatIndicator:AttachToPlayerButton(playerButton)
     iconFrame.type = type
     iconFrame.texture = iconFrame:CreateTexture(nil, "BACKGROUND")
     iconFrame.texture:SetAllPoints()
-    --RaiseFrameLevel(frame)
     iconFrame:SetFrameLevel(playerButton:GetFrameLevel() + 1)
 
     playerButton.CombatIndicator[type] = iconFrame
@@ -230,7 +213,6 @@ function combatIndicator:AttachToPlayerButton(playerButton)
     local inCombat
     local newState
 
-    --set showCombat and showOutOfCombat to false (this takes effect when the player doesnt have a unitID)
 
     if forceState ~= nil then
       newState = forceState
@@ -256,7 +238,6 @@ function combatIndicator:AttachToPlayerButton(playerButton)
   end
 
   function playerButton.CombatIndicator:Disable()
-    -- Nothing per-button to clean up; shared ticker handles polling.
   end
 
   function playerButton.CombatIndicator:OnTestmodeEnabled()
@@ -284,17 +265,12 @@ function combatIndicator:AttachToPlayerButton(playerButton)
       iconFrame.texture:SetTexture(self.config[iconFrame.type].Icon)
     end)
 
-    -- Re-apply the icon textures/config, but DON'T re-derive combat state in test
-    -- mode: there's no live unit, so Update(nil,...) would read UnitAffectingCombat
-    -- (nil for fake players) and blank the simulated combat icon on every unrelated
-    -- settings change. Pass the current simulated state instead so it's preserved.
     if BattleGroundEnemies:IsTestmodeActive() then
       self:Update(self.currentState, true)
     else
       self:Update(nil, true)
     end
 
-    -- Ensure shared ticker is running with the configured period
     if self.config.UpdatePeriod then
       StartSharedTicker(self.config.UpdatePeriod)
     end

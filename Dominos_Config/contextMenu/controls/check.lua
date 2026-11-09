@@ -1,9 +1,7 @@
--- a check box with a label. the whole row is clickable
 
 local _, Addon = ...
 
 local function row_OnEnter(row)
-    -- the bar may have changed since the menu last looked
     if row.def then
         Addon:RefreshControl(row)
     end
@@ -26,7 +24,6 @@ local function hitbox_OnClick(hitbox)
     hitbox:GetParent().CheckButton:Click()
 end
 
--- the hitbox covers the check box, so highlight it by hand
 local function hitbox_OnEnter(hitbox)
     local row = hitbox:GetParent()
 
@@ -59,7 +56,6 @@ local function create(parent)
     label.layoutIndex = 2
     row.Label = label
 
-    -- an invisible button over the whole row, so the label is clickable too
     local hitbox = CreateFrame('Button', nil, row)
     hitbox:SetAllPoints(row)
     hitbox:SetFrameLevel(checkbox:GetFrameLevel() + 1)

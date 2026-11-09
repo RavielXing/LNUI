@@ -10,18 +10,18 @@ CooldownDone.pendingCooldownUpdates = {}
 CooldownDone.Locale = {}
 CooldownDone.specialSpellIdGroups = {
     [-1] = {
-        80353, -- Time Warp
-        2825, -- Bloodlust
-        32182, -- Heroism
-        264667, -- Primal Rage
+        80353, 
+        2825, 
+        32182, 
+        264667, 
         466904,
-        390386, -- Fury of the Aspects
+        390386, 
         444257,
     },
     [-2] = {
-        80354, -- Temporal Displacement
-        57724, -- Sated
-        57723, -- Exhaustion
+        80354, 
+        57724, 
+        57723, 
         264689,
         390435,
     },

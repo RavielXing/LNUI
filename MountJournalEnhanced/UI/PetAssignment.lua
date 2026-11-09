@@ -1,7 +1,5 @@
 local _, ADDON = ...
 
---todo: display assigned pet model as well next to mount (?)
---todo: preview pet in entry tooltip
 
 ADDON:RegisterBehaviourSetting('summonPreviousPetAgain', true, ADDON.L.SETTING_SUMMONPREVIOUSPET)
 
@@ -37,13 +35,12 @@ ADDON.Events:RegisterCallback("OnMountDown", function(_, mountId)
         local assignedPet = ADDON.settings.pets.assignments[mountId]
         local toSummonPet = previousPet or assignedPet
         if previousPet ~= assignedPet and toSummonPet and C_PetJournal.GetSummonedPetGUID() == assignedPet and C_PetJournal.PetIsSummonable(toSummonPet) then
-            C_PetJournal.SummonPetByGUID(toSummonPet) -- calling again dismisses pet
+            C_PetJournal.SummonPetByGUID(toSummonPet) 
             previousPet = nil
         end
     end
 end, "pet-assignment")
 
---region pet side panel
 local sidePanel
 local savedPetApiFilters = {}
 local scrollToSelection = false
@@ -54,7 +51,7 @@ local function saveAndResetPetApiFilters()
         source = {},
         collected = true,
     }
-    if C_PetJournal.IsUsingDefaultFilters and  not C_PetJournal.IsUsingDefaultFilters() then --retail
+    if C_PetJournal.IsUsingDefaultFilters and  not C_PetJournal.IsUsingDefaultFilters() then 
         savedPetApiFilters.collected = C_PetJournal.IsFilterChecked(LE_PET_JOURNAL_FILTER_COLLECTED)
         for i = 1, C_PetJournal.GetNumPetSources(), 1 do
             savedPetApiFilters.type[i] = C_PetJournal.IsPetSourceChecked(i)
@@ -62,7 +59,6 @@ local function saveAndResetPetApiFilters()
         for i = 1, C_PetJournal.GetNumPetTypes(), 1 do
             savedPetApiFilters.type[i] = C_PetJournal.IsPetTypeChecked(i)
         end
-        -- reset api filters
         C_PetJournal.SetDefaultFilters()
     elseif not C_PetJournal.IsUsingDefaultFilters then
         savedPetApiFilters.collected = C_PetJournal.IsFilterChecked(LE_PET_JOURNAL_FILTER_COLLECTED)
@@ -91,10 +87,10 @@ triggerUpdateDataProvider = function ()
 
     local searchText = sidePanel.SearchBox:GetText()
     if searchText then
-        C_PetJournal.SetSearchFilter(searchText) -- dosn't always triggers update event when search term didn't change
-        C_PetJournal.SetFilterChecked(LE_PET_JOURNAL_FILTER_COLLECTED, true) -- always fires PET_JOURNAL_LIST_UPDATE
+        C_PetJournal.SetSearchFilter(searchText) 
+        C_PetJournal.SetFilterChecked(LE_PET_JOURNAL_FILTER_COLLECTED, true) 
     else
-        C_PetJournal.ClearSearchFilter() -- always fires PET_JOURNAL_LIST_UPDATE
+        C_PetJournal.ClearSearchFilter() 
     end
 end
 
@@ -128,7 +124,6 @@ local function updateDataProvider()
         end
 
         if lastPet ~= speciesId and not isRevoked then
-            -- ingame search also looks for ability names. we filter here even further. only by names
             if not searchText or (customName and stringContains(searchText, customName)) or stringContains(searchText, speciesName) then
                 payload[#payload+1] = {
                     index = index,
@@ -157,7 +152,6 @@ local function buildSidePanel()
     local AceGUI = LibStub("AceGUI-3.0")
     local window = AceGUI:Create("Window")
 
-    -- Create frame
     window:SetTitle(L.PET_ASSIGNMENT_TITLE)
     window:SetHeight(606)
     window:SetWidth(270)
@@ -172,7 +166,6 @@ local function buildSidePanel()
     local helpTooltip
     local toggleInfoDescription = function(self)
         if not HelpTip.IsShowingAny then
-            -- classic has no HelpTip system yet :(
 
             if not helpTooltip then
                 helpTooltip = CreateFrame("GameTooltip", "MJEPetAssignmentHelpToolTip", window.InfoButton, "GameTooltipTemplate")
@@ -214,7 +207,7 @@ local function buildSidePanel()
     local scrollFiller = AceGUI:Create("SimpleGroup")
     scrollFiller.frame:SetFrameStrata(MountJournal:GetFrameStrata())
     scrollFiller:SetFullWidth(true)
-    scrollFiller:SetHeight(540) -- somehow bottom settings gets pushed over border. so we have to manually adjust here.
+    scrollFiller:SetHeight(540) 
     scrollFiller:SetAutoAdjustHeight(false)
     window:AddChild(scrollFiller)
 
@@ -249,7 +242,7 @@ local function buildSidePanel()
         button.icon:SetPoint("RIGHT", button, "LEFT", -2, 0)
         button.petTypeIcon:SetHeight(27)
         button.dragButton:Hide()
-        button:RegisterForDrag() --turn off
+        button:RegisterForDrag() 
         button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
         PetJournal_InitPetButton(button, elementData)
         button.name:ClearAllPoints()
@@ -273,7 +266,6 @@ local function buildSidePanel()
             end
         end)
 
-        --todo?: skin with ElvUI. see: ElvUI/Mainline/Modules/Skins/Collectables.lua::JournalScrollButtons()
 	end);
     view:SetPadding(0,0,29,0,0)
     view:SetElementExtent(29)
@@ -335,9 +327,7 @@ local function toggleSidePanel()
     end
 end
 
---endregion
 
---region toolbar button
 local function DisplayTooltip(self)
     local L = ADDON.L
 
@@ -365,7 +355,6 @@ end
 local function buildToolbarButton()
     local button = CreateFrame("CheckButton", nil, MountJournal)
     button:SetSize(30, 30)
-    -- from DynamicFlightFlyoutButtonTemplate
     button:SetSize(30, 30)
     button.NormalTexture = button:CreateTexture()
     button.NormalTexture:SetAtlas("UI-HUD-ActionBar-IconFrame")
@@ -402,7 +391,6 @@ local function buildToolbarButton()
 
     local ElvSkin = ADDON.UI:GetElvUI('Skins')
     if ElvSkin then
-        -- from Collectables.lua HandleDynamicFlightButton
         button:SetPushedTexture(0)
         button:GetHighlightTexture():SetColorTexture(1, 1, 1, .25)
         button:SetNormalTexture(0)
@@ -418,7 +406,6 @@ local function buildToolbarButton()
 
     return button
 end
---endregion
 
 ADDON.Events:RegisterCallback("loadUI", function()
     if not toolbarButton then

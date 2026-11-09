@@ -40,7 +40,6 @@ function AuctionatorCancellingListResultsRowMixin:Populate(rowData, dataIndex)
 end
 
 function AuctionatorCancellingListResultsRowMixin:ApplyFade()
-  --Fade while waiting for the cancel to take effect
   if self.rowData.cancelled then
     self:SetAlpha(0.5)
   else

@@ -95,7 +95,7 @@ local function BuildWheelButton()
     if GetFileIDFromPath("Interface/QuestFrame/QuestlogFrame") then
         icon:SetAtlas("QuestLog-icon-setting")
     else
-        icon:SetTexture(235498) -- wrench cursor
+        icon:SetTexture(235498) 
         icon:SetDesaturated(true)
     end
     button.Icon = icon

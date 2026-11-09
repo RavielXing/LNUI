@@ -1,4 +1,3 @@
--- Modifications prevent player from opening Dressing Room during combat
 
 
 local _, addon = ...
@@ -42,7 +41,6 @@ do
 
 
 	function AppendItemModelMixin:SetItemAppearance(...)
-		--appearanceVisualID, visualID, appearanceVisualSubclass
 		if Loader.enabled then
 			Loader:RemoveWidgetFromQueue(self);
 		end
@@ -67,13 +65,12 @@ do
 
 
 	local ModelLayoutOptions = {
-		--{row, col}
-		{2, 3},     --Addon Default
+		{2, 3},     
 		{2, 4},
 		{3, 3},
 		{3, 4},
 		{3, 5},
-		{3, 6},     --Game Default
+		{3, 6},     
 	};
 
 	function Loader:ClearQueue()
@@ -198,7 +195,7 @@ do
 				else
 					Loader.isWeapon = false;
 				end
-			else    --Illusion
+			else    
 				Loader.isWeapon = true;
 			end
 			self.activeCategory = category;
@@ -208,7 +205,7 @@ do
 		self.lastPages = {};
 
 		local function SaveCurrentPage(lastPage)
-			local category = appearanceTab.activeCategory or -1;  --illusion has no category
+			local category = appearanceTab.activeCategory or -1;  
 			lastPage = lastPage or 1;
 			self.lastPages[category] = lastPage;
 		end
@@ -222,13 +219,11 @@ do
 
 
 		hooksecurefunc(appearanceTab.PagingFrame, "SetMaxPages", function(f, maxPages)
-			--print("maxPages", maxPages)
 		end);
 
 
 
 
-		--Override WardrobeItemsCollectionMixin.ResetPage
 		do
 			local function ItemsCollectionFrame_ResetPage(f)
 				local category = appearanceTab.activeCategory or -1;
@@ -275,7 +270,6 @@ do
 			end
 		end
 
-		--When you are already viewing the corresponding category, click the slot button again to go to page 1
 		do
 			local function ItemsCollectionSlotButtonMixin_OnClick(f, button)
 				if f.SelectedTexture:IsShown() then
@@ -318,11 +312,9 @@ do
 
 		local appearanceTab = WardrobeCollectionFrame.ItemsCollectionFrame;
 
-		-- luacheck: push ignore 122
 		appearanceTab.NUM_ROWS = numRow;
 		appearanceTab.NUM_COLS = numCol;
 		appearanceTab.PAGE_SIZE = pageSize;
-		-- luacheck: pop
 
 		local fromOffsetY = -92;
 		local fromOffsetX = -math.floor(0.5 * (numCol * (modelWidth + gapH) - gapH));

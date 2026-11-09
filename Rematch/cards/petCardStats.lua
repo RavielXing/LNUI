@@ -3,34 +3,12 @@ local L = rematch.localization
 local C = rematch.constants
 local settings = rematch.settings
 
---[[
-    The following table is an ordered list of stats to display on the pet card: smallish buttons with an icon, text and tooltip, and possibly a function
-    to run when clicked. These are stacked along the left side of the front of the pet card, possibly in two columns if the card is minimized.
 
-    To add new stats, add them to this table any time.  Most of these values can be a literal or a function. If it's a function it will use the
-    returned value.
-
-    text: text to display for the stat
-    icon: path to the icon that will display to the left of the text
-    tooltipTitle: title of the tooltip for this stat
-    tooltipBody: body of the tooltip for this stat
-    isWide: true/false if the stat is wide/can take up two columns
-    show: function that returns true if the stat should show for the petID
-    click: function to run when the stat is clicked
-
-    Notes:
-    - All functions are passed (self,petInfo)
-    - Stats that are isWide will list first, otherwise stats appear in the order they're in the following table
-    - A stat with a click will have a "push" effect added automatically
-
-]]
-
-local reusedStrongVsWeights = {} -- reusing tables to reduce garbage creation
+local reusedStrongVsWeights = {} 
 local reusedStrongVsOrder = {}
 
 
 rematch.petCardStats = {
-    -- Revoked
     {
         icon = "Interface\\Buttons\\UI-GroupLoot-Pass-Down",
         tooltipTitle = L["Revoked"],
@@ -41,7 +19,6 @@ rematch.petCardStats = {
             return petInfo.isOwned and petInfo.isRevoked
         end
     },
-    -- Can't Summon
     {
         icon = "Interface\\Buttons\\UI-GroupLoot-Pass-Down",
         tooltipTitle = L["Can't Summon"],
@@ -56,7 +33,6 @@ rematch.petCardStats = {
             return petInfo.isOwned and not petInfo.isSummonable and not petInfo.isRevoked and not petInfo.isDead
         end
     },
-    -- Expansion
     {
         icon = "Interface\\Store\\category-icon-wow",
         iconCoords = {0.25,0.75,0.25,0.75},
@@ -70,7 +46,6 @@ rematch.petCardStats = {
             return petInfo.expansionID and settings.PetCardShowExpansionStat
         end
     },
-    -- New Pet
     {
         icon = "Interface\\AddOns\\Rematch\\textures\\badges-borderless",
         iconCoords = {0.625,0.75,0.75,0.875},
@@ -81,7 +56,6 @@ rematch.petCardStats = {
             return petInfo.isStickied
         end
     },
-    -- Pet Marker
     {
         icon = "Interface\\TargetingFrame\\UI-RaidTargetingIcons",
         iconCoords = function(self,petInfo)
@@ -104,7 +78,6 @@ rematch.petCardStats = {
             return petInfo.marker and true
         end
     },
-    -- Slotted
     {
         icon = "Interface\\RaidFrame\\ReadyCheck-Ready",
         tooltipTitle = L["Slotted"],
@@ -114,7 +87,6 @@ rematch.petCardStats = {
             return petInfo.isSlotted
         end
     },
-    -- Favorite
     {
         icon = "Interface\\Common\\FavoritesIcon",
         iconCoords = {0.125,0.71875,0.09375,0.6875},
@@ -125,7 +97,6 @@ rematch.petCardStats = {
             return petInfo.isFavorite
         end
     },
-    -- Leveling
     {
         icon = "Interface\\AddOns\\Rematch\\textures\\levelingstat",
         tooltipTile = L["Leveling"],
@@ -135,7 +106,6 @@ rematch.petCardStats = {
             return petInfo.isLeveling
         end
     },
-    -- Health
     {
         icon = "Interface\\PetBattles\\PetBattle-StatIcons",
         iconCoords = {0.5,1,0.5,1},
@@ -148,7 +118,6 @@ rematch.petCardStats = {
             return petInfo.canBattle and petInfo.health
         end
     },
-    -- Power
     {
         icon = "Interface\\PetBattles\\PetBattle-StatIcons",
         iconCoords = {0,0.5,0,0.5},
@@ -161,7 +130,6 @@ rematch.petCardStats = {
             return petInfo.canBattle and petInfo.power
         end
     },
-    -- Speed
     {
         icon = "Interface\\PetBattles\\PetBattle-StatIcons",
         iconCoords = {0,0.5,0.5,1},
@@ -174,7 +142,6 @@ rematch.petCardStats = {
             return petInfo.canBattle and petInfo.speed
         end
     },
-    -- Rarity
     {
         icon = "Interface\\PetBattles\\PetBattle-StatIcons",
         iconCoords = {0.5,1,0,0.5},
@@ -187,9 +154,8 @@ rematch.petCardStats = {
             return petInfo.canBattle and petInfo.rarity and not settings.PetCardMinimized
         end
     },
-    -- Breed
     {
-        altTooltip = "Breed", -- flag that this stat may have an alternate tooltip
+        altTooltip = "Breed", 
         icon = "Interface\\AchievementFrame\\UI-Achievement-Progressive-Shield",
         iconCoords = {0.09375,0.578125,0.140625,0.625},
         tooltipTitle = L["Breed"],
@@ -208,7 +174,6 @@ rematch.petCardStats = {
             return rematch.breedInfo:GetBreedSource() and petInfo.canBattle and petInfo.breedID
         end
     },
-    -- Teams
     {
         icon = "Interface\\AddOns\\Rematch\\textures\\badges-borderless",
         iconCoords = {0.5,0.625,0.125,0.25},
@@ -222,7 +187,7 @@ rematch.petCardStats = {
         end,
         click = function(self,petInfo)
             if petInfo.isOwned and petInfo.idType=="pet" then
-                local petID = petInfo.petID -- about to clobber this if moving to teams view
+                local petID = petInfo.petID 
                 rematch.layout:SummonView("teams")
                 rematch.teamsPanel:SetSearch(petID)
             elseif petInfo.idType=="species" then
@@ -232,7 +197,6 @@ rematch.petCardStats = {
             end
         end,
     },
-    -- Not Tradable
     {
         icon = "Interface\\Common\\icon-noloot",
         tooltipTitle = L["Not Tradable"],
@@ -242,7 +206,6 @@ rematch.petCardStats = {
             return petInfo.isObtainable and not petInfo.isTradable
         end
     },
-    -- Unique
     {
         icon = "Interface\\AddOns\\Rematch\\textures\\unique",
         tooltipTitle = L["Unique"],
@@ -252,7 +215,6 @@ rematch.petCardStats = {
             return petInfo.isObtainable and petInfo.isUnique
         end
     },
-    -- Collected (stat version displays 3/3 rather than listing all collected versions)
     {
         icon = "Interface\\Icons\\INV_Box_PetCarrier_01",
         iconCoords = {0.075,0.925,0.075,0.925},
@@ -267,7 +229,6 @@ rematch.petCardStats = {
             return (settings.PetCardMinimized or settings.PetCardCompactCollected) and petInfo.count
         end
     },
-    -- Strong Vs
     {
         icon = "Interface\\PetBattles\\BattleBar-AbilityBadge-Strong",
         iconCoords = {0.1,0.9,0.1,0.9},
@@ -275,21 +236,21 @@ rematch.petCardStats = {
         tooltipBody = L["These are the pet types this pet is strongest against. One or more of this pet's attack abilities will deal extra damage to these pet types."],
         value = function(self,petInfo)
             local results = L["vs "]
-            for _,petType in pairs(petInfo.strongVs) do -- weigh the strong vs types
+            for _,petType in pairs(petInfo.strongVs) do 
                 reusedStrongVsWeights[petType] = (reusedStrongVsWeights[petType] or 0)+1
             end
-            for k,v in pairs(reusedStrongVsWeights) do -- put the indexes of the weights into an ordered list
+            for k,v in pairs(reusedStrongVsWeights) do 
                 tinsert(reusedStrongVsOrder,k)
             end
-            table.sort(reusedStrongVsOrder,function(e1,e2) -- order the list
+            table.sort(reusedStrongVsOrder,function(e1,e2) 
                 return reusedStrongVsWeights[e1] > reusedStrongVsWeights[e2]
             end)
-            for i=1,3 do -- and add them to results to return
+            for i=1,3 do 
                 if reusedStrongVsOrder[i] then
                     results = results..rematch.utils:PetTypeAsText(reusedStrongVsOrder[i],16,true)
                 end
             end
-            wipe(reusedStrongVsOrder) -- done with tables, can clean up
+            wipe(reusedStrongVsOrder) 
             wipe(reusedStrongVsWeights)
             return results
         end,
@@ -297,7 +258,6 @@ rematch.petCardStats = {
             return settings.ShowStrongestVsStat and petInfo.canBattle
         end,
     },
-    -- Species ID
     {
         icon = "Interface\\WorldMap\\Gear_64Grey",
         iconCoords = {0.1,0.9,0.1,0.9},
@@ -310,7 +270,6 @@ rematch.petCardStats = {
             return settings.ShowSpeciesID and not petInfo.isSpecialType
         end
     },
-    -- Notes
     {
         icon = "Interface\\AddOns\\Rematch\\textures\\notesmicrobutton",
         iconCoords = {0,0.5,0,1},
@@ -328,7 +287,6 @@ rematch.petCardStats = {
             rematch.cardManager:OnClick(rematch.notes,self,petInfo.petID)
         end
     },
-    -- Search
     {
         icon = "Interface\\Minimap\\Tracking\\None",
         tooltipTitle = SEARCH,
@@ -337,8 +295,8 @@ rematch.petCardStats = {
         show = function(self,petInfo)
             return petInfo.isObtainable
         end,
-        click = function(self,petInfo) -- clicking the search stat will look for an "Exact Species Name" to find all copies of the pet
-            local petID = petInfo.petID -- SummonView may potentially clobber the passed petInfo; hold onto the petID just in case
+        click = function(self,petInfo) 
+            local petID = petInfo.petID 
             rematch.layout:SummonView("pets")
             petInfo = rematch.petInfo:Fetch(petID)
             rematch.filters:ClearAll()

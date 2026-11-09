@@ -1,0 +1,36 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+    <!-- 旧包冲突提醒：不依赖任何库，放最前面，旧包先加载、本包后面报错时也照样能弹窗 -->
+    <Script file="ConflictCheck.lua"/>
+
+    <Include file="Libs\Embeds.xml"/>
+    <Include file="Localization\Localization.xml"/>
+
+    <Script file="Custom.lua"/>
+    <Script file="Data.lua"/>
+    <Script file="API.lua"/>
+    <!-- 这两个是从API.lua拆出来的，紧跟着它加载，加载期代码的先后跟拆之前一样 -->
+    <Script file="Logic\SeasonDungeons.lua"/>
+    <Script file="Logic\FriendCache.lua"/>
+    <Script file="AppData.lua"/>
+    <Script file="MenuTableAPI.lua"/>
+    <Script file="Main.lua"/>
+    <Script file="Profile.lua"/>
+    <!-- 给Profile挂屏蔽名单那套方法，得跟在Profile后面 -->
+    <Script file="Logic\BlockMeta.lua"/>
+
+    <Include file="Cache\Cache.xml"/>
+    <Include file="Logic\Logic.xml"/>
+
+    <Include file="Widget\Widget.xml"/>
+    <Include file="Module\Module.xml"/>
+
+    <!-- 从BlockList.lua拆出来的，放在它前面，加载期代码的先后跟拆之前一样 -->
+    <Script file="Logic\MarkedPlayers.lua"/>
+    <!-- 屏蔽名单模块：加载时就取MainPanel、Profile、BrowsePanel这几个模块，要放在Module之后 -->
+    <Script file="Module\BlockList.lua"/>
+
+    <Script file="System.lua"/>
+
+    <!-- 最后一行：命名空间的两个全局到这里就不用了，还回去 -->
+    <Script file="Libs\Env\Release.lua"/>
+</Ui>

@@ -1,22 +1,16 @@
------------------------------------------------------------------------
--- AddOn namespace.
------------------------------------------------------------------------
 local LibStub = _G.LibStub
 local ADDON_NAME, private = ...
 
--- Locales
 local AL = LibStub("AceLocale-3.0"):GetLocale("RareScanner");
 
 local RSBlizzardMapProvider = private.NewLib("RareScannerBlizzardMapProvider")
 
--- RareScanner database libraries
 local RSGeneralDB = private.ImportLib("RareScannerGeneralDB")
 local RSContainerDB = private.ImportLib("RareScannerContainerDB")
 local RSConfigDB = private.ImportLib("RareScannerConfigDB")
 local RSNpcDB = private.ImportLib("RareScannerNpcDB")
 local RSEventDB = private.ImportLib("RareScannerEventDB")
 
--- RareScanner general libraries
 local RSLogger = private.ImportLib("RareScannerLogger")
 local RSUtils = private.ImportLib("RareScannerUtils")
 local RSConstants = private.ImportLib("RareScannerConstants")
@@ -25,7 +19,6 @@ local RSTooltip = private.ImportLib("RareScannerTooltip")
 local RSMinimap = private.ImportLib("RareScannerMinimap")
 local RSWorldMap = private.ImportLib("RareScannerWorldMap")
 
--- RareScanner services libraries
 local RSRecentlySeenTracker = private.ImportLib("RareScannerRecentlySeenTracker")
 local RSRoute = private.ImportLib("RareScannerRoute")
 
@@ -111,12 +104,10 @@ end
 
 local function GetEntityID(pin)
 	local entityID
-	-- VignettePinBaseMixin
 	if (pin.GetObjectGUID) then
 		local guid = pin:GetObjectGUID()
 	    local _, _, _, _, _, vignetteObjectID = strsplit("-", guid)
 	    entityID = tonumber(vignetteObjectID)
-	-- AreaPOIPinMixin
 	elseif (pin.poiInfo) then
 		entityID = pin.poiInfo.areaPoiID
 	else
@@ -160,7 +151,6 @@ local function ShowPin(pin)
 end
 
 local function OnPinMouseEnter(pin)
-	-- Avoids double events
 	if (pin.tooltipShown) then
 		return
 	end
@@ -175,7 +165,6 @@ local function OnPinMouseEnter(pin)
 end
 
 local function OnPinMouseLeave(pin)
-	-- Avoids double events
 	if (not pin.tooltipShown) then
 		return
 	end
@@ -193,7 +182,6 @@ local function OnPinMouseDown(pin, button)
 
     C_Timer.After(0, function()
 	    if (button == "LeftButton" and IsShiftKeyDown() and IsAltKeyDown()) then
-	    -- Toggle filtered state
 	        if (pin.POI.isNpc) then
 	            if RSConfigDB.GetDefaultNpcFilter() == RSConstants.ENTITY_FILTER_ALERTS then
 	                RSConfigDB.SetNpcFiltered(pin.POI.entityID, RSConstants.ENTITY_FILTER_ALL)
@@ -219,13 +207,11 @@ local function OnPinMouseDown(pin, button)
 	        RSMinimap.RefreshEntityState(pin.POI.entityID)
 	        RSRoute.OnMapEntitiesChanged()
 	    elseif (button == "LeftButton" and not IsShiftKeyDown() and IsAltKeyDown()) then
-	        -- If already showing a guide toggle it first
 			if (RSWorldMap:GetNumActivePinsByTemplate("RSGuideTemplate") > 0) then	
 				RSWorldMap:RemoveAllPinsByTemplate("RSGuideTemplate");
 									
 				local guideEntityID = RSGeneralDB.GetGuideActive()
 				if (guideEntityID) then
-					-- If same guide showing then disable it
 					if (guideEntityID ~= pin.POI.entityID) then
 						RSGeneralDB.SetGuideActive(pin.POI.entityID)
 						RareScannerDataProviderMixin:ShowGuideLayer(pin.POI.entityID, pin.POI.mapID, pin)
@@ -233,7 +219,6 @@ local function OnPinMouseDown(pin, button)
 						RSGeneralDB.RemoveGuideActive()
 					end
 				end
-			-- Otherwise show it
 			else
 				RSGeneralDB.SetGuideActive(pin.POI.entityID)
 				RareScannerDataProviderMixin:ShowGuideLayer(pin.POI.entityID, pin.POI.mapID, pin)
@@ -245,7 +230,6 @@ local function OnPinMouseDown(pin, button)
 end
 
 local function OnPinReleased(pin)
-	-- Never touch the pins that are not ours
 	if (not activeVignettePins[pin]) then
 		return
 	end
@@ -276,13 +260,11 @@ local function AcquirePin(pin)
 
 	local POI
 	local x, y
-	-- VignettePinBaseMixin
 	if (pin.GetObjectGUID) then
     	POI = RSMap.GetWorldMapPOI(pin:GetObjectGUID(), pin.vignetteInfo, mapID)
     	if (pin.GetPosition) then
     		x, y = pin:GetPosition()
     	end
-    -- AreaPOIPinMixin
     elseif (pin.poiInfo) then
     	local objectGUID = string.format("a-a-a-a-a-%s-%s", pin.poiInfo.areaPoiID, time())
     	local fakePoiInfo = {
@@ -300,7 +282,6 @@ local function AcquirePin(pin)
 
     local filtered = IsPinFiltered(entityID) and not RSConfigDB.IsShowingFilteredIngameMapIcons()
 
-    -- The ID of an area POI is not an entity ID, so it only counts if the POI is known (it could match one of our entities)
     if (not POI and not pin.GetObjectGUID) then
     	return
     end
@@ -353,7 +334,6 @@ function RSBlizzardMapProvider:RefreshAllData()
 	
 	C_Timer.After(0, function()
 		for pin in pairs(activeVignettePins) do
-	        -- Protección extra por si el pin ya fue recolectado por GC o destruido
 	        if (type(pin) ~= "table" or (not pin.poiInfo and not pin.GetObjectGUID)) then
 	            activeVignettePins[pin] = nil
 	        else

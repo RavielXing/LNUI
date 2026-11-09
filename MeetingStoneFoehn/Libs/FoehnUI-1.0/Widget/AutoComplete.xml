@@ -1,0 +1,41 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+    <!-- 候选框的底和框：大理石底、下半圈金边，跟暴雪预创建队伍页的候选框是同一套图（LFGList.xml的AutoCompleteFrame）。
+         金边用暴雪的纹理模板，平铺由模板自己带，代码里不再对贴图开平铺。跟着候选框同层，行在它上面一层。 -->
+    <Frame name="FoehnUIAutoCompleteArtTemplate" useParentLevel="true" setAllPoints="true" virtual="true">
+        <Layers>
+            <Layer level="BACKGROUND">
+                <Texture parentKey="Marble" file="Interface\FrameGeneral\UI-Background-Marble" setAllPoints="true" />
+            </Layer>
+            <Layer level="ARTWORK">
+                <Texture parentKey="CornerLeft" inherits="UI-Frame-BotCornerLeft">
+                    <Anchors>
+                        <Anchor point="BOTTOMLEFT" x="-8" y="-8" />
+                    </Anchors>
+                </Texture>
+                <Texture parentKey="CornerRight" inherits="UI-Frame-BotCornerRight">
+                    <Anchors>
+                        <Anchor point="BOTTOMRIGHT" x="4" y="-8" />
+                    </Anchors>
+                </Texture>
+                <Texture parentKey="BottomEdge" inherits="_UI-Frame-Bot">
+                    <Anchors>
+                        <Anchor point="BOTTOMLEFT" relativeKey="$parent.CornerLeft" relativePoint="BOTTOMRIGHT" />
+                        <Anchor point="BOTTOMRIGHT" relativeKey="$parent.CornerRight" relativePoint="BOTTOMLEFT" />
+                    </Anchors>
+                </Texture>
+                <Texture parentKey="LeftEdge" inherits="!UI-Frame-LeftTile">
+                    <Anchors>
+                        <Anchor point="TOPLEFT" x="-8" y="0" />
+                        <Anchor point="BOTTOMLEFT" relativeKey="$parent.CornerLeft" relativePoint="TOPLEFT" x="-8" y="0" />
+                    </Anchors>
+                </Texture>
+                <Texture parentKey="RightEdge" inherits="!UI-Frame-RightTile">
+                    <Anchors>
+                        <Anchor point="TOPRIGHT" x="5" y="0" />
+                        <Anchor point="BOTTOMRIGHT" relativeKey="$parent.CornerRight" relativePoint="TOPRIGHT" x="5" y="0" />
+                    </Anchors>
+                </Texture>
+            </Layer>
+        </Layers>
+    </Frame>
+</Ui>

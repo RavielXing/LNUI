@@ -2,15 +2,10 @@ local SetPropagateMouseMotion = function(frame, propagate)
 	frame:SetPropagateMouseMotion(propagate);
 end;
 
--- Blizzard_EnvironmentCleanup nils out CreateSecureDelegate before addons load
 local SetPropagateMouseMotionDelegate = SetPropagateMouseMotion;
 
 KSLMenuTemplates = {};
 
---[[
-Secure print for debugging purposes only. Remember to comment out the call to DebugPrintSecure
-before committing.
-]]
 local function DebugShouldPrint()
 	return KSLMenuConstants.PrintSecure;
 end
@@ -51,10 +46,7 @@ local function GetButtonSoundKit(description)
 	return KSLMenuVariants.GetButtonSoundKit();
 end
 
---[[
-Final initializer is called after all other initializers are called so that
-the recursion functions here can find any of the regions that were attached.
-]]--
+
 local function ButtonFinalInitializer(button, description, menu)
 	KSLMenuTemplates.RecurseSetupFontString(button);
 
@@ -80,7 +72,6 @@ local function OnButtonClick(button, buttonName)
 
 	description:Pick(KSLMenuInputContext.MouseButton, buttonName);
 
-	--securecallfunction(DebugPrintSecure);
 end
 
 local function ShowHighlight(button, description)
@@ -103,17 +94,11 @@ local function ButtonInitializer(button, description, menu)
 
 	KSLMenuVariants.CreateHighlight(button);
 
-	--[[
-	Visibility cannot be automatically toggled on the HIGHLIGHT layer
-	because the highlight needs to be the bottom render layer.
-	]]--
+	
 	button.OnEnter = OnButtonEnter;
 	button.OnLeave = OnButtonLeave;
 
-	--[[
-	The button will not re-highlight if it is reinitialized while the cursor
-	is already over the button.
-	]]--
+	
 	if button:IsMouseMotionFocus() then
 		ShowHighlight(button, description);
 	end
@@ -137,17 +122,9 @@ local function CreateButtonDescription(data)
 end
 
 function KSLMenuTemplates.RecurseSetupFontString(frame)
-	--[[
-	Applying the enabled state is deferred until all initializers are called so that any
-	construction or initialization of any regions is finished before we attempt to traverse
-	the hierarchy and apply new states.
-	]]--
+	
 
-	--[[
-	Cache our current and disabled color so we can switch between them as the button
-	enabled state is changed. When a use case for changing the disabled color appears,
-	add an API to return the desired color(s).
-	]]--
+	
 
 	local function TrySetupFontString(region)
 		if region:IsObjectType("FontString") then
@@ -158,9 +135,6 @@ function KSLMenuTemplates.RecurseSetupFontString(frame)
 				[false] = DISABLED_FONT_COLOR,
 			};
 
-			-- Compositor replaces __index with a function. Also note that
-			-- you cannot acquire the original function again once SetTextColor
-			-- is assigned because the mt will return the assigned function instead.
 			local originalSetTextColor;
 			local mt = getmetatable(fontString);
 			if type(mt.__index) == "function" then
@@ -171,9 +145,6 @@ function KSLMenuTemplates.RecurseSetupFontString(frame)
 
 			if originalSetTextColor then
 				fontString.SetTextColor = function(self, r, g, b, a)
-					-- The intention here is to update the cached color for 'enabled/true' so that it can be
-					-- restored as the frame changes enabled state. This treats any color other than
-					-- DISABLED_FONT_COLOR as an enabled color.
 					if not IsRGBAEqualToColor(r, g, b, a, autoEnableTextColors[false]) then
 						autoEnableTextColors[true] = CreateColor(r, g, b, a);
 					end
@@ -249,16 +220,11 @@ function KSLMenuTemplates.CreateButton(text, callback, data)
 	return elementDescription;
 end
 
---[[
-Radio and checkbox textures both share a 2 texture setup where a second texture is created
-only if the data is selected.
-]]
 function KSLMenuTemplates.CreateSelectionTextures(frame, isSelected, data, unselectedAtlas, selectedAtlas)
 	local leftTexture1 = frame:AttachTexture();
 	frame.leftTexture1 = leftTexture1;
 	leftTexture1:SetAtlas(unselectedAtlas, TextureKitConstants.UseAtlasSize);
 
-	-- Avoiding creating the second texture unnecessarily.
 	local leftTexture2 = nil;
 	if isSelected(data) then
 		leftTexture2 = frame:AttachTexture();
@@ -339,9 +305,6 @@ function KSLMenuTemplates.CreateHighlightRadio(text, isSelected, onSelect, data,
 			description:Pick(KSLMenuInputContext.MouseButton, buttonName);
 		end);
 
-		-- This button template is modified in Languages.lua to hide the text and display
-		-- a texture for each locale, so we need to redisplay the text. We don't have to worry
-		-- about that texture here because it is managed by the compositor.
 		button.Text:Show();
 		button.Text:SetTextToFit(text);
 		button.Text:SetWidth(button.Text:GetWidth() + 10);
@@ -415,10 +378,9 @@ do
 
 	function KSLMenuTemplates.AttachAutoHideButton(parent, textureName)
 		local button = parent:AttachTemplate("KSLMenuAutoHideButtonTemplate");
-		button:SetFrameStrata(parent:GetFrameStrata()); -- Machinery is broken.
+		button:SetFrameStrata(parent:GetFrameStrata()); 
 		button:Hide();
 
-		-- SetToDefaults wipes propagateMouseInput on pooled frames even though it was set by the template, so it needs to be set here every time.
 		SetPropagateMouseMotionDelegate(button, true);
 
 		button:SetScript("OnLeave", OnAutoHideButtonLeave);
@@ -444,9 +406,8 @@ end
 
 function KSLMenuTemplates.AttachBasicButton(parent, width, height)
 	local button = parent:AttachFrame("Button");
-	button:SetFrameStrata(parent:GetFrameStrata()); -- Machinery is broken.
+	button:SetFrameStrata(parent:GetFrameStrata()); 
 
-	-- SetToDefaults wipes button state, desired states must be explicitly set now.
 	button:Show();
 
 	SetPropagateMouseMotionDelegate(button, true);
@@ -563,11 +524,7 @@ function KSLDropdownTextMixin:UpdateToMenuSelections(menuDescription, currentSel
 	self:UpdateText();
 end
 
---[[
-An initializer wrapping KSLDropdownButtonMixin.SetupMenu is not provided because in the vast majority of cases
-the displayed text will reflect at least 1 selected option. SetDefaultText() should be used to provide text
-in the cases where no selection is possible.
-]]--
+
 KSLDropdownSelectionTextMixin = CreateFromMixins(KSLDropdownTextMixin);
 
 local function DefaultSelectionTranslator(selection)
@@ -648,8 +605,6 @@ function KSLDropdownSelectionTextMixin:UpdateToMenuSelections(menuDescription, c
 end
 
 function KSLDropdownSelectionTextMixin:OnShow()
-	-- Will only cause a menu description to be generated if the generator was
-	-- assigned prior to the OnShow() being called.
 	self:GenerateMenu();
 end
 
@@ -685,8 +640,6 @@ function KSLDropdownSelectionTextMixin:OnLeave()
 	KSLMenuUtil.HideTooltip(self);
 end
 
--- Inherited by dropdown buttons that require the reset button behavior. The reset button
--- needs to be defined/created prior to the OnLoad call.
 KSLDropdownFilterBehaviorMixin = {};
 
 function KSLDropdownFilterBehaviorMixin:OnLoad()
@@ -705,17 +658,14 @@ function KSLDropdownFilterBehaviorMixin:OnShow()
 	self:ValidateResetState();
 end
 
--- Callback to set all filters to default state.
 function KSLDropdownFilterBehaviorMixin:SetDefaultCallback(callback)
 	self.defaultCallback = callback;
 end
 
--- Callback to return if the filters are in their default state.
 function KSLDropdownFilterBehaviorMixin:SetIsDefaultCallback(callback)
 	self.isDefaultCallback = callback;
 end
 
--- Called in response to any menu option change.
 function KSLDropdownFilterBehaviorMixin:SetUpdateCallback(callback)
 	self.notifyUpdateCallback = callback;
 end
@@ -736,13 +686,11 @@ function KSLDropdownFilterBehaviorMixin:ValidateResetState()
 	end
 end
 
--- Call in derived
 function KSLDropdownFilterBehaviorMixin:OnMenuResponse(menu, description)
 	self:ValidateResetState();
 	self:NotifyUpdate(description);
 end
 
--- Call in derived
 function KSLDropdownFilterBehaviorMixin:OnMenuAssigned()
 	self:ValidateResetState();
 end
@@ -778,10 +726,7 @@ function KSLStyle1DropdownMixin:OnButtonStateChanged()
 	self.Arrow:SetAtlas(self:GetArrowAtlas(), TextureKitConstants.UseAtlasSize);
 end
 
---[[
-The standard "filter" dropdown style. Its text does not reflect the selected option(s) and
-instead is generally initialized to fixed text.
-]]--
+
 KSLStyle1FilterDropdownMixin = CreateFromMixins(ButtonStateBehaviorMixin, KSLDropdownTextMixin, KSLFilterButtonMixin);
 
 function KSLStyle1FilterDropdownMixin:OnLoad()
@@ -833,11 +778,7 @@ function KSLStyle1FilterDropdownMixin:OnDisable()
 	self.Text:SetFontObject(self.disableFontObject);
 end
 
---[[
-A special style used in Settings and Character Creation/Customization. Note that complex
-contents (color swatches, icons, etc.) are not defined here but are instead added as a child
-within this template. See "KSLStyle2DropdownTemplate" in Blizzard_CharacterCustomize.xml.
-]]--
+
 KSLStyle2DropdownMixin = CreateFromMixins(ButtonStateBehaviorMixin, KSLDropdownSelectionTextMixin, KSLFilterButtonMixin);
 
 function KSLStyle2DropdownMixin:OnLoad()
@@ -942,7 +883,6 @@ do
 	end
 end
 
--- Test purposes only.
 KSLRandomColorStyleMenuMixin = CreateFromMixins(KSLMenuStyleMixin);
 
 function KSLRandomColorStyleMenuMixin:Generate()
@@ -986,7 +926,6 @@ do
 	end
 end
 
--- Accompanies the style of WowStyle2Dropdown
 KSLStyle2IconButtonMixin = CreateFromMixins(ButtonStateBehaviorMixin);
 
 function KSLStyle2IconButtonMixin:OnLoad()

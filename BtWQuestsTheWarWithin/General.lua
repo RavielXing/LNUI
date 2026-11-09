@@ -894,7 +894,7 @@ Database:AddChain(Chain.Chapter05, {
     },
 })
 Database:AddChain(Chain.ToKillAQueen, {
-    name = { -- To Kill a Queen
+    name = { 
         type = "quest",
         id = 82141,
     },

@@ -136,11 +136,6 @@ Data.Templates.IconSelectorPopupFrameTemplate = function(parent)
 
 	frame.BorderBox = borderBox
 
-	-- if DoesTemplateExist(EnumDropDownControlTemplate) then
-	-- 	local iconTypeDropDown = CreateFrame("Frame", nil, borderBox, "EnumDropDownControlTemplate")
-	-- 	iconTypeDropDown:SetPoint("TOPRIGHT", -44, -68)
-	-- 	borderBox.IconTypeDropDown = iconTypeDropDown
-	-- end
 
 
 

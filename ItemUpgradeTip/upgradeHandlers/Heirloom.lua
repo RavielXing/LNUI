@@ -1,13 +1,8 @@
--- ----------------------------------------------------------------------------
--- AddOn Namespace
--- ----------------------------------------------------------------------------
-local AddOnFolderName = ... ---@type string
+local AddOnFolderName = ... 
 local private = select(2, ...)
 
----@type Localizations
 local L = LibStub("AceLocale-3.0"):GetLocale(AddOnFolderName)
 
--- Add preferences
 private.Preferences.DefaultValues.profile.DisabledIntegrations.Heirloom = false;
 private.Preferences.DisabledIntegrations.Heirloom = {
     type = "toggle",
@@ -16,15 +11,6 @@ private.Preferences.DisabledIntegrations.Heirloom = {
     width = "double",
 }
 
---- Updates the tooltip when a Heirloom is the item in question
----@diagnostic disable: unused-local
----@param tooltip GameTooltip
----@param itemId number
----@param itemLink string
----@param currentUpgrade number
----@param maxUpgrade number
----@param bonusIds table<number, number>
----@return boolean
 local function HandleHeirloom(tooltip, itemId, itemLink, currentUpgrade, maxUpgrade, bonusIds)
     if private.DB.profile.DisabledIntegrations.Heirloom then
         private.Debug("Heirloom integration is disabled");

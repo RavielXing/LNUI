@@ -1,114 +1,129 @@
 local addonName, privateTable = ...
-if (GetLocale() == "zhTW") then --沒翻譯的是代碼裏沒有的
+if (GetLocale() == "zhTW")  then
 privateTable.L = setmetatable({
-	["Skip everywhere"]="跳過所有地方",
-	["Skip in instances only"]="僅在實例中跳過",
-	["Do not skip"]="不要跳過",
 	["global settings"]="任務交接設置",
 	["reset"]="設置已重置",
-	["usage1"]="'on'/'off' 命令用來啟用或禁用自動交接（啟用後按住SHIFT可禁用）",
-	["usage2"]="'all'/'list' 是全部任務還是僅列表中的人物",
-	["usage3"]="'loot' do not complete quests with a list of rewards or complete it and choose most expensive one of rewards",
+	["usage1"]="'on'/'off' 命令用於啟用或停用自動交接（啟用後按住 SHIFT 可暫時停用）",
+	["usage2"]="'all'/'list' 用於切換處理全部任務或只處理清單中的任務",
+	["usage3"]="'loot' 用於切換有獎勵任務的處理方式：不自動交，或自動交並選擇最貴的獎勵",
 	["enabled"]="啟用",
-	["disabled"]="禁用",
-	["debug"]="調試：解釋任務獎勵的選擇原因",
-	["all"]="ready to handle every quest",
-	["list"]="only daily quests will be handled",
-	["dontlootfalse"]="loot most expensive reward",
-	["dontloottrue"]="do not complete quests with rewards",
-	["resetbutton"]="默認設置",
-	
-	["questTypeLabel"] = "自動交接的任務",
-	["questTypeAll"] = "全部",
-    ["questTypeList"] = "日常",
-    ["questTypeExceptDaily"] = "除日常外的全部",
-    ["TrivialQuests"]="接受低等級任務",
-	["ShareQuestsLabel"] = "自動與隊友分享任務",
-    ["AcceptSharedQuestsLabel"] = "自動接受隊友分享的任務",
-    ["CompleteOnly"] = "只自動交任務(不自動接)",
-
+	["disabled"]="停用",
+	["debug"]="除錯（在聊天框解釋獎勵選擇的原因）",
+	["all"]="可處理所有任務",
+	["list"]="只處理每日任務",
+	["dontlootfalse"]="選擇最貴的獎勵",
+	["dontloottrue"]="不自動交有獎勵的任務",
+	["resetbutton"]="恢復預設設定",
+	["questTypeLabel"]="自動交接的任務",
+	["questTypeAll"]="全部",
+	["questTypeList"]="每日",
+	["questTypeExceptDaily"]="除每日外",
+	["TrivialQuests"]="接受灰色（低等級）任務",
+	["ShareQuestsLabel"]="自動分享任務",
+	["AcceptSharedQuestsLabel"]="自動接受隊友分享的任務",
+	["CompleteOnly"]="只交不接",
 	["lootTypeLabel"]="有獎勵的任務",
 	["lootTypeFalse"]="不自動交",
 	["lootTypeGreed"]="選擇最貴的獎勵",
-	["lootTypeNeed"]="根據規則選擇",
-	
-	["tournamentLabel"]="銀色錦標賽(WLK)",
-	["tournamentWrit"]="冠軍的文書", -- 46114
-	["tournamentPurse"]="冠軍的錢包",  -- 45724
-	
-	["DarkmoonTeleLabel"]="暗月：傳送到大炮",
-	["ToDarkmoonLabel"]="暗月：傳送到島",
+	["lootTypeNeed"]="依規則選擇",
+	["tournamentLabel"]="銀色錦標賽（巫妖王之怒）",
+	["tournamentWrit"]="冠軍的文書",
+	["tournamentPurse"]="冠軍的錢袋",
+	["DarkmoonTeleLabel"]="暗月：傳送到大砲",
+	["ToDarkmoonLabel"]="暗月：傳送到島上",
+	["DarkmoonFaireTeleport"]="傳送專家福茲勒布",
 	["DarkmoonAutoLabel"]="暗月：開始遊戲",
 	["Darkmoon Island"]="暗月島",
 	["Darkmoon Faire Mystic Mage"]="暗月馬戲團秘法師",
-	
-	["ReviveBattlePetLabel"]="對話NPC時自動選擇治療戰鬥寵物",
+	["ReviveBattlePetLabel"]="與 NPC 對話時自動選擇治療戰鬥寵物",
 	["ReviveBattlePetQ"]="我要治療和復活我的戰鬥寵物。",
-	["ReviveBattlePetA"]="為物資支付一些費用是必需的。", --獸欄管理員
-	
-	["DismissKyrianStewardLabel"]="解散格裏恩執事者",
-	["CovenantSwapGossipCompletion"]="自動完成切換盟約對話",
+	["ReviveBattlePetA"]="為物資支付一些費用是必需的。",
+	["DismissKyrianStewardLabel"]="解散琪瑞安執事者",
+	["CovenantSwapGossipCompletion"]="自動完成切換盟約的對話",
 	["The Jade Forest"]="翡翠林",
-    ["Scared Pandaren Cub"]="受驚嚇的熊貓人兒童",
-	
-	["rewardtext"]="顯示任務完成的聊天文本",
+	["Scared Pandaren Cub"]="受驚嚇的熊貓人幼崽",
+	["rewardtext"]="在聊天視窗顯示任務完成文字",
 	["questlevel"]="顯示任務等級",
-	["watchlevel"]="任務追蹤列表中顯示任務等級",
+	["watchlevel"]="在任務追蹤清單顯示任務等級",
 	["autoequip"]="自動裝備任務獎勵",
-	["togglekey"]="暫時啟用/停用熱鍵",
-	
-	['Jewelry']="珠寶",
+	["togglekey"]="暫時開關熱鍵",
+	["Jewelry"]="珠寶",
 	["rewardlootoptions"]="獎勵選擇規則",
-	['greedifnothing']='如果沒有符合規則的獎勵，則選擇最貴的',
-	["multiplefound"]="存在多個符合規則的獎勵. "..ERR_QUEST_MUST_CHOOSE,
-	["nosuitablefound"]="沒有符合規則的獎勵. "..ERR_QUEST_MUST_CHOOSE,
-	["gogreedy"]="沒有符合規則的獎勵, 自動選擇了價值最高的一個.",
+	["greedifnothing"]="沒有符合規則的獎勵時選擇最貴的",
+	["multiplefound"]="找到多個符合規則的獎勵. `..ERR_QUEST_MUST_CHOOSE",
+	["nosuitablefound"]="沒有找到符合規則的獎勵. `..ERR_QUEST_MUST_CHOOSE",
+	["gogreedy"]="沒有符合規則的獎勵，已自動選擇價值最高的一個。",
 	["rewardlag"]=BUTTON_LAG_LOOT_TOOLTIP.. '. '..ERR_QUEST_MUST_CHOOSE,
-	["stopitemfound"]="獎勵中有 %s, 請自己選擇一個獎勵並裝備.",
-	["relictoggle"]="禁用神器獎勵",
-	["artifactpowertoggle"]="禁用神器能量獎勵的自動完成.",
-	["ivechosen"]="已經為你選擇了第一個選項.",
-	["ivechosenfive"]="已經為你選擇了第5個選項.",
-	["norewardsettings"]="選擇獎勵規則未設置，自動裝備功能禁用.",
-	["ignorenpc"]="忽略這個NPC",
-	["cantstopignore"]="無法停止忽略這個NPC",
+	["stopitemfound"]="獎勵中有 %s，請自行選擇一件獎勵並裝備。",
+	["relictoggle"]="不自動選取神器聖物獎勵",
+	["artifactpowertoggle"]="不自動選取神器能量獎勵",
+	["ivechosen"]="已為你選擇了第一個選項。",
+	["ivechosenfive"]="已為你選擇了第五個選項。",
+	["norewardsettings"]="尚未設定獎勵規則，自動裝備功能已停用。",
+	["ignorenpc"]="忽略這個 NPC",
+	["cantstopignore"]="無法取消忽略這個 NPC",
+	["Skip everywhere"]="跳過所有地方",
+	["Skip in instances only"]="僅在副本中跳過",
+	["Do not skip"]="不要跳過",
+	["General Settings"]="一般設定",
+	["Rewards"]="獎勵",
+	["Gossips"]="對話選項",
+	["Gossip options"]="與 NPC 對話時的自動操作",
+	["Darkmoon"]="暗月馬戲團",
+	["Battle pets"]="戰鬥寵物",
+	["Shadowlands"]="暗影之境",
+	["UI addons"]="介面增強",
+	["UI tweaks"]="介面相關的小功能",
+	["Show quest levels beside the objective tracker using separate labels."]="在任務追蹤清單中用獨立標籤顯示任務等級。",
+	["Skip cinematics"]="跳過過場動畫",
+	["Skip movies"]="跳過影片",
+	["Display player coordinates on world map"]="在世界地圖上顯示玩家座標",
+	["Display player coordinates under minimap"]="在小地圖下方顯示玩家座標",
+	["Relic/Artifact"]="聖物 / 神兵",
+	["Teleporting to "]="正在傳送到",
+	["Teleporting to cannon"]="正在傳送至大砲",
+	["Quest has nil title [%s]. Could you please report it to AutoTurnIn author?"]="任務標題為空（ID %s），請把這條訊息回報給 AutoTurnIn 作者。",
+	["Can't read reward link from server. Close NPC dialogue and open it again."]="無法從伺服器讀取獎勵物品連結，請關閉 NPC 對話再重新開啟。",
+	["Nothing to replay"]="沒有可重播的內容。",
+	["cinematic skipped"]="已跳過過場動畫。",
+	["movie skipped. Replay avaialbe with /au replay"]="已跳過影片，可用 /au replay 重播。",
+	["CinematickHooks HOOKED"]="過場動畫鉤子已掛載。",
+	["cursor = %04.1f / %04.1f"]="滑鼠 = %04.1f / %04.1f",
+	["you = %04.1f / %04.1f"]="玩家 = %04.1f / %04.1f",
+	["equipping reward"]="正在裝備：",
+	["You chose not to complete quests with Artifact Powers among rewards"]="你選擇了不自動完成獎勵中包含神器能量的任務：",
+	["You chose not to complete quests with Artifact relics among rewards"]="你選擇了不自動完成獎勵中包含神器聖物的任務：",
 	},
 	{__index = function(table, index) return index end})
-	
+
 privateTable.L.quests = {
--- Steamwheedle Cartel
+
 ['Making Amends']={item="Runecloth", amount=40, currency=false},
 ['War at Sea']={item="Mageweave Cloth", amount=40, currency=false},
 ['Traitor to the Bloodsail']={item="Silk Cloth", amount=40, currency=false},
 ['Mending Old Wounds']={item="Linen Cloth", amount=40, currency=false},
--- AV both fractions
-['補充坐騎']={donotaccept=true}, --7001, 7027
--- Alliance AV Quests
-['水晶簇']={donotaccept=true}, --7386
-['森林之王伊弗斯']={donotaccept=true}, --6881
-["天空的召喚 - 艾克曼的空軍"]={donotaccept=true}, --6943
-["天空的召喚 - 斯裏多爾的空軍"]={donotaccept=true}, --6942
-["天空的召喚 - 維波裏的空軍"]={donotaccept=true}, --6941
-['護甲碎片']={donotaccept=true}, --7223
-['護甲碎片']={donotaccept=true}, --6781
-['Ram Riding Harnesses']={donotaccept=true}, --7026
--- Horde AV Quests
-['聯盟之血']={donotaccept=true}, --7385
-['冰雪之王洛克霍拉']={donotaccept=true}, --6801
-["天空的召喚 - 古斯的部隊"]={donotaccept=true}, --6825
-["天空的召喚 - 傑斯托的部隊"]={donotaccept=true}, --6826
-["天空的召喚 - 穆維裏克的部隊"]={donotaccept=true}, --6827
-['敵人的物資']={donotaccept=true}, --7224
-['取之於敵']={donotaccept=true}, --6741
-['羊皮坐具']={donotaccept=true}, --7002
--- Timbermaw Quests
+['Empty Stables']={donotaccept=true},
+['Crystal Cluster']={donotaccept=true},
+['Ivus the Forest Lord']={donotaccept=true},
+["Call of Air - Ichman's Fleet"]={donotaccept=true},
+["Call of Air - Slidore's Fleet"]={donotaccept=true},
+["Call of Air - Vipore's Fleet"]={donotaccept=true},
+['Armor Scraps']={donotaccept=true},
+['More Armor Scraps']={donotaccept=true},
+['Ram Riding Harnesses']={donotaccept=true},
+['A Gallon of Blood']={donotaccept=true},
+['Lokholar the Ice Lord']={donotaccept=true},
+["Call of Air - Guse's Fleet"]={donotaccept=true},
+["Call of Air - Jeztor's Fleet"]={donotaccept=true},
+["Call of Air - Mulverick's Fleet"]={donotaccept=true},
+['Enemy Booty']={donotaccept=true},
+['More Booty!']={donotaccept=true},
+['Ram Hide Harnesses']={donotaccept=true},
 ['Feathers for Grazle']={item="Deadwood Headdress Feather", amount=5, currency=false},
 ['Feathers for Nafien']={item="Deadwood Headdress Feather", amount=5, currency=false},
 ['More Beads for Salfa']={item="Winterfall Spirit Beads", amount=5, currency=false},
--- Cenarion
 ['Encrypted Twilight Texts']={item="Encrypted Twilight Text", amount=10, currency=false},
 ['Still Believing']={item="Encrypted Twilight Text", amount=10, currency=false},
--- Thorium Brotherhood
 ['Favor Amongst the Brotherhood, Blood of the Mountain']={item="Blood of the Mountain", amount=1, currency=false},
 ['Favor Amongst the Brotherhood, Core Leather']={item="Core Leather", amount=2, currency=false},
 ['Favor Amongst the Brotherhood, Dark Iron Ore']={item="Dark Iron Ore", amount=10, currency=false},
@@ -117,42 +132,35 @@ privateTable.L.quests = {
 ['Gaining Acceptance']={item="Dark Iron Residue", amount=4, currency=false},
 ['Gaining Even More Acceptance']={item="Dark Iron Residue", amount=100, currency=false},
 
--- Fiona's Caravan http://www.wowhead.com/npc=45400
-["阿古斯的日記"]={donotaccept=true}, --27560
-["Beezil's Cog"]={donotaccept=true}, --27562
-["菲奧拉的好運符"]={donotaccept=true}, --27555
-["吉德文的武器油"]={donotaccept=true}, --27556
-["帕米拉的洋娃娃"]={donotaccept=true}, --27558
-["雷布拉特的石塊"]={donotaccept=true}, --27561
-["塔倫納的護符"]={donotaccept=true}, --27557
-["維克斯圖的臂章"]={donotaccept=true}, --27559
+["Argus' Journal"]={donotaccept=true},
+["Beezil's Cog"]={donotaccept=true},
+["Fiona's Lucky Charm"]={donotaccept=true},
+["Gidwin's Weapon Oil"]={donotaccept=true},
+["Pamela's Doll"]={donotaccept=true},
+["Rimblat's Stone"]={donotaccept=true},
+["Tarenar's Talisman"]={donotaccept=true},
+["Vex'tul's Armbands"]={donotaccept=true},
 
---[[Burning Crusade]]--
---Lower City
+
 ["More Feathers"]={item="Arakkoa Feather", amount=30, currency=false},
---Aldor
 ["More Marks of Kil'jaeden"]={item="Mark of Kil'jaeden", amount=10, currency=false},
 ["More Marks of Sargeras"]={item="Mark of Sargeras", amount=10, currency=false},
 ["Fel Armaments"]={item="Fel Armaments", amount=10, currency=false},
 ["Single Mark of Kil'jaeden"]={item="Mark of Kil'jaeden", amount=1, currency=false},
 ["Single Mark of Sargeras"]={item="Mark of Sargeras", amount=1, currency=false},
 ["More Venom Sacs"]={item="Dreadfang Venom Sac", amount=8, currency=false},
---Scryer
 ["More Firewing Signets"]={item="Firewing Signet", amount=10, currency=false},
 ["More Sunfury Signets"]={item="Sunfury Signet", amount=10, currency=false},
 ["Arcane Tomes"]={item="Arcane Tome", amount=1, currency=false},
 ["Single Firewing Signet"]={item="Firewing Signet", amount=1, currency=false},
 ["Single Sunfury Signet"]={item="Sunfury Signet", amount=1, currency=false},
 ["More Basilisk Eyes"]={item="Dampscale Basilisk Eye", amount=8, currency=false},
---Skettis
 ["More Shadow Dust"]={item="Shadow Dust", amount=6, currency=false},
---SporeGar
 ["Bring Me Another Shrubbery!"]={item="Sanguine Hibiscus", amount=5, currency=false},
 ["More Fertile Spores"]={item="Fertile Spores", amount=6, currency=false},
 ["More Glowcaps"]={item="Glowcap", amount=10, currency=false},
 ["More Spore Sacs"]={item="Mature Spore Sac", amount=10, currency=false},
 ["More Tendrils!"]={item="Bog Lord Tendril", amount=6, currency=false},
--- Halaa
 ["Oshu'gun Crystal Powder"]={item="Oshu'gun Crystal Powder Sample", amount=10, currency=false},
 
 ["Hodir's Tribute"]={item="Relic of Ulduar", amount=10, currency=false},
@@ -160,10 +168,9 @@ privateTable.L.quests = {
 ["Additional Armaments"]={item=416, amount=125, currency=true},
 ["Calling the Ancients"]={item=416, amount=125, currency=true},
 ["Filling the Moonwell"]={item=416, amount=125, currency=true},
-["進入火焰之中"]={donotaccept=true}, --29206
-["The Forlorn Spire"]={donotaccept=true}, --20205
+["Into the Fire"]={donotaccept=true},
+["The Forlorn Spire"]={donotaccept=true},
 ["Fun for the Little Ones"] = {item=393, amount=15, currency=true},
---MoP
 ["Seeds of Fear"]={item="Dread Amber Shards", amount=5, currency=false},
 ["A Dish for Jogu"]={item="Sauteed Carrots", amount=5, currency=false},
 
@@ -177,23 +184,53 @@ privateTable.L.quests = {
 ["A Dish for Sho"]={item="Eternal Blossom Fish", amount=5, currency=false},
 ["A Dish for Tina"]={item="Fire Spirit Salmon", amount=5, currency=false},
 ["Replenishing the Pantry"]={item="Bundle of Groceries", amount=1, currency=false},
---MOP timeless Island
 ['Great Turtle Meat']={item="Great Turtle Meat", amount=1, currency=false},
 ['Heavy Yak Flank']={item="Heavy Yak Flank", amount=1, currency=false},
 ['Meaty Crane Leg']={item="Meaty Crane Leg", amount=1, currency=false},
 ['Pristine Firestorm Egg']={item="Pristine Firestorm Egg", amount=1, currency=false},
 ['Thick Tiger Haunch']={item="Thick Tiger Haunch", amount=1, currency=false},
 
+['补充坐骑']={donotaccept=true},
+['水晶簇']={donotaccept=true},
+['森林之王伊弗斯']={donotaccept=true},
+["天空的召唤 - 艾克曼的空军"]={donotaccept=true},
+["天空的召唤 - 斯里多尔的空军"]={donotaccept=true},
+["天空的召唤 - 维波里的空军"]={donotaccept=true},
+['护甲碎片']={donotaccept=true},
+['护甲碎片']={donotaccept=true},
+['联盟之血']={donotaccept=true},
+['冰雪之王洛克霍拉']={donotaccept=true},
+["天空的召唤 - 古斯的部队"]={donotaccept=true},
+["天空的召唤 - 杰斯托的部队"]={donotaccept=true},
+["天空的召唤 - 穆维里克的部队"]={donotaccept=true},
+['敌人的物资']={donotaccept=true},
+['取之于敌']={donotaccept=true},
+['羊皮坐具']={donotaccept=true},
+["阿古斯的日记"]={donotaccept=true},
+["菲奥拉的好运符"]={donotaccept=true},
+["吉德文的武器油"]={donotaccept=true},
+["帕米拉的洋娃娃"]={donotaccept=true},
+["雷布拉特的石块"]={donotaccept=true},
+["塔伦纳的护符"]={donotaccept=true},
+["维克斯图的臂章"]={donotaccept=true},
+["进入火焰之中"]={donotaccept=true},
 }
 
 privateTable.L.ignoreList = {
---MOP Tillers http://db.178.com/wow/cn/faction/1277.html http://www.wowhead.com/faction=1277
-["的澤地百合"]="", --30401
-["的可愛的蘋果"]="",
-["的玉貓"]="",
-["的藍色羽毛"]="",
-["的紅寶石碎片"]="",
-["補給需求：星光玫瑰"]="", --41303
-["聖光之城"]="", --10211
+
+["A Marsh Lily for"]="",
+["A Lovely Apple for"]="",
+["A Jade Cat for"]="",
+["A Blue Feather for"]="",
+["A Ruby Shard for"]="",
+["Supplies Needed: Starlight Roses"]="",
+["City of Light"]="",
+["的泽地百合"]="",
+["的可爱的苹果"]="",
+["的玉猫"]="",
+["的蓝色羽毛"]="",
+["的红宝石碎片"]="",
+["补给需求：星光玫瑰"]="",
+["圣光之城"]="",
 }
 end

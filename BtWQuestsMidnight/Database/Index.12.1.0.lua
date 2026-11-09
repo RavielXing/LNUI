@@ -1,4 +1,3 @@
------ AUTO GENERATED - DO NOT EDIT
 
 if select(4, GetBuildInfo()) < 120100 then
     return

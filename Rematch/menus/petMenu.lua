@@ -7,7 +7,6 @@ local pm = rematch.petMenu
 
 rematch.events:Register(rematch.petMenu,"PLAYER_LOGIN",function(self)
 
-    -- menu when you right-click a pet
     local menu = {
         {title=pm.GetPetName},
         {text=pm.SummonOrDismissText, hidden=pm.NotOwnedPet, func=pm.SummonOrDismissFunc},
@@ -33,14 +32,11 @@ rematch.events:Register(rematch.petMenu,"PLAYER_LOGIN",function(self)
 	for i=8,1,-1 do
 		tinsert(setPetMarkerMenu,{text=pm.GetMarkerName, radio=true, icon="Interface\\TargetingFrame\\UI-RaidTargetingIcons", iconCoords=pm.GetIconCoords, key=i, isChecked=pm.IsMarkerChecked, func=pm.SetPetMarker, editButton=true, editFunc=pm.RenameMarker})
 	end
-    -- the "None" option is value 9 for filtering purposes (a nil entry like the PetMarkers[speciesID] setting would
-    -- confuse the emptiness of the filter)
 	tinsert(setPetMarkerMenu,{text=NONE, radio=true, icon="", key=9, isChecked=pm.IsMarkerChecked, func=pm.SetPetMarker})
     tinsert(setPetMarkerMenu,{text=L["Help"], stay=true, isHelp=true, hidden=function() return settings.HideMenuHelp end, icon="Interface\\Common\\help-i", iconCoords={0.15,0.85,0.15,0.85}, tooltipTitle=L["Pet Tags"], tooltipBody=format(C.HELP_TEXT_PET_TAGS,C.HEX_WHITE,rematch.utils:IconAsText("Interface\\WorldMap\\Gear_64Grey"),rematch.utils:GetBadgeAsText(21,16,true),rematch.utils:GetBadgeAsText(21,16,true))})
     tinsert(setPetMarkerMenu,{text=CANCEL})
 	rematch.menus:Register("SetPetMarker",setPetMarkerMenu)
 
-    -- dialog for RenamePetFunc
     local renameDialog = {
         title = BATTLE_PET_RENAME,
         accept = ACCEPT,
@@ -61,11 +57,9 @@ rematch.events:Register(rematch.petMenu,"PLAYER_LOGIN",function(self)
         end,
         changeFunc = function(self,info,subject)
             local name = self.EditBox:GetText():trim()
-            -- doing some validation because it annoys me when I have to keep opening the dialog when a name is invalid
-            -- unfortunately this won't catch all invalid names, but it will catch obvious criteria (length, numbers)
             local canAccept = true
             local showWarning = false
-            if name:len()<2 then -- for very short names no need to warn (user may have cleared text and started typing)
+            if name:len()<2 then 
                 canAccept = false
             elseif name:len()>16 then
                 canAccept = false
@@ -88,7 +82,6 @@ rematch.events:Register(rematch.petMenu,"PLAYER_LOGIN",function(self)
     }
     rematch.dialog:Register("RenameDialog",renameDialog)
 
-    -- dialog for HideOrShowPetFunc
     local hideDialog = {
         title = L["Hide Pet"],
         accept = YES,
@@ -100,10 +93,9 @@ rematch.events:Register(rematch.petMenu,"PLAYER_LOGIN",function(self)
             local speciesName = rematch.petInfo:Fetch(subject).speciesName
             self.Text:SetText(format(L["Are you sure you want to hide all versions of %s%s\124r?\n\n%sHidden pets will not show up in the pet list or searches. You can view or unhide these pets from the 'Other' pet filter."],C.HEX_WHITE,speciesName,C.HEX_GREY))
             self.CheckButton:SetText(L["Don't Ask When Hiding Pets"])
-            self.CheckButton:SetChecked(false) -- for this dialog to appear, this is false
+            self.CheckButton:SetChecked(false) 
         end,
         acceptFunc = function(self,info,subject)
-            -- if "Don't Ask When Hiding Pets" checked, then update the setting
             if self.CheckButton:GetChecked() then
                 settings.DontConfirmHidePets = true
                 rematch.optionsPanel:Update()
@@ -118,7 +110,6 @@ rematch.events:Register(rematch.petMenu,"PLAYER_LOGIN",function(self)
     }
     rematch.dialog:Register("HidePetDialog",hideDialog)
 
-    -- dialog for ReleasePetFunc
     local releaseDialog = {
         title = BATTLE_PET_RELEASE,
         accept = YES,
@@ -139,7 +130,6 @@ rematch.events:Register(rematch.petMenu,"PLAYER_LOGIN",function(self)
     }
     rematch.dialog:Register("ReleasePetDialog",releaseDialog)
 
-    -- dialog for CagePetFunc
     local cageDialog = {
         title = BATTLE_PET_PUT_IN_CAGE,
         accept = YES,
@@ -214,15 +204,14 @@ function rematch.petMenu:DontAllowHiddenPets(petID)
     return not settings.AllowHiddenPets
 end
 
--- function for Hide/Show Pet
 function rematch.petMenu:HideOrShowPetFunc(petID)
     local speciesID = rematch.petInfo:Fetch(petID).speciesID
     if speciesID then
-        if settings.HiddenPets[speciesID] then -- if pet was hidden, then this is a Show Pet
-            settings.HiddenPets[speciesID] = nil -- remove speciesID from hidden pets, showing it
-        elseif not settings.DontConfirmHidePets then -- if Don't Ask When Hiding Pets unchecked, ask
+        if settings.HiddenPets[speciesID] then 
+            settings.HiddenPets[speciesID] = nil 
+        elseif not settings.DontConfirmHidePets then 
             rematch.dialog:ShowDialog("HidePetDialog",petID)
-            return -- no need to update list yet, leave
+            return 
         else
             settings.HiddenPets[speciesID] = true
         end
@@ -231,39 +220,33 @@ function rematch.petMenu:HideOrShowPetFunc(petID)
     end
 end
 
--- returns the color-coded name for a pet marker
 function rematch.petMenu:GetMarkerName()
 	if self.key and C.MARKER_COLORS[self.key] and _G["RAID_TARGET_"..self.key] then
 		return "\124cff"..C.MARKER_COLORS[self.key]..(settings.PetMarkerNames[self.key] or _G["RAID_TARGET_"..self.key])
 	end
 end
 
--- returns texcoords for an icon
 function rematch.petMenu:GetIconCoords()
 	if C.COORDS_4X4[self.key] then
 		return C.COORDS_4X4[self.key]
 	end
 end
 
--- returns true if "Cage Pet" should be hidden
 function rematch.petMenu:PetNotTradable(petID)
     local petInfo = rematch.petInfo:Fetch(petID)
     return not petInfo.isOwned or not rematch.petInfo:Fetch(petID).isTradable
 end
 
--- returns true if pet is injured or slotted and can't be caged
 function rematch.petMenu:CantCagePet(petID)
     local petInfo = rematch.petInfo:Fetch(petID)
     return petInfo.isInjured or petInfo.isSlotted
 end
 
--- returns the tooltip explaining why cage is disabled
 function rematch.petMenu:CageDisableReason(petID)
     local petInfo = rematch.petInfo:Fetch(petID)
     return petInfo.isInjured and L["Injured pets cannot be caged."] or L["Slotted pets cannot be caged."]
 end
 
--- if Don't Ask When Caging Pets is checked, immediately cages the pet; otherwise prompts with a dialog
 function rematch.petMenu:CagePetFunc(petID)
     if not rematch.petInfo:Fetch(petID).inTeams and settings.DontConfirmCaging then
         C_PetJournal.CagePetByID(petID)
@@ -272,7 +255,6 @@ function rematch.petMenu:CagePetFunc(petID)
     end
 end
 
--- returns true if pet can't be released
 function rematch.petMenu:PetNotReleasable(petID)
     local petInfo = rematch.petInfo:Fetch(petID)
     return not petInfo.isOwned or not C_PetJournal.PetCanBeReleased(petID)
@@ -336,7 +318,6 @@ function rematch.petMenu:ToggleQueueText(petID)
     return rematch.queue:IsPetLeveling(petID) and L["Remove from Leveling Queue"] or L["Add to Leveling Queue"]
 end
 
--- adds or removes petID to/from the leveling queue
 function rematch.petMenu:ToggleQueueFunc(petID)
     if rematch.queue:PetIDCanLevel(petID) then
         if rematch.queue:IsPetLeveling(petID) then
@@ -349,7 +330,6 @@ function rematch.petMenu:ToggleQueueFunc(petID)
     end
 end
 
--- adds pet to top of leveling queue
 function rematch.petMenu:StartQueueFunc(petID)
     rematch.queue:InsertPetID(petID,1)
     rematch.queue:Process()

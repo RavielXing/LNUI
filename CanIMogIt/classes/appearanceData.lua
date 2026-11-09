@@ -40,23 +40,14 @@ function CanIMogIt.AppearanceData:CalculateKnownStatus()
     local status
     if self.playerKnowsTransmogFromItem then
         if self.isValidAppearanceForCharacter then
-            -- The player knows the appearance from this item
-            -- and the character can transmog it.
             status = CanIMogIt.KNOWN
         else
-            -- The player knows the appearance from this item, but
-            -- the character can't use this appearance.
             status = CanIMogIt.KNOWN_BY_ANOTHER_CHARACTER
         end
-    -- Does the player know the appearance from a different item?
     elseif self.playerKnowsTransmog then
         if self.isValidAppearanceForCharacter then
-            -- The player knows the appearance from another item, and
-            -- the character can use it.
             status = CanIMogIt.KNOWN_FROM_ANOTHER_ITEM
         else
-            -- The player knows the appearance from another item, but
-            -- this character can never use/learn the appearance.
             status = CanIMogIt.KNOWN_FROM_ANOTHER_ITEM_AND_CHARACTER
         end
     else
@@ -71,62 +62,49 @@ function CanIMogIt.AppearanceData:CalculateBindStateText(bindData)
     local text, unmodifiedText;
     if self.status == CanIMogIt.KNOWN then
         if isItemWarbound then
-            -- Pink Check
             text = CanIMogIt.KNOWN_WARBOUND
             unmodifiedText = CanIMogIt.KNOWN_WARBOUND
         elseif isItemSoulbound then
-            -- Blue Check
             text = CanIMogIt.KNOWN
             unmodifiedText = CanIMogIt.KNOWN
-        else -- BoE
-            -- Yellow Check
+        else 
             text = CanIMogIt.KNOWN_BOE
             unmodifiedText = CanIMogIt.KNOWN_BOE
         end
     elseif self.status == CanIMogIt.KNOWN_BY_ANOTHER_CHARACTER then
         if isItemWarbound then
-            -- Pink Check
             text = CanIMogIt.KNOWN_BY_ANOTHER_CHARACTER_WARBOUND
             unmodifiedText = CanIMogIt.KNOWN_BY_ANOTHER_CHARACTER_WARBOUND
         elseif isItemSoulbound then
-            -- Green Check
             text = CanIMogIt.KNOWN_BY_ANOTHER_CHARACTER
             unmodifiedText = CanIMogIt.KNOWN_BY_ANOTHER_CHARACTER
-        else -- BoE
-            -- Yellow Check
+        else 
             text = CanIMogIt.KNOWN_BY_ANOTHER_CHARACTER_BOE
             unmodifiedText = CanIMogIt.KNOWN_BY_ANOTHER_CHARACTER_BOE
         end
     elseif self.status == CanIMogIt.KNOWN_FROM_ANOTHER_ITEM then
         if isItemWarbound then
-            -- Pink Circle Check
             text = CanIMogIt.KNOWN_FROM_ANOTHER_ITEM_WARBOUND
             unmodifiedText = CanIMogIt.KNOWN_FROM_ANOTHER_ITEM_WARBOUND
         elseif isItemSoulbound then
-            -- Blue Circle Check
             text = CanIMogIt.KNOWN_FROM_ANOTHER_ITEM
             unmodifiedText = CanIMogIt.KNOWN_FROM_ANOTHER_ITEM
-        else -- BoE
-            -- Yellow Circle Check
+        else 
             text = CanIMogIt.KNOWN_FROM_ANOTHER_ITEM_BOE
             unmodifiedText = CanIMogIt.KNOWN_FROM_ANOTHER_ITEM_BOE
         end
     elseif self.status == CanIMogIt.KNOWN_FROM_ANOTHER_ITEM_AND_CHARACTER then
         if isItemWarbound then
-            -- Pink Circle Check
             text = CanIMogIt.KNOWN_FROM_ANOTHER_ITEM_AND_CHARACTER_WARBOUND
             unmodifiedText = CanIMogIt.KNOWN_FROM_ANOTHER_ITEM_AND_CHARACTER_WARBOUND
         elseif isItemSoulbound then
-            -- Green Circle Check
             text = CanIMogIt.KNOWN_FROM_ANOTHER_ITEM_AND_CHARACTER
             unmodifiedText = CanIMogIt.KNOWN_FROM_ANOTHER_ITEM_AND_CHARACTER
-        else -- BoE
-            -- Yellow Circle Check
+        else 
             text = CanIMogIt.KNOWN_FROM_ANOTHER_ITEM_AND_CHARACTER_BOE
             unmodifiedText = CanIMogIt.KNOWN_FROM_ANOTHER_ITEM_AND_CHARACTER_BOE
         end
     elseif self.status == CanIMogIt.UNKNOWN then
-        -- Orange X
         text = CanIMogIt.UNKNOWN
         unmodifiedText = CanIMogIt.UNKNOWN
     end

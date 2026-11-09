@@ -1,15 +1,3 @@
--- =============================================================
--- GuideRouteCompass.lua   "which way is the next stop"
---
--- The world map shows the whole loop, but you don't run a route with the
--- map open.  This puts a line on the minimap pointing at the stop you're
--- currently headed for, so the direction is available at a glance while
--- you're actually moving.
---
--- Only the direction, deliberately: the distance is already on the
--- waypoint arrow, and a second number competing with it would just be
--- noise.
--- =============================================================
 
 local _, MCLcore = ...
 local Guide = MCL_GUIDE
@@ -17,26 +5,12 @@ local Guide = MCL_GUIDE
 Guide.RouteCompass = Guide.RouteCompass or {}
 local Compass = Guide.RouteCompass
 
-local UPDATE_INTERVAL = 0.1   -- smooth enough to read while turning
-local EDGE_INSET      = 9     -- keep the tip inside the minimap's rim
-local INNER_GAP       = 14    -- leave the centre clear of the player blip
+local UPDATE_INTERVAL = 0.1
+local EDGE_INSET      = 9
+local INNER_GAP       = 14
 
 local frame, line, tip, ticker
 
--- ─── Geometry ───────────────────────────────────────────────
--- Map coordinates are normalised over the zone's bounding box, and that
--- box is not square: a step of 0.1 across is a different number of yards
--- from a step of 0.1 down.  Taking the direction straight from those
--- deltas skews the angle by the zone's aspect ratio, which is why the
--- line pointed near the waypoint rather than at it.
---
--- The fix needs the zone's scale, not its orientation.  On a north-up
--- map, map-x already runs east and map-y already runs south, so the only
--- thing wrong is that a unit of each is a different number of yards.
---
--- That scale is measured rather than assumed: two short probes across
--- the zone, compared by distance.  Distance doesn't care which world
--- axis is north, so there is no convention here to get backwards.
 local mapScaleFor, mapScaleX, mapScaleY = nil, 1, 1
 
 local function WorldPos(map, nx, ny)
@@ -57,8 +31,8 @@ end
 local function MapScale(map)
     if mapScaleFor == map then return mapScaleX, mapScaleY end
 
-    local across = Separation(map, 0.4, 0.5, 0.6, 0.5)   -- yards per 0.2 of map-x
-    local down   = Separation(map, 0.5, 0.4, 0.5, 0.6)   -- yards per 0.2 of map-y
+    local across = Separation(map, 0.4, 0.5, 0.6, 0.5)
+    local down   = Separation(map, 0.5, 0.4, 0.5, 0.6)
     if across and down and across > 0 and down > 0 then
         mapScaleX, mapScaleY = across, down
     else
@@ -81,14 +55,11 @@ local function DirectionTo(stop)
 
     local tx, ty = stop.x / 100, stop.y / 100
 
-    -- Map-x east, map-y south, each scaled into yards; the screen has
-    -- north up, so the y component flips.
     local sx, sy = MapScale(map)
     local vx = (tx - px) * sx
     local vy = -(ty - py) * sy
 
     local len = math.sqrt(vx * vx + vy * vy)
-    -- Standing on it: no direction worth drawing.
     if len < 0.0005 then return nil end
     vx, vy = vx / len, vy / len
 
@@ -103,7 +74,6 @@ local function DirectionTo(stop)
     return vx, vy
 end
 
--- ─── The line ───────────────────────────────────────────────
 local function Build()
     if frame then return frame end
 
@@ -115,13 +85,11 @@ local function Build()
 
     line = frame:CreateLine(nil, "OVERLAY")
     line:SetThickness(2.5)
-    line:SetColorTexture(0.30, 0.72, 0.96, 0.85)
+    line:SetColorTexture(MCL_SHADE("BORDER_ACCENT", 0.85))
 
-    -- A dot on the outer end, so which way the line points is not a
-    -- question you have to think about.
     tip = frame:CreateTexture(nil, "OVERLAY")
     tip:SetSize(6, 6)
-    tip:SetColorTexture(0.30, 0.72, 0.96, 1)
+    tip:SetColorTexture(MCL_SHADE("BORDER_ACCENT", 1))
 
     return frame
 end
@@ -145,7 +113,6 @@ local function Update()
     frame:Show()
 end
 
--- ─── Control ────────────────────────────────────────────────
 function Compass:Start()
     if MCL_GUIDE_SETTINGS and MCL_GUIDE_SETTINGS.showMinimapRoute == false then
         self:Stop()
@@ -165,8 +132,6 @@ function Compass:Stop()
     if frame then frame:Hide() end
 end
 
--- Called whenever a route opens, closes, or moves on.  Cheap enough to
--- be the single entry point rather than having callers decide.
 function Compass:Refresh()
     local Tracker = Guide.StepTracker
     local stops = Tracker and Tracker.GetRoute and Tracker:GetRoute()

@@ -1,9 +1,8 @@
--- Widget created by Yssaril
 local DataVersion = 9004
 local AGSMW = LibStub:NewLibrary("AceGUISharedMediaWidgets-1.0", DataVersion)
 
 if not AGSMW then
-  return	-- already loaded and no upgrade necessary
+  return	
 end
 
 local AceGUI = LibStub("AceGUI-3.0")
@@ -46,7 +45,6 @@ do
 		insets = { left = 4, right = 4, top = 4, bottom = 4 },
 	}
 
-	-- create or retrieve BaseFrame
 	function AGSMW:GetBaseFrame()
 		local frame = CreateFrame("Frame", nil, UIParent)
 		frame:SetHeight(44)
@@ -233,7 +231,7 @@ do
 
 			frame.AddFrame = AddFrame
 			frame.ClearFrames = ClearFrames
-			frame.contentRepo = {} -- store all our frames in here so we can get rid of them later
+			frame.contentRepo = {} 
 
 			local slider = CreateFrame("Slider", nil, scrollframe, BackdropTemplateMixin and "BackdropTemplate")
 				slider:SetOrientation("VERTICAL")
@@ -242,7 +240,6 @@ do
 				slider:SetBackdrop(sliderBackdrop)
 				slider:SetThumbTexture([[Interface\Buttons\UI-SliderBar-Button-Vertical]])
 				slider:SetMinMaxValues(0, 1)
-				--slider:SetValueStep(1)
 				slider:SetWidth(12)
 				slider.frame = frame
 				slider:SetScript("OnValueChanged", slider_OnValueChanged)

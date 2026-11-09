@@ -190,7 +190,6 @@ function lib.internal:RegisterTab(tab)
 	tinsert(lib.tabs, tab);
 
 	tab:SetParent(QuestMapFrame);
-	-- Guarantee an anchor or rendering gets funky
 	tab:ClearAllPoints();
 	tab:SetPoint("LEFT", QuestMapFrame, "RIGHT");
 	tab:SetChecked(false);

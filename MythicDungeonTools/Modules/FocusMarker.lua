@@ -1071,7 +1071,6 @@ local function markerButtonText(markerIndex, known)
   return markerLabel(markerIndex)
 end
 
--- The section can change before the next frame; a refresh then must not switch back to the marks page.
 refreshAssignmentsFrame = function()
   C_Timer.After(0, function()
     if not page or MDT:GetCurrentSection() ~= "marks" then return end

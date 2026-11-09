@@ -14,7 +14,7 @@ Chain.ForsakenHeritageArmor = 100011
 Chain.NightElfHeritageArmor = 100012
 
 Database:AddChain(Chain.DawnOfTheInfinite, {
-    name = { -- Dawn of the Infinite
+    name = { 
         type = "quest",
         id = 76140,
     },
@@ -94,7 +94,7 @@ Database:AddChain(Chain.DawnOfTheInfinite, {
     },
 })
 Database:AddChain(Chain.ForsakenHeritageArmor, {
-    name = { -- I Am Forsaken
+    name = { 
         type = "quest",
         id = 72867,
     },
@@ -251,7 +251,7 @@ Database:AddChain(Chain.ForsakenHeritageArmor, {
     },
 })
 Database:AddChain(Chain.NightElfHeritageArmor, {
-    name = { -- Honor of the Goddess
+    name = { 
         type = "quest",
         id = 76213,
     },

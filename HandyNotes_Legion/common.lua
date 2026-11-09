@@ -1,22 +1,17 @@
--------------------------------------------------------------------------------
----------------------------------- NAMESPACE ----------------------------------
--------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 local Group = ns.Group
 local Class = ns.Class
+local L = ns.locale
 
 local Collectible = ns.node.Collectible
 
 local Achievement = ns.reward.Achievement
 local Pet = ns.reward.Pet
+local Transmog = ns.reward.Transmog
 
--------------------------------------------------------------------------------
 
 ns.expansion = 7
 
--------------------------------------------------------------------------------
------------------------------------- GROUPS -----------------------------------
--------------------------------------------------------------------------------
 
 ns.groups.ANCIENT_EREDAR_CACHE = Group('ancient_eredar_cache', 'chest_bk',
     {defaults = ns.GROUP_HIDDEN75})
@@ -32,9 +27,6 @@ ns.groups.SAFARI = Group('safari', 4048818, {defaults = ns.GROUP_HIDDEN})
 ns.groups.VOID_SEEPED_CACHE = Group('void_seeped_cache', 'chest_bk',
     {defaults = ns.GROUP_HIDDEN75})
 
--------------------------------------------------------------------------------
------------------------------------- SAFARI -----------------------------------
--------------------------------------------------------------------------------
 
 local Safari = Class('Safari', Collectible,
     {icon = 'paw_g', group = ns.groups.SAFARI})
@@ -79,7 +71,7 @@ ns.node.Safari = {
         id = 110826,
         rewards = {
             Achievement({id = 11233, criteria = 33139, oneline = true}),
-            Achievement({id = 14729, criteria = 50225}), -- To All the Squirrels ...
+            Achievement({id = 14729, criteria = 50225}), 
             Pet({id = 1914})
         }
     }),
@@ -108,7 +100,7 @@ ns.node.Safari = {
         id = 88542,
         rewards = {
             Achievement({id = 11233, criteria = 33127, oneline = true}),
-            Achievement({id = 14729, criteria = 50234}), -- To All the Squirrels ...
+            Achievement({id = 14729, criteria = 50234}), 
             Pet({id = 1761})
         }
     }),
@@ -130,7 +122,7 @@ ns.node.Safari = {
         id = 97323,
         rewards = {
             Achievement({id = 11233, criteria = 33116, oneline = true}),
-            Achievement({id = 14729, criteria = 50222}), -- To All the Squirrels ...
+            Achievement({id = 14729, criteria = 50222}), 
             Pet({id = 1731})
         }
     }),
@@ -152,7 +144,7 @@ ns.node.Safari = {
         id = 110741,
         rewards = {
             Achievement({id = 11233, criteria = 33138, oneline = true}),
-            Achievement({id = 14729, criteria = 50227}), -- To All the Squirrels ...
+            Achievement({id = 14729, criteria = 50227}), 
             Pet({id = 1913})
         }
     }),
@@ -160,7 +152,7 @@ ns.node.Safari = {
         id = 97080,
         rewards = {
             Achievement({id = 11233, criteria = 33110, oneline = true}),
-            Achievement({id = 14729, criteria = 50232}), -- To All the Squirrels ...
+            Achievement({id = 14729, criteria = 50232}), 
             Pet({id = 1712})
         }
     }),
@@ -182,7 +174,7 @@ ns.node.Safari = {
         id = 97118,
         rewards = {
             Achievement({id = 11233, criteria = 33111, oneline = true}),
-            Achievement({id = 14729, criteria = 50231}), -- To All the Squirrels ...
+            Achievement({id = 14729, criteria = 50231}), 
             Pet({id = 1713})
         }
     }),
@@ -274,7 +266,7 @@ ns.node.Safari = {
         id = 97952,
         rewards = {
             Achievement({id = 11233, criteria = 33126, oneline = true}),
-            Achievement({id = 14729, criteria = 50233}), -- To All the Squirrels ...
+            Achievement({id = 14729, criteria = 50233}), 
             Pet({id = 1750})
         }
     }),
@@ -294,9 +286,6 @@ ns.node.Safari = {
     })
 }
 
--------------------------------------------------------------------------------
--------------------------- ANOMALOUS ANIMALS OF ARGUS -------------------------
--------------------------------------------------------------------------------
 
 ns.node.AnomalousAnimal = Class('AnomalousAnimal', ns.node.Collectible,
     {group = ns.groups.PET_BATTLE, icon = 'paw_g'})
@@ -305,17 +294,160 @@ function ns.node.AnomalousAnimal:Initialize(id, i)
     ns.node.Collectible.Initialize(self)
     self.id = id
     self.rewards = {
-        Achievement({id = 12088, criteria = i, oneline = true}), -- Anomalous Animals of Argus
+        Achievement({id = 12088, criteria = i, oneline = true}), 
         ns.reward.Spacer(),
-        Achievement({id = 12089, criteria = i, oneline = true}), -- Aquatic
-        Achievement({id = 12091, criteria = i, oneline = true}), -- Beast
-        Achievement({id = 12092, criteria = i, oneline = true}), -- Critter
-        Achievement({id = 12093, criteria = i, oneline = true}), -- Dragon
-        Achievement({id = 12094, criteria = i, oneline = true}), -- Elemental
-        Achievement({id = 12095, criteria = i, oneline = true}), -- Flying
-        Achievement({id = 12096, criteria = i, oneline = true}), -- Humanoid
-        Achievement({id = 12097, criteria = i, oneline = true}), -- Magic
-        Achievement({id = 12098, criteria = i, oneline = true}), -- Mechanical
-        Achievement({id = 12099, criteria = i, oneline = true}) -- Undead
+        Achievement({id = 12089, criteria = i, oneline = true}), 
+        Achievement({id = 12091, criteria = i, oneline = true}), 
+        Achievement({id = 12092, criteria = i, oneline = true}), 
+        Achievement({id = 12093, criteria = i, oneline = true}), 
+        Achievement({id = 12094, criteria = i, oneline = true}), 
+        Achievement({id = 12095, criteria = i, oneline = true}), 
+        Achievement({id = 12096, criteria = i, oneline = true}), 
+        Achievement({id = 12097, criteria = i, oneline = true}), 
+        Achievement({id = 12098, criteria = i, oneline = true}), 
+        Achievement({id = 12099, criteria = i, oneline = true}) 
     }
 end
+
+
+ns.hooks.worldquest.Add(ns.groups.RARE, {
+    [42270] = { 
+        Transmog({item = 141414, slot = L['cloth']}), 
+        Transmog({item = 141418, slot = L['leather']}), 
+        Transmog({item = 141420, slot = L['mail']}), 
+        Transmog({item = 141424, slot = L['plate']}), 
+        Transmog({item = 141541, slot = L['cloak']}) 
+    },
+    [42269] = { 
+        Transmog({item = 141434, slot = L['cloth']}), 
+        Transmog({item = 141444, slot = L['leather']}), 
+        Transmog({item = 141436, slot = L['mail']}), 
+        Transmog({item = 141442, slot = L['plate']}) 
+    },
+    [42779] = { 
+        Transmog({item = 141495, slot = L['cloth']}), 
+        Transmog({item = 141487, slot = L['leather']}), 
+        Transmog({item = 141491, slot = L['mail']}), 
+        Transmog({item = 141481, slot = L['plate']}), 
+        Transmog({item = 141542, slot = L['cloak']}) 
+    },
+    [43192] = { 
+        Transmog({item = 141435, slot = L['cloth']}), 
+        Transmog({item = 141440, slot = L['leather']}), 
+        Transmog({item = 141431, slot = L['mail']}), 
+        Transmog({item = 141441, slot = L['plate']}) 
+    },
+    [42819] = { 
+        Transmog({item = 141416, slot = L['cloth']}), 
+        Transmog({item = 141445, slot = L['leather']}), 
+        Transmog({item = 141422, slot = L['mail']}), 
+        Transmog({item = 141426, slot = L['plate']}), 
+        Transmog({item = 141540, slot = L['cloak']}) 
+    },
+    [43193] = { 
+        Transmog({item = 141443, slot = L['cloth']}), 
+        Transmog({item = 141430, slot = L['leather']}), 
+        Transmog({item = 141432, slot = L['mail']}), 
+        Transmog({item = 141437, slot = L['plate']}) 
+    },
+    [43513] = { 
+        Transmog({item = 141415, slot = L['cloth']}), 
+        Transmog({item = 141417, slot = L['leather']}), 
+        Transmog({item = 141421, slot = L['mail']}), 
+        Transmog({item = 141425, slot = L['plate']}) 
+    },
+    [43448] = { 
+        Transmog({item = 141428, slot = L['cloth']}), 
+        Transmog({item = 141429, slot = L['leather']}), 
+        Transmog({item = 141433, slot = L['mail']}), 
+        Transmog({item = 141439, slot = L['plate']}), 
+        Transmog({item = 141538, slot = L['cloak']}) 
+    },
+    [43512] = { 
+        Transmog({item = 141427, slot = L['cloth']}), 
+        Transmog({item = 141419, slot = L['leather']}), 
+        Transmog({item = 141423, slot = L['mail']}), 
+        Transmog({item = 141413, slot = L['plate']}), 
+        Transmog({item = 141448, slot = L['cloak']}) 
+    },
+    [43985] = { 
+        Transmog({item = 141470, slot = L['cloth']}), 
+        Transmog({item = 141475, slot = L['leather']}), 
+        Transmog({item = 141466, slot = L['mail']}), 
+        Transmog({item = 141476, slot = L['plate']}), 
+        Transmog({item = 141539, slot = L['cloak']}) 
+    },
+    [44287] = { 
+        Transmog({item = 141449, slot = L['cloth']}), 
+        Transmog({item = 141453, slot = L['leather']}), 
+        Transmog({item = 141455, slot = L['mail']}), 
+        Transmog({item = 141459, slot = L['plate']}), 
+        Transmog({item = 141543, slot = L['cloak']}) 
+    },
+    [46947] = { 
+        Transmog({item = 147732, slot = L['cloth']}), 
+        Transmog({item = 147739, slot = L['leather']}), 
+        Transmog({item = 147742, slot = L['leather']}), 
+        Transmog({item = 147747, slot = L['mail']}), 
+        Transmog({item = 147748, slot = L['plate']}), 
+        Transmog({item = 147749, slot = L['plate']}) 
+    },
+    [91790] = { 
+        Transmog({item = 147732, slot = L['cloth']}), 
+        Transmog({item = 147739, slot = L['leather']}), 
+        Transmog({item = 147742, slot = L['leather']}), 
+        Transmog({item = 147747, slot = L['mail']}), 
+        Transmog({item = 147748, slot = L['plate']}), 
+        Transmog({item = 147749, slot = L['plate']}) 
+    },
+    [46948] = { 
+        Transmog({item = 147735, slot = L['cloth']}), 
+        Transmog({item = 147733, slot = L['cloth']}), 
+        Transmog({item = 147740, slot = L['leather']}), 
+        Transmog({item = 147741, slot = L['leather']}), 
+        Transmog({item = 147745, slot = L['mail']}), 
+        Transmog({item = 147744, slot = L['mail']}), 
+        Transmog({item = 147750, slot = L['plate']}), 
+        Transmog({item = 147764, slot = L['cloak']}) 
+    },
+    [91791] = { 
+        Transmog({item = 147735, slot = L['cloth']}), 
+        Transmog({item = 147733, slot = L['cloth']}), 
+        Transmog({item = 147740, slot = L['leather']}), 
+        Transmog({item = 147741, slot = L['leather']}), 
+        Transmog({item = 147745, slot = L['mail']}), 
+        Transmog({item = 147744, slot = L['mail']}), 
+        Transmog({item = 147750, slot = L['plate']}), 
+        Transmog({item = 147764, slot = L['cloak']}) 
+    },
+    [46945] = { 
+        Transmog({item = 147731, slot = L['cloth']}), 
+        Transmog({item = 147736, slot = L['cloth']}), 
+        Transmog({item = 147737, slot = L['leather']}), 
+        Transmog({item = 147746, slot = L['mail']}), 
+        Transmog({item = 147751, slot = L['plate']}), 
+        Transmog({item = 147752, slot = L['plate']}) 
+    },
+    [91792] = { 
+        Transmog({item = 147731, slot = L['cloth']}), 
+        Transmog({item = 147736, slot = L['cloth']}), 
+        Transmog({item = 147737, slot = L['leather']}), 
+        Transmog({item = 147746, slot = L['mail']}), 
+        Transmog({item = 147751, slot = L['plate']}), 
+        Transmog({item = 147752, slot = L['plate']}) 
+    },
+    [47061] = { 
+        Transmog({item = 147730, slot = L['cloth']}), 
+        Transmog({item = 147734, slot = L['cloth']}), 
+        Transmog({item = 147738, slot = L['leather']}), 
+        Transmog({item = 147743, slot = L['mail']}), 
+        Transmog({item = 147753, slot = L['plate']}) 
+    },
+    [91789] = { 
+        Transmog({item = 147730, slot = L['cloth']}), 
+        Transmog({item = 147734, slot = L['cloth']}), 
+        Transmog({item = 147738, slot = L['leather']}), 
+        Transmog({item = 147743, slot = L['mail']}), 
+        Transmog({item = 147753, slot = L['plate']}) 
+    }
+})

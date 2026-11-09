@@ -31,7 +31,6 @@ function RematchPetCardTopButtonMixin:OnMouseUp()
     end
 end
 
--- click of a top button will flip the card (unless it's a special type like leveling, random, ignored)
 function RematchPetCardTopButtonMixin:OnClick()
     local petInfo = rematch.petInfo:Fetch(rematch.petCard.petID)
     if not petInfo.isSpecialType then
@@ -77,10 +76,9 @@ end
 
 RematchPetCardStatMixin = {}
 
--- stat buttons are created on demand, and need to be added to clickable elements for card manager
 function RematchPetCardStatMixin:OnLoad()
     rematch.cardManager:AddClickableElementToCard(rematch.petCard,self)
-    self:EnableMouse(false) -- start off transparent to mouse clicks
+    self:EnableMouse(false) 
 end
 
 function RematchPetCardStatMixin:OnEnter()
@@ -94,7 +92,7 @@ function RematchPetCardStatMixin:OnEnter()
 
         if info.enter then
             info.enter(self,petInfo)
-        elseif info.altTooltip=="Breed" and (settings.PetCardMinimized or settings.PetCardHidePossibleBreeds) then -- special case for Breed stat, show BreedTable if possible breeds hidden
+        elseif info.altTooltip=="Breed" and (settings.PetCardMinimized or settings.PetCardHidePossibleBreeds) then 
             rematch.petCard:ShowBreedTable(self)
         else
             local tooltipTitle = rematch.utils:Evaluate(rematch.utils:Evaluate(info.tooltipTitle,rematch.petCard,petInfo))

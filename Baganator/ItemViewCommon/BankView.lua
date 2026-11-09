@@ -1,4 +1,3 @@
----@class addonTableBaganator
 local addonTable = select(2, ...)
 BaganatorItemViewCommonBankViewMixin = {}
 
@@ -33,6 +32,8 @@ function BaganatorItemViewCommonBankViewMixin:OnLoad()
   self.currentTab = self.Character
   if Syndicator.Constants.WarbandBankActive and addonTable.Config.Get(addonTable.Config.Options.BANK_CURRENT_TAB) == addonTable.Constants.BankTabType.Warband then
     self:SetTab(addonTable.Constants.BankTabType.Warband)
+  elseif not Syndicator.Constants.WarbandBankActive and addonTable.Config.Get(addonTable.Config.Options.BANK_CURRENT_TAB) == addonTable.Constants.BankTabType.Warband then
+    addonTable.Config.Set(addonTable.Config.Options.BANK_CURRENT_TAB, addonTable.Constants.BankTabType.Character)
   end
 
   Syndicator.CallbackRegistry:RegisterCallback("BagCacheUpdate",  function()
@@ -164,7 +165,7 @@ function BaganatorItemViewCommonBankViewMixin:OnShow()
       end
     end
     Select()
-    C_Timer.After(0, Select) -- Necessary because if the tabs were only shown this frame they won't select properly
+    C_Timer.After(0, Select)
   end
 end
 

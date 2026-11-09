@@ -3,7 +3,7 @@ U1RegisterAddon("Masque", {
     title = "按钮美化",
     defaultEnable = 0,
     minimap = "LibDBIcon10_Masque",
-    load = "NORMAL", --支持其他第三方插件
+    load = "NORMAL", 
     pics = 1,
     tags = { TAG_INTERFACE },
     icon = [[Interface\AddOns\Masque\Textures\Icon]],
@@ -49,7 +49,6 @@ U1RegisterAddon("Masque", {
     }
  });
 
---皮肤必须是load=NORMAL的，否则在启用设置之前，Skin还没有加载上
 U1RegisterAddon("Masque_Cainyx", { load = "NORMAL", protected = 1, hide = 1, });
 U1RegisterAddon("Masque_CleanUI", { load = "NORMAL", protected = 1, hide = 1, });
 U1RegisterAddon("Masque_Goldpaw", { load = "NORMAL", protected = 1, hide = 1, });
@@ -58,7 +57,6 @@ U1RegisterAddon("Masque_Parabole", { load = "NORMAL", protected = 1, hide = 1, }
 U1RegisterAddon("Masque_Shadow", { load = "NORMAL", protected = 1, hide = 1, });
 U1RegisterAddon("Masque_Dominos", { load = "NORMAL", protected = 1, hide = 1, });
 
---支持暴雪默认动作条
 CoreDependCall("Masque", function()
     CoreLeaveCombatCall("cfgmasque_blizz", nil, function()
         local Masque, GroupName = LibStub('Masque'), '暴雪动作条按钮'

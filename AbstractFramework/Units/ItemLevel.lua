@@ -1,10 +1,7 @@
----@class AbstractFramework
----@field ItemLevel AF_ItemLevel
 local AF = select(2, ...)
 
 AF.ItemLevel = {}
 
----@class AF_ItemLevel
 local IL = AF.ItemLevel
 
 local cache = {}
@@ -19,9 +16,6 @@ local GetInventoryItemLink = GetInventoryItemLink
 local GetItemInfo = C_Item.GetItemInfo
 local GetTooltipData = C_TooltipInfo and C_TooltipInfo.GetInventoryItem
 
----------------------------------------------------------------------
--- update
----------------------------------------------------------------------
 if GetTooltipData then
     local SLOTS = {
         INVSLOT_HEAD,
@@ -91,7 +85,6 @@ if GetTooltipData then
         if slotData[guid] then return end
         slotData[guid] = {}
 
-        -- print("Calculating item level for", unit, guid)
 
         local spec = GetInspectSpecialization(unit)
 
@@ -104,12 +97,11 @@ if GetTooltipData then
         slotData[guid][INVSLOT_MAINHAND] = nil
         slotData[guid][INVSLOT_OFFHAND] = nil
 
-        -- print(mainLevel, offLevel)
         if mainLevel and offLevel then
             local total = 0
             local mainQuality, mainEquipLoc, mainClassId, mainSubClassId = GetSlotInfo(unit, INVSLOT_MAINHAND)
             if spec ~= 72 and mainEquipLoc and (mainQuality == Enum.ItemQuality.Artifact or TWO_HANDED[mainEquipLoc])
-                and not (mainClassId == 2 and mainSubClassId == 19) then -- 2:武器 19:魔杖
+                and not (mainClassId == 2 and mainSubClassId == 19) then 
                 total = total + max(mainLevel, offLevel) * 2
             else
                 total = total + mainLevel + offLevel
@@ -117,7 +109,6 @@ if GetTooltipData then
 
             for _, data in pairs(slotData[guid]) do
                 local slot = GetSlotLevel(data)
-                -- print(data.hyperlink, slot)
                 if slot then
                     total = total + slot
                 else
@@ -138,7 +129,6 @@ if GetTooltipData then
         slotData[guid] = nil
 
         if not cache[guid] and UnitExists(unit) and UnitGUID(unit) == guid then
-            -- print("RETRY", unit, guid)
             AF.DelayedInvoke(0.2, CalcItemLevel, unit, guid)
         end
     end
@@ -182,7 +172,6 @@ else
         return level
     end
 
-    -- REVIEW:
     CalcItemLevel = function(unit, guid)
         C_Timer.After(0.1, function()
             local mainLevel, offLevel = 0, 0
@@ -224,16 +213,12 @@ else
     end
 end
 
----------------------------------------------------------------------
--- inspect
----------------------------------------------------------------------
 local queue = {}
 
 local function INSPECT_READY(_, _, guid)
     local unit = queue[guid] and queue[guid].unit
     if not unit then return end
 
-    -- print("Inspect ready for", unit, guid)
 
     local correct_guid = UnitGUID(unit)
     if correct_guid == guid then
@@ -244,8 +229,6 @@ local function INSPECT_READY(_, _, guid)
 end
 AF:RegisterEvent("INSPECT_READY", INSPECT_READY)
 
--- will fire "AF_UNIT_ITEM_LEVEL_UPDATE(unit, guid)" when item level is updated
----@param unit string
 function IL.UpdateCache(unit)
     if not UnitIsPlayer(unit) then return end
 
@@ -266,14 +249,10 @@ function IL.UpdateCache(unit)
             unit = unit,
             requested = GetTime(),
         }
-        -- print("Requesting inspect for", unit, guid)
         NotifyInspect(unit)
     end
 end
 
----@param guid string
----@return number? itemLevel
----@return number? timeSinceLastUpdate
 function IL.GetCache(guid)
     if not guid then return end
 
@@ -290,7 +269,3 @@ function IL.GetCache(guid)
     end
 end
 
--- function IL.ClearCache()
---     wipe(cache)
---     wipe(queue)
--- end

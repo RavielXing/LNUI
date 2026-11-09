@@ -1,5 +1,3 @@
--- TODO: this is a quick setup, streamline this and encapsulate eventFrame better
--- (e.g. CanIMogIt:AddSmartEvent instead of CanIMogIt.eventFrame:AddSmartEvent)
 CanIMogIt.eventFrame = CreateFrame("Frame", nil, UIParent, BackdropTemplateMixin and "BackdropTemplate");
 CanIMogIt.eventFrame:SetPoint("BOTTOMLEFT", UIParent, "TOPLEFT", 0, 0);
 CanIMogIt.eventFrame:SetSize(1, 1);
@@ -19,14 +17,14 @@ local EVENTS = {
     "BLACK_MARKET_ITEM_UPDATE",
     "BLACK_MARKET_OPEN",
     "CHAT_MSG_LOOT",
-    "GARRISON_HIDE_LANDING_PAGE",   -- Used for decors, they have (had?) a weird update quirk when this event fires while swapping zones
+    "GARRISON_HIDE_LANDING_PAGE",   
     "GET_ITEM_INFO_RECEIVED",
     "GUILDBANKBAGSLOTS_CHANGED",
     "HOUSE_DECOR_ADDED_TO_CHEST",
     "ITEM_LOCK_CHANGED",
     "LOADING_SCREEN_DISABLED",
     "LOADING_SCREEN_ENABLED",
-    "LOOT_OPENED",  -- Opening the loot frame
+    "LOOT_OPENED",  
     "MERCHANT_SHOW",
     "NEW_MOUNT_ADDED",
     "NEW_TOY_ADDED",
@@ -56,13 +54,10 @@ for i, event in pairs(EVENTS) do
 end
 
 
--- Skip the itemOverlayEvents function until the loading screen is disabled.
 local ifNotBusyLimit = .008
--- a list of functions to run if we are not busy.
 local ifNotBusyEvents = {}
 
 local loadingScreenEnabled = true
--- These events should be run during the loading screen, if it's enabled.
 local loadingScreenEvents = {
     ["PLAYER_LOGIN"] = true,
     ["ADDON_LOADED"] = true,
@@ -70,9 +65,7 @@ local loadingScreenEvents = {
 
 
 local function RunIfNotBusy(func, ...)
-    -- Sets the function to run the next time we aren't busy.
     local args = {...}
-    -- only add it to the dict if it's not already in the there.
     table.insert(ifNotBusyEvents, {func, args})
 end
 
@@ -102,14 +95,10 @@ CanIMogIt.eventFrame:Show();
 CanIMogIt.eventFrame.eventFunctions = {}
 
 
--- a dictionary of event names to a list of functions to run.
--- {event, {func}}
 CanIMogIt.eventFrame.smartEventFunctions = {}
 
 
 function CanIMogIt.eventFrame:AddSmartEvent(func, events)
-    -- Smart events only run if there is enough time in the frame, otherwise,
-    -- it pushes it off to the next frame to run.
     for i, event in ipairs(events) do
         if not CanIMogIt.eventFrame.smartEventFunctions[event] then
             CanIMogIt.eventFrame.smartEventFunctions[event] = {}
@@ -120,7 +109,6 @@ end
 
 
 local function RunSmartEvent(event, ...)
-    -- Run the overlay events if we are not busy.
     for i, func in ipairs(CanIMogIt.eventFrame.smartEventFunctions[event]) do
         RunIfNotBusy(func, event, ...)
     end
@@ -134,7 +122,6 @@ local function SmartEventHook(self, event, ...)
         loadingScreenEnabled = false
     end
 
-    -- If the event is a loading screen event, run it and return.
     if loadingScreenEvents[event] then
         RunSmartEvent(event, ...)
         return
@@ -144,7 +131,6 @@ local function SmartEventHook(self, event, ...)
         return
     end
 
-    -- Smart events
     if CanIMogIt.eventFrame.smartEventFunctions[event] then
         RunSmartEvent(event, ...)
     end

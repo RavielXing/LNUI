@@ -1,4 +1,3 @@
--- Add a checkbox to toggle Plumber Elements in Edit Mode
 
 local _, addon = ...
 local API = addon.API;
@@ -129,7 +128,6 @@ function MainFrame:EnterEditMode()
 	end
 
 	if EditModeManagerExpandedFrame then
-		--Addon Compatibility: Edit Mode Expanded (https://github.com/teelolws/EditModeExpanded)
 		self.secondaryOwner = EditModeManagerExpandedFrame;
 	end
 

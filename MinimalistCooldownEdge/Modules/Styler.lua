@@ -1,8 +1,3 @@
--- Styler.lua – Thin orchestrator
---
--- Coordinates the adapter-driven registry model. Connects BatchProcessor
--- to StyleEngine, manages the overall lifecycle, and provides ForceUpdateAll.
--- No EnumerateFrames – discovery is adapters-only.
 
 local _, addon = ...
 local C = addon.Constants
@@ -15,9 +10,6 @@ local RunAfter = addon.RunAfter
 
 local Registry, BatchProcessor, StyleEngine, DurationColor, Classifier
 
--- =========================================================================
--- LIFECYCLE
--- =========================================================================
 
 function Styler:OnEnable()
     Registry       = MCE:GetModule("TargetRegistry")
@@ -26,12 +18,10 @@ function Styler:OnEnable()
     DurationColor  = MCE:GetModule("DurationColorController")
     Classifier     = MCE:GetModule("Classifier")
 
-    -- Wire batch processor → StyleEngine
     BatchProcessor:SetStyleCallback(function(cdFrame, forcedCategory)
         StyleEngine:ApplyStyle(cdFrame, forcedCategory)
     end)
 
-    -- Initial adapter-driven discovery (short delay so frames exist)
     RunAfter(2, function()
         self:ForceUpdateAll(true)
     end)
@@ -44,9 +34,6 @@ function Styler:OnDisable()
     Registry:WipeAll()
 end
 
--- =========================================================================
--- QUEUE + APPLY  (delegations)
--- =========================================================================
 
 function Styler:QueueUpdate(frame, forcedCategory)
     if not frame or MCE:IsForbiddenCached(frame) then return end
@@ -62,23 +49,17 @@ function Styler:StyleStackCount(cdFrame, config, category)
     StyleEngine:StyleStackCount(cdFrame, config, category)
 end
 
--- =========================================================================
--- FORCE UPDATE  (no EnumerateFrames)
--- =========================================================================
 
 function Styler:ForceUpdateAll(fullScan)
-    -- Reset all module state
     DurationColor:Reset()
     StyleEngine:WipeState()
     BatchProcessor:Reset()
 
     if fullScan then
-        -- Full rebuild: wipe registry, ask every adapter to re-discover
         Registry:WipeAll()
         Registry:RebuildAll()
     end
 
-    -- Queue all registered cooldowns for restyling
     for cd in Registry:IterateAll() do
         if cd and not MCE:IsForbiddenCached(cd) then
             BatchProcessor:QueueUpdate(cd)

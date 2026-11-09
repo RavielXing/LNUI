@@ -2,7 +2,6 @@ local _, ADDON = ...
 
 local function createJournalButton()
 
-    -- the addon DressUp replaces DressUpFrame entirely and doesn't have a ModelScene
     if DressUpFrame.ModelScene then
 
         local AceGUI = LibStub("AceGUI-3.0")

@@ -1,21 +1,13 @@
------------------------------------------------------------------------
--- AddOn namespace.
------------------------------------------------------------------------
 local ADDON_NAME, private = ...
 
 local RSQuestTracker = private.NewLib("RareScannerQuestTracker")
 
--- RareScanner database libraries
 local RSGeneralDB = private.ImportLib("RareScannerGeneralDB")
 
--- RareScanner internal libraries
 local RSConstants = private.ImportLib("RareScannerConstants")
 local RSLogger = private.ImportLib("RareScannerLogger")
 
 
----============================================================================
--- Cache all the quests completed by the player
----============================================================================
 
 function RSQuestTracker.CacheAllCompletedQuestIDs()
 	if (not RSConstants.DEBUG_MODE) then
@@ -30,9 +22,6 @@ function RSQuestTracker.CacheAllCompletedQuestIDs()
 	end)
 end
 
----============================================================================
--- Finds hidden completed quest IDs
----============================================================================
 
 function RSQuestTracker.FindCompletedHiddenQuestID(entityID, callbackOnFound)
 	if (not RSConstants.DEBUG_MODE) then

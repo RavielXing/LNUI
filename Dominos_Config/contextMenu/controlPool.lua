@@ -1,23 +1,3 @@
--- Widgets for the controls of a context menu, reused instead of recreated.
--- Frames are never garbage collected, so a menu takes widgets from here when
--- it shows a panel and gives them back when the panel goes away.
---
--- A control type is registered once with the functions that make and manage its
--- widget. Each takes the widget as its first argument:
---
---   Create(parent)  makes a widget. install scripts here, once, and have them
---                   read widget.def and widget.menu when they run. never
---                   HookScript after this, since hooks can't be removed
---   Bind(widget)    show widget.def: label, limits, tooltip, current value.
---                   widget.def and widget.menu are already set
---   Refresh(widget) read the value again, touching the frame only if it changed
---   Release(widget) optional. forget anything Bind or the user left behind
---   GetEditBox(widget) optional. the edit box of a control that has one, so that
---                   the menu can tab between them
---
--- widget.menu is whatever the control should call to read and write the bar it
--- is showing: menu:GetValue(def), menu:SetValue(def, value),
--- menu:Resolve(value) for limits and item lists, and menu:Localize(text, locale)
 
 local _, Addon = ...
 
@@ -38,9 +18,6 @@ function Addon:GetControlType(name)
     return controlTypes[name]
 end
 
---- @param def table a control definition
---- @param parent table the frame to show the widget in
---- @param menu table what the widget reads and writes through
 function Addon:AcquireControl(def, parent, menu)
     local name = def.type
     local controlType = controlTypes[name]
@@ -57,7 +34,6 @@ function Addon:AcquireControl(def, parent, menu)
         widget.controlType = name
     end
 
-    -- a reused widget keeps the level it had under its old parent
     widget:SetFrameLevel(parent:GetFrameLevel() + 1)
 
     widget.def = def
@@ -96,19 +72,16 @@ function Addon:ReleaseControl(widget)
     table.insert(freeWidgets[widget.controlType], widget)
 end
 
--- the edit box of a widget in use, if its type has one
 function Addon:GetControlEditBox(widget)
     local getEditBox = controlTypes[widget.controlType].GetEditBox
 
     return getEditBox and getEditBox(widget)
 end
 
--- re-read the value shown by a widget that is in use
 function Addon:RefreshControl(widget)
     controlTypes[widget.controlType].Refresh(widget)
 end
 
--- the tooltip of a control: its name, then the tooltip text, if it has any
 function Addon:ShowControlTooltip(control)
     local def = control.def
 

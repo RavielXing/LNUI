@@ -34,7 +34,6 @@ local function BuildToggle()
 
     local button = CreateFrame("Button", nil, MountJournal)
 
-    -- from DynamicFlightFlyoutButtonTemplate
     button:SetSize(30, 30)
     button.NormalTexture = button:CreateTexture()
     button.NormalTexture:SetAtlas("UI-HUD-ActionBar-IconFrame")
@@ -51,12 +50,11 @@ local function BuildToggle()
 
     button.texture = button:CreateTexture(nil, "ARTWORK")
     button.texture:SetAllPoints()
-    button.texture:SetTexture(132177) -- ability_hunter_mastermarksman
+    button.texture:SetTexture(132177) 
     UpdateTexture(button)
 
     local ElvSkin = ADDON.UI:GetElvUI('Skins')
     if ElvSkin then
-        -- from Collectables.lua HandleDynamicFlightButton
         button:SetPushedTexture(0)
         button:GetHighlightTexture():SetColorTexture(1, 1, 1, .25)
         button:SetNormalTexture(0)

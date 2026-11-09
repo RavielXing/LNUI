@@ -72,7 +72,6 @@ function module.options:Load()
 	
 	ELib:Text(self.t.tabs[1],L.panelmarkstooltip,11,"GameFontNormal"):Point("TOP",self.buttonclear,"BOTTOM",0,-10):Point("LEFT",10,0):Point("RIGHT",-10,0):Color()
 
-	----------------------------------
 
 	self.autoMarkChkEnable = ELib:Check(self.t.tabs[2],L.Enable,VMRT.MarksSimple.autoMarkEnabled):AddColorState():Point(10,-10):OnClick(function(self) 
 		if self:GetChecked() then
@@ -214,7 +213,6 @@ function module.options:Load()
 		elseif button == "RightButton" then
 			local x,y = ExRT.F.GetCursorPos(self.list.refresh)
 			if x >= 0 and x <= 19 then
-				--self:GetParent().isExpand = not self:GetParent().isExpand
 				self:GetParent():Update()
 				return
 			end
@@ -351,7 +349,6 @@ function module.options:Load()
 
 	ELib:Text(self.t.tabs[2],L.panelmarksTab2Tooltip,11,"GameFontNormal"):Point("TOP",self.autoMarkLine[#self.autoMarkLine],"BOTTOM",0,-10):Point("LEFT",10,0):Point("RIGHT",-10,0):Color()
 	
-	----------------------------------
 
 	self.buffMarkChkEnable = ELib:Check(self.t.tabs[3],L.Enable,VMRT.MarksSimple.buffMarkEnabled):AddColorState():Point(10,-10):OnClick(function(self) 
 		if self:GetChecked() then
@@ -850,37 +847,14 @@ function module.main.COMBAT_LOG_EVENT_UNFILTERED(_,event,_,sourceGUID,_,_,_,_,de
 	elseif event == "SPELL_AURA_REMOVED" then
 		if data_buffs[ spellId ] and VMRT_MarksSimple_buffMarkEnabled then
 			SetRaidTarget(destName, 0)
-		elseif spellId == 343135 then		--CN: generals
+		elseif spellId == 343135 then		
 			ClearMark()
 			wipe(currentMarkBuffData)
 			FIX_CN_GENERALS = true
 			C_Timer.After(2,function()
 				FIX_CN_GENERALS = false
 			end)
-		--[=[
-		elseif spellId == 244894 then	--Aggramar 
-			wipe(marksUsed)
-		]=]
 		end
-	--[[
-	elseif event == "SPELL_CAST_START" then	--Xanesh 
-		if spellId == 312336 then
-			ClearMark()
-		end
-	elseif event == "SPELL_CAST_SUCCESS" then
-		if spellId == 210781 then	--Illgynoth
-			ClearMark()
-		elseif spellId == 209471 then	--Illgynoth
-			local m = guidToMark[sourceGUID]
-			if m then
-				marksUsed[m] = nil
-			end
-		elseif spellId == 207513 then	--Trillax
-			ClearMark()
-		elseif spellId == 208863 then	--Elisande
-			ClearMark()
-		end
-	]]
 	elseif event == "UNIT_DIED" then
 		if destFlags2 > 0 and VMRT_MarksSimple_autoMarkEnabled and not FIX_NOT_UNIT_DEATH_ENCOUNTER then
 			local markFlag = bit.band(destFlags2, COMBATLOG_OBJECT_RAIDTARGET_MASK)
@@ -901,13 +875,11 @@ function module.main:ENCOUNTER_START(eID)
 	if eID == 2051 then
 		FIX_UNIT_DEATH_ENCOUNTER = true
 	elseif eID == 2008 then
-		--FIX_UNIT_DEATH_ENCOUNTER = true
 	elseif eID == 2269 then
 		FIX_UNIT_DEATH_ENCOUNTER = true
 	elseif eID == 2328 then
 		FIX_NOT_UNIT_DEATH_ENCOUNTER = true
 	elseif eID == 2417 then
-		--FIX_RANGE_LIMIT = true	
 	elseif eID == 2422 then
 		FIX_UNIT_DEATH_ENCOUNTER = true
 	end

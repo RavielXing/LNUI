@@ -6,7 +6,7 @@ local GetItemInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo
 local pairs = pairs
 local next = next
 
-local VERSION = 1.02  -- 版本号更新
+local VERSION = 1.02  
 local LIBNAME = "LibItemQuery"
 
 local lib = _G[LIBNAME]
@@ -81,7 +81,6 @@ frame:SetScript("OnEvent", function(self, event)
                 list[func] = nil
             end
         end
-        -- 清掉空表, 别让dataList一直涨
         if next(list) == nil then
             dataList[itemId] = nil
         end

@@ -15,7 +15,6 @@ function SELFAQ.customSlots()
 			table.insert(new, k)
 		end
 	end
-	-- 饰品(13,14)排最前，其余按数字排序
 	table.sort(new, function(a, b)
 		local aT = (a == 13 or a == 14) and 0 or 1
 		local bT = (b == 13 or b == 14) and 0 or 1
@@ -31,7 +30,6 @@ function SELFAQ.createItemBar()
 		return
 	end
 
-	-- 选择BUTTON类似，才能触发鼠标事件
 	local f = CreateFrame("Button", "GearBar_ItemBar", UIParent)
 	SELFAQ.bar = f
 	SELFAQ.list = {}
@@ -44,18 +42,15 @@ function SELFAQ.createItemBar()
 	f:SetHeight(40)
 	f:SetScale(AQSV.barZoom)
 
-	-- 可以使用鼠标
 	f:EnableMouse(true)
 
 	SELFAQ.bar:SetMovable(not AQSV.locked)
 	if AQSV.locked then
-		-- 关闭拖动，同时不影响右键单击
 		SELFAQ.bar:RegisterForDrag("")
 	else
 		SELFAQ.bar:RegisterForDrag("LeftButton")
 	end
 
-	-- 实现拖动
 	f:SetScript("OnDragStart", f.StartMoving)
 	f:SetScript("OnDragStop", function(self)
 		self:StopMovingOrSizing()
@@ -67,18 +62,15 @@ function SELFAQ.createItemBar()
 
     local t = f:CreateTexture(nil, "BACKGROUND")
     f.texture = t
-    -- 暴雪风格：标准UI背景
 	t:SetTexture("Interface\\Tooltips\\UI-Tooltip-Background")
 	t:SetAllPoints(f)
 	t:SetVertexColor(0, 0, 0, 0.6)
 
-	-- 右上角标题背景
 	local titleBg = CreateFrame("Frame", nil, f)
 	titleBg:SetFrameLevel(1)
 	titleBg:EnableMouse(true)
 	f.titleBg = titleBg
 
-	-- 标题背景拖动（拖动整个装备栏）
 	titleBg:SetScript("OnMouseDown", function(self, button)
 		if button == "LeftButton" and not AQSV.locked then
 			f:StartMoving()
@@ -94,7 +86,6 @@ function SELFAQ.createItemBar()
 		end
 	end)
 
-	-- 右上角标题文字
 	local title = titleBg:CreateFontString(nil, "OVERLAY")
 	title:SetFont(AQSV.fontPath or [[Fonts\FRIZQT__.TTF]], 10, "OUTLINE")
 	title:SetText(" ")
@@ -102,34 +93,26 @@ function SELFAQ.createItemBar()
 	title:SetPoint("CENTER", titleBg, 0, 0)
 	f.title = title
 
-	-- 标题背景尺寸：宽度为一个按钮宽度(40)，高度自适应文字
 	titleBg:SetWidth(10)
 	titleBg:SetHeight(10)
 	titleBg:SetPoint("BOTTOMRIGHT", f, "TOPRIGHT", 0, 0)
 
-	-- 初始化背景和标题显隐状态
 	SELFAQ.hideBackdrop()
 
   	f:SetFrameLevel(1)
 
-  	-- 初始化位置
 	f:SetPoint(AQSV.point, AQSV.x, AQSV.y)
 
-	-- 创建右键菜单
 	SELFAQ.createMenu()
 
-	-- 绘制冷却时间
 	f.TimeSinceLastUpdate = 0
-	-- 函数执行间隔时间
 	f.Interval = 0.1
 	f:SetScript("OnUpdate", SELFAQ.cooldownUpdate)
 
-	-- 创建按钮
 	for k,v in pairs(SELFAQ.slots) do
 		SELFAQ.createItemButton( v, k )
 	end
 
-	-- 设置里是否启用装备栏
 	if AQSV.enableItemBar then
 		f:Show()
 	else
@@ -140,7 +123,6 @@ function SELFAQ.createItemBar()
 
 end
 
--- 重新布局按钮间距
 function SELFAQ.relayoutBar()
 	if not SELFAQ.bar or not SELFAQ.slotFrames then return end
 	local spacing = AQSV.buttonSpacingNew
@@ -233,26 +215,22 @@ function SELFAQ.createItemButton( slot_id, position )
    	button:EnableMouse(true)
    	button:RegisterForClicks("AnyDown", "AnyUp")
 
-	-- 设置为使用装备栏物品
 	button:SetAttribute("type", "macro")
 	button:SetAttribute("macrotext", "/use "..slot_id)
 
   	button:SetFrameLevel(2)
   	
-  	-- 暴雪风格：空槽背景
   	local bg = button:CreateTexture(nil, "BACKGROUND", nil, -1)
   	bg:SetTexture("Interface\\Buttons\\UI-Quickslot")
   	bg:SetPoint("TOPLEFT", -5, 5)
   	bg:SetPoint("BOTTOMRIGHT", 5, -5)
   	button.bg = bg
 
-  	-- 暴雪风格：高亮
   	local hl = button:CreateTexture(nil, "HIGHLIGHT")
   	hl:SetTexture("Interface\\Buttons\\ButtonHilight-Square")
   	hl:SetBlendMode("ADD")
   	hl:SetAllPoints(button)
 
-  	-- 暴雪风格：按下效果
   	local push = button:CreateTexture(nil, "ARTWORK")
   	push:SetTexture("Interface\\Buttons\\UI-Quickslot-Depress")
   	push:SetAllPoints(button)
@@ -263,19 +241,16 @@ function SELFAQ.createItemButton( slot_id, position )
 	t:SetAllPoints(button)
 	button.texture = t
 
-	-- 文字单独一个frame，因为要盖住冷却动画
 	local tf = CreateFrame("Frame", nil, button)
 	tf:SetAllPoints(button)
 	tf:SetFrameLevel(4)
 
-	-- 暴雪风格：计时文字 - 居中
 	local text = tf:CreateFontString(nil, "OVERLAY")
 	text:SetFont(AQSV.fontPath or [[Fonts\FRIZQT__.TTF]], 16, "OUTLINE")
     text:SetPoint("CENTER", button, 0, 0)
     text:SetText("")
     button.text = text
 
-    -- 快捷键文字
     local shortcut = tf:CreateFontString(nil, "OVERLAY")
 	shortcut:SetFont(AQSV.fontPath or [[Fonts\FRIZQT__.TTF]], AQSV.hotkeyFontSize or 8, "OUTLINE")
     shortcut:SetPoint("TOPRIGHT", button, -2, -2)
@@ -284,7 +259,6 @@ function SELFAQ.createItemButton( slot_id, position )
     shortcut:Hide()
     button.shortcut = shortcut
 
-    -- 漩涡状冷却效果
     local cooldown = CreateFrame("Cooldown", nil, button, "CooldownFrameTemplate")
     cooldown:SetAllPoints(button)
     cooldown:SetDrawEdge(false)
@@ -292,14 +266,11 @@ function SELFAQ.createItemButton( slot_id, position )
     cooldown:SetSwipeColor(0, 0, 0, 0.8)
     button.cooldown = cooldown
 
-	-- 按钮定位
    	button:SetPoint("TOPLEFT", SELFAQ.bar, (position - 1) * (40 + AQSV.buttonSpacingNew), 0)
    	button:Show()
 
-   	-- 鼠标悬停显示下拉框
    	button:SetScript("OnEnter", function(self)
 		SELFAQ.showDropdown(slot_id, position)
-		-- 显示物品提示（如果启用）
 		if AQSV.enableTooltip and self.itemId then
 			GameTooltip:SetOwner(self, "ANCHOR_BOTTOMRIGHT")
 			GameTooltip:SetInventoryItem("player", slot_id)
@@ -313,7 +284,6 @@ function SELFAQ.createItemButton( slot_id, position )
    		end
    	end)
 
-   	-- 缓存
    	SELFAQ.slotFrames[slot_id] = button
 end
 
@@ -341,7 +311,6 @@ function SELFAQ.showDropdown(slot_id, position, force, pass_id)
 		return
 	end
 
-	-- 停掉隐藏下拉框的计时器
 	SELFAQ.itemDropdownTimestamp = nil
 
 	SELFAQ.showingSlot = slot_id
@@ -352,17 +321,14 @@ function SELFAQ.showDropdown(slot_id, position, force, pass_id)
 	local itemId2 = GetInventoryItemID("player", otherSlot(slot_id))
 
 	for k,v in pairs(SELFAQ.items[slot_id]) do
-		-- 推算出真实id
 		local rid = SELFAQ.reverseId(v)
 
-		-- 跳过当前已装备的
 		if rid ~= itemId1 and rid ~= itemId2 then
 			SELFAQ.createItemDropdown(v, (position - 1) * (40 + AQSV.buttonSpacingNew), index, pass_id)
 			index = index + 1
 		end
 	end
 
-	-- 隐藏多余的
 	for k,v in pairs(SELFAQ.itemButtons) do
 		if not tContains(SELFAQ.items[slot_id], k) then
 			v:Hide()
@@ -371,12 +337,10 @@ function SELFAQ.showDropdown(slot_id, position, force, pass_id)
 end
 
 function SELFAQ.hideItemDropdown( delay )
-	-- 设置计时
 	SELFAQ.itemDropdownTimestamp = GetTime()
 	SELFAQ.itemDropdownDelay =  delay
 end
 
--- 在update里执行
 function SELFAQ.doHideItemDropdown()
 	if SELFAQ.itemDropdownTimestamp then
 		if GetTime() - SELFAQ.itemDropdownTimestamp > SELFAQ.itemDropdownDelay then
@@ -390,7 +354,6 @@ function SELFAQ.doHideItemDropdown()
 	end
 end
 
--- 创建饰品下拉框
 function SELFAQ.createItemDropdown(item_id, x, position, slot_id)
 
 	if item_id == 0 then
@@ -401,7 +364,6 @@ function SELFAQ.createItemDropdown(item_id, x, position, slot_id)
 
 	local rid = SELFAQ.reverseId(item_id)
 
-	-- 分列，计算位置（固定4列）
 	position = position - 1
 		
 	local newX = math.floor(position / 4)
@@ -434,19 +396,16 @@ function SELFAQ.createItemDropdown(item_id, x, position, slot_id)
 
 	local itemTexture = GetItemTexture(rid)
 
-  	-- 暴雪风格：空槽背景
   	local bg = button:CreateTexture(nil, "BACKGROUND", nil, -1)
   	bg:SetTexture("Interface\\Buttons\\UI-Quickslot")
   	bg:SetPoint("TOPLEFT", -5, 5)
   	bg:SetPoint("BOTTOMRIGHT", 5, -5)
 
-  	-- 暴雪风格：高亮
   	local hl = button:CreateTexture(nil, "HIGHLIGHT")
   	hl:SetTexture("Interface\\Buttons\\ButtonHilight-Square")
   	hl:SetBlendMode("ADD")
   	hl:SetAllPoints(button)
 
-  	-- 暴雪风格：按下效果
   	local push = button:CreateTexture(nil, "ARTWORK")
   	push:SetTexture("Interface\\Buttons\\UI-Quickslot-Depress")
   	push:SetAllPoints(button)
@@ -456,24 +415,19 @@ function SELFAQ.createItemDropdown(item_id, x, position, slot_id)
 	t:SetTexture(itemTexture)
 	t:SetAllPoints(button)
 
-	-- 文字单独一个frame
 	local tf = CreateFrame("Frame", nil, button)
 	tf:SetAllPoints(button)
 	tf:SetFrameLevel(101)
 
-	-- 暴雪风格：计时文字
 	local text = tf:CreateFontString(nil, "OVERLAY")
 	text:SetFont(AQSV.fontPath or [[Fonts\FRIZQT__.TTF]], 16, "OUTLINE")
     text:SetPoint("CENTER", button, 0, 0)
     text:SetText("")
     button.text = text
 
-	-- 按钮定位
 
    	button:SetScript("OnEnter", function(self)
-   		-- 停掉隐藏下拉框的计时器
 		SELFAQ.itemDropdownTimestamp = nil
-		-- 显示物品提示（如果启用）
 		if AQSV.enableTooltip then
 			local rid = SELFAQ.reverseId(item_id)
 			if rid then
@@ -484,7 +438,6 @@ function SELFAQ.createItemDropdown(item_id, x, position, slot_id)
 		end
 	end)
    	button:SetScript("OnLeave", function( self )
-   		-- 开启隐藏计时
    		SELFAQ.hideItemDropdown( 0.5 )
    		if AQSV.enableTooltip then
    			GameTooltip:Hide()
@@ -497,7 +450,6 @@ function SELFAQ.createItemDropdown(item_id, x, position, slot_id)
    	button:RegisterForClicks("AnyDown");
 	button:SetScript('OnClick', function(self, b)
 
-		-- 点击后立即隐藏下拉框
 	    for k,v in pairs(SELFAQ.itemButtons) do
    		v:Hide()
    	end
@@ -512,11 +464,9 @@ function SELFAQ.createItemDropdown(item_id, x, position, slot_id)
        
 	end)
 
-   	-- 缓存
    	SELFAQ.itemButtons[item_id] = button
 end
 
--- 更新按钮材质
 function SELFAQ.updateItemButton( slot_id )
 	local itemId = GetInventoryItemID("player", slot_id)
 	local button = SELFAQ.slotFrames[slot_id]
@@ -561,32 +511,23 @@ function SELFAQ.bindingSlot( )
 
 end
 
--- 绘制下方的饰品队列
 function SELFAQ.cooldownUpdate( self, elapsed )
 	self.TimeSinceLastUpdate = self.TimeSinceLastUpdate + elapsed;  
 
     if (self.TimeSinceLastUpdate > self.Interval) then
-    	-- 重新计时
         self.TimeSinceLastUpdate = 0
 
         SELFAQ.doHideItemDropdown()
 
-		-- 计算饰品下拉框的冷却时间
-		-- 内存/CPU优化：只遍历当前可见的按钮，跳过已回收或隐藏的历史按钮
 		for k,v in pairs(SELFAQ.itemButtons) do
 			if v:IsShown() then
-				-- 获取饰品的冷却状态
 				local rid = SELFAQ.reverseId(k)
 
 			    local start, duration, enable = C_Container.GetItemCooldown(rid)
-			    -- 冷却数据暂不可用则跳过该按钮，不能中断整个刷新循环
 			    if start and duration and enable then
-				    -- 剩余冷却时间
 				    local rest =(duration - GetTime() + start)
 
-				    -- 在队列中的显示冷却时间
 				    if duration > 0 and rest > 0 then
-				    	-- 设置冷却时间
 				    	v.text:SetText(math.floor(rest))
 				    else
 				    	v.text:SetText("")
@@ -595,7 +536,6 @@ function SELFAQ.cooldownUpdate( self, elapsed )
 			end
 		end
 
-		-- 计算装备栏的冷却时间
     	for key, value in pairs(SELFAQ.slots) do
 
     		local button = SELFAQ.slotFrames[value]
@@ -619,12 +559,10 @@ function SELFAQ.cooldownUpdate( self, elapsed )
 				    end
 			    end
 			else
-				-- 装备被换下，清空倒计时
 				button.cooldown:Hide()
     		end
 
 
-    		-- 判断是否是需要更换的slot（冷却队列已移除）
 
     	end
 

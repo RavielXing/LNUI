@@ -1,9 +1,7 @@
 local SI, L = unpack((select(2, ...)))
 
--- Lua functions
 local date, format, ipairs, strtrim, tinsert, time = date, format, ipairs, strtrim, tinsert, time
 
--- WoW API / Variables
 local C_DateAndTime_GetCurrentCalendarTime = C_DateAndTime.GetCurrentCalendarTime
 local C_QuestLog_GetAllCompletedQuestIDs = C_QuestLog.GetAllCompletedQuestIDs
 local GetGameTime = GetGameTime
@@ -36,7 +34,7 @@ function SI:TimeDebug()
 
   local offset = SI:GetServerOffset()
   SI:ChatMsg("Local to server offset: %d hours", offset)
-  offset = offset * 60 * 60 -- offset in seconds
+  offset = offset * 60 * 60 
 
   t = SI:GetNextDailyResetTime()
   SI:ChatMsg("Next daily reset: %s local, %s server", date("%Y/%m/%d %H:%M:%S", t), date("%Y/%m/%d %H:%M:%S", t + offset))
@@ -114,7 +112,7 @@ do
             tinsert(remove, SI.completedquests[prev])
             prev = prev + 1
           end
-        else -- SI.completedquests[prev] == ql[curr]
+        else 
           prev = prev + 1
           curr = curr + 1
         end

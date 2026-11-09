@@ -73,7 +73,7 @@ local function OpenMenu(anchorSource, generator)
             if not menu:IsMouseOver() then
                 menu:Close()
             end
-        end) -- OnLeave gets reset every time
+        end) 
     end
 
     return menu
@@ -92,7 +92,6 @@ ADDON.Events:RegisterCallback("OnLogin", function()
         end
     end
 
-    -- Use a proxy frame to get a proper tooltip position from the broker addon
     local tooltipProxy = CreateFrame("Frame")
     tooltipProxy:Hide()
     tooltipProxy:HookScript("OnShow", function()
@@ -129,7 +128,7 @@ ADDON.Events:RegisterCallback("OnLogin", function()
     local ldbDataObject = ldb:NewDataObject( ldbName, {
         type = "data source",
         text = profileName,
-        label = ldbName, -- Titan Panel uses label as entry name in its plugin list.
+        label = ldbName, 
         value = count(),
         icon = "Interface\\Addons\\MountJournalEnhanced\\UI\\icons\\mje.png",
         tooltip = tooltipProxy,

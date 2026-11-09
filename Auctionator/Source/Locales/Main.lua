@@ -33,7 +33,6 @@ end
 
 AddNewLines(currentLocale)
 
--- Export constants into the global scope (for XML frames to use)
 for key, value in pairs(currentLocale) do
   _G["AUCTIONATOR_L_"..key] = value
 end

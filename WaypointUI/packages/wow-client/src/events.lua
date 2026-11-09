@@ -5,7 +5,7 @@ local WoWClient_Events = env.modules:New("packages\\wow-client\\events")
 local CreateFrame = CreateFrame
 local GetTime = GetTime
 
-do -- UI Scale Changed
+do 
     local lastChangedTime = 0
     local scaleChangeDebounceTime = 0.25
 
@@ -24,7 +24,7 @@ do -- UI Scale Changed
     end)
 end
 
-do -- Addon Lifecycle
+do 
     local f = CreateFrame("Frame")
     f:RegisterEvent("ADDON_LOADED")
     f:RegisterEvent("PLAYER_LOGIN")

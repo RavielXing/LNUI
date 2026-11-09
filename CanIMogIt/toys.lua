@@ -15,7 +15,6 @@ end
 
 
 function CanIMogIt:CalculateToyText(itemLink)
-    -- Calculates if the toy is known or not.
     if not CanIMogItOptions["showToyItems"] then
         return CanIMogIt.NOT_TRANSMOGABLE, CanIMogIt.NOT_TRANSMOGABLE
     end

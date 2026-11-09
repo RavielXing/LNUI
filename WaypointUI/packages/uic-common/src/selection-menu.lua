@@ -21,7 +21,7 @@ local UIDEF = {
     UIEdgeFade_Bottom   = UICCommonPreload.ATLAS{ inset = 0, left = 361 / 1024, right = 393 / 1024, top = 102 / 512, bottom = 134 / 512 }
 }
 
-do -- Row
+do 
     local WIDTH = UIKit.Define.Percentage{ value = 100 }
     local HEIGHT = 28
     local BACKGROUND_COLOR = UIKit.Define.Color_RGBA{ r = 125, g = 125, b = 125, a = 0 }
@@ -135,7 +135,7 @@ do -- Row
     end)
 end
 
-do -- Content Arrow
+do 
     local ARROW_SIZE = 11
     local EDGE_FADE_WIDTH = UIKit.Define.Percentage{ value = 100 }
     local EDGE_FADE_HEIGHT = 35
@@ -233,7 +233,7 @@ do -- Content Arrow
     end)
 end
 
-do -- Selection Menu
+do 
     local BACKGROUND_SIZE = UIKit.Define.Fill{ left = -33, right = -33, top = -20, bottom = -45 }
     local LIST_WIDTH = UIKit.Define.Percentage{ value = 100 }
     local LIST_HEIGHT = UIKit.Define.Fit{}

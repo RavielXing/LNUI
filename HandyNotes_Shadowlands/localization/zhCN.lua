@@ -2,16 +2,10 @@ local ADDON_NAME, ns = ...
 local L = ns.NewLocale('zhCN')
 if not L then return end
 
--------------------------------------------------------------------------------
----------------------------------- COVENANTS ----------------------------------
--------------------------------------------------------------------------------
 
 L['covenant_required'] = '需要%s盟约成员。'
 L['anima_channeled'] = '心能连接到%s。'
 
--------------------------------------------------------------------------------
---------------------------------- SHADOWLANDS ---------------------------------
--------------------------------------------------------------------------------
 
 L['squirrels_note'] = '必须使用表情 {emote:/爱}，{emote:/love} 给非战斗宠物的小动物。'
 L['options_icons_squirrels'] = '{achievement:14731}'
@@ -20,9 +14,6 @@ L['options_icons_squirrels_desc'] = '显示 {achievement:14731} 成就中小动�
 L['options_icons_safari'] = '{achievement:14867}'
 L['options_icons_safari_desc'] = '显示 {achievement:14867} 成就中战斗宠物的位置。'
 
--------------------------------------------------------------------------------
----------------------------------- ARDENWEALD ---------------------------------
--------------------------------------------------------------------------------
 
 L['deifir_note'] = '骑上圈内的稀有并使用 {spell:319566} 和 {spell:319575} 使其减速和昏迷。'
 L['faeflayer_note'] = '瀑布后面隐藏的小洞穴内。'
@@ -151,9 +142,6 @@ L['soulshape_well_fed_cat_note'] = [[
 与 {npc:181582} 交谈时将立即可用吃饱的猫之魂选项。
 ]]
 
--------------------------------------------------------------------------------
------------------------------------ BASTION -----------------------------------
--------------------------------------------------------------------------------
 
 L['aegeon_note'] = '杀死周围地区的敌人，直到 {npc:171009} 作为增援出现。'
 L['ascended_council_note'] = '与其他四名玩家，同时点击五个神庙的 {object:暮钟} 召唤 {location:候选者试练场} 的 {npc:170899}。'
@@ -293,9 +281,6 @@ L['zolla_note'] = '我们非常重视自身的防御。无论规模大小，我�
 
 L['soulshape_otter_soul'] = '目标为 {npc:181682} 并使用表情 {emote:/拥抱}，{emote:/hug}'
 
--------------------------------------------------------------------------------
------------------------------------ KORTHIA -----------------------------------
--------------------------------------------------------------------------------
 
 L['carriage_crusher_note'] = '跟随 {npc:180182} 到 {location:噬渊} 并击败直到 {npc:180246} 进攻。'
 L['chamber_note'] = '在 {object:远古传送器} 使用从 {npc:178257} 得到的 {item:186718} 到达宝箱。'
@@ -380,9 +365,6 @@ L['options_icons_mawsworn_cache'] = '渊誓之箱'
 L['options_icons_nest_materials_desc'] = '显示 {object:异常材料之巢} 的位置。'
 L['options_icons_nest_materials'] = '异常材料之巢'
 
--------------------------------------------------------------------------------
----------------------------------- MALDRAXXUS ---------------------------------
--------------------------------------------------------------------------------
 
 L['chelicerae_note'] = '摧毁 {npc:159885} 后激活稀有。'
 L['deepscar_note'] = '可能出现在 {location:伤逝剧场} 的多个入口。'
@@ -494,9 +476,6 @@ L['options_icons_crypt_couture_desc'] = '{achievement:14763} 成就中通灵助�
 
 L['soulshape_saurid_note'] = '小洞穴内。目标为 {npc:182105} 并使用表情 {emote:/鞠躬，{emote:/bow}'
 
--------------------------------------------------------------------------------
----------------------------------- REVENDRETH ---------------------------------
--------------------------------------------------------------------------------
 
 L['amalgamation_of_filth_note'] = '当世界任务 {wq:脏活累活：爆破计划} 可做时点击一个 {object:垃圾箱} 并使用 {spell:324115} 进入水里。'
 L['amalgamation_of_light_note'] = '移动全部三个 {object:镜子陷阱} 释放稀有。'
@@ -626,9 +605,6 @@ L['spectral_feed_note'] = [[
 {note:{item:187811} 显示10分钟并需60分钟刷新。}
 ]]
 
--------------------------------------------------------------------------------
------------------------------------ THE MAW -----------------------------------
--------------------------------------------------------------------------------
 
 L['return_to_the_maw'] = '重返 {location:噬渊}'
 L['maw_intro_note'] = '从 {npc:162804} 开始指引任务线以解锁 {location:噬渊} 的稀有和事件。'
@@ -689,7 +665,6 @@ L['box_of_torments_note'] = '在 {location:特玛库伦} 下面打开 {npc:17383
 L['tormentors_notes_note'] = '拾取 {npc:173811} 的尸体。'
 L['words_of_warden_note'] = '检查一些罐子后面岩石上的 {object:碎纸}。'
 
--- Locations given relative to a map area name
 L['nexus_area_calcis_branch'] = '位于 {location:白垩之地} 的水晶分叉上（使用锚点）'
 L['nexus_area_calcis_crystals'] = '在 {location:白垩之地} 的一些青色水晶后面'
 L['nexus_area_cradle_bridge'] = '{location:毁灭之源} 的桥下'
@@ -705,7 +680,6 @@ L['nexus_area_torment_rock'] = '{location:折磨平原} 的岩石上'
 L['nexus_area_zone_edge'] = '沿着区域的边缘'
 L['nexus_area_zovaal_edge'] = '{location:佐瓦尔的坩埚} 的边缘'
 L['nexus_area_zovaal_wall'] = '{location:佐瓦尔的坩埚} 下面墙边'
--- Locations given relative to a named cave/cavern
 L['nexus_cave_anguish_lower'] = '{location:苦楚之洞} 内（下层）'
 L['nexus_cave_anguish_outside'] = '{location:苦楚之洞} 外'
 L['nexus_cave_anguish_upper'] = '{location:苦楚之洞} 内（上层）'
@@ -720,7 +694,6 @@ L['nexus_cave_ledge'] = '在壁架下方的一个小洞穴中'
 L['nexus_cave_prodigum'] = '{location:浪骸之所} 的小洞穴内'
 L['nexus_cave_soulstained'] = '{location:魂渍原野} 的小洞穴内'
 L['nexus_cave_torturer'] = '{location:折磨者陋居} 内'
--- Locations given relative to a named NPC
 L['nexus_npc_akros'] = '{npc:170787} 旁边的楼梯上'
 L['nexus_npc_dekaris'] = '{npc:157964} 处山峰顶上'
 L['nexus_npc_dolos'] = '{npc:170711} 后面的地面上'
@@ -733,13 +706,11 @@ L['nexus_npc_portal'] = '{npc:167531} 后面的小石头上'
 L['nexus_npc_talaporas'] = '{npc:170302} 的平台楼梯上'
 L['nexus_npc_thanassos'] = '{npc:170731} 的平台后面'
 L['nexus_npc_willbreaker'] = '{npc:168233} 后面的角落'
--- Locations given relative to the main path/road nearby
 L['nexus_road_below'] = '在主干道下方的地面上'
 L['nexus_road_cave'] = '在路下面的一个小山洞里'
 L['nexus_road_mawrats'] = '在路边的一群噬渊鼠'
 L['nexus_road_next'] = '主路旁'
 L['nexus_room_ramparts'] = '在城墙下的一个小房间里'
--- Random locations described as best as possible
 L['nexus_misc_crystal_ledge'] = '在一些青色水晶的岩石壁架上'
 L['nexus_misc_floating_cage'] = '再漂浮的笼子上（使用锚点）'
 L['nexus_misc_below_ramparts'] = '沿着城墙的底部'
@@ -833,9 +804,6 @@ L['kyrian_assault_note'] = '{item:185993} 可在突袭期间拾取'
 L['kyrian_assault_quantity_note1'] = '找到 {npc:179096}'
 L['kyrian_assault_quantity_note2'] = '熔炉附近 {emote:/跳舞}，{emote:/dance}'
 
--------------------------------------------------------------------------------
----------------------- TORGHAST, THE TOWER OF THE DAMNED ----------------------
--------------------------------------------------------------------------------
 
 L['torghast_the_tower_of_the_damned'] = '托加斯特，罪魂之塔'
 L['torghast_reward_sublabel'] = '{note:大多数区域共享奖励}'
@@ -876,9 +844,6 @@ L['many_many_things_section'] = '完成 |cffffff00[{achievement:15079}]|r'
 L['the_runecarver'] = '{npc:164937}'
 L['clearing_the_fog_suffix'] = '已解锁记忆'
 
--------------------------------------------------------------------------------
--------------------------------- ZERETH MORTIS --------------------------------
--------------------------------------------------------------------------------
 
 local HIDDEN_ALCOVE = [[
 访问 {location:%s凹室}：
@@ -921,7 +886,7 @@ L['hirukon_note'] = [[
 5. {npc:182194} 位于 {location:玛卓克萨斯} 的 {location:兵主之座} 的南边池塘。问她制作完成 {item:187923}。
 
 6. 使用 {item:187923}，可以让你在 {npc:180978} 附近看到 {object:元水母群} 渔点15分钟。在此钓鱼会召唤 {npc:180978} 到上面。
-]] -- Breaking my rule of no coords in the notes for this one
+]] 
 L['orixal_note'] = '与在该区域巡逻的 {npc:185487} 共享出现。'
 L['protector_first_ones_note'] = '需要两名玩家。将匹配的符文带到每个控制台（在周围区域找到）来打开屏障。'
 L['the_engulfer_note'] = '保护 {npc:183505} 直到 {npc:183516} 从裂隙中跳出。'

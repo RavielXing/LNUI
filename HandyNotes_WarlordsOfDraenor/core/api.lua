@@ -1,11 +1,5 @@
--------------------------------------------------------------------------------
----------------------------------- NAMESPACE ----------------------------------
--------------------------------------------------------------------------------
 local _, ns = ...
 
--------------------------------------------------------------------------------
------------------------------ LEGACY API FUNCTIONS ----------------------------
--------------------------------------------------------------------------------
 
 local GetFactionInfoByID = GetFactionInfoByID or function(factionID)
     if not factionID then return nil end
@@ -17,7 +11,6 @@ local GetFactionInfoByID = GetFactionInfoByID or function(factionID)
             fi.currentStanding, fi.atWarWith, fi.canToggleAtWar, fi.isHeader,
             fi.isCollapsed, nil, fi.isWatched, fi.isChild, fi.factionID,
             fi.hasBonusRepGain, nil,
-            -- the following is only available with Patch 11.0 and above
             fi.isAccountWide, fi.isHeaderWithRep, fi.canSetInactive
     end
 end

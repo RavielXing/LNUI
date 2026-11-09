@@ -23,7 +23,6 @@ UIKit_UI.Frames = {
     NewConstructorFor("ModelScene")
 }
 
---Pre defined
 UIKit_UI.FIT = UIKit_Define.Fit{}
 UIKit_UI.FILL = UIKit_Define.Fill{}
 UIKit_UI.P_FILL = UIKit_Define.Percentage{ value = 100 }

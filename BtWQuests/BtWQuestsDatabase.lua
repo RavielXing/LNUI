@@ -16,24 +16,18 @@ local IsAddOnLoaded = C_AddOns and C_AddOns.IsAddOnLoaded or IsAddOnLoaded;
 
 local LE_EXPANSION_LEVEL_CURRENT = LE_EXPANSION_LEVEL_CURRENT or 0;
 
---@REMOVE AFTER 9.0
-local GetLogIndexForQuestID = C_QuestLog.GetLogIndexForQuestID
-local GetQuestWatchType = C_QuestLog.GetQuestWatchType
+local GetLogIndexForQuestID = C_QuestLog and C_QuestLog.GetLogIndexForQuestID or GetQuestLogIndexByID
+local GetQuestWatchType = C_QuestLog.GetQuestWatchType or function (questID)
+    return IsQuestWatched(GetLogIndexForQuestID(questID)) and 0 or nil
+end
 local AddQuestWatch = C_QuestLog.AddQuestWatch or function (questID)
     return AddQuestWatch(GetLogIndexForQuestID(questID))
 end
 local RemoveQuestWatch = C_QuestLog.RemoveQuestWatch or function (questID)
     return RemoveQuestWatch(GetLogIndexForQuestID(questID))
 end
-if INTERFACE_NUMBER < 90000 then
-    GetLogIndexForQuestID = GetQuestLogIndexByID
-    function GetQuestWatchType(questID)
-        return IsQuestWatched(GetLogIndexForQuestID(questID)) and 0 or nil
-    end
-end
 local GetItemCount = C_Item and C_Item.GetItemCount or GetItemCount
 
--- [[ Helper functions ]]
 function BtWQuestsItem_GetItems(item, character)
     if item.items ~= nil then
         return item.items
@@ -76,12 +70,6 @@ function BtWQuestsItem_ActiveOrCompleted(item, character)
     return false
 end
 
---[[
-    relationship = {
-        breadcrumb = 52065,
-        blockers = {51711, 51752},
-    },
-]]
 function BtWQuestsItem_RelationshipBlockersVisible(item, character)
     local blockers = item.relationship.blockers or {item.relationship.blocker}
     for _,questID in ipairs(blockers) do
@@ -646,7 +634,7 @@ local function GetPlayerPosition(targetMapID)
         return coords
     end
 end
-function BtWQuests_GetBestLocation(database, locations, relativeMapID) -- , relativeX, relativeY Should these be added?
+function BtWQuests_GetBestLocation(database, locations, relativeMapID) 
     if relativeMapID == nil then
         local possibleLocations = {}
         for mapID in pairs(locations) do
@@ -664,7 +652,7 @@ function BtWQuests_GetBestLocation(database, locations, relativeMapID) -- , rela
         return result.mapID, result
     end
 
-    if locations[relativeMapID] == nil then -- This'll take a while
+    if locations[relativeMapID] == nil then 
         local sourceMapID, sourceCoords = BtWQuests_GetBestLocation(database, locations)
         if sourceCoords == nil then
             return nil
@@ -870,11 +858,7 @@ function QuestMixin:IsCompleted(character)
     return character:IsQuestCompleted(self.id)
 end
 function QuestMixin:GetUserdata()
-    -- if self.userdata == nil then
-    --     self.userdata = self.item.userdata or {}
 
-    --     self.userdata.link = self.userdata.link or self:GetLink()
-    -- end
 
     return self.userdata
 end
@@ -980,7 +964,6 @@ end
 function ChainMixin:GetNumItems()
     return #self.items
 end
--- Check if the character is ignoring this chain
 function ChainMixin:IsIgnored(character)
     return character:IsChainIgnored(self:GetID())
 end
@@ -1208,24 +1191,17 @@ function CategoryMixin:GetItemList(character, noHeaders, filterCompleted, filter
     local results = {}
 
     if #pinned > 0 then
-        -- if not noHeaders then
-        --     table.insert(results, self.database:CreateItem(-1, {type = "header", name = L["BTWQUESTS_PINNED"]}, self, self))
-        -- end
 
         for _,item in ipairs(pinned) do
             table.insert(results, item)
         end
         
-        -- Separate pinned
         if not noHeaders then
             table.insert(results, self.database:CreateItem(-1, {type = "header", name = ""}, self, self))
         end
     end
 
     if #major > 0 then
-        -- if not noHeaders then
-        --     table.insert(results, self.database:CreateItem(-1, {type = "header", name = L["BTWQUESTS_MAJOR"]}, self, self))
-        -- end
 
         for _,item in ipairs(major) do
             table.insert(results, item)
@@ -1333,7 +1309,6 @@ function ExpansionMixin:GetImage()
 
     return self.image.texture, unpack(self.image.texCoords)
 end
--- Gets 3 items about the expansions
 function ExpansionMixin:GetMajorItems(character)
     local actives, available, upcoming = {}, {}, {}
 
@@ -1871,7 +1846,6 @@ end
 local HeaderItemMixin = CreateFromMixins(ItemMixin);
 
 local QuestItemMixin = CreateFromMixins(TargetItemMixin);
--- Using this instead of the target system because some quests wont be in our database
 function QuestItemMixin:IsCompleted(database, item, character, ...)
     if item.completed ~= nil then
         return ItemMixin.IsCompleted(self, database, item, character)
@@ -2347,9 +2321,6 @@ function ReputationItemMixin:GetName(database, item, character, variation)
     if item.standing == nil then
         if item.amount ~= nil then
             local amount = item.amount
-            -- if character:IsRace(BTWQUESTS_RACE_ID_HUMAN) then
-            --     amount = amount * 1.1
-            -- end
             name = string.format(L["REPUTATION_WITH"], amount, factionName)
         elseif variation == "reward" or variation == "prerequisite" then
             name = string.format(L["BTWQUESTS_PREFIX"], L["BTWQUESTS_FACTION"], factionName)
@@ -2694,7 +2665,7 @@ function ProfessionItemMixin:IsCompleted(database, item, character)
         if level ~= 0 then
             return true
         else
-            return character:HasProfession(id) -- Fallback
+            return character:HasProfession(id) 
         end
     end
 end
@@ -3020,7 +2991,7 @@ function Database:GetItemTypeDetails(itemType)
     assert(details ~= nil, format("Unknown item type %s", itemType));
     return details;
 end
-function Database:IsItemValidForCharacter(item, character) -- In effect its the same as ItemMixin:IsValidForCharacter
+function Database:IsItemValidForCharacter(item, character) 
     if item == nil then
         return false;
     end
@@ -3046,7 +3017,6 @@ function Database:FilterItems(items, character, tbl)
     end
     return tbl
 end
--- /dump BtWQuestsDatabase:EvalRequirement()
 function Database:EvalRequirement(requirement, item, character, one)
     if type(requirement) == "boolean" then
         return requirement
@@ -3056,7 +3026,7 @@ function Database:EvalRequirement(requirement, item, character, one)
         return self:EvalRequirement(requirement(item, character), item, character)
     elseif type(requirement) == "table" then
         if requirement[1] ~= nil then
-            one = one and true or false -- Should we only require 1 item to be true
+            one = one and true or false 
 
             local filtered = {}
             for _, v in ipairs(requirement) do
@@ -3187,7 +3157,6 @@ do
     end
 end
 
--- Expansion
 function Database:AddExpansion(id, item)
     local expansion = self:GetData("expansion", id);
     if not expansion then
@@ -3237,7 +3206,7 @@ function Database:GetLoadedExpansion()
 end
 function Database:HasExpansion(id)
     local expansion = self:GetData("expansion", id);
-    return expansion ~= nil -- and expansion.items ~= nil and #expansion.items > 0;
+    return expansion ~= nil 
 end
 function Database:GetExpansionList()
     local items = {}
@@ -3265,20 +3234,17 @@ function Database:GetBestExpansionForCharacter(character)
         return first
     end
 
-    -- Do fancy chromie time stuff here
     local chromieTimeID = character:GetChromieTimeID()
     local expansion = chromieTimeExpansionMap[chromieTimeID]
     if self:HasExpansion(expansion) then
         return expansion
     end
 
-    -- Not in chromie time so use player level
     local playerLevel = character:GetLevel()
     expansion = GetExpansionForLevel(playerLevel)
     if self:HasExpansion(expansion) then
         return expansion
     end
-    -- Find the best expansion closest to the players current level
     for variance = 1,GetNumExpansions()-1 do
         if expansion+variance < GetNumExpansions() and self:HasExpansion(expansion+variance) then
             return expansion+variance
@@ -3587,25 +3553,18 @@ function Database:GetObjectByID(id)
     return self:GetData("object", id);
 end
 
--- Search
 function Database:AddSearchBucket(key, t)
     if self.buckets[key] == nil then
         self.buckets[key] = {}
     end
 
-    -- self.buckets[key][#self.buckets[key]+1] = t
     local u = self.buckets[key]
     for _,v in ipairs(t) do
         u[#u+1] = v
-        -- table.insert(u,v)
     end
 end
--- local profiles = {}
 function Database:AddSearchBuckets(t)
     self.buckets[#self.buckets+1] = t
-    -- for k,v in pairs(t) do
-    --     self:AddSearchBucket(k,v)
-    -- end
 end
 function Database:SearchScore(a, b)
     local startChar, endChar = b:find(a)
@@ -3686,7 +3645,6 @@ function Database:Search(tbl, query, character)
     local keyword, result
     for k=1,#keywords do
         keyword = keywords[k]
-        -- Filter items based on other keywords
         for item in pairs(results) do
             if item.keywords == nil and item.name ~= nil then
                 item.keywords = gsub(lower(item.name), "[,.?:;!'\"%-%(%)]", "")
@@ -3740,7 +3698,6 @@ function Database:Search(tbl, query, character)
 end
 
 
--- Map
 function Database:AddMap(id, t, replace)
     if t[1] ~= nil then
         for _,v in ipairs(t) do
@@ -3792,7 +3749,6 @@ function Database:GetMapItemByID(mapID, character)
     return nil
 end
 
--- Adds quest chains to a list based on the continent they are on, later used to display map indicators
 function Database:AddContinentItem(id, t)
 	local mapInfo = C_Map.GetMapInfo(id)
     while mapInfo and mapInfo.mapType ~= Enum.UIMapType.Continent and mapInfo.mapType ~= Enum.UIMapType.World and mapInfo.mapType ~= Enum.UIMapType.Cosmic do
@@ -3852,7 +3808,7 @@ function Database:GetAvailableMapItems(mapID, character)
                         local _, coords = source:GetLocation(mapID)
                         if coords ~= nil then
                             local x, y = coords:GetXY()
-                            if x >= 0 and x <= 1 and y >= 0 and y <= 1 then -- Within the map
+                            if x >= 0 and x <= 1 and y >= 0 and y <= 1 then 
                                 table.insert(result, {
                                     chainID = chain:GetID(),
                                     chainName = chain:GetName(),
@@ -3872,22 +3828,18 @@ function Database:GetAvailableMapItems(mapID, character)
 end
 
 
--- Achievement
 function BtWQuests_GetAchievementName(achievementID)
     return select(2, GetAchievementInfo(achievementID))
 end
 
--- Achievement info isnt always loaded so sometimes need to delay reading achievement names
 function BtWQuests_GetAchievementNameDelayed(achievementID)
     return function ()
         return select(2, GetAchievementInfo(achievementID))
     end
 end
 
--- The first return value for GetAchievementCriteriaInfo is the name anyway so no need for the overhead of using another function
 BtWQuests_GetAchievementCriteriaName = GetAchievementCriteriaInfo
 
--- Achievement info isnt always loaded so sometimes need to delay reading achievement names
 function BtWQuests_GetAchievementCriteriaNameDelayed(achievementID, criteriaIndex)
     return function ()
         return BtWQuests_GetAchievementCriteriaName(achievementID, criteriaIndex)
@@ -3898,7 +3850,6 @@ function BtWQuests_GetAchievementCriteriaFullName(achievementID, criteriaIndex)
     return string.format("%s: %s", BtWQuests_GetAchievementName(achievementID), BtWQuests_GetAchievementCriteriaName(criteriaIndex))
 end
 
--- Achievement info isnt always loaded so sometimes need to delay reading achievement names
 function BtWQuests_GetAchievementCriteriaFullNameDelayed(achievementID, criteriaIndex)
     return function ()
         return BtWQuests_GetAchievementCriteriaFullName(achievementID, criteriaIndex)
@@ -3961,7 +3912,7 @@ Database:RegisterItemType("follower", FollowerItemMixin);
 Database:RegisterItemType("garrisontalenttree", GarrisonTalentTreeItemMixin);
 Database:RegisterItemType("garrisontalent", GarrisonTalentItemMixin);
 Database:RegisterItemType("campaign", CampaignItemMixin);
-Database:RegisterItemType("spell", ItemMixin); -- Is just used to track with rewards spells are used
+Database:RegisterItemType("spell", ItemMixin); 
 Database:RegisterItemType("area", AreaItemMixin);
 Database:RegisterItemType("chromietime", ChromieTimeItemMixin);
 Database:RegisterItemType("adventurejournal", AdventureJournalItemMixin);

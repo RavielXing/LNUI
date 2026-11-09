@@ -404,7 +404,7 @@ Database:AddChain(Chain.AzerothianArchives, {
     },
 })
 Database:AddChain(Chain.Embed01, {
-    name = { -- Technoscrying 101
+    name = { 
         type = "quest",
         id = 77231,
     },
@@ -491,7 +491,7 @@ Database:AddChain(Chain.Embed01, {
     },
 })
 Database:AddChain(Chain.Embed02, {
-    name = { -- Excavation 101
+    name = { 
         type = "quest",
         id = 77267,
     },
@@ -579,7 +579,7 @@ Database:AddChain(Chain.Embed02, {
     },
 })
 Database:AddChain(Chain.Embed03, {
-    name = { -- Excavation: Gaze of Neltharion
+    name = { 
         type = "quest",
         id = 77486,
     },
@@ -643,7 +643,7 @@ Database:AddChain(Chain.Embed03, {
     },
 })
 Database:AddChain(Chain.Embed04, {
-    name = { -- Excavation: Winglord's Perch
+    name = { 
         type = "quest",
         id = 77487,
     },
@@ -707,7 +707,7 @@ Database:AddChain(Chain.Embed04, {
     },
 })
 Database:AddChain(Chain.Embed05, {
-    name = { -- Technoscrying: Dragonskull Island
+    name = { 
         type = "quest",
         id = 77483,
     },
@@ -770,7 +770,7 @@ Database:AddChain(Chain.Embed05, {
     },
 })
 Database:AddChain(Chain.Embed06, {
-    name = { -- Technoscrying: Igira's Watch
+    name = { 
         type = "quest",
         id = 77484,
     },

@@ -58,13 +58,6 @@ function MirrorTimerModule:UpdateTimers()
     end
 end
 
----@param event string
----@param timerName string
----@param value number
----@param maxValue number
----@param scale number
----@param paused number
----@param timerLabel string
 function MirrorTimerModule:MIRROR_TIMER_START(event, timerName, value, maxValue, scale, paused, timerLabel)
     for _, bar in ipairs(self.bars) do
         if bar:Start(timerName, value, maxValue, scale, paused, timerLabel) then
@@ -73,8 +66,6 @@ function MirrorTimerModule:MIRROR_TIMER_START(event, timerName, value, maxValue,
     end
 end
 
----@param timerName string
----@param paused number
 function MirrorTimerModule:MIRROR_TIMER_PAUSE(event, timerName, paused)
     for _, bar in ipairs(self.bars) do
         if bar:Pause(timerName, paused) then
@@ -83,7 +74,6 @@ function MirrorTimerModule:MIRROR_TIMER_PAUSE(event, timerName, paused)
     end
 end
 
----@param timerName string
 function MirrorTimerModule:MIRROR_TIMER_STOP(event, timerName)
     for _, bar in ipairs(self.bars) do
         if bar:Stop(timerName) then

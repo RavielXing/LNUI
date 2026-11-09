@@ -1,22 +1,12 @@
 local _, Cell = ...
 local L = Cell.L
----@type CellFuncs
 local F = Cell.funcs
----@class CellIndicatorFuncs
 local I = Cell.iFuncs
----@type PixelPerfectFuncs
 local P = Cell.pixelPerfectFuncs
 
--- NOTE (Midnight 12.0.0+): Health text formatting with arithmetic on health/maxHealth
--- is guarded for secret values in Indicators/Built-in.lua (HealthText_SetValue).
--- All other numeric display in this file uses SetText/SetFormattedText which accept secrets.
 
 local LCG = Cell.MiliUIGlow
 
--- Midnight 12.0.0+: helper for stack text display (most common pattern)
--- Secret stack counts are passed through directly; SetText is C-level and
--- renders secret values safely. We cannot test == 0/1, so secret stacks
--- always display (may show "1" for single-stack auras, which is acceptable).
 local function _StackText(count)
     if not F.IsValueNonSecret(count) then return count end
     count = count or 0
@@ -27,33 +17,8 @@ CELL_BORDER_SIZE = 1
 CELL_BORDER_COLOR = {0, 0, 0, 1}
 CELL_COOLDOWN_STYLE = "VERTICAL"
 
--------------------------------------------------
--- cooldown animation style (per indicator)
--------------------------------------------------
--- "border"   the DEFAULT and what Cell has always drawn: the coloured ring counts
---            down. Two layers -- a static coloured ring, and a black sweep over it
---            with the icon on top -- so the sweep is only ever visible on the border
---            and the middle of the icon never darkens.
--- "clock"    the sweep itself, over the ICON, the way Blizzard's own spell cooldown
---            looks. Same widget as "border", just moved above the icon.
--- "vertical" a dark mask falling from the top down over the icon -- the look
---            CELL_COOLDOWN_STYLE = "VERTICAL" used to give globally, now a
---            per-indicator choice that also works on the container path.
--- "none"     no animation; the ring/border stays static.
---
--- Layouts saved before this option carry the old showAnimation boolean instead.
--- Absent counts as ON, which is what those layouts were already doing -- and "on" for
--- them meant the border countdown, so that is the fallback.
 local ANIMATION_STYLES = {border = true, clock = true, vertical = true, none = true}
 
--------------------------------------------------
--- icon ring colour (per indicator)
--------------------------------------------------
--- layout key "borderColor":
---   absent / {"type", ...}         the ring follows the aura: dispel school, debuff red,
---                                  buff green (AuraDisplay.StyleButton's three-way rule)
---   {"custom", {r, g, b, a}}       one fixed colour for every aura, school ignored
--- Returns the fixed colour table, or nil when the ring follows the aura.
 function I.GetFixedBorderColor(borderColor)
     if type(borderColor) == "table" and borderColor[1] == "custom"
         and type(borderColor[2]) == "table" and type(borderColor[2][1]) == "number" then
@@ -61,8 +26,6 @@ function I.GetFixedBorderColor(borderColor)
     end
 end
 
--- "border" countdown is a BLACK sweep eating the coloured ring, so a dark fixed ring leaves
--- nothing to see. The settings panel greys that style out when this says false.
 local BORDER_COUNTDOWN_MIN_BRIGHTNESS = 0.25
 function I.IsBorderCountdownUsable(borderColor)
     local c = I.GetFixedBorderColor(borderColor)
@@ -77,22 +40,13 @@ function I.ResolveAnimationStyle(t)
     return "border"
 end
 
--- Widgets accept both the new string and the old boolean: ShowAnimation is still
--- called with a boolean from QuickAssist, which has no per-indicator style of its own.
--- ⚠ A boolean only turns the animation ON or OFF -- it must never pick a style, or
--- QuickAssist (whose BarIcons default to the global CELL_COOLDOWN_STYLE) would silently
--- flip to the other look the first time its options were applied.
 function I.NormalizeAnimationStyle(style, current)
     if ANIMATION_STYLES[style] then return style end
     if style == false then return "none" end
-    -- true / nil
     if ANIMATION_STYLES[current] and current ~= "none" then return current end
     return "border"
 end
 
--- 12.1: an engine-provided DurationObject drives a StatusBar without the addon ever
--- reading the remaining time. ElapsedTime + SetReverseFill(true) on a VERTICAL bar
--- is the mask falling downward. See .claude/notes/wow-121-duration-objects.md.
 local ELAPSED_TIMER_DIR = Enum and Enum.StatusBarTimerDirection and Enum.StatusBarTimerDirection.ElapsedTime
 
 local function VerticalMask_OnUpdate(self)
@@ -106,7 +60,6 @@ local function VerticalMask_OnUpdate(self)
     self:SetValue(elapsed)
 end
 
--- plaintext start/duration (preview, and any non-secret in-game update)
 local function VerticalMask_Arm(bar, start, duration)
     if not bar then return end
     bar._start, bar._duration = start, duration
@@ -116,7 +69,6 @@ local function VerticalMask_Arm(bar, start, duration)
     bar:Show()
 end
 
--- secret-safe path: hand the engine's own duration object over and never read it back
 local function VerticalMask_ArmFromDuration(bar, durObj)
     if not (bar and durObj and bar.SetTimerDuration and ELAPSED_TIMER_DIR) then return false end
     bar:SetScript("OnUpdate", nil)
@@ -133,13 +85,8 @@ local function VerticalMask_Clear(bar)
     bar:Hide()
 end
 
---! ⚠ forward declaration. BorderIcon_SetCooldown / _SetCooldownFromAura are defined
---! ABOVE the body of this function, and a `local function` declared below its call site
---! resolves to a nil GLOBAL there -- no error until it actually runs.
 local BorderIcon_ApplySweep
 
--- A dark mask that covers `region` and fills from the top down. Used by BorderIcon;
--- AuraDisplay builds its own (Blizzard drives that one through SetDurationBar).
 local function CreateVerticalMask(parent, region, frameLevel)
     local bar = CreateFrame("StatusBar", nil, parent)
     bar:Hide()
@@ -154,9 +101,6 @@ local function CreateVerticalMask(parent, region, frameLevel)
     return bar
 end
 
--------------------------------------------------
--- SetFont
--------------------------------------------------
 function I.JustifyText(text, point)
     if strfind(point, "LEFT$") then
         text:SetJustifyH("LEFT")
@@ -211,18 +155,11 @@ function I.SetFont(fs, anchorTo, font, size, outline, shadow, anchor, xOffset, y
     end
 end
 
--------------------------------------------------
--- Shared
--------------------------------------------------
--- Apply font settings to Blizzard's CooldownFrame countdown text (Midnight)
--- Only applies to CooldownFrame cooldowns (BorderIcon), not StatusBar (BarIcon)
 local function ApplyCountdownFont(frame, font2)
     if not frame.cooldown then return end
     if not frame.cooldown.GetCountdownFontString then return end
     local cdText = frame.cooldown:GetCountdownFontString()
     if not cdText then return end
-    -- Re-parent above the icon (and above the vertical mask when there is one) so the
-    -- number renders on top, and center it on the icon
     local host = frame.textFrame or frame.iconFrame
     if host and cdText:GetParent() ~= host then
         cdText:SetParent(host)
@@ -243,11 +180,6 @@ local function ApplyCountdownFont(frame, font2)
     end
 end
 
--- fix from MiliUI: the CooldownFrame countdown (Midnight) uses the same formatter as the aura
--- containers, so both paths read the same ("1:59" / "3m" per the time format setting) instead of
--- Blizzard's abbreviation. Called on every SetCooldown; the formatter is cached per setting, so
--- a time format change lands on the next SetCooldown. No API / no formatter -> Blizzard's own
--- text (SetCountdownAbbrevThreshold) stays.
 local function ApplyCountdownFormat(frame)
     local cd = frame.cooldown
     if not (cd and cd.SetCountdownFormatter and Cell.AuraContainerCore) then return end
@@ -260,9 +192,7 @@ end
 local function Shared_SetFont(frame, font1, font2)
     I.SetFont(frame.stack, frame, unpack(font1))
     I.SetFont(frame.duration, frame, unpack(font2))
-    -- Store duration font config for Midnight countdown text on CooldownFrame
     frame._durationFont = font2
-    -- Live-update countdown FontString if it exists; reset cache flag
     if Cell.isMidnight then
         frame._countdownFontApplied = false
         ApplyCountdownFont(frame, font2)
@@ -279,9 +209,6 @@ local function Shared_ShowDuration(frame, show)
     frame.duration:SetShown(show)
 end
 
--------------------------------------------------
--- VerticalCooldown
--------------------------------------------------
 local function ReCalcTexCoord(self, width, height)
     local texCoord = F.GetTexCoord(width, height)
     self.icon:SetTexCoord(unpack(texCoord))
@@ -293,16 +220,12 @@ end
 local function VerticalCooldown_OnUpdate(self, elapsed)
     self.elapsed = (self.elapsed or 0) + elapsed
     if self.elapsed >= 0.1 then
-        -- Track value in Lua variable instead of GetValue() — avoids permanent
-        -- taint from secret SetValue() calls (12.0+). GetValue() returns tainted
-        -- forever once any secret value is passed to SetValue/SetMinMaxValues.
         self._currentValue = (self._currentValue or 0) + self.elapsed
         self:SetValue(self._currentValue)
         self.elapsed = 0
     end
 end
 
--- for LCG.ButtonGlow_Start
 local function VerticalCooldown_GetCooldownDuration()
     return 0
 end
@@ -318,7 +241,7 @@ local function VerticalCooldown_ShowCooldown(self, start, duration, _, icon, deb
         self.icon:SetTexture(icon)
     end
 
-    self.elapsed = 0.1 -- update immediately
+    self.elapsed = 0.1 
     self:SetMinMaxValues(0, duration)
     self._currentValue = GetTime() - start
     self:SetValue(self._currentValue)
@@ -357,7 +280,6 @@ local function Shared_CreateCooldown_Vertical(frame)
 
     local icon = cooldown:CreateTexture(nil, "ARTWORK")
     cooldown.icon = icon
-    -- icon:SetTexCoord(0.12, 0.88, 0.12, 0.88)
     icon:SetDesaturated(true)
     icon:SetAllPoints(frame.icon)
     icon:SetVertexColor(0.5, 0.5, 0.5, 1)
@@ -390,9 +312,6 @@ local function Shared_CreateCooldown_Vertical_NoIcon(frame)
     spark:SetPoint("TOPRIGHT", texture, "BOTTOMRIGHT")
 end
 
--------------------------------------------------
--- ClockCooldown
--------------------------------------------------
 local function Shared_CreateCooldown_Clock(frame)
     local cooldown = CreateFrame("Cooldown", nil, frame)
     frame.cooldown = cooldown
@@ -404,20 +323,13 @@ local function Shared_CreateCooldown_Clock(frame)
     cooldown:SetDrawEdge(false)
     cooldown:SetSwipeTexture(Cell.vars.whiteTexture)
     cooldown:SetSwipeColor(0, 0, 0, 0.77)
-    -- cooldown:SetEdgeTexture([[Interface\Cooldown\UI-HUD-ActionBar-SecondaryCooldown]])
 
-    -- cooldown text
     cooldown:SetHideCountdownNumbers(true)
-    -- disable omnicc
     cooldown.noCooldownCount = true
-    -- prevent some dirty addons from adding cooldown text
     cooldown.ShowCooldown = cooldown.SetCooldown
     cooldown.SetCooldown = nil
 end
 
--------------------------------------------------
--- SetCooldownStyle
--------------------------------------------------
 local function Shared_SetCooldownStyle(frame, style, noIcon)
     if frame.style == style then return end
 
@@ -439,24 +351,13 @@ local function Shared_SetCooldownStyle(frame, style, noIcon)
     end
 end
 
---------------------------------------------------
--- glow
---------------------------------------------------
----@type function
 local ButtonGlow_Start = LCG.ButtonGlow_Start
----@type function
 local ButtonGlow_Stop = LCG.ButtonGlow_Stop
----@type function
 local PixelGlow_Start = LCG.PixelGlow_Start
----@type function
 local PixelGlow_Stop = LCG.PixelGlow_Stop
----@type function
 local AutoCastGlow_Start = LCG.AutoCastGlow_Start
----@type function
 local AutoCastGlow_Stop = LCG.AutoCastGlow_Stop
----@type function
 local ProcGlow_Start = LCG.ProcGlow_Start
----@type function
 local ProcGlow_Stop = LCG.ProcGlow_Stop
 
 local StartGlow = {
@@ -485,7 +386,7 @@ local StopGlow = {
     ["proc"] = ProcGlow_Stop,
 }
 
-local GlowLitNow -- glow timing, defined below
+local GlowLitNow 
 
 local function Shared_SetupGlow(frame, glowOptions)
     frame.glowType = glowOptions[1]
@@ -517,8 +418,6 @@ local function Shared_SetupGlow(frame, glowOptions)
     end
 
     if frame.glowType ~= "None" then
-        -- timed glows (buff rect / block): see GlowLitNow -- a windowed one is left to the
-        -- OnUpdate (Shared_SetGlowWindow), "none" never starts
         if GlowLitNow(frame) then
             frame:StartGlow()
         end
@@ -533,45 +432,24 @@ local function Shared_SetupGlow(frame, glowOptions)
     end
 end
 
--- Glow timing (every indicator with a 發光 section: icon / icons / bar / bars / rect / block /
--- blocks and the built-in cooldown rows -- frame.glowTiming stays nil on everything else,
--- e.g. the glow indicator, which means "lit while the indicator is up", as it always was):
---   "none"     = never lit
---   "aura"     = lit while the indicator is up
---   "pandemic" = lit only inside the Pandemic window
--- On the container path the ENGINE decides the window (AuraDisplay StyleGlow,
--- AddPandemicRegion); here -- options preview and manual fallback -- "the last 30%" stands
--- in for it, same as the Pandemic colour band, and independent of whether that colour is on.
--- (The options page only offers "pandemic" to container-path indicators; a manual-path one
--- that still receives it gets the same 30% stand-in rather than an error.)
--- The options PREVIEW (frame._isPreview, set by the Indicators page): "aura" is lit the
--- whole time, as in game; "pandemic" blinks 2s lit / 2s dark instead of waiting for the
--- window, so the player sees the picked glow right away and keeps seeing it.
 local function GlowWindowed(frame)
     return frame.glowTiming == "pandemic"
 end
 
--- the preview flag lives on whatever frame the Indicators page ran SetOnUpdate on: the
--- indicator itself, or -- for the row types (icons / bars / blocks) -- possibly only the row.
--- Manual path only: GetParent() is our own frame here, never an engine button.
 local function IsPreview(frame)
     if frame._isPreview then return true end
     local parent = frame:GetParent()
     return parent and parent._isPreview == true or false
 end
 
--- whether the glow should be showing right now (forward-declared above SetupGlow)
 GlowLitNow = function(frame)
     if frame.glowTiming == "none" then return false end
     if GlowWindowed(frame) then return frame._glowWindow == true end
     return true
 end
 
--- "inside the glow window" from the running countdown; callers only ask when GlowWindowed
 local function GlowWindowNow(frame)
     if IsPreview(frame) then
-        -- 2s lit / 2s dark from the start of the preview cycle: lit first, so a type change
-        -- (which restarts the cycle) shows the new glow immediately
         return ((frame._duration - frame._remain) % 4) < 2
     end
     return frame._remain <= frame._duration * 0.3
@@ -585,7 +463,6 @@ local function Shared_SetGlowWindow(frame, now)
     if now then frame:StartGlow() else frame:StopGlow() end
 end
 
--- the OnUpdate hook: re-decide the window, only for windowed glows
 local function Shared_UpdateGlowWindow(frame)
     if GlowWindowed(frame) then
         Shared_SetGlowWindow(frame, GlowWindowNow(frame))
@@ -603,13 +480,10 @@ local function Shared_SetGlowTiming(frame, timing)
     end
 end
 
--- a hidden indicator is out of its window; the next SetCooldown's tick re-decides
 local function Shared_GlowWindowOnHide(frame)
     Shared_SetGlowWindow(frame, false)
 end
 
--- a new countdown: no window yet (the options preview restarts its blink from lit, see
--- GlowWindowNow); the caller's OnUpdate re-decides on its first tick
 local function Shared_ResetGlowWindow(frame)
     if IsPreview(frame) then frame._glowWindow = nil end
 end
@@ -620,9 +494,6 @@ function I.Glow_SetupForChildren(parent, glowOptions)
     end
 end
 
--- row types (icons / bars / blocks, the built-in cooldown rows): the timing goes to every
--- child that has one. A container-backed row has no children left (DiscardFallbackIcons),
--- and the container reads glowTiming through ConfigureContainer instead.
 function I.Glow_SetTimingForChildren(parent, timing)
     for _, child in ipairs(parent) do
         if child.SetGlowTiming then
@@ -631,14 +502,9 @@ function I.Glow_SetTimingForChildren(parent, timing)
     end
 end
 
--------------------------------------------------
--- Icon_OnUpdate
--------------------------------------------------
 local function Icon_OnUpdate(frame, elapsed)
     frame._remain = frame._duration - (GetTime() - frame._start)
     if frame._remain < 0 then frame._remain = 0 end
-    -- glow timing (BarIcon): ahead of the threshold early-out, which would skip it for
-    -- as long as the countdown text is hidden
     Shared_UpdateGlowWindow(frame)
 
     if frame._remain > frame._threshold then
@@ -649,7 +515,6 @@ local function Icon_OnUpdate(frame, elapsed)
     frame._elapsed = frame._elapsed + elapsed
     if frame._elapsed >= 0.1 then
         frame._elapsed = 0
-        -- color
         if Cell.vars.iconDurationColors then
             if frame._remain < Cell.vars.iconDurationColors[3][4] then
                 frame.duration:SetTextColor(Cell.vars.iconDurationColors[3][1], Cell.vars.iconDurationColors[3][2], Cell.vars.iconDurationColors[3][3])
@@ -663,7 +528,6 @@ local function Icon_OnUpdate(frame, elapsed)
         end
     end
 
-    -- format
     if frame._remain > 60 then
         frame.duration:SetFormattedText("%dm", frame._remain / 60)
     else
@@ -691,7 +555,6 @@ local function Icon_OnUpdate_ElapsedTime(frame, elapsed)
     frame._elapsed = frame._elapsed + elapsed
     if frame._elapsed >= 0.1 then
         frame._elapsed = 0
-        -- color
         if Cell.vars.iconDurationColors then
             if frame._remain < Cell.vars.iconDurationColors[3][4] then
                 frame.duration:SetTextColor(Cell.vars.iconDurationColors[3][1], Cell.vars.iconDurationColors[3][2], Cell.vars.iconDurationColors[3][3])
@@ -705,7 +568,6 @@ local function Icon_OnUpdate_ElapsedTime(frame, elapsed)
         end
     end
 
-    -- format
     frame._elapsedTime = GetTime() - frame._start
     if frame._elapsedTime > frame._duration then frame._elapsedTime = frame._duration end
 
@@ -716,18 +578,10 @@ local function Icon_OnUpdate_ElapsedTime(frame, elapsed)
     end
 end
 
--------------------------------------------------
--- Midnight 12.0.0+: C-level cooldown display via DurationObject
--- These methods use GetAuraDuration → DurationObject → SetCooldownFromDurationObject
--- (BorderIcon) or EvaluateElapsedPercent (BarIcon). No Lua arithmetic on secret values.
--- APIs return nil for expired/invalid auras (no pcall needed).
--------------------------------------------------
 local _GetAuraDuration = C_UnitAuras and C_UnitAuras.GetAuraDuration
 local _GetAuraAppDisplayCount = C_UnitAuras and C_UnitAuras.GetAuraApplicationDisplayCount
 
--- BorderIcon: SetCooldownFromAura — drives CooldownFrame with DurationObject
 local function BorderIcon_SetCooldownFromAura(frame, unit, auraInstanceID, texture, refreshing)
-    -- Icon and stack
     frame.icon:SetTexture(texture)
     if _GetAuraAppDisplayCount then
         local displayCount = _GetAuraAppDisplayCount(unit, auraInstanceID)
@@ -736,9 +590,6 @@ local function BorderIcon_SetCooldownFromAura(frame, unit, auraInstanceID, textu
         frame.stack:SetText("")
     end
 
-    -- Cooldown swipe via DurationObject
-    -- Swipe color defaults to black; UnitButton.lua overrides border/swipe color
-    -- for dispel types via bracket curves after this call.
     local durObj = _GetAuraDuration and _GetAuraDuration(unit, auraInstanceID)
     if durObj and frame.cooldown and frame.cooldown._SetCooldown
         and frame.cooldown.SetCooldownFromDurationObject then
@@ -747,13 +598,11 @@ local function BorderIcon_SetCooldownFromAura(frame, unit, auraInstanceID, textu
         frame.cooldown:SetReverse(true)
         BorderIcon_ApplySweep(frame, style)
         frame.cooldown:SetCooldownFromDurationObject(durObj, true)
-        -- Apply font settings once (cached via _countdownFontApplied flag)
         if not frame._countdownFontApplied then
             ApplyCountdownFont(frame, frame._durationFont)
             frame._countdownFontApplied = true
         end
         ApplyCountdownFormat(frame)
-        -- Keep border visible as base color (caller sets color); black swipe fills over it
         frame.cooldown:Show()
         if style == "vertical" then
             VerticalMask_ArmFromDuration(frame.vMask, durObj)
@@ -761,7 +610,6 @@ local function BorderIcon_SetCooldownFromAura(frame, unit, auraInstanceID, textu
             VerticalMask_Clear(frame.vMask)
         end
     else
-        -- No cooldown animation — show static border
         frame.border:Show()
         local fixed = frame.fixedBorderColor
         if fixed then
@@ -773,7 +621,6 @@ local function BorderIcon_SetCooldownFromAura(frame, unit, auraInstanceID, textu
         VerticalMask_Clear(frame.vMask)
     end
 
-    -- Duration text hidden on Midnight (SetFormattedText produces invisible output with secrets)
     frame.duration:Hide()
     frame:SetScript("OnUpdate", nil)
     frame:Show()
@@ -783,11 +630,6 @@ local function BorderIcon_SetCooldownFromAura(frame, unit, auraInstanceID, textu
     end
 end
 
--- BarIcon: SetCooldownFromAura — CooldownFrame overlay for clock-swipe animation.
--- DurationObject:EvaluateElapsedPercent/EvaluateRemainingPercent both error in tainted
--- combat contexts, so StatusBar can't be driven by DurationObject directly.
--- NOTE: Built-in indicators (debuffs, defensives, externals) use BorderIcon on Midnight.
--- This BarIcon path remains for user-created custom indicators that use BarIcon.
 local function BarIcon_SetCooldownFromAura(frame, unit, auraInstanceID, texture, refreshing)
     frame.icon:SetTexture(texture)
     if _GetAuraAppDisplayCount then
@@ -837,9 +679,6 @@ local function BarIcon_SetCooldownFromAura(frame, unit, auraInstanceID, texture,
     end
 end
 
--------------------------------------------------
--- CreateAura_BorderIcon
--------------------------------------------------
 local function BorderIcon_SetCooldown(frame, start, duration, debuffType, texture, count, refreshing, useElapsedTime)
     local r, g, b
     if frame.fixedBorderColor then
@@ -865,12 +704,6 @@ local function BorderIcon_SetCooldown(frame, start, duration, debuffType, textur
         frame._elapsedTime = nil
     else
         local style = frame.animationStyle or "border"
-        -- ⚠ The COLOUR lives on the static ring and the sweep is the black that eats
-        -- it -- not the other way round. This used to paint a coloured sweep over a
-        -- hidden border, which disagreed with BOTH the secret path in this same file
-        -- (SetCooldownFromAura) and the AuraContainer path that actually renders these
-        -- indicators in game (AuraDisplay.StyleButton). The preview looked inverted
-        -- against the frames it was previewing.
         frame.border:Show()
         frame.border:SetColorTexture(r, g, b)
         frame.cooldown:SetDrawSwipe(true)
@@ -891,12 +724,6 @@ local function BorderIcon_SetCooldown(frame, start, duration, debuffType, textur
         end
 
         if Cell.isMidnight then
-            -- Midnight: the countdown is rendered by Blizzard's built-in cooldown numbers
-            -- (toggled via SetHideCountdownNumbers in BorderIcon_ShowDuration). Cell's own
-            -- duration FontString + OnUpdate MUST stay off here, otherwise both render and
-            -- overlap -- e.g. Blizzard "29分" (localized, rounds up) on top of Cell's "28m"
-            -- (literal "m", truncated). This keeps the non-secret SetCooldown path consistent
-            -- with the secret SetCooldownFromAura path, which already shows only Blizzard's.
             frame.duration:Hide()
             frame:SetScript("OnUpdate", nil)
             frame._start = nil
@@ -913,7 +740,7 @@ local function BorderIcon_SetCooldown(frame, start, duration, debuffType, textur
                     frame._threshold = duration
                 elseif frame.showDuration >= 1 then
                     frame._threshold = frame.showDuration
-                else -- < 1
+                else 
                     frame._threshold = frame.showDuration * duration
                 end
                 frame.duration:Show()
@@ -922,7 +749,7 @@ local function BorderIcon_SetCooldown(frame, start, duration, debuffType, textur
             if frame.showDuration then
                 frame._start = start
                 frame._duration = duration
-                frame._elapsed = 0.1 -- update immediately
+                frame._elapsed = 0.1 
                 frame:SetScript("OnUpdate", useElapsedTime and Icon_OnUpdate_ElapsedTime or Icon_OnUpdate)
             end
         end
@@ -943,13 +770,6 @@ local function BorderIcon_SetBorder(frame, thickness)
     P.Point(frame.iconFrame, "BOTTOMRIGHT", frame, "BOTTOMRIGHT", -thickness, thickness)
 end
 
--- Fixed layering, re-asserted on every pass because SetFrameLevel stores an ABSOLUTE
--- number and the indicator's own level moves with its frameLevel setting:
---   L+1  the sweep, for "border" (under the icon -> only the ring shows it)
---   L+2  the icon
---   L+3  the vertical mask
---   L+4  the sweep, for "clock" (over the icon -> the sweep IS what you see)
---   L+5  stack / countdown text, always on top of both animations
 function BorderIcon_ApplySweep(frame, style)
     local base = frame:GetFrameLevel()
 
@@ -964,21 +784,14 @@ function BorderIcon_ApplySweep(frame, style)
     if style == "clock" then
         cd:SetAllPoints(frame.iconFrame)
         cd:SetFrameLevel(base + 4)
-        -- not opaque: the whole point of this style is watching the icon behind it
         cd:SetSwipeColor(0, 0, 0, 0.77)
     else
         cd:SetAllPoints(frame)
         cd:SetFrameLevel(base + 1)
-        --! "border" eats the coloured ring outright. For the other styles the swipe is
-        --! made INVISIBLE rather than switched off -- the Cooldown still has to run,
-        --! because it is what draws Blizzard's countdown numbers and what the previews
-        --! loop on through OnCooldownDone.
         cd:SetSwipeColor(0, 0, 0, style == "border" and 1 or 0)
     end
 end
 
--- ⚠ used to be a no-op, which is why the animation option had no effect on the
--- preview button (the preview is the only place BorderIcon carries a pool).
 local function BorderIcon_ShowAnimation(frame, style)
     frame.animationStyle = I.NormalizeAnimationStyle(style, frame.animationStyle or "border")
     if frame.animationStyle ~= "vertical" then
@@ -987,8 +800,6 @@ local function BorderIcon_ShowAnimation(frame, style)
     BorderIcon_ApplySweep(frame, frame.animationStyle)
 end
 
--- value = the layout's "borderColor" entry (see I.GetFixedBorderColor). Takes effect on the
--- next SetCooldown, which is where the ring gets painted.
 local function Icon_SetBorderColor(frame, borderColor)
     frame.fixedBorderColor = I.GetFixedBorderColor(borderColor)
 end
@@ -996,12 +807,9 @@ end
 local function BorderIcon_ShowDuration(frame, show)
     frame.showDuration = show
     if Cell.isMidnight and frame.cooldown and frame.cooldown.SetHideCountdownNumbers then
-        -- Midnight: Cell's duration text is always hidden (produces invisible output
-        -- with secrets). Only toggle Blizzard's built-in countdown.
         frame.duration:Hide()
         frame.cooldown:SetHideCountdownNumbers(not show)
     else
-        -- Pre-Midnight: use Cell's own duration text
         if show then
             frame.duration:Show()
         else
@@ -1022,7 +830,6 @@ end
 function I.CreateAura_BorderIcon(name, parent, borderSize)
     local frame = CreateFrame("Frame", name, parent, "BackdropTemplate")
     frame:Hide()
-    -- frame:SetSize(11, 11)
     frame:SetBackdrop({bgFile = Cell.vars.whiteTexture})
     frame:SetBackdropColor(0, 0, 0, 0.85)
 
@@ -1037,13 +844,10 @@ function I.CreateAura_BorderIcon(name, parent, borderSize)
     cooldown:SetSwipeTexture(Cell.vars.whiteTexture)
     cooldown:SetSwipeColor(1, 1, 1)
     cooldown:SetHideCountdownNumbers(true)
-    -- Midnight: set abbreviation threshold once at creation (shows "1m" above 60s)
     if Cell.isMidnight and cooldown.SetCountdownAbbrevThreshold then
         cooldown:SetCountdownAbbrevThreshold(60)
     end
-    -- disable omnicc
     cooldown.noCooldownCount = true
-    -- prevent some addons from adding cooldown text
     cooldown._SetCooldown = cooldown.SetCooldown
     cooldown.SetCooldown = nil
 
@@ -1051,21 +855,15 @@ function I.CreateAura_BorderIcon(name, parent, borderSize)
     frame.iconFrame = iconFrame
     P.Point(iconFrame, "TOPLEFT", frame, "TOPLEFT", borderSize, -borderSize)
     P.Point(iconFrame, "BOTTOMRIGHT", frame, "BOTTOMRIGHT", -borderSize, borderSize)
-    iconFrame:SetFrameLevel(frame:GetFrameLevel() + 2) -- see BorderIcon_ApplySweep
+    iconFrame:SetFrameLevel(frame:GetFrameLevel() + 2) 
 
     local icon = iconFrame:CreateTexture(name.."Icon", "ARTWORK")
     frame.icon = icon
     icon:SetTexCoord(0.12, 0.88, 0.12, 0.88)
     icon:SetAllPoints(iconFrame)
 
-    -- "vertical" animation: covers the ICON, not the ring, so the dispel colour on
-    -- the ring stays readable while the mask falls. Above iconFrame or the icon
-    -- texture would cover it (a child frame always draws over the parent's layers).
     frame.vMask = CreateVerticalMask(frame, iconFrame, frame:GetFrameLevel() + 3)
 
-    -- ⚠ Text goes ABOVE both animations, for the same reason: on the container path the
-    -- countdown and stack sit at base+6/+7 while the mask is at base+3, so if these
-    -- stayed on iconFrame the preview would dim its own numbers and in-game would not.
     local textFrame = CreateFrame("Frame", nil, frame)
     frame.textFrame = textFrame
     textFrame:SetAllPoints(iconFrame)
@@ -1094,8 +892,6 @@ function I.CreateAura_BorderIcon(name, parent, borderSize)
     frame.ShowDuration = BorderIcon_ShowDuration
     frame.ShowAnimation = BorderIcon_ShowAnimation
     frame.SetBorderColor = Icon_SetBorderColor
-    -- BarIcon-compatible methods (no-ops for BorderIcon, needed when used as
-    -- cooldown indicator child frames which call these on all children)
     frame.ShowStack = function() end
     frame.SetupGlow = function() end
     frame.SetGlowTiming = function() end
@@ -1104,11 +900,6 @@ function I.CreateAura_BorderIcon(name, parent, borderSize)
     return frame
 end
 
--------------------------------------------------
--- CreateAura_BarIcon
--------------------------------------------------
--- a windowed glow with the countdown text off: Icon_OnUpdate is not running, so this keeps
--- the window ticking on its own (the glow window only -- no text)
 local function BarIcon_OnUpdate_Glow(frame)
     frame._remain = frame._duration - (GetTime() - frame._start)
     if frame._remain < 0 then frame._remain = 0 end
@@ -1117,7 +908,7 @@ end
 
 local function BarIcon_SetCooldown(frame, start, duration, debuffType, texture, count, refreshing)
     if duration == 0 then
-        Shared_SetGlowWindow(frame, false) -- no duration, no window
+        Shared_SetGlowWindow(frame, false) 
         frame.cooldown:Hide()
         frame.duration:Hide()
         frame.stack:SetParent(frame)
@@ -1130,8 +921,6 @@ local function BarIcon_SetCooldown(frame, start, duration, debuffType, texture, 
     else
         if frame.showAnimation then
             frame.cooldown:ShowCooldown(start, duration, nil, texture, debuffType)
-            --! in "border" mode the sweep sits UNDER the icon frame, so hanging the text
-            --! off it would bury the numbers behind the icon
             local textHost = (frame.animationStyle == "border" and frame.iconFrame) or frame.cooldown
             frame.duration:SetParent(textHost)
             frame.stack:SetParent(textHost)
@@ -1148,7 +937,7 @@ local function BarIcon_SetCooldown(frame, start, duration, debuffType, texture, 
                 frame._threshold = duration
             elseif frame.showDuration >= 1 then
                 frame._threshold = frame.showDuration
-            else -- < 1
+            else 
                 frame._threshold = frame.showDuration * duration
             end
             frame.duration:Show()
@@ -1158,10 +947,9 @@ local function BarIcon_SetCooldown(frame, start, duration, debuffType, texture, 
             frame._start = start
             frame._duration = duration
             Shared_ResetGlowWindow(frame)
-            frame._elapsed = 0.1 -- update immediately
+            frame._elapsed = 0.1 
             frame:SetScript("OnUpdate", Icon_OnUpdate)
         elseif GlowWindowed(frame) then
-            -- no countdown text, but the glow window still needs a tick
             frame._start = start
             frame._duration = duration
             Shared_ResetGlowWindow(frame)
@@ -1186,27 +974,17 @@ local function BarIcon_SetCooldown(frame, start, duration, debuffType, texture, 
     end
 end
 
--- Accepts the new style string and the old boolean (QuickAssist still passes a
--- boolean). "vertical"/"clock" swap the whole cooldown widget through
--- Shared_SetCooldownStyle, which is the same switch CELL_COOLDOWN_STYLE used to do
--- globally -- it is now per indicator.
--- "border" needs the icon ABOVE the sweep, so that only the 1px backdrop border
--- animates. Created lazily and ONLY for that style: QuickAssist and the buff-tracker
--- BarIcons never ask for it, and moving their icon into a frame would put it above the
--- vertical mask (a child frame) and hide the mask completely.
 local function BarIcon_EnsureIconFrame(frame)
     if not frame.iconFrame then
         local f = CreateFrame("Frame", nil, frame)
         frame.iconFrame = f
         f:SetAllPoints(frame)
-        frame.icon:SetParent(f) -- its points anchor to `frame`, so they still resolve
+        frame.icon:SetParent(f) 
     end
     return frame.iconFrame
 end
 
 local function BarIcon_ShowAnimation(frame, style)
-    -- a BarIcon is built with the global CELL_COOLDOWN_STYLE, so that is what a bare
-    -- "on" means for this widget
     local current = frame.animationStyle
         or (frame.style == "CLOCK" and "clock" or "vertical")
     style = I.NormalizeAnimationStyle(style, current)
@@ -1221,7 +999,6 @@ local function BarIcon_ShowAnimation(frame, style)
     local base = frame:GetFrameLevel()
 
     if style == "vertical" then
-        -- the mask belongs OVER the icon
         if frame.iconFrame then frame.iconFrame:SetFrameLevel(base) end
         Shared_SetCooldownStyle(frame, "VERTICAL")
         frame.cooldown:SetFrameLevel(base + 1)
@@ -1229,20 +1006,15 @@ local function BarIcon_ShowAnimation(frame, style)
         return
     end
 
-    --! ⚠ Both remaining styles reuse the CLOCK widget, so Shared_SetCooldownStyle
-    --! early-returns when switching BETWEEN them -- every difference has to be re-applied
-    --! here by hand, or "clock" would keep the border geometry it inherited.
-    --! P.ClearPoints, not ClearAllPoints: it also empties frame.points, so a later
-    --! P.Repoint (UpdatePixelPerfect) cannot drag the widget back to its creation anchors.
     Shared_SetCooldownStyle(frame, "CLOCK")
     P.ClearPoints(frame.cooldown)
     frame.cooldown:SetFrameLevel(base + 1)
 
     if style == "border" then
-        frame.cooldown:SetAllPoints(frame) -- the backdrop border too, not just the icon
+        frame.cooldown:SetAllPoints(frame) 
         frame.cooldown:SetSwipeColor(0, 0, 0, 1)
         BarIcon_EnsureIconFrame(frame):SetFrameLevel(base + 2)
-    else -- clock: back to the inset sweep, over the icon
+    else 
         P.Point(frame.cooldown, "TOPLEFT", frame, CELL_BORDER_SIZE, -CELL_BORDER_SIZE)
         P.Point(frame.cooldown, "BOTTOMRIGHT", frame, -CELL_BORDER_SIZE, CELL_BORDER_SIZE)
         frame.cooldown:SetSwipeColor(0, 0, 0, 0.77)
@@ -1267,16 +1039,13 @@ end
 function I.CreateAura_BarIcon(name, parent)
     local frame = CreateFrame("Frame", name, parent, "BackdropTemplate")
     frame:Hide()
-    -- frame:SetSize(11, 11)
     frame:SetBackdrop({bgFile = Cell.vars.whiteTexture})
     frame:SetBackdropColor(0, 0, 0, 1)
 
     local icon = frame:CreateTexture(name and name.."Icon", "ARTWORK")
     frame.icon = icon
-    -- icon:SetTexCoord(0.12, 0.88, 0.12, 0.88)
     P.Point(icon, "TOPLEFT", frame, "TOPLEFT", CELL_BORDER_SIZE, -CELL_BORDER_SIZE)
     P.Point(icon, "BOTTOMRIGHT", frame, "BOTTOMRIGHT", -CELL_BORDER_SIZE, CELL_BORDER_SIZE)
-    -- icon:SetDrawLayer("ARTWORK", 1)
 
     frame.stack = frame:CreateFontString(nil, "OVERLAY", "CELL_FONT_STATUS")
     frame.duration = frame:CreateFontString(nil, "OVERLAY", "CELL_FONT_STATUS")
@@ -1308,34 +1077,18 @@ function I.CreateAura_BarIcon(name, parent)
     Shared_SetCooldownStyle(frame, CELL_COOLDOWN_STYLE)
 
     frame:SetScript("OnSizeChanged", ReCalcTexCoord)
-    -- set here, at creation, so later HookScript("OnHide") callers are unaffected (as rect)
     frame:SetScript("OnHide", Shared_GlowWindowOnHide)
 
-    -- frame:SetScript("OnEnter", function()
-        -- local f = frame
-        -- repeat
-        --     f = f:GetParent()
-        -- until f:IsObjectType("button")
-        -- f:GetScript("OnEnter")(f)
-    -- end)
 
     return frame
 end
 
--------------------------------------------------
--- CreateAura_Icons
--------------------------------------------------
 local function Icons_UpdateSize(icons, numAuras)
-    if not (icons.width and icons.orientation) then return end -- not init
+    if not (icons.width and icons.orientation) then return end 
 
-    -- ⚠ An AuraContainer-backed indicator has had its legacy icon pool thrown away by
-    -- I.DiscardFallbackIcons, which sets maxNum = 0 -- and Icons_SetNumPerLine clamps with
-    -- min(numPerLine, maxNum), so numPerLine lands on 0 too. There is no grid left to
-    -- measure, and the "lines" division below divides by it. Bail: every loop past this
-    -- point is `for i = 1, maxNum` and would do nothing anyway.
     if not icons.numPerLine or icons.numPerLine <= 0 then return end
 
-    if numAuras then -- call from I.CheckCustomIndicators or preview
+    if numAuras then 
         for i = numAuras + 1, icons.maxNum do
             icons[i]:Hide()
         end
@@ -1350,7 +1103,6 @@ local function Icons_UpdateSize(icons, numAuras)
         end
     end
 
-    -- set size
     local lines = ceil(numAuras / icons.numPerLine)
     numAuras = min(numAuras, icons.numPerLine)
 
@@ -1367,18 +1119,9 @@ local function Icons_SetNumPerLine(icons, numPerLine)
 
     if icons.orientation then
         icons:SetOrientation(icons.orientation)
-    -- else
-    --     icons:UpdateSize()
     end
 end
 
--- ⚠ Every legacy *_SetOrientation branches on these four strings with NO else, so an
--- unrecognised value leaves point1 nil and the next P.Point() throws
--- "Frame:SetPoint(): Usage:" -- the whole frame goes down instead of the layout degrading.
--- Reachable in practice: an indicator string imported from another Cell build, a layout saved
--- while an option existed that no longer does, or a hand-edited SavedVariables.
--- `default` exists because not every consumer supports all four (QuickAssist's bars are
--- vertical-only, so left-to-right would be just as nil-producing there).
 local VALID_ORIENTATIONS = {
     ["left-to-right"] = true, ["right-to-left"] = true,
     ["top-to-bottom"] = true, ["bottom-to-top"] = true,
@@ -1489,7 +1232,6 @@ local function Icons_SetSize(icons, width, height)
 
     for i = 1, icons.maxNum do
         icons[i]:SetSize(width, height)
-        --! width & height P.Scaled
         icons[i].width = nil
         icons[i].height = nil
     end
@@ -1589,9 +1331,6 @@ function I.CreateAura_Icons(name, parent, num)
     return icons
 end
 
--------------------------------------------------
--- CreateAura_Text
--------------------------------------------------
 local function Text_SetFont(frame, font, size, outline, shadow)
     font = F.GetFont(font)
 
@@ -1638,11 +1377,6 @@ local function Text_SetColors(frame, colors)
     frame.colors = colors
 end
 
--- The unified countdown-colour widget: {masterEnabled, base, {en,sec,col}, {en,sec,col}}.
--- Text indicators used to carry the legacy per-indicator `colors` table, but their settings
--- list only offers `durationColor` now -- so SetColors was never called, frame.colors stayed
--- nil, and Text_OnUpdateColor indexed it 10x a second. Normalise once here rather than at tick
--- rate; both threshold bands are in SECONDS (the legacy [2] band was a percentage).
 local function Text_SetDurationColors(frame, dc)
     frame.state = nil
     if type(dc) ~= "table" then
@@ -1650,7 +1384,7 @@ local function Text_SetDurationColors(frame, dc)
         return
     end
     local base = type(dc[2]) == "table" and dc[2] or {1, 1, 1, 1}
-    if not dc[1] then -- master off: flat base, no bands
+    if not dc[1] then 
         frame.durColors = {base = base}
         return
     end
@@ -1661,7 +1395,7 @@ local function Text_SetDurationColors(frame, dc)
             bands[#bands + 1] = {sec = tonumber(b[2]) or 0, col = b[3]}
         end
     end
-    table.sort(bands, function(x, y) return x.sec < y.sec end) -- tightest threshold wins
+    table.sort(bands, function(x, y) return x.sec < y.sec end) 
     frame.durColors = {base = base, bands = bands}
 end
 
@@ -1684,9 +1418,6 @@ local function Text_OnUpdateColor(frame)
         return
     end
 
-    -- Legacy `colors` shape, kept for layouts saved before the unified widget: [1] base,
-    -- [2] {en, PERCENT of duration, col}, [3] {en, seconds, col}. Nothing populates it for
-    -- text any more, so the nil check is what stops the spam if neither is configured.
     local c = frame.colors
     if not c then return end
     if c[3][1] and frame._remain <= c[3][2] then
@@ -1712,11 +1443,9 @@ local function Text_OnUpdateDuration(frame, elapsed)
     frame._elapsed = frame._elapsed + elapsed
     if frame._elapsed >= 0.1 then
         frame._elapsed = 0
-        -- color
         Text_OnUpdateColor(frame)
     end
 
-    -- format
     if frame._remain > 60 then
         frame.text:SetFormattedText(frame._count.."%dm", frame._remain/60)
     else
@@ -1738,19 +1467,15 @@ local function Text_OnUpdate(frame, elapsed)
         frame._elapsed = 0
 
         frame._remain = frame._duration - (GetTime() - frame._start)
-        -- update color
         Text_OnUpdateColor(frame)
     end
 end
 
 local circled = {"①","②","③","④","⑤","⑥","⑦","⑧","⑨","⑩","⑪","⑫","⑬","⑭","⑮","⑯","⑰","⑱","⑲","⑳","㉑","㉒","㉓","㉔","㉕","㉖","㉗","㉘","㉙","㉚","㉛","㉜","㉝","㉞","㉟","㊱","㊲","㊳","㊴","㊵","㊶","㊷","㊸","㊹","㊺","㊻","㊼","㊽","㊾","㊿"}
 local function Text_SetCooldown(frame, start, duration, debuffType, texture, count)
-    -- Secret stack count: can't compare or index circled[], pass directly to
-    -- SetText (C-level, renders secret values safely)
     local isSecretCount = not F.IsValueNonSecret(count)
 
     if duration == 0 then
-        -- always show stack
         if isSecretCount then
             frame.text:SetText(count)
         else
@@ -1772,7 +1497,6 @@ local function Text_SetCooldown(frame, start, duration, debuffType, texture, cou
 
         if frame.durationTbl[1] then
             if isSecretCount then
-                -- Can't concatenate secret with " "; skip stack prefix for duration text
                 frame._count = ""
             else
                 count = count or 0
@@ -1787,10 +1511,9 @@ local function Text_SetCooldown(frame, start, duration, debuffType, texture, cou
                 end
             end
 
-            frame._elapsed = 0.1 -- update immediately
+            frame._elapsed = 0.1 
             frame:SetScript("OnUpdate", Text_OnUpdateDuration)
         else
-            -- always show stack
             if isSecretCount then
                 frame.text:SetText(count)
             else
@@ -1803,7 +1526,7 @@ local function Text_SetCooldown(frame, start, duration, debuffType, texture, cou
                 end
             end
 
-            frame._elapsed = 0.1 -- update immediately
+            frame._elapsed = 0.1 
             frame:SetScript("OnUpdate", Text_OnUpdate)
         end
     end
@@ -1832,30 +1555,18 @@ function I.CreateAura_Text(name, parent)
     return frame
 end
 
--------------------------------------------------
--- CreateAura_Rect
--------------------------------------------------
 local function Rect_SetFont(frame, font1, font2)
     I.SetFont(frame.stack, frame, unpack(font1))
     I.SetFont(frame.duration, frame, unpack(font2))
 end
 
 local function Rect_OnUpdateColor(frame)
-    -- glow timing: the window stand-in (see GlowWindowNow), independent of the colour option
     Shared_UpdateGlowWindow(frame)
-    -- Bands, most urgent first: seconds band > Pandemic > percent band > normal.
-    -- A buff rect is drawn in game by an AuraContainer, where all three time-based layers are
-    -- ENGINE-driven (AuraDisplay: the two bands are |T fills bound with SetDurationText on
-    -- companion slots, Pandemic is AddPandemicRegion) and stack in this same order. This
-    -- function only runs for the options preview and for the manual fallback when no
-    -- container could be built -- and for debuff rects, which never left the manual path.
     if frame.colors[3][1] and frame._remain <= frame.colors[3][2] then
         if frame.state ~= 3 then
             frame.state = 3
             frame.tex:SetColorTexture(frame.colors[3][3][1], frame.colors[3][3][2], frame.colors[3][3][3], frame.colors[3][3][4])
         end
-    -- Pandemic (buff rects only). Neither the preview nor the manual fallback has the
-    -- engine's window, so "the last 30%" stands in for it -- the usual carry-over cap.
     elseif frame.pandemic and frame._remain <= frame._duration * 0.3 then
         if frame.state ~= 4 then
             frame.state = 4
@@ -1880,7 +1591,6 @@ local function Rect_OnUpdate(frame, elapsed)
     frame._elapsed = frame._elapsed + elapsed
     if frame._elapsed >= 0.1 then
         frame._elapsed = 0
-        -- update color
         Rect_OnUpdateColor(frame)
     end
 
@@ -1889,7 +1599,6 @@ local function Rect_OnUpdate(frame, elapsed)
         return
     end
 
-    -- format
     if frame._remain > 60 then
         frame.duration:SetFormattedText("%dm", frame._remain / 60)
     else
@@ -1907,7 +1616,7 @@ end
 
 local function Rect_SetCooldown(frame, start, duration, debuffType, texture, count)
     if duration == 0 then
-        Shared_SetGlowWindow(frame, false) -- no duration, no window
+        Shared_SetGlowWindow(frame, false) 
         frame.tex:SetColorTexture(unpack(frame.colors[1]))
         frame:SetScript("OnUpdate", nil)
         frame.duration:Hide()
@@ -1925,7 +1634,7 @@ local function Rect_SetCooldown(frame, start, duration, debuffType, texture, cou
                 frame._threshold = duration
             elseif frame.showDuration >= 1 then
                 frame._threshold = frame.showDuration
-            else -- < 1
+            else 
                 frame._threshold = frame.showDuration * duration
             end
             frame.duration:Show()
@@ -1933,9 +1642,8 @@ local function Rect_SetCooldown(frame, start, duration, debuffType, texture, cou
 
         frame._start = start
         frame._duration = duration
-        -- options preview: every 13s cycle re-decides the glow window from scratch
         if frame._isPreview then frame._glowWindow = nil end
-        frame._elapsed = 0.1 -- update immediately
+        frame._elapsed = 0.1 
         frame:SetScript("OnUpdate", Rect_OnUpdate)
     end
 
@@ -1949,10 +1657,8 @@ local function Rect_SetColors(frame, colors)
     frame:SetBackdropBorderColor(colors[4][1], colors[4][2], colors[4][3], colors[4][4])
 end
 
--- pc = the indicator's pandemicColor {enabled, {r,g,b,a}}; absent or off = no Pandemic band
 local function Rect_SetPandemicColor(frame, pc)
     frame.state = nil
-    -- only a buff rect carries the key (Indicator_Defaults / the settings page write it back)
     frame.pandemic = (type(pc) == "table" and pc[1] and type(pc[2]) == "table") and pc[2] or nil
 end
 
@@ -1990,9 +1696,6 @@ function I.CreateAura_Rect(name, parent)
     return frame
 end
 
--------------------------------------------------
--- CreateAura_Bar
--------------------------------------------------
 local function Bar_SetFont(bar, font1, font2)
     I.SetFont(bar.stack, bar, unpack(font1))
     I.SetFont(bar.duration, bar, unpack(font2))
@@ -2002,13 +1705,11 @@ local function Bar_OnUpdate(bar, elapsed)
     bar._remain = bar._duration - (GetTime() - bar._start)
     if bar._remain < 0 then bar._remain = 0 end
     bar:SetValue(bar._remain)
-    -- glow timing: see Rect_OnUpdateColor
     Shared_UpdateGlowWindow(bar)
 
     bar._elapsed = bar._elapsed + elapsed
     if bar._elapsed >= 0.1 then
         bar._elapsed = 0
-        -- update color
         if bar.colors[3][1] and bar._remain <= bar.colors[3][2] then
             if bar.state ~= 3 then
                 bar.state = 3
@@ -2030,7 +1731,6 @@ local function Bar_OnUpdate(bar, elapsed)
         return
     end
 
-    -- format
     if bar._remain > 60 then
         bar.duration:SetFormattedText("%dm", bar._remain / 60)
     else
@@ -2048,7 +1748,7 @@ end
 
 local function Bar_SetCooldown(bar, start, duration, debuffType, texture, count)
     if duration == 0 then
-        Shared_SetGlowWindow(bar, false) -- no duration, no window
+        Shared_SetGlowWindow(bar, false) 
         bar:SetScript("OnUpdate", nil)
         bar.duration:Hide()
         bar:SetMinMaxValues(0, 1)
@@ -2067,7 +1767,7 @@ local function Bar_SetCooldown(bar, start, duration, debuffType, texture, count)
                 bar._threshold = duration
             elseif bar.showDuration >= 1 then
                 bar._threshold = bar.showDuration
-            else -- < 1
+            else 
                 bar._threshold = bar.showDuration * duration
             end
             bar.duration:Show()
@@ -2081,7 +1781,7 @@ local function Bar_SetCooldown(bar, start, duration, debuffType, texture, count)
         bar._start = start
         bar._duration = duration
         Shared_ResetGlowWindow(bar)
-        bar._elapsed = 0.1 -- update immediately
+        bar._elapsed = 0.1 
         bar:SetScript("OnUpdate", Bar_OnUpdate)
     end
 
@@ -2122,20 +1822,15 @@ function I.CreateAura_Bar(name, parent)
     bar.SetupGlow = Shared_SetupGlow
     bar.SetGlowTiming = Shared_SetGlowTiming
     bar.SetColors = Bar_SetColors
-    -- HookScript, not SetScript: Cell.CreateStatusBar already owns OnHide (resets the value)
     bar:HookScript("OnHide", Shared_GlowWindowOnHide)
 
     return bar
 end
 
--------------------------------------------------
--- CreateAura_Bars
--------------------------------------------------
 local function Bars_OnUpdate(bar, elapsed)
     bar._remain = bar._duration - (GetTime() - bar._start)
     if bar._remain < 0 then bar._remain = 0 end
     bar:SetValue(bar._remain)
-    -- glow timing: ahead of the threshold early-out (see Rect_OnUpdateColor)
     Shared_UpdateGlowWindow(bar)
 
     if bar._remain > bar._threshold then
@@ -2143,7 +1838,6 @@ local function Bars_OnUpdate(bar, elapsed)
         return
     end
 
-    -- format
     if bar._remain > 60 then
         bar.duration:SetFormattedText("%dm", bar._remain / 60)
     else
@@ -2161,7 +1855,7 @@ end
 
 local function Bars_SetCooldown(bar, start, duration, debuffType, texture, count, refreshing, color)
     if duration == 0 then
-        Shared_SetGlowWindow(bar, false) -- no duration, no window
+        Shared_SetGlowWindow(bar, false) 
         bar:SetScript("OnUpdate", nil)
         bar:SetMinMaxValues(0, 1)
         bar:SetValue(1)
@@ -2179,7 +1873,7 @@ local function Bars_SetCooldown(bar, start, duration, debuffType, texture, count
                 bar._threshold = duration
             elseif bar.showDuration >= 1 then
                 bar._threshold = bar.showDuration
-            else -- < 1
+            else 
                 bar._threshold = bar.showDuration * duration
             end
             bar.duration:Show()
@@ -2244,16 +1938,12 @@ function I.CreateAura_Bars(name, parent, num)
     return bars
 end
 
--------------------------------------------------
--- CreateAura_Color
--------------------------------------------------
 local function Color_OnUpdate(color, elapsed)
     color._elapsed = color._elapsed + elapsed
     if color._elapsed >= 0.1 then
         color._elapsed = 0
 
         color._remain = color._duration - (GetTime() - color._start)
-        -- update color
         if color._remain <= color.colors[6][1] then
             if color.state ~= 3 then
                 color.state = 3
@@ -2283,7 +1973,7 @@ local function Color_SetCooldown(color, start, duration, debuffType)
         else
             color._start = start
             color._duration = duration
-            color._elapsed = 0.1 -- update immediately
+            color._elapsed = 0.1 
             color:SetScript("OnUpdate", Color_OnUpdate)
         end
     elseif color.type == "class-color" then
@@ -2294,7 +1984,6 @@ local function Color_SetCooldown(color, start, duration, debuffType)
     color:Show()
 end
 
--- +6 ~ +55
 local function Color_SetFrameLevel(color, frameLevel)
     color:_SetFrameLevel(frameLevel + 5)
 end
@@ -2302,20 +1991,16 @@ end
 local function Color_SetAnchor(color, anchorTo)
     color:ClearAllPoints()
     if anchorTo == "healthbar-current" then
-        -- current hp texture
         color:SetAllPoints(color.parent.widgets.healthBar:GetStatusBarTexture())
     elseif anchorTo == "healthbar-loss" then
-        -- lost texture
         color:SetAllPoints(color.parent.widgets.healthBarLoss)
     elseif anchorTo == "healthbar-entire" then
-        -- entire hp bar
         color:SetAllPoints(color.parent.widgets.healthBar)
-    else -- unitbutton
+    else 
         P.Point(color, "TOPLEFT", color.parent, "TOPLEFT", CELL_BORDER_SIZE, -CELL_BORDER_SIZE)
         P.Point(color, "BOTTOMRIGHT", color.parent, "BOTTOMRIGHT", -CELL_BORDER_SIZE, CELL_BORDER_SIZE)
     end
 
-    -- color:SetFrameLevel(color:GetParent():GetFrameLevel() + color.configs.frameLevel)
 end
 
 local function Color_SetColors(self, colors)
@@ -2367,7 +2052,6 @@ function I.CreateAura_Color(name, parent)
     solidTex:Hide()
 
     solidTex:SetScript("OnShow", function()
-        -- update texture
         solidTex:SetTexture(Cell.vars.texture)
     end)
 
@@ -2386,9 +2070,6 @@ function I.CreateAura_Color(name, parent)
     return color
 end
 
--------------------------------------------------
--- CreateAura_Texture
--------------------------------------------------
 local function Texture_OnUpdate(texture, elapsed)
     texture._elapsed = texture._elapsed + elapsed
     if texture._elapsed >= 0.1 then
@@ -2404,7 +2085,7 @@ local function Texture_SetCooldown(texture, start, duration)
     if duration ~= 0 and texture.fadeOut then
         texture._start = start
         texture._duration = duration
-        texture._elapsed = 0.1 -- update immediately
+        texture._elapsed = 0.1 
         texture:SetScript("OnUpdate", Texture_OnUpdate)
     else
         texture:SetScript("OnUpdate", nil)
@@ -2421,7 +2102,7 @@ local function Texture_SetFadeOut(texture, fadeOut)
     texture.fadeOut = fadeOut
 end
 
-local function Texture_SetTexture(texture, texTbl) -- texture, rotation, color
+local function Texture_SetTexture(texture, texTbl) 
     if strfind(strlower(texTbl[1]), "^interface") then
         texture.tex:SetTexture(texTbl[1])
     else
@@ -2448,9 +2129,6 @@ function I.CreateAura_Texture(name, parent)
     return texture
 end
 
--------------------------------------------------
--- CreateAura_Glow
--------------------------------------------------
 local function Glow_OnUpdate(glow, elapsed)
     glow._elapsed = glow._elapsed + elapsed
     if glow._elapsed >= 0.1 then
@@ -2466,7 +2144,7 @@ local function Glow_SetCooldown(glow, start, duration)
     if duration ~= 0 and glow.fadeOut then
         glow._start = start
         glow._duration = duration
-        glow._elapsed = 0.1 -- update immediately
+        glow._elapsed = 0.1 
         glow:SetScript("OnUpdate", Glow_OnUpdate)
     else
         glow:SetScript("OnUpdate", nil)
@@ -2494,19 +2172,10 @@ function I.CreateAura_Glow(name, parent)
 
     glow.SetupGlow = Shared_SetupGlow
 
-    -- glow:SetScript("OnHide", function()
-    --     LCG.ButtonGlow_Stop(glow)
-    --     LCG.PixelGlow_Stop(glow)
-    --     LCG.AutoCastGlow_Stop(glow)
-    --     LCG.ProcGlow_Stop(glow)
-    -- end)
 
     return glow
 end
 
--------------------------------------------------
--- CreateAura_QuickAssistBars
--------------------------------------------------
 local function QuickAssistBars_OnUpdate(bar, elapsed)
     bar._remain = bar._duration - (GetTime() - bar._start)
     if bar._remain < 0 then bar._remain = 0 end
@@ -2533,8 +2202,8 @@ local function QuickAssistBars_SetCooldown(bar, start, duration, color)
 end
 
 local function QuickAssistBars_UpdateSize(bars, barsShown)
-    if not (bars.width and bars.height) then return end -- not init
-    if barsShown then -- call from I.CheckCustomIndicators or preview
+    if not (bars.width and bars.height) then return end 
+    if barsShown then 
         for i = barsShown + 1, bars.num do
             bars[i]:Hide()
         end
@@ -2598,7 +2267,6 @@ local function QuickAssistBars_Hide(bars, hideAll)
 end
 
 local function QuickAssistBars_UpdatePixelPerfect(bars)
-    -- P.Resize(bars)
     P.Repoint(bars)
     for i = 1, bars.num do
         bars[i]:UpdatePixelPerfect()
@@ -2632,9 +2300,6 @@ function I.CreateAura_QuickAssistBars(name, parent, num)
     return bars
 end
 
--------------------------------------------------
--- CreateAura_Overlay
--------------------------------------------------
 local function Overlay_OnUpdate(overlay, elapsed)
     overlay._remain = overlay._duration - (GetTime() - overlay._start)
     if overlay._remain < 0 then overlay._remain = 0 end
@@ -2643,7 +2308,6 @@ local function Overlay_OnUpdate(overlay, elapsed)
     overlay._elapsed = overlay._elapsed + elapsed
     if overlay._elapsed >= 0.1 then
         overlay._elapsed = 0
-        -- update color
         if overlay.colors[3][1] and overlay._remain <= overlay.colors[3][2] then
             if overlay.state ~= 3 then
                 overlay.state = 3
@@ -2675,7 +2339,7 @@ local function Overlay_SetCooldown(overlay, start, duration, debuffType, texture
         overlay:_SetMinMaxValues(0, duration)
         overlay._start = start
         overlay._duration = duration
-        overlay._elapsed = 0.1 -- update immediately
+        overlay._elapsed = 0.1 
         overlay:SetScript("OnUpdate", Overlay_OnUpdate)
     end
 
@@ -2697,7 +2361,6 @@ local function Overlay_SetColors(overlay, colors)
     overlay.colors = colors
 end
 
--- +56 ~ +110
 local function Overlay_SetFrameLevel(overlay, frameLevel)
     overlay:_SetFrameLevel(frameLevel + 55)
 end
@@ -2710,7 +2373,6 @@ function I.CreateAura_Overlay(name, parent)
 
     Mixin(overlay, SmoothStatusBarMixin)
     overlay:SetAllPoints()
-    -- overlay:SetBackdropColor(0, 0, 0, 0)
 
     overlay.SetCooldown = Overlay_SetCooldown
     overlay._SetMinMaxValues = overlay.SetMinMaxValues
@@ -2723,9 +2385,6 @@ function I.CreateAura_Overlay(name, parent)
     return overlay
 end
 
--------------------------------------------------
--- CreateAura_Block
--------------------------------------------------
 local function Block_OnUpdate_Duration(frame, elapsed)
     frame._remain = frame._duration - (GetTime() - frame._start)
     if frame._remain < 0 then frame._remain = 0 end
@@ -2733,18 +2392,12 @@ local function Block_OnUpdate_Duration(frame, elapsed)
     frame._elapsed = frame._elapsed + elapsed
     if frame._elapsed >= 0.1 then
         frame._elapsed = 0
-        -- glow timing: see Rect_OnUpdateColor
         Shared_UpdateGlowWindow(frame)
-        -- update color. Most urgent first: seconds band > Pandemic > percent band > normal --
-        -- the same order the buff block's engine-driven layers stack in on the container
-        -- path (AuraDisplay's EFFECT_LAYER); see Rect_OnUpdateColor.
         if frame.colors[4][1] and frame._remain <= frame.colors[4][2] then
             if frame.state ~= 3 then
                 frame.state = 3
                 frame:SetBackdropColor(frame.colors[4][3][1], frame.colors[4][3][2], frame.colors[4][3][3], frame.colors[4][3][4])
             end
-        -- Pandemic (buff blocks only). Neither the preview nor the manual fallback has the
-        -- engine's window, so "the last 30%" stands in for it -- the usual carry-over cap.
         elseif frame.pandemic and frame._remain <= frame._duration * 0.3 then
             if frame.state ~= 4 then
                 frame.state = 4
@@ -2767,7 +2420,6 @@ local function Block_OnUpdate_Duration(frame, elapsed)
         return
     end
 
-    -- format
     if frame._remain > 60 then
         frame.duration:SetFormattedText("%dm", frame._remain / 60)
     else
@@ -2784,15 +2436,9 @@ local function Block_OnUpdate_Duration(frame, elapsed)
 end
 
 local function Block_SetCooldown_Duration(frame, start, duration, debuffType, texture, count, refreshing)
-    -- local r, g, b
-    -- if debuffType then
-    --     r, g, b = I.GetDebuffTypeColor(debuffType)
-    -- else
-    --     r, g, b = 0, 0, 0
-    -- end
 
     if duration == 0 then
-        Shared_SetGlowWindow(frame, false) -- no duration, no window
+        Shared_SetGlowWindow(frame, false) 
         frame.cooldown:Hide()
         frame.duration:Hide()
         frame:SetScript("OnUpdate", nil)
@@ -2802,7 +2448,6 @@ local function Block_SetCooldown_Duration(frame, start, duration, debuffType, te
         frame._elapsed = nil
         frame._threshold = nil
     else
-        -- frame.cooldown:SetSwipeColor(r, g, b)
         frame.cooldown:ShowCooldown(start, duration)
 
         if not frame.showDuration then
@@ -2813,7 +2458,7 @@ local function Block_SetCooldown_Duration(frame, start, duration, debuffType, te
                 frame._threshold = duration
             elseif frame.showDuration >= 1 then
                 frame._threshold = frame.showDuration
-            else -- < 1
+            else 
                 frame._threshold = frame.showDuration * duration
             end
             frame.duration:Show()
@@ -2821,9 +2466,8 @@ local function Block_SetCooldown_Duration(frame, start, duration, debuffType, te
 
         frame._start = start
         frame._duration = duration
-        -- options preview: every 13s cycle re-decides the glow window from scratch
         if frame._isPreview then frame._glowWindow = nil end
-        frame._elapsed = 0.1 -- update immediately
+        frame._elapsed = 0.1 
         frame:SetScript("OnUpdate", Block_OnUpdate_Duration)
     end
 
@@ -2838,7 +2482,6 @@ end
 local function Block_OnUpdate_Stack(frame, elapsed)
     frame._remain = frame._duration - (GetTime() - frame._start)
     if frame._remain < 0 then frame._remain = 0 end
-    -- the glow's window does not care about the colour mode (the engine's doesn't)
     Shared_UpdateGlowWindow(frame)
 
     if frame._remain > frame._threshold then
@@ -2846,7 +2489,6 @@ local function Block_OnUpdate_Stack(frame, elapsed)
         return
     end
 
-    -- format
     if frame._remain > 60 then
         frame.duration:SetFormattedText("%dm", frame._remain / 60)
     else
@@ -2864,7 +2506,7 @@ end
 
 local function Block_SetCooldown_Stack(frame, start, duration, debuffType, texture, count, refreshing)
     if duration == 0 then
-        Shared_SetGlowWindow(frame, false) -- no duration, no window
+        Shared_SetGlowWindow(frame, false) 
         frame.cooldown:Hide()
         frame.duration:Hide()
         frame:SetScript("OnUpdate", nil)
@@ -2873,7 +2515,6 @@ local function Block_SetCooldown_Stack(frame, start, duration, debuffType, textu
         frame._remain = nil
         frame._threshold = nil
     else
-        -- frame.cooldown:SetSwipeColor(r, g, b)
         frame.cooldown:ShowCooldown(start, duration)
 
         if not frame.showDuration then
@@ -2884,7 +2525,7 @@ local function Block_SetCooldown_Stack(frame, start, duration, debuffType, textu
                 frame._threshold = duration
             elseif frame.showDuration >= 1 then
                 frame._threshold = frame.showDuration
-            else -- < 1
+            else 
                 frame._threshold = frame.showDuration * duration
             end
             frame.duration:Show()
@@ -2892,12 +2533,10 @@ local function Block_SetCooldown_Stack(frame, start, duration, debuffType, textu
 
         frame._start = start
         frame._duration = duration
-        -- options preview: every 13s cycle re-decides the glow window from scratch
         if frame._isPreview then frame._glowWindow = nil end
         frame:SetScript("OnUpdate", Block_OnUpdate_Stack)
     end
 
-    -- update color
     if frame.colors[4][1] and count >= frame.colors[4][2] then
         frame:SetBackdropColor(frame.colors[4][3][1], frame.colors[4][3][2], frame.colors[4][3][3], frame.colors[4][3][4])
     elseif frame.colors[3][1] and count >= frame.colors[3][2] then
@@ -2925,11 +2564,8 @@ local function Block_SetColors(frame, colors)
     frame.colors = colors
 end
 
--- pc = the indicator's pandemicColor {enabled, {r,g,b,a}}; absent or off = no Pandemic band.
--- Only the "duration" mode reads it (Block_OnUpdate_Duration); stack mode ignores it.
 local function Block_SetPandemicColor(frame, pc)
     frame.state = nil
-    -- only a buff block carries the key (Indicator_Defaults / the settings page write it back)
     frame.pandemic = (type(pc) == "table" and pc[1] and type(pc[2]) == "table") and pc[2] or nil
 end
 
@@ -2984,13 +2620,9 @@ function I.CreateAura_Block(name, parent)
     return frame
 end
 
--------------------------------------------------
--- CreateAura_Blocks
--------------------------------------------------
 local function Blocks_OnUpdate(frame, elapsed)
     frame._remain = frame._duration - (GetTime() - frame._start)
     if frame._remain < 0 then frame._remain = 0 end
-    -- glow timing: ahead of the threshold early-out (see Rect_OnUpdateColor)
     Shared_UpdateGlowWindow(frame)
 
     if frame._remain > frame._threshold then
@@ -2998,7 +2630,6 @@ local function Blocks_OnUpdate(frame, elapsed)
         return
     end
 
-    -- format
     if frame._remain > 60 then
         frame.duration:SetFormattedText("%dm", frame._remain / 60)
     else
@@ -3016,7 +2647,7 @@ end
 
 local function Blocks_SetCooldown(frame, start, duration, debuffType, texture, count, refreshing, color)
     if duration == 0 then
-        Shared_SetGlowWindow(frame, false) -- no duration, no window
+        Shared_SetGlowWindow(frame, false) 
         frame.cooldown:Hide()
         frame.duration:Hide()
         frame:SetScript("OnUpdate", nil)
@@ -3035,7 +2666,7 @@ local function Blocks_SetCooldown(frame, start, duration, debuffType, texture, c
                 frame._threshold = duration
             elseif frame.showDuration >= 1 then
                 frame._threshold = frame.showDuration
-            else -- < 1
+            else 
                 frame._threshold = frame.showDuration * duration
             end
             frame.duration:Show()
@@ -3090,9 +2721,6 @@ function I.CreateAura_Blocks(name, parent, num)
     return blocks
 end
 
--------------------------------------------------
--- CreateAura_Border
--------------------------------------------------
 local function Border_OnUpdate(border, elapsed)
     border._elapsed = border._elapsed + elapsed
     if border._elapsed >= 0.1 then
@@ -3112,7 +2740,7 @@ local function Border_SetCooldown(border, start, duration, _, _, _, _, color)
     if duration ~= 0 and border.fadeOut then
         border._start = start
         border._duration = duration
-        border._elapsed = 0.1 -- update immediately
+        border._elapsed = 0.1 
         border:SetScript("OnUpdate", Border_OnUpdate)
     else
         border:SetScript("OnUpdate", nil)

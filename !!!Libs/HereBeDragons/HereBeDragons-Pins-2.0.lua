@@ -54,20 +54,20 @@ local worldmapProviderPin = pins.worldmapProviderPin
 
 local minimap_size = {
     indoor = {
-        [0] = 300, -- scale
-        [1] = 240, -- 1.25
-        [2] = 180, -- 5/3
-        [3] = 120, -- 2.5
-        [4] = 80,  -- 3.75
-        [5] = 50,  -- 6
+        [0] = 300, 
+        [1] = 240, 
+        [2] = 180, 
+        [3] = 120, 
+        [4] = 80,  
+        [5] = 50,  
     },
     outdoor = {
-        [0] = 466 + 2/3, -- scale
-        [1] = 400,       -- 7/6
-        [2] = 333 + 1/3, -- 1.4
-        [3] = 266 + 2/6, -- 1.75
-        [4] = 200,       -- 7/3
-        [5] = 133 + 1/3, -- 3.5
+        [0] = 466 + 2/3, 
+        [1] = 400,       
+        [2] = 333 + 1/3, 
+        [3] = 266 + 2/6, 
+        [4] = 200,       
+        [5] = 133 + 1/3, 
     },
 }
 
@@ -370,9 +370,7 @@ function worldmapProvider:HandlePin(icon, data)
             local mapType = HBD.mapData[uiMapID].mapType
             if not data.uiMapID then
                 if mapType == Enum.UIMapType.Continent and data.worldMapShowFlag >= HBD_PINS_WORLDMAP_SHOW_CONTINENT then
-                    -- pass
                 elseif mapType ~= Enum.UIMapType.Zone and mapType ~= Enum.UIMapType.Dungeon and mapType ~= Enum.UIMapType.Micro then
-                    -- fail
                     return
                 end
             else

@@ -1,10 +1,4 @@
 local GetItemInfo = GetItemInfo or C_Item.GetItemInfo
-------------------------------------------------------------
--- Quickstrip.lua
---
--- Abin
--- 2011-8-22
-------------------------------------------------------------
 
 local InCombatLockdown = InCombatLockdown
 local GetContainerNumSlots = GetContainerNumSlots
@@ -27,9 +21,9 @@ local UIErrorsFrame = UIErrorsFrame
 
 local _, addon = ...
 local L = addon.L
-local DURASLOTS = { 16, 17, 18, 5, 7, 1, 3, 8, 10, 6, 9 } -- Inventory slots that possibly have durabilities
+local DURASLOTS = { 16, 17, 18, 5, 7, 1, 3, 8, 10, 6, 9 } 
 local DURASLOTS_MAP = {} for _,v in ipairs(DURASLOTS) do DURASLOTS_MAP[v] = true end
-local lastOpt = 0 -- Last operated time
+local lastOpt = 0 
 
 local function IsEquippableSlot(slot)
     return slot > 15 or not InCombatLockdown()
@@ -46,7 +40,6 @@ local function GetItemLocked()
     end
 end
 
--- Find available bag slots to put items into
 local function GetAvailableBags()
     local bags = {}
     local i
@@ -100,12 +93,10 @@ local function VerifyStrippedDB()
     return hasContents
 end
 
--- Strip off all items those have durabilities
 local temp = {}
 local function StripOff()
     local count = 0
     table.wipe(temp)
-    --7.0拿下一个装备可能神器的另一个也没了，所以需要存起来一起拿
     for i = 1, 17 do
         local strip_all = IsControlKeyDown() or IsShiftKeyDown()
         if i ~= 4 and (strip_all or DURASLOTS_MAP[i]) then
@@ -140,7 +131,6 @@ local function StripOff()
     return count
 end
 
--- Wear back whatever we stripped off through a previous call to StripOff()
 local function WearBack()
     local count = 0
     local inv, lnk
@@ -160,7 +150,6 @@ local function WearBack()
     return count
 end
 
--- Strip/wear
 function addon:QuickStrip()
     if UnitIsDeadOrGhost("player") or not HasFullControl() or GetItemLocked() then
         UIErrorsFrame:AddMessage(ERR_CLIENT_LOCKED_OUT, 1.0, 0.1, 0.1, 1.0)

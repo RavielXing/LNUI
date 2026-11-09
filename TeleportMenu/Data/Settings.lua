@@ -3,7 +3,6 @@ local L = LibStub("AceLocale-3.0"):GetLocale("TeleportMenu")
 
 local GetItemNameByID, GetItemIconByID, sort, push = C_Item.GetItemNameByID, C_Item.GetItemIconByID, sort, table.insert
 
---- @type { [string|integer]: boolean|string|integer }
 tpm.SettingsBase = {
 	["Enabled"] = true,
 	["General:AutoClose"] = true,
@@ -72,7 +71,6 @@ function tpm:SourceItemTeleportScrollBoxes(onSourceComplete)
 			end
 		end
 
-		-- The lists may already be on screen, so refresh them now that they're filled
 		for items_key, view in pairs(tpm.settings.scroll_box_views) do
 			view:SetDataProvider(CreateDataProvider(tpm.player[items_key]))
 		end

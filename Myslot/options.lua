@@ -60,15 +60,39 @@ RegEvent("ADDON_LOADED", function()
         end)
     end
 
-    local doffset = -160
+    do
+        local t = f:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+        t:SetText((DEFAULT or "Default") .. " " .. RED_FONT_COLOR:WrapTextInColorCode(L["IGNORE"]))
+        t:SetPoint("TOPLEFT", f, 15, -145)
+    end
+
+    local function AddIgnoreDefaultsButton(kind, text, x)
+        local b = CreateFrame("Button", nil, f, "GameMenuButtonTemplate")
+        b:SetWidth(150)
+        b:SetHeight(25)
+        b:SetPoint("TOPLEFT", x, -165)
+        b:SetText(text)
+
+        local icon = b:CreateTexture(nil, "ARTWORK")
+        icon:SetTexture("Interface\\ChatFrame\\ChatFrameExpandArrow")
+        icon:SetPoint("RIGHT", -6, 0)
+        icon:SetSize(16, 16)
+
+        b:SetScript("OnClick", function(self)
+            MySlot:ShowIgnoreDefaultsMenu(kind, self)
+        end)
+    end
+
+    AddIgnoreDefaultsButton("export", L["Export"], 15)
+    AddIgnoreDefaultsButton("import", L["Import"], 175)
+
+    local doffset = -210
     do
         local t = f:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
         t:SetText(RED_FONT_COLOR:WrapTextInColorCode(L["DANGEROUS"]))
         t:SetPoint("TOPLEFT", f, 15, doffset)
     end
 
-    -- Running vertical cursor so hidden rows (e.g. Cooldown Manager on Classic)
-    -- don't leave a gap; each row advances the offset by 30px.
     local rowy = doffset - 20
     local function AddClearButton(text, what)
         local b = CreateFrame("Button", nil, f, "GameMenuButtonTemplate")
@@ -86,18 +110,14 @@ RegEvent("ADDON_LOADED", function()
     AddClearButton(L["Remove all Key Bindings"], "BINDING")
     AddClearButton(L["Remove all Macros"], "MACRO")
 
-    -- Cooldown Manager is retail-only; only offer it where supported.
     if MySlot:IsCooldownManagerSupported() then
         AddClearButton(L["Remove all Cooldown Manager"], "COOLDOWNMANAGER")
     end
 
-    -- Click Cast Bindings are retail-only; only offer it where supported.
     if MySlot:IsClickBindingSupported() then
         AddClearButton(L["Remove all Click Cast Bindings"], "CLICKBINDING")
     end
 
-    -- Talent loadouts are retail-only; this only removes the "Myslot" loadouts
-    -- that "Apply talents" created.
     if MySlot:IsTalentStringSupported() then
         AddClearButton(L["Remove 'Myslot' talent loadouts"], "TALENTLOADOUT")
     end
@@ -148,6 +168,8 @@ StaticPopupDialogs["MYSLOT_CONFIRM_CLEAR"] = {
                 [15] = true,
                 ["ACCOUNT"] = true,
                 ["CHARACTOR"] = true,
+                ["KEYBOARD"] = true,
+                ["GAMEPAD"] = true,
             })
             MySlot:AnnounceCooldownManagerPending()
         else

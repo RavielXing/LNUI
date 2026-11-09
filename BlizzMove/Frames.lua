@@ -1,5 +1,4 @@
---- @type BlizzMoveAPI
-local BlizzMoveAPI = _G.BlizzMoveAPI ---@diagnostic disable-line: undefined-field
+local BlizzMoveAPI = _G.BlizzMoveAPI
 if not BlizzMoveAPI then return; end
 
 local v = BlizzMoveAPI.Versions;
@@ -16,8 +15,8 @@ BlizzMoveAPI:RegisterFrames({
     },
     ["ArenaRegistrarFrame"] = {
         Versions = {
-            [v.TBC] = { Min = 20505 }, -- exists, but does it do anything?
-            [v.Cata] = true, -- Added when? Removed when?
+            [v.TBC] = { Min = 20505 },
+            [v.Cata] = true,
             [v.MOP] = true,
         },
     },
@@ -37,13 +36,13 @@ BlizzMoveAPI:RegisterFrames({
         SubFrames = {
             ["CompanionFrame"] = {
                 Versions = {
-                    [v.WOD] = true, -- Added when?
-                    [v.Legion] = { Max = 70300 }, -- Removed when?
+                    [v.WOD] = true,
+                    [v.Legion] = { Max = 70300 },
                 },
             },
             ["HonorFrame"] = {
                 Versions = {
-                    [v.Vanilla] = true, -- Returned in cata, and moved to PVPFrame
+                    [v.Vanilla] = true,
                 },
                 SilenceCompatabilityWarnings = true,
             },
@@ -51,7 +50,7 @@ BlizzMoveAPI:RegisterFrames({
             ["PetPaperDollFrame"] = {
                 Versions = {
                     [v.WOD] = true,
-                    [v.Legion] = { Max = 70300 }, -- Removed when?
+                    [v.Legion] = { Max = 70300 },
                     [v.Classic] = true,
                 },
                 SubFrames = {
@@ -65,7 +64,7 @@ BlizzMoveAPI:RegisterFrames({
             },
             ["PVPFrame"] = {
                 Versions = {
-                    [v.TBC] = true, -- Moved to PVPParentFrame in wrath, then extracted to its own frame in cata
+                    [v.TBC] = true,
                 },
                 SilenceCompatabilityWarnings = true,
                 SubFrames = {
@@ -100,14 +99,14 @@ BlizzMoveAPI:RegisterFrames({
             ["SkillFrame"] = {
                 Versions = {
                     [v.WOD] = true,
-                    [v.Legion] = { Max = 70300 }, -- Removed when?
+                    [v.Legion] = { Max = 70300 },
                     [v.Classic] = true,
                 },
             },
             ["TokenFrame"] = {
                 Versions = {
-                    [v.Vanilla] = { Min = 11404 }, -- exists, but does nothing
-                    [v.TBC] = { Min = 20505 }, -- exists, but does nothing
+                    [v.Vanilla] = { Min = 11404 },
+                    [v.TBC] = { Min = 20505 },
                     [v.Fallback] = true,
                 },
                 SubFrames = {
@@ -124,8 +123,8 @@ BlizzMoveAPI:RegisterFrames({
                     },
                     ["TokenFramePopup"] = {
                         Versions = {
-                            [v.Vanilla] = { Min = 11404 }, -- exists, but does nothing
-                            [v.TBC] = { Min = 20505 }, -- exists, but does nothing
+                            [v.Vanilla] = { Min = 11404 },
+                            [v.TBC] = { Min = 20505 },
                             [v.Standard] = true,
                         },
                         Detachable = true,
@@ -139,26 +138,25 @@ BlizzMoveAPI:RegisterFrames({
     },
     ["ContainerFrame1"] = {
         Versions = {
-            [v.Mainline] = true, -- since DF
+            [v.Mainline] = true,
         },
-        -- while it does indeed exist in classic, blizzard does not make other bags follow its position automatically like in retail
         SilenceCompatabilityWarnings = true,
         SubFrames = {
             ["ContainerFrame1.TitleContainer"] = {
                 Versions = {
-                    [v.Mainline] = true, -- since TWW
+                    [v.Mainline] = true,
                 },
             },
         },
     },
     ["ContainerFrameCombinedBags"] = {
         Versions = {
-            [v.Mainline] = true, -- since DF
+            [v.Mainline] = true,
         },
         SubFrames = {
             ["ContainerFrameCombinedBags.TitleContainer"] = {
                 Versions = {
-                    [v.Mainline] = true, -- since TWW
+                    [v.Mainline] = true,
                 },
             },
         },
@@ -188,17 +186,17 @@ BlizzMoveAPI:RegisterFrames({
             },
             ["FriendsFrameFriendsScrollFrame"] = {
                 Versions = {
-                    [v.Classic] = true, -- Removed when?
+                    [v.Classic] = true,
                 },
             },
             ["GuildFrame"] = {
                 Versions = {
-                    [v.Classic] = true, -- Moved to Blizzard_GuildUI when?
+                    [v.Classic] = true,
                 },
                 SubFrames = {
                     ["GuildControlPopupFrame"] = {
                         Versions = {
-                            [v.Classic] = { Min = 11405 }, -- Removed when?
+                            [v.Classic] = { Min = 11405 },
                         },
                         Detachable = true,
                     },
@@ -328,20 +326,20 @@ BlizzMoveAPI:RegisterFrames({
             [v.Classic] = { Min = 30403 },
             [v.Standard] = true,
         },
-        SilenceCompatabilityWarnings = true, -- frame exists in classic, but is not functional
+        SilenceCompatabilityWarnings = true,
         SubFrames = {
             ["LFGListFrame.ApplicationViewer.UnempoweredCover"] = {},
         },
     },
     ["PVPBannerFrame"] = {
         Versions = {
-            [v.TBC] = { Min = 20505 }, -- exists, but does it do anything?
-            [v.Classic] = { Min = 40000 }, -- Added when? Removed when?
+            [v.TBC] = { Min = 20505 },
+            [v.Classic] = { Min = 40000 },
         },
     },
     ["PVPFrame"] = {
         Versions = {
-            [v.Classic] = { Min = 40400 }, -- Moved out of PVPParentFrame - Removed when?
+            [v.Classic] = { Min = 40400 },
         },
         SilenceCompatabilityWarnings = true,
         SubFrames = {
@@ -358,13 +356,13 @@ BlizzMoveAPI:RegisterFrames({
         SubFrames = {
             ["BattlefieldFrame"] = {
                 Versions = {
-                    [v.Classic] = { Min = 30400 }, -- Moved from FrameXML - Removed when?
+                    [v.Classic] = { Min = 30400 },
                 },
                 SilenceCompatabilityWarnings = true,
             },
             ["PVPFrame"] = {
                 Versions = {
-                    [v.Classic] = { Min = 30000 }, -- Moved from CharacterFrame - Removed when?
+                    [v.Classic] = { Min = 30000 },
                 },
                 SilenceCompatabilityWarnings = true,
                 SubFrames = {
@@ -382,12 +380,12 @@ BlizzMoveAPI:RegisterFrames({
     },
     ["QuestLogDetailFrame"] = {
         Versions = {
-            [v.Classic] = { Min = 30000 }, -- Removed when?
+            [v.Classic] = { Min = 30000 },
         },
     },
     ["QuestLogFrame"] = {
         Versions = {
-            [v.Classic] = true, -- Removed when?
+            [v.Classic] = true,
         },
     },
     ["QuestLogPopupDetailFrame"] = {
@@ -397,7 +395,7 @@ BlizzMoveAPI:RegisterFrames({
     },
     ["QuickKeybindFrame"] = {
         Versions = {
-            [v.Mainline] = true, -- Moved from Blizzard_BindingUI
+            [v.Mainline] = true,
         },
         SilenceCompatabilityWarnings = true,
     },
@@ -419,12 +417,12 @@ BlizzMoveAPI:RegisterFrames({
     },
     ["SpellBookFrame"] = {
         Versions = {
-            [v.Classic] = true, -- Moved into Blizzard_PlayerSpells - PlayerSpellsFrame
+            [v.Classic] = true,
         },
     },
     ["SplashFrame"] = {
         Versions = {
-            [v.Mainline] = true, -- Added when?
+            [v.Mainline] = true,
         },
     },
     ["TabardFrame"] = {
@@ -432,7 +430,7 @@ BlizzMoveAPI:RegisterFrames({
     },
     ["TalkingHeadFrame"] = {
         Versions = {
-            [v.Mainline] = true, -- Moved from Blizzard_TalkingHeadUI
+            [v.Mainline] = true,
         },
         SilenceCompatabilityWarnings = true,
     },
@@ -490,8 +488,8 @@ BlizzMoveAPI:RegisterAddOnFrames({
     ["Blizzard_AchievementUI"] = {
         ["AchievementFrame"] = {
             Versions = {
-                [v.Vanilla] = { Min = 11404 }, -- Backported in a broken state in Classic 1.14.4
-                [v.TBC] = { Min = 20505 }, -- Backported in a broken state in TBC 2.5.5
+                [v.Vanilla] = { Min = 11404 },
+                [v.TBC] = { Min = 20505 },
                 [v.Classic] = true,
                 [v.Mainline] = true,
             },
@@ -565,7 +563,7 @@ BlizzMoveAPI:RegisterAddOnFrames({
     ["Blizzard_AuctionHouseUI"] = {
         ["AuctionHouseFrame"] = {
             Versions = {
-                [v.TBC] = { Min = 20505 }, -- Backported in a broken state
+                [v.TBC] = { Min = 20505 },
                 [v.Cata] = { Min = 40402 },
                 [v.Classic] = { Min = 50500 },
                 [v.Mainline] = true,
@@ -605,7 +603,6 @@ BlizzMoveAPI:RegisterAddOnFrames({
             Versions = {
                 [v.Classic] = { Min = 30000 },
             },
-            -- still exists, but shouldn't be movable (fullscreen)
             SilenceCompatabilityWarnings = true,
         },
     },
@@ -624,8 +621,8 @@ BlizzMoveAPI:RegisterAddOnFrames({
     ["Blizzard_BlackMarketUI"] = {
         ["BlackMarketFrame"] = {
             Versions = {
-                [v.Vanilla] = { Min = 11509 }, -- Backported in a broken state
-                [v.TBC] = { Min = 20505 }, -- Backported in a broken state
+                [v.Vanilla] = { Min = 11509 },
+                [v.TBC] = { Min = 20505 },
                 [v.Classic] = { Min = 50000 },
                 [v.Mainline] = true,
             },
@@ -634,8 +631,8 @@ BlizzMoveAPI:RegisterAddOnFrames({
     ["Blizzard_Calendar"] = {
         ["CalendarFrame"] = {
             Versions = {
-                [v.Vanilla] = { Min = 11404 }, -- exists, in a partially broken state
-                [v.TBC] = { Min = 20505 }, -- exists, in a partially broken state
+                [v.Vanilla] = { Min = 11404 },
+                [v.TBC] = { Min = 20505 },
                 [v.Classic] = { Min = 30000 },
                 [v.Mainline] = true,
             },
@@ -692,14 +689,14 @@ BlizzMoveAPI:RegisterAddOnFrames({
     ["Blizzard_Collections"] = {
         ["CollectionsJournal"] = {
             Versions = {
-                [v.Vanilla] = { Min = 11503 }, -- Backported in a broken state
+                [v.Vanilla] = { Min = 11503 },
                 [v.Classic] = { Min = 30403 },
                 [v.Mainline] = true,
             },
             SubFrames = {
                 ["CollectionsJournal.TitleContainer"] = {
                     Versions = {
-                        [v.Vanilla] = { Min = 11506 }, -- Backported in a broken state
+                        [v.Vanilla] = { Min = 11506 },
                         [v.Cata] = { Min = 40402 },
                         [v.Classic] = { Min = 50500 },
                         [v.Mainline] = true,
@@ -708,7 +705,7 @@ BlizzMoveAPI:RegisterAddOnFrames({
             },
         },
         ["WardrobeFrame"] = {
-            Versions = { -- Renamed to WardrobeCollectionFrame, but no longer acts as standalone frame
+            Versions = {
                 [v.Cata] = true,
             },
         },
@@ -718,7 +715,7 @@ BlizzMoveAPI:RegisterAddOnFrames({
             Versions = ALL_VERSIONS,
         },
         ["CommunitiesFrame"] = {
-            Versions = ALL_VERSIONS, -- Backported into classic from retail (with limited functionality)
+            Versions = ALL_VERSIONS,
             SubFrames = {
                 ["CommunitiesFrame.GuildMemberDetailFrame"] = {
                     Detachable = true,
@@ -847,7 +844,7 @@ BlizzMoveAPI:RegisterAddOnFrames({
                     Versions = {
                         [v.Vanilla] = true,
                     },
-                    SilenceCompatabilityWarnings = true, -- exists in all classic flavors, but only usable in SoD
+                    SilenceCompatabilityWarnings = true,
                     Detachable = true,
                     ManuallyScaleWithParent = true,
                     SubFrames = {
@@ -965,12 +962,12 @@ BlizzMoveAPI:RegisterAddOnFrames({
         },
     },
     ["Blizzard_GroupFinder_VanillaStyle"] = {
-        ["LFGParentFrame"] = { -- classic era version of LFG, which only exists on specific realms
+        ["LFGParentFrame"] = {
             Versions = {
                 [v.Vanilla] = { Min = 11405 },
                 [v.TBC] = { Min = 20505 },
-                [v.Cata] = { Min = 40402 }, -- exists, but is unused
-                [v.Classic] = { Min = 50500 }, -- exists, but is unused
+                [v.Cata] = { Min = 40402 },
+                [v.Classic] = { Min = 50500 },
                 [v.Forever] = true,
             },
             SubFrames = {
@@ -978,19 +975,19 @@ BlizzMoveAPI:RegisterAddOnFrames({
                     Versions = {
                         [v.Forever] = true,
                     },
-                    SilenceCompatabilityWarnings = true, -- exists on other flavors, but blocks clicks
+                    SilenceCompatabilityWarnings = true,
                 },
                 ["LFGListingFrame"] = {
                     Versions = {
                         [v.Forever] = true,
                     },
-                    SilenceCompatabilityWarnings = true, -- exists on other flavors, but blocks clicks
+                    SilenceCompatabilityWarnings = true,
                 },
                 ["LFGWhoListFrame"] = {
                     Versions = {
                         [v.Forever] = true,
                     },
-                    SilenceCompatabilityWarnings = true, -- exists on other flavors, but blocks clicks
+                    SilenceCompatabilityWarnings = true,
                 },
             },
         },
@@ -1208,7 +1205,7 @@ BlizzMoveAPI:RegisterAddOnFrames({
                     Versions = {
                         [v.Classic] = { Min = 20000 },
                     },
-                    SilenceCompatabilityWarnings = true, -- hasn't been removed from the code, but is no longer visible or functional
+                    SilenceCompatabilityWarnings = true,
                 },
             },
         },
@@ -1372,10 +1369,10 @@ BlizzMoveAPI:RegisterAddOnFrames({
     ["Blizzard_ReforgingUI"] = {
         ["ReforgingFrame"] = {
             Versions = {
-                [v.Vanilla] = { Min = 11503 }, -- Backported in a broken state
-                [v.TBC] = { Min = 20505 }, -- Backported in a broken state
+                [v.Vanilla] = { Min = 11503 },
+                [v.TBC] = { Min = 20505 },
                 [v.Cata] = true,
-                [v.Classic] = { Min = 40000 }, -- Removed when?
+                [v.Classic] = { Min = 40000 },
             },
             SubFrames = {
                 ["ReforgingFrame.invisButton"] = {},
@@ -1478,10 +1475,22 @@ BlizzMoveAPI:RegisterAddOnFrames({
     ["Blizzard_Transmog"] = {
         ["TransmogFrame"] = {
             Versions = {
-                [v.Vanilla] = { Min = 11509 }, -- backported in a broken state
-                [v.TBC] = true, -- backported in a broken state
+                [v.Vanilla] = { Min = 11509 },
+                [v.TBC] = true,
                 [v.Classic] = { Min = 50504 },
                 [v.Mainline] = true,
+            },
+        },
+    },
+    ["Blizzard_SocialUI"] = {
+        ["SocialUIFrame"] = {
+            Versions = {
+                [v.Mainline] = true,
+            },
+            SubFrames = {
+                ["SocialUIFrame.IgnoreListFrame"] = {
+                    Detachable = true,
+                }
             },
         },
     },

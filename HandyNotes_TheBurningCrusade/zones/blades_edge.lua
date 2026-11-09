@@ -1,6 +1,3 @@
--------------------------------------------------------------------------------
----------------------------------- NAMESPACE ----------------------------------
--------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 local Map = ns.Map
 local L = ns.locale
@@ -14,45 +11,41 @@ local Transmog = ns.reward.Transmog
 local POI = ns.poi.POI
 local Path = ns.poi.Path
 
--------------------------------------------------------------------------------
 
 local map = Map({id = 105, settings = true})
 
--------------------------------------------------------------------------------
------------------------------------- RARES ------------------------------------
--------------------------------------------------------------------------------
 
 map.nodes[32605340] = Rare({
     id = 18692,
     rewards = {
-        Achievement({id = 1312, criteria = 4514}), -- Bloody Rare
-        Transmog({item = 31158, slot = L['cloth']}), -- Drakeweave Raiment
-        Transmog({item = 31157, slot = L['leather']}), -- Drakehide Tunic
-        Transmog({item = 31156, slot = L['mail']}), -- Drakescale Hauberk
-        Transmog({item = 31155, slot = L['plate']}) -- Drakescale Breastplate
+        Achievement({id = 1312, criteria = 4514}), 
+        Transmog({item = 31158, slot = L['cloth']}), 
+        Transmog({item = 31157, slot = L['leather']}), 
+        Transmog({item = 31156, slot = L['mail']}), 
+        Transmog({item = 31155, slot = L['plate']}) 
     },
     pois = {
         Path({
             29374343, 29594423, 29904495, 30324554, 30414632, 30244691,
             29994752, 29824806, 29674854, 29414924, 29424967, 29515017,
             29735069, 30025113, 30365143, 30735177, 31155219, 31525256,
-            31805294, 32195349 -- he was killed by another player while i was recording his path :(
+            31805294, 32195349 
         }), POI({
             28006620, 28206680, 28406440, 28406760, 28606780, 29206360,
             29407000, 29806440, 29807120, 30006500, 30007160, 30206600,
             30206740, 30806820, 31006900, 31405700, 31805560, 32005480
         })
     }
-}) -- Hemathion
+}) 
 
 map.nodes[72002980] = Rare({
     id = 18690,
     rewards = {
-        Achievement({id = 1312, criteria = 4518}), -- Bloody Rare
-        Transmog({item = 31162, slot = L['cloth']}), -- Felstone Mantle
-        Transmog({item = 31161, slot = L['leather']}), -- Felstone Spaulders
-        Transmog({item = 31160, slot = L['mail']}), -- Felstone Epaulets
-        Transmog({item = 31159, slot = L['plate']}) -- Felstone Pauldrons
+        Achievement({id = 1312, criteria = 4518}), 
+        Transmog({item = 31162, slot = L['cloth']}), 
+        Transmog({item = 31161, slot = L['leather']}), 
+        Transmog({item = 31160, slot = L['mail']}), 
+        Transmog({item = 31159, slot = L['plate']}) 
     },
     pois = {
         POI({
@@ -60,16 +53,16 @@ map.nodes[72002980] = Rare({
             68804660, 71002920
         })
     }
-}) -- Morcrush
+}) 
 
 map.nodes[66802680] = Rare({
     id = 18693,
     rewards = {
-        Achievement({id = 1312, criteria = 4521}), -- Bloody Rare
-        Transmog({item = 31166, slot = L['cloth']}), -- Nethersteel-Lined Handwraps
-        Transmog({item = 31165, slot = L['leather']}), -- Nethersteel-Reinforced Gloves
-        Transmog({item = 31164, slot = L['mail']}), -- Nethersteel Gauntlets
-        Transmog({item = 31163, slot = L['plate']}) -- Nethersteel Handguards
+        Achievement({id = 1312, criteria = 4521}), 
+        Transmog({item = 31166, slot = L['cloth']}), 
+        Transmog({item = 31165, slot = L['leather']}), 
+        Transmog({item = 31164, slot = L['mail']}), 
+        Transmog({item = 31163, slot = L['plate']}) 
     },
     pois = {
         Path({
@@ -96,11 +89,8 @@ map.nodes[66802680] = Rare({
             66002320, 66202400, 66202520, 66202560, 66402660
         })
     }
-}) -- Speaker Mar'grom
+}) 
 
--------------------------------------------------------------------------------
--------------------------------- OUTLAND SAFARI -------------------------------
--------------------------------------------------------------------------------
 
 map.nodes[35006480] = Safari.RockViper({
     pois = {
@@ -113,7 +103,7 @@ map.nodes[35006480] = Safari.RockViper({
             68005880, 69604300, 72803020
         })
     }
-}) -- Rock Viper
+}) 
 
 map.nodes[72001800] = Safari.ScaldedBasiliskHatchling({
     pois = {
@@ -126,7 +116,7 @@ map.nodes[72001800] = Safari.ScaldedBasiliskHatchling({
             76002040, 76002060
         })
     }
-}) -- Scalded Basilisk Hatchling
+}) 
 
 map.nodes[58202840] = Safari.Scorpid({
     pois = {
@@ -136,7 +126,7 @@ map.nodes[58202840] = Safari.Scorpid({
             64805240, 67405560, 67407520, 68403240, 68606580, 71003060, 74202300
         })
     }
-}) -- Scorpid
+}) 
 
 map.nodes[51008220] = Safari.SkitteringCavernCrawler({
     label = L['in_cave'],
@@ -148,4 +138,4 @@ map.nodes[51008220] = Safari.SkitteringCavernCrawler({
             52209220, 52408540, 52408560, 52408800, 52608560, 52608780, 52608880
         }), POI({size = 2, icon = 'door_down', 51607758, 36938230})
     }
-}) -- Skittering Cavern Crawler
+}) 

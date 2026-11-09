@@ -153,5 +153,4 @@ function Reputation:IsActive()
     return GetWatchedFactionInfo() ~= nil
 end
 
--- register this as a possible progress bar mode
 Addon.dataProviders["reputation"] = Reputation

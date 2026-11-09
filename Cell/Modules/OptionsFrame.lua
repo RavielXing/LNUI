@@ -27,9 +27,6 @@ local function RegisterDragForOptionsFrame(frame)
     end)
 end
 
--------------------------------------------------
--- button group
--------------------------------------------------
 local generalBtn, appearanceBtn, clickCastingsBtn, aboutBtn, layoutsBtn, indicatorsBtn, debuffsBtn, utilitiesBtn, closeBtn
 
 local function CreateTabButtons()
@@ -46,13 +43,11 @@ local function CreateTabButtons()
         optionsFrame:Hide()
     end)
 
-    -- line 1
     layoutsBtn:SetPoint("BOTTOMLEFT", optionsFrame, "TOPLEFT", 0, P.Scale(-1))
     indicatorsBtn:SetPoint("BOTTOMLEFT", layoutsBtn, "BOTTOMRIGHT", P.Scale(-1), 0)
     debuffsBtn:SetPoint("BOTTOMLEFT", indicatorsBtn, "BOTTOMRIGHT", P.Scale(-1), 0)
     utilitiesBtn:SetPoint("BOTTOMLEFT", debuffsBtn, "BOTTOMRIGHT", P.Scale(-1), 0)
     utilitiesBtn:SetPoint("BOTTOMRIGHT", optionsFrame, "TOPRIGHT", 0, P.Scale(-1))
-    -- line 2
     generalBtn:SetPoint("BOTTOMLEFT", layoutsBtn, "TOPLEFT", 0, P.Scale(-1))
     appearanceBtn:SetPoint("BOTTOMLEFT", generalBtn, "BOTTOMRIGHT", P.Scale(-1), 0)
     clickCastingsBtn:SetPoint("BOTTOMLEFT", appearanceBtn, "BOTTOMRIGHT", P.Scale(-1), 0)
@@ -80,9 +75,6 @@ local function CreateTabButtons()
 
     local tabHeight = {
         ["general"] = 535,
-        -- fix from MiliUI: follows the pane heights in Modules/Appearance/Appearance.lua
-        -- (5 + Cell pane + 15 + Unit Button Style 415 + 20 + Debuff Type Color 60 + 10); the
-        -- Cell pane is 25px shorter on zh/ko, where "Use Game Font" is hidden
         ["appearance"] = Cell.isAsian and 640 or 665,
         ["layouts"] = 550,
         ["clickCastings"] = 592,
@@ -127,9 +119,6 @@ local function CreateTabButtons()
     Cell.CreateButtonGroup({generalBtn, appearanceBtn, layoutsBtn, clickCastingsBtn, indicatorsBtn, debuffsBtn, utilitiesBtn, aboutBtn}, ShowTab, nil, nil, OnEnter, OnLeave)
 end
 
--------------------------------------------------
--- show & hide
--------------------------------------------------
 local init
 local function Init()
     if not init then
@@ -163,26 +152,19 @@ optionsFrame:SetScript("OnShow", function()
 end)
 
 optionsFrame:SetScript("OnHide", function()
-    -- stolen from dbm
     if not InCombatLockdown() and not UnitAffectingCombat("player") and not IsFalling() then
         F.Debug("|cffbbbbbbCellOptionsFrame_OnHide: |cffff7777collectgarbage")
         collectgarbage("collect")
-        -- UpdateAddOnMemoryUsage() -- stuck like hell
     end
 end)
 
--- optionsFrame:SetScript("OnShow", function()
---     P.PixelPerfectPoint(optionsFrame)
--- end)
 
--- for Raid Debuffs import
 function F.ShowRaidDebuffsTab()
     Init()
     optionsFrame:Show()
     debuffsBtn:Click()
 end
 
--- for layout import
 function F.ShowLayousTab()
     Init()
     optionsFrame:Show()
@@ -195,9 +177,6 @@ function F.ShowUtilitiesTab()
     utilitiesBtn:Click()
 end
 
--------------------------------------------------
--- InCombatLockdown
--------------------------------------------------
 local protectedFrames = {}
 function F.ApplyCombatProtectionToFrame(f, x1, y1, x2, y2)
     tinsert(protectedFrames, f)
@@ -243,9 +222,6 @@ optionsFrame:SetScript("OnEvent", function(self, event)
     end
 end)
 
--------------------------------------------------
--- callbacks
--------------------------------------------------
 local function UpdatePixelPerfect()
     P.Resize(optionsFrame)
 end

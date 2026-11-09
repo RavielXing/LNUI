@@ -1,24 +1,16 @@
------------------------------------------------------------------------
--- AddOn namespace.
------------------------------------------------------------------------
 local ADDON_NAME, private = ...
 
 local RSMinimapTracking = private.NewLib("RareScannerMinimapTracking")
 
--- RareScanner database libraries
 local RSNpcDB = private.ImportLib("RareScannerNpcDB")
 local RSContainerDB = private.ImportLib("RareScannerContainerDB")
 local RSConfigDB = private.ImportLib("RareScannerConfigDB")
 
--- RareScanner internal libraries
 local RSConstants = private.ImportLib("RareScannerConstants")
 local RSUtils = private.ImportLib("RareScannerUtils")
 local RSLogger = private.ImportLib("RareScannerLogger")
 local RSRoutines = private.ImportLib("RareScannerRoutines")
 
----============================================================================
--- Minimap tracking by class/racial skills
----============================================================================
 
 local STEP = 8
 local SCAN_INTERVAL = 1.0
@@ -27,13 +19,10 @@ local ERROR_INTERVAL = 30.0
 local NAME_MAP_TTL = 60
 
 local FIND_TREASURE = 2481
-local NOT_RELEVANT_TRACKING = { [2383] = true, [2580] = true } -- Find Herbs, Find Minerals
+local NOT_RELEVANT_TRACKING = { [2383] = true, [2580] = true } 
 
 local atan2 = math.atan2 or function(y, x) return math.atan(y, x) end
 
----============================================================================
--- Names -> NPC / container IDs of the zone
----============================================================================
 
 local nameMaps = {}
 
@@ -80,7 +69,6 @@ local function GetNameMaps(mapID)
 		end
 	end
 
-	-- Check custom NPCs that might not have a zone associated or are global
 	local customNpcs = RSNpcDB.GetAllCustomNpcInfo()
 	if (customNpcs) then
 		for customNpcID, _ in pairs(customNpcs) do
@@ -92,9 +80,6 @@ local function GetNameMaps(mapID)
 	return result
 end
 
----============================================================================
--- Geometry
----============================================================================
 
 local function PointToMapCoords(x, y, width, radius, facing, px, py, mapWidth, mapHeight)
 	local dx, dy = x - width / 2, y - width / 2
@@ -191,9 +176,6 @@ local function ChooseContainer(candidates, mapID, mx, my)
 	return best or candidates[1]
 end
 
----============================================================================
--- Scan
----============================================================================
 
 local scan
 
@@ -253,7 +235,6 @@ end
 local function CleanTooltipText(text)
 	text = text:gsub("|T.-|t", ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
 
-	-- Strip leading symbols (e.g. ▼)
 	local previous
 	repeat
 		previous = text
@@ -276,7 +257,6 @@ local function Probe(left, bottom, scale, key)
 		local text = line.leftText
 		if (text and text ~= "" and not issecretvalue(text)) then
 			for subline in text:gmatch("([^\r\n]+)") do
-				-- Ignore quest objectives (e.g. "0/1 ...", "50%")
 				if (not subline:find("%d+/%d+") and not subline:find("%d+%%")) then
 					local cleanedText = CleanTooltipText(subline)
 					if (cleanedText ~= "") then
@@ -292,7 +272,6 @@ local function Probe(left, bottom, scale, key)
 	end
 end
 
--- Word boundary check to prevent partial substring matches
 local function ContainsName(text, name)
 	local first, last = text:find(name, 1, true)
 	if (not first) then
@@ -310,7 +289,6 @@ local function FindNames(maps, kind, upperText)
 		return memory[upperText]
 	end
 
-	-- Direct match
 	if (maps[kind][upperText]) then
 		local result = { upperText }
 		memory[upperText] = result
@@ -374,7 +352,6 @@ local function FinishScan(finished)
 		return
 	end
 
-	-- Aggregate detected points by entity
 	local entities = { npcs = {}, containers = {} }
 	for upper, points in pairs(finished.names) do
 		for kind, enabled in pairs({ npcs = finished.creatures, containers = finished.treasures }) do
@@ -456,9 +433,6 @@ local function ScanSome()
 	end
 end
 
----============================================================================
--- Driver & Lifecycle
----============================================================================
 
 local driver = CreateFrame("Frame", nil, UIParent)
 driver:Hide()

@@ -2,6 +2,9 @@ local env = select(2, ...)
 local Config = env.Config
 local SavedVariables = env.modules:Import("packages\\saved-variables")
 local CallbackRegistry = env.modules:Import("packages\\callback-registry")
+local MapPin = env.modules:Import("@\\MapPin")
+local Navigation_DataProvider = env.modules:Await("@\\Navigation\\DataProvider")
+local Navigation_Preload = env.modules:Await("@\\Navigation\\Preload")
 local Waypoint_Cache = env.modules:Import("@\\Waypoint\\Cache")
 local Waypoint_DataProvider = env.modules:Import("@\\Waypoint\\DataProvider")
 local Waypoint_Enum = env.modules:Import("@\\Waypoint\\Enum")
@@ -13,6 +16,7 @@ local IsInInstance = IsInInstance
 local IsPlayerMoving = IsPlayerMoving
 local IsSuperTrackingAnything = C_SuperTrack.IsSuperTrackingAnything
 local IsSuperTrackingUserWaypoint = C_SuperTrack.IsSuperTrackingUserWaypoint
+local GetHighestPrioritySuperTrackingType = C_SuperTrack.GetHighestPrioritySuperTrackingType
 local ipairs = ipairs
 
 Waypoint_Director.isActive = false
@@ -67,17 +71,6 @@ function Waypoint_Director.IsNewSuperTrackedTarget()
     return different
 end
 
---[[
-    Callback Events:
-        Waypoint.SlowUpdate
-        Waypoint.SecondUpdate
-
-        Waypoint.ContextUpdate
-        Waypoint.SuperTrackingChanged
-        Waypoint.ActiveChanged
-        Waypoint.NavigationModeChanged
-        Waypoint.DistanceReady
-]]
 
 local EventListener = CreateFrame("Frame")
 do
@@ -189,7 +182,7 @@ do
 
     local distanceAwait = CreateFrame("Frame")
     distanceAwait:Hide()
-    distanceAwait.runtimeDelay = 0.075 -- Short delay to allow C_Navigation.GetDistance to update after context changes
+    distanceAwait.runtimeDelay = 0.075 
     distanceAwait.timeoutDelay = 3
     distanceAwait.timeWhenShown = nil
     distanceAwait:SetScript("OnShow", function(self)
@@ -206,11 +199,9 @@ do
             return
         end
 
-        -- Check if distance information is available
         local distance = C_Navigation.GetDistance()
         if distance == nil or distance <= 0 then return end
 
-        -- Refresh cache information
         OnContextChange()
 
         self:Hide()
@@ -239,7 +230,6 @@ do
     local function HandleEvent(event)
         if not Waypoint_Director.isActive then return end
 
-        -- Context
         if event == "QUEST_POI_UPDATE" or
             event == "QUEST_LOG_UPDATE" or
             event == "ZONE_CHANGED_NEW_AREA" or
@@ -251,7 +241,6 @@ do
             Waypoint_Director.AwaitDistance()
         end
 
-        -- Super Tracking
         if event == "SUPER_TRACKING_CHANGED" or (event == "USER_WAYPOINT_UPDATED" and IsSuperTrackingUserWaypoint()) then
             if Waypoint_Director.IsNewSuperTrackedTarget() then
                 OnSuperTrackingChange()
@@ -259,7 +248,6 @@ do
             end
         end
 
-        -- Movement
         if event == "PLAYER_STARTED_MOVING" or event == "PLAYER_STOPPED_MOVING" or event == "PLAYER_IS_GLIDING_CHANGED" then
             OnPlayerMove(IsPlayerMoving())
         end
@@ -280,7 +268,6 @@ do
             EventListener:RegisterEvent(event)
         end
 
-        -- Sync movement state with player
         if IsPlayerMoving() then
             moveUpdater:Enable()
         end
@@ -349,7 +336,7 @@ do
 
     local function HasNavigationModeChanged(mode)
         local hasChanged = mode ~= lastNavigationMode
-        local isHidden = mode == Waypoint_Enum.NavigationMode.Hidden -- Force update when hidden to prevent visibility issues during target changes
+        local isHidden = mode == Waypoint_Enum.NavigationMode.Hidden 
 
         return hasChanged or isHidden
     end
@@ -399,8 +386,8 @@ do
 end
 
 local INSTANCE_ALLOW_LIST = {
-    [2352] = true, -- Founder's Point
-    [2351] = true -- Razorwind Shores
+    [2352] = true, 
+    [2351] = true 
 }
 
 function Waypoint_Director.ShouldShowInCurrentLocation()
@@ -414,8 +401,51 @@ function Waypoint_Director.ShouldShowInCurrentLocation()
     return (not isInInstance and instanceType == "none")
 end
 
+function Waypoint_Director.IsTrackingEnabled()
+    local trackingType = GetHighestPrioritySuperTrackingType()
+
+    if trackingType == Enum.SuperTrackingType.Quest then
+        return Config.DBGlobal:GetVariable("TrackingQuestsEnabled")
+    elseif trackingType == Enum.SuperTrackingType.MapPin or trackingType == Enum.SuperTrackingType.Vignette then
+        return Config.DBGlobal:GetVariable("TrackingPOIsEnabled")
+    elseif trackingType == Enum.SuperTrackingType.UserWaypoint then
+        local userNavigation = nil
+
+        if MapPin.IsPathStepWaypointTracked() then
+            local destination = Navigation_DataProvider:GetDestinationPinSnapshot()
+            local metadata = destination.metadata
+            local pinType = metadata and metadata.pinType
+            local PinType = Navigation_Preload.Enum.SuperTrackedPinType
+
+            if pinType == PinType.Quest then
+                return Config.DBGlobal:GetVariable("TrackingQuestsEnabled")
+            elseif pinType == PinType.MapPin or pinType == PinType.Vignette then
+                return Config.DBGlobal:GetVariable("TrackingPOIsEnabled")
+            elseif pinType == PinType.Content then
+                return true
+            end
+
+            userNavigation = destination.userNavigation
+        elseif MapPin.IsUserNavigationTracked() then
+            userNavigation = MapPin.GetUserNavigation()
+        end
+
+        if userNavigation and userNavigation.flags then
+            if userNavigation.flags == "GuidePin" then
+                return Config.DBGlobal:GetVariable("TrackingPOIsEnabled")
+            end
+
+            return true
+        end
+
+        return Config.DBGlobal:GetVariable("TrackingMapPinsEnabled")
+    end
+
+    return true
+end
+
 local function ShouldSetActive()
-    local shouldShow = IsSuperTrackingAnything() and Waypoint_Director.ShouldShowInCurrentLocation()
+    local shouldShow = IsSuperTrackingAnything() and Waypoint_Director.IsTrackingEnabled() and Waypoint_Director.ShouldShowInCurrentLocation()
     return shouldShow
 end
 
@@ -433,7 +463,16 @@ function Waypoint_Director.UpdateActive()
 
         CallbackRegistry.Trigger("Waypoint.ActiveChanged", active)
     end
+
+    CallbackRegistry.Trigger("Waypoint.UpdateActive", active)
 end
+
+SavedVariables.OnChange("WaypointDB_Global", "TrackingQuestsEnabled", Waypoint_Director.UpdateActive)
+SavedVariables.OnChange("WaypointDB_Global", "TrackingMapPinsEnabled", Waypoint_Director.UpdateActive)
+SavedVariables.OnChange("WaypointDB_Global", "TrackingPOIsEnabled", Waypoint_Director.UpdateActive)
+CallbackRegistry.Add("MapPin.UserNavigationChanged", Waypoint_Director.UpdateActive)
+CallbackRegistry.Add("MapPin.UserNavigationCleared", Waypoint_Director.UpdateActive)
+CallbackRegistry.Add("MapPin.PathStepWaypointChanged", Waypoint_Director.UpdateActive)
 
 function Waypoint_Director.GetNavigationMode()
     return Waypoint_Director.navigationMode

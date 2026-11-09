@@ -3,7 +3,6 @@ local Postal_CarbonCopy = Postal:NewModule("CarbonCopy", "AceHook-3.0")
 local L = LibStub("AceLocale-3.0"):GetLocale("Postal")
 Postal_CarbonCopy.description = L["Allows you to copy the contents of a mail."]
 
--- luacheck: globals InboxFrame OpenMailScrollFrame
 
 function Postal_CarbonCopy:OnEnable()
 	self:Hook("OpenMail_Update", true)
@@ -12,7 +11,6 @@ function Postal_CarbonCopy:OnEnable()
 	end
 end
 
--- Disabling modules unregisters all events/hook automatically
 function Postal_CarbonCopy:OnDisable()
 	if self.button then
 		self.button:Hide()
@@ -23,7 +21,6 @@ function Postal_CarbonCopy:OpenMail_Update()
 	if not InboxFrame.openMailID then return end
 	local bodyText, _, _, isInvoice = GetInboxText(InboxFrame.openMailID)
 
-	-- Show or hide the button as necessary
 	if isInvoice or (bodyText and #bodyText > 0) then
 		if self.CreateButton then
 			self:CreateButton()
@@ -37,7 +34,6 @@ function Postal_CarbonCopy:OpenMail_Update()
 end
 
 function Postal_CarbonCopy:CopyMail()
-	-- Build the string
 	local _, _, sender, subject = GetInboxHeaderInfo(InboxFrame.openMailID)
 	sender = FROM.." "..(sender or UNKNOWN).."\r\n"
 	subject = MAIL_SUBJECT_LABEL.." "..subject.."\r\n\r\n"
@@ -73,7 +69,6 @@ function Postal_CarbonCopy:CopyMail()
 		end
 	end
 
-	-- Copy to frame
 	if Postal.CreateAboutFrame then
 		Postal:CreateAboutFrame()
 	end
@@ -89,7 +84,7 @@ function Postal_CarbonCopy:CreateButton()
 	button:SetHeight(10)
 	button:SetWidth(10)
 	if select(4, GetBuildInfo()) >= 110000 then
-		button:SetNormalTexture(135994) -- Fade
+		button:SetNormalTexture(135994) 
 	else
 		button:SetNormalTexture(select(3, GetSpellInfo(586)))
 	end
@@ -112,5 +107,5 @@ function Postal_CarbonCopy:CreateButton()
 	end)
 	self.button = button
 	OpenMailScrollFrame.PostalCarbonCopyButton = button
-	self.CreateButton = nil -- Kill ourselves
+	self.CreateButton = nil 
 end

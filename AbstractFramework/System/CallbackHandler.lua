@@ -1,21 +1,14 @@
----@class AbstractFramework
 local AF = select(2, ...)
 
 local pcall, tinsert, next, unpack, type = pcall, tinsert, next, unpack, type
 
--- NOTE: it's highly recommended to use a unique prefix for every event
 
 local callbacks = {
-    -- invoke priority
     high = {},
     medium = {},
     low = {},
 }
 
----@param event string
----@param callback fun(event:string, ...:any) function to call when event is fired
----@param priority "high"|"medium"|"low"|nil default is "medium".
----@param tag string|nil for Unregister/Get
 function AF.RegisterCallback(event, callback, priority, tag)
     assert(not priority or priority == "high" or priority == "medium" or priority == "low", "Priority must be high, medium, low or nil.")
     local t = callbacks[priority or "medium"]
@@ -33,9 +26,6 @@ local function GetCallback(_callbacks, result, event, tag)
     end
 end
 
----@param event string
----@param tag string|nil if nil, returns all callbacks for the event
----@return table callbacks list of functions
 function AF.GetCallbacks(event, tag)
     local result = {}
     GetCallback(callbacks.high, result, event, tag)
@@ -44,8 +34,6 @@ function AF.GetCallbacks(event, tag)
     return result
 end
 
----@param event string
----@param callback function|string function or tag
 function AF.UnregisterCallback(event, callback)
     for _, t in next, callbacks do
         if t[event] then
@@ -63,16 +51,12 @@ function AF.UnregisterCallback(event, callback)
     end
 end
 
----@param event string
 function AF.UnregisterAllCallbacks(event)
     for _, t in next, callbacks do
         t[event] = nil
     end
 end
 
----@param event string
----@param callback fun(event:string, ...:any)
----@param priority "high"|"medium"|"low"|nil default is "medium"
 function AF.RegisterCallbackOnce(event, callback, priority)
     local function wrapper(...)
         AF.UnregisterCallback(event, wrapper)
@@ -81,28 +65,11 @@ function AF.RegisterCallbackOnce(event, callback, priority)
     AF.RegisterCallback(event, wrapper, priority)
 end
 
--- ---@param event string
--- ---@param callback function
--- ---@return boolean
--- --- invalid for one time callbacks
--- function AF.IsCallbackRegistered(event, callback)
---     for _, t in next, callbacks do
---         if t[event] and t[event][callback] then
---             return true
---         end
---     end
---     return false
--- end
 
----------------------------------------------------------------------
--- debug events
----------------------------------------------------------------------
 AF.DEBUG_EVENTS = {
     AF_FIRST_FRAME_RENDERED = false,
     AF_PIXEL_UPDATE = "blazing_tangerine",
     AF_SCALE_CHANGED = "blazing_tangerine",
-    -- AF_PIXEL_UPDATE_START = false,
-    -- AF_PIXEL_UPDATE_END = false,
     AF_LOADED = "blazing_tangerine",
     AF_POPUPS_READY = "blazing_tangerine",
     AF_PLAYER_DATA_UPDATE = "lightblue",
@@ -125,9 +92,6 @@ AF.DEBUG_EVENTS = {
     AF_UNIT_ITEM_LEVEL_UPDATE = false,
 }
 
----------------------------------------------------------------------
--- fire
----------------------------------------------------------------------
 function AF.Fire(event, ...)
     if AFConfig then
         local addon = AF.GetAddon()
@@ -208,9 +172,6 @@ function AF.GetFireFunc(event, ...)
     end
 end
 
----------------------------------------------------------------------
--- addon loaded
----------------------------------------------------------------------
 local addonCallbacks = {}
 
 local frame = CreateFrame("Frame")
@@ -223,15 +184,11 @@ frame:SetScript("OnEvent", function(self, event, addon, containsBindings)
     end
 end)
 
----@param addon string
----@param func fun(addon:string, containsBindings:boolean) function to call when the addon is loaded
 function AF.RegisterAddonLoaded(addon, func)
     if not addonCallbacks[addon] then addonCallbacks[addon] = {} end
     addonCallbacks[addon][func] = true
 end
 
----@param addon string
----@param func function
 function AF.UnregisterAddonLoaded(addon, func)
     if addonCallbacks[addon] then
         addonCallbacks[addon][func] = nil

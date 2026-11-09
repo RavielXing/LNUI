@@ -1,7 +1,4 @@
 local type = "button"
---[[------------------------------------------------------------
-控件的自定义方法
----------------------------------------------------------------]]
 local methods = {}
 
 function methods:CtlPlace(parent, cfg, last)
@@ -14,7 +11,6 @@ function methods:CtlPlace(parent, cfg, last)
         self.icon:Hide();
     end
     self:SetText(cfg.text);
-    --WW(self):AutoWidth():un();
 end
 
 function methods:IsChildrenDisabled()
@@ -29,9 +25,6 @@ local function OnClick(self)
     CtlRegularSaveValue(self, value);
 end
 
---[[------------------------------------------------------------
-生成初始化,注意,不能返回wrapper, 反正GetChildren那里都不会使用wrapper
----------------------------------------------------------------]]
 local creator = function()
     
     local btn = TplPanelButton():Set3Fonts("CfgButtonFont");

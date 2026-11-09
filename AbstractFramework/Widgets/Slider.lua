@@ -1,12 +1,6 @@
----@class AbstractFramework
 local AF = select(2, ...)
 
--- NOTE: up to two decimal places value
 
----------------------------------------------------------------------
--- slider
----------------------------------------------------------------------
----@class AF_Slider:Slider,AF_BaseWidgetMixin
 local AF_SliderMixin = {}
 
 function AF_SliderMixin:GetValue()
@@ -33,13 +27,11 @@ end
 function AF_SliderMixin:SetPercentage(isPercentage)
     self.isPercentage = isPercentage
     self.unit = isPercentage and "%" or ""
-    -- update display
     self:SetValue(self.value)
     self.lowText:SetText(self.low * (self.isPercentage and 100 or 1) .. self.unit)
     self.highText:SetText(self.high * (self.isPercentage and 100 or 1) .. self.unit)
 end
 
----@param step number
 function AF_SliderMixin:SetStep(step)
     self.step = step
     self:SetValueStep(step)
@@ -67,27 +59,21 @@ function AF_SliderMixin:SetEditBoxShown(show)
     end
 end
 
--- OnEnterPressed / dragging
----@param func function
 function AF_SliderMixin:SetOnValueChanged(func)
     self.onValueChanged = func
 end
 
--- OnEnterPressed / OnMouseUp
----@param func function
 function AF_SliderMixin:SetAfterValueChanged(func)
     self.afterValueChanged = func
 end
 
----@private
 function AF_SliderMixin:OnMouseWheel(delta)
-    -- NOTE: OnValueChanged may not be called: value == low
     self.value = self.value or self.low
 
     local value
-    if delta == 1 then -- scroll up
+    if delta == 1 then 
         value = self.value + self.step
-    elseif delta == -1 then -- scroll down
+    elseif delta == -1 then 
         value = self.value - self.step
     end
     value = AF.Clamp(value, self.low, self.high)
@@ -170,7 +156,7 @@ local function Slider_EB_OnEnterPressed(self)
         end
 
         slider.value = value
-        slider:_SetValue(value) -- update thumb position
+        slider:_SetValue(value) 
         eb:SetText(value * (slider.isPercentage and 100 or 1))
     else
         eb:SetText(slider.value * (slider.isPercentage and 100 or 1))
@@ -184,7 +170,6 @@ local function Slider_EB_OnShow(self)
     if slider.value then
         RunNextFrame(function()
             eb:SetText(slider.value * (slider.isPercentage and 100 or 1))
-            -- try to fix text invisible issue
             eb:SetCursorPosition(1)
             eb:SetCursorPosition(0)
         end)
@@ -197,7 +182,7 @@ local function Slider_OnValueChanged(self, value, userChanged)
     value = AF.RoundToNearestMultiple(value, self.step)
     if self.value == value then return end
 
-    if userChanged then -- IsDraggingThumb()
+    if userChanged then 
         self.value = value
         if self.eb then
             self.eb:SetText(value * (self.isPercentage and 100 or 1))
@@ -211,22 +196,12 @@ end
 local function Slider_OnMouseUp(self, button, isMouseOver)
     if not self:IsEnabled() then return end
 
-    -- slider.value here == newValue, OnMouseUp called after OnValueChanged
     if self.valueBeforeClick ~= self.value and self.afterValueChanged then
         self.valueBeforeClick = self.value
         self.afterValueChanged(self.value)
     end
 end
 
----@param parent Frame
----@param text string
----@param width number
----@param low number
----@param high number
----@param step? number defaults to 1
----@param isPercentage? boolean
----@param showLowHighText? boolean
----@return AF_Slider slider
 function AF.CreateSlider(parent, text, width, low, high, step, isPercentage, showLowHighText)
     local slider = CreateFrame("Slider", nil, parent, "BackdropTemplate")
     AF.ApplyDefaultBackdropWithColors(slider, "widget")
@@ -243,30 +218,23 @@ function AF.CreateSlider(parent, text, width, low, high, step, isPercentage, sho
 
     slider.accentColor = AF.GetAddonAccentColorName()
 
-    -- label --------------------------------------------------------
     local label = AF.CreateFontString(slider, text)
     slider.label = label
     AF.SetPoint(label, "BOTTOM", slider, "TOP", 0, 2)
-    -----------------------------------------------------------------
 
-    -- low ----------------------------------------------------------
     local lowText = AF.CreateFontString(slider, nil, "gray")
     slider.lowText = lowText
     AF.SetPoint(lowText, "TOPLEFT", slider, "BOTTOMLEFT", 0, -2)
-    -----------------------------------------------------------------
 
-    -- high ---------------------------------------------------------
     local highText = AF.CreateFontString(slider, nil, "gray")
     slider.highText = highText
     AF.SetPoint(highText, "TOPRIGHT", slider, "BOTTOMRIGHT", 0, -2)
-    -----------------------------------------------------------------
 
     if not showLowHighText then
         lowText:Hide()
         highText:Hide()
     end
 
-    -- thumb --------------------------------------------------------
     local thumbBG = AF.CreateTexture(slider, nil, AF.GetColorTable("black"), "BACKGROUND", 3)
     slider.thumbBG = thumbBG
     AF.SetSize(thumbBG, 10, 10)
@@ -281,9 +249,7 @@ function AF.CreateSlider(parent, text, width, low, high, step, isPercentage, sho
     slider.thumb = thumb
     AF.SetPoint(thumb, "TOPLEFT", thumbBG, 1, -1)
     AF.SetPoint(thumb, "BOTTOMRIGHT", thumbBG, -1, 1)
-    -----------------------------------------------------------------
 
-    -- editbox ------------------------------------------------------
     local eb = AF.CreateEditBox(slider, nil, 50, 14)
     slider.eb = eb
     AF.SetPoint(eb, "TOPLEFT", slider, "BOTTOMLEFT", math.ceil(width / 2 - 24), -1)
@@ -294,9 +260,7 @@ function AF.CreateSlider(parent, text, width, low, high, step, isPercentage, sho
     eb:SetScript("OnShow", Slider_EB_OnShow)
 
     eb.highlight:SetColor(AF.GetColorTable(slider.accentColor, 0.07))
-    -----------------------------------------------------------------
 
-    -- percentage ---------------------------------------------------
     local unit = isPercentage and "%" or ""
     slider.unit = unit
 
@@ -308,15 +272,12 @@ function AF.CreateSlider(parent, text, width, low, high, step, isPercentage, sho
     else
         percentSign:Hide()
     end
-    -----------------------------------------------------------------
 
-    -- highlight ----------------------------------------------------
     local highlight = AF.CreateTexture(slider, nil, AF.GetColorTable(slider.accentColor, 0.05), "BACKGROUND", 1)
     slider.highlight = highlight
     AF.SetPoint(highlight, "TOPLEFT", 1, -1)
     AF.SetPoint(highlight, "BOTTOMRIGHT", -1, 1)
     highlight:Hide()
-    -----------------------------------------------------------------
 
     slider._GetValue = slider.GetValue
     slider._SetValue = slider.SetValue
@@ -340,10 +301,6 @@ function AF.CreateSlider(parent, text, width, low, high, step, isPercentage, sho
     return slider
 end
 
----------------------------------------------------------------------
--- vertical slider
----------------------------------------------------------------------
----@class AF_VerticalSlider:AF_Slider
 local AF_VerticalSliderMixin = {}
 
 function AF_VerticalSliderMixin:SetValue(value)
@@ -353,8 +310,6 @@ function AF_VerticalSliderMixin:SetValue(value)
     self.eb:SetText(value * (self.isPercentage and 100 or 1))
 end
 
--- updates the width of the label and adjusts it dynamically to prevent truncation
----@param wordWrapWidth? number the initial width, defaults to 50
 function AF_VerticalSliderMixin:UpdateWordWrap(wordWrapWidth)
     self.label._wordWrapWidth = wordWrapWidth
     self.label:SetWordWrap(true)
@@ -384,7 +339,7 @@ local function VerticalSlider_OnValueChanged(self, value, userChanged)
     value = AF.RoundToNearestMultiple(self.high - value + self.low, self.step)
     if self.value == value then return end
 
-    if userChanged then -- IsDraggingThumb()
+    if userChanged then 
         self.value = value
         if self.onValueChanged then
             self.onValueChanged(value)
@@ -417,15 +372,6 @@ local function VerticalSlider_OnMouseDown(self, button, isMouseOver)
     end
 end
 
----@param parent Frame
----@param text string
----@param height number
----@param low number
----@param high number
----@param step number
----@param isPercentage boolean
----@param showLowHighText boolean
----@return AF_VerticalSlider slider
 function AF.CreateVerticalSlider(parent, text, height, low, high, step, isPercentage, showLowHighText)
     local slider = AF.CreateSlider(parent, text, 10, low, high, step, isPercentage, showLowHighText)
     AF.ApplyDefaultBackdropWithColors(slider, "widget")
@@ -443,24 +389,17 @@ function AF.CreateVerticalSlider(parent, text, height, low, high, step, isPercen
     slider.accentColor = AF.GetAddonAccentColorName()
     slider.showLowHighText = showLowHighText
 
-    -- label --------------------------------------------------------
     AF.ClearPoints(slider.label)
     AF.SetPoint(slider.label, "TOP", slider, "BOTTOM", 0, -2)
-    -----------------------------------------------------------------
 
-    -- low ----------------------------------------------------------
     AF.ClearPoints(slider.lowText)
     AF.SetPoint(slider.lowText, "TOPLEFT", slider, "TOPRIGHT", 2, 0)
     AF.CreateFadeInOutAnimation(slider.lowText)
-    -----------------------------------------------------------------
 
-    -- high ---------------------------------------------------------
     AF.ClearPoints(slider.highText)
     AF.SetPoint(slider.highText, "BOTTOMLEFT", slider, "BOTTOMRIGHT", 2, 0)
     AF.CreateFadeInOutAnimation(slider.highText)
-    -----------------------------------------------------------------
 
-    -- thumb --------------------------------------------------------
     AF.ClearPoints(slider.thumbBG2)
     AF.SetPoint(slider.thumbBG2, "TOPLEFT", slider.thumbBG, "BOTTOMLEFT")
     AF.SetPoint(slider.thumbBG2, "BOTTOMRIGHT", -1, 1)
@@ -470,14 +409,12 @@ function AF.CreateVerticalSlider(parent, text, height, low, high, step, isPercen
     AF.SetPoint(thumbText, "RIGHT", slider.thumbBG, "LEFT", -2, 0)
     thumbText:Hide()
     AF.CreateFadeInOutAnimation(thumbText)
-    -----------------------------------------------------------------
 
     Mixin(slider, AF_VerticalSliderMixin)
 
     slider:SetScript("OnValueChanged", VerticalSlider_OnValueChanged)
     slider:HookScript("OnMouseUp", VerticalSlider_OnMouseUp)
     slider:SetScript("OnMouseDown", VerticalSlider_OnMouseDown)
-    -----------------------------------------------------------------
 
     AF.AddToPixelUpdater_OnShow(slider, nil, VerticalSlider_UpdatePixels)
 

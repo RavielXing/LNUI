@@ -1,32 +1,23 @@
 local IsAddOnLoaded = IsAddOnLoaded or C_AddOns.IsAddOnLoaded
 local AddonName, Addon = ...
 
-local Frame = Addon.Frame --Frame
-local L = Addon.L --Localization
+local Frame = Addon.Frame 
+local L = Addon.L 
 
---Config Setting
-local Config = Addon.Config --Config
---当前交易情况
+local Config = Addon.Config 
 local TradeLog = Addon.TradeLog
---交易输出界面
 local Output = Addon.Output
---設置界面
 local SetWindow = Addon.SetWindow
---日曆界面
 local Calendar = Addon.Calendar
---小地圖圖標
 local MinimapIcon = Addon.MinimapIcon
---忽略列表
 local IgnoreItems = Addon.IgnoreItems
 
---本地化函数(提升运行效率)
 local SendChatMessage = SendChatMessage
 local UnitName = UnitName
 local UnitGUID = UnitGUID
 local GetNumGroupMembers = GetNumGroupMembers
 local GetRealZoneText = GetRealZoneText
 
--- 兼容性 API 包裝
 local GetTradePlayerItemInfo = GetTradePlayerItemInfo or (C_TradeCard and C_TradeCard.GetTradePlayerItemInfo) or (C_Trade and C_Trade.GetTradePlayerItemInfo)
 local GetTradeTargetItemInfo = GetTradeTargetItemInfo or (C_TradeCard and C_TradeCard.GetTradeTargetItemInfo) or (C_Trade and C_Trade.GetTradeTargetItemInfo)
 local GetTradePlayerItemLink = GetTradePlayerItemLink or (C_TradeCard and C_TradeCard.GetTradePlayerItemLink) or (C_Trade and C_Trade.GetTradePlayerItemLink)
@@ -37,15 +28,13 @@ local GetTargetTradeMoney = GetTargetTradeMoney or (C_TradeCard and C_TradeCard.
 local GetSendMailItem = GetSendMailItem or (C_Mail and C_Mail.GetSendMailItem)
 local GetSendMailItemLink = GetSendMailItemLink or (C_Mail and C_Mail.GetSendMailItemLink)
 local GetSendMailMoney = GetSendMailMoney or (C_Mail and C_Mail.GetSendMailMoney)
--- 正式服 11.x 起 GetInboxHeaderInfo 改为返回单一 MailInboxHeader 结构体(table)，
--- 这里做自适应包装：结构体则展开为旧版多返回值格式，否则(经典服)原样透传，保证下游解构写法不变
 local RawGetInboxHeaderInfo = GetInboxHeaderInfo or (C_Mail and C_Mail.GetInboxHeaderInfo)
 local GetInboxHeaderInfo = function(Index)
 	if not RawGetInboxHeaderInfo then
 		return nil
 	end
 	local PackageIcon, StationeryIcon, Sender, Subject, Money, CODAmount, DaysLeft, ItemCount, WasRead, Text, CanReply, IsGM = RawGetInboxHeaderInfo(Index)
-	if type(PackageIcon) == "table" then -- 11.x：返回结构体，展开为旧版格式
+	if type(PackageIcon) == "table" then 
 		local Header = PackageIcon
 		return Header.packageIcon, Header.stationeryIcon, Header.sender, Header.subject, Header.money, Header.codAmount, Header.daysLeft, Header.numItems, Header.wasRead, Header.isGM
 	end
@@ -69,13 +58,9 @@ local time = time
 local hooksecurefunc = hooksecurefunc
 local t_insert = table.insert
 local t_remove = table.remove
---缓存
 local Current = {}
---邮箱界面状态
 local MailBoxOpened = false
 
---公共方法：
---更新table
 function Addon:UpdateTable(Target, Source)
 	for k, v in pairs(Source) do
 		if type(v) == "table" then
@@ -90,7 +75,6 @@ function Addon:UpdateTable(Target, Source)
 	end
 	return Target
 end
---格式化信息
 function Addon:FormatMessage(msg, args)
 	if msg then
 		for k, v in pairs(args) do
@@ -99,7 +83,6 @@ function Addon:FormatMessage(msg, args)
 	end
 	return msg
 end
---获取数据表大小
 function Addon:GetTableSize(SourceTable)
 	local Num = 0
 	for k in pairs(SourceTable) do
@@ -107,7 +90,6 @@ function Addon:GetTableSize(SourceTable)
 	end
 	return Num
 end
---比較時間
 function Addon:CompareTime(TimeStr, Seconds)
 	if not TimeStr then return true end
 	local H, M, S = strsplit(":", TimeStr)
@@ -117,8 +99,6 @@ function Addon:CompareTime(TimeStr, Seconds)
 	local lastTime = time({year=date("%Y"), month=date("%m"), day=date("%d"), hour=H, min=M, sec=S})
 	return (time() - lastTime) > Seconds
 end
---交易相關
---新建交易
 function Addon:NewTrade()
 	local PlayerName = UnitName("player")
 	local RealmName = GetRealmName()
@@ -140,7 +120,6 @@ function Addon:NewTrade()
 	}
 	return TempTrade
 end
---清空邮寄信息
 function Addon:NewMail()
 	local TempMail = {
 		["Date"] = nil,
@@ -157,10 +136,7 @@ function Addon:NewMail()
 	}
 	return TempMail
 end
---计算金钱值
---返回带颜色的金钱值
 
---更新交易物品信息
 function Addon:UpdateTradeItemInfo(Side, Slot, ItemTable)
 	local ItemName, Quantity, Enchantment, ItemLink
 	if Side == "target" then
@@ -184,28 +160,18 @@ function Addon:UpdateTradeItemInfo(Side, Slot, ItemTable)
 		["ItemLink"] = ItemLink,
 	}
 end
---更新交易金钱
 local function UpdateTradeMoney()
 	Current.ReceiveMoney = GetTargetTradeMoney()
 	Current.GiveMoney = GetPlayerTradeMoney()
 end
---交易通报
 function Addon:AnnounceTrade()
-    if not (Config.EnableWhisper or Config.SendToPublic) then -- 通報均關閉的情況
+    if not (Config.EnableWhisper or Config.SendToPublic) then 
         return
     end
-    if select(2, IsInInstance()) == "pvp" or select(2, IsInInstance()) == "arena" then -- 戰場不通報
+    if select(2, IsInInstance()) == "pvp" or select(2, IsInInstance()) == "arena" then 
         return
     end
---[[
-    local function GetWhisperTarget(TargetName, ServerName) -- 獲取對象帶服務器名稱的名字
-        if ServerName and ServerName ~= "" then
-            TargetName = TargetName .. "-" .. ServerName
-        end
-        return TargetName
-    end
-]]
-	local function GetMoneyString(Money) -- 格式化金錢數據
+	local function GetMoneyString(Money) 
 		local Gold = math.floor(Money / 10000)
 		local Silver = math.floor(Money / 100) - Gold * 100
 		local Copper = Money - (Gold * 100 + Silver) * 100
@@ -221,7 +187,7 @@ function Addon:AnnounceTrade()
 		end
 		return msg
 	end
-    local function GetMessage(CurrentTrade) -- 格式化輸出文本
+    local function GetMessage(CurrentTrade) 
         local msg = ""
         if (CurrentTrade.Result == "error" or CurrentTrade.Result == "cancelled") and CurrentTrade.TargetName and CurrentTrade.Reason then
             msg = string.format(L["MAILLOGGER_TEXT_TRADE_ERROR"], CurrentTrade.TargetName, CurrentTrade.Reason)
@@ -264,7 +230,7 @@ function Addon:AnnounceTrade()
         end
         return msg
     end
-    local function GetChannel() -- 獲取輸出頻道
+    local function GetChannel() 
         if IsInRaid() then
             return "RAID"
         elseif IsInGroup() and IsInInstance() then
@@ -275,9 +241,8 @@ function Addon:AnnounceTrade()
             return "SAY"
         end
     end
-    do -- 發送信息
+    do 
         local msg = GetMessage(Current)
---      local Target = GetWhisperTarget(Current.TargetName, Current.ServerName)
 
         if Config.EnableWhisper then
             SendChatMessage(msg, "WHISPER", nil, Current.TargetName)
@@ -289,9 +254,7 @@ function Addon:AnnounceTrade()
         end
     end
 end
--- 输出交易记录信息
 function Addon:PrintTradeLog(ListMode, AltName, SelectedDate)
-	-- 帶色彩的金錢字符串
 	local function GetColorMoneyString(Money)
 		local GoldColor="FFD100"
 		local SilverColor="E6E6E6"
@@ -312,7 +275,6 @@ function Addon:PrintTradeLog(ListMode, AltName, SelectedDate)
 		end
 		return msg
 	end
-	-- 初始化窗口
 	local TitleText = {
 		["ALL"] = L["All Logs"];
 		["TRADE"] = L["Trade Logs"];
@@ -325,13 +287,11 @@ function Addon:PrintTradeLog(ListMode, AltName, SelectedDate)
 	Output.export:GetParent():Show()
 	Output.export:Enable()
 	
-	-- 没有记录
 	if not TradeLog or #TradeLog == 0 then
 		Output.export:SetText(L["<|cFFBA55D3MailLogger|r>There are no logs available."])
 		return
 	end
 
-	-- 寻找起始点 (限制输出最近的 512 條記錄)
 	local StartPoint, Count = 1, 0
 	for i = #TradeLog, 1, -1 do
 		local entry = TradeLog[i]
@@ -360,7 +320,6 @@ function Addon:PrintTradeLog(ListMode, AltName, SelectedDate)
 		end
 	end
 	
-	-- 輸出字符串
 	local buffer = {}
 	for i = StartPoint, #TradeLog do
 		local entry = TradeLog[i]
@@ -385,11 +344,10 @@ function Addon:PrintTradeLog(ListMode, AltName, SelectedDate)
 				t_insert(buffer, string.format(L["[|cFFFFFF00%s %s|r]\n    |cFF00FF00%s|r received item(s) from |cFF00FF00%s|r"], entry.Date, entry.Time, entry.PlayerName, entry.TargetName))
 				t_insert(buffer, "\n")
 			else
-				match = false -- Not a match for current ListMode
+				match = false 
 			end
 			
 			if match then
-				-- Money
 				if entry.ReceiveMoney > 0 then
 					t_insert(buffer, "    " .. L["|cFFDAA520Receive|r "] .. GetColorMoneyString(entry.ReceiveMoney) .. "\n")
 				end
@@ -397,7 +355,6 @@ function Addon:PrintTradeLog(ListMode, AltName, SelectedDate)
 					t_insert(buffer, "    " .. L["|cFFFF4500Give|r "] .. GetColorMoneyString(entry.GiveMoney) .. "\n")
 				end
 				
-				-- Enchantments (Trade only)
 				if entry.Result == "completed" then
 					if entry.GiveItems[7] then
 						t_insert(buffer, "    " .. L["|cFFDAA520Receive Enchantment|r: "] .. "\n    [|cFFBA55D3" .. entry.GiveItems[7].Enchantment .. "|r] -> " .. entry.GiveItems[7].ItemLink .. "\n")
@@ -407,7 +364,6 @@ function Addon:PrintTradeLog(ListMode, AltName, SelectedDate)
 					end
 				end
 				
-				-- Items Receive
 				if (entry.Result == "completed" or entry.Result == "received") and next(entry.ReceiveItems) then
 					local hasItems = false
 					for k in pairs(entry.ReceiveItems) do if k ~= 7 then hasItems = true break end end
@@ -423,7 +379,6 @@ function Addon:PrintTradeLog(ListMode, AltName, SelectedDate)
 					end
 				end
 				
-				-- Items Give
 				if (entry.Result == "completed" or entry.Result == "sent") and next(entry.GiveItems) then
 					local hasItems = false
 					for k in pairs(entry.GiveItems) do if k ~= 7 then hasItems = true break end end
@@ -445,14 +400,10 @@ function Addon:PrintTradeLog(ListMode, AltName, SelectedDate)
 	Output.export:SetText(table.concat(buffer))
 	Output.export:Disable()
 end
---保存变量
 function Addon:SaveVariables()
-	-- 清理临时变量
 	Current = {}
-	-- 存儲設置和輸出窗口位置
     Config.SetWindowPos[1], _, Config.SetWindowPos[3], Config.SetWindowPos[4], Config.SetWindowPos[5] = SetWindow.background:GetPoint()
 	Config.OutputFramePos[1], _, Config.OutputFramePos[3], Config.OutputFramePos[4], Config.OutputFramePos[5] = Output.background:GetPoint()
-	-- 将数据存入MailLoggerDB（保存文件）
 	MailLoggerDB = {
 		["Config"] = {},
 		["TradeLog"] = {},
@@ -466,13 +417,10 @@ function Addon:SaveVariables()
 	end
 end
 
---Register Events 注册事件
---装载和退出
 Frame:RegisterEvent("ADDON_LOADED")
 Frame:RegisterEvent("PLAYER_LEAVING_WORLD")
 Frame:RegisterEvent("PLAYER_LOGOUT")
 Frame:RegisterEvent("PLAYER_ENTERING_WORLD")
---交易相关
 Frame:RegisterEvent("MAIL_SHOW")
 Frame:RegisterEvent("MAIL_CLOSED")
 Frame:RegisterEvent("TRADE_SHOW")
@@ -487,7 +435,6 @@ Frame:RegisterEvent("MAIL_CLOSED")
 Frame:RegisterEvent("UI_INFO_MESSAGE")
 Frame:RegisterEvent("UI_ERROR_MESSAGE")
 
---Event处理分配
 Frame:SetScript(
 	"OnEvent",
 	function(self, event, ...)
@@ -497,9 +444,7 @@ Frame:SetScript(
 	end
 )
 
--- 清理日誌
 function Addon:CleanupLogs()
-	-- 清理過期或無效 TradeLog
 	if not TradeLog or #TradeLog == 0 then return end
 	
 	local todayTime = time()
@@ -509,12 +454,10 @@ function Addon:CleanupLogs()
 		local entry = TradeLog[i]
 		local remove = false
 		
-		-- 檢查是否無效
 		if not entry.Date or not entry.Time or not entry.TargetName or not entry.Result or 
 		   (entry.GiveMoney == 0 and entry.ReceiveMoney == 0 and not next(entry.GiveItems) and not next(entry.ReceiveItems)) then
 			remove = true
 		elseif not Config.LogEverything then
-			-- 檢查是否過期
 			local y, m, d = strsplit("-", entry.Date)
 			y, m, d = tonumber(y), tonumber(m), tonumber(d)
 			if y and m and d then
@@ -533,38 +476,33 @@ function Addon:CleanupLogs()
 	end
 end
 
---插件装载
 function Frame:ADDON_LOADED(Name)
 	if Name ~= AddonName then
 		return
 	end
-	self:UnregisterEvent("ADDON_LOADED") --完成加载后反注册事件
+	self:UnregisterEvent("ADDON_LOADED") 
 	
 	Addon.VerNum = tonumber((string.gsub(Addon.Version, "%.", ""))) or 0
 	
-	-- 初始化數據庫
 	MailLoggerDB = MailLoggerDB or {}
 	MailLoggerDB.Config = MailLoggerDB.Config or {}
 	MailLoggerDB.TradeLog = MailLoggerDB.TradeLog or {}
 	MailLoggerDB.IgnoreItems = MailLoggerDB.IgnoreItems or {}
 	
-	-- 用MailLoggerDB更新config和SpellList表，以及TradeLog表
 	Addon:UpdateTable(Config, MailLoggerDB.Config)
 	Addon:UpdateTable(TradeLog, MailLoggerDB.TradeLog)
 	Addon:UpdateTable(IgnoreItems, MailLoggerDB.IgnoreItems)
 	
-	-- 清理過期日誌
 	Addon:CleanupLogs()
 	
 	local playerFullName = (UnitName("player")) .. "-" .. GetRealmName()
-	if not Config.AltList[playerFullName] then -- 添加名字到列表以便筛选
+	if not Config.AltList[playerFullName] then 
 		Config.AltList[playerFullName] = true
 		if not Config.SelectName then
 			Config.SelectName = playerFullName
 		end
 	end
 	
-	-- 初始化界面
     SetWindow:Initialize()
 	Output:Initialize()
 	Calendar:Initialize()
@@ -572,16 +510,15 @@ function Frame:ADDON_LOADED(Name)
 	-- print(string.format(L["|cFFBA55D3MailLogger|r v%s|cFFB0C4DE has been loaded.|r"], Addon.Version))--lnui
 end
 
--- 进入世界
 function Frame:PLAYER_ENTERING_WORLD(isLogin, isReload)
 	if not isLogin and not isReload then
 		return
 	end
-	if Addon.LDB and Addon.LDBIcon --[[and ((IsAddOnLoaded("TitanClassic")) or (IsAddOnLoaded("Titan")))]] then
+	if Addon.LDB and Addon.LDBIcon  then
 		MinimapIcon:InitBroker()
 	else
 		MinimapIcon:Initialize()
-		if Config.ShowMinimapIcon then -- 小地图
+		if Config.ShowMinimapIcon then 
 			Addon:UpdatePosition(Config.MinimapIconAngle)
 			MinimapIcon.Minimap:Show()
 		else
@@ -591,7 +528,6 @@ function Frame:PLAYER_ENTERING_WORLD(isLogin, isReload)
 	self:UnregisterEvent("PLAYER_ENTERING_WORLD")
 end
 
--- 退出游戏
 function Frame:PLAYER_LEAVING_WORLD()
 	Addon:SaveVariables()
 end
@@ -599,61 +535,15 @@ function Frame:PLAYER_LOGOUT()
 	Addon:SaveVariables()
 end
 
--- 交易相关（记录、拒绝恶意交易）
 function Frame:TRADE_SHOW()
-	-- 阻止小号交易相关功能
-	-- 屏蔽外会和团队之外的人交易
-	--[[
-	if Config.PreventTrade then
-		local RequestName, RequestGUID = (UnitName("npc")), UnitGUID("npc")
-		local TargetCanTradeMe = false
-		if RequestName then
-			if (UnitName("target")) == RequestName then
-				TargetCanTradeMe = true
-			end
-			if RequestGUID and not TargetCanTradeMe then
-				if IsFriend(RequestGUID) then
-					TargetCanTradeMe = true
-				end
-			end
-			if RequestGUID and IsInGuild() and not TargetCanTradeMe then
-				if IsGuildMember(RequestGUID) then
-					TargetCanTradeMe = true
-				end
-			end
-			if IsInRaid() and not TargetCanTradeMe then
-				for i = 1, GetNumGroupMembers() do
-					local u = "raid" .. i
-					if (UnitName(u)) and (UnitName(u)) == RequestName then
-						TargetCanTradeMe = true
-						break
-					end
-				end
-			elseif IsInGroup() and not TargetCanTradeMe then
-				for i = 1, GetNumGroupMembers() do
-					local u = "party" .. i
-					if (UnitName(u)) and (UnitName(u)) == RequestName then
-						TargetCanTradeMe = true
-						break
-					end
-				end
-			end
-		end
-		if not TargetCanTradeMe then
-			CloseTrade()
-		end
-	end]]
-	-- 开始记录合法交易
 	if not Config.EnableML then
 		return
 	end
-	-- 戰場關閉
 	if select(2, IsInInstance()) == "pvp" or select(2, IsInInstance()) == "arena" then
 		return
 	end
 	Current = Addon:NewTrade()
 end
--- 交易物品信息更新
 function Frame:TRADE_PLAYER_ITEM_CHANGED(Slot)
 	if not Config.EnableML then
 		return
@@ -670,7 +560,6 @@ function Frame:TRADE_TARGET_ITEM_CHANGED(Slot)
 		Addon:UpdateTradeItemInfo("target", Slot, Current.ReceiveItems)
 	end
 end
--- 交易金钱信息更新
 function Frame:TRADE_MONEY_CHANGED()
 	if not Config.EnableML then
 		return
@@ -679,7 +568,6 @@ function Frame:TRADE_MONEY_CHANGED()
 		UpdateTradeMoney()
 	end
 end
--- 交易接受时更新所有数据
 function Frame:TRADE_ACCEPT_UPDATE()
 	if not Config.EnableML then
 		return
@@ -693,8 +581,7 @@ function Frame:TRADE_ACCEPT_UPDATE()
 	end
 end
 
--- 邮件相关（记录、删除无效）
-do -- Hook SendMail，获取Recipient
+do 
 	local function GetRecipient(Recipient, Subject, Body)
 		if not Config.EnableML then
 			return
@@ -705,7 +592,6 @@ do -- Hook SendMail，获取Recipient
 	end
 	hooksecurefunc("SendMail", GetRecipient)
 end
--- 合併物品列表 (輔助方法)
 function Addon:MergeItemList(ItemList)
 	if not ItemList or #ItemList < 2 then return end
 	local itemMap = {}
@@ -722,12 +608,11 @@ function Addon:MergeItemList(ItemList)
 			end
 		end
 	end
-	-- 用新列表替換舊列表內容
 	for i = #ItemList, 1, -1 do t_remove(ItemList, i) end
 	for i = 1, #newList do t_insert(ItemList, newList[i]) end
 end
 
-local function RecordMailItemInfo(Index, ItemSlot) -- 公共方法，獲取郵件物品信息并記錄
+local function RecordMailItemInfo(Index, ItemSlot) 
 	local _, _, Sender, _, _, CODAmount = GetInboxHeaderInfo(Index)
 	local ItemName, _, _, Quantity = GetInboxItem(Index, ItemSlot)
 	local ItemLink = GetInboxItemLink(Index, ItemSlot)
@@ -759,7 +644,7 @@ local function RecordMailItemInfo(Index, ItemSlot) -- 公共方法，獲取郵�
 	entry["Date"] = date("%Y-%m-%d")
 	entry["Time"] = date("%H:%M:%S")
 end
-do -- Hook TakeIndexItem，获取邮件取出的邮件及物品信息
+do 
 	local function GetItemFromMail(MailIndex, ItemIndex)
 		if not Config.EnableML then
 			return
@@ -768,12 +653,11 @@ do -- Hook TakeIndexItem，获取邮件取出的邮件及物品信息
 	end
 	hooksecurefunc("TakeInboxItem", GetItemFromMail)
 end
-do -- Hook AutoLootMailItem, 獲取快速收取的郵件信息
+do 
 	local function GetAutoMailInfo(MailIndex)
 		if not Config.EnableML then
 			return
 		end
-		-- 記錄郵件中的金錢
 		local _, _, Sender, _, Money = GetInboxHeaderInfo(MailIndex)
 		local SenderName = (Sender or L["MAILLOGGER_TEXT_UNKNOWN"]) .. "-" .. GetRealmName()
 		if Money and Money > 0 then
@@ -791,7 +675,6 @@ do -- Hook AutoLootMailItem, 獲取快速收取的郵件信息
 			entry["Date"] = date("%Y-%m-%d")
 			entry["Time"] = date("%H:%M:%S")
 		end
-		-- 記錄郵件中的物品
 		for i = 1, 12 do
 			if GetInboxItem(MailIndex, i) then
 				RecordMailItemInfo(MailIndex, i)
@@ -800,7 +683,7 @@ do -- Hook AutoLootMailItem, 獲取快速收取的郵件信息
 	end
 	hooksecurefunc("AutoLootMailItem", GetAutoMailInfo)
 end
-do -- Hook TakeIndexMoney，获取邮件取出的金钱信息
+do 
 	local function GetMoneyFromMail(MailIndex)
 		if not Config.EnableML then
 			return
@@ -822,7 +705,6 @@ do -- Hook TakeIndexMoney，获取邮件取出的金钱信息
 	end
 	hooksecurefunc("TakeInboxMoney", GetMoneyFromMail)
 end
--- 打开邮箱界面
 function Frame:MAIL_SHOW()
 	if not Config.EnableML then
 		return
@@ -830,17 +712,14 @@ function Frame:MAIL_SHOW()
 	Current = Addon:NewMail()
 	MailBoxOpened = true
 end
--- 记录收件人及邮件附件信息
 function Frame:MAIL_SEND_INFO_UPDATE()
 	if not Config.EnableML then
 		return
 	end
-	-- 如果CurrentMail为空则需要先创建一个NewMail結構
 	if not Current or not next(Current) then
 		Current = Addon:NewMail()
 	end
 	
-	-- 重置物品列表
 	Current.GiveItems = {}
 	
 	local itemMap = {}
@@ -863,7 +742,6 @@ function Frame:MAIL_SEND_INFO_UPDATE()
 		end
 	end
 end
--- 关闭邮箱界面
 function Frame:MAIL_CLOSED()
 	if not Config.EnableML then
 		return
@@ -874,7 +752,6 @@ function Frame:MAIL_CLOSED()
 		Addon:MergeItemList(TradeLog[#TradeLog].ReceiveItems)
 	end
 end
--- 交易失败通报
 function Frame:UI_ERROR_MESSAGE(...)
 	if not Config.EnableML then
 		return
@@ -894,7 +771,6 @@ function Frame:UI_ERROR_MESSAGE(...)
 		end
 	end
 end
--- 交易/邮件通报和记录
 function Frame:UI_INFO_MESSAGE(...)
 	if not Config.EnableML then
 		return

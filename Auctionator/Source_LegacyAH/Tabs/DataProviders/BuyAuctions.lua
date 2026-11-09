@@ -101,7 +101,6 @@ function AuctionatorBuyAuctionsDataProviderMixin:SetQuery(itemLink, callback)
   else
     self.searchKey = Auctionator.Search.GetCleanItemLink(itemLink)
     local itemID = C_Item.GetItemInfoInstant(self.searchKey)
-    -- Searching without the gear item suffix if the option is turned on
     local isExact = not self.ignoreItemSuffix or not Auctionator.Utilities.IsEquipment(select(6, C_Item.GetItemInfoInstant(itemLink)))
     if isExact then
       self.query = {
@@ -254,7 +253,7 @@ function AuctionatorBuyAuctionsDataProviderMixin:PopulateAuctions()
       isOwned = ToOwner(auction) == (GetUnitName("player")),
       otherSellers = ToOwner(auction),
       bidAmount = auction.info[Auctionator.Constants.AuctionItemInfo.BidAmount],
-      isSelected = false, --Used by rows to determine highlight
+      isSelected = false,
       notReady = true,
       query = auction.query,
       page = auction.page,
@@ -344,9 +343,6 @@ function AuctionatorBuyAuctionsDataProviderMixin:PurgeAndReplaceOwnedAuctions(ow
   end
 end
 
--- Set a new price in the price database based on the current results.
--- Assumes being called after PopulateAuctions which will have sorted the
--- auctions from min price to max AND that all the results have been acquired
 function AuctionatorBuyAuctionsDataProviderMixin:ReportNewMinPrice()
   if #self.allAuctions > 0 then
     local minPrice = 0

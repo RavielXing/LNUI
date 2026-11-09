@@ -1,9 +1,6 @@
 local addonName, ns = ...
 local L = ns.L
 
--- ========================================================================
--- 地图设置配置项
--- ========================================================================
 local function CityEntry(labelKey, keyPrefix, tooltip)
     local t = {
         type = "CheckBoxSlider",
@@ -26,14 +23,12 @@ local function CityEntry(labelKey, keyPrefix, tooltip)
 end
 
 ns.MapOptions = {
-    -- 基础功能
     {
         type = "header",
         key = "mapBaseHeader",
         name = L["基础功能"],
     },
 
-    -- 地图缩放
     {
         type = "CheckBoxSlider",
         key = "isMapScale",
@@ -52,7 +47,6 @@ ns.MapOptions = {
         end,
     },
 
-    -- 地图ID
     {
         type = "checkbox",
         key = "isMapID",
@@ -113,7 +107,6 @@ ns.MapOptions = {
         end,
     },
 
-    -- 坐标显示
     {
         type = "checkbox",
         key = "isCoords",
@@ -187,14 +180,12 @@ ns.MapOptions = {
         end,
     },
 
-    -- 全地图NPC标记
     {
         type = "header",
         key = "mapMarkersHeader",
         name = L["全地图NPC标记"],
     },
 
-    -- 启用功能
     {
         type = "checkbox",
         key = "isMapMarkers",
@@ -388,7 +379,6 @@ ns.MapOptions = {
         end,
     },
 
-    -- 配置调整
     {
         type = "header",
         key = "mapMarkersConfigHeader",
@@ -549,7 +539,6 @@ ns.MapOptions = {
         end,
     },
 
-    -- 城市区域
     {
         type = "header",
         key = "mapMarkersCityHeader",
@@ -626,13 +615,7 @@ ns.MapOptions = {
     CityEntry("奎尔萨拉斯", "QuelThalas", L["奎尔丹纳斯岛/永歌森林/祖阿曼/哈籁恩达尔/虚影风暴/盘卷蛇岛"]),
 }
 
--- ========================================================================
--- 父子联动依赖关系
--- ========================================================================
 ns.OptionDependencies = {
-    -- -------------------------------------------------------------------
-    -- 地图设置
-    -- -------------------------------------------------------------------
     isMapID = {
         {
             children = { "mapIDTextColor", "mapIDFontSize", "mapIDPositionX", "mapIDPositionY" },
@@ -646,7 +629,6 @@ ns.OptionDependencies = {
         },
     },
 
-    -- 全地图NPC标记
     isMapMarkers = {
         {
             children = {
@@ -660,7 +642,6 @@ ns.OptionDependencies = {
         }
     },
 
-    -- 显示模式
     mapMarkersMode = {
         {
             children = { "mapMarkersTextSize", "mapMarkersTextOutline" },
@@ -672,7 +653,6 @@ ns.OptionDependencies = {
         },
     },
 
-    -- 城市区域
     showAllianceGroup = {
         {
             children = {
@@ -710,9 +690,6 @@ ns.OptionDependencies = {
     },
 }
 
--- ========================================================================
--- 默认值提取
--- ========================================================================
 ns.defaults = {}
 
 local function CollectDefaults(optList)

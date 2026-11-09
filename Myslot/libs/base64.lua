@@ -1,6 +1,3 @@
--- Lua 5.1+ base64 v3.0 (c) 2009 by Alex Kloss <alexthkloss@web.de>
--- Licensed under the terms of the LGPL2
--- modified to support byte seq table and World of Warcraft by Boshi Lian <farmer1992@gmail.com> 2010 Oct 24
 
 local _, ADDONSELF = ...
 ADDONSELF.base64 = {}
@@ -20,11 +17,6 @@ local function enc(data)
         end
         t[#t + 1] = r
         n = n + 1
-        -- Encoding a large payload is a long, tight loop that can trip WoW's
-        -- "script ran too long" watchdog. When inside a coroutine (async
-        -- import/export or the test harness), yield periodically so the watchdog
-        -- resets. No-op on the main thread. NB: we can only yield here, not in
-        -- the gsub callbacks below, since Lua 5.1 can't yield across a C call.
         if n % 1024 == 0 then
             local co, isMain = coroutine.running()
             if co and not isMain then coroutine.yield() end
@@ -45,7 +37,6 @@ local function enc(data)
     return table.concat(r)
 end
 
--- decoding
 local function dec(data)
     data = string.gsub(data, '[^' .. CHARS .. '=]', '')
     local t = {}

@@ -1,12 +1,6 @@
----@class AbstractFramework
 local AF = select(2, ...)
 
---TODO: adjust text colors
 
----------------------------------------------------------------------
--- net stats
----------------------------------------------------------------------
----@param layout string "horizontal|vertical"
 function AF.CreateNetStatsPane(parent, anchorPoint, showBandwidth, showLatency, layout)
     anchorPoint = anchorPoint or "LEFT"
     anchorPoint = strupper(anchorPoint)
@@ -49,7 +43,6 @@ function AF.CreateNetStatsPane(parent, anchorPoint, showBandwidth, showLatency, 
         local bandwidthIn, bandwidthOut, latencyHome, latencyWorld = GetNetStats()
         bandwidthIn = tonumber(string.format("%.2f", bandwidthIn))
         bandwidthOut = tonumber(string.format("%.2f", bandwidthOut))
-        -- print(bandwidthIn, bandwidthOut)
 
         if showBandwidth and showLatency then
             f.text:SetFormattedText(str, bandwidthOut, bandwidthIn, latencyHome, latencyWorld)
@@ -78,9 +71,6 @@ function AF.CreateNetStatsPane(parent, anchorPoint, showBandwidth, showLatency, 
     return f
 end
 
----------------------------------------------------------------------
--- fps
----------------------------------------------------------------------
 function AF.CreateFPSPane(parent, anchorPoint)
     anchorPoint = anchorPoint or "LEFT"
     anchorPoint = strupper(anchorPoint)

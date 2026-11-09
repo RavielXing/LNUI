@@ -1,9 +1,5 @@
----@class AbstractFramework
 local AF = select(2, ...)
 
----------------------------------------------------------------------
--- fonts
----------------------------------------------------------------------
 local FONT_TITLE_NAME = "AF_FONT_TITLE"
 local FONT_NORMAL_NAME = "AF_FONT_NORMAL"
 local FONT_CHAT_NAME = "AF_FONT_CHAT"
@@ -82,10 +78,6 @@ font_tooltip:SetShadowColor(0, 0, 0)
 font_tooltip:SetShadowOffset(1, -1)
 font_tooltip:SetJustifyH("LEFT")
 
----------------------------------------------------------------------
--- update base font
----------------------------------------------------------------------
----@param font string|nil font file path, set nil to use default font
 function AF.UpdateBaseFont(font)
     BASE_FONT_NORMAL = font or GameFontNormal:GetFont()
     BASE_FONT_CHAT = font or ChatFontNormal:GetFont()
@@ -100,13 +92,8 @@ function AF.UpdateBaseFont(font)
     font_tooltip:SetFont(BASE_FONT_TOOLTIP, AF.fontSizeDelta + FONT_TOOLTIP_SIZE, "")
 end
 
----------------------------------------------------------------------
--- update font size
----------------------------------------------------------------------
 local fontObjects = {}
 
----@param fontObj Font|FontString
----@param originalSize number defaults to the current font size of the fontObj
 function AF.AddToFontSizeUpdater(fontObj, originalSize)
     originalSize = originalSize or select(2, fontObj:GetFont()) or 13
     fontObjects[fontObj] = originalSize
@@ -123,21 +110,12 @@ AF.AddToFontSizeUpdater(font_tooltip, FONT_TOOLTIP_SIZE)
 
 AF.fontSizeDelta = 0
 
----@param delta number
 function AF.UpdateFontSize(delta)
     AF.fontSizeDelta = delta
     if AFConfig then
         AFConfig.fontSizeDelta = AF.fontSizeDelta
     end
 
-    -- font_title:SetFont(BASE_FONT_NORMAL, FONT_TITLE_SIZE + delta, "")
-    -- font_normal:SetFont(BASE_FONT_NORMAL, FONT_NORMAL_SIZE + delta, "")
-    -- font_chat:SetFont(BASE_FONT_CHAT, FONT_CHAT_SIZE + delta, "")
-    -- font_outline:SetFont(BASE_FONT_NORMAL, FONT_OUTLINE_SIZE + delta, "OUTLINE")
-    -- font_small:SetFont(BASE_FONT_NORMAL, FONT_SMALL_SIZE + delta, "")
-    -- font_chinese:SetFont(UNIT_NAME_FONT_CHINESE, FONT_CHINESE_SIZE + delta, "")
-    -- font_tooltip_header:SetFont(BASE_FONT_TOOLTIP, FONT_TOOLTIP_HEADER_SIZE + delta, "")
-    -- font_tooltip:SetFont(BASE_FONT_TOOLTIP, FONT_TOOLTIP_SIZE + delta, "")
 
     for fontObj, originalSize in pairs(fontObjects) do
         local f, _, o = fontObj:GetFont()
@@ -145,15 +123,9 @@ function AF.UpdateFontSize(delta)
     end
 end
 
----------------------------------------------------------------------
--- font group
----------------------------------------------------------------------
 local LSM = AF.Libs.LSM
 local fontGroup = {}
 
----@param group string
----@param fontObj Font|FontString
----@param originalSize number defaults to the current font size of the fontObj
 function AF.AddToFontSizeUpdaterGroup(group, fontObj, originalSize)
     if not fontGroup[group] then
         fontGroup[group] = {}
@@ -162,8 +134,6 @@ function AF.AddToFontSizeUpdaterGroup(group, fontObj, originalSize)
     fontGroup[group][fontObj] = originalSize
 end
 
----@param group string
----@param delta number
 function AF.UpdateFontSizeForGroup(group, delta)
     if not fontGroup[group] then return end
 
@@ -173,16 +143,6 @@ function AF.UpdateFontSizeForGroup(group, delta)
     end
 end
 
----@param group? string if not provided, font size will change with the global AF font size delta
----@param name string
----@param font? string defaults to GameFontNormal:GetFont()
----@param size? number defaults to 13
----@param flags? string defaults to ""
----@param shadow? boolean defaults to no shadow
----@param color? string|table defaults to "white"
----@param justifyH? string defaults to "CENTER"
----@param justifyV? string defaults to "MIDDLE"
----@return Font|FontString
 function AF.CreateFont(group, name, font, size, flags, shadow, color, justifyH, justifyV)
     font = font or BASE_FONT_NORMAL
     color = color or "white"
@@ -220,40 +180,7 @@ function AF.CreateFont(group, name, font, size, flags, shadow, color, justifyH, 
     return obj
 end
 
----------------------------------------------------------------------
--- font props
----------------------------------------------------------------------
--- function AF.GetFontName(font, isDisabled)
---     if font == "title" then
---         return isDisabled and FONT_TITLE_DISABLE_NAME or FONT_TITLE_NAME
---     elseif font == "normal" then
---         return isDisabled and FONT_NORMAL_DISABLE_NAME or FONT_NORMAL_NAME
---     elseif font == "small" then
---         return isDisabled and FONT_SMALL_DISABLE_NAME or FONT_SMALL_NAME
---     elseif font == "accent_title" then
---         return FONT_ACCENT_TITLE_NAME
---     elseif font == "accent_outline" then
---         return FONT_OUTLINE_NAME
---     elseif font == "accent" then
---         return FONT_ACCENT_NAME
---     end
--- end
 
--- function AF.GetFontObject(font, isDisabled)
---     if font == "title" then
---         return isDisabled and font_title_disable or font_title
---     elseif font == "normal" then
---         return isDisabled and font_normal_disable or font_normal
---     elseif font == "small" then
---         return isDisabled and font_small_disable or font_small
---     elseif font == "accent_title" then
---         return font_accent_title
---     elseif font == "accent_outline" then
---         return font_outline
---     elseif font == "accent" then
---         return font_accent
---     end
--- end
 
 function AF.GetFontProps(font)
     if font == "title" then

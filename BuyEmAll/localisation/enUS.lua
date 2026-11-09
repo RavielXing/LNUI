@@ -1,5 +1,3 @@
--- English strings, always loaded. Every other locale falls back to these for any key it doesn't
--- translate, and clients with no locale file of their own (enGB, itIT, ...) use them as-is.
 
 BuyEmAll.DefaultL = {
 	MAX 			= "Max",

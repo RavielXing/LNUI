@@ -1,7 +1,3 @@
----@class ItemUpgradeTipSubHeadingMixin
----@field OnLoad fun()
----@field HeadingText FontString
----@field subHeadingTextKeyValue string?
 ItemUpgradeTipSubHeadingMixin = {}
 
 function ItemUpgradeTipSubHeadingMixin:InitializeSubHeading()

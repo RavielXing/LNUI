@@ -1,4 +1,3 @@
----@class addonTableBaganator
 local addonTable = select(2, ...)
 
 local function ToHSL(r, g, b)
@@ -73,9 +72,7 @@ local frameBackdropInfo = {
   edgeSize = 9,
 }
 
---local color = CreateColor(65/255, 137/255, 64/255) -- green
---local color = CreateColor(65/255, 138/255, 180/255) -- blue
-local color = CreateColor(0.05, 0.05, 0.05) -- black
+local color = CreateColor(0.05, 0.05, 0.05)
 
 local possibleVisuals = {
   "BotLeftCorner", "BotRightCorner", "BottomBorder", "LeftBorder", "RightBorder",
@@ -87,7 +84,7 @@ local function RemoveFrameTextures(frame)
     if frame[key] then
       frame[key]:Hide()
       frame[key]:SetTexture()
-      frame[key] = nil -- Necessary as classic NineSlice pieces have names which clash
+      frame[key] = nil
     end
   end
   if frame.NineSlice then
@@ -105,11 +102,11 @@ local function ItemButtonQualityHook(frame, quality)
     local c = ITEM_QUALITY_COLORS[quality]
     if c then
       frame.IconBorder:SetVertexColor(c.r, c.g, c.b, quality > 1 and 1 or 0.5)
-      frame.IconBorder:Show()
     else
       frame.IconBorder:SetVertexColor(color.r, color.g, color.b, 1)
-      frame.IconBorder:Show()
     end
+    frame.IconBorder:Show()
+    frame.icon:SetTexCoord(unpack(texCoords))
   end
 end
 local function ItemButtonTextureHook(frame)
@@ -177,6 +174,9 @@ local allItemButtons = {}
 local skinners = {
   ItemButton = function(frame, tags)
     frame.bgrSimpleHooked = true
+    if frame.icon:GetMaskTexture(1) then
+      frame.icon:RemoveMaskTexture(frame.icon:GetMaskTexture(1))
+    end
     local r, g, b = Lighten(color.r, color.g, color.b, -0.2)
     if not tags.containerBag then
       table.insert(allItemButtons, frame)

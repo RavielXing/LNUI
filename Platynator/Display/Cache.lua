@@ -1,4 +1,3 @@
----@class addonTablePlatynator
 local addonTable = select(2, ...)
 
 local GetOtherTanks = addonTable.Display.Utilities.GetOtherTanks
@@ -14,7 +13,6 @@ local function IsInCombatWith(unit)
     )
 end
 
--- For clients other than Midnight
 if not C_Secrets.HasSecretRestrictions() then
   local frame = CreateFrame("Frame")
   frame:SetScript("OnEvent", function()
@@ -54,7 +52,6 @@ local getter = {
     else
       new, state = {cast = {UnitCastingInfo(unit)}, channel = {UnitChannelInfo(unit)}, interrupted = nil}, true
     end
-    -- Using approximated milliseconds to avoid rounding errors breaking the time comparison
     if oldState and oldState.interrupted and math.ceil(GetTime()*1000) - math.floor(oldState.interrupted.time) < addonTable.Config.Get(addonTable.Config.Options.CAST_INTERRUPTED_TIMEOUT) * 1000 and next(new.cast) == nil and next(new.channel) == nil then
       new.interrupted = oldState.interrupted
     end
@@ -69,12 +66,7 @@ local getter = {
     return new, state
   end,
   ["threat"] = function(oldState, unit)
-    local result
-    if PlayerIsInCombat and not PlayerIsInCombat() then -- Fix for Blizzard API glitch
-      result = {situation = nil, otherTankAggro = false}
-    else
-      result = {situation = UnitThreatSituation("player", unit), otherTankAggro = false}
-    end
+    local result = {situation = UnitThreatSituation("player", unit), otherTankAggro = false}
     if result.situation ~= 3 and result.situation ~= 2 and IsTank() then
       for _, tankUnit in ipairs(GetOtherTanks()) do
         if UnitThreatSituation(tankUnit, unit) == 3 then
@@ -181,20 +173,8 @@ function addonTable.Display.CacheMixin:OnLoad()
   self.registeredCallbacks = {}
 
   self.monitoring = {
-    --[[
-    ["nameplate1"] = {
-      cast = false,
-      threat = false,
-    },
-    ]]
   }
   self.state = {
-    --[[
-    ["nameplate1"] = {
-      cast = {cast = {}, channel = {}, interrupter = nil},
-      threat = nil,
-    },
-    ]]
   }
   self.monitoringOrder = {}
   self.step = 1
@@ -211,10 +191,6 @@ function addonTable.Display.CacheMixin:OnLoad()
 
   self:RegisterEvent("PLAYER_FOCUS_CHANGED")
   self:RegisterEvent("UPDATE_MOUSEOVER_UNIT")
-
-  if UnitClassBase("player") == "ROGUE" then -- Accommodate vanish not resetting threat with event
-    self:RegisterEvent("PLAYER_REGEN_ENABLED")
-  end
 
   self:SetScript("OnUpdate", self.OnUpdate)
 
@@ -245,7 +221,7 @@ end
 
 function addonTable.Display.CacheMixin:RemoveUnit(unit, removed)
   self.monitoring[unit] = nil
-  if removed then -- Reinstantiating
+  if removed then
     self.state[unit] = nil
   end
   self.registeredCallbacks[unit] = nil
@@ -301,7 +277,7 @@ function addonTable.Display.CacheMixin:UpdateMouseover()
         self.MouseoverMonitor:Cancel()
         self.MouseoverMonitor = nil
         self:UpdateMouseover()
-        if IsMouseButtonDown() then -- Holding down the mouse button will remove the mouseover unit temporarily
+        if IsMouseButtonDown() then
           self:RegisterEvent("GLOBAL_MOUSE_UP")
         end
       end
@@ -326,13 +302,6 @@ function addonTable.Display.CacheMixin:OnEvent(eventName, unit, ...)
     for unit, details in pairs(self.monitoring) do
       if details.focus then
         self:Process("focus", unit, eventName, ...)
-      end
-    end
-  elseif eventName == "PLAYER_REGEN_ENABLED" then
-    -- Rogue only fix
-    for unit, details in pairs(self.monitoring) do
-      if details.threat then
-        self:Process("threat", unit, eventName, ...)
       end
     end
   else

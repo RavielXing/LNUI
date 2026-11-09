@@ -1,9 +1,3 @@
-------------------------------------------------------------
--- WeaponPoison.lua
---
--- Abin
--- 2011/11/13
-------------------------------------------------------------
 
 if select(2, UnitClass("player")) ~= "ROGUE" then return end
 
@@ -13,17 +7,13 @@ local L = addon.L
 local spellList1 = {}
 
 local button1 = addon:CreateActionButton("RoguePoison1", L["damage poisons"], nil, 3600, "PLAYER_AURA")
--- 速效药膏的BUFFID和技能ID不同, 所以不能靠auraMap自动映射
 button1:SetFlyProtect()
--- 不要加RequireSpell(315584): 2级技能名字不一样, 技能书按名字但IsSpellKnown用真实ID
---button1:SetScrollable(spellList1)
 
---伤害性毒药
 local spellIDs1 = {
-    315584, --通用: 速效药膏
-    8679,   --通用: 致伤药膏
-    2823,   --奇袭: 夺命药膏
-    381664, --奇袭天赋倒数第四排: 增效药膏
+    315584, 
+    8679,   
+    2823,   
+    381664, 
 }
 function button1:OnSpellUpdate()
     wipe(spellList1)
@@ -37,13 +27,12 @@ end
 
 local spellList2 = {}
 local spellIDs2 = {
-    3408, --减速药膏
-    5761, 381637, ----迟钝药膏, 萎缩药膏 通用天赋第三排二选一
+    3408, 
+    5761, 381637, 
 }
 
 local button2 = addon:CreateActionButton("RoguePoison2", L["utility poisons"], nil, 3600, "PLAYER_AURA")
 button2:SetFlyProtect()
--- button2同样不加RequireSpell, 滚轮列表由OnSpellUpdate按IsSpellKnown构建
 
 function button2:OnSpellUpdate()
     wipe(spellList2)
@@ -55,8 +44,3 @@ function button2:OnSpellUpdate()
     end
 end
 
-------------------------------------------------------------
--- Draenor Upgrade Passive, same spell but different buff
-------------------------------------------------------------
--- MORTAL_WOUNDS
---AddDebuffGroup("DEADLY_POISON", 2823, 157584, 108211)

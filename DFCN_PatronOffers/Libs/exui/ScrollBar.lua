@@ -76,7 +76,6 @@ local ScrollBarData, scrollBarProps = {}, {
 }
 AddObjectMethods({"ScrollBar"}, scrollBarProps)
 
--- Public ScrollBar Widget API
 function ScrollBar:GetValue()
 	local d = assert(getWidgetData(self, ScrollBarData), "Invalid object type")
 	return d.val
@@ -246,7 +245,7 @@ local confTexture, confTextureS do
 		end
 		return ...
 	end
-	function confTextureS(tex, sz, ...) -- (tex, sz, p0, p1, p2)
+	function confTextureS(tex, sz, ...) 
 		p0, p1, p2 = ...
 		local at, av, w, h, blend, desat, tc, vc = p(1), p(2), p("w"), p("h"), p("blend"), p("desat"), p("tc"), p("vc")
 		local asize, hcB, hcT, cutB, cutT = at == "a" and p("asize"), p("hcB"), p("hcT"), 0, 0
@@ -369,7 +368,7 @@ function iSB.PerformTrackPageStep(d, isFirstStep)
 	local thumb, _mouseX, mouseY = d.Thumb, GetCursorPosition()
 	local dsign = mouseY/thumb:GetEffectiveScale() >= thumb:GetTop() and -1 or 1
 	if iSB.IsCursorOverThumb(d) then
-		d.mouseDownS, d.mouseDown = nil -- Stop tracking, as MinimalScrollBar does
+		d.mouseDownS, d.mouseDown = nil 
 	elseif isFirstStep or dsign == d.mouseDownS then
 		d.mouseDownS = dsign
 		return iSB.Step(d, d.stepsPerPage*dsign, true)

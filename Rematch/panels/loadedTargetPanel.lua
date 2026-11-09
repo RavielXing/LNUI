@@ -18,13 +18,12 @@ rematch.events:Register(rematch.loadedTargetPanel,"PLAYER_LOGIN",function(self)
 end)
 
 function rematch.loadedTargetPanel:Configure()
-    if rematch.layout:GetSubview()=="target" then -- in a "mini" target view like minimized or one- or two-panel view
+    if rematch.layout:GetSubview()=="target" then 
         self.Badge:Hide()
         self.Name:Hide()
         self.Underline:Hide()
         self.ClearButton:Hide()
-        -- if mini target panel being shown, then switch to current npcID instead of recent target in bigger target panel
-        self.blingNextUpdate = true -- always bling when mini target panel shown
+        self.blingNextUpdate = true 
         rematch.targetInfo.recentTarget = rematch.targetInfo.currentTarget
     else
         self.Badge:Show()
@@ -35,21 +34,20 @@ end
 
 function rematch.loadedTargetPanel:Update()
     if self.npcID ~= rematch.targetInfo.recentTarget or not self.teamIndex then
-        self.teamIndex = 1 -- if target has changed, reset teamIndex to first team of a target
+        self.teamIndex = 1 
     end
     self.npcID = rematch.targetInfo.recentTarget
-    self.teamID = nil -- FillAllyTeam will set this
+    self.teamID = nil 
 
     local isMini = rematch.layout:GetSubview()=="target"
-    local right = -8 -- offset from right for name/underline/clear
+    local right = -8 
 
-    -- for both mini targets and normal, display portrait if there's a recent target
     if self.npcID then
         local targetNpcID = UnitExists("target") and rematch.targetInfo:GetUnitNpcID("target")
-        if targetNpcID and targetNpcID==self.npcID then -- we are actually targeting this, use unit portrait
+        if targetNpcID and targetNpcID==self.npcID then 
             self.Portrait.npcID = self.npcID
             SetPortraitTexture(self.Portrait.Texture,"target")
-        elseif self.Portrait.npcID~=self.npcID then -- otherwise use displayID portrait from the npcID if not actual recent target (that's already drawn)
+        elseif self.Portrait.npcID~=self.npcID then 
             local displayID = rematch.targetInfo:GetNpcDisplayID(self.npcID)
             if displayID then
                 SetPortraitTextureFromCreatureDisplayID(self.Portrait.Texture,displayID)
@@ -61,7 +59,7 @@ function rematch.loadedTargetPanel:Update()
         local isWild = rematch.targetInfo:IsWildPet(self.npcID)
         local isNotable = rematch.targetInfo:IsNotable(self.npcID) or isWild
 
-        if isMini then -- the mini target panel only displays ally team regardless if there's an enemy to show (no room)
+        if isMini then 
             self.EnemyTeam:Hide()
             self.AllyTeam:SetPoint("LEFT",self.Portrait,"RIGHT",22,0)
             self.AllyTeam:Show()
@@ -86,15 +84,14 @@ function rematch.loadedTargetPanel:Update()
             self:FillAllyTeam()
         end
 
-        -- display buttons based on whether target is notable or saved
-        if isMini then -- for mini target panel which only displays for targets with a saved team, just show big load button
+        if isMini then 
             self.BigLoadSaveButton:Show()
             self:SetBigLoadSaveButton(C.BUTTON_MODE_LOAD)
             self.MediumLoadButton:Hide()
             self.SmallRandomButton:Hide()
             self.SmallTeamsButton:Hide()
             self.SmallSaveButton:Hide()
-        elseif not isSaved then -- if not saved, notable or not, show big save button and small teams button
+        elseif not isSaved then 
             self.MediumLoadButton:Hide()
             self.SmallSaveButton:Hide()
             self.BigLoadSaveButton:Show()
@@ -103,7 +100,7 @@ function rematch.loadedTargetPanel:Update()
             self.SmallTeamsButton:Show()
             self.SmallRandomButton:SetPoint("TOPRIGHT",-3,-3)
             right = right - (24-3) - (24-2)
-        elseif not isNotable then -- if saved and not notable, big load button and two small save and teams button in topright
+        elseif not isNotable then 
             self.MediumLoadButton:Hide()
             self.BigLoadSaveButton:Show()
             self:SetBigLoadSaveButton(C.BUTTON_MODE_LOAD)
@@ -112,7 +109,7 @@ function rematch.loadedTargetPanel:Update()
             self.SmallRandomButton:SetPoint("TOPRIGHT",-3,-3)
             self.SmallSaveButton:Show()
             right = right - (24-3) - (24-2) - (24-2)
-        elseif isNotable then -- if saved and notable, then medium load button and two small save and teams buttons
+        elseif isNotable then 
             self.BigLoadSaveButton:Hide()
             self.MediumLoadButton:Show()
             self.SmallRandomButton:Show()
@@ -133,7 +130,6 @@ function rematch.loadedTargetPanel:Update()
         self.EnemyTeam:Hide()
     end
 
-    -- if an expanded view, update name and top matter
     if not isMini then
         self.Name:SetPoint("TOPRIGHT",right-14,-8)
         self.Underline:SetPoint("TOPRIGHT",right,-22)
@@ -148,7 +144,6 @@ function rematch.loadedTargetPanel:Update()
         end
     end
 
-    -- finally, if blingNextUpdate is true, then bling the target
     if self.blingNextUpdate then
         self.Bling:Show()
         self.blingNextUpdate = nil
@@ -156,7 +151,6 @@ function rematch.loadedTargetPanel:Update()
 
 end
 
--- for the shared load/save button, set for loading or saving
 function rematch.loadedTargetPanel:SetBigLoadSaveButton(mode)
     local button = self.BigLoadSaveButton
     button.mode = mode
@@ -171,17 +165,14 @@ function rematch.loadedTargetPanel:SetBigLoadSaveButton(mode)
     end
 end
 
--- fills the enemy team with the target's pets, there can be 1 to 3 of them if this is called
 function rematch.loadedTargetPanel:FillEnemyTeam()
     local npcID = self.npcID
     local numPets = rematch.targetInfo:GetNumPets(npcID)
-    -- team border
     local coords = C.PET_BORDER_TEXCOORDS[C.TEAM_SIZE_NORMAL][numPets]
     if coords then
         self.EnemyTeam.Border:SetTexCoord(coords[1],coords[2],coords[3],coords[4])
         self.EnemyTeam:SetSize(coords[5],coords[6])
     end
-    -- fill pets
     local pets = rematch.targetInfo:GetNpcPets(npcID)
     for i,petID in ipairs(pets) do
         local petInfo = rematch.petInfo:Fetch(petID)
@@ -195,22 +186,18 @@ function rematch.loadedTargetPanel:FillEnemyTeam()
     end
 end
 
--- fills the ally team with the user's pets from the team of the current teamIndex
 function rematch.loadedTargetPanel:FillAllyTeam()
     local npcID = self.npcID
     local teams = rematch.savedTargets[npcID]
     if teams and #teams>0 then
         self.teamIndex = max(1,min(self.teamIndex,#teams))
-        -- handle prev/next buttons
         self.AllyTeam.PrevTeamButton:SetShown(#teams>1)
         self.AllyTeam.NextTeamButton:SetShown(#teams>1)
         self.AllyTeam.PrevTeamButton:SetEnabled(self.teamIndex~=1)
         self.AllyTeam.NextTeamButton:SetEnabled(self.teamIndex~=#teams)
-        -- team border
-        local coords = C.PET_BORDER_TEXCOORDS[C.TEAM_SIZE_NORMAL][3] -- user teams always have 3 pets (even if not all valid)
+        local coords = C.PET_BORDER_TEXCOORDS[C.TEAM_SIZE_NORMAL][3] 
         self.AllyTeam.Border:SetTexCoord(coords[1],coords[2],coords[3],coords[4])
         self.AllyTeam:SetSize(coords[5],coords[6])
-        -- fill pets
         self.teamID = teams[self.teamIndex]
         local team = rematch.savedTeams[self.teamID]
         for i,petID in ipairs(team.pets) do
@@ -241,19 +228,17 @@ function rematch.loadedTargetPanel:OnHide()
     rematch.events:Unregister(self,"REMATCH_TARGET_CHANGED")
 end
 
--- if npcID is nill, set to current target; otherwise set to given npcID
 function rematch.loadedTargetPanel:SetTarget(npcID,bling)
-    if not npcID then -- if no npcID given this was likely from a targeting change, show team's pets first
+    if not npcID then 
         npcID = rematch.targetInfo.currentTarget
-    else -- if npcID given this is likely from the targetsPanel, show target's pets first
+    else 
         if type(npcID)=="string" then
-            npcID = rematch.targetInfo:GetNpcID(npcID) -- if "target:123", get the numeric npcID
+            npcID = rematch.targetInfo:GetNpcID(npcID) 
         end
     end
     if npcID then
         rematch.targetInfo:SetRecentTarget(npcID)
     end
-    -- if settarget wanted to bling (from targetsPanel list) or this is a target with a saved team, bling it
     if bling or rematch.savedTargets[npcID] then
         self.blingNextUpdate = true
     end
@@ -263,21 +248,19 @@ function rematch.loadedTargetPanel:SetTarget(npcID,bling)
     end
 end
 
--- use this to clear target (SetTarget(nil) will just pick up current target)
 function rematch.loadedTargetPanel:ClearTarget()
     rematch.targetInfo:SetRecentTarget(nil)
     self:Update()
 end
 
--- for target subviews, target should only be shown if the target has a saved team
 function rematch.loadedTargetPanel:ShouldShowTarget()
     local npcID = UnitExists("target") and rematch.targetInfo:GetUnitNpcID("target")
     if npcID and rematch.savedTargets[npcID] then
         local teams = rematch.savedTargets[npcID]
         if #teams==1 and teams[1]==settings.currentTeamID then
-            return false -- if this target has one team that's already loaded, don't show target
+            return false 
         else
-            return true -- if this target has more than one team or it's not already loaded, show target
+            return true 
         end
     end
     return false
@@ -297,7 +280,6 @@ function rematch.loadedTargetPanel.AllyTeam.NextTeamButton:OnClick()
     self:GetParent():GetParent():Update()
 end
 
--- click of the big load (or save) button
 function rematch.loadedTargetPanel.BigLoadSaveButton:OnClick(button)
     local teamID = self:GetParent().teamID
     if self.mode==C.BUTTON_MODE_LOAD and teamID then
@@ -307,12 +289,10 @@ function rematch.loadedTargetPanel.BigLoadSaveButton:OnClick(button)
     end
 end
 
--- click of the smaller load button
 function rematch.loadedTargetPanel.MediumLoadButton:OnClick(button)
     rematch.loadTeam:LoadTeamID(self:GetParent().teamID)
 end
 
--- click of green paw to set teams for the target
 function rematch.loadedTargetPanel.SmallTeamsButton:OnClick(button)
     local npcID = self:GetParent().npcID
     if npcID then

@@ -1,6 +1,3 @@
--------------------------------------------------------------------------------
----------------------------------- NAMESPACE ----------------------------------
--------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 local L = ns.locale
 
@@ -14,61 +11,31 @@ local Rare = ns.node.Rare
 local Achievement = ns.reward.Achievement
 local Pet = ns.reward.Pet
 
--------------------------------------------------------------------------------
 
 ns.expansion = 1
 
--------------------------------------------------------------------------------
------------------------------------- GROUPS -----------------------------------
--------------------------------------------------------------------------------
 
 ns.groups.SAFARI = Group('safari', 4048818, {defaults = ns.GROUP_HIDDEN})
 
 ns.groups.CRAZYFORCATS = Group('crazyforcats', 656579,
     {defaults = ns.GROUP_HIDDEN})
 
--------------------------------------------------------------------------------
------------------------------- ANNIVERSARY EVENT ------------------------------
--------------------------------------------------------------------------------
 
---[[
-
-There is a calendar event for the anniversary that remains static every year:
-
-    event=590,title=WoW's Anniversary
-
-However, this event does not actually show up in the C_Calendar API, so we cannot use
-it to check if the event is active. The actual event id, title and dates change:
-
-    event=1225,title=WoW's 17th Anniversary,dates=11/15-12/6
-    event=1262,title=WoW's 18th Anniversary,dates=11/6-11/27
-
-So as far as I can tell, we cannot look for a single event id or a static date range.
-We have two options, we can update this code each year to include the new event id, or
-we can pattern match the title for each language we support. I'm going to go with the
-latter so no new releases are necessary each year.
-
-If someone knows a better way, let me know!
-
---]]
 
 local function IsAnniversaryEvent()
     local day = C_DateAndTime.GetCurrentCalendarTime().monthDay
-    C_Calendar.SetMonth(0) -- set calendar to current month
+    C_Calendar.SetMonth(0) 
 
     for i = 1, C_Calendar.GetNumDayEvents(0, day) do
         local event = C_Calendar.GetDayEvent(0, day, i)
 
-        -- LuaFormatter off
         if event.calendarType == 'HOLIDAY' and (
-            event.title:match('WoW\'s %d%d%l%l Anniversary') or -- enUS
-            event.title:match('%d%d. Geburtstag von WoW') or -- deDE
-            event.title:match('%d%de anniversaire de Wo') or -- frFR
-            event.title:match('%d%d-я годовщина Wo') or -- ruRU
-            event.title:match('魔兽世界.*周年') -- zhCN
-            -- additional language help needed!
+            event.title:match('WoW\'s %d%d%l%l Anniversary') or 
+            event.title:match('%d%d. Geburtstag von WoW') or 
+            event.title:match('%d%de anniversaire de Wo') or 
+            event.title:match('%d%d-я годовщина Wo') or 
+            event.title:match('魔兽世界.*周年') 
         ) then return true end
-        -- LuaFormatter on
     end
 end
 
@@ -88,9 +55,6 @@ ns.node.AnniversaryNPC = Class('AnniversaryNPC', NPC, {
     end
 })
 
--------------------------------------------------------------------------------
------------------------------------- SAFARI -----------------------------------
--------------------------------------------------------------------------------
 
 local Safari = Class('Safari', Collectible,
     {icon = 'paw_g', group = ns.groups.SAFARI})
@@ -104,14 +68,14 @@ ns.node.Safari = {
             Achievement({id = 6587, criteria = 21509, oneline = true}),
             Pet({id = 635})
         }
-    }), -- Also in Drustvar, BfA; Spires of Arak, Legion;
+    }), 
     AlpineChipmunk = Class('AlpineChipmunk', Safari, {
         id = 62189,
         rewards = {
             Achievement({id = 6585, criteria = 21728, oneline = true}),
             Pet({id = 487})
         }
-    }), -- Also in Highmountain, Legion; Drustvar, BfA;
+    }), 
     AlpineHare = Class('AlpineHare', Safari, {
         id = 61690,
         rewards = {
@@ -140,7 +104,7 @@ ns.node.Safari = {
             Achievement({id = 6586, criteria = 21665, oneline = true}),
             Pet({id = 427})
         }
-    }), -- Also in Talador, Draenor
+    }), 
     AshViper = Class('AshViper', Safari, {
         id = 61385,
         rewards = {
@@ -148,7 +112,7 @@ ns.node.Safari = {
             Achievement({id = 6587, criteria = 21624, oneline = true}),
             Pet({id = 425})
         }
-    }), -- Also in Suramar, Legion;
+    }), 
     BabyApe = Class('BabyApe', Safari, {
         id = 61324,
         rewards = {
@@ -186,7 +150,7 @@ ns.node.Safari = {
             Achievement({id = 6586, criteria = 21511, oneline = true}),
             Pet({id = 398})
         }
-    }), -- Also in Drustvar, BfA
+    }), 
     BlightedSquirrel = Class('BlightedSquirrel', Safari, {
         id = 61890,
         rewards = {
@@ -201,7 +165,7 @@ ns.node.Safari = {
             Achievement({id = 6587, criteria = 21674, oneline = true}),
             Pet({id = 449})
         }
-    }), -- Also in Gorgrond, Draenor
+    }), 
     Cat = Class('Cat', Safari, {
         id = 62019,
         rewards = {
@@ -236,7 +200,7 @@ ns.node.Safari = {
             Achievement({id = 6588, criteria = 21625, oneline = true}),
             Pet({id = 393})
         }
-    }), -- also in Val'sharah, Legion; Gorgrond, Draenor
+    }), 
     CoralSnake = Class('CoralSnake', Safari, {
         id = 62190,
         rewards = {
@@ -306,14 +270,14 @@ ns.node.Safari = {
             Achievement({id = 6586, criteria = 21630, oneline = true}),
             Pet({id = 396})
         }
-    }), -- Also in Azsuna, Val'sharah, Legion
+    }), 
     ElfinRabbit = Class('ElfinRabbit', Safari, {
         id = 62178,
         rewards = {
             Achievement({id = 6585, criteria = 21713, oneline = true}),
             Pet({id = 479})
         }
-    }), -- Also in Val'sharah, The Dreamgrove, Legion
+    }), 
     EmeraldBoa = Class('EmeraldBoa', Safari, {
         id = 62127,
         rewards = {
@@ -357,14 +321,14 @@ ns.node.Safari = {
             Achievement({id = 6585, criteria = 21702, oneline = true}),
             Pet({id = 478})
         }
-    }), -- Also in Tiragarde Sound, BfA; Azsuna, Legion
+    }), 
     ForestSpiderling = Class('ForestSpiderling', Safari, {
         id = 61320,
         rewards = {
             Achievement({id = 6586, criteria = 21655, oneline = true}),
             Pet({id = 407})
         }
-    }), -- Also in Shadowmoon Valley, Draenor; Drustvar, BfA; Highmountain, Legion
+    }), 
     Frog = Class('Frog', Safari, {
         id = 62312,
         rewards = {
@@ -393,7 +357,7 @@ ns.node.Safari = {
             Achievement({id = 6586, criteria = 21616, oneline = true}),
             Pet({id = 430})
         }
-    }), -- Also in Gorgrond, Draenor
+    }), 
     GrasslandsCottontail = Class('GrasslandsCottontail', Safari, {
         id = 61704,
         rewards = {
@@ -407,7 +371,7 @@ ns.node.Safari = {
             Achievement({id = 6585, criteria = 21708, oneline = true}),
             Pet({id = 464})
         }
-    }), -- Also in Azsuna, Legion
+    }), 
     Hare = Class('Hare', Safari, {
         id = 61751,
         rewards = {
@@ -422,7 +386,7 @@ ns.node.Safari = {
             Achievement({id = 6585, criteria = 21715, oneline = true}),
             Pet({id = 483})
         }
-    }), -- Also in Tanaan Jungle, Draenor
+    }), 
     HugeToad = Class('HugeToad', Safari, {
         id = 61368,
         rewards = {
@@ -562,7 +526,7 @@ ns.node.Safari = {
             Achievement({id = 6586, criteria = 21663, oneline = true}),
             Pet({id = 391})
         }
-    }), -- also in Highmountain, Legion
+    }), 
     MountainSkunk = Class('MountainSkunk', Safari, {
         id = 61677,
         rewards = {
@@ -571,7 +535,7 @@ ns.node.Safari = {
             Achievement({id = 6588, criteria = 21688, oneline = true}),
             Pet({id = 633})
         }
-    }), -- Stormheim, Legion
+    }), 
     Mouse = Class('Mouse', Safari, {
         id = 61143,
         rewards = {
@@ -647,7 +611,7 @@ ns.node.Safari = {
             Achievement({id = 6588, criteria = 21516, oneline = true}),
             Pet({id = 417})
         }
-    }), -- Also in Drustvar, BFA; Highmountain, Spires of Arak, Legion;
+    }), 
     RatSnake = Class('RatSnake', Safari, {
         id = 61258,
         rewards = {
@@ -677,7 +641,7 @@ ns.node.Safari = {
             Achievement({id = 6586, criteria = 21651, oneline = true}),
             Pet({id = 452})
         }
-    }), -- Also in Talador, Legion
+    }), 
     RedridgeRat = Class('RedridgeRat', Safari, {
         id = 61168,
         rewards = {
@@ -700,7 +664,7 @@ ns.node.Safari = {
             Achievement({id = 6588, criteria = 21517, oneline = true}),
             Pet({id = 424})
         }
-    }), -- Also in Drustvar, BFA;
+    }), 
     RoboChick = Class('RoboChick', Safari, {
         id = 62119,
         rewards = {
@@ -729,7 +693,7 @@ ns.node.Safari = {
             Achievement({id = 6585, criteria = 21703, oneline = true}),
             Pet({id = 496})
         }
-    }), -- also in Highmountain, Legion
+    }), 
     SandKitten = Class('SandKitten', Safari, {
         id = 62257,
         rewards = {
@@ -769,7 +733,7 @@ ns.node.Safari = {
             Achievement({id = 6589, criteria = 21640, oneline = true}),
             Pet({id = 560})
         }
-    }), -- Also in Frostfire Ridge, Draenor
+    }), 
     ShimmershellSnail = Class('ShimmershellSnail', Safari, {
         id = 62246,
         rewards = {
@@ -785,7 +749,7 @@ ns.node.Safari = {
             Achievement({id = 6589, criteria = 21706, oneline = true}),
             Pet({id = 388})
         }
-    }), -- also in Waking Shores, Azure Span, Dragonflight; Nagrand, Draenor
+    }), 
     Sidewinder = Class('Sidewinder', Safari, {
         id = 62523,
         rewards = {
@@ -816,7 +780,7 @@ ns.node.Safari = {
             Achievement({id = 6588, criteria = 21633, oneline = true}),
             Pet({id = 397})
         }
-    }), -- also in Nagrand, Draenor; Val'sharah, Legion
+    }), 
     SmallFrog = Class('SmallFrog', Safari, {
         id = 61071,
         rewards = {
@@ -912,7 +876,7 @@ ns.node.Safari = {
             Achievement({id = 6588, criteria = 21522, oneline = true}),
             Pet({id = 379})
         }
-    }), -- also in Drustvar, BFA; Highmountain, Legion; Spires of Arak, Nagrand, Draenor
+    }), 
     Stinkbug = Class('Stinkbug', Safari, {
         id = 62256,
         rewards = {
@@ -942,7 +906,7 @@ ns.node.Safari = {
             Achievement({id = 6588, criteria = 21659, oneline = true}),
             Pet({id = 401})
         }
-    }), -- also in spires of arak, Draenor
+    }), 
     StripeTailedScorpid = Class('StripeTailedScorpid', Safari, {
         id = 61440,
         rewards = {
@@ -1025,7 +989,7 @@ ns.node.Safari = {
             Achievement({id = 6586, criteria = 21660, oneline = true}),
             Pet({id = 405})
         }
-    }), -- also in Tanaan jungle, Draenor
+    }), 
     TurquoiseTurtle = Class('TurquoiseTurtle', Safari, {
         id = 62121,
         rewards = {
@@ -1039,7 +1003,7 @@ ns.node.Safari = {
             Achievement({id = 6585, criteria = 21700, oneline = true}),
             Pet({id = 469})
         }
-    }), -- also in mount Hyjal, Deepholm,  Cataclysm
+    }), 
     TwilightIguana = Class('TwilightIguana', Safari, {
         id = 62255,
         rewards = {
@@ -1093,25 +1057,16 @@ ns.node.Safari = {
     })
 }
 
--------------------------------------------------------------------------------
--------------------------------- CRAZY FOR CATS -------------------------------
--------------------------------------------------------------------------------
 
 ns.node.CrazyForCats = Class('CrazyForCats', Collectible,
     {icon = 656579, group = ns.groups.CRAZYFORCATS})
 
--------------------------------------------------------------------------------
------------------------------- ZUL'GURUB (10.0.7) -----------------------------
--------------------------------------------------------------------------------
 
 ns.groups.SECRETS_OF_ZULGURUB = ns.Group('secrets_of_zulgurub', 132528, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.EXPANSION
 })
 
--------------------------------------------------------------------------------
--------------------------- THE SCAVENGER ACHIEVEMENT --------------------------
--------------------------------------------------------------------------------
 
 local ScavengerPool = ns.Class('scavengerpool', ns.node.Collectible,
     {icon = 132765})

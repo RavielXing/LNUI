@@ -1,9 +1,3 @@
---[[
-Copyright (c) 2009-2018, Hendrik "Nevcairiel" Leppkes < h.leppkes@gmail.com >
-All rights reserved.
-
-Initial implementation provided by yssaril
-]]
 
 local Mapster = LibStub("AceAddon-3.0"):GetAddon("Mapster")
 
@@ -13,7 +7,7 @@ local Scale = Mapster:NewModule(MODNAME)
 local LibWindow = LibStub("LibWindow-1.1")
 
 local scaler, mousetracker
-local SOS = { --Scaler Original State
+local SOS = { 
 	dist = 0,
 	x = 0,
 	y = 0,
@@ -87,7 +81,7 @@ function Scale:OnDisable()
 	end
 end
 
-function GetScaleDistance() -- distance from cursor to TopLeft :)
+function GetScaleDistance() 
 	local left, top = SOS.left, SOS.top
 	local scale = SOS.EFscale
 
@@ -100,7 +94,7 @@ end
 
 function OnUpdate(self)
 	local scale = GetScaleDistance()/SOS.dist*SOS.scale
-	if scale < .2 then -- clamp min and max scale
+	if scale < .2 then 
 		scale = .2
 	elseif scale > 2 then
 		scale = 2

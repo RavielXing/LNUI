@@ -1,11 +1,8 @@
----@class BattleGroundEnemies
 local BattleGroundEnemies = BattleGroundEnemies
 local After = C_Timer.After
 
 local currentDBVersion = 2
 
---destination is the new db table which already has the new defaults in them
---just copy over the exsting settings without altering the structure of the destination table
 local function MergeTableDeep(destination, source)
   for k, v in pairs(source) do
     if type(v) == "table" and type(destination[k]) == "table" then
@@ -26,29 +23,6 @@ function BattleGroundEnemies:UpgradeProfile(profile, profileName)
   local didStuff = false
   local beSilent = not profile.dbVersion
   if not profile.dbVersion or profile.dbVersion < 1 then
-    --[[         --in version 1 the format chagned from
-
-                db.profile.Enemies = {
-                    ["5"] = { }
-                    ["15"] = { }
-
-                }
-
-                to
-                db.profile.Enemies.playerCountSettngs = {
-                    {
-                        minPlayerCount = 1
-                        maxPlayerCount = 5
-                    },
-
-                    {
-                        minPlayerCount = 5
-                        maxPlayerCount = 15
-                    },
-
-
-                }
-        ]]
 
     local maxSizes = { 5, 15, 40 }
     local minSizes = { 1, 6, 16 }
@@ -77,10 +51,6 @@ function BattleGroundEnemies:UpgradeProfile(profile, profileName)
   end
 
   if not profile.dbVersion or profile.dbVersion < 2 then
-    --[[         --in version 2 the format changed from
-
-             BattleGroundEnemies.db.profile.Font to BattleGroundEnemies.db.profile.Text.Font
-        ]]
 
     self.db:ResetProfile(nil, true)
 
@@ -108,6 +78,5 @@ function BattleGroundEnemies:UpgradeProfile(profile, profileName)
 end
 
 function BattleGroundEnemies:UpgradeProfiles(db)
-  -- Inactive profiles are upgraded by ProfileChanged when selected.
   self:UpgradeProfile(db.profile, db:GetCurrentProfile())
 end

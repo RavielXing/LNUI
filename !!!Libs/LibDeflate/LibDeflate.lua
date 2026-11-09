@@ -308,15 +308,15 @@ local function IsValidDictionary(dictionary)
 end
 
 local _compression_level_configs = {
-	[0] = {false, nil, 0, 0, 0}, -- level 0, no compression
-	[1] = {false, nil, 4, 8, 4}, -- level 1, similar to zlib level 1
-	[2] = {false, nil, 5, 18, 8}, -- level 2, similar to zlib level 2
-	[3] = {false, nil, 6, 32, 32},	-- level 3, similar to zlib level 3
-	[4] = {true, 4,	4, 16, 16},	-- level 4, similar to zlib level 4
-	[5] = {true, 8,	16,	32,	32}, -- level 5, similar to zlib level 5
-	[6] = {true, 8,	16,	128, 128}, -- level 6, similar to zlib level 6
-	[7] = {true, 8,	32,	128, 256}, -- (SLOW) level 7, similar to zlib level 7
-	[8] = {true, 32, 128, 258, 1024} , --(SLOW) level 8,similar to zlib level 8
+	[0] = {false, nil, 0, 0, 0}, 
+	[1] = {false, nil, 4, 8, 4}, 
+	[2] = {false, nil, 5, 18, 8}, 
+	[3] = {false, nil, 6, 32, 32},	
+	[4] = {true, 4,	4, 16, 16},	
+	[5] = {true, 8,	16,	32,	32}, 
+	[6] = {true, 8,	16,	128, 128}, 
+	[7] = {true, 8,	32,	128, 256}, 
+	[8] = {true, 32, 128, 258, 1024} , 
 	[9] = {true, 32, 258, 258, 4096},
 }
 
@@ -352,7 +352,6 @@ local function IsValidArguments(str,
 					("'configs' - unsupported 'level': %s."):format(tostring(v))
 				elseif k == "strategy" and v ~= "fixed" and v ~= "huffman_only"
 						and v ~= "dynamic" then
-						-- random_block_type is for testing purpose
 					return false, ("'configs' - unsupported 'strategy': '%s'.")
 						:format(tostring(v))
 				end
@@ -1019,7 +1018,7 @@ local function GetDynamicHuffmanBlockSize(lcodes, dcodes, HCLEN
 	, rle_codes_huffman_bitlens, rle_deflate_codes
 	, lcodes_huffman_bitlens, dcodes_huffman_bitlens)
 
-	local block_bitlen = 17 -- 1+2+5+5+4
+	local block_bitlen = 17 
 	block_bitlen = block_bitlen + (HCLEN+4)*3
 
 	for i = 1, #rle_deflate_codes do
@@ -1130,9 +1129,9 @@ local function GetFixedHuffmanBlockSize(lcodes, dcodes)
 		local code = lcodes[i]
 		local huffman_bitlen = _fix_block_literal_huffman_bitlen[code]
 		block_bitlen = block_bitlen + huffman_bitlen
-		if code > 256 then -- Length code
+		if code > 256 then 
 			length_code_count = length_code_count + 1
-			if code > 264 and code < 285 then -- Length code with extra bits
+			if code > 264 and code < 285 then 
 				local extra_bits_bitlen =
 					_literal_deflate_code_to_extra_bitlen[code-256]
 				block_bitlen = block_bitlen + extra_bits_bitlen
@@ -1140,7 +1139,7 @@ local function GetFixedHuffmanBlockSize(lcodes, dcodes)
 			local dist_code = dcodes[length_code_count]
 			block_bitlen = block_bitlen + 5
 
-			if dist_code > 3 then -- dist code with extra bits
+			if dist_code > 3 then 
 				local dist_extra_bits_bitlen =
 					(dist_code-dist_code%2)/2 - 1
 				block_bitlen = block_bitlen + dist_extra_bits_bitlen
@@ -1152,8 +1151,8 @@ end
 
 local function CompressFixedHuffmanBlock(WriteBits, is_last_block,
 		lcodes, lextra_bits, dcodes, dextra_bits)
-	WriteBits(is_last_block and 1 or 0, 1) -- Last block identifier
-	WriteBits(1, 2) -- Fixed Huffman block identifier
+	WriteBits(is_last_block and 1 or 0, 1) 
+	WriteBits(1, 2) 
 	local length_code_count = 0
 	local length_code_with_extra_count = 0
 	local dist_code_with_extra_count = 0
@@ -1162,22 +1161,20 @@ local function CompressFixedHuffmanBlock(WriteBits, is_last_block,
 		local huffman_code = _fix_block_literal_huffman_code[deflate_code]
 		local huffman_bitlen = _fix_block_literal_huffman_bitlen[deflate_code]
 		WriteBits(huffman_code, huffman_bitlen)
-		if deflate_code > 256 then -- Length code
+		if deflate_code > 256 then 
 			length_code_count = length_code_count + 1
 			if deflate_code > 264 and deflate_code < 285 then
-				-- Length code with extra bits
 				length_code_with_extra_count = length_code_with_extra_count + 1
 				local extra_bits = lextra_bits[length_code_with_extra_count]
 				local extra_bits_bitlen =
 					_literal_deflate_code_to_extra_bitlen[deflate_code-256]
 				WriteBits(extra_bits, extra_bits_bitlen)
 			end
-			-- Write distance code
 			local dist_code = dcodes[length_code_count]
 			local dist_huffman_code = _fix_block_dist_huffman_code[dist_code]
 			WriteBits(dist_huffman_code, 5)
 
-			if dist_code > 3 then -- dist code with extra bits
+			if dist_code > 3 then 
 				dist_code_with_extra_count = dist_code_with_extra_count + 1
 				local dist_extra_bits = dextra_bits[dist_code_with_extra_count]
 				local dist_extra_bits_bitlen = (dist_code-dist_code%2)/2 - 1
@@ -1201,8 +1198,8 @@ end
 local function CompressStoreBlock(WriteBits, WriteString, is_last_block, str
 	, block_start, block_end, total_bitlen)
 	assert(block_end-block_start+1 <= 65535)
-	WriteBits(is_last_block and 1 or 0, 1) -- Last block identifer.
-	WriteBits(0, 2) -- Store block identifier.
+	WriteBits(is_last_block and 1 or 0, 1) 
+	WriteBits(0, 2) 
 	total_bitlen = total_bitlen + 3
 	local padding_bitlen = (8-total_bitlen%8)%8
 	if padding_bitlen > 0 then
@@ -1211,7 +1208,6 @@ local function CompressStoreBlock(WriteBits, WriteString, is_last_block, str
 	local size = block_end - block_start + 1
 	WriteBits(size, 16)
 
-	-- Write size's one's complement
 	local comp = (255 - size % 256) + (255 - (size-size%256)/256)*256
 	WriteBits(comp, 16)
 
@@ -1300,7 +1296,7 @@ local function Deflate(configs, WriteBits, WriteString, FlushWriter, str
 					, block_start-1)
 				lextra_bits = {}
 				lcodes_counts = {}
-				lcodes[block_end - block_start+2] = 256 -- end of block
+				lcodes[block_end - block_start+2] = 256 
 				for i=1, block_end - block_start+2 do
 					local code = lcodes[i]
 					lcodes_counts[code] = (lcodes_counts[code] or 0) + 1
@@ -1415,13 +1411,13 @@ end
 local function CompressZlibInternal(str, dictionary, configs)
 	local WriteBits, WriteString, FlushWriter = CreateWriter()
 
-	local CM = 8 -- Compression method
-	local CINFO = 7 --Window Size = 32K
+	local CM = 8 
+	local CINFO = 7 
 	local CMF = CINFO*16+CM
 	WriteBits(CMF, 8)
 
 	local FDIST = dictionary and 1 or 0
-	local FLEVEL = 2 -- Default compression
+	local FLEVEL = 2 
 	local FLG = FLEVEL*64+FDIST*32
 	local FCHECK = (31-(CMF*256+FLG)%31)
 	FLG = FLG + FCHECK
@@ -1447,7 +1443,6 @@ local function CompressZlibInternal(str, dictionary, configs)
 
 	local adler32 = LibDeflate:Adler32(str)
 
-	-- Most significant byte first
 	local byte3 = adler32%256
 	adler32 = (adler32 - byte3) / 256
 	local byte2 = adler32%256
@@ -1519,11 +1514,10 @@ local function CreateReader(input_string)
 			code = cache % rshift_mask
 			cache = (cache - code) / rshift_mask
 			cache_bitlen = cache_bitlen - bitlen
-		else -- Whether input has been exhausted is not checked.
+		else 
 			local lshift_mask = _pow2[cache_bitlen]
 			local byte1, byte2, byte3, byte4 = string_byte(input
 				, input_next_byte_pos, input_next_byte_pos+3)
-			-- This requires lua number to be at least double ()
 			cache = cache + ((byte1 or 0)+(byte2 or 0)*256
 				+ (byte3 or 0)*65536+(byte4 or 0)*16777216)*lshift_mask
 			input_next_byte_pos = input_next_byte_pos + 4
@@ -1549,7 +1543,7 @@ local function CreateReader(input_string)
 		bytelen = bytelen - byte_from_cache
 		if (input_strlen - input_next_byte_pos - bytelen + 1) * 8
 			+ cache_bitlen < 0 then
-			return -1 -- out of input
+			return -1 
 		end
 		for i=input_next_byte_pos, input_next_byte_pos+bytelen-1 do
 			buffer_size = buffer_size + 1
@@ -1571,7 +1565,6 @@ local function CreateReader(input_string)
 				local byte1, byte2, byte3, byte4 =
 					string_byte(input, input_next_byte_pos
 					, input_next_byte_pos+3)
-				-- This requires lua number to be at least double ()
 				cache = cache + ((byte1 or 0)+(byte2 or 0)*256
 					+(byte3 or 0)*65536+(byte4 or 0)*16777216)*lshift_mask
 				input_next_byte_pos = input_next_byte_pos + 4
@@ -1582,7 +1575,6 @@ local function CreateReader(input_string)
 			cache_bitlen = cache_bitlen - min_bitlen
 			code = cache % rshift_mask
 			cache = (cache - code) / rshift_mask
-			-- Reverse the bits
 			code = _reverse_bits_tbl[min_bitlen][code]
 
 			count = huffman_bitlen_counts[min_bitlen]
@@ -1656,8 +1648,8 @@ local function GetHuffmanForDecode(huffman_bitlens, max_symbol, max_bitlen)
 		huffman_bitlen_counts[bitlen] = (huffman_bitlen_counts[bitlen] or 0)+1
 	end
 
-	if huffman_bitlen_counts[0] == max_symbol+1 then -- No Codes
-		return 0, huffman_bitlen_counts, {}, 0 -- Complete, but decode will fail
+	if huffman_bitlen_counts[0] == max_symbol+1 then 
+		return 0, huffman_bitlen_counts, {}, 0 
 	end
 
 	local left = 1
@@ -1665,7 +1657,7 @@ local function GetHuffmanForDecode(huffman_bitlens, max_symbol, max_bitlen)
 		left = left * 2
 		left = left - (huffman_bitlen_counts[len] or 0)
 		if left < 0 then
-			return left -- Over-subscribed, return negative
+			return left 
 		end
 	end
 
@@ -1714,12 +1706,11 @@ local function DecodeUntilEndOfBlock(state, lcodes_huffman_bitlens
 		local symbol = Decode(lcodes_huffman_bitlens
 			, lcodes_huffman_symbols, lcodes_huffman_min_bitlen)
 		if symbol < 0 or symbol > 285 then
-		-- invalid literal/length or distance code in fixed or dynamic block
 			return -10
-		elseif symbol < 256 then -- Literal
+		elseif symbol < 256 then 
 			buffer_size = buffer_size + 1
 			buffer[buffer_size] = _byte_to_char[symbol]
-		elseif symbol > 256 then -- Length code
+		elseif symbol > 256 then 
 			symbol = symbol - 256
 			local bitlen = _literal_deflate_code_to_base_len[symbol]
 			bitlen = (symbol >= 8)
@@ -1729,7 +1720,6 @@ local function DecodeUntilEndOfBlock(state, lcodes_huffman_bitlens
 			symbol = Decode(dcodes_huffman_bitlens, dcodes_huffman_symbols
 				, dcodes_huffman_min_bitlen)
 			if symbol < 0 or symbol > 29 then
-			-- invalid literal/length or distance code in fixed or dynamic block
 				return -10
 			end
 			local dist = _dist_deflate_code_to_base_dist[symbol]
@@ -1738,7 +1728,6 @@ local function DecodeUntilEndOfBlock(state, lcodes_huffman_bitlens
 
 			local char_buffer_index = buffer_size-dist+1
 			if char_buffer_index < buffer_end then
-			-- distance is too far back in fixed or dynamic block
 				return -11
 			end
 			if char_buffer_index >= -257 then
@@ -1759,7 +1748,7 @@ local function DecodeUntilEndOfBlock(state, lcodes_huffman_bitlens
 		end
 
 		if ReaderBitlenLeft() < 0 then
-			return 2 -- available inflate data did not terminate
+			return 2 
 		end
 
 		if buffer_size >= 65536 then
@@ -1787,28 +1776,26 @@ local function DecompressStoreBlock(state)
 	SkipToByteBoundary()
 	local bytelen = ReadBits(16)
 	if ReaderBitlenLeft() < 0 then
-		return 2 -- available inflate data did not terminate
+		return 2 
 	end
 	local bytelenComp = ReadBits(16)
 	if ReaderBitlenLeft() < 0 then
-		return 2 -- available inflate data did not terminate
+		return 2 
 	end
 
 	if bytelen % 256 + bytelenComp % 256 ~= 255 then
-		return -2 -- Not one's complement
+		return -2 
 	end
 	if (bytelen-bytelen % 256)/256
 		+ (bytelenComp-bytelenComp % 256)/256 ~= 255 then
-		return -2 -- Not one's complement
+		return -2 
 	end
 
-	-- Note that ReadBytes will skip to the next byte boundary first.
 	buffer_size = ReadBytes(bytelen, buffer, buffer_size)
 	if buffer_size < 0 then
-		return 2 -- available inflate data did not terminate
+		return 2 
 	end
 
-	-- memory clean up when there are enough bytes in the buffer.
 	if buffer_size >= 65536 then
 		result_buffer[#result_buffer+1] = table_concat(buffer, "", 1, 32768)
 		for i=32769, buffer_size do
@@ -1848,24 +1835,22 @@ local function DecompressDynamicBlock(state)
 	local rle_codes_err, rle_codes_huffman_bitlen_counts,
 		rle_codes_huffman_symbols, rle_codes_huffman_min_bitlen =
 		GetHuffmanForDecode(rle_codes_huffman_bitlens, 18, 7)
-	if rle_codes_err ~= 0 then -- Require complete code set here
-		-- dynamic block code description: code lengths codes incomplete
+	if rle_codes_err ~= 0 then 
 		return -4
 	end
 
 	local lcodes_huffman_bitlens = {}
 	local dcodes_huffman_bitlens = {}
-	-- Read length/literal and distance code length tables
 	local index = 0
 	while index < nlen + ndist do
-		local symbol -- Decoded value
-		local bitlen -- Last length to repeat
+		local symbol 
+		local bitlen 
 
 		symbol = Decode(rle_codes_huffman_bitlen_counts
 			, rle_codes_huffman_symbols, rle_codes_huffman_min_bitlen)
 
 		if symbol < 0 then
-			return symbol -- Invalid symbol
+			return symbol 
 		elseif symbol < 16 then
 			if index < nlen then
 				lcodes_huffman_bitlens[index] = symbol
@@ -1877,8 +1862,6 @@ local function DecompressDynamicBlock(state)
 			bitlen = 0
 			if symbol == 16 then
 				if index == 0 then
-					-- dynamic block code description: repeat lengths
-					-- with no first length
 					return -5
 				end
 				if index-1 < nlen then
@@ -1887,17 +1870,15 @@ local function DecompressDynamicBlock(state)
 					bitlen = dcodes_huffman_bitlens[index-nlen-1]
 				end
 				symbol = 3 + ReadBits(2)
-			elseif symbol == 17 then -- Repeat zero 3..10 times
+			elseif symbol == 17 then 
 				symbol = 3 + ReadBits(3)
-			else -- == 18, repeat zero 11.138 times
+			else 
 				symbol = 11 + ReadBits(7)
 			end
 			if index + symbol > nlen + ndist then
-				-- dynamic block code description:
-				-- repeat more than specified lengths
 				return -6
 			end
-			while symbol > 0 do -- Repeat last or zero symbol times
+			while symbol > 0 do 
 				symbol = symbol - 1
 				if index < nlen then
 					lcodes_huffman_bitlens[index] = bitlen
@@ -1910,7 +1891,6 @@ local function DecompressDynamicBlock(state)
 	end
 
 	if (lcodes_huffman_bitlens[256] or 0) == 0 then
-		-- dynamic block code description: missing end-of-block code
 		return -9
 	end
 
@@ -1932,7 +1912,6 @@ local function DecompressDynamicBlock(state)
 		return -8
 	end
 
-	-- Build buffman table for literal/length codes
 	return DecodeUntilEndOfBlock(state, lcodes_huffman_bitlen_counts
 		, lcodes_huffman_symbols, lcodes_huffman_min_bitlen
 		, dcodes_huffman_bitlen_counts, dcodes_huffman_symbols
@@ -1954,7 +1933,7 @@ local function Inflate(state)
 		elseif block_type == 2 then
 			status = DecompressDynamicBlock(state)
 		else
-			return nil, -1 -- invalid block type (type == 3)
+			return nil, -1 
 		end
 		if status ~= 0 then
 			return nil, status
@@ -1985,31 +1964,31 @@ local function DecompressZlibInternal(str, dictionary)
 
 	local CMF = ReadBits(8)
 	if state.ReaderBitlenLeft() < 0 then
-		return nil, 2 -- available inflate data did not terminate
+		return nil, 2 
 	end
 	local CM = CMF % 16
 	local CINFO = (CMF - CM) / 16
 	if CM ~= 8 then
-		return nil, -12 -- invalid compression method
+		return nil, -12 
 	end
 	if CINFO > 7 then
-		return nil, -13 -- invalid window size
+		return nil, -13 
 	end
 
 	local FLG = ReadBits(8)
 	if state.ReaderBitlenLeft() < 0 then
-		return nil, 2 -- available inflate data did not terminate
+		return nil, 2 
 	end
 	if (CMF*256+FLG)%31 ~= 0 then
-		return nil, -14 -- invalid header checksum
+		return nil, -14 
 	end
 
 	local FDIST = ((FLG-FLG%32)/32 % 2)
-	local FLEVEL = ((FLG-FLG%64)/64 % 4) -- luacheck: ignore FLEVEL
+	local FLEVEL = ((FLG-FLG%64)/64 % 4) 
 
 	if FDIST == 1 then
 		if not dictionary then
-			return nil, -16 -- need dictonary, but dictionary is not provided.
+			return nil, -16 
 		end
 		local byte3 = ReadBits(8)
 		local byte2 = ReadBits(8)
@@ -2017,10 +1996,10 @@ local function DecompressZlibInternal(str, dictionary)
 		local byte0 = ReadBits(8)
 		local actual_adler32 = byte3*16777216+byte2*65536+byte1*256+byte0
 		if state.ReaderBitlenLeft() < 0 then
-			return nil, 2 -- available inflate data did not terminate
+			return nil, 2 
 		end
 		if not IsEqualAdler32(actual_adler32, dictionary.adler32) then
-			return nil, -17 -- dictionary adler32 does not match
+			return nil, -17 
 		end
 	end
 	local result, status = Inflate(state)
@@ -2034,14 +2013,14 @@ local function DecompressZlibInternal(str, dictionary)
 	local adler_byte2 = ReadBits(8)
 	local adler_byte3 = ReadBits(8)
 	if state.ReaderBitlenLeft() < 0 then
-		return nil, 2 -- available inflate data did not terminate
+		return nil, 2 
 	end
 
 	local adler32_expected = adler_byte0*16777216
 		+ adler_byte1*65536 + adler_byte2*256 + adler_byte3
 	local adler32_actual = LibDeflate:Adler32(result)
 	if not IsEqualAdler32(adler32_expected, adler32_actual) then
-		return nil, -15 -- Adler32 checksum does not match
+		return nil, -15 
 	end
 
 	local bitlen_left = state.ReaderBitlenLeft()
@@ -2085,7 +2064,6 @@ function LibDeflate:DecompressZlibWithDict(str, dictionary)
 	return DecompressZlibInternal(str, dictionary)
 end
 
--- Calculate the huffman code of fixed block
 do
 	_fix_block_literal_huffman_bitlen = {}
 	for sym=0, 143 do
@@ -2136,7 +2114,6 @@ end
 
 function LibDeflate:CreateCodec(reserved_chars, escape_chars
 	, map_chars)
-	-- select a default escape character
 	if type(reserved_chars) ~= "string"
 		or type(escape_chars) ~= "string"
 		or type(map_chars) ~= "string" then
@@ -2158,11 +2135,10 @@ function LibDeflate:CreateCodec(reserved_chars, escape_chars
 	end
 
 	local encode_bytes = reserved_chars..escape_chars..map_chars
-	-- build list of bytes not available as a suffix to a prefix byte
 	local taken = {}
 	for i = 1, #encode_bytes do
 		local byte = string_byte(encode_bytes, i, i)
-		if taken[byte] then -- Modified by LibDeflate:
+		if taken[byte] then 
 			return nil, "There must be no duplicate characters in the"
 				.." concatenation of reserved_chars, escape_chars and"
 				.." map_chars."
@@ -2173,12 +2149,9 @@ function LibDeflate:CreateCodec(reserved_chars, escape_chars
 	local decode_patterns = {}
 	local decode_repls = {}
 
-	-- the encoding can be a single gsub
-	-- , but the decoding can require multiple gsubs
 	local encode_search = {}
 	local encode_translate = {}
 
-	-- map single byte to single byte
 	if #map_chars > 0 then
 		local decode_search = {}
 		local decode_translate = {}
@@ -2198,20 +2171,16 @@ function LibDeflate:CreateCodec(reserved_chars, escape_chars
 	local escape_char_index = 1
 	local escape_char = string_sub(escape_chars
 		, escape_char_index, escape_char_index)
-	-- map single byte to double-byte
-	local r = 0 -- suffix char value to the escapeChar
+	local r = 0 
 
 	local decode_search = {}
 	local decode_translate = {}
 	for i = 1, #encode_bytes do
 		local c = string_sub(encode_bytes, i, i)
 		if not encode_translate[c] then
-			-- this loop will update escapeChar and r
 			while r >= 256 or taken[r] do
-			-- Bug in LibCompress r81
-			-- while r < 256 and taken[r] do
 				r = r + 1
-				if r > 255 then -- switch to next escapeChar
+				if r > 255 then 
 					decode_patterns[#decode_patterns+1] =
 						escape_for_gsub(escape_char)
 						.."(["
@@ -2493,7 +2462,6 @@ if io and os and debug and _G.arg then
 	local debug_info = debug.getinfo(1)
 	if debug_info.source == arg[0]
 		or debug_info.short_src == arg[0] then
-	-- We are indeed runnning THIS file from the commandline.
 		local input
 		local output
 		local i = 1
@@ -2574,7 +2542,7 @@ if io and os and debug and _G.arg then
 				end
 			end
 			i = i + 1
-		end -- while (arg[i])
+		end 
 
 		if not input or not output then
 			io.stderr:write("LibDeflate:"

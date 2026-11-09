@@ -49,7 +49,6 @@ function KeystoneLootEntryFrameMixin:Init(index, instance, lootTable, isLastEntr
     self.Background:SetShown(index % 2 == 0);
     self.Divider:SetShown(not isLastEntry);
 
-    -- Dimming if no loot
     if (#lootTable == 0) then
         self.Text:SetTextColor(GRAY_FONT_COLOR:GetRGB());
         self.Text:SetAlpha(0.8);
@@ -62,7 +61,6 @@ function KeystoneLootEntryFrameMixin:Init(index, instance, lootTable, isLastEntr
         self.DungeonBG:SetDesaturated(false);
     end
 
-    -- Resize for wide mode (12 slots) or normal mode (6 slots)
     local wideMode = DB:Get("settings.wideMode");
     local numSlots = wideMode and 12 or 6;
 
@@ -70,7 +68,6 @@ function KeystoneLootEntryFrameMixin:Init(index, instance, lootTable, isLastEntr
     self.IconScrollBox:SetWidth(wideMode and 458 or 230);
     self.Divider:SetWidth(wideMode and 688 or 460);
 
-    -- Adds fake entries to always fill all slots
     local dataProvider = CreateDataProvider();
     for i = #lootTable, numSlots - 1 do
         table.insert(lootTable, { itemId = 0 });

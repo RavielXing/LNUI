@@ -18,12 +18,12 @@ module.db.diffNames = {
 	[4] = L.EncounterLegacy..": "..L.sencounter25ppl,
 	[5] = L.EncounterLegacy..": "..L.sencounter10pplHC,
 	[6] = L.EncounterLegacy..": "..L.sencounter25pplHC,
-	[7] = L.sencounterLfr,		--		PLAYER_DIFFICULTY3
+	[7] = L.sencounterLfr,		
 	[8] = CHALLENGES or L.sencounterChall,
 	[9] = L.EncounterLegacy..": "..L.sencounter40ppl,
-	[14] = L.sencounterWODNormal,	-- Normal,	PLAYER_DIFFICULTY1
-	[15] = L.sencounterWODHeroic,	-- Heroic,	PLAYER_DIFFICULTY2
-	[16] = L.sencounterWODMythic,	-- Mythic,	PLAYER_DIFFICULTY6
+	[14] = L.sencounterWODNormal,	
+	[15] = L.sencounterWODHeroic,	
+	[16] = L.sencounterWODMythic,	
 	[23] = DUNGEON_DIFFICULTY_5PLAYER..": "..PLAYER_DIFFICULTY6,
 	[148] = GetDifficultyInfo and GetDifficultyInfo(148) or "20ppl raid",
 	[175] = GetDifficultyInfo and GetDifficultyInfo(175) or "10 ppl",
@@ -32,7 +32,7 @@ module.db.diffNames = {
 	[185] = GetDifficultyInfo and GetDifficultyInfo(185) or "20 ppl",
 	[193] = GetDifficultyInfo and GetDifficultyInfo(193) or "10 ppl hc",
 	[194] = GetDifficultyInfo and GetDifficultyInfo(194) or "25 ppl hc",
-	[233] = L.sencounterWODMythic,	-- Mythic,	PLAYER_DIFFICULTY6
+	[233] = L.sencounterWODMythic,	
 }
 module.db.diffPos = 	ExRT.isLK and {1,148,9,3,4,175,176,193,194} or 
 			ExRT.isBC and {1,148,9,3,4,175,176} or 
@@ -196,7 +196,7 @@ function module.options:Load()
 								encounterLine.pulls = encounterLine.pulls + 1
 							else
 								encounterLine.wipeTime = max( encounterLine.wipeTime or 0, pullTime )
-								if not pullTime or pullTime >= minPullTime then--or pullTime == 0 then
+								if not pullTime or pullTime >= minPullTime then
 									encounterLine.pulls = encounterLine.pulls + 1
 								end
 							end
@@ -231,7 +231,6 @@ function module.options:Load()
 				end
 			end
 		
-			--sort(encounters,function(a,b) return a.first > b.first end)
 			sort(encounters,function(a,b) return GetEncounterSortIndex(a.id,a.first) > GetEncounterSortIndex(b.id,b.first) end)
 			
 			for _,encounterData in pairs(encounters) do
@@ -243,7 +242,7 @@ function module.options:Load()
 				local legitPulls = 0
 
 				for i=1,#encounterData.pullTable do
-					if not encounterData.pullTable[i].d or encounterData.pullTable[i].d >= minPullTime then--or encounterData.pullTable[i].d == 0 then
+					if not encounterData.pullTable[i].d or encounterData.pullTable[i].d >= minPullTime then
 						legitPulls = legitPulls + 1
 					end
 					if not isFK and encounterData.pullTable[i].k then
@@ -803,7 +802,7 @@ function module.main:ADDON_LOADED()
 end
 
 function module.main:ENCOUNTER_START(encounterID, encounterName, difficultyID, groupSize)
-	if difficultyID == 17 or difficultyID == 151 then	--LFR fix
+	if difficultyID == 17 or difficultyID == 151 then	
 		difficultyID = 7
 	end
 	if not DiffInArray(difficultyID) or module.db.afterCombatFix then
@@ -855,8 +854,8 @@ do
 		
 		module.db.chachedDB = nil
 	end
-	function module.main:BOSS_KILL(encounterID)		--08.03.2016: ENCOUNTER_END not fired in 5ppl, but boss_kill only for kills
-		if select(2,GetInstanceInfo()) == 'raid' then	--Not needed in raids
+	function module.main:BOSS_KILL(encounterID)		
+		if select(2,GetInstanceInfo()) == 'raid' then	
 			return
 		end
 		ExRT.F.Timer(module.main.ENCOUNTER_END, 3, module.main, encounterID, 0, 0, 0, 1, true)

@@ -1,6 +1,4 @@
----@class Data
 local Data = select(2, ...)
----@class BattleGroundEnemies
 local BattleGroundEnemies = BattleGroundEnemies
 local L = Data.L
 
@@ -92,12 +90,9 @@ function symbolicTargetIndicator:AttachToPlayerButton(playerButton)
       return
     end
     symbol:SetSize(config.IconWidth, config.IconHeight)
-    symbol:SetPoint("TOP", math.floor(index / 2) * (index % 2 == 0 and -config.IconSpacing or config.IconSpacing), 0) --1: 0, 0 2: -10, 0 3: 10, 0 4: -20, 0 > i = even > left, uneven > right
+    symbol:SetPoint("TOP", math.floor(index / 2) * (index % 2 == 0 and -config.IconSpacing or config.IconSpacing), 0) 
   end
 
-  -- Render exactly #colorList class-colored symbols (creating/reusing frames),
-  -- then hide any extras. Shared by the live UpdateTargetIndicators path and the
-  -- test-mode simulation so both look identical.
   playerButton.TargetIndicatorSymbolic.RenderSymbols = function(self, colorList)
     local i = 1
     for _, classColor in ipairs(colorList) do
@@ -106,8 +101,8 @@ function symbolicTargetIndicator:AttachToPlayerButton(playerButton)
         indicator =
           CreateFrame("frame", nil, playerButton.TargetIndicatorSymbolic, BackdropTemplateMixin and "BackdropTemplate")
         indicator:SetBackdrop({
-          bgFile = "Interface/Buttons/WHITE8X8", --drawlayer "BACKGROUND"
-          edgeFile = "Interface/Buttons/WHITE8X8", --drawlayer "BORDER"
+          bgFile = "Interface/Buttons/WHITE8X8", 
+          edgeFile = "Interface/Buttons/WHITE8X8", 
           edgeSize = 1,
         })
         indicator:SetBackdropBorderColor(0, 0, 0, 1)
@@ -122,7 +117,7 @@ function symbolicTargetIndicator:AttachToPlayerButton(playerButton)
       i = i + 1
     end
 
-    while self.Symbols[i] do --hide no longer used ones
+    while self.Symbols[i] do 
       self.Symbols[i]:Hide()
       i = i + 1
     end
@@ -131,16 +126,10 @@ function symbolicTargetIndicator:AttachToPlayerButton(playerButton)
   function playerButton.TargetIndicatorSymbolic:UpdateTargetIndicators()
     self:GetConfig()
 
-    -- Test mode drives rendering via OnTestmodeTick (fake players have no real
-    -- TargetedByEnemy entries); don't let a live update blank the simulation.
     if BattleGroundEnemies:IsTestmodeActive() then
       return
     end
 
-    -- Render-time validation: prune stale entries where the source button's
-    -- .Target no longer points back to us (phantom indicators from token
-    -- oscillation leaving orphaned TargetedByEnemy entries), and collect the
-    -- class color of each surviving targeter in the same pass.
     local stale
     local colorList = {}
     for sourceButton in pairs(playerButton.UnitIDs.TargetedByEnemy) do
@@ -160,9 +149,6 @@ function symbolicTargetIndicator:AttachToPlayerButton(playerButton)
     self:RenderSymbols(colorList)
   end
 
-  -- Test mode: simulate a random number of enemies targeting this player, each
-  -- a random class color, so the symbolic indicator is visible/tunable outside a
-  -- live BG. Mirrors how the other button modules preview themselves.
   function playerButton.TargetIndicatorSymbolic:OnTestmodeEnabled()
     self.testmodeEnabled = true
   end

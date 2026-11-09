@@ -1,6 +1,3 @@
--- DO NOT BOTHER TO TRANSLATE
--- DO NOT BOTHER TO TRANSLATE
--- DO NOT BOTHER TO TRANSLATE
 
 
 if GetLocale() ~= "zhCN" then return end;

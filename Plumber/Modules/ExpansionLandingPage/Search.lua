@@ -3,14 +3,13 @@ local API = addon.API;
 local LandingPageUtil = addon.LandingPageUtil;
 
 
---API.GetValidDifficultiesForEncounter(instanceID, encounterID)
 
 
 local ipairs = ipairs;
 local EL = CreateFrame("Frame");
 
 
-do  --Shared
+do  
 	local strlen = string.len;
 	local StringTrim = API.StringTrim;
 
@@ -45,7 +44,7 @@ do  --Shared
 
 	function EL:OnUpdate(elapsed)
 		self.t = self.t + elapsed;
-		if self.t > 0.6 then    --Delay
+		if self.t > 0.6 then    
 			self.t = 0;
 			self:SetScript("OnUpdate", nil);
 
@@ -77,7 +76,7 @@ do  --Shared
 end
 
 
-do  --Encounter Search
+do  
 	local EJ_SetSearch = EJ_SetSearch;
 	local EJ_ClearSearch = EJ_ClearSearch;
 	local EJ_GetNumSearchResults = EJ_GetNumSearchResults;
@@ -106,18 +105,18 @@ do  --Encounter Search
 				name = nil;
 				id, stype, difficultyID, instanceID, encounterID = EJ_GetSearchResult(i);
 
-				if stype == 4 then  --EJ_STYPE_INSTANCE
+				if stype == 4 then  
 					name, _, _, icon = EJ_GetInstanceInfo(id);
-				elseif stype == 1 then   --EJ_STYPE_ENCOUNTER
+				elseif stype == 1 then   
 					name = EJ_GetEncounterInfo(id);
-				elseif stype == 2 then   --EJ_STYPE_CREATURE
+				elseif stype == 2 then   
 					local cId, cName, _, cDisplayInfo;
-					for j = 1, 9 do     --MAX_CREATURES_PER_ENCOUNTER
+					for j = 1, 9 do     
 						cId, cName, _, cDisplayInfo = EJ_GetCreatureInfo(j, encounterID);
 						if cId == id then
 							name = cName;
 							local encounterName = EJ_GetEncounterInfo(encounterID);
-							if encounterName then   --Replace the creature name with encounter name
+							if encounterName then   
 								name = encounterName;
 							end
 							break
@@ -167,16 +166,16 @@ do  --Encounter Search
 				bossName = nil;
 				id, stype, difficultyID, journalInstanceID, encounterID = EJ_GetSearchResult(i);
 
-				if stype == 4 then  --EJ_STYPE_INSTANCE
+				if stype == 4 then  
 					journalInstanceID = id;
 					name, _, _, icon = EJ_GetInstanceInfo(journalInstanceID);
-				elseif stype == 1 then   --EJ_STYPE_ENCOUNTER
+				elseif stype == 1 then   
 					name, _, _, _, _, journalInstanceID, _, instanceID = EJ_GetEncounterInfo(id);
 					bossName = name;
 					isBoss = true;
-				elseif stype == 2 then   --EJ_STYPE_CREATURE
+				elseif stype == 2 then   
 					local cId, cName, _, cDisplayInfo;
-					for j = 1, 9 do     --MAX_CREATURES_PER_ENCOUNTER
+					for j = 1, 9 do     
 						cId, cName, _, cDisplayInfo = EJ_GetCreatureInfo(j, encounterID);
 						if cId == id then
 							bossName = cName;
@@ -189,7 +188,7 @@ do  --Encounter Search
 
 				if isBoss then
 					local instanceName = EJ_GetInstanceInfo(journalInstanceID);
-					if instanceName then   --Show which instance the boss belongs
+					if instanceName then   
 						name = instanceName;
 					end
 				end

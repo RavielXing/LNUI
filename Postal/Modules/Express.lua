@@ -8,7 +8,6 @@ Postal_Express.description2 = L[ [[|cFFFFCC00*|r Shift-Click to take item/money 
 
 local _G = getfenv(0)
 
--- WoW 10.0 Release Show/Hide Frame Handlers
 function Postal_Express:PLAYER_INTERACTION_MANAGER_FRAME_SHOW(eventName, ...)
 	local paneType = ...
 	if paneType ==  Enum.PlayerInteractionType.MailInfo then Postal_Express:MAIL_SHOW() end
@@ -74,7 +73,7 @@ end
 
 function Postal_Express:OnEnable()
 	self:RawHook("InboxFrame_OnClick", true)
-	self:RawHook("InboxFrame_OnModifiedClick", "InboxFrame_OnClick", true) -- Eat all modified clicks too
+	self:RawHook("InboxFrame_OnModifiedClick", "InboxFrame_OnClick", true) 
 	self:RawHook("InboxFrameItem_OnEnter", true)
 
 	if Postal.WOWBCClassic then
@@ -84,9 +83,6 @@ function Postal_Express:OnEnable()
 	end
 end
 
--- Disabling modules unregisters all events/hook automatically
---function Postal_Express:OnDisable()
---end
 
 local Postal_Express_cTip = CreateFrame("GameTooltip",'MailBagScanTooltip',nil,"GameTooltipTemplate")
 local function Postal_Express_IsSoulbound(bag, slot)
@@ -119,8 +115,6 @@ function Postal_Express:InboxFrameItem_OnEnter(this, motion)
 				else
 					tooltip:AddLine(("%s%s"):format(tex, itemLink))
 				end
-				-- this only works for first 10 items:
-				--tooltip:AddTexture(itemTexture)
 			end
 		end
 	end
@@ -139,7 +133,6 @@ function Postal_Express:InboxFrame_OnClick(button, index)
 		if cod <= 0 then
 			AutoLootMailItem(index)
 		end
-		--button:SetChecked(not button:GetChecked())
 	elseif IsControlKeyDown() then
 		local wasReturned, _, canReply = select(10, GetInboxHeaderInfo(index))
 		if not wasReturned and canReply then
@@ -184,7 +177,6 @@ function Postal_Express:ContainerFrameItemButtonOnModifiedClick(bag, slot, butto
 		ClickSendMailItemButton()
 		if Postal.db.profile.Express.AutoSend then
 			for i = 1, ATTACHMENTS_MAX_SEND do
-				-- get info about the attachment
 				local itemName, itemID, itemTexture, stackCount, quality = GetSendMailItem(i)
 				if SendMailNameEditBox:GetText() ~= "" and texture == itemTexture and count == stackCount then
 					SendMailFrame_SendMail()
@@ -217,7 +209,6 @@ function Postal_Express:ContainerFrameItemButtonOnModifiedClick(bag, slot, butto
 			for iloop = 1, ATTACHMENTS_MAX_SEND do
 				if HasSendMailItem(iloop) then itemsinmail = itemsinmail + 1 end
 			end
-			-- itemc = itemq.."."..itemc
 			itemsc = itemc.."."..(itemsc or "")
 			local added = (itemlocked and 0) or -1
 			for pass = 0,4 do
@@ -251,18 +242,16 @@ function Postal_Express:ContainerFrameItemButtonOnModifiedClick(bag, slot, butto
 							end
 						end
 						if not tid or itemlocked2 or Postal_Express_IsSoulbound(b, s) then
-							-- item locked, already attached, soulbound
 						else
 							local tq, _,_, tc, tsc, _, tes = select(3,C_Item.GetItemInfo(tid))
-							-- tc = (tq or "").."."..(tc or "")
 							tsc = (tc or "").."."..(tsc or "")
 							tes = tes and #tes > 0
-							if (pass == 0 and itemq == 0 and tq == 0) -- vendor trash
-							or (pass == 0 and itemq == 2 and tq == 2 and itemes and tes) -- green boe gear
-							or (pass == 1 and tid == itemid) -- identical items
-							or (pass == 2 and tsc == itemsc) -- same subtype
-							or (pass == 3 and tc == itemc)   -- same type
-							or (pass == 4 and tq == itemq)   -- same quality
+							if (pass == 0 and itemq == 0 and tq == 0) 
+							or (pass == 0 and itemq == 2 and tq == 2 and itemes and tes) 
+							or (pass == 1 and tid == itemid) 
+							or (pass == 2 and tsc == itemsc) 
+							or (pass == 3 and tc == itemc)   
+							or (pass == 4 and tq == itemq)   
 							then
 								ClearCursor()
 								if Postal.WOWBCClassic then
@@ -282,14 +271,14 @@ function Postal_Express:ContainerFrameItemButtonOnModifiedClick(bag, slot, butto
 										itemlocked3 = false
 									end
 								end
-								if itemlocked3 then -- now locked => added
+								if itemlocked3 then 
 									added = added + 1
 									itemsinmail = itemsinmail + 1
 									if itemsinmail >= ATTACHMENTS_MAX_SEND then
 										ClearCursor()
 										return
 									end
-								else -- failed
+								else 
 									ClearCursor()
 								end
 							end
@@ -312,11 +301,11 @@ function Postal_Express:ContainerFrameItemButton_OnModifiedClick(this, button, .
 end
 
 function Postal_Express.HandleModifiedItemClick(itemLink, itemLocation)
-	if not Postal.db.profile.Express.EnableAltClick then return end -- retail hooks cannot be removed
-	if itemLocation ~= nil then -- item location is only not nil for bag item clicks
+	if not Postal.db.profile.Express.EnableAltClick then return end 
+	if itemLocation ~= nil then 
 		local button = GetMouseButtonClicked()
 		local bag, slot = itemLocation.bagID, itemLocation.slotIndex
-		if not bag or not slot then return end -- equipped items have no bag slot
+		if not bag or not slot then return end 
 		Postal_Express:ContainerFrameItemButtonOnModifiedClick(bag, slot, button)
 	end
 end
@@ -343,7 +332,6 @@ function Postal_Express.SetEnableAltClick(dropdownbutton, arg1, arg2, checked)
 			end	
 		end
 	end
-	-- A hack to get the next button to disable/enable
 	local i, j = string.match(dropdownbutton:GetName(), "DropDownList(%d+)Button(%d+)")
 	j = tonumber(j) + 1
 	if checked then

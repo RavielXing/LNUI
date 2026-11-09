@@ -1,13 +1,5 @@
----@class AbstractFramework
 local AF = select(2, ...)
 
----------------------------------------------------------------------
--- simple glow
----------------------------------------------------------------------
----@param parent Frame
----@param color? string|table default is accent color
----@param size? number default is 3
----@return Frame parent.glow
 function AF.CreateGlow(parent, color, size)
     size = size or 4
     parent.glow = parent.glow or CreateFrame("Frame", nil, parent, "BackdropTemplate")
@@ -25,13 +17,6 @@ function AF.CreateGlow(parent, color, size)
     return parent.glow
 end
 
----------------------------------------------------------------------
--- normal glow
----------------------------------------------------------------------
----@param parent Frame
----@param color? string|table
----@param size? number default is 5
----@param autoHide? boolean only available for the first call
 function AF.ShowNormalGlow(parent, color, size, autoHide)
     if not parent.normalGlow then
         parent.normalGlow = CreateFrame("Frame", nil, parent, "BackdropTemplate")
@@ -46,22 +31,10 @@ function AF.ShowNormalGlow(parent, color, size, autoHide)
 
     parent.normalGlow.size = size or parent.normalGlow.size or 5
     parent.normalGlow.color = color or parent.normalGlow.color or "accent"
-    -- parent.normalGlow.insets = insets or parent.normalGlow.insets
 
     AF.SetBackdrop(parent.normalGlow, {edgeFile = AF.GetTexture("StaticGlow"), edgeSize = parent.normalGlow.size})
-    -- NOTE: insets not work well
-    -- AF.SetBackdrop(parent.normalGlow, {edgeFile = AF.GetTexture("StaticGlow"), edgeSize = parent.normalGlow.size, insets = parent.normalGlow.insets})
 
-    -- if type(insets) == "table" then
-    --     AF.SetOutsets(parent.normalGlow, parent,
-    --         parent.normalGlow.size + insets[1],
-    --         parent.normalGlow.size + insets[2],
-    --         parent.normalGlow.size + insets[3],
-    --         parent.normalGlow.size + insets[4]
-    --     )
-    -- else
         AF.SetOutside(parent.normalGlow, parent, parent.normalGlow.size)
-    -- end
 
     if type(parent.normalGlow.color) == "string" then
         parent.normalGlow:SetBackdropBorderColor(AF.GetColorRGB(parent.normalGlow.color))
@@ -78,13 +51,6 @@ function AF.HideNormalGlow(parent)
     end
 end
 
----------------------------------------------------------------------
--- callout glow
----------------------------------------------------------------------
----@param parent Frame
----@param blink boolean only available for the first call
----@param autoHide boolean only available for the first call
----@param relativeFrameLevel number? default is -1, only available for the first call
 function AF.ShowCalloutGlow(parent, blink, autoHide, relativeFrameLevel)
     if not parent.calloutGlow then
         parent.calloutGlow = CreateFrame("Frame", nil, parent, "BackdropTemplate")

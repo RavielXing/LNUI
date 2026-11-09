@@ -2,25 +2,16 @@ local _, tpm = ...
 local Housing = {}
 tpm.Housing = Housing
 
---------------------------------------
--- Libraries
---------------------------------------
 
 local L = LibStub("AceLocale-3.0"):GetLocale("TeleportMenu")
 local MSQ = LibStub("Masque", true)
 local MasqueGroup = MSQ and MSQ:Group(L["ADDON_NAME"])
 
---------------------------------------
--- Locales
---------------------------------------
 
 
 local housingButtonsPool = {}
 local activeHousingButtons = {}
 
---------------------------------------
--- Functions
---------------------------------------
 
 function Housing:CanReturn()
 	return C_HousingNeighborhood.CanReturnAfterVisitingHouse()
@@ -28,7 +19,7 @@ end
 
 local function setToolTip(self)
 	local db = tpm:GetOptions()
-	local globalHeight = db["Button:Size"] or 40 -- default size
+	local globalHeight = db["Button:Size"] or 40 
 	GameTooltip:SetOwner(self, "ANCHOR_NONE")
 	local yOffset = globalHeight / 2
 	GameTooltip:SetPoint("BOTTOMLEFT", TeleportMeButtonsFrameRight, "TOPRIGHT", 0, yOffset)
@@ -48,7 +39,7 @@ local function createCooldownFrame(frame)
 
 	function cooldownFrame:CheckCooldown()
 		if Housing:CanReturn() then
-			self:Clear() -- this has no CD
+			self:Clear() 
 			return
 		end
 
@@ -71,7 +62,7 @@ function Housing:CreateSecureHousingButton(tpInfo)
 
 	if #houseData == 1 or tpInfo.faction == "alliance" then
 		houseInfo = houseData[1]
-	else -- horde if 2
+	else 
 		houseInfo = houseData[2]
 	end
 
@@ -116,13 +107,11 @@ function Housing:CreateSecureHousingButton(tpInfo)
 			end
 		end)
 
-		-- Icon
 		button.icon = button:CreateTexture(nil, "BACKGROUND")
 		button.icon:SetAllPoints()
-		button:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD") -- Hover highlight
+		button:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD") 
 	end
 
-	-- Textures
 	if self:CanReturn() then
 		button.icon:SetAtlas("dashboard-panel-homestone-teleport-out-button")
 	else
@@ -134,7 +123,6 @@ function Housing:CreateSecureHousingButton(tpInfo)
 	local offset = zoomFactor / 2
 	button.icon:SetTexCoord(offset, 1-offset, offset, 1-offset)
 
-	-- Attributes
 	if self:CanReturn() then
 		button:SetAttribute("type", "returnhome")
 	else
@@ -173,9 +161,6 @@ function Housing:HasAPlot()
 	return #houseData > 0
 end
 
---------------------------------------
--- Event Handlers
---------------------------------------
 
 local events = {}
 local f = CreateFrame("Frame")

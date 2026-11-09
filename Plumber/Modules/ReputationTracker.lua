@@ -1,5 +1,3 @@
--- New Event in 12.0: FACTION_STANDING_CHANGED (payloads: factionID, updatedStanding)
--- It doesn't show the delta value so we need to cache it
 
 
 local _, addon = ...
@@ -22,14 +20,12 @@ EL.staticEvents = {
 };
 
 EL.factionRemap = {
-	-- When one of Severed Threads rep changes, it triggers the major faction standing changed 3 times
 	[2600] = {2601, 2605, 2607},
 };
 
 local MAJOR_FACTION_THRESHOLD = 2500;
 
 function EL:CacheDefaultReputations()
-	-- Include major factions and the currently watched faction
 
 	local factions = {
 		2601, 2605, 2607, 2669, 2673, 2677, 2675, 2671,
@@ -60,7 +56,6 @@ end
 function EL:CalculateMajorFactionEffectiveStanding(factionID)
 	local data = C_MajorFactions.GetMajorFactionRenownInfo(factionID);
 	if data then
-		--renownLevel may still be the old value when it just levels up
 		local value = data.renownLevel * MAJOR_FACTION_THRESHOLD + (data.renownReputationEarned or 0);
 
 		if C_MajorFactions.HasMaximumRenown(factionID) then
@@ -92,7 +87,6 @@ function EL:CacheMajorFaction(factionID)
 					standing = standing,
 					isMajorFaction = true,
 				};
-				--print(factionID, data.name, standing)
 			end
 		end
 	end
@@ -107,7 +101,6 @@ function EL:CacheStandardFaction(factionID)
 				name = data.name,
 				standing = standing,
 			};
-			--print(factionID, data.name, standard)
 		end
 	end
 end
@@ -122,7 +115,6 @@ function EL:CacheFriendshipFaction(factionID)
 				standing = standing,
 				isFriendship = true,
 			};
-			--print(factionID, data.name, standing)
 		end
 	end
 end
@@ -199,12 +191,10 @@ function EL:SetFactionStanding(factionID, updatedStanding)
 			delta = newStanding - info.standing;
 			info.standing = newStanding;
 			if info.isMajorFaction and delta > MAJOR_FACTION_THRESHOLD then
-				--Assume rep granted one time can't exceed 2500
 				delta = delta - MAJOR_FACTION_THRESHOLD;
 			end
 		end
 
-		--print(factionID, info.name, newStanding, delta);
 
 		if delta and delta > 0 then
 			addon.LootUI.QueueDisplayReputation(factionID, info.name, delta);

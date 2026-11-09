@@ -1,15 +1,8 @@
----@class AbstractFramework
 local AF = select(2, ...)
 
 local LibDBIcon = AF.Libs.LibDBIcon
 local LibDataBroker = AF.Libs.LibDataBroker
 
----@param name string
----@param db table
----@param onClick fun(displayFrame: Frame, buttonName: string)
----@param tooltip fun(tooltip: GameTooltip)|table|string
----@param onEnter fun(self)
----@param onLeave fun(self)
 function AF.NewMinimapButton(name, icon, db, onClick, tooltip, onEnter, onLeave)
     local onTooltipShow
     if type(tooltip) == "function" then
@@ -42,5 +35,3 @@ function AF.NewMinimapButton(name, icon, db, onClick, tooltip, onEnter, onLeave)
     return dataBroker
 end
 
--- TODO:
--- function AF.NewDataBroker() end

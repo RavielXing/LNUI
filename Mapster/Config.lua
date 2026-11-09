@@ -1,7 +1,3 @@
---[[
-Copyright (c) 2009-2018, Hendrik "Nevcairiel" Leppkes < h.leppkes@gmail.com >
-All rights reserved.
-]]
 
 local Mapster = LibStub("AceAddon-3.0"):GetAddon("Mapster")
 local L = LibStub("AceLocale-3.0"):GetLocale("Mapster")
@@ -101,27 +97,6 @@ local function getOptions()
 							type = "description",
 							name = "",
 						},
-						--[[poiScale = {
-							order = 12,
-							type = "range",
-							name = L["Quest POI Scale"],
-							desc = L["Scale of the Quest POI Icons on the Map."],
-							min = 0.1, max = 2, bigStep = 0.01,
-							isPercent = true,
-						},
-						ejScale = {
-							order = 13,
-							type = "range",
-							name = L["EJ Icon Scale"],
-							desc = L["Scale of the Encounter Journal Icons on the Map."],
-							min = 0.1, max = 2, bigStep = 0.01,
-							isPercent = true,
-						},
-						nl2 = {
-							order = 20,
-							type = "description",
-							name = "",
-						},]]
 						hideMapButton = {
 							order = 21,
 							type = "toggle",
@@ -150,7 +125,6 @@ local function optFunc()
 end
 
 function Mapster:SetupOptions()
-	-- setup options table
 	LibStub("AceConfigRegistry-3.0"):RegisterOptionsTable("Mapster", getOptions)
 	local _frame, category = LibStub("AceConfigDialog-3.0"):AddToBlizOptions("Mapster", nil, nil, "general")
 	self.SettingsCategory = category
@@ -166,7 +140,6 @@ function Mapster:RegisterModuleOptions(name, optionTbl, displayName)
 end
 
 function Mapster:SetupMapButton()
-	-- create button on the worldmap to toggle the options
 	self.optionsButton = CreateFrame("Button", "MapsterOptionsButton", WorldMapFrame.BorderFrame.TitleContainer or WorldMapFrame, "UIPanelButtonTemplate")
 	self.optionsButton:SetWidth(95)
 	self.optionsButton:SetHeight(18)

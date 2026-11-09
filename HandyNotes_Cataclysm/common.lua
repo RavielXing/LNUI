@@ -1,6 +1,3 @@
--------------------------------------------------------------------------------
----------------------------------- NAMESPACE ----------------------------------
--------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 
 local Class = ns.Class
@@ -11,13 +8,9 @@ local Collectible = ns.node.Collectible
 local Achievement = ns.reward.Achievement
 local Pet = ns.reward.Pet
 
--------------------------------------------------------------------------------
 
 ns.expansion = 4
 
--------------------------------------------------------------------------------
------------------------------------- GROUPS -----------------------------------
--------------------------------------------------------------------------------
 
 ns.groups.SAFARI = Group('safari', 4048818, {
     defaults = ns.GROUP_HIDDEN,
@@ -25,9 +18,6 @@ ns.groups.SAFARI = Group('safari', 4048818, {
     achievement = 6585
 })
 
--------------------------------------------------------------------------------
------------------------------------- SAFARI -----------------------------------
--------------------------------------------------------------------------------
 
 local Safari = Class('Safari', Collectible,
     {icon = 'paw_g', group = ns.groups.SAFARI})
@@ -39,7 +29,7 @@ ns.node.Safari = {
             Achievement({id = 6585, criteria = 21728, oneline = true}),
             Pet({id = 487})
         }
-    }), -- Also in Highmountain, Legion; Drustvar, BfA;
+    }), 
     AmethystShaleHatchling = Class('AmethystShaleHatchling', Safari, {
         id = 62182,
         rewards = {
@@ -66,7 +56,7 @@ ns.node.Safari = {
             Achievement({id = 6588, criteria = 21625, oneline = true}),
             Pet({id = 393})
         }
-    }), -- also in Val'sharah, Legion; Gorgrond, Draenor
+    }), 
     DeathsHeadCockroach = Class('DeathsHeadCockroach', Safari, {
         id = 62887,
         rewards = {Achievement({id = 6585, criteria = 21731}), Pet({id = 755})}
@@ -91,7 +81,7 @@ ns.node.Safari = {
             Achievement({id = 6585, criteria = 21713, oneline = true}),
             Pet({id = 479})
         }
-    }), -- Also in Val'sharah, The Dreamgrove, Legion
+    }), 
     EmeraldBoa = Class('EmeraldBoa', Safari, {
         id = 62127,
         rewards = {
@@ -117,11 +107,11 @@ ns.node.Safari = {
             Achievement({id = 6586, criteria = 21679}),
             Achievement({id = 6588, criteria = 21679}), Pet({id = 647})
         }
-    }), -- also in Azsuna, Stormheim, Legion;
+    }), 
     HighlandsMouse = Class('HighlandsMouse', Safari, {
         id = 62905,
         rewards = {Achievement({id = 6586, criteria = 21680}), Pet({id = 550})}
-    }), -- also in Stormheim, Legion
+    }), 
     HighlandsSkunk = Class('HighlandsSkunk', Safari, {
         id = 62907,
         rewards = {Achievement({id = 6586, criteria = 21681}), Pet({id = 823})}
@@ -129,7 +119,7 @@ ns.node.Safari = {
     HighlandsTurkey = Class('HighlandsTurkey', Safari, {
         id = 62906,
         rewards = {Achievement({id = 6586, criteria = 21682}), Pet({id = 645})}
-    }), -- also in Stormheim, Legion
+    }), 
     HornedLizard = Class('HornedLizard', Safari, {
         id = 62894,
         rewards = {Achievement({id = 6585, criteria = 21701}), Pet({id = 851})}
@@ -195,7 +185,7 @@ ns.node.Safari = {
             Achievement({id = 6589, criteria = 21706, oneline = true}),
             Pet({id = 388})
         }
-    }), -- also in Waking Shores, Azure Span, Dragonflight; Nagrand, Draenor
+    }), 
     Sidewinder = Class('Sidewinder', Safari, {
         id = 62523,
         rewards = {

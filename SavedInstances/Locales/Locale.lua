@@ -1,11 +1,8 @@
--- my custom locale file - more streamlined than AceLocale and no lib dependency
 
--- To help with missing translations please go here:
 local url = "http://www.wowace.com/addons/saved_instances/localization/"
 
 local SI, L = unpack((select(2, ...)))
 
--- Lua functions
 local print, format, rawget = print, format, rawget
 
 local Ld, La = {}, {}
@@ -953,7 +950,6 @@ La["Always show"] = "永遠顯示"
 La["Amathet Reliquary"] = "阿瑪賽特聖匣"
 La["Ambered Coffer"] = "琥珀寶庫"
 La["Anniversary Restored Coffer Key"] = "周年慶復原的寶庫鑰匙"
---[[Translation missing --]]
 La["AOF"] = "AOF"
 La["ARAK"] = "回音"
 La["ARC"] = "灌注"
@@ -978,7 +974,6 @@ La["Bouldron"] = "礫石"
 La["Brawl Weekly"] = "亂鬥"
 La["BREW"] = "酒莊"
 La["BRH"] = "玄鴉"
---[[Translation missing --]]
 La["BV"] = "BV"
 La["C.H.E.T.T. List"] = "C.H.E.T.T.清單"
 La["Calling Missing"] = "沒有使命"
@@ -1019,7 +1014,6 @@ La["Disciple of Fyrakk"] = "菲拉卡的侍從"
 La["Display instances in order of recommended level from lowest to highest"] = "依照建議的等級從低到高顯示副本"
 La["Display instances with space inserted between categories"] = "顯示副本並在分類之間加上間距"
 La["Disturbed Dirt / Expedition Scout's Pack"] = "挖過的土 / 遠征隊斥侯背包"
---[[Translation missing --]]
 La["DON"] = "DON"
 La["Doomwalker"] = "末日行者"
 La["DOS"] = "彼界"
@@ -1095,9 +1089,7 @@ La["Hunt: Winged Soul Eaters"] = "獵殺：飛翼靈魂噬者"
 La["Iceblade Trio"] = "冰刃特里歐"
 La["ID"] = "碼頭"
 La["Ignore"] = "忽略"
---[[Translation missing --]]
 La["Imperator Pertinax (Heroic)"] = "Imperator Pertinax (Heroic)"
---[[Translation missing --]]
 La["Imperator Pertinax (Normal)"] = "Imperator Pertinax (Normal)"
 La["Indicators"] = "指示器"
 La["Infernum"] = "因弗奴"
@@ -1150,7 +1142,6 @@ La["Midnight Sparks of War"] = "至暗之夜戰爭火花"
 La["Midnight Special Assignments"] = "至暗之夜特殊任務"
 La["Midnight Thalassian Treatise"] = "至暗之夜薩拉斯概論"
 La["Midnight Transmute"] = "至暗之夜轉化"
---[[Translation missing --]]
 La["Midnight Void Assaults"] = "Midnight Void Assaults"
 La["Miscellaneous Tracking"] = "其他追蹤"
 La["MISTS"] = "迷霧"
@@ -1159,7 +1150,6 @@ La["Mogu Strongbox"] = "魔古寶箱"
 La["More Than Just a Phase"] = "不只是相位"
 La["MOS"] = "靈魂"
 La["Most recent first"] = "最近的優先"
---[[Translation missing --]]
 La["MR"] = "MR"
 La["MT"] = "博學者殿堂"
 La["Mythic Best"] = "最佳傳奇"
@@ -1169,9 +1159,7 @@ La["Neela Firebane"] = "倪菈‧火禍"
 La["NELT"] = "奈堡"
 La["Never show"] = "永不顯示"
 La["New Single Quest"] = "新單人任務"
---[[Translation missing --]]
 La["Nexus-Captain Leth'ir (Heroic)"] = "Nexus-Captain Leth'ir (Heroic)"
---[[Translation missing --]]
 La["Nexus-Captain Leth'ir (Normal)"] = "Nexus-Captain Leth'ir (Normal)"
 La["Nightfall Daily"] = "夜暮每日"
 La["NL"] = "巢穴"
@@ -1195,7 +1183,6 @@ La["Primal Storms Core"] = "元素風暴核心"
 La["Primal Storms Elementals"] = "洪荒風暴元素"
 La["Progress Persists"] = "進度延續"
 La["PSF"] = "隱修院"
---[[Translation missing --]]
 La["Purging the Vaults"] = "Purging the Vaults"
 La["PvP Weekly"] = "PvP 週任"
 La["Quest ID"] = "任務ID"
@@ -1333,7 +1320,6 @@ La["Trade skills"] = "專業技能"
 La["Transmute"] = "轉化"
 La["Trial of Elements"] = "元素的試煉"
 La["Trial of Flood"] = "洪流的試煉"
---[[Translation missing --]]
 La["Turn Back the Surge"] = "Turn Back the Surge"
 La["TWW Algari Treatise"] = "阿爾加概論"
 La["TWW Profession Weeklies"] = "地心專業周任"
@@ -1352,7 +1338,6 @@ La["Vision Boss Only"] = "只有幻象首領"
 La["Voraazka"] = "沃拉茲卡"
 La["VOTW"] = "看守"
 La["VP"] = "漩渦"
---[[Translation missing --]]
 La["VSA"] = "VSA"
 La["War Mode Violence"] = "戰爭模式暴力"
 La["Warband Money"] = "戰隊金錢"

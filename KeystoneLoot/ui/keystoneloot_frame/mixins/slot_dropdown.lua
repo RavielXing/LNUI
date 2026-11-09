@@ -219,7 +219,7 @@ function KeystoneLootSlotDropdownMixin:Init()
         local weaponTypes = self:GetWeaponTypes();
 
         for index, slotName in ipairs(SLOTS) do
-            local slotId = index - 1; -- 0-based
+            local slotId = index - 1; 
             local checkbox;
             if (DB:Get("settings.multiSlotFilter")) then
                 checkbox = rootDescription:CreateCheckbox(slotName, IsSlotSelected, ToggleSlot, { slotId = slotId });
@@ -265,10 +265,8 @@ function KeystoneLootSlotDropdownMixin:Init()
             DB:Set("filters.weaponTypes", selectedWeaponTypes);
         end
 
-        -- Check if current slot still has items
         local currentSlot = DB:Get("filters.slotId");
 
-        -- Skip favorites and all-slots modes
         if (currentSlot ~= -1 and currentSlot ~= -2) then
             if (not DB:Get("settings.multiSlotFilter")) then
                 DB:Set("filters.slotIds", {});
@@ -288,7 +286,6 @@ function KeystoneLootSlotDropdownMixin:Init()
                 end
             end
 
-            -- If selected slots are now empty, reset to all slots.
             if (HasSelectedSlot(selectedSlots)) then
                 DB:Set("filters.slotIds", selectedSlots);
                 DB:Set("filters.slotId", GetFirstSelectedSlot(selectedSlots));

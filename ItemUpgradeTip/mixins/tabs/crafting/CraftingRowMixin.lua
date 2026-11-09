@@ -1,4 +1,3 @@
----@class ItemUpgradeTipCraftingRowMixin: ItemUpgradeTipResultsRowTemplateMixin
 ItemUpgradeTipCraftingRowMixin = CreateFromMixins(ItemUpgradeTipResultsRowTemplateMixin)
 
 ItemUpgradeTipCraftingRowMixin.Populate = ItemUpgradeTipTableResultsRowMixin.Populate

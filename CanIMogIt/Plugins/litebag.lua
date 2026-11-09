@@ -1,4 +1,3 @@
--- Adds overlays to LiteBag https://mods.curse.com/addons/wow/litebag
 
 if C_AddOns.IsAddOnLoaded("LiteBag") then
 

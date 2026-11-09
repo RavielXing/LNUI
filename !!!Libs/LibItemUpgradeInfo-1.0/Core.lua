@@ -1,8 +1,6 @@
 local MAJOR, MINOR = "LibItemUpgradeInfo-1.0", 31
 local type,tonumber,select,strsplit,GetItemInfoFromHyperlink=type,tonumber,select,strsplit,GetItemInfoFromHyperlink
 local unpack=unpack
--- Patch 12.1.5 removed the deprecated item API fallbacks (Blizzard_DeprecatedItemScript);
--- prefer any surviving global, otherwise use the C_Item equivalents (identical signatures).
 local GetItemInfo = GetItemInfo or C_Item.GetItemInfo
 local GetDetailedItemLevelInfo = GetDetailedItemLevelInfo or C_Item.GetDetailedItemLevelInfo
 local GetItemClassInfo = GetItemClassInfo or C_Item.GetItemClassInfo

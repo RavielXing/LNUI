@@ -104,17 +104,17 @@ local function setupContainer()
     container.CustomizationCount.Icon:SetAtlas("colorblind-colorwheel")
 
     container.UsedCount = buildStat(container,
-            397908, -- interface/levelup/leveluptex
+            397908, 
             L["STATS_TIP_USAGE_COUNT_HEAD"]
     )
     container.UsedCount.Icon:SetTexCoord(0.720703125, 0.78125, 0.03515625, 0.1015625)
     container.TravelTime = buildStat(container,
-            136106, -- spell_nature_timestop
+            136106, 
             L["STATS_TIP_TRAVEL_TIME_HEAD"],
             L["STATS_TIP_TRAVEL_TIME_TEXT"]
     )
     container.TravelDistance = buildStat(container,
-            132120, -- ability_druid_dash
+            132120, 
             L["STATS_TIP_TRAVEL_DISTANCE_HEAD"]
     )
     container.LearnedDate = buildStat(container,
@@ -124,16 +124,16 @@ local function setupContainer()
     container.LearnedDate.Icon:SetAtlas("auctionhouse-icon-checkmark")
 
     container.Rarity = buildStat(container,
-            134071, -- interface/icons/inv_misc_gem_01
+            134071, 
             L["STATS_TIP_RARITY_HEAD"],
             L["STATS_TIP_RARITY_DESCRIPTION"]
     )
     container.Family1 = buildStat(container,
-            132834, -- interface/icons/inv_egg_03
+            132834, 
             L["Family"]
     )
     container.Family2 = buildStat(container,
-            132834, -- interface/icons/inv_egg_03
+            132834, 
             L["Family"]
     )
     container.Wowhead = buildStat(container,

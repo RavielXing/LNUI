@@ -32,7 +32,6 @@ end
 
 local function TransliterateName(name)
 
-    -- has latin-1 supplement
     if string.find(name, "\195", 1, true) then
         local replaceMap = {
             ["À"] = "A",
@@ -148,7 +147,6 @@ local function CheckDescending(result)
     return result
 end
 
---region sort by type
 local typeCache
 local RemappedTypes
 local function RemapTypeIds()
@@ -185,7 +183,6 @@ local function SortByType(mountIdA, mountIdB, nameA, nameB)
 
     return CheckDescending(result)
 end
---endregion
 
 local function SortByTracking(mountIdA, mountIdB, nameA, nameB)
     local sortBy = ADDON.settings.sort.by

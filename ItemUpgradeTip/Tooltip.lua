@@ -1,21 +1,14 @@
--- ----------------------------------------------------------------------------
--- AddOn Namespace
--- ----------------------------------------------------------------------------
-local AddOnFolderName = ... ---@type string
+local AddOnFolderName = ... 
 local private = select(2, ...)
 
----@type Localizations
 local L = LibStub("AceLocale-3.0"):GetLocale(AddOnFolderName)
 
-local ITEM_UPGRADE_LEVEL_PATTERN = ITEM_UPGRADE_TOOLTIP_FORMAT:gsub("%%d+", "(%%d+)")  -- Upgrade Level: %d/%d
-local ITEM_UPGRADE_TRACK_PATTERN = ITEM_UPGRADE_TOOLTIP_FORMAT_STRING:gsub("%%d", "(%%d+)"):gsub("%%s", "(.-)") -- "Upgrade Level: %s %d/%d"
+local ITEM_UPGRADE_LEVEL_PATTERN = ITEM_UPGRADE_TOOLTIP_FORMAT:gsub("%%d+", "(%%d+)")  
+local ITEM_UPGRADE_TRACK_PATTERN = ITEM_UPGRADE_TOOLTIP_FORMAT_STRING:gsub("%%d", "(%%d+)"):gsub("%%s", "(.-)") 
 local KEYSTONE_LINK_PATTERN = "keystone:(%d+):(.-):(.-):(.-):(.-):(.-):(.-)"
-local TIMEWORN_KEYSTONE_ITEM_PATTERN = "item:(187786):(.+)" -- Timeworn Keystone
-local MYTHIC_KEYSTONE_ITEM_PATTERN = "item:(180653):(.+)" -- Mythic Keystone
+local TIMEWORN_KEYSTONE_ITEM_PATTERN = "item:(187786):(.+)" 
+local MYTHIC_KEYSTONE_ITEM_PATTERN = "item:(180653):(.+)" 
 
----@param tooltip GameTooltip
----@param itemLink string
----@return KeystoneInfo?
 function private.HandleKeystone(tooltip, itemLink)
     local function ParseItemLink(pattern)
         local itemId, raw = itemLink:match(pattern)
@@ -23,7 +16,6 @@ function private.HandleKeystone(tooltip, itemLink)
             return
         end
 
-        ---@type table<number,any>
         local itemSplit = {}
 
         for v in string.gmatch(raw, "(%d*:?)") do
@@ -34,7 +26,6 @@ function private.HandleKeystone(tooltip, itemLink)
             end
         end
 
-        -- itemSplit[15] is where the mythicPlusMapID is found, lookup with C_ChallengeMode.GetMapUIInfo(mythicPlusMapID)
 
         return itemId, itemSplit[15], itemSplit[17], itemSplit[19] or 0, itemSplit[21] or 0, itemSplit[23] or 0
     end
@@ -58,7 +49,6 @@ function private.HandleKeystone(tooltip, itemLink)
         tonumber(keyLevel)
 
     if keyLevel >= 20 then
-        -- Adjust to match the Mythic+ info
         keyLevel = "20+"
     end
 
@@ -74,11 +64,6 @@ function private.HandleKeystone(tooltip, itemLink)
     end
 end
 
---- Generic currency handler based on bonusInfo table
----@param tooltip GameTooltip
----@param currentUpgrade number
----@param maxUpgrade number
----@param bonusInfo BonusData
 function private.HandleCurrency(tooltip, currentUpgrade, maxUpgrade, bonusInfo)
     local upgradesRemaining = maxUpgrade - currentUpgrade
     local currencyInfo = private.currencyInfo[bonusInfo.currencyId]
@@ -117,12 +102,8 @@ function private.HandleCurrency(tooltip, currentUpgrade, maxUpgrade, bonusInfo)
     end
 end
 
---- Handles updating an item tooltip to add additional information about upgrade costs
----@param tooltip GameTooltip
----@param tooltipData TooltipData
 function private.HandleTooltipSetItem(tooltip, tooltipData)
     if tooltip ~= _G.GameTooltip and tooltip ~= _G.ItemRefTooltip then
-    -- if tooltip.GetItem == nil then
         return
     end
 
@@ -144,20 +125,18 @@ function private.HandleTooltipSetItem(tooltip, tooltipData)
         return
     end
 
-    ---@type table<number, boolean>
-    local processed = {};   --process each line once
+    local processed = {};   
 
     for i = 1, #tooltipData.lines do
         if not processed[i] then
-            ---@type TooltipDataLine
             local tooltipLine = tooltipData.lines[i]
 
             private.Debug(tooltipLine.leftText)
 
             local debugPattern = ITEM_UPGRADE_LEVEL_PATTERN
 
-            local currentUpgrade, ---@type number?
-                maxUpgrade ---@type number?
+            local currentUpgrade, 
+                maxUpgrade 
             = tooltipLine.leftText:match(ITEM_UPGRADE_LEVEL_PATTERN)
 
             if not currentUpgrade or not maxUpgrade then
@@ -174,17 +153,14 @@ function private.HandleTooltipSetItem(tooltip, tooltipData)
                     return
                 end
 
-                ---@type string?
                 local itemString = string.match(itemLink, "item:([%-?%d:]+)")
                 if not itemString then
                     private.Debug(itemLink, "does not appear to be a valid item string (did not match \"item:([%-?%d:]+)\")");
                     return
                 end
 
-                ---@type table<number, number>
                 local bonusIds = {}
 
-                ---@type table<number,any>
                 local itemSplit = {}
 
                 for v in string.gmatch(itemString, "(%d*:?)") do
@@ -195,14 +171,12 @@ function private.HandleTooltipSetItem(tooltip, tooltipData)
                     end
                 end
 
-                ---@type number?
                 local itemId = tonumber(itemSplit[1])
                 if not itemId then
                     private.Debug(itemString, "does not appear to contain a valid item ID (found", itemId, ")");
                     return
                 end
 
-                ---@type number?
                 local numBonusIds = tonumber(itemSplit[13])
                 if not numBonusIds then
                     private.Debug(itemString, "does not appear to contain the number of bonuses (found", numBonusIds, ")");
@@ -227,5 +201,4 @@ function private.HandleTooltipSetItem(tooltip, tooltipData)
     end
 end
 
--- Tooltip integration
 TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, private.HandleTooltipSetItem)

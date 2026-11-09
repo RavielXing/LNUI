@@ -1134,11 +1134,3 @@ L["Your buffs flagged to show on raid frames in combat."] = "Your buffs flagged 
 
 
 ShadowUF.L = L
---[==[@debug@
-ShadowUF.L = setmetatable(ShadowUF.L, {
-	__index = function(tbl, value)
-		rawset(tbl, value, value)
-		return value
-	end,
-})
---@end-debug@]==]

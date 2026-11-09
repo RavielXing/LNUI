@@ -2,9 +2,6 @@ local ADDON_NAME, ns = ...
 local L = ns.NewLocale('enUS')
 if not L then return end
 
--------------------------------------------------------------------------------
------------------------------------- COMMON -----------------------------------
--------------------------------------------------------------------------------
 
 L['options_icons_delve_rewards'] = 'Delve Rewards'
 L['options_icons_delve_rewards_desc'] = 'Display {location:Delve} rewards on tooltips.'
@@ -19,7 +16,7 @@ L['skyriding_glyph'] = 'Skyriding Glyph'
 L['options_icons_skyriding_glyph'] = 'Skyriding Glyphs'
 L['options_icons_skyriding_glyph_desc'] = 'Display the location of all skyriding glyphs.'
 
-L['midnight_telescope'] = 'Telescope' -- is ingame called "Vista Flag" on beta
+L['midnight_telescope'] = 'Telescope'
 L['options_icons_telescope'] = '{achievement:62057}'
 L['options_icons_telescope_desc'] = 'Display the location of all 10 telescopes for the {achievement:62057} achievement.'
 
@@ -35,10 +32,21 @@ L['options_icons_safari_desc'] = 'Display battle pet locations for the {achievem
 L['options_icons_renowned_beast'] = 'Renowned Beasts'
 L['options_icons_renowned_beast_desc'] = 'Display locations of summonable daily beasts for Skinning'
 L['silverscale_note'] = 'Summoned below the bridge.'
+L['last_architect_note'] = 'Complete daily riddles to earn decorations.'
+L['neighborhood_riddle'] = 'Treasure Location'
+L['options_icons_souvenirs'] = '{achievement:63606}'
+L['options_icons_souvenirs_desc'] = 'Display the locations of the secret souvenirs for {achievement:63606}.'
+L['souvenir_activity_note'] = 'Requires the Tortollan Endeavor.'
+L['souvenir_balloon_note'] = 'Attack the {npc:270647} inside the shop.'
+L['souvenir_beach_note'] = 'Area-wide spawn. Sitting on a beach chair for 10 minutes alone is not enough; hidden progress comes from beach activities: sitting on chairs or towels, being in the water, riding the {npc:267313}, and hitting the {npc:266931}. When the progress is near full, {npc:266895} responds with "Now THIS is a party."; complete one more "Stay a While and Glisten" task and the souvenir spawns.'
+L['souvenir_cart_note'] = 'This souvenir is in the back of a cart that roams the neighborhood.'
+L['souvenir_guide_note'] = 'Read the {object:No Wrong Rung: A Quick Start Guide to Laddering} inside to learn %s before you can climb the ladder.'
+L['souvenir_kite_note'] = 'This souvenir flies around the neighborhood on a kite. Crash into it with your flying mount to force it to land on the ground.'
+L['souvenir_scroll_note'] = 'Buy %s from {npc:268110}. Use it here; the souvenir appears inside a bubble.'
+L['souvenir_soil_note'] = 'This souvenir requires a water-based AoE spell on the {npc:272966}, such as {spell:145205}, {spell:444995} or {spell:190356}.\n\nAlternatively, you can wait for it to rain.'
+L['souvenir_turtle_note'] = 'On a turtle that may waddle around.'
+L['souvenir_waterfall_note'] = 'This souvenir appears at the source of the waterfall and drifts downstream with the water. It despawns once it washes ashore on the beach and a Tortollan kid takes it.'
 
--------------------------------------------------------------------------------
--------------------------------- EVERSONG WOODS -------------------------------
--------------------------------------------------------------------------------
 
 L['options_icons_ever_painting'] = '{achievement:62185}'
 L['options_icons_ever_painting_desc'] = 'Display painting locations for {achievement:62185} achievement.'
@@ -52,9 +60,6 @@ L['triple_locked_safebox_note'] = 'Requires 3 Hidden Safebox Keys. Grab the purp
 L['incomplete_book_of_sonnets'] = 'Incomplete Book of Sonnets'
 L['ensorcelled_cryptid_note'] = 'Click the {npc:273760} and stay close while its {spell:1313802} stacks are drained, dodging the arcane swirls. Interact with {npc:273775} afterwards to receive {item:282417}.\n\nHe respawns at one of the three spots after about 10 minutes.'
 
--------------------------------------------------------------------------------
------------------------------------ HARANDAR ----------------------------------
--------------------------------------------------------------------------------
 
 L['glowing_moth'] = 'Glowing Moth'
 L['options_icons_glowing_moth'] = '{achievement:61052}'
@@ -78,9 +83,6 @@ L['altar_of_innocence_note'] = 'Return {item:256882} to the {npc:254030} after I
 L['altar_of_vigor_note'] = 'Return {item:257024} to the {npc:254104} after Interacting with the {object:Altar of Vigor}.\n\nComplete the tasks for the remaining altars to spawn the {object:Gift of the Cycle} treasure in {location:The Den}.'
 L['altar_of_wisdom_note'] = 'Return {item:257054} to the {npc:254116} after Interacting with the {object:Altar of Wisdom}.\n\nComplete the tasks for the remaining altars to spawn the {object:Gift of the Cycle} treasure in {location:The Den}.'
 
--------------------------------------------------------------------------------
----------------------------------- VOIDSTORM ----------------------------------
--------------------------------------------------------------------------------
 
 L['void_shielded_tomb_note'] = 'Drink the {object:Potion of Dissociation} on the nearby table, then run to the opposite building, pick up {item:251519} and use it to unlock the chest. \n\n' .. ns.color.Red('Requires level 90')
 L['bloody_sack_note'] = 'Collect {object:Dripping Meat} from nearby bone piles to feed the {object:Forgotten Oubliette}.'
@@ -90,9 +92,6 @@ L['exaliburn_note'] = 'Drink the nearby {object:Potion of Unquestionable Strengt
 L['voidhoarders_corpse'] = 'Voidhoarder\'s Corpse'
 L['blackcore_note'] = 'Kill {npc:248462} or {npc:248483} within the marked area to obtain 3x {item:248680}, then interact with the {object:Singularity Lens} to summon the rare.'
 
--------------------------------------------------------------------------------
------------------------------------ ZUL'AMAN ----------------------------------
--------------------------------------------------------------------------------
 
 L['options_icons_frog_princess'] = '{achievement:62201}'
 L['options_icons_frog_princess_desc'] = 'Display the locations of the frogs for the {achievement:62201} achievement.'
@@ -114,9 +113,6 @@ L['options_icons_put_a_pin_in_it_desc'] = 'Display the locations for the {achiev
 L['kalika_note'] = 'Speak with {npc:258884}, then interact with the {object:Forgotten Button} behind the nearby {object:Jade Statue}.'
 L['songseeker_ikaja_note'] = 'On top of the Temple.'
 
--------------------------------------------------------------------------------
------------------------------------ NAIGTAL -----------------------------------
--------------------------------------------------------------------------------
 
 L['sleepy_mandrake_note'] = 'Find and feed 5 unique Redcap mushrooms to the {npc:267910} in Sleeper\'s Grotto. Each mushroom has a different source in the zone.'
 L['partially_digested_redcap_note'] = 'Dropped by {npc:264340}, {npc:264315}, and similar rares within the zone.'
@@ -124,23 +120,14 @@ L['ancient_crypt_reliquary'] = 'Ancient Crypt Reliquary'
 L['squirming_mollusk'] = 'Squirming Mollusk'
 L['spiked_shell'] = 'Spiked Shell'
 
--------------------------------------------------------------------------------
-------------------------------------- VAL -------------------------------------
--------------------------------------------------------------------------------
 
 L['enchanted_hilt'] = 'Enchanted Hilt'
 L['enchanted_hilt_note'] = 'Heroic only.\n\nClick the {object:Enchanted Hilt} to gain {spell:1300397}, then defeat World Boss {npc:261072} or rares from {achievement:62881} in the zone twice. Return to the Hilt to receive the treasure.'
 
--------------------------------------------------------------------------------
----------------------------------- ARCANTINA ----------------------------------
--------------------------------------------------------------------------------
 
 L['share_a_drink_note'] = 'Purchase {item:251039} from {npc:250495} in the Arcantina and share it with all races.'
 L['highly_decorated_note'] = 'Complete the rotating relic quests, then collect and place their decorations in the Arcantina.'
 
--------------------------------------------------------------------------------
---------------------------------- RITUAL SITES --------------------------------
--------------------------------------------------------------------------------
 
 L['options_icons_ritual_site'] = 'Ritual Sites'
 L['options_icons_ritual_site_desc'] = 'Display {location:Ritual Site} rewards on tooltips.'
@@ -175,17 +162,11 @@ L['washed_up_kelp_note'] = 'Search through {object:Washed Up Kelp} for a chance 
 
 L['floating_egg_note'] = '{npc:263805} floating down the river. Catch it along its path.'
 
--------------------------------------------------------------------------------
------------------------------------- DELVES -----------------------------------
--------------------------------------------------------------------------------
 
 L['sturdy_chest'] = 'Sturdy Chest'
 L['sturdy_chest_suffix'] = 'Sturdy Chest found'
 L['gulf_of_memory_chest_note'] = 'Walk up the roots of the tree to reach the treasure.'
 
--------------------------------------------------------------------------------
---------------------------------- COILED ISLES --------------------------------
--------------------------------------------------------------------------------
 
 L['lost_spirit_note'] = 'Return {item:269935} to {npc:261867}.'
 L['sunken_divers_chest_note'] = 'Kill the nearby {npc:263081} and loot 3 {item:271424}, then combine them to create {item:271423} to unlock the treasure.'
@@ -216,9 +197,6 @@ L['options_icons_mysterious_mixing_desc'] = 'Display the {achievement:63432} loc
 L['mysterious_mixing_note'] = 'Complete the {quest:97016} daily for {npc:263327} to craft offerings:\n\n{note:Ingredients can be obtained from the {object:Cracked Canopic Jar}, {object:Venom-Clotted Bauble}, and {object:Singing Shell} around the isle, or bought at the auction house.}'
 L['curse_surge_note'] = 'Cursed Surge events rotate every %d minutes.\n\n{note:If you missed it, group up cross-realm — other realms may still have the event running.}'
 
--------------------------------------------------------------------------------
------------------------------ LABYRINTH OF KINDO'JAN --------------------------
--------------------------------------------------------------------------------
 
 L['mislaid_treasure'] = 'Mislaid Treasure'
 L['locked_door_note'] = 'No difficulty requirement. Defeat {npc:273788} and use {item:282402} to open it.\n\n{note:Or open it directly as a rogue or with {item:260232}.}'
@@ -229,8 +207,5 @@ L['options_icons_hexmask'] = '{achievement:63720}'
 L['options_icons_hexmask_desc'] = 'Display the locations for the {achievement:63720} achievement.'
 L['c_underneath_bridge'] = 'Underneath the bridge.'
 
--------------------------------------------------------------------------------
---------------------------------- AQIR INVASION -------------------------------
--------------------------------------------------------------------------------
 
 L['aqir_invasion_running'] = 'Invasion in progress'

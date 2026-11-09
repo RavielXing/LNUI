@@ -1,10 +1,3 @@
--- Adapters/MiniAurasAdapter.lua - MiniAuras frame cooldown discovery
---
--- MiniAuras has two cooldown hierarchies:
---   Legacy IconSlotContainer (12.0): Cooldown -> Layer -> Slot -> Container
---   AuraContainerDisplay (12.1):     Cooldown -> AuraButton -> AuraContainer
--- Both container types carry the legacy MiniCCModule field as MiniAuras' documented
--- compatibility tag for third-party addons. The frame names themselves use MiniAuras_.
 
 local _, addon = ...
 local C = addon.Constants
@@ -27,7 +20,6 @@ local MINIAURAS_PREFIX = CLASSIFIER_CONSTANTS.MiniAurasNamePrefix
 local NP_PATTERNS = CLASSIFIER_CONSTANTS.NameplatePatterns
 local UF_PATTERNS = CLASSIFIER_CONSTANTS.UnitFramePatterns
 local MINIAURAS_MODULE_TO_FRAME_TYPE = {
-    -- Public tags used by MiniAuras 5.43.8 on Retail and Forever.
     ["Crowd Control"] = MINIAURAS_FRAME_TYPE.CC,
     ["Important Auras"] = MINIAURAS_FRAME_TYPE.Overlay,
     ["Healer Crowd Control"] = MINIAURAS_FRAME_TYPE.Overlay,
@@ -69,9 +61,6 @@ local applicationCountHookInstalled = false
 local customAuraButtonAPI
 local InstallNativeDurationTextHooks
 
--- =========================================================================
--- FRAME IDENTITY HELPERS
--- =========================================================================
 
 local function IsMiniAurasNamedFrame(frame)
     local name = MCE:GetFrameName(frame)
@@ -118,9 +107,6 @@ local function GetFrameUnit(frame)
         or ExtractUnitToken(frame.unitToken) or ExtractUnitToken(frame.displayedUnit)
 end
 
--- =========================================================================
--- MINIAURAS HIERARCHY HELPERS
--- =========================================================================
 
 local function GetMiniAurasPointRelativeFrame(frame)
     if not frame or not frame.GetPoint then return nil end
@@ -131,7 +117,6 @@ end
 
 local function ReadMiniAurasModule(frame)
     if not frame then return nil end
-    -- MiniAuras intentionally retains this legacy public field for integrations.
     local moduleName = MCE:SafeTableGet(frame, "MiniCCModule")
     if type(moduleName) == "string" and moduleName ~= "" then
         return moduleName
@@ -149,8 +134,6 @@ local function IsMiniAurasContainer(frame)
             or strfind(name, AURA_CONTAINER_PREFIX, 1, true) == 1)
 end
 
--- Locate either supported container without assuming the hierarchy depth.
--- Returns (container, anchor) or (nil, nil) on failure.
 local function GetMiniAurasContainerAndAnchor(cooldown)
     local frame = cooldown
     for _ = 1, MAX_CONTAINER_DEPTH do
@@ -174,20 +157,13 @@ local function ResolveMiniAurasFrameTypeFromAnchor(anchor)
     return MINIAURAS_ANCHOR_TO_FRAME_TYPE[anchorName]
 end
 
--- =========================================================================
--- MINIAURAS TYPE RESOLUTION
--- =========================================================================
 
 local function ResolveMiniAurasFrameType(cooldown)
-    -- Quick reject: MiniAuras names both legacy and AuraContainer cooldowns.
     if not IsMiniAurasNamedFrame(cooldown) then return nil end
 
     local container, anchor = GetMiniAurasContainerAndAnchor(cooldown)
     if not container then return nil end
 
-    -- 1. Prefer MiniAuras' compatibility module tag. It covers both container
-    --    implementations and remains stable when the anchor hierarchy changes.
-    -- MiniAuras Nameplate Auras (Enemy - Bar 1/2) are deliberately unsupported.
     local moduleName = ReadMiniAurasModule(container)
         or ReadMiniAurasModule(anchor)
         or ReadMiniAurasModule(cooldown)
@@ -198,7 +174,6 @@ local function ResolveMiniAurasFrameType(cooldown)
         return moduleFrameType
     end
 
-    -- 2. Direct parent check for untagged containers.
     if anchor then
         local anchorName  = MCE:GetFrameName(anchor) or ""
         local anchorObjT  = anchor.GetObjectType and anchor:GetObjectType() or ""
@@ -210,14 +185,11 @@ local function ResolveMiniAurasFrameType(cooldown)
         end
     end
 
-    -- 3. Dedicated MiniAuras anchors identify standalone widgets even when the
-    --    module metadata is not exposed on the frame yet.
     local anchorFrameType = ResolveMiniAurasFrameTypeFromAnchor(anchor)
     if anchorFrameType then
         return anchorFrameType
     end
 
-    -- 4. GetPoint fallback for containers parented to UIParent.
     local relativeTo = GetMiniAurasPointRelativeFrame(container)
     if relativeTo then
         local relativeName = MCE:GetFrameName(relativeTo) or ""
@@ -298,9 +270,6 @@ local function EnsureDurationTextAlphaHook(cooldown, durationText)
     end
 end
 
--- Keyed by the cooldown rather than the button: a restricted AuraButton cannot be
--- used as a table key, but its cooldown always can, and the cooldown is the frame
--- every consumer of this state looks the region up from.
 local function ApplyCapturedDurationText(cooldown, durationText)
     if not cooldown or not IsObjectTypeSafe(durationText, "FontString") then return end
 
@@ -318,9 +287,6 @@ local function ApplyCapturedDurationText(cooldown, durationText)
     RefreshCapturedDurationText(cooldown)
 end
 
--- trackedAuraButtons is only populated for buttons usable as a table key, which a
--- restricted AuraButton is not. Fall back to the cooldown the button itself is
--- bound to, so the API hooks still land on the right frame state.
 local function ResolveCooldownForButton(button)
     local cooldown = trackedAuraButtons[button]
     if cooldown then return cooldown end
@@ -337,9 +303,6 @@ local function CaptureNativeDurationText(button, durationText)
     ApplyCapturedDurationText(ResolveCooldownForButton(button), durationText)
 end
 
--- MiniAuras registers its stack count through SetApplicationCount. Capturing it
--- is what lets StyleEngine reach the count at all; otherwise the region keeps
--- MiniAuras' own icon-derived size whatever the profile asks for.
 local function ApplyCapturedStackText(cooldown, countRegion)
     if not cooldown or not IsObjectTypeSafe(countRegion, "FontString") then return end
 
@@ -370,16 +333,7 @@ local function ReadAccessibleBoolean(object, methodName)
     return value
 end
 
--- MiniAuras is an optional dependency and can finish its ADDON_LOADED setup before
--- this adapter runs, so its text regions are recovered from the AuraButton's
--- anonymous overlay. Returns (durationText, stackText): MiniAuras tags the stack
--- count with MiniAurasFace, which tells the two apart without relying on region
--- order.
 local function FindExistingButtonTextRegions(cooldown, button)
-    -- Deliberately NOT CanUseFrameAsTableKey: an AuraButton is restricted once its
-    -- initialization callback returns and fails that test, even though its children
-    -- and regions stay readable through pcall. Requiring it left those buttons'
-    -- duration text unreachable, so it could be neither resized nor hidden.
     if not button
        or type(MCE:SafeTableGet(button, "SetDurationText")) ~= "function" then
         return nil, nil
@@ -390,9 +344,6 @@ local function FindExistingButtonTextRegions(cooldown, button)
         local ok, boundCooldown = pcall(getDurationCooldown, button)
         if ok and boundCooldown then
             local sameOk, isSame = pcall(function() return boundCooldown == cooldown end)
-            -- Bail only on a conclusive mismatch: the bound cooldown can be a
-            -- secret value, which makes the comparison throw rather than answer,
-            -- and the button was reached through this cooldown's own parent.
             if sameOk and not isSame then return nil, nil end
         end
     end
@@ -416,9 +367,6 @@ local function FindExistingButtonTextRegions(cooldown, button)
                             if MCE:SafeTableGet(region, "MiniAurasFace") ~= nil then
                                 stackText = stackText or region
                             elseif durationText and durationText ~= region then
-                                -- Two unmarked FontStrings: the duration text
-                                -- cannot be told apart, so claim neither. The
-                                -- stack count above stays valid regardless.
                                 ambiguous = true
                             else
                                 durationText = region
@@ -443,8 +391,6 @@ local function RecoverExistingButtonTextRegions(cooldown, button)
 
     local durationText, stackText = FindExistingButtonTextRegions(cooldown, button)
 
-    -- The stack count is styled from the cooldown's own frame state, so it is
-    -- recovered even when the duration text stays ambiguous.
     if stackText then
         ApplyCapturedStackText(cooldown, stackText)
     end
@@ -472,26 +418,7 @@ local function TrackNativeAuraButton(button, cooldown)
     RecoverExistingButtonTextRegions(cooldown, button)
 end
 
--- =========================================================================
--- ADAPTER API
--- =========================================================================
 
--- Both MiniAuras display backends expose stable, globally named Cooldown
--- frames. Targeted lookup registers buttons that MiniAuras created before
--- MiniCE's lifetime hooks were installed without using EnumerateFrames().
---
--- MiniAuras keeps thousands of pooled cooldowns alive at once, so the scan is
--- a resumable job with two limits:
---
---   * Each pass claims a bounded number of unknown frames and continues on the
---     next frame instead of walking the whole name space in one script call.
---   * A rebuild resumes just past the highest ID that existed on the previous
---     scan. MiniAuras numbers its pools upwards, so only that tail can hold
---     new frames; re-probing the thousands of names below it found nothing but
---     cooldowns MiniCE already tracks.
---
--- Anything the tail scan still misses is picked up by MiniAuras' own API hooks
--- the moment the pooled cooldown is handed an aura, so no display is lost.
 local COOLDOWN_PREFIXES = { LEGACY_COOLDOWN_PREFIX, AURA_COOLDOWN_PREFIX }
 local discoveryResumeID = { 0, 0 }
 local discoveryPrefixIndex, discoveryFrameID, discoveryMisses = 1, 1, 0
@@ -524,8 +451,6 @@ local function ClaimNamedCooldown(cooldown, queueStyle)
     MarkTrackedCooldown(cooldown, frameType, button)
     RecoverExistingButtonTextRegions(cooldown, button)
 
-    -- Deferred passes run after Styler queued its restyle sweep, so a late
-    -- discovery has to queue itself.
     if queueStyle then
         local batchProcessor = MCE:GetModule("BatchProcessor", true)
         if batchProcessor then
@@ -554,8 +479,6 @@ RunDiscoveryPass = function(deferred)
             local cooldown = MCE:SafeTableGet(_G, prefix .. frameID)
             if cooldown then
                 discoveryMisses = 0
-                -- The cursor tracks the last ID that existed; the next rebuild
-                -- resumes from there instead of re-walking the pool below it.
                 if frameID > discoveryResumeID[discoveryPrefixIndex] then
                     discoveryResumeID[discoveryPrefixIndex] = frameID
                 end
@@ -578,20 +501,12 @@ end
 function Adapter:Rebuild()
     for cooldown, claimedFrameType in pairs(trackedCooldowns) do
         if cooldown and not MCE:IsForbidden(cooldown) then
-            -- The type recorded at claim time stays valid while the cooldown
-            -- lives in its container; MiniAuras' creation and duration hooks
-            -- re-resolve it whenever the frame is handed to another aura.
             local frameType = claimedFrameType ~= true and claimedFrameType
                 or ResolveMiniAurasFrameType(cooldown)
             if frameType then
                 trackedCooldowns[cooldown] = frameType
                 Registry:Register(cooldown, CATEGORY.MiniAuras, frameType)
 
-                -- The initialization hook claims a cooldown at the moment
-                -- MiniAuras creates it, which is before the duration text and
-                -- stack count exist. That claim also takes the cooldown out of
-                -- the discovery scan's reach, so without retrying here its text
-                -- regions would never be captured for the rest of the session.
                 local state = frameState[cooldown]
                 if state and (state.miniAurasDurationText == nil
                               or state.miniAurasStackText == nil) then
@@ -622,10 +537,6 @@ function Adapter:TryClaim(cooldown)
     return nil
 end
 
--- AuraContainer buttons can become forbidden as soon as their initialization
--- callback returns. Claim and style newly created MiniAuras cooldowns from a
--- setter MiniAuras calls inside that safe callback, while the button is still
--- externally inspectable.
 local function TryStyleDuringInitialization(cooldown, requestedHide)
     if initializationStyling[cooldown] or not MCE:IsMiniAurasAvailable() then return end
     if not MCE:CanUseFrameAsTableKey(cooldown) then return end
@@ -714,10 +625,6 @@ local function InstallInitializationHook()
     end
 
     hooksecurefunc(cooldownAPI, "SetHideCountdownNumbers", function(cooldown, hide)
-        -- This hook sits on the shared Cooldown API, so it runs for every
-        -- cooldown in the UI. IsMiniAurasNamedFrame costs several pcalls through
-        -- GetFrameName, while the cached availability flag is a plain table
-        -- lookup: keep the walk off the path entirely without MiniAuras loaded.
         if not MCE:IsMiniAurasAvailable() then return end
         if IsMiniAurasNamedFrame(cooldown) then
             TryStyleDuringInitialization(cooldown, hide)
@@ -733,7 +640,4 @@ function Adapter:OnEnable()
     InstallInitializationHook()
 end
 
--- A normal Cooldown hook safely discovers MiniAuras initialization. Rebuild
--- recovers older named buttons; either path installs AuraButton hooks from the
--- genuine provider-created button without instantiating Blizzard's template.
 InstallInitializationHook()

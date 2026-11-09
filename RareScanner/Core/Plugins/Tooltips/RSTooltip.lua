@@ -1,18 +1,12 @@
------------------------------------------------------------------------
--- AddOn namespace.
------------------------------------------------------------------------
 local LibStub = _G.LibStub
 local ADDON_NAME, private = ...
 
--- Locales
 local AL = LibStub("AceLocale-3.0"):GetLocale("RareScanner");
 
--- LibQTip
 local RareScannerMapTooltip = LibStub('LibQTip-1.0RS')
 
 local RSTooltip = private.NewLib("RareScannerTooltip")
 
--- RareScanner database libraries
 local RSNpcDB = private.ImportLib("RareScannerNpcDB")
 local RSContainerDB = private.ImportLib("RareScannerContainerDB")
 local RSGeneralDB = private.ImportLib("RareScannerGeneralDB")
@@ -21,27 +15,19 @@ local RSConfigDB = private.ImportLib("RareScannerConfigDB")
 local RSGuideDB = private.ImportLib("RareScannerGuideDB")
 local RSAchievementDB = private.ImportLib("RareScannerAchievementDB")
 
--- RareScanner general libraries
 local RSLogger = private.ImportLib("RareScannerLogger")
 local RSConstants = private.ImportLib("RareScannerConstants")
 local RSUtils = private.ImportLib("RareScannerUtils")
 local RSTimeUtils = private.ImportLib("RareScannerTimeUtils")
 
--- RareScanner service libraries
 local RSLootTooltip = private.ImportLib("RareScannerLootTooltip")
 local RSNotes = private.ImportLib("RareScannerNotes")
 local RSLoot = private.ImportLib("RareScannerLoot")
 local RSTelemetry = private.ImportLib("RareScannerTelemetry")
 
---=====================================================
--- Shared tooltip
---=====================================================
 
 RSTooltip.Tooltip = RSGameTooltip
 
---=====================================================
--- LibQtip provider for groups
---=====================================================
 
 local provider, cellPrototype = RareScannerMapTooltip:CreateCellProvider()
 
@@ -84,7 +70,6 @@ function cellPrototype:SetupCell(cell, args)
 	self.pin.Texture:SetTexture(POI.Texture)
 	self.pin.IconTexture:SetAtlas(POI.iconAtlas)
 	self.pin.Texture:SetScale(0.7)
-	--MapPinHighlight_CheckHighlightPin(self.pin:GetHighlightType(), self.pin, self.pin.Texture, AREAPOI_HIGHLIGHT_PARAMS);
 	self.pin:Show()
 	return self.pin:GetWidth(), self.pin:GetHeight()
 end
@@ -94,9 +79,6 @@ function cellPrototype:ReleaseCell()
 	RSTooltip.ReleaseTooltip(self.pin.tooltip)
 end
 
---=====================================================
--- Auxiliar tooltips functions
---=====================================================
 
 local ItemToolTip = CreateFrame("GameTooltip", "RSMapItemToolTip", nil, "GameTooltipTemplate")
 local ItemToolTipComp1 = CreateFrame("GameTooltip", "RSMapItemToolTipComp1", nil, "ShoppingTooltipTemplate")
@@ -126,7 +108,6 @@ local function showItemToolTip(cell, args)
 	ItemToolTip:SetHyperlink(itemLink)
 	ItemToolTip:SetFrameLevel(cell:GetParent():GetParent():GetParent():GetFrameLevel() + 100)
 	
-	-- Adds extra information
 	RSLootTooltip.AddRareScannerInformation(ItemToolTip, itemLink, itemID, itemClassID, itemSubClassID)
 	ItemToolTip:Show()
 end
@@ -187,12 +168,8 @@ local function showAchievementTooltip(cell, args)
 	ItemToolTip:Show()
 end
 
---=====================================================
--- Tooltip lines
---=====================================================
 
 function RSTooltip.ShowGroupTooltip(pin)
-	-- If a tooltip is already being displayed, dont add another one
 	if (pin.groupTooltip and not RSTooltip.HideGroupTooltip(pin.groupTooltip)) then
 		return
 	end
@@ -204,7 +181,6 @@ function RSTooltip.ShowGroupTooltip(pin)
 		tinsert(identation, "CENTER");
 	end
 
-	-- Avoid to reuse one tooltip that for whatever reason was already opened
 	local groupTooltip = RareScannerMapTooltip:Acquire("RsGroupMapToolTip", tpColumns, unpack(identation))
 	RSTooltip.HideGroupTooltip(groupTooltip)
 	groupTooltip = RareScannerMapTooltip:Acquire("RsGroupMapToolTip", tpColumns, unpack(identation))
@@ -350,7 +326,6 @@ local function AddAchievementTooltip(tooltip, pin, addSeparator, isLink)
 			end
 		end
 
-		-- fill with white spaces
 		if (j <= 9) then
 			tooltip:SetCell(line, j+1, " ", nil, "LEFT", 10-j, nil, nil, nil, nil, 30 * (10 - j), 30 * (10 - j))
 		end
@@ -401,7 +376,6 @@ local function AddLootTooltip(tooltip, pin, isLink)
 	end
 	chances = chances or {}
 
-	-- Apply loot filters
 	local itemsIDsFiltered = {}
 	if (RSUtils.GetTableLength(itemsIDs) > 0) then
 		for i, itemID in ipairs(itemsIDs) do
@@ -413,7 +387,6 @@ local function AddLootTooltip(tooltip, pin, isLink)
 		end
 	end
 		
-	-- Sort loot by quality, then by drop chance and finally by name (same order as the explorer)
 	table.sort(itemsIDsFiltered, function(a, b)
 		local qualityA, qualityB = a[3] or 1, b[3] or 1
 		if (qualityA ~= qualityB) then
@@ -433,7 +406,6 @@ local function AddLootTooltip(tooltip, pin, isLink)
 		return a[1] < b[1]
 	end)
 
-	-- Add loot to the tooltip
 	if (RSUtils.GetTableLength(itemsIDsFiltered) > 0) then
 		tooltip:AddSeparator(1)
 				
@@ -466,7 +438,6 @@ local function AddLootTooltip(tooltip, pin, isLink)
 			maxItems = maxItems - 1
 		end
 
-		-- fill with white spaces
 		if (j <= 9) then
 			if (RSUtils.GetTableLength(itemsIDsFiltered) > 10) then
 				tooltip:SetCell(line, j+1, " ", nil, "LEFT", 10-j, nil, nil, nil, nil, 20 * (10 - j), 20 * (10 - j))
@@ -483,7 +454,6 @@ local function AddLootTooltip(tooltip, pin, isLink)
 end
 
 local function AddStateTooltip(tooltip, pin)
-	-- Skip if worldmap icon
 	if (pin.POI.worldmap) then
 		return
 	end
@@ -556,7 +526,6 @@ local function AddGuideTooltip(tooltip, pin, addSeparator, isBlizzardPin)
 		return false
 	end
 	
-	-- Guide
 	local guide = false
 	if (pin.POI.isNpc) then
 		guide = RSGuideDB.GetNpcGuide(pin.POI.entityID, pin.POI.mapID)
@@ -699,7 +668,6 @@ local function AddFilterTooltip(tooltip, pin, addSeparator)
 		return false
 	end
 	
-	-- Skip if dragon glyph
 	if (pin.POI.isDragonGlyph) then
 		return false
 	end
@@ -741,12 +709,8 @@ local function AddWaypointsTooltip(tooltip, pin, onShift, addSeparator, isLink, 
 	return true
 end
 
---=====================================================
--- Functions to show/hide the tooltip
---=====================================================
 
 function RSTooltip.ShowGroupTooltip(pin)
-	-- If a tooltip is already being displayed, dont add another one
 	if (pin.groupTooltip and not RSTooltip.HideGroupTooltip(pin.groupTooltip)) then
 		return
 	end
@@ -758,7 +722,6 @@ function RSTooltip.ShowGroupTooltip(pin)
 		tinsert(identation, "CENTER");
 	end
 
-	-- Avoid to reuse one tooltip that for whatever reason was already opened
 	local groupTooltip = RareScannerMapTooltip:Acquire("RsGroupMapToolTip", tpColumns, unpack(identation))
 	RSTooltip.HideGroupTooltip(groupTooltip)
 	groupTooltip = RareScannerMapTooltip:Acquire("RsGroupMapToolTip", tpColumns, unpack(identation))
@@ -789,7 +752,6 @@ function RSTooltip.ShowSimpleBlizzardPinTooltip(pin)
 end
 
 function RSTooltip.ShowSimpleTooltip(pin, parentTooltip, isBlizzardPin)
-	-- If a tooltip is already being displayed, dont add another one
 	if (pin.tooltip and not RSTooltip.HideTooltip(pin.tooltip)) then
 		return
 	end
@@ -799,7 +761,6 @@ function RSTooltip.ShowSimpleTooltip(pin, parentTooltip, isBlizzardPin)
 	tooltip:SetScale(RSConfigDB.GetWorldMapTooltipsScale())
 	tooltip:SetFrameLevel(2000)
 	tooltip:ClearAllPoints()
-	--tooltip:SetCellMarginH(10)
 	tooltip:SetClampedToScreen(true)
 	tooltip:SetScript("OnLeave", function()
 		RSTooltip.HideTooltip(pin.tooltip)
@@ -812,7 +773,6 @@ function RSTooltip.ShowSimpleTooltip(pin, parentTooltip, isBlizzardPin)
 		tooltip.closeButton:Hide()
 	end
 	
-	-- NPC name
 	local line = tooltip:AddLine()
 	if (pin.POI.name) then
 		tooltip:SetCell(line, 1, RSUtils.TextColor(pin.POI.name, "3399FF"), nil, "LEFT", 10, nil, nil, nil, RSConstants.TOOLTIP_MAX_WIDTH, RSConstants.TOOLTIP_MIN_WIDTH)
@@ -820,7 +780,6 @@ function RSTooltip.ShowSimpleTooltip(pin, parentTooltip, isBlizzardPin)
 		tooltip:SetCell(line, 1, RSUtils.TextColor(UKNOWNBEING, "3399FF"), nil, "LEFT", 10, nil, nil, nil, RSConstants.TOOLTIP_MAX_WIDTH, RSConstants.TOOLTIP_MIN_WIDTH)
 	end
 
-	-- Debug
 	if (RSConstants.DEBUG_MODE) then
 		line = tooltip:AddLine()
 		tooltip:SetCell(line, 1, RSUtils.TextColor(pin.POI.entityID, "FFFFCC"), nil, "LEFT", 10, nil, nil, nil, RSConstants.TOOLTIP_MAX_WIDTH, RSConstants.TOOLTIP_MIN_WIDTH)
@@ -839,46 +798,32 @@ function RSTooltip.ShowSimpleTooltip(pin, parentTooltip, isBlizzardPin)
 		end
 	end
 	
-	-- Last time seen
 	AddLastTimeSeenTooltip(tooltip, pin)
 
-	-- Telemetry Respawn Info (DEBUG mode only)
 	AddTelemetryTooltip(tooltip, pin)
 
-	-- State
 	AddStateTooltip(tooltip, pin)
 
-	-- Times completed
 	AddCounterTooltip(tooltip, pin)
 	
-	-- Extra information added in world map ingame tooltips
 	AddExtraInfoTooltip(tooltip, pin)
 
-	-- Notes
 	AddNotesTooltip(tooltip, pin)
 
-	-- Adds lines for special events
 	RSTooltip.AddSpecialEventsLines(pin, tooltip)
 
-	-- Loot
 	local lootAdded = AddLootTooltip(tooltip, pin)
 
-	-- Achievement
 	local achievementAdded = AddAchievementTooltip(tooltip, pin, not lootAdded)
 
-	-- Text to display command to auto tag as dead/completed/opened or the time remaining to be available again
 	local filterAdded = AddFilterTooltip(tooltip, pin, not lootAdded and not achievementAdded)
 
-	-- Waypoints
 	local waypointAdded = AddWaypointsTooltip(tooltip, pin, true, not filterAdded, false, isBlizzardPin)
 
-	-- Guide
 	local guideAdded = AddGuideTooltip(tooltip, pin, not filterAdded and not waypointAdded, isBlizzardPin)
 
-	-- Overlay
 	local overlayAdded = AddOverlayTooltip(tooltip, pin, not filterAdded and not waypointAdded and not guideAdded, isBlizzardPin)
 
-	-- Filtered state
 	AddFilterStateTooltip(tooltip, pin, true)
 	
 	tooltip:SmartAnchorTo(pin)
@@ -903,7 +848,6 @@ function RSTooltip.ShowLinkTooltip(pin, chatFrame)
 		RSGeneralDB.SetChatTooltipPositionCoordinates(self:GetLeft(), self:GetBottom())
 	end)
 	
-	--tooltip:SetClampedToScreen(true)
 	
 	if (not tooltip.closeButton) then
 		tooltip.closeButton = CreateFrame("Button", "LinkCloseButton", tooltip, "UIPanelCloseButton")
@@ -917,7 +861,6 @@ function RSTooltip.ShowLinkTooltip(pin, chatFrame)
 		tooltip.closeButton:Show()
 	end
 
-	-- Entity name
 	local line = tooltip:AddLine()
 	if (pin.POI.name) then
 		tooltip:SetCell(line, 1, RSUtils.TextColor(pin.POI.name, "3399FF"), nil, "LEFT", 10, nil, nil, nil, RSConstants.TOOLTIP_MAX_WIDTH, RSConstants.TOOLTIP_MIN_WIDTH)
@@ -925,37 +868,26 @@ function RSTooltip.ShowLinkTooltip(pin, chatFrame)
 		tooltip:SetCell(line, 1, RSUtils.TextColor(UKNOWNBEING, "3399FF"), nil, "LEFT", 10, nil, nil, nil, RSConstants.TOOLTIP_MAX_WIDTH, RSConstants.TOOLTIP_MIN_WIDTH)
 	end
 	
-	-- Last time seen
 	AddLastTimeSeenTooltip(tooltip, pin, true)
 
-	-- Telemetry Respawn Info (DEBUG mode only)
 	AddTelemetryTooltip(tooltip, pin)
 
-	-- Times completed
 	AddCounterTooltip(tooltip, pin, true)
 
-	-- Loot
 	local lootAdded = AddLootTooltip(tooltip, pin, true)
 
-	-- Achievement
 	local achievementAdded = AddAchievementTooltip(tooltip, pin, not lootAdded, true)
 
-	-- Text to display command to auto tag as dead/completed/opened or the time remaining to be available again
-	--local filterAdded = AddFilterTooltip(tooltip, pin, not lootAdded and not achievementAdded)
 	
-	-- Share note
 	local shareAdded = false
 	if (pin.POI.isNpc) then
 		shareAdded = AddShareTooltip(tooltip, pin, not lootAdded and not achievementAdded)
 	end
 	
-	-- Waypoints
 	local waypointAdded = AddWaypointsTooltip(tooltip, pin, false, not lootAdded and not achievementAdded and not shareAdded, true)
 	
-	-- Filtered state
 	AddFilterStateTooltip(tooltip, pin, true)
 	
-	-- Some chat addons replace the chatframe causing issues
 	local x, y = RSGeneralDB.GetChatTooltipPositionCoordinates()
 	tooltip:ClearAllPoints()
 	
@@ -996,10 +928,6 @@ function RSTooltip.ReleaseTooltip(tooltip)
 	ItemToolTip:Hide()
 end
 
---=====================================================
--- Events overrider
---=====================================================
 
 function RSTooltip.AddSpecialEventsLines(pin, tooltip)
--- Nothing to implement, this method will be hooked wherever its needed
 end

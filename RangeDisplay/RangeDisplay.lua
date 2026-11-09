@@ -1,11 +1,4 @@
 local LoadAddOn = LoadAddOn or C_AddOns.LoadAddOn
---[[
-Name: RangeDisplay
-Author(s): mitch0
-Website: http://www.wowace.com/projects/range-display/
-Description: RangeDisplay displays the estimated range to the current target based on spell ranges and other measurable ranges
-License: Public Domain
-]]
 
 local AppName, RangeDisplay = ...
 local OptionsAppName = AppName .. "_Options"
@@ -16,13 +9,11 @@ local LSM = LibStub:GetLibrary("LibSharedMedia-3.0", true)
 local LibDualSpec = LibStub("LibDualSpec-1.0", true)
 local L = LibStub("AceLocale-3.0"):GetLocale(AppName)
 
--- internal vars
 
-local uiScale = 1.0 -- just to be safe...
-local _ -- throwaway
+local uiScale = 1.0 
+local _ 
 local mute = nil
 
--- cached stuff
 
 local _G = _G
 local LoadAddOn = _G.LoadAddOn or C_AddOns.LoadAddOn
@@ -40,9 +31,8 @@ local ipairs = _G.ipairs
 local pairs = _G.pairs
 local tinsert = _G.tinsert
 
--- hard-coded config stuff
 
-local UpdateDelay = .1 -- update frequency == 1/UpdateDelay
+local UpdateDelay = .1 
 
 local DefaultBGTexture = "Blizzard Tooltip"
 local DefaultBGFile = [[Interface\Tooltips\UI-Tooltip-Background]]
@@ -64,7 +54,6 @@ local Sections = {
   "oorSection",
 }
 
--- all sounds are slightly edited samples from freesound.org
 local Sounds = {
   ["DoubleSwoosh"] = [[Interface\AddOns\]] .. AppName .. [[\sounds\19312.ogg]],
   ["Goblet F Medium"] = [[Interface\AddOns\]] .. AppName .. [[\sounds\30600.ogg]],
@@ -80,7 +69,6 @@ local DefaultSoundNames = {
   ["oorSection"] = "Goblet F Medium",
 }
 
----------------------------------
 
 RangeDisplay = LibStub("AceAddon-3.0"):NewAddon(RangeDisplay, AppName, "AceEvent-3.0")
 _G.RangeDisplay = RangeDisplay
@@ -91,7 +79,6 @@ RangeDisplay.version = VERSION
 RangeDisplay.AppName = AppName
 RangeDisplay.Sections = Sections
 
--- Default DB stuff
 
 local function makeColor(r, g, b, a)
   a = a or 1.0
@@ -217,7 +204,6 @@ for i = 1, 5 do
   }
 end
 
--- Per unit data
 
 local function setDisplayColor_Text(ud, color)
   ud.rangeFrameText:SetTextColor(color.r, color.g, color.b, color.a)
@@ -260,10 +246,10 @@ end
 local function targetChanged(ud)
   if ud:checkTarget() then
     ud.rangeFrame:Show()
-    ud.lastUpdate = UpdateDelay -- to force update in next onUpdate()
+    ud.lastUpdate = UpdateDelay 
     if not ud.db.targetChangeKeepsSound then
-      ud.lastSound = nil -- to force playing sound
-      ud.lastMinRange, ud.lastMaxRange = false, false -- to force update
+      ud.lastSound = nil 
+      ud.lastMinRange, ud.lastMaxRange = false, false 
     end
   else
     ud:setDisplayColor(Transparent)
@@ -313,7 +299,7 @@ local function applyBGSettings(ud)
       bg.bgFile = DefaultBGFile
       LSM.RegisterCallback(ud, "LibSharedMedia_Registered", "mediaUpdate")
     end
-    if ud.db.bgBorderTexture == 'None' then -- hack for beta green thing
+    if ud.db.bgBorderTexture == 'None' then 
       bg.edgeFile = false
     else
       bg.edgeFile = LSM:Fetch("border", ud.db.bgBorderTexture, true)
@@ -350,7 +336,6 @@ local function applyBGSettings(ud)
     ud.setDisplayColor = setDisplayColor_Text
     setDisplayColor_Backdrop(ud, ud.db.bgColor)
   end
-  -- ud:setDisplayColor(ud.db.defaultSection.color)
 end
 
 local function applyFontSettings(ud)
@@ -399,7 +384,7 @@ local function applySettings(ud, whatChanged)
     if whatChanged == 'enemyOnly' or whatChanged == 'warnEnemyOnly' or whatChanged == 'enabled' then
       ud:targetChanged()
     end
-    ud.lastMinRange, ud.lastMaxRange = false, false -- to force update
+    ud.lastMinRange, ud.lastMaxRange = false, false 
     ud:update()
   else
     ud:disable()
@@ -457,7 +442,7 @@ local function update(ud)
         section = "defaultSection"
       end
       fmt = ud.db.overLimitText
-      maxRange = minRange -- to handle ud.db.reverse
+      maxRange = minRange 
     end
   end
   if ud.db.reverse then
@@ -477,7 +462,7 @@ local function update(ud)
   end
 end
 
-local function updateCheckValid(ud) -- needed for mouseover target
+local function updateCheckValid(ud) 
   if not ud:checkTarget() then
     ud.rangeFrame:Hide()
     return
@@ -566,7 +551,6 @@ local function createFrame(ud)
     GameTooltip:Hide()
   end)
 
-  -- OnUpdate is set only on the rangeFrame
   ud.rangeFrame.ud = ud
   ud.rangeFrame:SetScript("OnUpdate", onUpdate)
 end
@@ -721,7 +705,6 @@ local arenaMasterUnit = {
     end,
 }
 
--- AceAddon stuff
 
 function RangeDisplay:OnInitialize()
   if LSM then
@@ -807,7 +790,6 @@ function RangeDisplay:applySettings()
   self:toggleMute(self.db.profile.mute == true)
 end
 
--- for now we assume that each unitdata is using only 1 event, and there are no overlapping events, as it's faster like this
 function RangeDisplay:registerTargetChangedEvent(ud)
   if ud.event then
     ud.eventHandler = ud.eventHandler or function(...)
@@ -872,7 +854,7 @@ function RangeDisplay:toggleMute(flag)
   mute = flag
   for _, ud in ipairs(units) do
     if ud.db.enabled then
-      ud:checkTarget() -- to update useSound
+      ud:checkTarget() 
     end
   end
 end
@@ -904,26 +886,21 @@ function RangeDisplay:setupLDB()
   LDB:NewDataObject(self.AppName, ldb)
 end
 
--- BEGIN LoD Options muckery
 
 function RangeDisplay:loadOptions()
   self.optionsLoaded, self.optionsLoadError = LoadAddOn(OptionsAppName)
 end
 
 function RangeDisplay:openConfigDialog()
-  -- this function will be overwritten by the Options module when loaded
   print(OptionsAppName .. " not loaded: " .. tostring(self.optionsLoadError))
   self.openConfigDialog = function() end
 end
 
--- END LoD Options muckery
 
--- Stubs for RangeDisplay_Options
 
 function RangeDisplay:updateMainOptions()
 end
 
--- register slash command
 
 SLASH_RANGEDISPLAY1 = "/rangedisplay"
 SlashCmdList["RANGEDISPLAY"] = function(msg)

@@ -1,9 +1,3 @@
-------------------------------------------------------------
--- Totem.lua
---
--- 沐风
--- 2025/8/13
-------------------------------------------------------------
 
 if select(2, UnitClass("player")) ~= "SHAMAN" then return end
 
@@ -25,10 +19,10 @@ local function RegisterTotemByList()
 	wipe(totemNames)
 	wipe(spellList)
 	local totemList = {
-		192077, -- 狂风
-		192058, -- 电能
-		2484, -- 地缚
-		8143, -- 战栗
+		192077, 
+		192058, 
+		2484, 
+		8143, 
 	}
 	for _, spellId in next, totemList do
 		if (IsSpellKnown(spellId)) then

@@ -38,7 +38,6 @@ end
 
 function Auctionator.SlashCmd.ResetDatabase()
   if Auctionator.Debug.IsOn() then
-    -- See Source/Variables/Main.lua for variable usage
     AUCTIONATOR_PRICE_DATABASE = nil
     Auctionator.Utilities.Message("Price database reset")
     Auctionator.Variables.InitializeDatabase()

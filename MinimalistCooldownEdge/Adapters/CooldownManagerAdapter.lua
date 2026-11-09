@@ -1,4 +1,3 @@
--- Adapters/CooldownManagerAdapter.lua – CooldownManager viewer cooldowns
 
 local _, addon = ...
 local C = addon.Constants
@@ -63,7 +62,6 @@ local function MatchesViewerPrefix(name, viewerName)
         and name:sub(1, #viewerName) == viewerName
 end
 
--- Mirror tullaCTC's MatchName("^ViewerName") behavior for viewer detection.
 local function DetermineViewerType(name)
     if MatchesViewerPrefix(name, VIEWER_PATTERNS.Essential) then return VIEWER_TYPE.Essential end
     if MatchesViewerPrefix(name, VIEWER_PATTERNS.Utility) then return VIEWER_TYPE.Utility end
@@ -71,8 +69,6 @@ local function DetermineViewerType(name)
     return nil
 end
 
--- Walk from the cooldown itself and stop at the first named ancestor, just
--- like tullaCTC.MatchName does for its built-in viewer rules.
 local function ResolveViewerType(cooldown)
     local current = cooldown
     for _ = 1, CM.MaxAncestorDepth do
@@ -86,7 +82,6 @@ local function ResolveViewerType(cooldown)
         current = current.GetParent and current:GetParent() or nil
     end
 
-    -- Structural fallback for unnamed BuffIcon children.
     local parent = cooldown.GetParent and cooldown:GetParent() or nil
     if parent and parent.Applications and parent.Applications.Applications then
         return VIEWER_TYPE.BuffIcon
@@ -161,7 +156,6 @@ local function QueueBuffIconOwnerResync(owner)
 end
 
 local function ShouldHookBuffIconOwnerStateChanges()
-    -- These owner aura/state callbacks are only needed for CMC BuffIcon recycling.
     return MCE:IsCooldownManagerCenteredAvailable()
 end
 

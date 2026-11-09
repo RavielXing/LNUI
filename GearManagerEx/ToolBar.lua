@@ -1,9 +1,3 @@
-------------------------------------------------------------
--- ToolBar.lua
---
--- Abin
--- 2011-8-23
-------------------------------------------------------------
 
 local ipairs = ipairs
 local tonumber = tonumber
@@ -26,7 +20,6 @@ local setButtons = {}
 local allButtons = {}
 local db = {}
 
--- Parent frame of all bar buttons
 local frame = CreateFrame("Frame", "GearManagerExToolBarFrame", UIParent, "SecureFrameTemplate")
 addon.toolbar = frame
 frame:SetMovable(true)
@@ -39,7 +32,6 @@ frame:SetSize(BUTTON_WIDTH, BUTTON_WIDTH)
 local function resetToolbarPos()
     local X, Y = 98, 0
     frame:ClearAllPoints();
-    -- 优先依附 ShadowedUnitFrames 玩家头像
     if SUFUnitplayer and SUFUnitplayer:IsVisible() then
         frame:SetPoint("TOPLEFT", SUFUnitplayer, "TOPLEFT", 10, 30);
     elseif PlayerFrame:IsVisible() then
@@ -239,7 +231,6 @@ local function CreateToolButton(id)
     return button
 end
 
--- Updates highlight stats for buttons
 local function UpdateButtonsChecked(name)
     local button, found
     for _, button in ipairs(setButtons) do
@@ -255,7 +246,6 @@ local function UpdateButtonsChecked(name)
     UpdateTooltip()
 end
 
--- Show or hide buttons
 local function UpdateButtonsStatus()
 	if InCombatLockdown() then
 		return
@@ -285,7 +275,6 @@ local mainButton = CreateToolButton(0)
 mainButton:SetPoint("TOPLEFT")
 tinsert(allButtons, mainButton)
 
--- Create set buttons
 do
     local prev = mainButton
     local i
@@ -300,9 +289,6 @@ end
 
 addon:RegisterCallback(UpdateButtonsChecked)
 
---------------------------------------------------
--- A check button on char page
---------------------------------------------------
 
 local checkFrame = CreateFrame("Frame", "GearManagerExToolBarCheckFrame", PaperDollFrame.EquipmentManagerPane, "BackdropTemplate")
 checkFrame:SetBackdrop({ bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background", tile = true, tileSize = 16, edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", edgeSize = 16, insets = {left = 5, right = 5, top = 5, bottom = 5 } })
@@ -328,7 +314,6 @@ checkButton:SetScript("OnClick", function(self)
 		db.hide = nil
 		frame:Show()
 	else
-		-- reset
         resetToolbarPos()
         db.scale = 100
         db.spacing = 0
@@ -366,7 +351,7 @@ function frame:OnInitialize(moduleDB)
 
     UpdateCheckText()
 
-    if PlayerFrameGroupIndicator then --TODO:abyui10
+    if PlayerFrameGroupIndicator then 
         PlayerFrameGroupIndicator:HookScript("OnShow", function()
             PlayerFrameGroupIndicatorLeft:SetAlpha(0);
             PlayerFrameGroupIndicatorRight:SetAlpha(0);
@@ -389,9 +374,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
     end
 end)
 
---------------------------------------------------
--- Option Menu
---------------------------------------------------
 
 local menu = CreateFrame("Button", frame:GetName().."Menu", UIParent, "UIDropDownMenuTemplate")
 frame.menu = menu

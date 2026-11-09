@@ -1,9 +1,3 @@
---------------------------------------------------------------------------------
--- Drag Frame
---
--- Allows users to move arounds bars in configuration mode and access bar
--- specific settings
---------------------------------------------------------------------------------
 
 local AddonName, Addon = ...
 local L = LibStub('AceLocale-3.0'):GetLocale(Addon:GetParent():GetName())
@@ -12,29 +6,21 @@ local DragFrame = {}
 
 DragFrame.__index = DragFrame
 
--- yay bitflags
 local function HasFlag(state, flag)
     return bit.band(state, flag) == flag
 end
 
 local DRAG_FRAME_STATE = {
-    -- default state
     DEFAULT = 0,
-    -- a bar that's hidden
     HIDDEN = 1,
-    -- a bar that's currently in focus
     FOCUSED = 2,
-    -- a bar docked to another bar
     ANCHORED = 4,
-    -- a bar in preview mode, so we want to see what the bar will look like
     PREVIEW = 8,
-    -- a bar we've started moving via the keyboard
     KEYBOARD_MOVEMENT = 16
 }
 
 DragFrame.state = DRAG_FRAME_STATE.DEFAULT
 
--- drag frame levels
 local FRAME_STRATA_LEVELS = {
     BACKGROUND = 1000,
     LOW = 2000,
@@ -43,87 +29,65 @@ local FRAME_STRATA_LEVELS = {
     FOCUSED = 5000
 }
 
--- drag frame background settings
 local BACKGROUND_OPACITY = 0.5
 
 local BACKGROUND_COLORS = {
-    -- #114079
     [DRAG_FRAME_STATE.DEFAULT] = CreateColor(0.067, 0.251, 0.475, BACKGROUND_OPACITY),
 
-    -- #071c34
     [DRAG_FRAME_STATE.ANCHORED] = CreateColor(0.027, 0.11, 0.204, BACKGROUND_OPACITY),
 
-    -- #292f31
     [DRAG_FRAME_STATE.HIDDEN] = CreateColor(0.161, 0.184, 0.192, BACKGROUND_OPACITY),
 
-    -- #121415
     [DRAG_FRAME_STATE.HIDDEN + DRAG_FRAME_STATE.ANCHORED] = CreateColor(0.071, 0.078, 0.082, BACKGROUND_OPACITY),
 
-    -- transparent
     [DRAG_FRAME_STATE.PREVIEW] = CreateColor(0, 0, 0, 0),
 }
 
--- apply fallback background colors
 setmetatable(BACKGROUND_COLORS, {
     __index = function(t, k)
-        -- previewing
         if HasFlag(k, DRAG_FRAME_STATE.PREVIEW) then
             return t[DRAG_FRAME_STATE.PREVIEW]
         end
 
-        -- hidden + anchored
         if HasFlag(k, DRAG_FRAME_STATE.HIDDEN + DRAG_FRAME_STATE.ANCHORED) then
             return t[DRAG_FRAME_STATE.HIDDEN + DRAG_FRAME_STATE.ANCHORED]
         end
 
-        -- hidden
         if HasFlag(k, DRAG_FRAME_STATE.HIDDEN) then
             return t[DRAG_FRAME_STATE.HIDDEN]
         end
 
-        -- anchored
         if HasFlag(k, DRAG_FRAME_STATE.ANCHORED) then
             return t[DRAG_FRAME_STATE.ANCHORED]
         end
 
-        -- otherwise use the default color
         return t[DRAG_FRAME_STATE.DEFAULT]
     end
 })
 
--- drag frame border settings
 local BORDER_THICKNESS = 2
 
 local BORDER_OPACITY = 0.8
 
 local BORDER_COLORS = {
-    -- #117479
     [DRAG_FRAME_STATE.DEFAULT] = CreateColor(0.067, 0.455, 0.475, BACKGROUND_OPACITY),
 
-    -- #1ab4bc
     [DRAG_FRAME_STATE.FOCUSED] = CreateColor(0.102, 0.706, 0.737, BORDER_OPACITY)
 }
 
--- apply fallback border colors
 setmetatable(BORDER_COLORS, {
     __index = function(t, k)
-        -- use the focused color if we have it
         if HasFlag(k, DRAG_FRAME_STATE.FOCUSED) then
             return t[DRAG_FRAME_STATE.FOCUSED]
         end
 
-        -- otherwise use the default color
         return t[DRAG_FRAME_STATE.DEFAULT]
     end
 })
 
--- other settings
 local KEYBOARD_MOVEMENT_INCREMENT = 1
 local OPACITY_INCREMENT = 0.05
 
---------------------------------------------------------------------------------
--- Fonts
---------------------------------------------------------------------------------
 
 local DragFrameLabelFont = CreateFont(AddonName .. 'DragFrameFont')
 
@@ -141,9 +105,6 @@ DragFrameTextFont:CopyFontObject('GameFontNormal')
 DragFrameTextFont:SetJustifyH('CENTER')
 DragFrameTextFont:SetJustifyV('MIDDLE')
 
---------------------------------------------------------------------------------
--- Events
---------------------------------------------------------------------------------
 
 function DragFrame:Create(parent)
     local frame = setmetatable({ }, DragFrame)
@@ -154,7 +115,6 @@ function DragFrame:Create(parent)
 end
 
 function DragFrame:OnLoad(parent)
-    -- create the frame
     self.frame  = CreateFrame('Button', nil, parent)
     self.frame:EnableKeyboard(false)
     self.frame:Hide()
@@ -173,31 +133,26 @@ function DragFrame:OnLoad(parent)
     self.frame:SetScript("OnMouseWheel", function(_, delta) self:OnMouseWheel(delta) end)
     self.frame.UpdateTooltip = function() self:UpdateTooltip() end
 
-    -- add a label
     self.label = self.frame:GetFontString()
     self.label:SetPoint('TOPLEFT', BORDER_THICKNESS * 2, -BORDER_THICKNESS * 2)
     self.label:SetPoint('BOTTOMRIGHT', -BORDER_THICKNESS * 2, BORDER_THICKNESS * 2)
 
-    -- contextual text
     self.text = self.frame:CreateFontString(nil, 'OVERLAY')
     self.text:SetFontObject(DragFrameTextFont)
     self.text:SetPoint('CENTER')
     self.text:Hide()
 
-    -- contextual text background (to make it easier to see)
     self.textBg = self.frame:CreateTexture(nil, 'OVERLAY', nil, 1)
     self.textBg:SetPoint('TOPLEFT', self.text, 'TOPLEFT', -BORDER_THICKNESS * 2, BORDER_THICKNESS * 2)
     self.textBg:SetPoint('BOTTOMRIGHT', self.text, 'BOTTOMRIGHT', BORDER_THICKNESS * 2, -BORDER_THICKNESS * 2)
     self.textBg:SetColorTexture(0, 0, 0, 0.6)
     self.textBg:Hide()
 
-    -- add a background
     self.bg = self.frame:CreateTexture(nil, 'BACKGROUND', nil, 1)
     self.bg:SetPoint('TOPLEFT', BORDER_THICKNESS, -BORDER_THICKNESS)
     self.bg:SetPoint('BOTTOMRIGHT', -BORDER_THICKNESS, BORDER_THICKNESS)
     self.bg:SetColorTexture(BACKGROUND_COLORS[self.state]:GetRGBA())
 
-    -- add a border
     self.borderTop = self.frame:CreateTexture(nil, 'BACKGROUND', nil, 2)
     self.borderTop:SetColorTexture(BORDER_COLORS[self.state]:GetRGBA())
     self.borderTop:SetPoint("TOPLEFT")
@@ -270,7 +225,6 @@ function DragFrame:OnKeyDown(key)
         elseif IsKeyInSet(key, GetBindingKey('MOVEBACKWARD')) then
             self:NudgeFrame(0, -KEYBOARD_MOVEMENT_INCREMENT)
             handled = true
-        -- Modern keybindings place WASD on strafe left/right. Allow both for movement.
         elseif IsKeyInSet(key, GetBindingKey('STRAFELEFT'), GetBindingKey('TURNLEFT')) then
             self:NudgeFrame(-KEYBOARD_MOVEMENT_INCREMENT, 0)
             handled = true
@@ -321,14 +275,11 @@ function DragFrame:OnOwnerChanged(owner)
 
     self:UpdateState()
 
-    -- attach to frame
     self.frame:ClearAllPoints()
     self.frame:SetAllPoints(owner)
 
-    -- update label
     self.label:SetText(owner:GetDisplayName())
 
-    -- show
     self.frame:Show()
     self:UpdateFrameLevel()
 end
@@ -350,9 +301,6 @@ function DragFrame:OnContextMenuHidden()
     self:HidePreview()
 end
 
---------------------------------------------------------------------------------
--- Methods
---------------------------------------------------------------------------------
 
 function DragFrame:SetOwner(owner)
     local oldOwner = self.owner
@@ -453,7 +401,6 @@ function DragFrame:UpdateTooltip()
     tooltip:Show()
 end
 
--- visibility
 function DragFrame:SetOwnerShown(isShown)
     if not self.owner then
         return
@@ -472,7 +419,6 @@ function DragFrame:IsOwnerShown()
     return self.owner and self.owner:FrameIsShown()
 end
 
--- opacity
 function DragFrame:SetOwnerOpacity(opacity)
     if not self.owner then
         return
@@ -501,42 +447,31 @@ function DragFrame:IncrementOpacity(direction)
     self:SetOwnerOpacity(newOpacity)
 end
 
--- position
 function DragFrame:NudgeFrame(dx, dy)
     local f = self.owner
 
-    -- grab all the coordinates we need
-    -- frame
     local fl, fb, fw, fh = f:GetScaledRect()
     local fs = f:GetEffectiveScale()
 
-    -- parent (effectively UIParent)
     local _, _, pw, ph = f:GetParent():GetScaledRect()
 
-    -- screen position (for pixel precision)
     local _, sh = GetPhysicalScreenSize()
 
-    -- adjust increments so that they're always in terms of screen pixels
     dx = dx * (ph / sh)
     dy = dy * (ph / sh)
 
-    -- calculate the new coordinates. Ensure that they're within the screen
     local x = Clamp(fl + dx, 0, pw - fw)
     local y = Clamp(fb + dy, 0, ph - fh)
 
-    -- reposition the frame, and save our position again (so that it is)
-    -- stored relative to the nearest screen corner
     f:ClearSavedAnchor()
     f:ClearAllPoints()
     f:SetPoint("BOTTOMLEFT", x / fs, y / fs)
     f:SaveRelativePosition()
     f:RestorePosition()
 
-    -- report in terms of screen pixels
     self:ShowTemporaryText(0.5, "(%d, %d)", x * (sh / ph), y * (sh / ph))
 end
 
--- preview
 function DragFrame:ShowTemporaryText(duration, text, ...)
     if select("#", ...) > 0 then
         self.text:SetFormattedText(text, ...)
@@ -610,9 +545,6 @@ function DragFrame:UpdateFrameLevel()
     end
 end
 
---------------------------------------------------------------------------------
--- Exports
---------------------------------------------------------------------------------
 
 Addon.DragFrameLabelFont = DragFrameLabelFont
 Addon.DragFrameLabelHighlightFont = DragFrameLabelHighlightFont

@@ -1,6 +1,3 @@
--------------------------------------------------------------------------------
----------------------------------- NAMESPACE ----------------------------------
--------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 local L = ns.locale
 
@@ -11,64 +8,55 @@ local Transmog = ns.reward.Transmog
 
 local POI = ns.poi.POI
 
--------------------------------------------------------------------------------
-------------------------------------- MAP -------------------------------------
--------------------------------------------------------------------------------
 
 local map = ns.Map({id = 25, settings = true})
 
--------------------------------------------------------------------------------
------------------------------------- RARES ------------------------------------
--------------------------------------------------------------------------------
 
 map.nodes[43603880] = Rare({
     id = 2452,
     location = L['in_small_cave'],
     rewards = {
-        Transmog({item = 3011, type = L['leather']}), -- Feathered Headdress
-        Transmog({item = 6331, type = L['dagger']}) -- Howling Blade
+        Transmog({item = 3011, type = L['leather']}), 
+        Transmog({item = 6331, type = L['dagger']}) 
     }
-}) -- Skhowl
+}) 
 
 map.nodes[56295470] = Rare({
     id = 51022,
     location = L['in_water'],
-    rewards = {Transmog({item = 6578, type = L['mail']})} -- Defender Leggings
-}) -- Chordix
+    rewards = {Transmog({item = 6578, type = L['mail']})} 
+}) 
 
 map.nodes[51808680] = Rare({
     id = 50967,
-    rewards = {Transmog({item = 9805, type = L['cloak']})} -- Superior Cloak
-}) -- Craw the Ravager
+    rewards = {Transmog({item = 9805, type = L['cloak']})} 
+}) 
 
 map.nodes[63168567] = Rare({
     id = 14275,
     faction = 'Horde',
     note = L['lower_floor'],
     rewards = {
-        Transmog({item = 3053, type = L['mail']}), -- Humbert's Chestpiece
-        Transmog({item = 3693, type = L['unknown']}) -- Humbert's Sword
+        Transmog({item = 3053, type = L['mail']}), 
+        Transmog({item = 3693, type = L['unknown']}) 
     }
-}) -- Tamra Stormpike
+}) 
 
 map.nodes[49401840] = Rare({
     id = 2453,
     location = L['in_small_cave'],
     rewards = {
-        Transmog({item = 6327, type = L['2h_mace']}), -- The Pacifier
-        Transmog({item = 4810, type = L['leather']}), -- Boulder Pads
-        Transmog({item = 1678, type = L['mail']}) -- Black Ogre Kickers
+        Transmog({item = 6327, type = L['2h_mace']}), 
+        Transmog({item = 4810, type = L['leather']}), 
+        Transmog({item = 1678, type = L['mail']}) 
     }
-}) -- Lo'Grosh
+}) 
 
 map.nodes[46807600] = Rare({
     id = 50955,
-    rewards = {Transmog({item = 6578, type = L['mail']})} -- Defender Leggings
-}) -- Carcinak
+    rewards = {Transmog({item = 6578, type = L['mail']})} 
+}) 
 
--------------------------------------------------------------------------------
------------------------------------- SAFARI -----------------------------------
--------------------------------------------------------------------------------
 
 map.nodes[60604480] = Safari.HugeToad({
     pois = {
@@ -82,7 +70,7 @@ map.nodes[60604480] = Safari.HugeToad({
             67403520, 67403580, 67603320, 69003220, 69802940, 73002620
         })
     }
-}) -- Huge Toad
+}) 
 
 map.nodes[34406740] = Safari.InfestedBearCub({
     pois = {
@@ -95,7 +83,7 @@ map.nodes[34406740] = Safari.InfestedBearCub({
             36006940, 36206980, 36207240, 36207260, 36207840, 36407600, 36607560
         })
     }
-}) -- Infested Bear Cub
+}) 
 
 map.nodes[49206960] = Safari.Maggot({
     pois = {
@@ -106,7 +94,7 @@ map.nodes[49206960] = Safari.Maggot({
             51007080, 51407020, 51607000, 54605180, 55604840, 56404900, 58204600
         })
     }
-}) -- Maggot
+}) 
 
 map.nodes[34003460] = Safari.Rat({
     pois = {
@@ -117,7 +105,7 @@ map.nodes[34003460] = Safari.Rat({
             56802640, 56804680, 57602480, 57802440
         })
     }
-}) -- Rat
+}) 
 
 map.nodes[43607060] = Safari.RedTailedChipmunk({
     pois = {
@@ -141,7 +129,7 @@ map.nodes[43607060] = Safari.RedTailedChipmunk({
             68806820, 69005680
         })
     }
-}) -- Red-Tailed Chipmunk
+}) 
 
 map.nodes[51202240] = Safari.SnowshoeHare({
     pois = {
@@ -151,7 +139,7 @@ map.nodes[51202240] = Safari.SnowshoeHare({
             50802320, 51202240, 52202320, 53402480, 53602500
         })
     }
-}) -- Snowshoe Hare
+}) 
 
 map.nodes[31606780] = Safari.Spider({
     pois = {
@@ -160,7 +148,7 @@ map.nodes[31606780] = Safari.Spider({
             32807000, 34407460
         })
     }
-}) -- Spider
+}) 
 
 map.nodes[60604640] = Safari.Toad({
     pois = {
@@ -169,11 +157,8 @@ map.nodes[60604640] = Safari.Toad({
             60805560, 61405120, 62804080, 64203860, 64403840, 66603520, 73402700
         })
     }
-}) -- Toad
+}) 
 
--------------------------------------------------------------------------------
--------------------------------- CRYZY FOR CATS -------------------------------
--------------------------------------------------------------------------------
 
 map.nodes[40404740] = ns.node.CrazyForCats({
     id = 49116,
@@ -193,7 +178,7 @@ map.nodes[40404740] = ns.node.CrazyForCats({
             }
         })
     }
-}) -- Black Tabby Cat
+}) 
 
 map.nodes[39405920] = ns.node.CrazyForCats({
     id = 48017,
@@ -212,7 +197,7 @@ map.nodes[39405920] = ns.node.CrazyForCats({
             }
         })
     }
-}) -- Black Tabby Cat
+}) 
 
 map.nodes[45605280] = ns.node.CrazyForCats({
     id = 2248,
@@ -233,11 +218,8 @@ map.nodes[45605280] = ns.node.CrazyForCats({
             }
         })
     }
-}) -- Black Tabby Cat
+}) 
 
--------------------------------------------------------------------------------
--------------------------- THE SCAVENGER ACHIEVEMENT --------------------------
--------------------------------------------------------------------------------
 
 map.nodes[28803040] = ns.node.ScavengerPool(3874)
 map.nodes[29608360] = ns.node.ScavengerPool(3874)

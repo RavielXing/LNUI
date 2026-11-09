@@ -275,12 +275,12 @@ U1Donators.players = player_shown
 
 function U1GetDonatorTitles(fullname, onlyone)
     if not fullname then return end
-    local aby = U1STAFF and U1STAFF[fullname] or U1STAFFDY[fullname] or U1STAFFBZ[fullname] or U1STAFFDYZ[fullname] --后面这个是抖音主播
+    local aby = U1STAFF and U1STAFF[fullname] or U1STAFFDY[fullname] or U1STAFFBZ[fullname] or U1STAFFDYZ[fullname]
     if not aby then
         aby = U1Donators.players[fullname]
         if aby then aby = "|cFFFFFF00★|r|cff19CCF9老|cffffb300农|cffD56AFF整|cffFF2AA5合|cff3cff00包|r" .. (aby > 0 and "" or "") .. " |CFFFFFFFF-|r |cffff5900星|cff3cff00耀|cffFFD100粉|cffFF2AA5丝|r|cFFFFFF00★|r" end
     else
-        return aby --特别title就不用其他粉丝信息了
+        return aby
     end
 
     if aby then
@@ -293,19 +293,16 @@ function U1IsDonator(fullname)
     return (U1STAFF and U1STAFF[fullname]) or (U1Donators and U1Donators.players[fullname])
 end
 
---抖音的专属LOGO
 function U1IsDonatorDY(fullname)
     if not fullname then return end
     return U1STAFFDY[fullname]
 end
 
---B站的专属LOGO
 function U1IsDonatorBZ(fullname)
     if not fullname then return end
     return U1STAFFBZ[fullname]
 end
 
---斗鱼的专属LOGO
 function U1IsDonatorDYZ(fullname)
     if not fullname then return end
     return U1STAFFDYZ[fullname]
@@ -313,7 +310,6 @@ end
 
 local topNamesOrder = {} for i, name in ipairs({ strsplit(',', topNames) }) do topNamesOrder[name] = 5000 + i end
 local lastNamesOrder = {}
--- afdianDonators 和 lastDonators 为空，无需处理
 
 local pairs, ipairs, strsplit, format = pairs, ipairs, strsplit, format
 
@@ -339,7 +335,6 @@ for _, fullname in ipairs({ strsplit(',', afdianDonators) }) do player_shown[ful
 function U1Donators:CreateFrame()
     local player_seen = {}
 
-    -- 从 recentDonators 获取玩家
     for realm, allday in pairs(recentDonators) do
         local realm_clean = realm:gsub("%[.-%]", "")
         for _, player in ipairs({strsplit(',', allday)}) do
@@ -354,7 +349,6 @@ function U1Donators:CreateFrame()
     end
     recentDonators = nil
 
-    -- 从 U1.historyDonators 获取玩家
     if U1.historyDonators then
         for realm, allday in pairs(U1.historyDonators) do
             local realm_clean = realm:gsub("%[.-%]", "")
@@ -371,7 +365,6 @@ function U1Donators:CreateFrame()
         U1.historyDonators = nil
     end
 
-    -- 从 afdianDonators 获取玩家
     for _, fullname in ipairs({ strsplit(',', afdianDonators) }) do
         if fullname ~= "" and not player_seen[fullname] then
             table.insert(players, fullname)
@@ -395,7 +388,6 @@ function U1Donators:CreateFrame()
         end
         return a < b
     end)
-    -- 排完序就不需要了
     topNames = nil
     lastNamesOrder = nil
 
@@ -405,7 +397,6 @@ function U1Donators:CreateFrame()
     f.InsetBg:SetPoint("TOPLEFT", 4, -80)
     CoreUIMakeMovable(f)
 
-    -- ===== 粉丝搜索功能（新增）=====
     local searchBox = CreateFrame("EditBox", "U1DonatorsSearchBox", f(), "InputBoxTemplate")
     searchBox:SetSize(200, 22)
     searchBox:SetPoint("TOPLEFT", (f()).InsetBg, "TOPLEFT", 40, 55)
@@ -500,7 +491,6 @@ function U1Donators:CreateFrame()
     end)
 
     searchBtn:SetScript("OnClick", function() doSearch(false) end)
-    -- ===== 搜索功能结束 =====
 
     local scroll = CoreUICreateHybridStep1(nil, f(), nil, true, true, nil)
     WW(scroll):TL(f.InsetBg, -5, -3):BR(f.InsetBg, -2-21, 2):un()
@@ -561,16 +551,12 @@ CoreOnEvent("PLAYER_LOGIN", function()
 			return
 		end
 		if arg1 and senderName then
-            --抖音主播的专属LOGO
             if U1IsDonatorDY(arg1) then
                 senderName = CreateSimpleTextureMarkup("Interface\\AddOns\\!!!163UI!!!\\Textures\\dy", 20) .. senderName
-            --B站主播的专属LOGO
             elseif U1IsDonatorBZ(arg1) then
                 senderName = CreateSimpleTextureMarkup("Interface\\AddOns\\!!!163UI!!!\\Textures\\bz", 20) .. senderName
-            --斗鱼主播的专属LOGO
             elseif U1IsDonatorDYZ(arg1) then
                 senderName = CreateSimpleTextureMarkup("Interface\\AddOns\\!!!163UI!!!\\Textures\\dyz", 20) .. senderName
-            --所有人的LOGO
             elseif U1IsDonator(arg1) then
 				senderName = CreateSimpleTextureMarkup("Interface\\AddOns\\!!!163UI!!!\\Textures\\UI2-logo-small", 20) .. senderName
             end

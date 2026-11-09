@@ -43,20 +43,17 @@ local function GetPlayerAnnText(name)
             tinsert(annLine, player.gs and format("%.1f", player.gs) or "未知")
         end
         
-        -- ========== 根据不同标签页定制内容 ==========
         if tab.tab == "史诗钥石评分" then
-            -- 添加钥石评分
             if player.mscore then
                 tinsert(annLine, " ")
                 tinsert(annLine, "钥石评分:")
                 tinsert(annLine, player.mscore)
             end
             
-            -- 添加各地下城副本评分
             tinsert(annLine, " 副本评分:")
             local firstDungeon = true
             for i, id in ipairs(tab.specialIDs) do
-                if id ~= 0 then -- 跳过总评分列
+                if id ~= 0 then 
                     local data = TS.temp_data[name]
                     data = data and data["mythic"]
                     if data and data[id] then
@@ -65,7 +62,6 @@ local function GetPlayerAnnText(name)
                         else
                             firstDungeon = false
                         end
-                        -- 提取纯数字评分
                         local score = data[id]:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
                         tinsert(annLine, tab.names[i]..":"..score)
                     end
@@ -73,7 +69,6 @@ local function GetPlayerAnnText(name)
             end
             
         elseif tab.tab == "千钧一发" then
-            -- 添加千钧一发情况
             tinsert(annLine, " 千钧一发:")
             local firstBoss = true
             for i, idData in ipairs(tab.ids) do
@@ -107,11 +102,10 @@ local function GetPlayerAnnText(name)
             end
             
         elseif tab.tab == "坚韧钥石（第1赛季）" then
-            -- 坚韧钥石标签页保持原有逻辑
             tinsert(annLine, " 坚韧钥石:")
             local first = true
             for i, idData in ipairs(tab.ids) do
-                if idData ~= 0 then -- 跳过评分列
+                if idData ~= 0 then 
                     local text = TeamStatsUI_GetAchievementOrStaticText(player, idData)
                     if text and text ~= "?" and text ~= "-" and text:find("天") then
                         if not first then
@@ -128,7 +122,6 @@ local function GetPlayerAnnText(name)
             end
             
         else
-            -- 其他标签页（包括总览）保持原有逻辑
             if player.mscore and tab.tab ~= "史诗钥石评分" then
                 tinsert(annLine, " ")
                 tinsert(annLine, "钥石评分:")
@@ -174,7 +167,6 @@ local function GetPlayerAnnText(name)
                 end
             end
         end
-        -- ========== 结束定制内容 ==========
 
         return table.concat(annLine, "")
     end
@@ -189,10 +181,9 @@ StaticPopupDialogs["TEAMSTATS_ANN"] = {
        local tab = TS.TABS[TSFrame().tabIdx]
        local channel = self.data[1]
        local target = self.data[2]
-       local selectedNames = self.data[3]  -- 获取选中的玩家列表
+       local selectedNames = self.data[3]  
        
        SendChatMessage("【团员信息统计】 - "..tab.tab.."：", channel, nil, target)
-       -- 修复：只遍历选中的玩家，而不是所有人
        for i=1, #selectedNames do
            local line = GetPlayerAnnText(selectedNames[i])
            if line then
@@ -208,13 +199,13 @@ StaticPopupDialogs["TEAMSTATS_ANN"] = {
 
 function TeamStatsUI_BtnAnnOnClick(self)
     local count = 0
-    local selectedNames = {}  -- 存储选中的玩家名字
+    local selectedNames = {}  
     
     for i=1,#TS.ui_names do
         local player = TS.db.players[TS.ui_names[i]]
         if player and player.selected then 
             count = count + 1
-            tinsert(selectedNames, TS.ui_names[i])  -- 收集选中的玩家名字
+            tinsert(selectedNames, TS.ui_names[i])  
         end
     end
 
@@ -229,14 +220,12 @@ function TeamStatsUI_BtnAnnOnClick(self)
         end
     end
 
-    -- 单选时直接插入到聊天框
     if count == 1 then
         local line = GetPlayerAnnText(selectedNames[1])
         if line then
             CoreUIChatEdit_Insert(line)
         end
     else
-        -- 多选时检查当前聊天框频道
         local chatFrame = GetCVar("chatStyle")=="im" and SELECTED_CHAT_FRAME or DEFAULT_CHAT_FRAME
         local eb = chatFrame and chatFrame.editBox
         if eb then

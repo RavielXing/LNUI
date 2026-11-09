@@ -17,8 +17,8 @@ local Flags = {};
 local Commands = {};
 
 
-do  --Teleport Home Macro    #plumber:home
-	local COMMAND_HOME = "home";    --Teleport Home
+do  
+	local COMMAND_HOME = "home";    
 
 	local function GetDynamicTeleportAction()
 		local icon, macro, tooltip;
@@ -135,8 +135,8 @@ do  --Teleport Home Macro    #plumber:home
 end
 
 
-do  --Toggle Torch Macro    #plumber:torch
-	local COMMAND_TORCH = "torch";    --Teleport Home
+do  
+	local COMMAND_TORCH = "torch";    
 	local GetUnitAuraBySpellID = C_UnitAuras.GetUnitAuraBySpellID;
 
 	local ItemInfo = {
@@ -161,7 +161,6 @@ do  --Toggle Torch Macro    #plumber:torch
 	end
 
 	local function ConditionFunc_torch()
-		--Return Action:   true(use torch)   false(cancel torch)    nil(don't change macro)
 
 		if IsInHousingZone() then
 			local aura = GetUnitAuraBySpellID("player", ItemInfo.spellID);
@@ -270,7 +269,7 @@ end
 
 
 local function EnableModule(state)
-	state = true;   --Always ON
+	state = true;   
 	Housing.RequestUpdateHouseInfo();
 	Flags.macroEnabled = state;
 	if state then

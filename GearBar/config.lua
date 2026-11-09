@@ -4,16 +4,13 @@ local merge = SELFAQ.merge
 local initSV = SELFAQ.initSV
 local L = SELFAQ.L
 
--- 配置 --
 
 SELFAQ.version = "1.0.1"
 
 SELFAQ.enableDebug = false
 
--- 获取当前角色名字
 SELFAQ.player = UnitName("player")
 
--- 操作的装备栏
 SELFAQ.slots = {}
 SELFAQ.slotFrames = {}
 

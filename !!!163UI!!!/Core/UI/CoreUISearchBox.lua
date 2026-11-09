@@ -1,6 +1,6 @@
 local searchBoxHandlers = {}
 searchBoxHandlers.OnShow = function(self)
-    if self.clear:IsShown() then return end --已有内容则不清除
+    if self.clear:IsShown() then return end
     self:SetText(SEARCH);
     self:SetTextColor(0.5, 0.5, 0.5);
     self.icon:SetVertexColor(0.6, 0.6, 0.6);
@@ -46,7 +46,6 @@ searchBoxHandlers.OnEnterPressed = function(self)
 end
 
 searchBoxHandlers.OnEscapePressed = function(self)
-    --self:SetText("")
     self:ClearFocus();
 end
 
@@ -65,16 +64,12 @@ end
 local setSearchText = function(self, text)
     self:SetText(text)
     if not self:IsVisible() then
-        --hidden frame will not trigger OnTextChanged
         self:GetScript("OnEditFocusGained")(self)
         self:GetScript("OnTextChanged")(self)
         self:GetScript("OnEditFocusLost")(self)
     end
 end
 
---- 创建一个类似交易技能检索框
--- CoreUICreateSearchBox(name, UIParent, 90, 18):TOP(10,-20)
--- 返回的EditBox具有方法GetSearchText
 function CoreUICreateSearchBox(name, parent, width, height)
     local box = WW:EditBox(name, parent):SetFontObject(height > 20 and ChatFontNormal or ChatFontSmall):SetAutoFocus(false):Size(width,height);
 

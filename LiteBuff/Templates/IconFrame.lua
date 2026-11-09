@@ -1,6 +1,3 @@
-------------------------------------------------------------
--- IconFrame.lua
-------------------------------------------------------------
 
 local type = type
 local CreateFrame = CreateFrame
@@ -8,9 +5,6 @@ local CreateFrame = CreateFrame
 local _, addon = ...
 local templates = addon.templates
 
-------------------------------------------------------------
--- Icon frame
-------------------------------------------------------------
 
 local function IconFrame_UpdateCooldown(self)
 	local spell = self.data and self.data.id
@@ -18,7 +12,6 @@ local function IconFrame_UpdateCooldown(self)
 		local spellCooldownInfo = C_Spell.GetSpellCooldown(spell)
 		if spellCooldownInfo then
 			local start, duration, enable = spellCooldownInfo.startTime, spellCooldownInfo.duration, spellCooldownInfo.isEnabled
-			-- startTime/duration在taint环境里可能是secret值
 			local ok = pcall(function()
 				if start and start > 0 and duration > 0 and enable then
 					self.cooldown:SetCooldown(start, duration)
@@ -77,7 +70,6 @@ local function IconFrame_SetText(self, text, r, g, b)
 	end
 end
 
--- SINGLETON: One event listener for all icon frames, weak-referenced
 local cooldownRegistry = setmetatable({}, { __mode = "k" })
 local cooldownUpdater = CreateFrame("Frame")
 cooldownUpdater:SetScript("OnEvent", function(self, event)
@@ -111,7 +103,6 @@ function templates.CreateIconFrame(parent)
 	frame.cooldown:SetDrawEdge(true)
 	frame.cooldown:SetFrameLevel(frame:GetFrameLevel())
 
-	-- Register to singleton instead of per-frame event
 	cooldownRegistry[frame] = true
 
 	frame.SetSpell = IconFrame_SetSpell

@@ -366,7 +366,6 @@ function KeystoneLootReminderFrameMixin:Open(itemList, allSpecItems, isParty)
 
     local lootSpecId = Character:GetLootSpecId()
 
-    -- Sort by favo spec id for deterministic ordering
     local sortedSpecs = {};
     for favoSpecId in pairs(itemList) do
         table.insert(sortedSpecs, favoSpecId);
@@ -390,12 +389,10 @@ function KeystoneLootReminderFrameMixin:Open(itemList, allSpecItems, isParty)
         PrevFrame = SpecFrame;
     end
 
-    -- Resize frame to fit all spec cards
     local numSpecs = #sortedSpecs;
     local totalWidth = FRAME_PADDING * 2 + numSpecs * SPEC_FRAME_WIDTH + (numSpecs - 1) * SPEC_FRAME_SPACING;
     local totalHeight = FRAME_HEADER_HEIGHT + SPEC_TITLE_HEIGHT + SPEC_FRAME_HEIGHT + SPEC_BUTTON_HEIGHT;
 
-    -- Shared items footer
     local numShared = 0;
     for _ in pairs(allSpecItems) do
         numShared = numShared + 1;

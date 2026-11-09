@@ -7,7 +7,6 @@ rematch.petCard = RematchPetCard
 rematch.events:Register(rematch.petCard,"PLAYER_LOGIN",function(self)
     self.Title:SetText(L["Pet Card"])
 
-    -- register cardManager behavior
     rematch.cardManager:Register("PetCard",self,{
         update = self.Update,
         lockUpdate = self.UpdateLock,
@@ -36,14 +35,12 @@ rematch.events:Register(rematch.petCard,"PLAYER_LOGIN",function(self)
 
     self.Content.Front.Stats.Buttons = {}
 
-    -- lookup table of heights of various sections of the pet card; call petCard:ResetHeights() to reset all section heights to 0
     self.heights = {
-        chrome = C.PET_CARD_CHROME_HEIGHT, -- the height of the frame outside the content (titlebar, border) never changes
+        chrome = C.PET_CARD_CHROME_HEIGHT, 
     }
 
     self:Configure()
 
-    -- create hook for using pet cards as links
     hooksecurefunc("SetItemRef",self.SetItemRef)
 
     rematch.menus:Register("AbilityMenu",{
@@ -52,12 +49,10 @@ rematch.events:Register(rematch.petCard,"PLAYER_LOGIN",function(self)
     })
 end)
 
--- returns the name of abilityID
 function rematch.petCard:GetAbilityNameByID(abilityID)
     return (select(2,C_PetBattles.GetAbilityInfoByID(abilityID)))
 end
 
--- summons pet view if not visible and searching for ability with abilityID
 function rematch.petCard:FindPetsWithAbility(abilityID)
     local abilityName = rematch.petCard:GetAbilityNameByID(abilityID)
     if abilityName then
@@ -74,10 +69,8 @@ function rematch.petCard:Update(petID)
         self.petID = petID
     end
 
-    -- before building the card, reset all heights to 0; the ultimate size of the card will depend on the height of each section
     self:ResetHeights()
 
-    -- if this is a leveling, random or ignored pet card, it can't flip
     local petInfo = rematch.petInfo:Fetch(self.petID)
 
     if not petInfo.name then
@@ -89,43 +82,34 @@ function rematch.petCard:Update(petID)
         self.softFlip = false
     end
 
-    -- update top of card which is always shown, front or back
     self.Content.Top:Update()
 
-    -- update back of pet card first, its content height isn't as fluid as the front's
-    self.Content.Back.Source:Update() -- update pet source at top of back
-    self.Content.Back.Racial:Update() -- update pet type details at bottom of back
-    self.Content.Back.Lore:Update() -- update lore in middle of back
+    self.Content.Back.Source:Update() 
+    self.Content.Back.Racial:Update() 
+    self.Content.Back.Lore:Update() 
 
-    -- update front of the pet card next, abilities first then do stats is three sections
-    self.Content.Front.Abilities:Update() -- update abilities at bottom of front
-    self.Content.Front.Stats:UpdateBottom() -- update hp/xp statusbar, card-wide collected versions and possible breeds
-    self.Content.Front.Stats:UpdateTop() -- update species name and all stats buttons listed to left beneath it (must come after UpdateBottom to fit rows/columns properly)
-    self.Content.Front.Stats:UpdateArt() -- update level pennant and background for stats
-    self.Content.Front.Stats:UpdateModel() -- update model on front of card
+    self.Content.Front.Abilities:Update() 
+    self.Content.Front.Stats:UpdateBottom() 
+    self.Content.Front.Stats:UpdateTop() 
+    self.Content.Front.Stats:UpdateArt() 
+    self.Content.Front.Stats:UpdateModel() 
 
-    -- put a gold border around parts of the card (pet/type icons, abilities) that triggered a search hit
     self:UpdateSearchHits()
 
-    -- the tallest side gets to be the height of the card, so it remains the same size when flipped
     local backHeight = self.heights.chrome + self.heights.top + self.heights.source + self.heights.lore + self.heights.racial
     local frontHeight = self.heights.chrome + self.heights.top + self.heights.statsTop + self.heights.statsBottom + self.heights.abilities
 
     self:SetHeight(max(backHeight,frontHeight))
 
-    self:FlipCard() -- show front or back of card
+    self:FlipCard() 
 
     self:UpdatePinButton()
 end
 
--- flips the pet card to the front or back depending on whether flip modifier key is down or soft/hardFlip
--- softFlip is when the mouse is over the pet or type icon at the top of the card
--- hardFlip is when the pet or type icon at the top of the card were clicked (so it stays flipped until flipped again or dismissed)
 function rematch.petCard:FlipCard()
 
     local petInfo = rematch.petInfo:Fetch(self.petID)
 
-    -- if flip key is used then show back (unless doing a hardFlip and already showing back; then show front)
     local isFlipKeyUsed = self:IsFlipKeyUsed()
     if not petInfo.isSpecialType and (isFlipKeyUsed or self.softFlip or self.hardFlip) and not (isFlipKeyUsed and self.hardFlip) then
         self.Content.Front:Hide()
@@ -135,17 +119,15 @@ function rematch.petCard:FlipCard()
         self.Content.Front:Show()
     end
 
-    self.FlipButton:SetShown(not petInfo.isSpecialType and self.hardFlip) -- only show flip button when the card is hard flipped (not modifier/mouseover)
+    self.FlipButton:SetShown(not petInfo.isSpecialType and self.hardFlip) 
 end
 
--- if the modifier key going down or up is also the PetCardFlipKey, then update the card to potentially flip it over
 function rematch.petCard:MODIFIER_STATE_CHANGED(key,down)
     if self:IsFlipKeyUsed(key) then
         self:FlipCard()
     end
 end
 
--- adjusts size of persistent elements when pet card is minimized or maximized
 function rematch.petCard:Configure()
     if settings.PetCardMinimized then
         self.MinimizeButton:SetIcon("maximize")
@@ -193,14 +175,12 @@ function rematch.petCard:UpdateLock()
     if rematch.bottombar:IsVisible() then
         rematch.bottombar:Update()
     end
-    -- if petsPanel up, select/unselect the card's petID
     if rematch.petsPanel:IsVisible() then
         rematch.petsPanel.List:Select("PetCard",rematch.petCard:IsVisible() and rematch.cardManager:IsCardLocked(rematch.petCard) and rematch.petCard.petID)
     end
     if rematch.queuePanel:IsVisible() then
         rematch.queuePanel.List:Select("PetCard",rematch.petCard:IsVisible() and rematch.cardManager:IsCardLocked(rematch.petCard) and rematch.queue:GetPetIndex(rematch.petCard.petID))
     end
-    -- if pet is wrapped, locking the pet card (clicking the pet or clicking its link) will unwrap the pet
     if rematch.cardManager:IsCardLocked(rematch.petCard) then
         local petID = rematch.petCard.petID
         local petInfo = rematch.petInfo:Fetch(petID)
@@ -208,16 +188,13 @@ function rematch.petCard:UpdateLock()
             rematch.petCard.Content.Front.Stats.PetModel:StartUnwrapAnimation(function()
                 C_PetJournal.ClearFanfare(petID)
                 rematch.frame:Update()
-                -- fix for weird issue where miniloadoutpanel doesn't update
                 rematch.timer:Start(0.5,rematch.frame.Update,rematch.frame)
             end)
         end
     end
 end
 
---[[ content update functions ]]
 
--- updates the pet icon, type icon and name at the top of the card (always displayed; on neither front nor back)
 function rematch.petCard.Content.Top:Update()
     local petInfo = rematch.petInfo:Fetch(rematch.petCard.petID)
 
@@ -236,13 +213,11 @@ function rematch.petCard.Content.Top:Update()
     rematch.petCard.heights.top = settings.PetCardMinimized and C.PET_CARD_TOP_MINIMIZED_HEIGHT or C.PET_CARD_TOP_NORMAL_HEIGHT
 end
 
--- updates the abilities on the bottom front of the card
 function rematch.petCard.Content.Front.Abilities:Update()
     local petInfo = rematch.petInfo:Fetch(rematch.petCard.petID)
 
     self.Back:SetDesaturated(not petInfo.isOwned)
 
-    -- check whether this petID should display alternate text instead of abilities
     local altText
     if petInfo.idType=="leveling" then
         altText = L["When this team loads, your current leveling pet will go in this spot."]
@@ -265,9 +240,8 @@ function rematch.petCard.Content.Front.Abilities:Update()
         end
     else
         local abilityList = petInfo.abilityList
-        local teamID,teamAbility1,teamAbility2,teamAbility3 = rematch.petCard:GetTeamInfo() -- using altInfo within to avoid petInfo clobber
+        local teamID,teamAbility1,teamAbility2,teamAbility3 = rematch.petCard:GetTeamInfo() 
         local buttonIndex = 1
-        -- some pets (like Gizmo) have abilities at indexes 2,4,6 but not 1,3,5; can't assume abilities are ordered starting at 1
         for i=1,6 do
             local abilityID = abilityList[i]
             if abilityID then
@@ -287,9 +261,8 @@ function rematch.petCard.Content.Front.Abilities:Update()
                     end
                     button:Show()
                     if teamID then
-                        -- if card is shown for a pet in a team, dim the ability if it's not used in the team
                         local compareAbility = (i-1)%3==0 and teamAbility1 or (i-1)%3==1 and teamAbility2 or (i-1)%3==2 and teamAbility3
-                        rematch.petCard:DimAbility(button,compareAbility and compareAbility~=0 and not (abilityID==compareAbility)) --  or compareAbility==0 to have slots with no chosen ability both lit up
+                        rematch.petCard:DimAbility(button,compareAbility and compareAbility~=0 and not (abilityID==compareAbility)) 
                     else
                         rematch.petCard:DimAbility(button,false)
                     end
@@ -300,20 +273,17 @@ function rematch.petCard.Content.Front.Abilities:Update()
                 buttonIndex = buttonIndex + 1
             end
         end
-        -- hide ability buttons that aren't used
         for i=buttonIndex,6 do
             self.Buttons[i].abilityID = nil
             self.Buttons[i]:Hide()
         end
 
-        -- if only 3 or less abilities shown, shift abilities towards center
         self.Buttons[1]:SetPoint("TOPLEFT",rematch.utils:GetSize(abilityList)<=3 and 63 or 4,-4)
     end
 
     rematch.petCard.heights.abilities = settings.PetCardMinimized and C.PET_CARD_ABILITIES_MINIMIZED_HEIGHT or C.PET_CARD_ABILITIES_NORMAL_HEIGHT
 end
 
--- dims the ability (if it's not used for a team) if dim is true
 function rematch.petCard:DimAbility(button,dim)
     if dim then
         button:SetAlpha(0.5)
@@ -330,13 +300,11 @@ function rematch.petCard:DimAbility(button,dim)
     end
 end
 
--- update the top part of stats: species name, stat buttons along left side (or two columns while minimized)
 function rematch.petCard.Content.Front.Stats:UpdateTop()
     local petInfo = rematch.petInfo:Fetch(rematch.petCard.petID)
 
-    local xoff,yoff = C.PET_CARD_STAT_LEFT_MARGIN,-C.PET_CARD_STAT_TOP_MARGIN -- coordinates relative to TOPLEFT
+    local xoff,yoff = C.PET_CARD_STAT_LEFT_MARGIN,-C.PET_CARD_STAT_TOP_MARGIN 
 
-    -- species name is topmost stat if pet is renamed and separate from others since it can wrap
     if petInfo.customName then
         self.SpeciesName:SetText(petInfo.speciesName)
         yoff = yoff - self.SpeciesName:GetStringHeight() - 2
@@ -347,7 +315,6 @@ function rematch.petCard.Content.Front.Stats:UpdateTop()
 
     rematch.petCard:ReleaseStatButtons()
 
-    -- first look for any wide stats to display at top, these never display in columns when minimized
     for index,info in ipairs(rematch.petCardStats) do
         if info.isWide and rematch.utils:Evaluate(info.show,rematch.petCard,petInfo) then
             local button = rematch.petCard:CreateStatButton(button,index,petInfo)
@@ -357,7 +324,6 @@ function rematch.petCard.Content.Front.Stats:UpdateTop()
         end
     end
 
-    -- next count how many remaining stats to display
     local numStats = 0
     for index,info in ipairs(rematch.petCardStats) do
         if not info.isWide and rematch.utils:Evaluate(info.show,rematch.petCard,petInfo) then
@@ -365,12 +331,9 @@ function rematch.petCard.Content.Front.Stats:UpdateTop()
         end
     end
 
-    -- next calculate number of rows (mostly for minimized, where there may be two columns)
-    local numRows = numStats -- for maximized cards, number of rows is number of stats
+    local numRows = numStats 
     if settings.PetCardMinimized then
-        numRows = ceil(numStats/2) -- two columns while minimized
-        --if minimized and stat rows can extend further (card back is taller than front if stats evenly split into two columns),
-        -- adjust numRows to use space
+        numRows = ceil(numStats/2) 
         local heights = rematch.petCard.heights
         local minHeight = (heights.source + heights.lore + heights.racial) - (heights.statsBottom + heights.abilities - yoff)
         if numRows*C.PET_CARD_STAT_HEIGHT < minHeight then
@@ -378,9 +341,8 @@ function rematch.petCard.Content.Front.Stats:UpdateTop()
         end
     end
 
-    -- finally place the remaining normal-width stats
-    local restartYOff = yoff -- for returning to on second row
-    local minYOff = yoff -- most extended yOff will determine height of stats
+    local restartYOff = yoff 
+    local minYOff = yoff 
     local row = 1
     for index,info in ipairs(rematch.petCardStats) do
         if not info.isWide and rematch.utils:Evaluate(info.show,rematch.petCard,petInfo) then
@@ -398,11 +360,10 @@ function rematch.petCard.Content.Front.Stats:UpdateTop()
         end
     end
 
-    -- final height is the most extended y offset (minYOff) or if not minimized, minimium model height
     local height = 0
     if petInfo.isSpecialType then
         height = settings.PetCardMinimized and 64 or C.PET_CARD_MIN_MODEL_HEIGHT
-    elseif minYOff~=-C.PET_CARD_STAT_TOP_MARGIN then -- if y offset didn't change at all, leave height at 0
+    elseif minYOff~=-C.PET_CARD_STAT_TOP_MARGIN then 
         if not settings.PetCardMinimized then
             height = max(-minYOff,C.PET_CARD_MIN_MODEL_HEIGHT)
         else
@@ -410,18 +371,14 @@ function rematch.petCard.Content.Front.Stats:UpdateTop()
         end
     end
 
-    --rematch.petCard.heights.statsTop = floor((minYOff==-C.PET_CARD_STAT_TOP_MARGIN and 0 or -minYOff)+0.5)
     rematch.petCard.heights.statsTop = floor(height+0.5)
 end
 
--- update hp/xp statusbar, card-wide collected versions and possible breeds
 function rematch.petCard.Content.Front.Stats:UpdateBottom()
     local petInfo = rematch.petInfo:Fetch(rematch.petCard.petID)
 
-    -- start laying out bottom of stats at these coordinates and going up
-    local xoff,yoff = C.PET_CARD_STAT_LEFT_MARGIN,C.PET_CARD_STAT_BOTTOM_MARGIN -- coordinates relative to TOPLEFT
+    local xoff,yoff = C.PET_CARD_STAT_LEFT_MARGIN,C.PET_CARD_STAT_BOTTOM_MARGIN 
 
-    -- xp bar if pet can level is under level 25
     if petInfo.xp and petInfo.maxXp and petInfo.level and petInfo.level<25 then
         self.XpBar:SetPoint("BOTTOMLEFT",xoff+2,yoff+2)
         self.XpBar:Show()
@@ -432,8 +389,7 @@ function rematch.petCard.Content.Front.Stats:UpdateBottom()
     else
         self.XpBar:Hide()
     end
-    -- hp bar if pet has health and is injured
-    if petInfo.isInjured or (settings.PetCardAlwaysShowHPBar and petInfo.maxHealth and petInfo.maxHealth>0) then --and petInfo.health<petInfo.maxHealth then
+    if petInfo.isInjured or (settings.PetCardAlwaysShowHPBar and petInfo.maxHealth and petInfo.maxHealth>0) then 
         self.HpBar:SetPoint("BOTTOMLEFT",xoff+2,yoff+2)
         self.HpBar:Show()
         rematch.utils:UpdateStatusBar(self.HpBar.Bar,petInfo.health,petInfo.maxHealth,C.PET_CARD_STATUS_BAR_WIDTH,C.HP_BAR_COLOR.r,C.HP_BAR_COLOR.g,C.HP_BAR_COLOR.b)
@@ -443,7 +399,6 @@ function rematch.petCard.Content.Front.Stats:UpdateBottom()
     else
         self.HpBar:Hide()
     end
-    -- "Hold [Alt] to view more etc"
     if not settings.HideMenuHelp and settings.PetCardFlipKey and settings.PetCardFlipKey~="None" and not petInfo.isSpecialType and not settings.PetCardMinimized then
         self.AltFlipHelp:SetPoint("BOTTOMLEFT",xoff,yoff)
         self.AltFlipHelp.Text:SetText(format(L["Hold [%s] to view more about this pet."],settings.PetCardFlipKey))
@@ -454,7 +409,6 @@ function rematch.petCard.Content.Front.Stats:UpdateBottom()
     else
         self.AltFlipHelp:Hide()
     end
-    -- possible breeds only if breed addon is enabled
     local possibleBreedList = rematch.petCard:GetPossibleBreedList(petInfo)
     if possibleBreedList and not settings.PetCardMinimized and not settings.PetCardHidePossibleBreeds then
         self.PossibleBreeds:SetPoint("BOTTOMLEFT",xoff,yoff+2)
@@ -466,7 +420,6 @@ function rematch.petCard.Content.Front.Stats:UpdateBottom()
     else
         self.PossibleBreeds:Hide()
     end
-    -- collected if card is not minimized and pet is obtainable
     local collectedList = rematch.petCard:GetCollectedList(petInfo)
     if collectedList and not settings.PetCardMinimized and not settings.PetCardCompactCollected then
         self.Collected:SetPoint("BOTTOMLEFT",xoff,yoff+2)
@@ -479,15 +432,12 @@ function rematch.petCard.Content.Front.Stats:UpdateBottom()
         self.Collected:Hide()
     end
 
-    -- if yoff unchanged, bottom doesn't contribute anything to height
     rematch.petCard.heights.statsBottom = floor((yoff==C.PET_CARD_STAT_BOTTOM_MARGIN and 0 or yoff)+0.5)
 end
 
--- update level pennant, background and model to right of stats
 function rematch.petCard.Content.Front.Stats:UpdateArt()
     local petInfo = rematch.petInfo:Fetch(rematch.petCard.petID)
 
-    -- update level/rarity pennant in topright
     if petInfo.level and petInfo.canBattle then
         self.LevelPennant:Show()
         self.Level:Show()
@@ -500,7 +450,6 @@ function rematch.petCard.Content.Front.Stats:UpdateArt()
         self.LevelLabel:Hide()
     end
 
-    -- calculate actual height of the stats (depends on whether back is taller than front)
     local heights = rematch.petCard.heights
     local frontHeight = heights.statsTop + heights.statsBottom + heights.abilities
     local backHeight = heights.source + heights.lore + heights.racial
@@ -508,15 +457,11 @@ function rematch.petCard.Content.Front.Stats:UpdateArt()
     local statsWidth = floor(self:GetWidth()+0.5)
     heights.fullStats = statsHeight
 
-    -- background can take up full width/height of stats, whichever is the shorter dimension (bg is square always)
     local bgSize = min(statsWidth,statsHeight)
 
-    -- expansion background
     local expansionCoords = petInfo.expansionID and C.EXPANSION_BG_TEXCOORDS[petInfo.expansionID]
     if settings.PetCardBackground=="Expansion" and expansionCoords and bgSize > 32 then
         local left,right,top,bottom = expansionCoords[1],expansionCoords[2],expansionCoords[3],expansionCoords[4]
-        -- the expansion texture is 248px wide and 124px tall. the width never changes, but if the area available
-        -- is less than 125px tall, the texture and its coords needs to be adjusted to cut them short
         if bgSize < 125 then
             self.ExpansionBackground:SetHeight(bgSize)
             self.ExpansionBackground:SetTexCoord(left,right,top,(bottom-top) * (bgSize/125) + top)
@@ -529,7 +474,6 @@ function rematch.petCard.Content.Front.Stats:UpdateArt()
         self.ExpansionBackground:Hide()
     end
 
-    -- pet icon or portrait background
     if (settings.PetCardBackground=="Icon" or settings.PetCardBackground=="Portrait") and bgSize > 32 then
         if settings.PetCardBackground=="Icon" or petInfo.isSpecialType then
             self.PetBackground:SetTexture(petInfo.icon)
@@ -543,7 +487,6 @@ function rematch.petCard.Content.Front.Stats:UpdateArt()
         self.PetBackground:Hide()
     end
 
-    -- type icon background
     if settings.PetCardBackground=="Type" and petInfo.petType and petInfo.suffix and bgSize>32 then
         self.TypeBackground:SetTexture("Interface\\PetBattles\\PetIcon-"..petInfo.suffix)
         self.TypeBackground:SetSize(bgSize,bgSize)
@@ -557,7 +500,6 @@ end
 function rematch.petCard.Content.Front.Stats:UpdateModel()
     local petInfo = rematch.petInfo:Fetch(rematch.petCard.petID)
 
-    -- model is confined to the top part of stats but doesn't need to be square
     local modelHeight = rematch.petCard.heights.fullStats - rematch.petCard.heights.statsBottom - 6
     local modelWidth = max(min(modelHeight,floor(self:GetWidth()+0.5)),C.PET_CARD_MIN_MODEL_WIDTH)
 
@@ -568,20 +510,19 @@ function rematch.petCard.Content.Front.Stats:UpdateModel()
     elseif petInfo.petID~=self.petID or petInfo.displayID~=self.displayID or type(self.displayID)=="string" then
         self.petID = petInfo.petID
         self.displayID = petInfo.displayID
-        if petInfo.speciesID then -- if this is an actual pet, use PetModel
+        if petInfo.speciesID then 
             self.PetModel:SetSize(modelWidth,modelHeight)
             local modelSceneID = C_PetJournal.GetPetModelSceneInfoBySpeciesID(petInfo.speciesID)
             self.PetModel:TransitionToModelSceneID(modelSceneID,CAMERA_TRANSITION_TYPE_IMMEDIATE,CAMERA_MODIFICATION_TYPE_MAINTAIN,false)
             local actor = self.PetModel:GetActorByTag("unwrapped")
             if actor then
                 actor:SetModelByCreatureDisplayID(petInfo.displayID)
-                --actor:SetAnimationBlendOperation(LE_MODEL_BLEND_OPERATION_NONE)
                 actor:SetAnimation(0,-1)
             end
             self.AltModel:Hide()
             self.PetModel:Show()
             self.PetModel:PrepareForFanfare(petInfo.needsFanfare)
-        elseif type(petInfo.displayID)=="string" then -- this is a named m2 model, use AltModel instead
+        elseif type(petInfo.displayID)=="string" then 
             self.AltModel:SetSize(modelWidth,modelHeight)
             self.AltModel:SetModel(petInfo.displayID)
             self.AltModel:SetCamDistanceScale(0.45)
@@ -592,11 +533,10 @@ function rematch.petCard.Content.Front.Stats:UpdateModel()
     end
 end
 
--- bottom back of the card with pet type name, racial ability and damage taken
 function rematch.petCard.Content.Back.Racial:Update()
     local petInfo = rematch.petInfo:Fetch(rematch.petCard.petID)
     if not petInfo.petType or petInfo.isSpecialType then
-        return 0 -- no info about petTypes that don't exist or aren't an actual pet
+        return 0 
     end
 
     self.TypeName:SetText(petInfo.petTypeName)
@@ -605,7 +545,6 @@ function rematch.petCard.Content.Back.Racial:Update()
     self.StrongType:SetTexture("Interface\\PetBattles\\PetIcon-"..PET_TYPE_SUFFIX[C.HINTS_DEFENSE[petInfo.petType][1]])
     self.WeakType:SetTexture("Interface\\PetBattles\\PetIcon-"..PET_TYPE_SUFFIX[C.HINTS_DEFENSE[petInfo.petType][2]])
 
-    -- some elements hidden when pet card minimized
     local notMinimized = not settings.PetCardMinimized
     self.TypeName:SetShown(notMinimized)
     self.TypeIcon:SetShown(notMinimized)
@@ -615,7 +554,6 @@ function rematch.petCard.Content.Back.Racial:Update()
 
     self.Back:SetDesaturated(not petInfo.isOwned)
 
-    -- set height based on whether minimized and height of racial text
     local height
     if settings.PetCardMinimized then
         height = floor(C.PET_CARD_RACIAL_MINIMIZED_HEIGHT+0.5)
@@ -631,23 +569,21 @@ end
 function rematch.petCard.Content.Back.Source:Update()
     local petInfo = rematch.petInfo:Fetch(rematch.petCard.petID)
     local sourceText = petInfo.sourceText
-    -- shrink font if source text is very long (some pets like spiders list nearly every zone in the game!)
     local sourceLength = (sourceText or ""):len()
     if sourceLength>0 then
         sourceText = sourceText:gsub("\124n$","")
-        if settings.PetCardMinimized then -- if minimized, strip out newlines if minimized
+        if settings.PetCardMinimized then 
             sourceText = sourceText:gsub("\124n"," ")
         end
     end
     if sourceLength>300 or settings.PetCardMinimized then
         self.Text:SetFontObject("GameFontHighlightSmall")
-        if sourceLength>500 then -- if text is really really long, cut it short
+        if sourceLength>500 then 
             sourceText = sourceText:sub(1,500).."..."
         end
     else
         self.Text:SetFontObject("GameFontHighlight")
     end
-    -- append expansion to the source (unless Show Expansion On Front is checked or there's no expansion)
     if not settings.PetCardShowExpansionStat and petInfo.expansionName then
         local padchar = settings.PetCardMinimized and " " or "\n"
         sourceText = sourceText..padchar.."\124cffffd200Expansion: "..rematch.utils:GetFormattedExpansionName(petInfo.expansionID)
@@ -664,7 +600,6 @@ function rematch.petCard.Content.Back.Source:Update()
     rematch.petCard.heights.source = height
 end
 
--- updates the middle back section of the card, flavor text about the pet
 function rematch.petCard.Content.Back.Lore:Update()
     local petInfo = rematch.petInfo:Fetch(rematch.petCard.petID)
     local loreText = petInfo.loreText
@@ -677,7 +612,7 @@ function rematch.petCard.Content.Back.Lore:Update()
         self.Back:SetVertexColor(0.25,0.25,0.25)
     end
     local height = floor(((loreText and loreText:len()>0) and self.Text:GetStringHeight()+C.PET_CARD_STAT_TOP_MARGIN*2 or 0)+0.5)
-    for _,doodad in pairs(self.CornerDoodads) do -- hide little bracket things if lore section too small
+    for _,doodad in pairs(self.CornerDoodads) do 
         doodad:SetShown(height>20)
         doodad:SetDesaturated(not petInfo.isOwned)
     end
@@ -685,9 +620,7 @@ function rematch.petCard.Content.Back.Lore:Update()
     rematch.petCard.heights.lore = height
 end
 
---[[ pet card supporting functions ]]
 
--- resets all changable heights of pet card sections
 function rematch.petCard:ResetHeights()
     self.heights.top = 0
     self.heights.source = 0
@@ -698,17 +631,15 @@ function rematch.petCard:ResetHeights()
     self.heights.statsBottom = 0
 end
 
--- returns true if the modifier key assigned to the flip key is down; or if key is given then whether that was a modifier key.
--- (MODIFIER_STATE_CHANGED will flip a card based on the flip key going up or down)
 function rematch.petCard:IsFlipKeyUsed(key)
     local flipKey = settings.PetCardFlipKey
 
-    if not key then -- if no key given, then check if a modifier key is down
+    if not key then 
         key = (IsAltKeyDown() and "ALT") or (IsShiftKeyDown() and "SHIFT") or (IsControlKeyDown() and "CTRL")
     end
 
     if flipKey=="None" then
-        return false -- if flipkey is "None", don't bother
+        return false 
     elseif flipKey=="Alt" then
         return key=="LALT" or key=="RALT" or key=="ALT"
     elseif flipKey=="Shift" then
@@ -718,13 +649,11 @@ function rematch.petCard:IsFlipKeyUsed(key)
     end
 end
 
--- used by card manager, return true if the subject is a petID that has a card
 function rematch.petCard:ShouldShow(subject)
     local petInfo = rematch.petInfo:Fetch(subject)
     return petInfo.idType~="empty" and petInfo.idType~="unknown" and type(petInfo.name)=="string"
 end
 
--- returns a formatted list of possible breeds, or nil if not applicable
 function rematch.petCard:GetPossibleBreedList(petInfo)
     if petInfo and petInfo.isObtainable and petInfo.canBattle and rematch.breedInfo:GetBreedSource() then
         local list
@@ -737,13 +666,12 @@ function rematch.petCard:GetPossibleBreedList(petInfo)
     end
 end
 
--- returns a formatted Collected (0/3) along with the list of pets collected (rarity/level/breed)
-local collectedPets = {} -- reused table of collected pets
+local collectedPets = {} 
 function rematch.petCard:GetCollectedList(petInfo)
     if petInfo and petInfo.count and petInfo.isObtainable then
-        local collected = petInfo.countColor..format(ITEM_PET_KNOWN,petInfo.count,petInfo.maxCount) -- Collected (0/3) bit
+        local collected = petInfo.countColor..format(ITEM_PET_KNOWN,petInfo.count,petInfo.maxCount) 
         if not petInfo.canBattle or petInfo.count==0 then
-            return collected -- for non-battle or uncollected pets, don't list out levels and breeds, just collected count
+            return collected 
         end
         wipe(collectedPets)
         for petID in rematch.roster:AllOwnedPets() do
@@ -760,7 +688,6 @@ function rematch.petCard:GetCollectedList(petInfo)
     end
 end
 
--- releases all stat buttons from the button pool
 function rematch.petCard:ReleaseStatButtons()
     for _,button in ipairs(self.Content.Front.Stats.Buttons) do
         button.isUsed = nil
@@ -768,7 +695,6 @@ function rematch.petCard:ReleaseStatButtons()
     end
 end
 
--- creates and returns a stat button from the button pool
 function rematch.petCard:GetStatButton()
     local parent = self.Content.Front.Stats
     for _,button in ipairs(parent.Buttons) do
@@ -777,15 +703,12 @@ function rematch.petCard:GetStatButton()
             return button
         end
     end
-    -- if reached here, all existing buttons used, create a new one
     local button = CreateFrame("Button",nil,parent,"RematchPetCardStatTemplate")
     tinsert(parent.Buttons,button)
     button.isUsed = true
     return button
 end
 
--- fetches a stat button and fills its icon, text to the rematch.petCardStats[statIndex] for the petInfo
--- returns the button if fetched so the calling function can anchor it
 function rematch.petCard:CreateStatButton(button,statIndex,petInfo)
     local button = rematch.petCard:GetStatButton()
     local info = rematch.petCardStats[statIndex]
@@ -805,14 +728,13 @@ function rematch.petCard:CreateStatButton(button,statIndex,petInfo)
     button.Text:SetWidth(0)
     button.Text:SetText(rematch.utils:Evaluate(info.value,rematch.petCard,petInfo))
     local textWidth = button.Text:GetStringWidth()
-    if textWidth > 175 then -- 175 width max to text to prevent running over edge of card
+    if textWidth > 175 then 
         button.Text:SetWidth(175)
     end
     button:SetWidth(max(C.PET_CARD_STAT_WIDTH_MEDIUM,20+min(textWidth,175)+2))
     return button
 end
 
--- shows the breed table (tooltip-like frame displaying possible breeds and their stats for each breed)
 function rematch.petCard:ShowBreedTable(parent)
     local btable = rematch.petCard.Content.Front.Stats.BreedTable
 
@@ -836,7 +758,7 @@ function rematch.petCard:ShowBreedTable(parent)
 		row.Power:SetText(info[3])
 		row.Speed:SetText(info[4])
 
-        if petBreed==info[1] then -- if breed in row is same as pet card pet, then highlight it
+        if petBreed==info[1] then 
             btable.Highlight:SetPoint("TOPLEFT",row,2,0)
             btable.Highlight:SetPoint("BOTTOMRIGHT",row,-2,0)
             btable.Highlight:Show()
@@ -844,16 +766,14 @@ function rematch.petCard:ShowBreedTable(parent)
         row:Show()
     end
 
-    -- if no breeds known, display "No known breeds :("
     if #breedTable==0 then
         btable.NoBreeds:Show()
         btable:SetHeight(32+87)
-    else -- otherwise adjust height based on number of breeds listed
+    else 
         btable.NoBreeds:Hide()
         btable:SetHeight(16*#breedTable+87)
     end
 
-    -- position tooltip-like window next to the parent (breed stat button or possible breeds text)
     btable:ClearAllPoints()
     local corner,opposite = rematch.utils:GetCorner(rematch.utils:GetFrameForReference(parent),UIParent)
     btable:SetPoint(corner,parent,opposite)
@@ -865,7 +785,6 @@ function rematch.petCard:HideBreedTable()
     rematch.petCard.Content.Front.Stats.BreedTable:Hide()
 end
 
---[[ titlebar button clicks ]]
 
 function rematch.petCard.PinButton:OnClick()
     rematch.cardManager:Unpin(self:GetParent())
@@ -882,7 +801,6 @@ function rematch.petCard.MinimizeButton:OnClick()
     self:GetParent():Update()
 end
 
---[[ script handlers ]]
 
 function rematch.petCard:OnMouseDown()
     rematch.cardManager.OnMouseDown(self)
@@ -917,7 +835,6 @@ function rematch.petCard.Content.Front.Stats.PossibleBreeds:OnLeave()
     rematch.petCard:HideBreedTable()
 end
 
---[[ seach hits ]]
 
 function rematch.petCard:UpdateSearchHits()
     local petInfo = rematch.petInfo:Fetch(self.petID)
@@ -931,7 +848,6 @@ function rematch.petCard:UpdateSearchHits()
     end
 end
 
--- returns true if a search is happening and the speciesName, customName or sourceText match the search
 function rematch.petCard:IsPetNameSearchHit(petInfo)
     local pattern = rematch.filters:Get("Search","Pattern")
     if pattern then
@@ -946,7 +862,6 @@ function rematch.petCard:IsPetNameSearchHit(petInfo)
     return false
 end
 
--- returns true if a Type or Tough Vs filter is happening and the pet type is one of the results
 function rematch.petCard:IsPetTypeSearchHit(petInfo)
     if petInfo.petType and rematch.filters:Get("Types",petInfo.petType) then
         return true
@@ -956,8 +871,6 @@ function rematch.petCard:IsPetTypeSearchHit(petInfo)
     return false
 end
 
--- returns true if a search is happening and the abilityName or abilityDescription matches the search,
--- or a StrongVs or Similar filter is happening and the ability is one of the results
 function rematch.petCard:IsAbilitySearchHit(petInfo,abilityID)
     if not abilityID then
         return false
@@ -979,7 +892,6 @@ function rematch.petCard:IsAbilitySearchHit(petInfo,abilityID)
     return false
 end
 
--- returns the teamID,ability1,ability,ability3 for the pet the pet card is anchored to, if any
 function rematch.petCard:GetTeamInfo()
     if self:IsVisible() then
         local relativeTo = rematch.cardManager:GetRelativeTo(rematch.petCard)
@@ -988,26 +900,21 @@ function rematch.petCard:GetTeamInfo()
         if team then
             for i=1,3 do
                 if team.pets[i]==self.petID then
-                    -- found pet in team, return teamID and abilities used for this pet
-                    --local ability1,ability2,ability3 = rematch.petTags:GetAbilities(team.tags[i])
-                    return teamID,rematch.petTags:GetAbilities(team.tags[i]) -- returns teamID,ability1,ability2,ability3
+                    return teamID,rematch.petTags:GetAbilities(team.tags[i]) 
                 end
             end
-            -- if reached here, didn't find the pet, just return teamID
             return teamID
         end
     end
 end
 
--- hook of the function that calls SetItemRef to show the FloatingBattlePetTooltip
--- note the dot notation! (SetItemRef doesn't pass a parent frame)
 function rematch.petCard.SetItemRef(link,text,button)
     if settings.PetCardForLinks and not IsModifiedClick("CHATLINK") and link:match("battlepet:%d+:%d+:%d+:%d+:%d+:%d+:.+") then
 		FloatingBattlePetTooltip:Hide()
-        local petID = link:match("(BattlePet-%d-[^:]+)") -- pull out petID from link if there is one
+        local petID = link:match("(BattlePet-%d-[^:]+)") 
         local petInfo = rematch.petInfo:Fetch(petID)
         if petInfo.isOwned then
-            link = petID -- the linked pet is owned, show the card for owned pet rather than link
+            link = petID 
         end
         if not rematch.petCard:IsVisible() or rematch.petCard.petID~=link then
             rematch.cardManager:SetItemRefMode(rematch.petCard)

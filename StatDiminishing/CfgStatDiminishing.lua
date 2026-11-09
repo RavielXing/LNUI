@@ -11,8 +11,6 @@ U1RegisterAddon("StatDiminishing", {
         if StatDiminishing_SetEnabled then StatDiminishing_SetEnabled(enable) end
     end,
 
-    -- 不带var的数组项按163UI约定文件就是按钮(CfgExample)
-    -- 插件自己的面板功能是全的, 这里只给个入口, 暂时不考虑把选项嵌入面板
     {
         text = LOCALE_zhCN and "设置" or "設定",
         callback = function()

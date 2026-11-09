@@ -71,7 +71,6 @@ L["Width"] = "Width"
 
 L = AL:NewLocale(AppName, "zhCN")
 if L then
---L["Anchor to Mouse"] = "锚点定位到鼠标"
 L["Auto hide"] = "自动隐藏"
 L["Background Color"] = "背景颜色"
 L["Background Options"] = "背景选项"
@@ -141,7 +140,6 @@ end
 
 L = AL:NewLocale(AppName, "zhTW")
 if L then
---L["Anchor to Mouse"] = "跟隨滑鼠移動"
 L["Auto hide"] = "自動隱藏"
 L["Background Color"] = "背景顏色"
 L["Background Options"] = "背景選項"

@@ -1,4 +1,3 @@
----@class AbstractFramework
 local AF = select(2, ...)
 local L = AF.L
 
@@ -21,14 +20,8 @@ local DEFAULT_SETTINGS = {
 
 local notificationPool, confirmPool, progressPool
 
----------------------------------------------------------------------
--- creation
----------------------------------------------------------------------
 local function CreateParent()
-    -- parent
     parent = CreateFrame("Frame", "AFPopupParent", AF.UIParent)
-    -- parent:SetBackdrop({edgeFile=AF.GetPlainTexture(), edgeSize=AF.GetOnePixelForRegion(parent)})
-    -- parent:SetBackdropBorderColor(AF.GetColorRGB("black"))
     AF.SetSize(parent, DEFAULT_WIDTH, 60)
     AF.SetPoint(parent, "BOTTOMLEFT", 0, 420)
     parent:SetFrameStrata("DIALOG")
@@ -42,9 +35,6 @@ local function CreateParent()
     AF.AddToPixelUpdater_Auto(parent)
 end
 
----------------------------------------------------------------------
--- show
----------------------------------------------------------------------
 local function ShowPopups(stopMoving, reparent)
     if not parent then return end
 
@@ -58,12 +48,10 @@ local function ShowPopups(stopMoving, reparent)
             p:StopMoving()
         end
 
-        -- show
         if i <= MAX_POPUPS and not popups[i]:IsShown() then
             popups[i]:FadeIn()
         end
 
-        -- set point
         local point, relativePoint, offset
         if parent.orientation == "bottom_to_top" then
             point, relativePoint = "BOTTOMLEFT", "TOPLEFT"
@@ -82,9 +70,6 @@ local function ShowPopups(stopMoving, reparent)
     end
 end
 
----------------------------------------------------------------------
--- hiding handler
----------------------------------------------------------------------
 local hidingQueue = {}
 
 local hidingHandler = CreateFrame("Frame")
@@ -109,7 +94,7 @@ local function HandleNext()
 end
 
 local function AddToHidingQueue(p)
-    if p.isInQueue then return end --! prevent Click and Timeout at the same time
+    if p.isInQueue then return end 
     p.isInQueue = true
     tinsert(hidingQueue, p)
     hidingHandler:Show()
@@ -122,28 +107,22 @@ local function WipeHidingQueue()
     wipe(hidingQueue)
 end
 
----------------------------------------------------------------------
--- OnShow, OnHide
----------------------------------------------------------------------
 local function OnPopupShow(p)
-    -- update text
     RunNextFrame(function()
         p.text:SetText(p.msg)
     end)
 
-    -- play sound
     if p.sound then
         PlaySoundFile(p.sound, "Master")
     else
         AF.PlaySound("pop")
     end
 
-    -- icon
     if p.icon then
         p.iconTex:SetTexture(strgsub(p.icon, "^!", ""))
 
         if type(p.icon) == "number" then
-            AF.ApplyDefaultTexCoord(p.iconTex) -- for blizzard item/spell icons
+            AF.ApplyDefaultTexCoord(p.iconTex) 
         else
             AF.ClearTexCoord(p.iconTex)
         end
@@ -161,25 +140,19 @@ local function OnPopupShow(p)
 end
 
 local function OnPopupHide(p)
-    -- update index
     for i = p.index + 1, #popups do
         popups[i].index = popups[i].index - 1
     end
     tremove(popups, p.index)
 
     if #popups == 0 then
-        --! all popups hide
-        -- the last popup won't move
         WipeHidingQueue()
     else
-        -- play move animation
         local hooked
         for i = p.index, MAX_POPUPS do
             if not popups[i] then break end
 
-            -- only hook ONE popup
             if not hooked then
-                -- refresh
                 hooked = true
                 popups[i]:SetOnMoveFinished(HandleNext)
             else
@@ -199,9 +172,6 @@ local function OnPopupHide(p)
     p.sound = nil
 end
 
----------------------------------------------------------------------
--- animation
----------------------------------------------------------------------
 local function CreateAnimation(p)
     AF.CreateFadeInOutAnimation(p)
 
@@ -232,9 +202,6 @@ local function CreateAnimation(p)
     end
 end
 
----------------------------------------------------------------------
--- icon
----------------------------------------------------------------------
 local function CreateIcon(p)
     local iconTex = AF.CreateTexture(p, nil, nil, "OVERLAY")
     p.iconTex = iconTex
@@ -248,9 +215,6 @@ local function CreateIcon(p)
     AF.SetOnePixelOutside(iconBGTex, iconTex)
 end
 
----------------------------------------------------------------------
--- notificationPool
----------------------------------------------------------------------
 local npCreationFn = function()
     local p = AF.CreateBorderedFrame(parent)
     p:Hide()
@@ -260,7 +224,6 @@ local npCreationFn = function()
     CreateAnimation(p)
     p:EnableMouse(true)
 
-    -- text ---------------------------------------------------------
     local text = AF.CreateFontString(p)
     p.text = text
     p._textLeftX = 7
@@ -269,10 +232,8 @@ local npCreationFn = function()
     text:SetWordWrap(true)
     text:SetSpacing(3)
 
-    -- icon ---------------------------------------------------------
     CreateIcon(p)
 
-    -- timerBar -----------------------------------------------------
     local timerBar = CreateFrame("StatusBar", nil, p)
     p.timerBar = timerBar
     timerBar:SetStatusBarTexture(AF.GetPlainTexture())
@@ -281,7 +242,6 @@ local npCreationFn = function()
     AF.SetPoint(timerBar, "BOTTOMRIGHT", -1, 1)
     AF.SetHeight(timerBar, 1)
 
-    -- OnMouseUp ----------------------------------------------------
     p:SetOnMouseUp(function(_, button)
         if button == "LeftButton" then
             if p.onClick then p:onClick(button, unpack(p.onClickArgs)) end
@@ -294,29 +254,22 @@ local npCreationFn = function()
         AddToHidingQueue(p)
     end)
 
-    -- OnHide -------------------------------------------------------
     p:SetOnHide(function()
         OnPopupHide(p)
-        -- release
         notificationPool:Release(p)
     end)
 
-    -- OnUpdate -----------------------------------------------------
     p:SetOnUpdate(function()
-        -- update height
         p:SetHeight(ceil(p.text:GetHeight()) + 30)
     end)
 
-    -- SetTimeout ---------------------------------------------------
     function p:SetTimeout(timeout)
         p:SetOnShow(function()
             OnPopupShow(p)
-            -- timer bar
             p.timer = C_Timer.NewTimer(timeout, function()
                 p.timer = nil
                 AddToHidingQueue(p)
             end)
-            -- timerBar:SetReverseFill(settings["alignment"]=="RIGHT")
             timerBar:SetMinMaxValues(0, timeout)
             timerBar:SetValue(timeout)
             timerBar:SetScript("OnUpdate", function(self, elapsed)
@@ -338,9 +291,6 @@ local npCreationFn = function()
 end
 notificationPool = CreateObjectPool(npCreationFn)
 
----------------------------------------------------------------------
--- confirmPool
----------------------------------------------------------------------
 local cpCreationFn = function()
     local p = AF.CreateBorderedFrame(parent)
     p:Hide()
@@ -350,7 +300,6 @@ local cpCreationFn = function()
     CreateAnimation(p)
     p:EnableMouse(true)
 
-    -- text ---------------------------------------------------------
     local text = AF.CreateFontString(p)
     p.text = text
     p._textLeftX = 7
@@ -359,29 +308,21 @@ local cpCreationFn = function()
     text:SetWordWrap(true)
     text:SetSpacing(3)
 
-    -- icon ---------------------------------------------------------
     CreateIcon(p)
 
-    -- button -------------------------------------------------------
-    -- local no = AF.CreateButton(p, nil, "red", 30, 15)
     local no = AF.CreateIconButton(p, AF.GetIcon("Fluent_Color_No"), 16, 16, 1, "gray", "white")
     p.no = no
     AF.SetPoint(no, "BOTTOMRIGHT")
-    -- no:SetTexture(AF.GetIcon("Close"), {13, 13})
     no:SetOnClick(function()
         if p.onCancel then p.onCancel() end
-        -- AF.Disable(p.yes, p.no)
         AddToHidingQueue(p)
     end)
 
-    -- local yes = AF.CreateButton(p, nil, "green", 30, 15)
     local yes = AF.CreateIconButton(p, AF.GetIcon("Fluent_Color_Yes"), 16, 16, 1, "gray", "white")
     p.yes = yes
     AF.SetPoint(yes, "BOTTOMRIGHT", no, "BOTTOMLEFT", -2, 0)
-    -- yes:SetTexture(AF.GetIcon("Tick"), {16, 16})
     yes:SetOnClick(function()
         if p.onConfirm then p.onConfirm() end
-        -- AF.Disable(p.yes, p.no)
         AddToHidingQueue(p)
     end)
 
@@ -393,10 +334,8 @@ local cpCreationFn = function()
         AddToHidingQueue(p)
     end)
 
-    -- OnShow -------------------------------------------------------
     p:SetOnShow(function()
         OnPopupShow(p)
-        -- AF.Enable(yes, no)
         if p.onCancel == false then
             p.yes:Hide()
             p.no:Hide()
@@ -408,20 +347,15 @@ local cpCreationFn = function()
         end
     end)
 
-    -- OnHide -------------------------------------------------------
     p:SetOnHide(function()
         OnPopupHide(p)
-        -- release
         confirmPool:Release(p)
     end)
 
-    -- OnUpdate -----------------------------------------------------
     p:SetOnUpdate(function()
-        -- update height
         p:SetHeight(ceil(p.text:GetHeight()) + 35)
     end)
 
-    -- OnClick ------------------------------------------------------
     p:SetOnMouseUp(function(_, button)
         if button == "LeftButton" and p.onClick then p:onClick(button, unpack(p.onClickArgs)) end
     end)
@@ -431,9 +365,6 @@ local cpCreationFn = function()
 end
 confirmPool = CreateObjectPool(cpCreationFn)
 
----------------------------------------------------------------------
--- progressPool
----------------------------------------------------------------------
 local ppCreationFn = function()
     local p = AF.CreateBorderedFrame(parent)
     p:Hide()
@@ -443,7 +374,6 @@ local ppCreationFn = function()
     CreateAnimation(p)
     p:EnableMouse(true)
 
-    -- text ---------------------------------------------------------
     local text = AF.CreateFontString(p)
     p.text = text
     p._textLeftX = 7
@@ -452,10 +382,8 @@ local ppCreationFn = function()
     text:SetWordWrap(true)
     text:SetSpacing(3)
 
-    -- icon ---------------------------------------------------------
     CreateIcon(p)
 
-    -- progressBar --------------------------------------------------
     local bar = AF.CreateBlizzardStatusBar(p, nil, nil, 5, 5, "accent", nil, "percentage")
     p.bar = bar
     AF.SetPoint(bar, "BOTTOMLEFT")
@@ -476,10 +404,8 @@ local ppCreationFn = function()
         end
     end
 
-    -- OnShow -------------------------------------------------------
     p:SetOnShow(function()
         OnPopupShow(p)
-        -- check if is done
         if bar:GetValue() >= bar.maxValue then
             C_Timer.After(DEFAULT_PROGRESS_TIMEOUT, function()
                 AddToHidingQueue(p)
@@ -487,20 +413,15 @@ local ppCreationFn = function()
         end
     end)
 
-    -- OnHide -------------------------------------------------------
     p:SetOnHide(function()
         OnPopupHide(p)
-        -- release
         progressPool:Release(p)
     end)
 
-    -- OnUpdate -----------------------------------------------------
     p:SetOnUpdate(function()
-        -- update height
         p:SetHeight(ceil(p.text:GetHeight()) + 30)
     end)
 
-    -- OnClick ------------------------------------------------------
     p:SetOnMouseUp(function(_, button)
         if button == "LeftButton" and p.onClick then p:onClick(button, unpack(p.onClickArgs)) end
     end)
@@ -509,23 +430,11 @@ local ppCreationFn = function()
 end
 progressPool = CreateObjectPool(ppCreationFn)
 
----------------------------------------------------------------------
--- notification popup
----------------------------------------------------------------------
----@param text string
----@param timeout? number default 10 seconds
----@param icon? string|number if starts with "!", will show a transparent icon bg instead of black
----@param sound? string
----@param width? number default 220
----@param justify? string default "CENTER"
----@param onClick? fun(popup:AF_BorderedFrame, button:string, ...:any)
----@param ... any arguments to pass to the onClick function
 function AF.ShowNotificationPopup(text, timeout, icon, sound, width, justify, onClick, ...)
     local p = notificationPool:Acquire()
     AF.SetWidth(p, width or DEFAULT_WIDTH)
     p:SetTimeout(timeout or DEFAULT_NOTIFICATION_TIMEOUT)
     p.text:SetJustifyH(justify or "CENTER")
-    -- AF.ApplyDefaultBackdropWithColors(p, color, borderColor)
 
     p.msg = text
     p.icon = icon
@@ -538,18 +447,6 @@ function AF.ShowNotificationPopup(text, timeout, icon, sound, width, justify, on
     ShowPopups(true)
 end
 
----------------------------------------------------------------------
--- confirm popup
----------------------------------------------------------------------
----@param text string
----@param onConfirm? function
----@param onCancel? function|false if false, the popup will show single ok button instead of yes/no
----@param icon? string|number if starts with "!", will show a transparent icon bg instead of black
----@param sound? string
----@param width? number default 220
----@param justify? string default "CENTER"
----@param onClick? fun(popup:AF_BorderedFrame, button:string, ...:any)
----@param ... any arguments to pass to the onClick function
 function AF.ShowConfirmPopup(text, onConfirm, onCancel, icon, sound, width, justify, onClick, ...)
     local p = confirmPool:Acquire()
     AF.SetWidth(p, width or DEFAULT_WIDTH)
@@ -568,17 +465,6 @@ function AF.ShowConfirmPopup(text, onConfirm, onCancel, icon, sound, width, just
     ShowPopups(true)
 end
 
----------------------------------------------------------------------
--- progress popup
----------------------------------------------------------------------
----@param text string
----@param maxValue number
----@param icon? string|number if starts with "!", will show a transparent icon bg instead of black
----@param sound? string
----@param width? number default 220
----@param justify? string default "CENTER"
----@param onClick? fun(popup:AF_BorderedFrame, button:string, ...:any)
----@param ... any arguments to pass to the onClick function
 function AF.ShowProgressPopup(text, maxValue, icon, sound, width, justify, onClick, ...)
     local p = progressPool:Acquire()
     AF.SetWidth(p, width or DEFAULT_WIDTH)
@@ -599,11 +485,6 @@ function AF.ShowProgressPopup(text, maxValue, icon, sound, width, justify, onCli
     return p.callback
 end
 
----------------------------------------------------------------------
--- setup
----------------------------------------------------------------------
----@private
----@param config table {position = {anchor, x, y}, orientation = "bottom_to_top"|"top_to_bottom"}
 function AF.SetupPopups(config)
     if not parent then
         CreateParent()

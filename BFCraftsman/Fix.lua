@@ -1,4 +1,3 @@
---反注册LibSharedMedia字体
 local LSM = LibStub("LibSharedMedia-3.0", true)
 if LSM then
    LSM.MediaTable.font.Emblem = nil

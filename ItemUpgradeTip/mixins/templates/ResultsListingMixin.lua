@@ -1,13 +1,3 @@
----@class ItemUpgradeTipResultsListingMixin: Frame
----@field OnLoad fun()
----@field OnShow fun()
----@field HeaderContainer Frame
----@field ScrollArea IUTScrollAreaFrame
----@field isInitialized boolean
----@field dataProvider ItemUpgradeTipDisplayDataProviderMixin
----@field columnSpecification table
----@field tableBuilder TableBuilderMixin
----@field savedScrollPosition number?
 ItemUpgradeTipResultsListingMixin = {}
 
 function ItemUpgradeTipResultsListingMixin:Init(dataProvider)
@@ -23,10 +13,7 @@ function ItemUpgradeTipResultsListingMixin:Init(dataProvider)
 
     ScrollUtil.InitScrollBoxListWithScrollBar(self.ScrollArea.ScrollBox, self.ScrollArea.ScrollBar, view)
 
-    -- Create an instance of table builder - note that the ScrollFrame we reference
-    -- mixes a TableBuilder implementation in
     self.tableBuilder = CreateTableBuilder()
-    -- Set the frame that will be used for header columns for this tableBuilder
     self.tableBuilder:SetHeaderContainer(self.HeaderContainer)
 
     self:InitializeTable()

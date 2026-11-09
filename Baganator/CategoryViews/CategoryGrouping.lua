@@ -1,4 +1,3 @@
----@class addonTableBaganator
 local addonTable = select(2, ...)
 
 if not Syndicator then
@@ -71,220 +70,200 @@ do
   groupings["type"] = {}
 
   local subTypes = {
-    -- Consumables (0)
-    0, 0, -- Explosives and Devices
-    0, 1, -- Potions
-    0, 2, -- Elxirs
-    0, 3, -- Flasks & Phials
-    0, 4, -- Scrolls (Obsolete)
-    0, 5, -- Food & Drink
-    0, 6, -- Item Enhancements (Obsolete)
-    0, 7, -- Bandage
-    0, 9, -- Vantus Runes
-    0, 11, -- Combat Curio
-    0, 10, -- Utility Curio
-    0, 8, -- Other
+    0, 0,
+    0, 1,
+    0, 2,
+    0, 3,
+    0, 4,
+    0, 5,
+    0, 6,
+    0, 7,
+    0, 9,
+    0, 11,
+    0, 10,
+    0, 8,
 
-    -- Key (13)
-    13, 0, -- Key
-    13, 1, -- Lockpick
+    13, 0,
+    13, 1,
 
-    -- Quest (12)
-    12, 0, -- Quest
+    12, 0,
 
-    -- Containers (1)
-    1, 0, -- Bag
-    1, 11, -- Reagent Bag
-    1, 1, -- Soul Bag	Classic
-    1, 4, -- Engineering Bag
-    1, 6, -- Mining Bag
-    1, 7, -- Leatherworking Bag
-    1, 3, -- Enchanting Bag
-    1, 5, -- Gem Bag
-    1, 2, -- Herb Bag
-    1, 8, -- Inscription Bag
-    1, 10, -- Cooking Bag
-    1, 9, -- Tackle Box
+    1, 0,
+    1, 11,
+    1, 1,
+    1, 4,
+    1, 6,
+    1, 7,
+    1, 3,
+    1, 5,
+    1, 2,
+    1, 8,
+    1, 10,
+    1, 9,
 
-    -- Weapon (2)
-    2, 0, -- One-Handed Axes
-    2, 4, -- One-Handed Maces
-    2, 7, -- One-Handed Swords
-    2, 9, -- Warglaives
-    2, 15, -- Daggers
-    2, 13, -- Fist Weapons
-    2, 11, -- Bear Claws
-    2, 12, -- Cat Claws
-    2, 19, -- Wands
-    2, 1, -- Two-Handed Axes
-    2, 5, -- Two-Handed Maces
-    2, 8, -- Two-Handed Swords
-    2, 6, -- Polearms
-    2, 10, -- Staves
-    2, 2, -- Bows
-    2, 18, -- Crossbows
-    2, 3, -- Guns
-    2, 16, -- Thrown
-    2, 20, -- Fishing Poles
+    2, 0,
+    2, 4,
+    2, 7,
+    2, 9,
+    2, 15,
+    2, 13,
+    2, 11,
+    2, 12,
+    2, 19,
+    2, 1,
+    2, 5,
+    2, 8,
+    2, 6,
+    2, 10,
+    2, 2,
+    2, 18,
+    2, 3,
+    2, 16,
+    2, 20,
 
-    -- Armor (4)
-    4, 1, -- Cloth
-    4, 2, -- Leather
-    4, 3, -- Mail
-    4, 4, -- Plate
-    4, 6, -- Shield
-    4, 7, -- Libram
-    4, 8, -- Idol
-    4, 9, -- Totem
-    4, 10, -- Sigil
-    4, 11, -- Relic
-    4, 5, -- Cosmetic
-    4, 0, -- Generic
+    4, 1,
+    4, 2,
+    4, 3,
+    4, 4,
+    4, 6,
+    4, 7,
+    4, 8,
+    4, 9,
+    4, 10,
+    4, 11,
+    4, 5,
+    4, 0,
 
-    -- Quiver (11)
-    11, 0, -- Quiver (Obsolete)
-    11, 1, -- Bolt (Obsolete)
-    11, 2, -- Quiver
-    11, 3, -- Ammo Pounch
+    11, 0,
+    11, 1,
+    11, 2,
+    11, 3,
 
-    -- Projectile (6)
-    6, 0, -- Wand (Obsolete)
-    6, 1, -- Bolt (Obsolete)
-    6, 2, -- Arrow (Obsolete)
-    6, 3, -- Bullet (Obsolete)
-    6, 4, -- Thrown (Obsolete)
+    6, 0,
+    6, 1,
+    6, 2,
+    6, 3,
+    6, 4,
 
-    -- Gems (3)
-    3, 11, -- Artifact Relic
-    3, 0, -- Intellect
-    3, 1, -- Agility
-    3, 2, -- Strength
-    3, 3, -- Stamina
-    3, 4, -- Spirit
-    3, 5, -- Critical Strike
-    3, 6, -- Mastery
-    3, 7, -- Haste
-    3, 8, -- Versatility
-    3, 9, -- Other
-    3, 10, -- Multiple Stats
+    3, 11,
+    3, 0,
+    3, 1,
+    3, 2,
+    3, 3,
+    3, 4,
+    3, 5,
+    3, 6,
+    3, 7,
+    3, 8,
+    3, 9,
+    3, 10,
 
-    -- Permanent (14)
-    14, 0, -- Permanent (Obsolete)
+    14, 0,
 
-    -- Item Enhancement (8)
-    8, 0, -- Head
-    8, 1, -- Neck
-    8, 2, -- Shoulder
-    8, 3, -- Cloak
-    8, 4, -- Chest
-    8, 5, -- Wrist
-    8, 6, -- Hands
-    8, 7, -- Waist
-    8, 8, -- Legs
-    8, 9, -- Feet
-    8, 10, -- Finger
-    8, 11, -- Weapon
-    8, 12, -- Two-Handed Weapon
-    8, 13, -- Shield/Off-hand
-    8, 14, -- Misc
+    8, 0,
+    8, 1,
+    8, 2,
+    8, 3,
+    8, 4,
+    8, 5,
+    8, 6,
+    8, 7,
+    8, 8,
+    8, 9,
+    8, 10,
+    8, 11,
+    8, 12,
+    8, 13,
+    8, 14,
 
-    -- Tradeskill (7)
-    7, 19, -- Finishing Reagents
-    7, 18, -- Optional Reagents
-    7, 17, -- Explosives and Devices (Obsolete)
-    7, 2, -- Explosives (Obsolete)
-    7, 3, -- Devices (Obsolete)
-    7, 13, -- Materials (Obsolete)
-    7, 1, -- Parts
-    7, 7, -- Metal & Stone
-    7, 6, -- Leather
-    7, 5, -- Cloth
-    7, 12, -- Enchanting
-    7, 10, -- Elemental
-    7, 4, -- Jewelcrafting
-    7, 16, -- Inscription
-    7, 9, -- Herb
-    7, 8, -- Cooking
-    7, 14, -- Item Enhancement (Obsolete)
-    7, 15, -- Weapon Enhancement (Obsolete)
-    7, 0, -- Trade Goods (Obsolete)
-    7, 11, -- Other
+    7, 19,
+    7, 18,
+    7, 17,
+    7, 2,
+    7, 3,
+    7, 13,
+    7, 1,
+    7, 7,
+    7, 6,
+    7, 5,
+    7, 12,
+    7, 10,
+    7, 4,
+    7, 16,
+    7, 9,
+    7, 8,
+    7, 14,
+    7, 15,
+    7, 0,
+    7, 11,
 
-    -- Recipe (9)
-    9, 3, -- Engineering
-    9, 4, -- Blacksmithing
-    9, 1, -- Leatherworking
-    9, 2, -- Tailoring
-    9, 8, -- Enchanting
-    9, 10, -- Jewelcrafting
-    9, 6, -- Alchemy
-    9, 11, -- Inscription
-    9, 5, -- Cooking
-    9, 9, -- Fishing
-    9, 7, -- First Aid
-    9, 0, -- Book
+    9, 3,
+    9, 4,
+    9, 1,
+    9, 2,
+    9, 8,
+    9, 10,
+    9, 6,
+    9, 11,
+    9, 5,
+    9, 9,
+    9, 7,
+    9, 0,
 
-    -- Profession (19)
-    19, 7, -- Engineering
-    19, 0, -- Blacksmithing
-    19, 1, -- Leatherworking
-    19, 6, -- Tailoring
-    19, 8, -- Enchanting
-    19, 11, -- Jewelcrafting
-    19, 2, -- Alchemy
-    19, 12, -- Inscription
-    19, 5, -- Mining
-    19, 10, -- Skinning
-    19, 3, -- Herbalism
-    19, 4, -- Cooking
-    19, 9, -- Fishing
-    19, 13, -- Archaeology
+    19, 7,
+    19, 0,
+    19, 1,
+    19, 6,
+    19, 8,
+    19, 11,
+    19, 2,
+    19, 12,
+    19, 5,
+    19, 10,
+    19, 3,
+    19, 4,
+    19, 9,
+    19, 13,
 
-    -- Reagents (5)
-    5, 0, -- Reagent
-    5, 1, -- Keystone
-    5, 2, -- Context Token
+    5, 0,
+    5, 1,
+    5, 2,
 
-    -- Glyph (16)
-    16, 1, -- Warrior
-    16, 2, -- Paladin
-    16, 3, -- Hunter
-    16, 4, -- Rogue
-    16, 5, -- Priest
-    16, 6, -- Death Knight
-    16, 7, -- Shaman
-    16, 8, -- Mage
-    16, 9, -- Warlock
-    16, 10, -- Monk
-    16, 11, -- Druid
-    16, 12, -- Demon Hunter
+    16, 1,
+    16, 2,
+    16, 3,
+    16, 4,
+    16, 5,
+    16, 6,
+    16, 7,
+    16, 8,
+    16, 9,
+    16, 10,
+    16, 11,
+    16, 12,
 
-    -- Money (10) Obsolete
-    10, 0, -- Money (Obsolete)
+    10, 0,
 
-    -- Battle Pets (17)
-    17, 0, -- Humanoid
-    17, 1, -- Dragonkin
-    17, 2, -- Flying
-    17, 3, -- Undead
-    17, 4, -- Critter
-    17, 5, -- Magical
-    17, 6, -- Elemental
-    17, 7, -- Beast
-    17, 8, -- Aquatic
-    17, 9, -- Mechanical
+    17, 0,
+    17, 1,
+    17, 2,
+    17, 3,
+    17, 4,
+    17, 5,
+    17, 6,
+    17, 7,
+    17, 8,
+    17, 9,
 
-    -- Miscellaneous (15)
-    15, 5, -- Mount
-    15, 6, -- Mount Equipment
-    15, 2, -- Companion Pets
-    15, 3, -- Holiday
-    15, 1, -- Reagent
-    15, 0, -- Junk
-    15, 4, -- Other
+    15, 5,
+    15, 6,
+    15, 2,
+    15, 3,
+    15, 1,
+    15, 0,
+    15, 4,
 
-    -- WoW Token (18)
-    18, 0, -- WoW Token
+    18, 0,
   }
   groupingsToLabels["type"] = {}
   for i = 1, #subTypes, 2 do

@@ -21,5 +21,4 @@ function Honor:IsActive()
     return IsWatchingHonorAsXP() or C_PvP.IsActiveBattlefield() or IsInActiveWorldPVP()
 end
 
--- register this as a possible progress bar mode
 Addon.dataProviders['honor'] = Honor

@@ -103,7 +103,6 @@ module.db.energyLocale = {
 }
 
 module.db.energyPerClass = {
-	--class		--for all	--for player
 	["WARRIOR"] = 	{{1,10},	{1,10}},
 	["PALADIN"] = 	{{0,10},	{0,9,10}},
 	["HUNTER"] = 	{{2,10},	{2,10}},
@@ -128,15 +127,15 @@ module.db.schoolsColors = {
 	[SCHOOL_MASK_PHYSICAL or Enum.Damageclass.MaskPhysical]	= {r=1,g=.64,b=.19},
 	[SCHOOL_MASK_HOLY or Enum.Damageclass.MaskHoly] 	= {r=1,g=1,b=.56},
 	[SCHOOL_MASK_FIRE or Enum.Damageclass.MaskFire] 	= {r=.92,g=.27,b=.38},
-	[SCHOOL_MASK_NATURE or Enum.Damageclass.MaskNature] 	= {r=.6,g=1,b=.4},	--r=.82,g=.98,b=.6
+	[SCHOOL_MASK_NATURE or Enum.Damageclass.MaskNature] 	= {r=.6,g=1,b=.4},	
 	[SCHOOL_MASK_FROST or Enum.Damageclass.MaskFrost] 	= {r=.29,g=.50,b=1},
 	[SCHOOL_MASK_SHADOW or Enum.Damageclass.MaskShadow] 	= {r=.72,g=.66,b=.94},
 	[SCHOOL_MASK_ARCANE or Enum.Damageclass.MaskArcane] 	= {r=.56,g=.95,b=1},
 
-	[0x1C] = {r=1,g=.3,b=1},	--Elemental
-	[0x7C] = {r=.6,g=0,b=0},	--Chromatic
-	[0x7E] = {r=1,g=0,b=0},		--Magic
-	[0x7F] = {r=.25,g=.25,b=.25},	--Chaos
+	[0x1C] = {r=1,g=.3,b=1},	
+	[0x7C] = {r=.6,g=0,b=0},	
+	[0x7E] = {r=1,g=0,b=0},		
+	[0x7F] = {r=.25,g=.25,b=.25},	
 }
 module.db.schoolsColorsGradient = {
 	[0x3] = {SCHOOL_MASK_HOLY or Enum.Damageclass.MaskHoly,SCHOOL_MASK_PHYSICAL or Enum.Damageclass.MaskPhysical},
@@ -171,10 +170,10 @@ module.db.schoolsNames = {
 	[SCHOOL_MASK_SHADOW or Enum.Damageclass.MaskShadow] 	= L.BossWatcherSchoolShadow,
 	[SCHOOL_MASK_ARCANE or Enum.Damageclass.MaskArcane] 	= L.BossWatcherSchoolArcane,
 
-	[0x1C] = L.BossWatcherSchoolElemental,	--Elemental
-	[0x7C] = L.BossWatcherSchoolChromatic,	--Chromatic
-	[0x7E] = L.BossWatcherSchoolMagic,		--Magic
-	[0x7F] = L.BossWatcherSchoolChaos,		--Chaos
+	[0x1C] = L.BossWatcherSchoolElemental,	
+	[0x7C] = L.BossWatcherSchoolChromatic,	
+	[0x7E] = L.BossWatcherSchoolMagic,		
+	[0x7F] = L.BossWatcherSchoolChaos,		
 }
 
 local ReductionAurasFunctions = {
@@ -184,55 +183,43 @@ local ReductionAurasFunctions = {
 	dampenHarmCheck = 4,
 }
 module.db.reductionAuras = {
-	--Paladin
-	--[465] = {0.8,nil,function(auraVar) return (100+auraVar)/100 end},	--Devotion Aura
-	[498] = 0.8,		--Divine Protection
-	[86659] = 0.5,		--Guardian of Ancient Kings
-	[31850] = 0.8,		--Ardent Defender
+	[498] = 0.8,		
+	[86659] = 0.5,		
+	[31850] = 0.8,		
 
-	--Priest
-	[45242] = 0.85,		--Focused Will
-	[33206] = 0.6,		--Pain Suppression
-	[81782] = 0.75,		--Power Word: Barrier
-	[47585] = 0.4,		--Dispersion
-	[194384] = 1,	--Atonement talent
+	[45242] = 0.85,		
+	[33206] = 0.6,		
+	[81782] = 0.75,		
+	[47585] = 0.4,		
+	[194384] = 1,	
 
-	--Druid
-	[22812] = {0.8,nil,function(_,auraVar) return (100+auraVar)/100 end},		--Barkskin
-	[102342] = {0.8,nil,function(auraVar) return (100+auraVar)/100 end},		--Ironbark
+	[22812] = {0.8,nil,function(_,auraVar) return (100+auraVar)/100 end},		
+	[102342] = {0.8,nil,function(auraVar) return (100+auraVar)/100 end},		
 
-	--DH
-	[212800] = {0.65,nil,function(_,_,auraVar) return (100+auraVar)/100 end},		--Blur
+	[212800] = {0.65,nil,function(_,_,auraVar) return (100+auraVar)/100 end},		
 
-	--Shaman
-	[260881] = 0.95,		--Ghost in the Mist
-	[108271] = 0.6,		--Astral Shift
+	[260881] = 0.95,		
+	[108271] = 0.6,		
 
-	--Warlock
-	[104773] = {0.6,nil,function(_,_,auraVar) return (100+auraVar)/100 end},		--Unending Resolve
+	[104773] = {0.6,nil,function(_,_,auraVar) return (100+auraVar)/100 end},		
 
-	--DK
-	[48792] = {0.7,nil,function(_,_,auraVar) return (100+auraVar)/100 end},		--Icebound Fortitude
+	[48792] = {0.7,nil,function(_,_,auraVar) return (100+auraVar)/100 end},		
 
-	--Monk
-	[122278] = 0.75,		--Dampen Harm
-	[120954] = {0.8,nil,function(_,auraVar) return (100+auraVar)/100 end},		--Fortifying Brew
+	[122278] = 0.75,		
+	[120954] = {0.8,nil,function(_,auraVar) return (100+auraVar)/100 end},		
 
-	--Warrior
-	[871] = 0.6,		--Shield Wall
-	[184364] = 0.7,		--Enraged Regeneration
+	[871] = 0.6,		
+	[184364] = 0.7,		
 
-	--Mage
-	[113862] = 0.4,		--Greater Invisibility
+	[113862] = 0.4,		
 
-	--Other
-	[303350] = 0.9,	--EP weapon
-	[296003] = {1,nil,function(_,auraVar) return (100+auraVar)/100 end},	--Essence: Unwavering Ward
+	[303350] = 0.9,	
+	[296003] = {1,nil,function(_,auraVar) return (100+auraVar)/100 end},	
 }
 module.db.reductionBySpec = {
-	[63] = {30482,	0.94,	ReductionAurasFunctions.physical,	0x4},	--Mage fire;  16% with artifact trait, 6% without
-	[104] = {16931,	0.94},			--Druid bear
-	[581] = {203513,0.9},			--Demonic Wards
+	[63] = {30482,	0.94,	ReductionAurasFunctions.physical,	0x4},	
+	[104] = {16931,	0.94},			
+	[581] = {203513,0.9},			
 }
 module.db.reductionCurrent = {}
 module.db.reductionPowerWordBarrierCaster = nil
@@ -240,32 +227,31 @@ module.db.reductionPowerWordBarrierCaster = nil
 module.db.reductionIsNotAoe = {}
 
 module.db.def_trackingDamageSpells = {
-	[209471]=1873,	--Il'gynoth: Nightmare Explosion
-	[198099]=1841,	--Ursoc: Barreling Momentum
-	[199237]=1841,	--Ursoc: Barreling Momentum > Crushing Impact
-	[211073]=1877,	--Cenarius: Desiccating Stomp
-	[210619]=1877,	--Cenarius: Destructive Nightmares
-	[206369]=1864,	--Xavius: Corruption Meteor
+	[209471]=1873,	
+	[198099]=1841,	
+	[199237]=1841,	
+	[211073]=1877,	
+	[210619]=1877,	
+	[206369]=1864,	
 
-	[228162]=1958,	--Odyn: Shield of Light
+	[228162]=1958,	
 
-	[210074]=1849,	--Crystal Scorpion: Shockwave
-	[204733]=1849,	--Crystal Scorpion: Volatile Chitin
-	[207328]=1867,	--Trillax: Cleansing Destruction
-	[206376]=1842,	--Krosus: Burning Pitch
-	[206938]=1863,	--Etraeus: Shatter
-	[210546]=1872,	--Elisande: orb
-	[206370]=1866,	--Guldan: 
+	[210074]=1849,	
+	[204733]=1849,	
+	[207328]=1867,	
+	[206376]=1842,	
+	[206938]=1863,	
+	[210546]=1872,	
+	[206370]=1866,	
 
-	[317066]=2344,	--N'Zoth the Corruptor
+	[317066]=2344,	
 
-	[326707]=2407,	--Sire Denathrius: Cleansing Pain
-	[339728]=2417,	--Stone Legion Generals: Pulverizing Meteor
-	[330712]=2398,	--Shriekwing: Bloodcurdling Shriek
-	[334948]=2412,	--The Council of Blood: Unstoppable Charge
-	[331708]=2412,	--The Council of Blood: Scarlet Letter
+	[326707]=2407,	
+	[339728]=2417,	
+	[330712]=2398,	
+	[334948]=2412,	
+	[331708]=2412,	
 
-	--[2812]=true,	--Test
 }
 
 local var_reductionAuras,var_reductionCurrent = module.db.reductionAuras,module.db.reductionCurrent
@@ -574,8 +560,6 @@ end
 local reductionAtonement = {}
 
 local function addReductionOnPull(unit,destGUID)
-	--------------> Add passive reductions
-	--- Note: this is first reduction check ever and I must don't care about any existens data
 	local unitInspectData = ExRT.A.ExCD2 and ExRT.A.ExCD2.db and ExRT.A.ExCD2.db.inspectDB and ExRT.A.ExCD2.db.inspectDB[unit]
 	local specID = unitInspectData and unitInspectData.spec or 0
 	local reductionSpec = module.db.reductionBySpec[ specID ]
@@ -601,7 +585,6 @@ local function addReductionOnPull(unit,destGUID)
 	end
 
 	if unitInspectData and unitInspectData.class == "DRUID" and specID ~= 104 then
-		--Guardian affinity
 		if (unitInspectData[3] == 2 and specID ~= 105) or (unitInspectData[3] == 3 and specID == 105) then
 			var_reductionCurrent[ destGUID ] = {
 				{
@@ -616,7 +599,6 @@ local function addReductionOnPull(unit,destGUID)
 
 
 
-	--------------> Add active reductions from current auras
 	for i=1,60 do
 		local auraData = C_UnitAuras.GetAuraDataByIndex(unit,i)
 
@@ -624,7 +606,6 @@ local function addReductionOnPull(unit,destGUID)
 			return
 		end
 
-		--------------> Add reduction
 		local reduction = var_reductionAuras[auraData.spellId]
 		if reduction then
 			local sourceGUID = nil
@@ -656,7 +637,6 @@ local function addReductionOnPull(unit,destGUID)
 						func = reductionTable[2]
 						funcAura = nil
 					end
-					--ExRT.F.dprint(format("%s > %s: %s [%d%%]",sourceName,destName,spellName,(reduction or 0)*100))
 				else
 					funcAura = nil
 				end
@@ -1001,7 +981,6 @@ end
 do
 	local segment_tmr,segment_checker = 0,-1
 	function module:timer(elapsed)
-		--------------> Graphs
 		_graphSectionTimer = _graphSectionTimer + elapsed
 		local nowTimer = _graphSectionTimer - _graphSectionTimer % 1 + 1
 		if _graphSectionTimerRounded ~= nowTimer then
@@ -1064,11 +1043,11 @@ local function GetCurrentZoneID()
 		zoneID = 1
 	elseif zoneType == 'arena' or zoneType == 'pvp' then
 		zoneID = 2
-	elseif zoneType == 'scenario' and (difficulty == 38 or difficulty == 39 or difficulty == 40 or difficulty == 45) then	--islands
+	elseif zoneType == 'scenario' and (difficulty == 38 or difficulty == 39 or difficulty == 40 or difficulty == 45) then	
 		zoneID = 4
-	elseif mapID == 2274 or mapID == 2212 or mapID == 2213 or mapID == 2275 then	--horrific vision
+	elseif mapID == 2274 or mapID == 2212 or mapID == 2213 or mapID == 2275 then	
 		zoneID = 4
-	elseif difficulty == 167 then	--torghast
+	elseif difficulty == 167 then	
 		zoneID = 4
 	end
 	return zoneID, zoneName
@@ -1284,37 +1263,18 @@ local EnvironmentalTypeToSpellID = {
 	["Fire"] = 103795,
 	["Lava"] = 119741,
 	["Slime"] = 16456,
-	-- UnkEnvDamage = 48360,
 }
 
 local DeathLogBlackList = {
-	[154420] = true, --Azshara encounter
-	[157452] = true, --Nzoth spine
+	[154420] = true, 
+	[157452] = true, 
 }
 
 local CLEUParser, CLEU
 
 function module.main.SPELL_DAMAGE(timestamp,event,hideCaster,sourceGUID,sourceName,sourceFlags,sourceFlags2,destGUID,destName,destFlags,destFlags2,val1,val2,val3,val4,val5,val6,val7,val8,val9,val10,val11,val12,val13,val14)
-	--[[
-		val1	spellID
-		val2	_
-		val3	_
-		val4	amount
-		val5	overkill
-		val6	school
-		val7	resisted
-		val8	blocked
-		val9	absorbed
-		val10	critical
-		val11	glancing
-		val12	crushing
-		val13	isOffHand
-		val14	missType
-			--Note, missType param added by myself for tracking function
-	]]
 
-	--------------> Add damage
-	local destTable = fightData_damage[destGUID]	--destTable
+	local destTable = fightData_damage[destGUID]	
 	if not destTable then
 		fightData_damage_seen[destGUID] = timestamp
 		destTable = {
@@ -1346,7 +1306,7 @@ function module.main.SPELL_DAMAGE(timestamp,event,hideCaster,sourceGUID,sourceNa
 		end
 	end
 
-	local destReaction = destTable[destFlags]	--destReaction
+	local destReaction = destTable[destFlags]	
 	if not destReaction then
 		destReaction = {
 			[sourceGUID]={
@@ -1375,7 +1335,7 @@ function module.main.SPELL_DAMAGE(timestamp,event,hideCaster,sourceGUID,sourceNa
 		end
 	end
 
-	local sourceTable = destReaction[sourceGUID]	--sourceTable
+	local sourceTable = destReaction[sourceGUID]	
 	if not sourceTable then
 		sourceTable = {
 			[event == "SPELL_PERIODIC_DAMAGE" and -val1 or val1]={
@@ -1402,7 +1362,7 @@ function module.main.SPELL_DAMAGE(timestamp,event,hideCaster,sourceGUID,sourceNa
 		end
 	end
 
-	local segmentsTable = sourceTable[event == "SPELL_PERIODIC_DAMAGE" and -val1 or val1]	--segmentsTable
+	local segmentsTable = sourceTable[event == "SPELL_PERIODIC_DAMAGE" and -val1 or val1]	
 	if not segmentsTable then
 		segmentsTable = {
 			[active_segment] = {
@@ -1427,7 +1387,7 @@ function module.main.SPELL_DAMAGE(timestamp,event,hideCaster,sourceGUID,sourceNa
 		end
 	end
 
-	local spellTable = segmentsTable[active_segment]	--spellTable
+	local spellTable = segmentsTable[active_segment]	
 	if not spellTable then
 		spellTable = {
 			amount = 0,
@@ -1469,11 +1429,8 @@ function module.main.SPELL_DAMAGE(timestamp,event,hideCaster,sourceGUID,sourceNa
 	end
 
 
-	--------------> Add death
-	--local mobID = GUIDtoID(destGUID)
-	--if not DeathLogBlackList[mobID] then
 	do
-		local destData = deathLog[destGUID]	--destData
+		local destData = deathLog[destGUID]	
 		if not destData then
 			destData = {c=0}
 			deathLog[destGUID] = destData
@@ -1510,7 +1467,6 @@ function module.main.SPELL_DAMAGE(timestamp,event,hideCaster,sourceGUID,sourceNa
 	end
 
 
-	--------------> Add reduction
 	local reductionTable = var_reductionCurrent[destGUID]
 	if reductionTable then
 		local reduction = fightData_reduction[destGUID]
@@ -1537,13 +1493,13 @@ function module.main.SPELL_DAMAGE(timestamp,event,hideCaster,sourceGUID,sourceNa
 			local isCheck = reductionSubtable.f
 			if not isCheck then
 				isCheck = true
-			elseif isCheck == 1 then --physical
+			elseif isCheck == 1 then 
 				isCheck = val6 == 1
-			elseif isCheck == 2 then --magic
+			elseif isCheck == 2 then 
 				isCheck = bit_band(val6 or 0,1) == 0
-			elseif isCheck == 3 then --feintCheck
+			elseif isCheck == 3 then 
 				isCheck = module.db.reductionIsNotAoe[val1]
-			elseif isCheck == 4 then --dampenHarmCheck
+			elseif isCheck == 4 then 
 				local unitHealthMax = UnitHealthMax(destName or "?")
 				unitHealthMax = unitHealthMax == 0 and 1400000 or unitHealthMax
 				isCheck = (amount2 / unitHealthMax) >= 0.15
@@ -1573,12 +1529,11 @@ function module.main.SPELL_DAMAGE(timestamp,event,hideCaster,sourceGUID,sourceNa
 
 
 
-	--------------> Add switch
 	local switchTable = fightData_switch[destGUID]
 	if not switchTable then
 		switchTable = {
-			[1]={},	--cast
-			[2]={},	--target
+			[1]={},	
+			[2]={},	
 			seen=timestamp,
 		}
 		fightData_switch[destGUID] = switchTable
@@ -1590,14 +1545,12 @@ function module.main.SPELL_DAMAGE(timestamp,event,hideCaster,sourceGUID,sourceNa
 
 
 
-	--------------> Add special spells [tracking]
 	if var_trackingDamageSpells[val1] then
 		fightData.tracking[#fightData.tracking + 1] = {timestamp,sourceGUID,sourceFlags2,destGUID,destFlags2,val1,val4,val5,val6,val8,val9,val10,val14,s = active_segment}
 	end
 
 
-	--------------> Other
-	if val1 == 196917 then	-- Light of the Martyr: effective healing fix
+	if val1 == 196917 then	
 		local lotmData = spellFix_LotM[sourceGUID]
 		if lotmData then
 			local damageTaken = val4 + val5 + (val9 or 0)
@@ -1616,19 +1569,6 @@ function module.main.SPELL_DAMAGE(timestamp,event,hideCaster,sourceGUID,sourceNa
 				end
 			end
 		end
-	--[[
-	elseif val1 == 186439 then	-- Shadow Mend
-		local spellTable = spellFix_SM[destGUID]
-		if spellTable then
-			local damageTaken = val4 + val5 + (val9 or 0)
-			local amount = spellTable.amount
-			if amount < damageTaken then
-				spellTable.amount = 0
-			else
-				spellTable.amount = amount - damageTaken
-			end
-		end
-	]]
 	end
 
 	if val14 then
@@ -1636,25 +1576,9 @@ function module.main.SPELL_DAMAGE(timestamp,event,hideCaster,sourceGUID,sourceNa
 	end
 end
 function module.main.SPELL_HEAL(timestamp,event,hideCaster,sourceGUID,sourceName,sourceFlags,sourceFlags2,destGUID,destName,destFlags,destFlags2,val1,val2,val3,val4,val5,val6,val7)
-	--[[
-	Note about healing:
-	amount = healing + overhealing
-	absorbed = if spell absorbed by ability (ex. DK's egg, Koragh shadow phase)
-	absorbs = if spell is absorb (ex. PW:S, HPally mastery, BloodDK mastery)
-	]]
-	--[[
-		val1	spellID
-		val2	_
-		val3	school
-		val4	amount
-		val5	overhealing
-		val6	absorbed
-		val7	critical
-	]]
-	if val6 < 0 then return end	--Fix 8.2 boss
+	if val6 < 0 then return end	
 
-	--------------> Add heal
-	local sourceTable = fightData_heal[sourceGUID]	--sourceTable
+	local sourceTable = fightData_heal[sourceGUID]	
 	if not sourceTable then
 		sourceTable = {
 			[destGUID] = {
@@ -1682,7 +1606,7 @@ function module.main.SPELL_HEAL(timestamp,event,hideCaster,sourceGUID,sourceName
 		end
 	end
 
-	local destTable = sourceTable[destGUID]		--destTable
+	local destTable = sourceTable[destGUID]		
 	if not destTable then
 		destTable = {
 			[destFlags] = {
@@ -1708,7 +1632,7 @@ function module.main.SPELL_HEAL(timestamp,event,hideCaster,sourceGUID,sourceName
 		end
 	end
 
-	local destReactTable = destTable[destFlags]	--destReactTable
+	local destReactTable = destTable[destFlags]	
 	if not destReactTable then
 		destReactTable = {
 			[event == "SPELL_PERIODIC_HEAL" and -val1 or val1] = {
@@ -1732,7 +1656,7 @@ function module.main.SPELL_HEAL(timestamp,event,hideCaster,sourceGUID,sourceName
 		end
 	end
 
-	local segmentsTable = destReactTable[event == "SPELL_PERIODIC_HEAL" and -val1 or val1]		--segmentsTable
+	local segmentsTable = destReactTable[event == "SPELL_PERIODIC_HEAL" and -val1 or val1]		
 	if not segmentsTable then
 		segmentsTable = {
 			[active_segment] = {
@@ -1790,7 +1714,6 @@ function module.main.SPELL_HEAL(timestamp,event,hideCaster,sourceGUID,sourceName
 
 
 
-	--------------> Add death
 	local destData = deathLog[destGUID]
 	if not destData then
 		destData = {c=0}
@@ -1827,20 +1750,7 @@ function module.main.SPELL_HEAL(timestamp,event,hideCaster,sourceGUID,sourceName
 	end
 
 
-	--------------> Other
-	--[[
-	if negateHealing[destGUID] then
-		spellTable.amount = spellTable.amount - val4
-		spellTable.over = spellTable.over + val4 + val6
-		spellTable.absorbed = spellTable.absorbed - val6
-		if val7 then
-			spellTable.crit = spellTable.crit - val4 - val6
-			spellTable.critcount = spellTable.critcount - 1
-			spellTable.critover = spellTable.critover - val5
-		end
-	end
-	]]
-	if val1 == 183998 then	--Light of the Martyr: effective healing fix
+	if val1 == 183998 then	
 		local lotmData = spellFix_LotM[sourceGUID]
 		if not lotmData then
 			lotmData = {}
@@ -1851,41 +1761,26 @@ function module.main.SPELL_HEAL(timestamp,event,hideCaster,sourceGUID,sourceName
 		lotmData[3] = spellTable
 		lotmData[4] = val7
 		lotmData[5] = timestamp
-	elseif val1 == 186263 then	--Shadow Mend: effective healing fix, remove damage from debuff
+	elseif val1 == 186263 then	
 		spellFix_SM[destGUID] = spellTable
-	elseif val1 == 213313 then	--Paladin: Divine intervention
+	elseif val1 == 213313 then	
 		AddNotRealDeath(destGUID,timestamp,val1)
 	end
 
 end
 function module.main.SPELL_AURA_APPLIED(timestamp,event,hideCaster,sourceGUID,sourceName,sourceFlags,sourceFlags2,destGUID,destName,destFlags,destFlags2,spellID,spellName,school,auraType)
-	if spellID == 465 then	--HPal devo is broken and can spam 2000 events / sec
+	if spellID == 465 then	
 		return
 	end
 
-	--fightData_auras[ #fightData_auras + 1 ] = {timestamp,sourceGUID,destGUID,UnitIsFriendlyByUnitFlag(sourceFlags),UnitIsFriendlyByUnitFlag(destFlags),spellID,auraType,1,1,s = active_segment}
 	fightData_auras[ #fightData_auras + 1 ] = {timestamp,sourceGUID,destGUID,bit_band(sourceFlags or 0,240) == 16,bit_band(destFlags or 0,240) == 16,spellID,auraType,1,1,s = active_segment}
 
-	--------------> Add reduction
 	local reduction = var_reductionAuras[spellID]
 	if reduction then
 		if spellID == 81782 then
 			sourceGUID = module.db.reductionPowerWordBarrierCaster or sourceGUID
 		elseif spellID == 194384 then
 			reduction = reductionAtonement[sourceGUID] or 1
-			--[[
-			if ExRT.A.Inspect then
-				local db = ExRT.A.Inspect.db.inspectDB
-				for k,v in pairs(db) do
-					if v.GUID == sourceGUID then
-						if v[7] == 1 then
-							reduction = 0.97
-						end
-						break
-					end
-				end
-			end
-			]]
 		end
 
 		local destData = var_reductionCurrent[ destGUID ]
@@ -1916,7 +1811,6 @@ function module.main.SPELL_AURA_APPLIED(timestamp,event,hideCaster,sourceGUID,so
 							func = reductionTable[2]
 							funcAura = nil
 						end
-						--ExRT.F.dprint(format("%s > %s: %s [%d%%]",sourceName,destName,spellName,(reduction or 0)*100))
 					else
 						funcAura = nil
 					end
@@ -1994,7 +1888,6 @@ function module.main.SPELL_AURA_APPLIED(timestamp,event,hideCaster,sourceGUID,so
 			f = func,
 		}
 
-		--debug_CurrentReductionToChat(destData)
 
 		if school then
 			spellsSchool[spellID] = school
@@ -2002,28 +1895,24 @@ function module.main.SPELL_AURA_APPLIED(timestamp,event,hideCaster,sourceGUID,so
 	end
 
 
-	if spellID == 45181 or spellID == 211319 or spellID == 87024 or spellID == 344907 or spellID == 116888 or spellID == 209261 then	--Cheated Death, Archbishop Benedictus' Restitution, Cauterize, Sands of Time (Trinket), Shroud of Purgatory, Uncontained Fel 
+	if spellID == 45181 or spellID == 211319 or spellID == 87024 or spellID == 344907 or spellID == 116888 or spellID == 209261 then	
 		AddNotRealDeath(destGUID,timestamp,spellID)
-	--elseif spellID == 243961 then	--Varimatras Disable Healing Debuff
-	--	negateHealing[destGUID] = true
 	end
 end
 function module.main.SPELL_AURA_REMOVED(timestamp,event,hideCaster,sourceGUID,sourceName,sourceFlags,sourceFlags2,destGUID,destName,destFlags,destFlags2,spellID,_,school,auraType,amount)
-	if spellID == 465 then	--HPal devo is broken and can spam 2000 events / sec
+	if spellID == 465 then	
 		return
 	end
 
-	--fightData_auras[ #fightData_auras + 1 ] = {timestamp,sourceGUID,destGUID,UnitIsFriendlyByUnitFlag(sourceFlags),UnitIsFriendlyByUnitFlag(destFlags),spellID,auraType,2,1,s = active_segment}
 	fightData_auras[ #fightData_auras + 1 ] = {timestamp,sourceGUID,destGUID,bit_band(sourceFlags or 0,240) == 16,bit_band(destFlags or 0,240) == 16,spellID,auraType,2,1,s = active_segment}
 
 	if amount and amount > 0 and 
-		spellID ~= 284663 --BfD: Conclave: Bwonsamdi
+		spellID ~= 284663 
 	then
 		CLEU["SPELL_HEAL"](timestamp,"SPELL_HEAL",hideCaster,sourceGUID,sourceName,sourceFlags,sourceFlags2,destGUID,destName,destFlags,destFlags2,spellID,nil,school,amount,amount,0)
 	end
 
 
-	--------------> Add reduction
 	local reduction = var_reductionAuras[spellID]
 	if reduction then
 		local destData = var_reductionCurrent[ destGUID ]
@@ -2055,19 +1944,14 @@ function module.main.SPELL_AURA_REMOVED(timestamp,event,hideCaster,sourceGUID,so
 			spellData.c = currReduction - 1
 		end
 
-		--debug_CurrentReductionToChat(destData)
 	end
 
 
-	--------------> Other
-	if spellID == 187464 then	--Shadow Mend
+	if spellID == 187464 then	
 		spellFix_SM[destGUID] = nil
-	--elseif spellID == 243961 then	--Varimatras Disable Healing Debuff
-	--	negateHealing[destGUID] = nil
 	end
 end
 function module.main.SPELL_CAST_SUCCESS(timestamp,event,hideCaster,sourceGUID,sourceName,sourceFlags,sourceFlags2,destGUID,destName,destFlags,destFlags2,spellID,spellName,spellSchool,empoweredRank)
-	--------------> Add cast
 	local sourceTable = fightData_cast[sourceGUID]
 	if not sourceTable then
 		sourceTable = {}
@@ -2080,12 +1964,11 @@ function module.main.SPELL_CAST_SUCCESS(timestamp,event,hideCaster,sourceGUID,so
 	end
 
 
-	--------------> Add switch
 	local targetTable = fightData_switch[destGUID]
 	if not targetTable then
 		targetTable = {
-			[1]={},	--cast
-			[2]={},	--target
+			[1]={},	
+			[2]={},	
 			seen=timestamp,
 		}
 		fightData_switch[destGUID] = targetTable
@@ -2096,16 +1979,15 @@ function module.main.SPELL_CAST_SUCCESS(timestamp,event,hideCaster,sourceGUID,so
 	end
 
 
-	--------------> Other
-	if spellID == 62618 then	--PW:B caster fix
+	if spellID == 62618 then	
 		module.db.reductionPowerWordBarrierCaster = sourceGUID
-	elseif spellID == 98008 then	--SLT Totem
+	elseif spellID == 98008 then	
 		if SLTReductionUnregTimer then
 			SLTReductionUnregTimer:Cancel()
 		end
 		SLTReductionUnregTimer = C_Timer.NewTimer(8,SLTReductionUnreg)
 		SLTReductionReg(sourceGUID)
-	elseif spellID == 209471 then	--Illgynoth blossom death-cast
+	elseif spellID == 209471 then	
 		return CLEU["UNIT_DIED"](timestamp,"UNIT_DIED",true,"",nil,0,0,sourceGUID,sourceName,sourceFlags,sourceFlags2)
 	end
 end
@@ -2132,11 +2014,9 @@ function module.main.SWING_DAMAGE(timestamp,event,hideCaster,sourceGUID,sourceNa
 	return CLEU["SPELL_DAMAGE"](timestamp,"SPELL_DAMAGE",hideCaster,sourceGUID,sourceName,sourceFlags,sourceFlags2,destGUID,destName,destFlags,destFlags2,6603,nil,1,val1,val2,val3,val4,val5,val6,val7,val8,val9,val10)
 end
 function module.main.SPELL_AURA_APPLIED_DOSE(timestamp,event,hideCaster,sourceGUID,sourceName,sourceFlags,sourceFlags2,destGUID,destName,destFlags,destFlags2,spellID,_,_,type,stack)
-	--fightData_auras[ #fightData_auras + 1 ] = {timestamp,sourceGUID,destGUID,UnitIsFriendlyByUnitFlag(sourceFlags),UnitIsFriendlyByUnitFlag(destFlags),spellID,type,3,stack,s = active_segment}
 	fightData_auras[ #fightData_auras + 1 ] = {timestamp,sourceGUID,destGUID,bit_band(sourceFlags or 0,240) == 16,bit_band(destFlags or 0,240) == 16,spellID,type,3,stack,s = active_segment}
 end
 function module.main.SPELL_CAST_START(timestamp,event,hideCaster,sourceGUID,sourceName,sourceFlags,sourceFlags2,destGUID,destName,destFlags,destFlags2,spellID,spellName,spellSchool)
-	--------------> Add cast
 	local sourceTable = fightData_cast[sourceGUID]
 	if not sourceTable then
 		sourceTable = {}
@@ -2149,19 +2029,17 @@ function module.main.SPELL_CAST_START(timestamp,event,hideCaster,sourceGUID,sour
 	end
 
 
-	--------------> Add switch
 	if sourceName and GetUnitInfoByUnitFlag(sourceFlags,1) == 1024 then
 		local unitID = UnitInRaid(sourceName)
 		if unitID then
 			unitID = "raid"..unitID
 			local targetGUID = UnitGUID(unitID.."target")
 			if targetGUID and not UnitIsPlayerOrPet(targetGUID) then
-				-- Switch code
 				local targetTable = fightData_switch[targetGUID]
 				if not targetTable then
 					targetTable = {
-						[1]={},	--cast
-						[2]={},	--target
+						[1]={},	
+						[2]={},	
 						seen=timestamp,
 					}
 					fightData_switch[targetGUID] = targetTable
@@ -2170,19 +2048,11 @@ function module.main.SPELL_CAST_START(timestamp,event,hideCaster,sourceGUID,sour
 				if not targetCastTable[sourceGUID] then
 					targetCastTable[sourceGUID] = {timestamp,spellID,3}
 				end
-				-- / Switch code
 			end
 		end
 	end
 end
 function module.main.SPELL_ABSORBED(timestamp,event,hideCaster,sourceGUID,sourceName,sourceFlags,sourceFlags2,destGUID,destName,destFlags,destFlags2,val1,val2,val3,val4,val5,val6,val7,val8,val9,val10,val11)
-	--[[
-	SPELL_ABSORBED event info:
-		for SWING
-	timestamp,attackerGUID,attackerName,attackerFlags,attackerFlags2,destGUID,destName,destFlags,destFlags2,sourceGUID,sourceName,sourceFlags,sourceFlags2,spellID,spellName,school,amount
-		OR for SPELL
-	timestamp,attackerGUID,attackerName,attackerFlags,attackerFlags2,destGUID,destName,destFlags,destFlags2,attackerSpellId,attackerSpellName,attackerSchool,sourceGUID,sourceName,sourceFlags,sourceFlags2,spellID,spellName,school,amount
-	]]
 
 	local attackerSpellId,attackerSpellName,attackerSchool,sourceGUID,sourceName,sourceFlags,sourceFlags2,spellID,spellName,school,amount
 	if not val11 then
@@ -2191,12 +2061,11 @@ function module.main.SPELL_ABSORBED(timestamp,event,hideCaster,sourceGUID,source
 	else
 		attackerSpellId,attackerSpellName,attackerSchool,sourceGUID,sourceName,sourceFlags,sourceFlags2,spellID,spellName,school,amount = val1,val2,val3,val4,val5,val6,val7,val8,val9,val10,val11
 	end
-	if spellID == 20711 or spellID == 115069 or spellID == 157533 then	--Not real absorbs spells
+	if spellID == 20711 or spellID == 115069 or spellID == 157533 then	
 		return
 	end
 
 
-	--------------> Add heal
 	local sourceTable = fightData_heal[sourceGUID]
 	if not sourceTable then
 		sourceTable = {}
@@ -2243,7 +2112,6 @@ function module.main.SPELL_ABSORBED(timestamp,event,hideCaster,sourceGUID,source
 
 
 
-	--------------> Add death
 	local destData = deathLog[destGUID]
 	if not destData then
 		destData = {c=0}
@@ -2307,15 +2175,6 @@ end
 function module.main.UNIT_DIED(timestamp,event,hideCaster,sourceGUID,sourceName,sourceFlags,sourceFlags2,destGUID,destName,destFlags,destFlags2)
 	fightData.dies[#fightData.dies+1] = {destGUID,destFlags,timestamp,destFlags2,s = active_segment}
 
-	--if DeathLogBlackList[GUIDtoID(destGUID)] then	return end
-	--[[
-	Death line type:
-	1: damage
-	2: heal
-	3: death
-	4: insta kill
-	5: death simulation (fd, sor proc)
-	]]
 
 	local destData = deathLog[destGUID]
 	if not destData then
@@ -2347,7 +2206,7 @@ function module.main.SPELL_DISPEL(timestamp,event,hideCaster,sourceGUID,sourceNa
 end
 function module.main.SPELL_AURA_BROKEN_SPELL(timestamp,event,hideCaster,sourceGUID,sourceName,sourceFlags,sourceFlags2,destGUID,destName,destFlags,destFlags2,spellID,_,_,extraSpellId,_,_,auraType)
 	if not auraType then
-		auraType = extraSpellId		--SPELL_AURA_BROKEN instead SPELL_AURA_BROKEN_SPELL
+		auraType = extraSpellId		
 		extraSpellId = 6603
 	end
 	fightData.aurabroken[#fightData.aurabroken+1]={sourceGUID,destGUID,spellID,extraSpellId,timestamp,auraType,sourceFlags2,destFlags2,s = active_segment}
@@ -2376,7 +2235,7 @@ function module.main.SPELL_LEECH(timestamp,event,hideCaster,sourceGUID,sourceNam
 	return CLEU["SPELL_ENERGIZE"](timestamp,"SPELL_ENERGIZE",hideCaster,sourceGUID,sourceName,sourceFlags,sourceFlags2,destGUID,destName,destFlags,destFlags2,spellID,nil,nil,-amount,powerType)
 end
 function module.main.SPELL_INSTAKILL(timestamp,event,hideCaster,sourceGUID,sourceName,sourceFlags,sourceFlags2,destGUID,destName,destFlags,destFlags2,spellID,_,school)
-	local destData = deathLog[destGUID]	--destData
+	local destData = deathLog[destGUID]	
 	if not destData then
 		destData = {c=0}
 		deathLog[destGUID] = destData
@@ -2465,11 +2324,6 @@ CLEUParser = function(timestamp,event,hideCaster,sourceGUID,sourceName,sourceFla
 		return
 	end
 
-	-- DAMAGE_SHIELD
-	-- DAMAGE_SHIELD_MISSED
-	-- UNIT_DISSIPATES
-	-- SPELL_BUILDING_DAMAGE
-	-- SPELL_BUILDING_HEAL
 end
 if ExRT.isClassic and not ExRT.isCata then
 	CLEUParser = function(timestamp,event,hideCaster,sourceGUID,sourceName,sourceFlags,sourceFlags2,destGUID,destName,destFlags,destFlags2,val1,val2,val3,val4,val5,val6,val7,val8,val9,val10,val11,val12,val13)
@@ -2526,8 +2380,8 @@ function module.main:UNIT_TARGET(unitID)
 			local targetTable = fightData_switch[targetGUID]
 			if not targetTable then
 				targetTable = {
-					[1]={},	--cast
-					[2]={},	--target
+					[1]={},	
+					[2]={},	
 					seen=module.db.timeFix and (GetTime() - module.db.timeFix[1] + module.db.timeFix[2]) or GetTime(),
 				}
 				fightData_switch[targetGUID] = targetTable
@@ -2669,17 +2523,12 @@ function module:ClearData(isFirstLoad)
 end
 
 function BWInterfaceFrameLoad()
-	--if InCombatLockdown() then
-	--	print(L.SetErrorInCombat)
-	--	return
-	--end
 	isBWInterfaceFrameLoaded = true
 
 	if not module.db.data[1] then
 		module:ClearData(true)
 	end
 
-	-- Some upvaules
 	local ipairs,pairs,tonumber,tostring,format,date,min,sort,table = ipairs,pairs,tonumber,tostring,format,date,min,sort,table
 	local GetSpellInfo = ExRT.F.GetSpellInfo or GetSpellInfo
 	if ExRT.isClassic and not ExRT.isCata then
@@ -2740,7 +2589,6 @@ function BWInterfaceFrameLoad()
 	BWInterfaceFrame.report = ELib:Button(BWInterfaceFrame,L.BossWatcherCreateReport):Size(150,18):Point("TOPRIGHT",BWInterfaceFrame,"TOPRIGHT",-4,-18):Tooltip(L.BossWatcherCreateReportTooltip):OnClick(function ()
 		local activeTab = BWInterfaceFrame.tab.selected
 
-		---Tab with mobs fix
 		if activeTab == 4 then
 			local activeTabOnPage = BWInterfaceFrame.tab.tabs[4].infoTabs.selected
 			for i=1,#reportData[4][activeTabOnPage] do
@@ -2758,7 +2606,6 @@ function BWInterfaceFrameLoad()
 	BWInterfaceFrame.report:Hide()
 
 
-	---- Helpful functions
 	local function GetGUID(GUID)
 		if GUID and CurrentFight.guids[GUID] and CurrentFight.guids[GUID] ~= "nil" then
 			return CurrentFight.guids[GUID]
@@ -2807,23 +2654,15 @@ function BWInterfaceFrameLoad()
 
 					local unitType,_,serverID,instanceID,zoneUID,id,spawnID = strsplit("-", GUID or "")
 					if id and unitType == "Creature" or unitType == "Vehicle" then
-						--local spawnEpoch = GetServerTime() - (GetServerTime() % 2^23)
 						local spawnEpochOffset = bit.band(tonumber(string.sub(spawnID, 5), 16), 0x7fffff)
 						local spawnIndex = bit.rshift(bit.band(tonumber(string.sub(spawnID, 1, 5), 16), 0xffff8), 3)
-						--local spawnTime = spawnEpoch + spawnEpochOffset
 						
-						--if spawnTime > GetServerTime() then
-						--	spawnTime = spawnTime - ((2^23) - 1)
-						--end
 						
-						--mobSpawnID2 = format("%X",spawnEpochOffset)
 						mobSpawnID2 = spawnEpochOffset
 						mobSpawnID3 = spawnIndex
 					end
 				end
 				if mobSpawnID then
-					--return format(patt,tostring(mobSpawnID)..", "..mobSpawnID2.."-"..mobSpawnID1)
-					--return format(patt,mobSpawnID2.."-"..mobSpawnID3.."-"..mobSpawnID1)
 					return format(patt,mobSpawnID2..":"..mobSpawnID3)
 				else
 					return format(patt,GUID)
@@ -2933,12 +2772,10 @@ function BWInterfaceFrameLoad()
 	end
 	local GetTargetIconText = ExRT.F.GetRaidTargetText
 
-	---- Locals for functions in code below
 	local SpellsPage_GetCastsNumber,AurasPage_IsAuraOn,Graph_AutoUpdateStep = nil
 
 
 
-	---- Bugfix functions
 	local _GetSpellLink = C_Spell and C_Spell.GetSpellLink or GetSpellLink
 	local function GetSpellLink(spellID)
 		local link = _GetSpellLink(spellID or 0)
@@ -2949,7 +2786,6 @@ function BWInterfaceFrameLoad()
 		return spellName or "Unk"
 	end
 
-	---- Update functions
 	local function UpdateSegments(start,ending,isAdd,disableReload)
 		if isAdd and start and ending then
 			for i=1,#CurrentFight.segments do
@@ -3019,8 +2855,6 @@ function BWInterfaceFrameLoad()
 			local isInRecording = not fightData.isEnded
 			if isInRecording then
 				fightData.encounterEnd = GetTime()
-				--print(L.BossWatcherCombatError)
-				--return
 			end
 			self.nowFightID = fightID
 			fightData.fightID = fightID
@@ -3185,7 +3019,6 @@ function BWInterfaceFrameLoad()
 	end)
 
 
-	---- Tabs
 	BWInterfaceFrame.tab = ELib:Tabs(BWInterfaceFrame,0,
 		L.BossWatcherTabMobs,
 		L.BossWatcherTabHeal,
@@ -3211,7 +3044,6 @@ function BWInterfaceFrameLoad()
 
 	BWInterfaceFrame.tab:Hide()
 
-	---- Settings tab-button
 	BWInterfaceFrame.tab.tabs[11]:SetScript("OnShow",function (self)
 		if not module.options.isLoaded then
 			module.options:GetScript("OnShow")(module.options)
@@ -3223,7 +3055,6 @@ function BWInterfaceFrameLoad()
 	end)
 
 
-	---- TimeLine Frame
 	BWInterfaceFrame.timeLineFrame = CreateFrame('Frame',nil,BWInterfaceFrame.tab)
 	BWInterfaceFrame.timeLineFrame.width = 858
 	BWInterfaceFrame.timeLineFrame:SetSize(BWInterfaceFrame.timeLineFrame.width,60)
@@ -3251,8 +3082,6 @@ function BWInterfaceFrameLoad()
 			end
 		end
 		TLframe.texture = TLframe:CreateTexture(nil, "BACKGROUND",nil,0)
-		--TLframe.texture:SetTexture("Interface\\AddOns\\"..GlobalAddonName.."\\media\\bar9.tga")
-		--TLframe.texture:SetVertexColor(0.3, 1, 0.3, 1)
 		TLframe.texture:SetColorTexture(1, 1, 1, 1)
 		TLframe.texture:SetGradient("VERTICAL",CreateColor(1,0.82,0,.7), CreateColor(0.95,0.65,0,.7))
 		TLframe.texture:SetAllPoints()
@@ -3712,8 +3541,6 @@ function BWInterfaceFrameLoad()
 		TLframe.ImprovedSelectSegment.hoverTime = ELib:Text(TLframe.ImprovedSelectSegment,"",11):Size(200,16):Center():Top():Color():Outline()
 
 		TLframe.ImprovedSelectSegment.Texture = TLframe:CreateTexture(nil, "BACKGROUND",nil,2)
-		--TLframe.ImprovedSelectSegment.Texture:SetTexture("Interface\\AddOns\\"..GlobalAddonName.."\\media\\bar9.tga")
-		--TLframe.ImprovedSelectSegment.Texture:SetVertexColor(0, 0.65, 0.9, .7)
 		TLframe.ImprovedSelectSegment.Texture:SetColorTexture(1, 1, 1, 1)
 		TLframe.ImprovedSelectSegment.Texture:SetGradient("VERTICAL",CreateColor(0.3,0.75,0.90,.7), CreateColor(0,0.62,0.90,.7))
 		TLframe.ImprovedSelectSegment.Texture:SetHeight(30)
@@ -3831,7 +3658,6 @@ function BWInterfaceFrameLoad()
 		end
 	end)
 
-	---- Graph Frame
 	BWInterfaceFrame.GraphFrame = CreateFrame('Frame',nil,BWInterfaceFrame.tab)
 	BWInterfaceFrame.GraphFrame:SetSize(860,200)
 	BWInterfaceFrame.GraphFrame:SetPoint("TOP",0,-80)
@@ -3961,7 +3787,6 @@ function BWInterfaceFrameLoad()
 
 
 	local tab = nil
-	---- Damage Tab
 	tab = BWInterfaceFrame.tab.tabs[1]
 
 	local sourceVar,destVar = {},{}
@@ -4581,18 +4406,18 @@ function BWInterfaceFrameLoad()
 								for segment,spellAmount in pairs(spellSegments) do
 									if CurrentFight.segments[segment].e then
 										damage[inDamagePos].total = damage[inDamagePos].total + spellAmount.amount + spellAmount.blocked + spellAmount.absorbed
-										damage[inDamagePos][2] = damage[inDamagePos][2] + spellAmount.amount - spellAmount.overkill	--amount
-										damage[inDamagePos][3] = damage[inDamagePos][3] + spellAmount.count	--count
-										damage[inDamagePos][4] = damage[inDamagePos][4] + spellAmount.overkill	--overkill
-										damage[inDamagePos][5] = damage[inDamagePos][5] + spellAmount.blocked	--blocked
-										damage[inDamagePos][6] = damage[inDamagePos][6] + spellAmount.absorbed	--absorbed
-										damage[inDamagePos][7] = damage[inDamagePos][7] + spellAmount.crit	--crit
-										damage[inDamagePos][8] = damage[inDamagePos][8] + spellAmount.critcount	--crit count
-										damage[inDamagePos][9] = max(damage[inDamagePos][9],spellAmount.critmax)--crit max
-										damage[inDamagePos][13] = max(damage[inDamagePos][13],spellAmount.hitmax)--hit max
-										damage[inDamagePos][14] = damage[inDamagePos][14] + spellAmount.parry	--parry
-										damage[inDamagePos][15] = damage[inDamagePos][15] + spellAmount.dodge	--dodge
-										damage[inDamagePos][16] = damage[inDamagePos][16] + spellAmount.miss	--other miss
+										damage[inDamagePos][2] = damage[inDamagePos][2] + spellAmount.amount - spellAmount.overkill	
+										damage[inDamagePos][3] = damage[inDamagePos][3] + spellAmount.count	
+										damage[inDamagePos][4] = damage[inDamagePos][4] + spellAmount.overkill	
+										damage[inDamagePos][5] = damage[inDamagePos][5] + spellAmount.blocked	
+										damage[inDamagePos][6] = damage[inDamagePos][6] + spellAmount.absorbed	
+										damage[inDamagePos][7] = damage[inDamagePos][7] + spellAmount.crit	
+										damage[inDamagePos][8] = damage[inDamagePos][8] + spellAmount.critcount	
+										damage[inDamagePos][9] = max(damage[inDamagePos][9],spellAmount.critmax)
+										damage[inDamagePos][13] = max(damage[inDamagePos][13],spellAmount.hitmax)
+										damage[inDamagePos][14] = damage[inDamagePos][14] + spellAmount.parry	
+										damage[inDamagePos][15] = damage[inDamagePos][15] + spellAmount.dodge	
+										damage[inDamagePos][16] = damage[inDamagePos][16] + spellAmount.miss	
 										total = total + spellAmount.amount - spellAmount.overkill
 										totalOver = totalOver + spellAmount.overkill + spellAmount.blocked + spellAmount.absorbed
 										totalCount = totalCount + spellAmount.count
@@ -4858,7 +4683,7 @@ function BWInterfaceFrameLoad()
 			reaction = 256 
 		end
 
-		if not CurrentFight.damage then	--First load fix
+		if not CurrentFight.damage then	
 			return
 		end
 
@@ -5386,7 +5211,6 @@ function BWInterfaceFrameLoad()
 
 
 
-	---- Auras Tab
 	tab = BWInterfaceFrame.tab.tabs[3]
 	local aurasTab = tab
 
@@ -5401,10 +5225,10 @@ function BWInterfaceFrameLoad()
 		IsFriendly = true,
 
 		buffsFilters = {
-			[1] = {[-1]=L.BossWatcherFilterOnlyBuffs,}, --> Only buffs
-			[2] = {[-1]=L.BossWatcherFilterOnlyDebuffs,}, --> Only debuffs
-			[3] = {[-1]=L.BossWatcherFilterBySpellID,}, --> By spellID
-			[4] = {[-1]=L.BossWatcherFilterBySpellName,}, --> By spellName
+			[1] = {[-1]=L.BossWatcherFilterOnlyBuffs,}, 
+			[2] = {[-1]=L.BossWatcherFilterOnlyDebuffs,}, 
+			[3] = {[-1]=L.BossWatcherFilterBySpellID,}, 
+			[4] = {[-1]=L.BossWatcherFilterBySpellName,}, 
 			[5] = {
 				[-1]=L.BossWatcherFilterTaunts,
 				[-2]={62124,17735,97827,56222,51399,49560,6795,355,115546,116189,185245},
@@ -5436,12 +5260,6 @@ function BWInterfaceFrameLoad()
 		},
 	}
 	AurasTab_Variables.TotalWidth = AurasTab_Variables.NameWidth + AurasTab_Variables.WorkWidth
-	--[[
-	0x0001 - hostile
-	0x0010 - friendly
-	0x0100 - pets & guards
-	0x1000 - by GUID
-	]]
 
 	for i=5,#AurasTab_Variables.buffsFilters do
 		for _,sID in ipairs(AurasTab_Variables.buffsFilters[i][-2]) do
@@ -5917,7 +5735,6 @@ function BWInterfaceFrameLoad()
 
 	tab.linesRightClickMoreInfo = ELib:Popup(L.BossWatcherAurasMoreInfoText):Size(300,375)
 	tab.linesRightClickMoreInfo.ScrollFrame = ELib:ScrollFrame(tab.linesRightClickMoreInfo):Size(285,320):Point("TOP",0,-25):Height(400)
-	--tab.linesRightClickMoreInfo.ScrollFrame.backdrop:Hide()
 	tab.linesRightClickMoreInfo.lines = {}
 	tab.linesRightClickMoreInfo.anchor = "TOPRIGHT"
 	tab.linesRightClickMoreInfo.reportButton = ELib:Button(tab.linesRightClickMoreInfo,L.BossWatcherCreateReport):Size(292,20):Point("BOTTOM",0,5):Tooltip(L.BossWatcherCreateReportTooltip):OnClick(function (self)
@@ -6212,7 +6029,6 @@ function BWInterfaceFrameLoad()
 
 
 	function UpdateBuffPageDB(notUpdateTargetsList)
-		--upvaules
 		local currFight = CurrentFight
 		local buffsFilterStatus = AurasTab_Variables.buffsFilterStatus
 
@@ -6334,7 +6150,6 @@ function BWInterfaceFrameLoad()
 						for n=(k+1),maxEvents do
 							if buffTableJ[4][n][1] == 0 and not endOfTime then
 								endOfTime = n
-								--break
 							end
 						end
 						local newLine = #buffTableI[5] + 1
@@ -6347,13 +6162,11 @@ function BWInterfaceFrameLoad()
 							buffTableJ[3],
 							buffTableJ[4][k][4],
 						}
-						--startPos,endPos,startTime,endTime,sourceGUID,destGUID,stacks
 					end
 				end
 			end
 		end
 
-		--> Death Line
 		for i=1,#aurasTab.redDeathLine do
 			aurasTab.redDeathLine[i]:Hide()
 		end
@@ -6420,7 +6233,6 @@ function BWInterfaceFrameLoad()
 			}
 		end
 
-		--ExRT.F.ScheduleTimer(collectgarbage, 1, "collect")
 	end
 
 	function UpdateBuffsPage()
@@ -6519,7 +6331,6 @@ function BWInterfaceFrameLoad()
 
 
 
-	---- Mobs Info & Switch
 	tab = BWInterfaceFrame.tab.tabs[4]
 	local mobsTab = tab
 
@@ -6626,7 +6437,6 @@ function BWInterfaceFrameLoad()
 		mobsTab.switchSpellBox:SetText(textResult):ToTop()
 		mobsTab.switchTargetBox:SetText(textResult2):ToTop()
 
-		--> Other Info
 		textResult = ""
 		reportData[4][3][1] = GetGUID(destGUID)..":"
 		for i=1,#CurrentFight.dies do
@@ -6797,34 +6607,33 @@ function BWInterfaceFrameLoad()
 
 
 
-	---- Spells
 	tab = BWInterfaceFrame.tab.tabs[5]
 	local tab5 = tab
 
 	local SpellsTab_Variables = {
-		Type = 1,	--1 - friendly 2 - hostile 3 - spells count, 4 - summons
-		TypeP2 = 1,	--1 - friendly 2 - hostile
+		Type = 1,	
+		TypeP2 = 1,	
 		Filter = {},
 		FilterByTarget = {},
 		TimeLineBlackList = {
-			[147193] = true,	--Shadowy Apparition
-			[341263] = true,	--Shadowy Apparition
-			[272790] = true,	--Frenzy
-			[27576] = true,		--Mutilate
-			[124506] = true,	--Gift of the Ox
-			[124503] = true,	--Gift of the Ox
-			[336463] = true,	--Shadowcore Oil Blast
-			[324748] = true,	--Celestial Guidance
-			[139546] = true,	--Combo Point
-			[328917] = true,	--Combat Meditation
-			[328913] = true,	--Combat Meditation
-			[228537] = true,	--Shattered Souls
-			[324202] = true,	--Eternal Grace
-			[324226] = true,	--Ascended Vigor
-			[209788] = true,	--Soul Fragment
-			[204255] = true,	--Soul Fragment
-			[204062] = true,	--Soul Fragment
-			[203795] = true,	--Soul Fragment
+			[147193] = true,	
+			[341263] = true,	
+			[272790] = true,	
+			[27576] = true,		
+			[124506] = true,	
+			[124503] = true,	
+			[336463] = true,	
+			[324748] = true,	
+			[139546] = true,	
+			[328917] = true,	
+			[328913] = true,	
+			[228537] = true,	
+			[324202] = true,	
+			[324226] = true,	
+			[209788] = true,	
+			[204255] = true,	
+			[204062] = true,	
+			[203795] = true,	
 		},
 	}
 	tab.SpellsTab_Variables = SpellsTab_Variables
@@ -7251,7 +7060,6 @@ function BWInterfaceFrameLoad()
 
 		tab5.playersList:Update()
 		tab5.playersList:SetListValue(1)
-		--tab5.playersCastsList:Update()
 	end
 
 	tab.chkFriendly = ELib:Radio(tab.page.tabs[1],L.BossWatcherFriendly,true):Point(15,-75):AddButton():OnClick(function(self) 
@@ -7929,7 +7737,6 @@ function BWInterfaceFrameLoad()
 
 
 
-	---- Power; HP, Powers Graphs
 	tab = BWInterfaceFrame.tab.tabs[6]
 	local graphsTab = tab
 
@@ -8190,7 +7997,6 @@ function BWInterfaceFrameLoad()
 				info.func = GraphTab_UnitDropDown_Click
 				info.checkFunc = GraphTab_UnitDropDown_Check
 				info.checkable = true
-				--info.justifyH = "CENTER" 
 				info._sort = GraphTab_SpecialUnits[ name ] or name
 
 				local class,r,g,b = nil
@@ -8386,7 +8192,6 @@ function BWInterfaceFrameLoad()
 			tab6.powerTypeList.IndexToGUID[i] = powerData[1]
 		end
 
-		--EnergyClearLines()
 		tab6.powerTypeList.selected = 1
 		tab6.powerTypeList:Update()
 		tab6.powerTypeList:SetListValue(1)
@@ -8476,7 +8281,6 @@ function BWInterfaceFrameLoad()
 	end
 
 
-	---- Interrupt & dispels
 	tab = BWInterfaceFrame.tab.tabs[7]
 	local interruptTab = tab
 
@@ -8755,7 +8559,6 @@ function BWInterfaceFrameLoad()
 
 		currTab.list:Update()
 		currTab.list:SetListValue(1)
-		--currTab.events:Update()
 	end
 
 	tab:SetScript("OnShow",function (self)
@@ -8774,7 +8577,6 @@ function BWInterfaceFrameLoad()
 
 
 
-	---- Heal
 	tab = BWInterfaceFrame.tab.tabs[2]
 
 	local HsourceVar,HdestVar = {},{}
@@ -9024,15 +8826,15 @@ function BWInterfaceFrameLoad()
 									for spellID,spellSegments in pairs(destReactData) do
 										for segment,spellAmount in pairs(spellSegments) do
 											if CurrentFight.segments[segment].e then
-												if spellID == 98021 then	--Spirit Link
+												if spellID == 98021 then	
 													spellAmount = HealingTab_Variables.NULLSpellAmount
 												end
 												sourceHeal.eff = sourceHeal.eff + spellAmount.amount - spellAmount.over + spellAmount.absorbed
-												sourceHeal.total = sourceHeal.total + spellAmount.amount + spellAmount.absorbed						--total
-												sourceHeal.overheal = sourceHeal.overheal + spellAmount.over 							--overheal
-												sourceHeal.absorbed = sourceHeal.absorbed + spellAmount.absorbed 						--absorbed
+												sourceHeal.total = sourceHeal.total + spellAmount.amount + spellAmount.absorbed						
+												sourceHeal.overheal = sourceHeal.overheal + spellAmount.over 							
+												sourceHeal.absorbed = sourceHeal.absorbed + spellAmount.absorbed 						
 												sourceHeal.crit = sourceHeal.crit + spellAmount.crit - (HealingTab_Variables.ShowOverheal and 0 or spellAmount.critover)
-												sourceHeal.absorbs = sourceHeal.absorbs + spellAmount.absorbs						--absorbs
+												sourceHeal.absorbs = sourceHeal.absorbs + spellAmount.absorbs						
 												total = total + spellAmount.amount - spellAmount.over + spellAmount.absorbed
 												totalOver = totalOver + spellAmount.over
 
@@ -9397,21 +9199,21 @@ function BWInterfaceFrameLoad()
 
 										for segment,spellAmount in pairs(spellSegments) do
 											if CurrentFight.segments[segment].e then
-												if spellID == 98021 and not HealingTab_Variables.ShowOverheal then	--Spirit Link
+												if spellID == 98021 and not HealingTab_Variables.ShowOverheal then	
 													spellAmount = HealingTab_Variables.NULLSpellAmount
 												end
 
-												sourceHeal.eff = sourceHeal.eff + spellAmount.amount - spellAmount.over + spellAmount.absorbed	--ef
-												sourceHeal.total = sourceHeal.total + spellAmount.amount + spellAmount.absorbed						--total
-												sourceHeal.overheal = sourceHeal.overheal + spellAmount.over 							--overheal
-												sourceHeal.absorbed = sourceHeal.absorbed + spellAmount.absorbed 						--absorbed
-												sourceHeal.count = sourceHeal.count + spellAmount.count 						--count
-												sourceHeal.crit = sourceHeal.crit + spellAmount.crit 							--crit
-												sourceHeal.critcount = sourceHeal.critcount + spellAmount.critcount						--crit-count
-												sourceHeal.critmax = max(sourceHeal.critmax,spellAmount.critmax)						--crit-max
-												sourceHeal.hitmax = max(sourceHeal.hitmax,spellAmount.hitmax)						--hit-max
-												sourceHeal.critover = sourceHeal.critover + spellAmount.critover						--crit overheal
-												sourceHeal.absorbs = sourceHeal.absorbs + spellAmount.absorbs						--absorbs
+												sourceHeal.eff = sourceHeal.eff + spellAmount.amount - spellAmount.over + spellAmount.absorbed	
+												sourceHeal.total = sourceHeal.total + spellAmount.amount + spellAmount.absorbed						
+												sourceHeal.overheal = sourceHeal.overheal + spellAmount.over 							
+												sourceHeal.absorbed = sourceHeal.absorbed + spellAmount.absorbed 						
+												sourceHeal.count = sourceHeal.count + spellAmount.count 						
+												sourceHeal.crit = sourceHeal.crit + spellAmount.crit 							
+												sourceHeal.critcount = sourceHeal.critcount + spellAmount.critcount						
+												sourceHeal.critmax = max(sourceHeal.critmax,spellAmount.critmax)						
+												sourceHeal.hitmax = max(sourceHeal.hitmax,spellAmount.hitmax)						
+												sourceHeal.critover = sourceHeal.critover + spellAmount.critover						
+												sourceHeal.absorbs = sourceHeal.absorbs + spellAmount.absorbs						
 												total = total + spellAmount.amount - spellAmount.over + spellAmount.absorbed
 												totalOver = totalOver + spellAmount.over
 
@@ -10442,7 +10244,6 @@ function BWInterfaceFrameLoad()
 			line.name_tooltip = CreateFrame('Button',nil,line)
 			line.name_tooltip:SetAllPoints(line.name)
 			line.overall = line:CreateTexture(nil, "BACKGROUND")
-			--line.overall:SetColorTexture(0.7, 0.1, 0.1, 1)
 			line.overall:SetTexture("Interface\\AddOns\\"..GlobalAddonName.."\\media\\bar24.tga")
 			line.overall:SetSize(300,16)
 			line.overall:SetPoint("TOPLEFT",325,-2)
@@ -10616,11 +10417,10 @@ function BWInterfaceFrameLoad()
 
 
 
-	---- Death Tab
 	tab = BWInterfaceFrame.tab.tabs[8]
 	local deathTab = tab
 
-	local DeathTab_Variables = {	--Use this because limit 200 local vars
+	local DeathTab_Variables = {	
 		isEnemy = false,
 		onlyPlayers = true,
 		isBuffs = false,
@@ -10805,7 +10605,6 @@ function BWInterfaceFrameLoad()
 					local HP = ""
 					if data[i][12] and data[i][13]~=0 then
 						HP = format("%d%% ",data[i][12]/data[i][13]*100)
-						--HP = format("%d%% > %d%% ",min((data[i][12]+amount)/data[i][13],1)*100,data[i][12]/data[i][13]*100)
 					end
 
 					if ExRT.F.GetUnitTypeByGUID(data[i][2]) == 0 then
@@ -10831,7 +10630,6 @@ function BWInterfaceFrameLoad()
 					local HP = ""
 					if data[i][12] and data[i][13]~=0 then
 						HP = format("%d%% ",data[i][12]/data[i][13]*100)
-						--if not data[i][14] then HP = format("%d%% > ",(data[i][12]-amount)/data[i][13]*100) .. HP end
 					end
 
 					if ExRT.F.GetUnitTypeByGUID(data[i][2]) == 0 then
@@ -11102,14 +10900,13 @@ function BWInterfaceFrameLoad()
 
 
 
-	---- Positions Tab
 	tab = BWInterfaceFrame.tab.tabs[9]
 	local posTab = tab
 
 	local PositionsTab_UpdatePage = nil
-	local PositionsTab_Variables = {	--Use this because limit 200 local vars
+	local PositionsTab_Variables = {	
 		DebuffsBlackList = {
-			[160029] = true,	--Resurrecting; haven't CLEU event for removing
+			[160029] = true,	
 		},
 		UnitsBlackList = {
 			["boss1"]=true,
@@ -11417,7 +11214,6 @@ function BWInterfaceFrameLoad()
 			end
 		end
 		sort(raidFrames,function(a,b) return a[1]<b[1] end)
-		--tinsert(raidFrames,1,{"target",.7,.7,.7})
 		if graphData and graphData[1] then
 			for i=1,#raidFrames do
 				tab.raidFrames[i].Unit = raidFrames[i][1]
@@ -11425,7 +11221,6 @@ function BWInterfaceFrameLoad()
 				tab.raidFrames[i].text:SetText(raidFrames[i][1])
 				tab.raidFrames[i]:Update(1)
 
-				--- debuffs list
 				local debuffsData = {}
 				tab.raidFrames[i].debuffsData = debuffsData
 				local guid = nil
@@ -11639,7 +11434,6 @@ function BWInterfaceFrameLoad()
 	end)
 
 
-	--- Others tab
 	tab = BWInterfaceFrame.tab.tabs[10]
 	local otherTab = tab
 
@@ -11654,7 +11448,6 @@ function BWInterfaceFrameLoad()
 	tab.tab:SetBackdropColor(0,0,0,0)
 
 
-	---- Tracking
 	tab = BWInterfaceFrame.tab.tabs[10].tab.tabs[1]
 	local trackingTab = tab
 
@@ -11701,21 +11494,21 @@ function BWInterfaceFrameLoad()
 				local sourceGUID,destGUID = trackingData[2],trackingData[4]
 				local sourceRaidTarget,destRaidTarget = nil
 
-				if spellID == 185008 then	--Archimonde: Unleashed Torment
+				if spellID == 185008 then	
 					for _,auraData in ipairs(CurrentFight.auras) do
 						if auraData[2] == sourceGUID and auraData[6] == 184964 then
 							sourceGUID = auraData[3]
 							break
 						end 
 					end
-				elseif spellID == 190399 then	--Archimonde: Mark of the Legion
+				elseif spellID == 190399 then	
 					for _,auraData in ipairs(CurrentFight.auras) do
 						if auraData[6] == 187050 and auraData[8] == 2 and abs(trackingData[1]-auraData[1])<0.4 then
 							sourceGUID = auraData[3]
 							break
 						end 
 					end
-				elseif spellID == 182011 then	--Mannoroth: Empowered Mannoroth's Gaze
+				elseif spellID == 182011 then	
 					local newSourceGUID = nil
 					for _,auraData in ipairs(CurrentFight.auras) do
 						if auraData[6] == 182006 and auraData[8] == 2 and auraData[1]>trackingData[1] then
@@ -11725,7 +11518,7 @@ function BWInterfaceFrameLoad()
 						end
 					end
 					sourceGUID = newSourceGUID or sourceGUID
-				elseif spellID == 181617 then	--Mannoroth: Mannoroth's Gaze
+				elseif spellID == 181617 then	
 					local newSourceGUID = nil
 					for _,auraData in ipairs(CurrentFight.auras) do
 						if auraData[6] == 181597 and auraData[8] == 2 and auraData[1]>trackingData[1] then
@@ -11735,7 +11528,7 @@ function BWInterfaceFrameLoad()
 						end
 					end
 					sourceGUID = newSourceGUID or sourceGUID
-				elseif spellID == 180161 then	--Tyrant Velhari: Edict of Condemnation
+				elseif spellID == 180161 then	
 					local newSourceGUID = nil
 					for _,auraData in ipairs(CurrentFight.auras) do
 						if auraData[6] == 185241 and auraData[8] == 1 and auraData[1]<=trackingData[1] then
@@ -11745,7 +11538,7 @@ function BWInterfaceFrameLoad()
 						end
 					end
 					sourceGUID = newSourceGUID or sourceGUID
-				elseif spellID == 198099 then	--Ursoc: Barreling Momentum
+				elseif spellID == 198099 then	
 					local newSourceGUID = nil
 					for _,auraData in ipairs(CurrentFight.auras) do
 						if auraData[6] == 198006 and auraData[8] == 1 and auraData[1]<=trackingData[1] then
@@ -11755,7 +11548,7 @@ function BWInterfaceFrameLoad()
 						end
 					end
 					sourceGUID = newSourceGUID or sourceGUID
-				elseif spellID == 228162 then	--Odyn: Shield of Light
+				elseif spellID == 228162 then	
 					local newSourceGUID = nil
 					if CurrentFight.cast[sourceGUID] then
 						for _,castData in ipairs(CurrentFight.cast[sourceGUID]) do
@@ -11792,7 +11585,6 @@ function BWInterfaceFrameLoad()
 				end
 				prevTime = time
 
-				--{timestamp,sourceGUID,sourceFlags2,destGUID,destFlags2,spellID,amount,overkill,school,blocked,absorbed,critical,multistrike,missType}
 				local amountString
 				if not trackingData[14] then
 					local overkill = trackingData[8] and trackingData[8] > 0 and " ("..ExRT.L.BossWatcherDeathOverKill..": "..ExRT.F.shortNumber(trackingData[8])..") " or ""
@@ -11912,7 +11704,6 @@ function BWInterfaceFrameLoad()
 	end)
 
 
-	---- Tracking
 	tab = BWInterfaceFrame.tab.tabs[10].tab.tabs[2]
 	local damageTakenTab = tab
 
@@ -12027,7 +11818,6 @@ function BWInterfaceFrameLoad()
 
 										if DamageTakenTab_Variables.check_byrole then
 											local c = CurrentFight.other.rolesGUID[dest] == "TANK" and 2 or 1
-											--result[t][c] = result[t][c] + spellAmount.amount + spellAmount.absorbed - spellAmount.overkill
 											result[t][c] = result[t][c] + spellAmount.amount - spellAmount.overkill
 										elseif DamageTakenTab_Variables.check_absorbs then
 											result[t][1] = result[t][1] + spellAmount.amount - spellAmount.overkill
@@ -12046,7 +11836,6 @@ function BWInterfaceFrameLoad()
 			end
 		end
 
-		--result={} max_t=600 for i=0,600 do result[i] = {math.random(100000),math.random(50000)} end
 
 		local data = {}
 		local step = DamageTakenTab_Variables.graph_step

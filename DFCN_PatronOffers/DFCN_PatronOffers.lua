@@ -196,8 +196,7 @@ local ITEM_IDS = {
 	279526, 275911, 279520, 279522, 279523, 279525, 282183, 281223,
 	279345, 279288, 279287, 280458, 275899, 277137, 275986, 276624,
 	275822, 275726, 275728, 275919, 276104, 275918, 279574, 275917,
-	281223, 269029, 271631, 274714, 277283, 269864, 269865, 269866,
-	269867,
+	269029, 271631, 274714, 277283, 269864, 269865, 269866,	269867,
 }
 
 local QUEST_RESTRICTED_ITEMS = {
@@ -650,11 +649,12 @@ end
 local function GetBestProficiencyToolItemID(professionID, statType)
 	local toolIDs = PROFESSION_TOOLS_BY_ID[professionID] or {}
 	if #toolIDs == 0 then
-		return nil, 0, 0
+		return nil, 0, 0, nil, nil
 	end
 	local bestLink = nil
 	local bestBonus = 0
 	local bestItemLevel = 0
+	local bestBag, bestSlot
 	for bag = 0, NUM_BAG_SLOTS do
 		local numSlots = C_Container.GetContainerNumSlots(bag)
 		for slot = 1, numSlots do
@@ -670,9 +670,11 @@ local function GetBestProficiencyToolItemID(professionID, statType)
 								bestBonus = bonus
 								bestItemLevel = itemLevel
 								bestLink = realLink
+								bestBag, bestSlot = bag, slot
 							elseif bonus > 0 and bonus == bestBonus and itemLevel > bestItemLevel then
 								bestItemLevel = itemLevel
 								bestLink = realLink
+								bestBag, bestSlot = bag, slot
 							end
 						end
 						break
@@ -701,7 +703,7 @@ local function GetBestProficiencyToolItemID(professionID, statType)
 			end
 		end
 	end
-	return bestLink, bestBonus, bestItemLevel
+	return bestLink, bestBonus, bestItemLevel, bestBag, bestSlot
 end
 
 local function GetCurrentEquippedToolForProfession(professionChildID, statType)
@@ -724,6 +726,32 @@ local function EquipBestProficiencyTool(statType, force, recipeID)
 		return
 	end
 	if InCombatLockdown() then return end
+	if ui.toolEquipPendingUntil and GetTime() < ui.toolEquipPendingUntil then return false end
+	local function FindFirstItemByName(itemName)
+		if not itemName then return nil, nil end
+		for bag = 0, NUM_BAG_SLOTS do
+			local numSlots = C_Container.GetContainerNumSlots(bag)
+			for slot = 1, numSlots do
+				local location = ItemLocation:CreateFromBagAndSlot(bag, slot)
+				if location:IsValid() then
+					if C_Item.GetItemName(location) == itemName then
+						return bag, slot
+					end
+				end
+			end
+		end
+		return nil, nil
+	end
+	local function SwapContainerItems(bag1, slot1, bag2, slot2)
+		if CursorHasItem() then
+			ClearCursor()
+		end
+		C_Container.PickupContainerItem(bag1, slot1)
+		C_Container.PickupContainerItem(bag2, slot2)
+		if CursorHasItem() then
+			ClearCursor()
+		end
+	end
 	local childSkillLineID = C_TradeSkillUI.GetProfessionChildSkillLineID()
 	if not childSkillLineID or childSkillLineID == 0 then
 		return
@@ -746,11 +774,11 @@ local function EquipBestProficiencyTool(statType, force, recipeID)
 			end
 		end
 	local currentID, currentBonus, currentILvl = GetCurrentEquippedToolForProfession(childSkillLineID, statType)
-	local bestLink, bestBonus, bestILvl = GetBestProficiencyToolItemID(childSkillLineID, statType)
+	local bestLink, bestBonus, bestILvl, bestBag, bestSlot = GetBestProficiencyToolItemID(childSkillLineID, statType)
 	if not bestLink and childSkillLineID < 2900 then
 		local otherID = UPGRADE_PROF_MAP[childSkillLineID]
 		if otherID then
-			bestLink, bestBonus, bestILvl = GetBestProficiencyToolItemID(otherID, statType)
+			bestLink, bestBonus, bestILvl, bestBag, bestSlot = GetBestProficiencyToolItemID(otherID, statType)
 			if bestLink then
 				currentID, currentBonus, currentILvl = GetCurrentEquippedToolForProfession(otherID, statType)
 			end
@@ -767,11 +795,35 @@ local function EquipBestProficiencyTool(statType, force, recipeID)
 		end
 	end
 	if shouldEquip then
+		if bestBag and bestSlot then
+			local itemName = C_Item.GetItemInfo(bestLink)
+			local firstBag, firstSlot
+			if itemName then
+				firstBag, firstSlot = FindFirstItemByName(itemName)
+			end
+			if firstBag and firstSlot and (firstBag ~= bestBag or firstSlot ~= bestSlot) then
+				SwapContainerItems(bestBag, bestSlot, firstBag, firstSlot)
+				ui.toolEquipPendingUntil = GetTime() + 1
+				C_Timer.After(0.6, function()
+					ui.toolEquipPendingUntil = nil
+					if InCombatLockdown() then return end
+					local curID, curBonus = GetCurrentEquippedToolForProfession(childSkillLineID, statType)
+					if not curID or curBonus < bestBonus then
+						C_Item.EquipItemByName(bestLink)
+						local name = select(2, C_Item.GetItemInfo(bestLink)) or L"Item"
+						SilentPrint(L"Msg_EquippedTool" .. name .. " (+" .. bestBonus .. (statType == "P" and ITEM_MOD_MULTICRAFT_SHORT or statType == "I" and ITEM_MOD_INGENUITY_SHORT or ITEM_MOD_RESOURCEFULNESS_SHORT) .. ")")
+					end
+				end)
+				EquipBestAccessory(force, childSkillLineID)
+				return false
+			end
+		end
 		C_Item.EquipItemByName(bestLink)
 		local name = select(2, C_Item.GetItemInfo(bestLink)) or L"Item"
 		SilentPrint(L"Msg_EquippedTool" .. name .. " (+" .. bestBonus .. (statType == "P" and ITEM_MOD_MULTICRAFT_SHORT or statType == "I" and ITEM_MOD_INGENUITY_SHORT or ITEM_MOD_RESOURCEFULNESS_SHORT) .. ")")
 	end
 	EquipBestAccessory(force, childSkillLineID)
+	return true
 end
 
 do
@@ -4721,7 +4773,11 @@ do
 			if DFCN_PatronOffersDB.autoEquipProficiencyTool then
 				local order = ProfessionsFrame.OrdersPage.OrderView.order
 				if order and order.orderType == 3 then
-					EquipBestProficiencyTool()
+					if EquipBestProficiencyTool() == false then
+						setPendingClickHandlers(nil)
+						OrderMultiButton:SetAttribute("type", nil)
+						return
+					end
 				end
 			end
 			if InCombatLockdown() then
@@ -7740,7 +7796,9 @@ function SlashCmdList.DFPO(msg)
 			end
 		end
 		if startButton and startButton:IsShown() and startButton:IsEnabled() then
-			EquipBestProficiencyTool()
+			if EquipBestProficiencyTool() == false then
+				return
+			end
 			startButton:Click()
 			lastCastFinishTime = 0
 			if ProfessionsAutoCompleteFrame then

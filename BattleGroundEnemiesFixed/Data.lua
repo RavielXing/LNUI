@@ -1,4 +1,3 @@
----@class Data
 local Data = select(2, ...)
 
 if not Data.L then
@@ -16,18 +15,13 @@ local GetSpecialization = C_SpecializationInfo and C_SpecializationInfo.GetSpeci
 local GetNumSpecializationsForClassID = C_SpecializationInfo and C_SpecializationInfo.GetNumSpecializationsForClassID
   or GetNumSpecializationsForClassID
 local GetSpecializationInfoForClassID = GetSpecializationInfoForClassID
--- local GetSpellName = C_Spell and C_Spell.GetSpellName or GetSpellName
--- local C_Spell = C_Spell
--- local GetSpellTexture = C_Spell and C_Spell.GetSpellTexture or GetSpellTexture
 
 Data.IsForever = WOW_PROJECT_ID == WOW_PROJECT_CAMELOT
 
 local IsRetail = WOW_PROJECT_ID == WOW_PROJECT_MAINLINE
--- local IsClassic = WOW_PROJECT_ID == WOW_PROJECT_CLASSIC
 
 Data.PlayerRoles = { "TANK", "HEALER", "DAMAGER" }
 
--- Localized race name → clientFileString, for locale-independent race tokens.
 Data.RaceNameToToken = {}
 do
   local playableRaces = {
@@ -71,7 +65,7 @@ do
   end
 end
 
-Data.CyrillicToRomanian = { -- source Wikipedia: https://en.wikipedia.org/wiki/Romanization_of_Russian
+Data.CyrillicToRomanian = { 
   ["А"] = "a",
   ["а"] = "a",
   ["Б"] = "b",
@@ -168,7 +162,7 @@ Data.DebuffTypes = {
     Curse = L.Curse,
   },
 }
-Data.RandomDebuffType = {} -- for testmode
+Data.RandomDebuffType = {} 
 
 do
   local i = 1
@@ -215,40 +209,40 @@ Data.VerticalDirections = {
 Data.SpellPriorities = {}
 
 Data.BattlegroundspezificBuffs =
-  { --key = mapID, value = table with key = faction(0 for horde, 1 for alliance) value spellId of the flag, minecart
-    [1339] = { -- Warsong Gulch, used to be mapID 443 before BFA
-      [0] = 156621, -- Alliance Flag
-      [1] = 156618, -- Horde Flag
+  { 
+    [1339] = { 
+      [0] = 156621, 
+      [1] = 156618, 
     },
-    [1460] = { -- Warsong Gulch, used in Classic, TBCC
-      [0] = 301091, -- Alliance Flag
-      [1] = 301089, -- Horde Flag
+    [1460] = { 
+      [0] = 301091, 
+      [1] = 301089, 
     },
-    [112] = { -- Eye of the Storm, used to be mapID 482 before BFA
-      [0] = 34976, -- Netherstorm Flag
-      [1] = 34976, -- Netherstorm Flag
+    [112] = { 
+      [0] = 34976, 
+      [1] = 34976, 
     },
-    [1956] = { -- Eye of the Storm, TBCC
-      [0] = 34976, -- Netherstorm Flag
-      [1] = 34976, -- Netherstorm Flag
+    [1956] = { 
+      [0] = 34976, 
+      [1] = 34976, 
     },
-    [397] = { -- Eye of the Storm (mapID RBG only? Not sure why there are two map IDs for Eye of the Storm), used to be mapID 813 before BFA
-      [0] = 34976, -- Netherstorm Flag
-      [1] = 34976, -- Netherstorm Flag
+    [397] = { 
+      [0] = 34976, 
+      [1] = 34976, 
     },
-    [206] = { -- Twin Peaks, used to be mapID 626 before BFA
-      [0] = 156621, -- Alliance Flag
-      [1] = 156618, -- Horde Flag
+    [206] = { 
+      [0] = 156621, 
+      [1] = 156618, 
     },
-    [2345] = { -- Deephaul Ravine added in Patch 11.0.2
-      [0] = 434339, -- Deephaul Crystal
-      [1] = 434339, -- Deephaul Crystal
+    [2345] = { 
+      [0] = 434339, 
+      [1] = 434339, 
     },
-    [417] = { -- Temple of Kotmogu, used to be mapID 856 before BFA
-      [0] = 121164, -- Orb of Power, Blue
-      [1] = 121175, -- Orb of Power, Purple
-      [2] = 121176, -- Orb of Power, Green
-      [3] = 121177, -- Orb of Power, Orange
+    [417] = { 
+      [0] = 121164, 
+      [1] = 121175, 
+      [2] = 121176, 
+      [3] = 121177, 
     },
   }
 
@@ -260,80 +254,63 @@ else
 end
 
 Data.TrinketData = {
-  [195710] = { cd = 180 }, -- 1: Honorable Medallion, 3. min. CD, detected by Combatlog
-  [42292] = { cd = trinketCD, itemID = 37865 }, -- 2: Medallion of the Alliance, Medallion of the Horde used in Classic, TBC, and probably some other Expansions  2 min. CD, detected by Combatlog, should show as Medaillon; used in TBC etc
-  [208683] = { cd = 120 }, -- 2: Gladiator's Medallion, 2 min. CD, detected by Combatlog
-  [336126] = { cd = 120 }, -- 2: Gladiator's Medallion, 2 min. CD, Shadowlands Update
-  --	[195901] = {cd = 60, fileID = GetSpellTexture(214027)			},		-- 3: Adaptation, 1 min. CD, detected by Aura 195901
-  --	[214027] = {cd = 60												},		-- 3: Adaptation, 1 min. CD, detected by Aura 195901, for the Arena_cooldownupdate
-  --	[336135] = {cd = 60												},		-- 3: Adaptation, 1 min. CD, Shadowlands Update
-  --	[336139] = {cd = 60, fileID = GetSpellTexture(214027)			},		-- 3: Adapted, 1 min. CD, Shadowlands Update
-  [196029] = { cd = false }, -- 4: Relentless, passive, no CD
-  [336128] = { cd = false }, -- 4: Relentless, passive, no CD, Shadowlands Update
-  [363117] = { cd = false }, -- 5: Gladiator's Fastidious Resolve, Added in Shadowlands Patch 9.2
+  [195710] = { cd = 180 }, 
+  [42292] = { cd = trinketCD, itemID = 37865 }, 
+  [208683] = { cd = 120 }, 
+  [336126] = { cd = 120 }, 
+  [196029] = { cd = false }, 
+  [336128] = { cd = false }, 
+  [363117] = { cd = false }, 
 }
 
 Data.Classes = {}
-Data.RolesToSpec = { HEALER = {}, TANK = {}, DAMAGER = {} } --for Testmode only
-Data.ClassList = {} -- For TBCC Testmode only
+Data.RolesToSpec = { HEALER = {}, TANK = {}, DAMAGER = {} } 
+Data.ClassList = {} 
 
 do
   local specIdToRessource = {
-    --Death Knight
-    [250] = "RUNIC_POWER", --Blood
-    [251] = "RUNIC_POWER", --Frost
-    [252] = "RUNIC_POWER", --Unholy
-    --Demon Hunter
-    [577] = "FURY", --Havoc
-    [581] = "PAIN", --Vengeance
-    --Druid
-    [102] = "LUNAR_POWER", --Balance
-    [103] = "ENERGY", --Feral Combat
-    [104] = "RAGE", --Guardian
-    [105] = "MANA", --Restoration
-    --Evoker (primary power bar is Mana; Essence pips are a separate UI element)
-    [1467] = "MANA", --Devastation
-    [1468] = "MANA", --Preservation
-    [1473] = "MANA", --Augmentation
-    --Hunter
-    [253] = "FOCUS", --Beast Mastery
-    [254] = "FOCUS", --Marksmanship
-    [255] = "FOCUS", --Survival
-    --Mage
-    [62] = "MANA", --Arcane
-    [63] = "MANA", --Fire
-    [64] = "MANA", --Frost
-    --Monk
-    [268] = "ENERGY", --Brewmaster
-    [269] = "ENERGY", --Windwalker
-    [270] = "MANA", --Mistweaver
-    --Paladin
-    [65] = "MANA", --Holy
-    [66] = "MANA", --Protection
-    [70] = "MANA", --Retribution
-    --Priest
-    [256] = "MANA", --Discipline
-    [257] = "MANA", --Holy
-    [258] = "INSANITY", --Shadow
-    --Rogue
-    [259] = "ENERGY", --Assassination
-    [260] = "ENERGY", --Outlaw
-    [261] = "ENERGY", --Subtlety
-    --Shaman,
-    [262] = "MAELSTROM", --Elemental
-    [263] = "MAELSTROM", --Enhancement
-    [264] = "MANA", --Restoration
-    --Warlock
-    [265] = "MANA", --Affliction
-    [266] = "MANA", --Demonology
-    [267] = "MANA", --Destruction
-    --Warrior
-    [71] = "RAGE", --Arms
-    [72] = "RAGE", --Fury
-    [73] = "RAGE", --Protection
+    [250] = "RUNIC_POWER", 
+    [251] = "RUNIC_POWER", 
+    [252] = "RUNIC_POWER", 
+    [577] = "FURY", 
+    [581] = "PAIN", 
+    [102] = "LUNAR_POWER", 
+    [103] = "ENERGY", 
+    [104] = "RAGE", 
+    [105] = "MANA", 
+    [1467] = "MANA", 
+    [1468] = "MANA", 
+    [1473] = "MANA", 
+    [253] = "FOCUS", 
+    [254] = "FOCUS", 
+    [255] = "FOCUS", 
+    [62] = "MANA", 
+    [63] = "MANA", 
+    [64] = "MANA", 
+    [268] = "ENERGY", 
+    [269] = "ENERGY", 
+    [270] = "MANA", 
+    [65] = "MANA", 
+    [66] = "MANA", 
+    [70] = "MANA", 
+    [256] = "MANA", 
+    [257] = "MANA", 
+    [258] = "INSANITY", 
+    [259] = "ENERGY", 
+    [260] = "ENERGY", 
+    [261] = "ENERGY", 
+    [262] = "MAELSTROM", 
+    [263] = "MAELSTROM", 
+    [264] = "MANA", 
+    [265] = "MANA", 
+    [266] = "MANA", 
+    [267] = "MANA", 
+    [71] = "RAGE", 
+    [72] = "RAGE", 
+    [73] = "RAGE", 
   }
 
-  local ClassRessources = { --used for TBCC
+  local ClassRessources = { 
     WARRIOR = "RAGE",
     PALADIN = "MANA",
     HUNTER = "MANA",
@@ -349,22 +326,21 @@ do
     EVOKER = "MANA",
   }
 
-  for classID = 1, GetNumClasses() do --example classes[EnglishClass][SpecName].
+  for classID = 1, GetNumClasses() do 
     local _, classToken = GetClassInfo(classID)
     if classToken then
-      Data.Classes[classToken] = { Ressource = ClassRessources[classToken] } -- for Classic, TBCC Wrath, and any other expansions without specs and some brawls
+      Data.Classes[classToken] = { Ressource = ClassRessources[classToken] } 
 
-      if GetNumSpecializationsForClassID and GetSpecializationInfoByID and GetSpecialization then --HasSpeccs
+      if GetNumSpecializationsForClassID and GetSpecializationInfoByID and GetSpecialization then 
         for i = 1, GetNumSpecializationsForClassID(classID) do
-          local specID, maleSpecName, _, icon, role = GetSpecializationInfoForClassID(classID, i, 2) -- male version
+          local specID, maleSpecName, _, icon, role = GetSpecializationInfoForClassID(classID, i, 2) 
 
           Data.Classes[classToken][maleSpecName] =
             { roleID = role, specID = specID, specIcon = icon, Ressource = specIdToRessource[specID] }
-          table.insert(Data.RolesToSpec[role], { classToken = classToken, specName = maleSpecName }) --for testmode
+          table.insert(Data.RolesToSpec[role], { classToken = classToken, specName = maleSpecName }) 
 
-          --if specName == "Танцующий с ветром" then specName = "Танцующая с ветром" end -- fix for russian bug, fix added on 2017.08.27
-          local _, specName = GetSpecializationInfoForClassID(classID, i, 3) -- female version
-          if not Data.Classes[classToken][specName] then --there is a female version of that specName
+          local _, specName = GetSpecializationInfoForClassID(classID, i, 3) 
+          if not Data.Classes[classToken][specName] then 
             Data.Classes[classToken][specName] = Data.Classes[classToken][maleSpecName]
           end
         end

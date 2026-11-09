@@ -64,7 +64,6 @@ local function tabOnClick(self)
     f.profileType = f.selectedTab==1 and 'manual' or 'auto'
     f.selectedIndex = nil
 
-    -- tab changed, hide!
     if(f.detailframe) then
         f.detailframe:Hide()
     end
@@ -75,7 +74,6 @@ local function tabOnClick(self)
 end
 
 local rowOnClick = function(row)
-    -- 共享配置不可选中
     local prof = U1Profiles:GetProfileByIndex(row.index, f.profileType)
     if prof and U1Profiles:IsSharedProfile(prof) then
         return
@@ -90,7 +88,6 @@ local rowOnClick = function(row)
     end
     f.detailframe.isNewProfile = nil
     f.detailframe:UpdateDetail()
-    --f.scroll.update()
 
     local scrollframe = f.scroll
     for _, btn in next, scrollframe.buttons do
@@ -115,16 +112,13 @@ PanelTemplates_TabResize(f.tab2, -10)
 
 PanelTemplates_SetNumTabs(f(), 2)
 tabOnClick(f.tab1)
---f.selectedTab = 1
---PanelTemplates_UpdateTabs(f())
 
 f.btnNew = TplPanelButton(f):SetText(L["Create Profile"]):AutoWidth() f.btnNew:SetWidth(f.btnNew:GetWidth()+4)
---f.btnImport = TplPanelButton(f):SetText("导入方案"):AutoWidth()
 f.btnReset = TplPanelButton(f):SetText(L["Restore Default"]):AutoWidth() f.btnReset:SetWidth(f.btnReset:GetWidth()+4)
-CoreUIAnchor(f.InsetBg, "BOTTOMRIGHT", "TOPRIGHT", -5, 0, "RIGHT", "LEFT", 0, 0, --[[f.btnImport,]] f.btnNew, f.btnReset)
+CoreUIAnchor(f.InsetBg, "BOTTOMRIGHT", "TOPRIGHT", -5, 0, "RIGHT", "LEFT", 0, 0, f.btnNew, f.btnReset)
 
 local scroll = CoreUICreateHybridStep1(nil, f(), nil, true, true, nil)
-WW(scroll):TL(f.InsetBg, 3, -3):BR(f.InsetBg, -2-21, 2):un() --:TL(3, -20)
+WW(scroll):TL(f.InsetBg, 3, -3):BR(f.InsetBg, -2-21, 2):un()
 f.scroll = scroll
 
 local function fix_text_width(obj)
@@ -154,7 +148,7 @@ scroll.creator = function(self, index, name)
 end
 
 scroll.getNumFunc = function()
-    return U1Profiles:GetNumProfiles(f.profileType) or 20 -- 20 for test
+    return U1Profiles:GetNumProfiles(f.profileType) or 20
 end
 
 local function count_enabled_addons(prof)
@@ -166,7 +160,6 @@ local function count_enabled_addons(prof)
             if(v and v==1 and info and info.installed and not info.hide) then
                 local count = true
                 if not info.parent then sum_par = sum_par + 1 end
-                --必须父插件启用了才算
                 while(info and info.parent) do
                     local vp = prof.u1dbaddons[info.parent]
                     local ip = U1GetAddonInfo(info.parent);
@@ -182,8 +175,7 @@ local function count_enabled_addons(prof)
                 end
             end
         end
-        local nums = sum_par --.."/"..sum; --/run for k,v in pairs(U1DBG.profiles.auto) do print(v.num_addons) v.num_addons = nil end
-        --prof.num_addons = nums
+        local nums = sum_par
         return nums
     else
         return UNKNOWN
@@ -196,7 +188,6 @@ scroll.updateFunc = function(self, row, index)
     local prof = U1Profiles:GetProfileByIndex(index, ptype)
     local isShared = prof and U1Profiles:IsSharedProfile(prof)
 
-    -- 选中状态处理：共享配置永远不被选中
     if isShared then
         if f.selectedIndex == index then
             f.selectedIndex = nil
@@ -211,7 +202,6 @@ scroll.updateFunc = function(self, row, index)
         end
     end
 
-    -- 文字内容设置
     row.profile:SetText(prof and (ptype == "auto" and "" or L["Profile: "])..prof.name)
     row.numadddons:SetText(prof and (L["AddOns: "] ..count_enabled_addons(prof)))
     do
@@ -237,7 +227,6 @@ scroll.updateFunc = function(self, row, index)
     end
     row.meminfo:SetText(prof and prof.meminfo)
 
-    -- 共享配置特殊处理：禁用点击、置灰文字、加提示
     if isShared then
         row:SetEnabled(false)
         row:SetScript("OnEnter", function(self)
@@ -249,12 +238,10 @@ scroll.updateFunc = function(self, row, index)
         row.numadddons:GetFontString():SetTextColor(unpack(gray))
         row.savedate:GetFontString():SetTextColor(unpack(gray))
         row.meminfo:GetFontString():SetTextColor(unpack(gray))
-        -- 注意：character 保留了职业颜色不变，不需要置灰
     else
         row:SetEnabled(true)
         row:SetScript("OnEnter", nil)
         row:SetScript("OnLeave", nil)
-        -- 恢复非共享行的正常文字颜色
         row.profile:GetFontString():SetTextColor(1, 1, 1)
         row.numadddons:GetFontString():SetTextColor(1, 1, 1)
         row.savedate:GetFontString():SetTextColor(1, 1, 1)
@@ -292,32 +279,20 @@ end)
 
 df.u1dbaddons = TplCheckButton(df):Size(24):Set3Fonts(UUI.FONT_PANEL_BUTTON):SetText(L["AddOn States"]):TL(df, 30, -78):un()
 df.u1dbaddons:HookScript("OnClick", function(self)
-    -- 共享配置(全局通用配置)受保护,[插件状态]勾选不能取消
     local prof = f.detailframe:GetCurrentSelectedProfile()
     if U1Profiles and U1Profiles:IsSharedProfile(prof) then
-        self:SetChecked(true)  -- 强制勾回
+        self:SetChecked(true)
         U1Message(LOCALE_zhCN and "[共享启停][全局通用配置]受保护,必须勾选[插件状态]。" or "[共用啟停][全帳號通用配置]受保護,必須勾選[插件狀態]。")
     end
 end)
 df.u1dbconfigs = TplCheckButton(df):Size(24):Set3Fonts(UUI.FONT_PANEL_BUTTON):SetText(L["AddOn Options"]):TL(df.u1dbaddons, "BOTTOMLEFT", 0, 5):un()
 CoreUIEnableTooltip(df.u1dbconfigs, L["Hint"], L["In addition of saving addon enable/disable states, also save the options shown in the EAC panel."])
---df.frameset = CoreUICreateCheckButton(df, nil, nil, '框体位置'):LEFT(df.addonstatus, 120, 0):un()
---df.keybinds = CoreUICreateCheckButton(df, nil, nil, '按键绑定'):LEFT(df.addonsprofile, 120, 0):un()
---df.blizzprofile = CoreUICreateCheckButton(df, nil, nil, '暴雪设置'):TL(df.addonsprofile, 0, -30):un()
---df.chatprofile = CoreUICreateCheckButton(df, nil, nil, '聊天配置'):LEFT(df.blizzprofile, 120, 0):un()
 
 local _check_keys = {
     'u1dbaddons', 'u1dbconfigs',
 }
 
 
---[[
---  self notes:
---      the reason why I use ``f.detailframe'' here is that ``detailframe'' is a reference to a
---      wrapper that wraps ``detailframe'' in order to provide features like `chained call', once
---      it's unwrapped, it will no longer hold the reference to the acture frame, so we use
---      ``f.detailframe'' here to call the acture frame instread of just a wrapper.
---]]
 
 do
     df.load = TplPanelButton(df, nil, 24):SetText(L["Load"]):AutoWidth():BL(df, 30, 20):SetScript('OnClick', function(self)
@@ -326,7 +301,6 @@ do
         local index, ptype = f.detailframe:GetSelected()
         local prof = U1Profiles:GetProfileByIndex(index, ptype)
 
-        -- 共享配置受保护,不能通过加载按钮加载
         if U1Profiles:IsSharedProfile(prof) then
             U1Message(LOCALE_zhCN and "[共享启停][全局通用配置]受保护,不能通过加载按钮加载。如需应用到当前角色,请使用额外设置中的[单次复制共享配置到当前角色]。" or "[共用啟停][全帳號通用配置]受保護,不能通過載入按鈕載入。如需套用到當前角色,請使用額外設置中的[單次複製共用配置到當前角色]。")
             return
@@ -339,9 +313,6 @@ do
     CoreUIEnableTooltip(df.load, "技巧", "按住ALT+CTRL+SHIFT点击, 可以'反向加载'，方便二分法定位问题。\n\n例如要加载的方案有15个插件, 当前启用了其中5个插件, '反向加载'会关闭当前这5个插件，然后加载方案里的另外10个。")
 end
 
---df.export = TplPanelButton(df):SetText('导出'):Size(90, 30):TL(df.load, 'TOPRIGHT', 10, 0):SetScript('OnClick', function()
---    print'export on click'
---end)
 
 df.delete = TplPanelButton(df, nil, 24):SetText(L["Delete"]):AutoWidth():TL(df.load, 'TOPRIGHT', 10, 0):SetScript('OnClick', function()
     local index, ptype = f.detailframe:GetSelected()
@@ -359,7 +330,6 @@ df.rename = TplPanelButton(df):SetText(L["Rename"]):Size(60, 20):LEFT(df.profile
         or prof.name == newname
         ) then return end
 
-    -- 共享配置受保护,不能改名
     if U1Profiles and U1Profiles:IsSharedProfile(prof) then
         U1Message(LOCALE_zhCN and "[共享启停][全局通用配置]受保护,不能改名。" or "[共用啟停][全帳號通用配置]受保護,不能改名。")
         return
@@ -378,16 +348,13 @@ df.save = TplPanelButton(df):SetText(L["Save"]):Size(50, 20):LEFT(df.delete, 'RI
         profname = L["Unnamed"]
     end
     if(f.detailframe.isNewProfile) then
-        -- unset isNewProfile
         f.detailframe.isNewProfile = nil
 
-        -- 拦截:不能创建名为"全局通用配置"的 profile(已被共享配置占用)
         if U1Profiles and U1Profiles:IsSharedProfile({name = profname}) then
             U1Message(LOCALE_zhCN and "[共享启停]不能创建名为[全局通用配置]的方案(已由共享配置占用)。" or "[共用啟停]不能建立名為[全帳號通用配置]的方案(已由共用配置占用)。")
             return
         end
 
-        -- create profile and save it
         local _, ptype = f.detailframe:GetSelected()
         local prof, index = U1Profiles:CreateProfile(profname, ptype)
 
@@ -398,11 +365,10 @@ df.save = TplPanelButton(df):SetText(L["Save"]):Size(50, 20):LEFT(df.delete, 'RI
         f.scroll.update()
         f.detailframe:UpdateDetail()
         f.detailframe:Hide();
-    else -- override selected
+    else
         local opts = f.detailframe:UpdateOptions()
         local prof = f.detailframe:GetCurrentSelectedProfile()
         if(prof) then
-            -- 共享配置受保护,不能被手动覆盖
             if U1Profiles:IsSharedProfile(prof) then
                 U1Message(LOCALE_zhCN and "[共享启停][全局通用配置]受保护,不能被手动覆盖。如需修改,请在某个角色开启共享后修改插件启停。" or "[共用啟停][全帳號通用配置]受保護,不能被手動覆蓋。如需修改,請在某個角色開啟共用後修改插件啟停。")
                 return
@@ -426,7 +392,6 @@ function detailframe:UpdateDetail(onShow)
     if(self.isNewProfile) then
         self.lableprofilename:SetText(L["New profile name: "])
         self.profilename:SetText''
-        --self.save:Disable()
 
         for _, v in next, _check_keys do
             local btn = self[v]
@@ -450,7 +415,7 @@ function detailframe:UpdateDetail(onShow)
                 btn:EnableOrDisable(cfg)
             end
 
-            self.rename:Disable() -- disable untile it's changed
+            self.rename:Disable()
             self.save:Enable()
             self.load:Enable()
             self.delete:Enable()
@@ -459,7 +424,6 @@ function detailframe:UpdateDetail(onShow)
         end
     end
 
-    -- clear focus after the buttons are clicked
     self.profilename:ClearFocus()
 
     if(not onShow) then
@@ -471,15 +435,12 @@ detailframe:SetScript('OnShow', function(self)
     self:UpdateDetail(true)
 end)
 
--- clear new profile on hide
 detailframe:SetScript('OnHide', function(self)
     self.isNewProfile = nil
     self:DeselectAll()
 end)
 
 function detailframe:NewProfile()
-    --local prof, index = U1Profiles:CreateProfile('testtesttest', f.profileType)
-    --self:SelectRow(index)
 
     self.isNewProfile = true
     self:DeselectAll()
@@ -487,7 +448,6 @@ function detailframe:NewProfile()
 end
 
 function detailframe:SelectRow(index)
-    -- 共享配置不可选中
     local prof = U1Profiles:GetProfileByIndex(index, f.profileType)
     if prof and U1Profiles:IsSharedProfile(prof) then
         return
@@ -513,7 +473,6 @@ function detailframe:GetCurrentSelectedProfile()
     return U1Profiles:GetProfileByIndex(index, ptype)
 end
 
--- expose `.config' for debug
 detailframe.config = {}
 function detailframe:UpdateOptions()
     wipe(self.config)
@@ -521,9 +480,6 @@ function detailframe:UpdateOptions()
     for _, v in next, _check_keys do
         self.config[v] = self[v]:GetChecked()
     end
-    --self.config.u1db = true
-    --self.config.u1dbaddons = self.u1dbaddons:GetChecked()
-    --self.config.u1dbconfigs = self.u1dbconfigs:GetChecked()
 
     return self.config
 end
@@ -538,9 +494,6 @@ end)
 
 f.detailframe = detailframe
 
---f.btnImport:SetScript('OnClick', function(self)
---    print('import btn clicked')
---end)
 
 return f()
-end -- function U1Profiles:CreateFrame()
+end

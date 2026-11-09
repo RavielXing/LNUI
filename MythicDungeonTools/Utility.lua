@@ -81,7 +81,6 @@ end
 
 U.GetGroupMembers = function()
   local groupMembers = {}
-  --iterate over all group members and add them to the list
   for unit in getGroupMembers(false, false) do
     local name = UnitName(unit)
     if name then
@@ -109,12 +108,10 @@ end
 function U.TableToString(tbl)
   local result = "{"
   for k, v in pairs(tbl) do
-    -- Check the key type (ignore any numerical keys - assume its an array)
     if type(k) == "string" then
       result = result.."[\""..k.."\"]".."="
     end
 
-    -- Check the value type
     if type(v) == "table" then
       result = result..U.TableToString(v)
     elseif type(v) == "boolean" then
@@ -124,7 +121,6 @@ function U.TableToString(tbl)
     end
     result = result..","
   end
-  -- Remove leading commas from the result
   if result ~= "" then
     result = result:sub(1, result:len() - 1)
   end

@@ -259,7 +259,9 @@ local cycles = {
         if IsShiftKeyDown() then h, r, step = currNum - 1, 1, -1 end
         for i = h, r, step do
             local channelNum, channelName = GetChannelName(i)
-            if channelNum and channelNum > 0 and channelName and string_find(channelName, "大脚世界频道") then
+            -- 频道名在聊天限制期间是 secret 值：匹配失败只当作没命中，不能中断 TAB 循环、更不能报错
+            local okName, isWorld = pcall(string_find, channelName, "大脚世界频道")
+            if channelNum and channelNum > 0 and okName and isWorld then
                 editbox:SetAttribute("channelTarget", i)
                 return true
             end
@@ -1114,19 +1116,27 @@ local function ResolveButtonKey(chatType, channelTarget)
     if chatType == "INSTANCE_CHAT" then return "instance" end
     if chatType == "GUILD" or chatType == "OFFICER" then return "guild" end
     if chatType == "CHANNEL" and channelTarget then
-        local num = tonumber(channelTarget) or channelTarget
-        local _, name = GetChannelName(num)
-        if name then
-            if string_find(name, "大脚世界频道") or string_find(name, "BigFoot") then return "world" end
-            if string_find(name, "新手") then return "newbie" end
-            if string_find(name, "综合") then return "general" end
-            if string_find(name, "交易") then return "trade" end
-            if string_find(name, "寻求组队") then return "lfg" end
+        -- 频道名在聊天限制期间是 secret 值：整段用 pcall 兜住，读不出就当作识别失败
+        local okCalc, key = pcall(function()
+            local num = tonumber(channelTarget) or channelTarget
+            local _, name = GetChannelName(num)
+            if not name then return nil end
+            local function nameHas(keyword)
+                local okFind, found = pcall(string_find, name, keyword)
+                return okFind and found and true or false
+            end
+            if nameHas("大脚世界频道") or nameHas("BigFoot") then return "world" end
+            if nameHas("新手") then return "newbie" end
+            if nameHas("综合") then return "general" end
+            if nameHas("交易") then return "trade" end
+            if nameHas("寻求组队") then return "lfg" end
             if _G.ChannelBar and _G.ChannelBar.IsCommunityChannelNumber
                and _G.ChannelBar:IsCommunityChannelNumber(num) then
                 return "comm_" .. num
             end
-        end
+            return nil
+        end)
+        if okCalc and key then return key end
     end
     return nil
 end

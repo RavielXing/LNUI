@@ -25,7 +25,6 @@ do
 		end
 	end
 	
-	-- I know theres a better way of doing this than this, but not sure for the time being, works fine though!
 	local function Constructor()
 		local self = AceGUI:Create("Predictor_Base")
 		self.spellFilter = spellFilter

@@ -1,43 +1,28 @@
----@class AbstractFramework
 local AF = select(2, ...)
 local L = AF.L
 
 local format = string.format
 local date, time = date, time
 
--- _G.CALENDAR_WEEKDAY_NAMES
 local weekdays = {
     _G.WEEKDAY_SUNDAY, _G.WEEKDAY_MONDAY, _G.WEEKDAY_TUESDAY, _G.WEEKDAY_WEDNESDAY, _G.WEEKDAY_THURSDAY, _G.WEEKDAY_FRIDAY, _G.WEEKDAY_SATURDAY
 }
 
--- _G.CALENDAR_FULLDATE_MONTH_NAMES
 local months = {
     _G.MONTH_JANUARY, _G.MONTH_FEBRUARY, _G.MONTH_MARCH, _G.MONTH_APRIL, _G.MONTH_MAY, _G.MONTH_JUNE,
     _G.MONTH_JULY, _G.MONTH_AUGUST, _G.MONTH_SEPTEMBER, _G.MONTH_OCTOBER, _G.MONTH_NOVEMBER, _G.MONTH_DECEMBER
 }
 
----------------------------------------------------------------------
--- date & time
----------------------------------------------------------------------
 
--- https://strftime.net
--- https://warcraft.wiki.gg/wiki/API_date
----@param sec number?
----@param format string? default: "%Y/%m/%d %H:%M:%S"
 function AF.FormatTime(sec, format)
     format = format or "%Y/%m/%d %H:%M:%S"
-    -- date() is equivalent to date("%c")
     return date(format, sec)
 end
 
----@param sec number?
----@return string YYYYMMDD
 function AF.GetDateString(sec)
     return date("%Y%m%d", sec)
 end
 
----@param dateStr string YYYYMMDD
----@return number? seconds
 function AF.GetDateSeconds(dateStr)
     if type(dateStr) ~= "string" then return end
 
@@ -46,8 +31,6 @@ function AF.GetDateSeconds(dateStr)
     return time({year = year, month = month, day = day, hour = 0, min = 0, sec = 0})
 end
 
----@param sec number?
----@return table dateTable date("*t") with localized weekdayName and monthName
 function AF.GetDateTable(sec)
     local t = date("*t", sec)
     t.weekdayName = weekdays[t.wday]
@@ -55,8 +38,6 @@ function AF.GetDateTable(sec)
     return t
 end
 
----@param asRemaining boolean if true, return seconds remaining until next day 00:00:00, else return the timestamp of next day 00:00:00
----@return number seconds
 function AF.GetNextDaySeconds(asRemaining)
     local now = time()
 
@@ -73,9 +54,6 @@ function AF.GetNextDaySeconds(asRemaining)
     end
 end
 
----@param sec number
----@param useServerTime boolean
----@return boolean
 function AF.IsToday(sec, useServerTime)
     if type(sec) ~= "number" then
         return false
@@ -85,15 +63,15 @@ function AF.IsToday(sec, useServerTime)
     return today == dateStr
 end
 
-local SEC = _G.SPELL_DURATION_SEC -- _G.INT_SPELL_DURATION_SEC, gsub(_G.SPELL_DURATION_SEC, "%%%.%df", "%%s")
-local MIN = _G.SPELL_DURATION_MIN -- _G.INT_SPELL_DURATION_MIN, gsub(_G.SPELL_DURATION_MIN, "%%%.%df", "%%s")
-local HOURS = _G.SPELL_DURATION_HOURS -- _G.INT_SPELL_DURATION_HOURS, gsub(_G.SPELL_DURATION_HOURS, "%%%.%df", "%%s")
-local DAYS = _G.SPELL_DURATION_DAYS -- _G.INT_SPELL_DURATION_DAYS, gsub(_G.SPELL_DURATION_DAYS, "%%%.%df", "%%s")
+local SEC = _G.SPELL_DURATION_SEC 
+local MIN = _G.SPELL_DURATION_MIN 
+local HOURS = _G.SPELL_DURATION_HOURS 
+local DAYS = _G.SPELL_DURATION_DAYS 
 
-local INT_SEC = _G.INT_SPELL_DURATION_SEC -- gsub(_G.SPELL_DURATION_SEC, "%%%.%df", "%%s")
-local INT_MIN = _G.INT_SPELL_DURATION_MIN -- gsub(_G.SPELL_DURATION_MIN, "%%%.%df", "%%s")
-local INT_HOURS = _G.INT_SPELL_DURATION_HOURS -- gsub(_G.SPELL_DURATION_HOURS, "%%%.%df", "%%s")
-local INT_DAYS = _G.INT_SPELL_DURATION_DAYS -- gsub(_G.SPELL_DURATION_DAYS, "%%%.%df", "%%s")
+local INT_SEC = _G.INT_SPELL_DURATION_SEC 
+local INT_MIN = _G.INT_SPELL_DURATION_MIN 
+local INT_HOURS = _G.INT_SPELL_DURATION_HOURS 
+local INT_DAYS = _G.INT_SPELL_DURATION_DAYS 
 
 function AF.FormatDuration(sec)
     if sec > 86400 then

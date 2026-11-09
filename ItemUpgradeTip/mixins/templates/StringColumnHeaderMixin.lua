@@ -1,4 +1,3 @@
----@class ItemUpgradeTipStringColumnHeaderTemplateMixin: Frame & Button & TableBuilderElementMixin
 ItemUpgradeTipStringColumnHeaderTemplateMixin = CreateFromMixins(TableBuilderElementMixin)
 
 function ItemUpgradeTipStringColumnHeaderTemplateMixin:Init(name, tooltipText)
@@ -13,7 +12,6 @@ end
 function ItemUpgradeTipStringColumnHeaderTemplateMixin:OnMouseUp(button, ...)
 end
 
--- Implementing mouse events for tooltip
 function ItemUpgradeTipStringColumnHeaderTemplateMixin:OnEnter()
     if self.tooltipText then
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")

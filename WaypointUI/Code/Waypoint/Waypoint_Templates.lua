@@ -12,7 +12,7 @@ local Waypoint_Templates = env.modules:New("@\\Waypoint\\Templates")
 
 local Mixin = Mixin
 
-do -- Pinpoint Arrow
+do 
     local ARROW_SIZE = 15
 
     local PinpointArrowMixin = {}
@@ -124,7 +124,7 @@ do -- Pinpoint Arrow
     end)
 end
 
-do -- Context Icon
+do 
     local FOREGROUND_SIZE = UIKit.Define.Percentage{ value = 100, operator = "-", delta = 14 }
     local CONTENT_SIZE = UIKit.Define.Percentage{ value = 28 }
     local APPEARANCE_TEXTURE_MAP = {

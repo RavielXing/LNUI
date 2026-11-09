@@ -1,20 +1,12 @@
---[[-----------------------------------------------------------------------------
-Checkbox Widget
--------------------------------------------------------------------------------]]
 local Type, Version = "CheckBox", 27
 local AceGUI = LibStub and LibStub("AceGUI-3.0", true)
 if not AceGUI or (AceGUI:GetWidgetVersion(Type) or 0) >= Version then return end
 
--- Lua APIs
 local select, pairs = select, pairs
 
--- WoW APIs
 local PlaySound = PlaySound
 local CreateFrame, UIParent = CreateFrame, UIParent
 
---[[-----------------------------------------------------------------------------
-Support functions
--------------------------------------------------------------------------------]]
 local function AlignImage(self)
 	local img = self.image:GetTexture()
 	self.text:ClearAllPoints()
@@ -27,9 +19,6 @@ local function AlignImage(self)
 	end
 end
 
---[[-----------------------------------------------------------------------------
-Scripts
--------------------------------------------------------------------------------]]
 local function Control_OnEnter(frame)
 	frame.obj:Fire("OnEnter")
 end
@@ -56,9 +45,9 @@ local function CheckBox_OnMouseUp(frame)
 		self:ToggleChecked()
 
 		if self.checked then
-			PlaySound(856) -- SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON
-		else -- for both nil and false (tristate)
-			PlaySound(857) -- SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_OFF
+			PlaySound(856) 
+		else 
+			PlaySound(857) 
 		end
 
 		self:Fire("OnValueChanged", self.checked)
@@ -66,22 +55,17 @@ local function CheckBox_OnMouseUp(frame)
 	end
 end
 
---[[-----------------------------------------------------------------------------
-Methods
--------------------------------------------------------------------------------]]
 local methods = {
 	["OnAcquire"] = function(self)
 		self:SetType()
 		self:SetValue(false)
 		self:SetTriState(nil)
-		-- height is calculated from the width and required space for the description
 		self:SetWidth(200)
 		self:SetImage()
 		self:SetDisabled(nil)
 		self:SetDescription(nil)
 	end,
 
-	-- ["OnRelease"] = nil,
 
 	["OnWidthSet"] = function(self, width)
 		if self.desc then
@@ -122,7 +106,6 @@ local methods = {
 			self.check:SetDesaturated(false)
 			check:Show()
 		else
-			--Nil is the unknown tristate value
 			if self.tristate and value == nil then
 				self.check:SetDesaturated(true)
 				check:Show()
@@ -151,21 +134,21 @@ local methods = {
 		local size
 		if type == "radio" then
 			size = 16
-			checkbg:SetTexture(130843) -- Interface\\Buttons\\UI-RadioButton
+			checkbg:SetTexture(130843) 
 			checkbg:SetTexCoord(0, 0.25, 0, 1)
-			check:SetTexture(130843) -- Interface\\Buttons\\UI-RadioButton
+			check:SetTexture(130843) 
 			check:SetTexCoord(0.25, 0.5, 0, 1)
 			check:SetBlendMode("ADD")
-			highlight:SetTexture(130843) -- Interface\\Buttons\\UI-RadioButton
+			highlight:SetTexture(130843) 
 			highlight:SetTexCoord(0.5, 0.75, 0, 1)
 		else
 			size = 24
-			checkbg:SetTexture(130755) -- Interface\\Buttons\\UI-CheckBox-Up
+			checkbg:SetTexture(130755) 
 			checkbg:SetTexCoord(0, 1, 0, 1)
-			check:SetTexture(130751) -- Interface\\Buttons\\UI-CheckBox-Check
+			check:SetTexture(130751) 
 			check:SetTexCoord(0, 1, 0, 1)
 			check:SetBlendMode("BLEND")
-			highlight:SetTexture(130753) -- Interface\\Buttons\\UI-CheckBox-Highlight
+			highlight:SetTexture(130753) 
 			highlight:SetTexCoord(0, 1, 0, 1)
 		end
 		checkbg:SetHeight(size)
@@ -175,7 +158,6 @@ local methods = {
 	["ToggleChecked"] = function(self)
 		local value = self:GetValue()
 		if self.tristate then
-			--cycle in true, nil, false order
 			if value then
 				self:SetValue(nil)
 			elseif value == nil then
@@ -205,7 +187,6 @@ local methods = {
 				self.desc = f
 			end
 			self.desc:Show()
-			--self.text:SetFontObject(GameFontNormal)
 			self.desc:SetText(desc)
 			self:SetHeight(28 + self.desc:GetStringHeight())
 		else
@@ -213,7 +194,6 @@ local methods = {
 				self.desc:SetText("")
 				self.desc:Hide()
 			end
-			--self.text:SetFontObject(GameFontHighlight)
 			self:SetHeight(24)
 		end
 	end,
@@ -234,9 +214,6 @@ local methods = {
 	end
 }
 
---[[-----------------------------------------------------------------------------
-Constructor
--------------------------------------------------------------------------------]]
 local function Constructor()
 	local frame = CreateFrame("Button", nil, UIParent)
 	frame:Hide()
@@ -251,11 +228,11 @@ local function Constructor()
 	checkbg:SetWidth(24)
 	checkbg:SetHeight(24)
 	checkbg:SetPoint("TOPLEFT")
-	checkbg:SetTexture(130755) -- Interface\\Buttons\\UI-CheckBox-Up
+	checkbg:SetTexture(130755) 
 
 	local check = frame:CreateTexture(nil, "OVERLAY")
 	check:SetAllPoints(checkbg)
-	check:SetTexture(130751) -- Interface\\Buttons\\UI-CheckBox-Check
+	check:SetTexture(130751) 
 
 	local text = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 	text:SetJustifyH("LEFT")
@@ -264,7 +241,7 @@ local function Constructor()
 	text:SetPoint("RIGHT")
 
 	local highlight = frame:CreateTexture(nil, "HIGHLIGHT")
-	highlight:SetTexture(130753) -- Interface\\Buttons\\UI-CheckBox-Highlight
+	highlight:SetTexture(130753) 
 	highlight:SetBlendMode("ADD")
 	highlight:SetAllPoints(checkbg)
 

@@ -1,4 +1,3 @@
--- AUTO GENERATED - NEEDS UPDATING
 
 local BtWQuests = BtWQuests
 local Database = BtWQuests.Database
@@ -849,7 +848,7 @@ Database:AddChain(Chain.TempChain02, {
         id = 66676,
     },
     items = {
-        { -- Apparently no requirements
+        { 
             type = "npc",
             id = 190014,
             x = 0,
@@ -912,7 +911,7 @@ Database:AddChain(Chain.TempChain03, {
         id = 66011,
     },
     items = {
-        { -- Apparently no requirements
+        { 
             type = "npc",
             id = 186303,
             x = 0,
@@ -1248,7 +1247,7 @@ Database:AddChain(Chain.TempChain07, {
         id = 66006,
     },
     items = {
-        { -- Apparently no requirements
+        { 
             type = "npc",
             id = 186650,
             x = -1,
@@ -1308,7 +1307,7 @@ Database:AddChain(Chain.TempChain07, {
                 2, 
             },
         },
-        { -- Available without completeing anything else in chain
+        { 
             type = "quest",
             id = 66005,
             aside = true,
@@ -1409,7 +1408,7 @@ Database:AddChain(Chain.TempChain08, {
     },
 })
 Database:AddChain(Chain.TempChain09, {
-    name = { -- The Fields of Ferocity
+    name = { 
         type = "quest",
         id = 70444,
     },
@@ -1550,7 +1549,7 @@ Database:AddChain(Chain.TempChain12, {
     },
 })
 Database:AddChain(Chain.TempChain13, {
-    name = { -- Emotional Support Companions
+    name = { 
         type = "quest",
         id = 66226,
     },
@@ -1589,7 +1588,7 @@ Database:AddChain(Chain.TempChain13, {
     },
 })
 Database:AddChain(Chain.TempChain14, {
-    name = { -- But... I Am the Hero of Ducks
+    name = { 
         type = "quest",
         id = 70070,
     },
@@ -1675,7 +1674,7 @@ Database:AddChain(Chain.TempChain15, {
     },
 })
 Database:AddChain(Chain.TempChain16, {
-    name = { -- After My Ohn Heart
+    name = { 
         type = "quest",
         id = 70721,
     },
@@ -1736,7 +1735,7 @@ Database:AddChain(Chain.TempChain16, {
     },
 })
 Database:AddChain(Chain.TempChain17, {
-    name = { -- To Tame A Thunderspine
+    name = { 
         type = "quest",
         id = 71195,
     },
@@ -1941,47 +1940,47 @@ Database:AddChain(Chain.OtherBoth, {
     expansion = EXPANSION_ID,
     range = LEVEL_RANGE,
     items = {
-        { -- Galgresh
+        { 
             type = "quest",
             id = 66004,
         },
-        { -- The Wind Belongs to the Sky
+        { 
             type = "quest",
             id = 66339,
         },
-        { -- Irontree
+        { 
             type = "quest",
             id = 66356,
         },
-        { -- Sunscale Behemoth
+        { 
             type = "quest",
             id = 69837,
         },
-        { -- Enraged Sapphire
+        { 
             type = "quest",
             id = 69840,
         },
-        { -- Woolfang
+        { 
             type = "quest",
             id = 69850,
         },
-        { -- Solethus' Gravestone
+        { 
             type = "quest",
             id = 69854,
         },
-        { -- Mikrin of the Raging Winds
+        { 
             type = "quest",
             id = 69857,
         },
-        { -- Scaleseeker Mezeri
+        { 
             type = "quest",
             id = 69865,
         },
-        { -- Corrupted Proto-Dragon
+        { 
             type = "quest",
             id = 69962,
         },
-        { -- Craggravated Elemental
+        { 
             type = "quest",
             id = 69964,
         },
@@ -2061,20 +2060,6 @@ Database:AddCategory(CATEGORY_ID, {
             type = "chain",
             id = Chain.TempChain17,
         },
---[==[@debug@
-        {
-            type = "chain",
-            id = Chain.OtherAlliance,
-        },
-        {
-            type = "chain",
-            id = Chain.OtherHorde,
-        },
-        {
-            type = "chain",
-            id = Chain.OtherBoth,
-        },
---@end-debug@]==]
     },
 })
 

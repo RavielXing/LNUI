@@ -1,4 +1,3 @@
--- BarStates is a utility defining ids that map to certain macro conditions
 local _, Addon = ...
 
 local statesByType = {
@@ -29,8 +28,6 @@ function BarStates:Load(config)
         states[#states + 1] = state
     end
 
-    -- label can be text, a spell id, or a list of spell ids to try in order, for
-    -- spells with a different id between game versions
     local function getLabelText(label)
         if type(label) == 'number' then
             return C_Spell.GetSpellName(label)

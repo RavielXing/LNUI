@@ -1,6 +1,3 @@
--------------------------------------------------------------------------------
----------------------------------- NAMESPACE ----------------------------------
--------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 local L = ns.locale
 
@@ -11,19 +8,12 @@ local Achievement = ns.reward.Achievement
 local Collectible = ns.node.Collectible
 local Pet = ns.reward.Pet
 
--------------------------------------------------------------------------------
 
 ns.expansion = 3
 
--------------------------------------------------------------------------------
------------------------------------- GROUPS -----------------------------------
--------------------------------------------------------------------------------
 
 ns.groups.SQUIRRELS = Group('squirrels', 237182, {defaults = ns.GROUP_HIDDEN})
 
--------------------------------------------------------------------------------
-------------------- TO ALL THE SQUIRRELS WHO SHARED MY LIFE -------------------
--------------------------------------------------------------------------------
 
 local Squirrel = Class('Squirrel', Collectible, {
     group = ns.groups.SQUIRRELS,
@@ -32,9 +22,6 @@ local Squirrel = Class('Squirrel', Collectible, {
 })
 ns.node.Squirrel = Squirrel
 
--------------------------------------------------------------------------------
------------------------------------- SAFARI -----------------------------------
--------------------------------------------------------------------------------
 
 local Safari = Class('Safari', Collectible,
     {icon = 'paw_g', group = ns.groups.SAFARI})
@@ -121,7 +108,7 @@ ns.node.Safari = {
             Achievement({id = 6588, criteria = 21679, oneline = true}),
             Pet({id = 647})
         }
-    }), -- also in Azsuna, Stormheim, Legion; Twilight Highlands, Cataclysm
+    }), 
     HugeToad = Class('HugeToad', Safari, {
         id = 61368,
         rewards = {
@@ -129,7 +116,7 @@ ns.node.Safari = {
             Achievement({id = 6588, criteria = 21649, oneline = true}),
             Pet({id = 648})
         }
-    }), --  Also in Twilight Highlands, Cataclysm
+    }), 
     ImperialEagleChick = Class('ImperialEagleChick', Safari, {
         id = 62819,
         rewards = {
@@ -154,7 +141,7 @@ ns.node.Safari = {
             Achievement({id = 6588, criteria = 21688, oneline = true}),
             Pet({id = 633})
         }
-    }), -- also in Stormheim, Legion
+    }), 
     Mouse = Class('Mouse', Safari, {
         id = 61143,
         rewards = {
@@ -181,7 +168,7 @@ ns.node.Safari = {
             Achievement({id = 6588, criteria = 21516, oneline = true}),
             Pet({id = 417})
         }
-    }), -- Drustvar, BFA; Highmountain, Spires of Arak, Legion;
+    }), 
     ScourgedWhelpling = Class('ScourgedWhelpling', Safari, {
         id = 62854,
         rewards = {
@@ -197,7 +184,7 @@ ns.node.Safari = {
             Achievement({id = 6589, criteria = 21706, oneline = true}),
             Pet({id = 388})
         }
-    }), -- also in Twilight Highlands, Cataclysm; Waking Shores, Azure Span, Dragonflight; Nagrand, Draenor
+    }), 
     Skunk = Class('Skunk', Safari, {
         id = 61255,
         rewards = {
@@ -207,7 +194,7 @@ ns.node.Safari = {
             Achievement({id = 6588, criteria = 21633, oneline = true}),
             Pet({id = 397})
         }
-    }), -- also in Nagrand, Draenor; Val'sharah, Legion
+    }), 
     Snake = Class('Snake', Safari, {
         id = 61142,
         rewards = {
@@ -227,7 +214,7 @@ ns.node.Safari = {
             Achievement({id = 6588, criteria = 21522, oneline = true}),
             Pet({id = 379})
         }
-    }), -- Drustvar, BFA; Highmountain, Legion; Spires of Arak, Nagrand, Draenor
+    }), 
     StuntedShardhorn = Class('StuntedShardhorn', Safari, {
         id = 62816,
         rewards = {

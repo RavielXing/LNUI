@@ -1,14 +1,3 @@
---[[
-	localization.tw.lua
-    zhTW (convert from zhCN)
-    xuxianhe@gmail.com
-    yaroot##gmail#com
-
-
-	2016/7/18 New translations by 彩虹ui https://www.facebook.com/rainbowui/
-
-	Triditional Chinese 繁體中文
-]]
 
 local L = LibStub('AceLocale-3.0'):NewLocale('Dominos', 'zhTW')
 if not L then return end

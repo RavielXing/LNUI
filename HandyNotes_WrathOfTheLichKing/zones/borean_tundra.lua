@@ -1,6 +1,3 @@
--------------------------------------------------------------------------------
----------------------------------- NAMESPACE ----------------------------------
--------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 local Map = ns.Map
 local L = ns.locale
@@ -16,19 +13,15 @@ local Transmog = ns.reward.Transmog
 local POI = ns.poi.POI
 local Path = ns.poi.Path
 
--------------------------------------------------------------------------------
 
 local map = Map({id = 114, settings = true})
 
--------------------------------------------------------------------------------
------------------------------------- RARES ------------------------------------
--------------------------------------------------------------------------------
 
 map.nodes[62233271] = Rare({
     id = 32358,
     rewards = {
-        Achievement({id = 2257, criteria = 5}), -- Frostbitten
-        Transmog({item = 44666, slot = L['leather']}) -- Fumblub's Seat Cushion
+        Achievement({id = 2257, criteria = 5}), 
+        Transmog({item = 44666, slot = L['leather']}) 
     },
     pois = {
         Path({
@@ -40,13 +33,13 @@ map.nodes[62233271] = Rare({
             68042912, 67722774, 67712635, 67802492, 67582340, 67062205, 65862020
         })
     }
-}) -- Fumblub Gearwind
+}) 
 
 map.nodes[33803080] = Rare({
     id = 32357,
     rewards = {
-        Achievement({id = 2257, criteria = 4}), -- Frostbitten
-        Transmog({item = 44649, slot = L['plate']}) -- Crystalbark's Toenail
+        Achievement({id = 2257, criteria = 4}), 
+        Transmog({item = 44649, slot = L['plate']}) 
     },
     pois = {
         Path({ns.poi.Circle({origin = 28002600, radius = 9})}), Path({
@@ -54,20 +47,17 @@ map.nodes[33803080] = Rare({
             31413065, 30803037, 30663116, 30533182, 30103233, 29663291
         })
     }
-}) -- Old Crystalbark
+}) 
 
 map.nodes[88603980] = Rare({
     id = 32361,
     rewards = {
-        Achievement({id = 2257, criteria = 6}), -- Frostbitten
-        Transmog({item = 44667, slot = L['cloth']}) -- Mammoth-Hair Crown
+        Achievement({id = 2257, criteria = 6}), 
+        Transmog({item = 44667, slot = L['cloth']}) 
     },
     pois = {POI({84604680, 80604620, 81603200, 85803460, 91603260})}
-}) -- Icehorn
+}) 
 
--------------------------------------------------------------------------------
----------------------------------- TREASURES ----------------------------------
--------------------------------------------------------------------------------
 
 map.nodes[54628937] = ns.node.Treasure({
     label = '{item:22780}',
@@ -75,41 +65,32 @@ map.nodes[54628937] = ns.node.Treasure({
     location = L['in_water_cave'],
     rewards = {ns.reward.Pet({id = 1073, item = 22780})},
     pois = {Path({54628936, 55008879, 55178830, 55778813})}
-}) -- White Murloc Egg
+}) 
 
--------------------------------------------------------------------------------
-------------------- TO ALL THE SQUIRRELS WHO SHARED MY LIFE -------------------
--------------------------------------------------------------------------------
 
 map.nodes[82503360] = Squirrel({
     id = 29328,
     rewards = {Achievement({id = 2557, criteria = 1})}
-}) -- Arctic Hare
+}) 
 
 map.nodes[62856853] = Squirrel({
     id = 28440,
     rewards = {Achievement({id = 2557, criteria = 12})}
-}) -- Tundra Penguin
+}) 
 
 map.nodes[51507342] = Squirrel({
     id = 31685,
     rewards = {Achievement({id = 2557, criteria = 2})}
-}) -- Borean Marmot
+}) 
 
--------------------------------------------------------------------------------
---------------------------------- PEST CONTROL --------------------------------
--------------------------------------------------------------------------------
 
 map.nodes[27502600] = Collectible({
     id = 32261,
     icon = 132196,
     note = L['in_nexus'],
     rewards = {Achievement({id = 2556, criteria = 11})}
-}) -- Crystal Spider
+}) 
 
--------------------------------------------------------------------------------
------------------------------------- SAFARI -----------------------------------
--------------------------------------------------------------------------------
 
 map.nodes[80404260] = Safari.ArcticHare({
     pois = {
@@ -123,7 +104,7 @@ map.nodes[80404260] = Safari.ArcticHare({
             89803460, 91403160
         })
     }
-}) -- Arctic Hare
+}) 
 
 map.nodes[50602180] = Safari.BoreanMarmot({
     pois = {
@@ -156,7 +137,7 @@ map.nodes[50602180] = Safari.BoreanMarmot({
             79203560, 79403200, 79403260, 79403540, 79403740, 79603220, 79603260
         })
     }
-}) -- Borean Marmot
+}) 
 
 map.nodes[59603940] = Safari.OilySlimeling({
     pois = {
@@ -179,7 +160,7 @@ map.nodes[59603940] = Safari.OilySlimeling({
             64603700, 65003540, 65203560
         })
     }
-}) -- Oily Slimeling
+}) 
 
 map.nodes[39601540] = Safari.ShoreCrab({
     pois = {
@@ -190,6 +171,6 @@ map.nodes[39601540] = Safari.ShoreCrab({
             44001620, 44001740, 53407200, 53806840
         })
     }
-}) -- Shore Crab
+}) 
 
-map.nodes[93004400] = Safari.TundraPenguin({pois = {POI({91804260, 93004400})}}) -- Tundra Penguin
+map.nodes[93004400] = Safari.TundraPenguin({pois = {POI({91804260, 93004400})}}) 

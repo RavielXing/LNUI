@@ -1,10 +1,7 @@
--- a labeled drop down list. the font and texture controls are drop downs whose
--- items come from LibSharedMedia
 
 local AddonName, Addon = ...
 local LSM = LibStub('LibSharedMedia-3.0')
 
--- font objects for previewing fonts in the menu, made as they are needed
 local fontObjects = setmetatable({}, {
     __index = function(t, k)
         local fontPath = LSM:Fetch('font', k, false)
@@ -39,7 +36,6 @@ local function itemLabel(control, item)
         end
     end
 
-    -- a function gets the value, so that one list can be shown different ways
     if type(text) == 'function' then
         text = text(itemValue(item))
     end
@@ -47,11 +43,6 @@ local function itemLabel(control, item)
     return control.menu:Localize(text, control.def.locale)
 end
 
---- @param name string the control type
---- @param source { items: function, getValue: function?, initItem: function? }
----     items(control) returns the list. getValue(control) returns the selected
----     value, and defaults to asking the bar. initItem(button, value) styles a
----     menu entry
 local function registerDropdown(name, source)
     local function getValue(control)
         if source.getValue then
@@ -64,7 +55,6 @@ local function registerDropdown(name, source)
     local function refresh(control)
         local value = getValue(control)
 
-        -- regenerating the menu is what re-reads the selected value
         if not control.synced or control.value ~= value then
             control.synced = true
             control.value = value
@@ -155,7 +145,6 @@ local function registerDropdown(name, source)
         control.Label:SetText(control.menu:Localize(def.name, def.locale))
         control.synced = false
 
-        -- the menu is set up once, here, since setting it up reads the value
         if not control.Dropdown:GetMenuDescription() then
             control.Dropdown:SetupMenu(generateMenu(control))
             control.synced = true
@@ -163,7 +152,6 @@ local function registerDropdown(name, source)
         elseif control:IsShown() then
             refresh(control)
         else
-            -- the dropdown regenerates its menu when it is shown
             control.synced = true
             control.value = getValue(control)
         end
@@ -195,9 +183,6 @@ registerDropdown('dropdown', {
     end
 })
 
--- media settings may be missing or refer to media that isn't registered (ex,
--- old lowercase defaults). LibSharedMedia falls back to its default in that
--- case, so show that as the selected value
 local function validMedia(mediaType)
     return function(control)
         local value = control.menu:GetValue(control.def)
@@ -222,7 +207,6 @@ registerDropdown('font', {
         return LSM:List('font')
     end,
     getValue = validMedia('font'),
-    -- preview each font in the menu using the font itself
     initItem = function(button, fontID)
         local font = fontObjects[fontID]
 

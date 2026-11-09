@@ -11,23 +11,16 @@ local CHAIN_GRID_VERTICAL_SIZE = 80;
 local CHAIN_GRID_HORIZONTAL_PADDING = 99;
 local CHAIN_GRID_VERTICAL_PADDING = 52 + (CHAIN_GRID_VERTICAL_SIZE * 2);
 
---@REMOVE AFTER 9.0
-local GetLogIndexForQuestID = C_QuestLog.GetLogIndexForQuestID
-local IsQuestComplete = C_QuestLog.IsComplete
-local IsQuestFailed = C_QuestLog.IsFailed
-if select(4, GetBuildInfo()) < 90000 then
-    GetLogIndexForQuestID = GetQuestLogIndexByID
-    function IsQuestComplete(questLogIndex)
-        local complete = select(6, GetQuestLogTitle(questLogIndex))
-        return complete and complete > 0
-    end
-    function IsQuestFailed(questLogIndex)
-        local complete = select(6, GetQuestLogTitle(questLogIndex))
-        return complete and complete < 0
-    end
+local GetLogIndexForQuestID = C_QuestLog and C_QuestLog.GetLogIndexForQuestID or GetQuestLogIndexByID
+local IsQuestComplete = C_QuestLog and C_QuestLog.IsComplete or function (questLogIndex)
+    local complete = select(6, GetQuestLogTitle(questLogIndex))
+    return complete and complete > 0
+end
+local IsQuestFailed = C_QuestLog and C_QuestLog.IsFailed or function (questLogIndex)
+    local complete = select(6, GetQuestLogTitle(questLogIndex))
+    return complete and complete < 0
 end
 
--- [[ Chain ]]
 function BtWQuestsChainItemPool_HideAndClearAnchors(framePool, frame)
 	frame:Hide();
 	frame:ClearAllPoints();
@@ -93,7 +86,7 @@ function BtWQuestsChainItemMixin:Set(item, character)
     end
 
     if status == "complete" then
-        self.ForgottenAnimQuick:Play() -- Just setting the alpha doesnt always work, using a animation with a very short duration seems to solve this
+        self.ForgottenAnimQuick:Play() 
     else
         self.Name:SetAlpha(1)
     end
@@ -370,10 +363,8 @@ function BtWQuestsChainViewMixin:OnDrag()
 end
 function BtWQuestsChainViewMixin:GetZoom()
     return 1
-    -- return self:GetScrollChild():GetScale()
 end
 function BtWQuestsChainViewMixin:SetZoom(value)
-    -- return self:GetScrollChild():SetScale(value)
 end
 function BtWQuestsChainViewMixin:SetCharacter(name, realm)
     if type(name) == "string" then
@@ -399,7 +390,6 @@ function BtWQuestsChainViewMixin:GetHideSpoilers()
     return self.hideSpoilers
 end
 function BtWQuestsChainViewMixin:SelectFromLink(...)
-    -- return self:GetParent():GetParent():SelectFromLink(...)
 end
 function BtWQuestsChainViewMixin:SetChain(chainID, scrollTo, zoom)
     self.chainID = chainID
@@ -451,7 +441,7 @@ function BtWQuestsChainViewMixin:SetChain(chainID, scrollTo, zoom)
             local hShift = -(rect.left) * CHAIN_GRID_HORIZONTAL_SIZE;
             local vShift = rect.top * CHAIN_GRID_VERTICAL_SIZE;
             for itemButton in self.itemPool:EnumerateActive() do
-                local x, y = select(4, itemButton:GetPoint(1)); -- CENTER - Can no longer look up point by name
+                local x, y = select(4, itemButton:GetPoint(1)); 
                 itemButton:SetPoint(
                     "CENTER", itemButton:GetParent(), "TOPLEFT",
                     x + hShift,
@@ -467,28 +457,18 @@ function BtWQuestsChainViewMixin:SetChain(chainID, scrollTo, zoom)
     self:UpdateScrollChildRect()
     if type(scrollTo) == "table" and scrollTo.type == "coords" then
         local scale = self:GetZoom()
-        -- self:SetHorizontalScroll(scrollTo.x / scale)
         self:SetVerticalScroll(scrollTo.y / scale)
     elseif scrollTo ~= false then
         if self.scrollToButton == nil then
             self.scrollToButton = self.scrollToButtonAside
         end
 
-        -- if self.scrollToButton == nil then
-        --     local buttons = self.ItemButtons[chainID]
-        --     local index = 1
-        --     while buttons[index] and not buttons[index]:IsShown() do
-        --         index = index + 1
-        --     end
 
-        --     self.scrollToButton = buttons[index]
-        -- end
 
         if self.scrollToButton then
             local scale = self:GetZoom()
-            local x, y = select(4, self.scrollToButton:GetPoint(1)); -- CENTER - Can no longer look up point by name
+            local x, y = select(4, self.scrollToButton:GetPoint(1)); 
 
-            -- self:SetHorizontalScroll(x - (self:GetWidth() / scale) / 2)
             self:SetVerticalScroll(-y - (self:GetHeight() / scale) / 2)
         else
             self:SetVerticalScroll(0)
@@ -508,8 +488,6 @@ function BtWQuestsChainViewMixin:AddButtons(chainID, xOffset, yOffset, asideOver
 
     local chain = BtWQuestsDatabase:GetChainByID(chainID)
 
-    -- Normally previous and embed are the same, but after embedding a chain, previous is the last spot of
-    -- the embedded chain and embed is the first spot.
     local previousX, previousY, embedX, embedY = nil, 0, nil, 0
 
     local index = 1
@@ -581,9 +559,8 @@ function BtWQuestsChainViewMixin:AddButtons(chainID, xOffset, yOffset, asideOver
                 itemButton:SetHideSpoilers(self:GetHideSpoilers())
                 itemButton:Set(item, character)
 
-                -- Check if the item should be next
                 itemButton.IsNextAnim:Stop()
-                if itemButton.status == nil then-- and itemButton.previousButtons ~= nil then
+                if itemButton.status == nil then
                     local available = true
                     for i,previous in ipairs(itemButton.previousButtons or {}) do
                         if previous.status ~= "complete" then
@@ -623,7 +600,6 @@ function BtWQuestsChainViewMixin:AddButtons(chainID, xOffset, yOffset, asideOver
                         local connectionButton = self.ItemButtons[connectionChainID][connectionIndex] or self.itemPool:Acquire();
                         self.ItemButtons[connectionChainID][connectionIndex] = connectionButton
 
-                        -- Storing this so the connected items can check if they should be next
                         if connectionButton.previousButtons == nil then
                             connectionButton.previousButtons = {}
                         end
@@ -640,7 +616,6 @@ function BtWQuestsChainViewMixin:AddButtons(chainID, xOffset, yOffset, asideOver
                         lineContainer.Complete:SetStartPoint("CENTER", itemButton);
                         lineContainer.Complete:SetEndPoint("CENTER", connectionButton);
 
-                        -- lineContainer:SetAlpha(1)
 
                         lineContainer.PulseAlpha:Stop()
 
@@ -650,7 +625,6 @@ function BtWQuestsChainViewMixin:AddButtons(chainID, xOffset, yOffset, asideOver
                         if itemButton.status == "complete" then
                             lineContainer.Complete:Show()
                         elseif itemButton.status == "active" then
-                            -- lineContainer.Active:Show()
                         end
 
                         lineContainer.connection = connectionButton
@@ -727,9 +701,8 @@ function BtWQuestsChainViewMixin:UpdateChain(chainID, connectionsOverride, conne
 
                 itemButton:Update(item)
 
-                -- Check if the item should be next
                 itemButton.IsNextAnim:Stop()
-                if itemButton.status == nil then-- and itemButton.previousButtons ~= nil then
+                if itemButton.status == nil then
                     local available = true
                     for i,previous in ipairs(itemButton.previousButtons or {}) do
                         if previous.status ~= "complete" then
@@ -758,7 +731,6 @@ function BtWQuestsChainViewMixin:UpdateChain(chainID, connectionsOverride, conne
 
                         local connectionButton = self.ItemButtons[connectionChainID][connectionIndex];
 
-                        -- Storing this so the connected items can check if they should be next
                         if connectionButton.previousButtons == nil then
                             connectionButton.previousButtons = {}
                         end
@@ -783,7 +755,6 @@ function BtWQuestsChainViewMixin:UpdateChain(chainID, connectionsOverride, conne
     end
 end
 
--- [[ Expansions View ]]
 BtWQuestsExpansionButtonMixin = {}
 function BtWQuestsExpansionButtonMixin:OnClick()
     return self.item:OnClick(self.character, self, BtWQuestsFrame, BtWQuestsFrame.Tooltip)
@@ -840,7 +811,6 @@ function BtWQuestsExpansionMixin:Set(item, character)
     end
 end
 
--- [[ Navbar ]]
 BtWQuestsNavBarMixin = {}
 function BtWQuestsNavBarMixin:OnShow()
     if not self.Initialized then
@@ -1037,13 +1007,8 @@ function BtWQuestsNavBarDropDownMenuMixin:Initialize()
 	end
 end
 
--- [[ DropDown Menu ]]
--- This is a simplified replacement for the built in drop down menus to prevent taint
--- Most of this is a copy and paste from the built in system
 BtWQuestsDropDownMenuMixin = {}
 function BtWQuestsDropDownMenuMixin:SetDropDownWidth(width, padding)
-	-- self.Middle:SetWidth(width)
-    -- self:SetWidth(self.Left:GetWidth() + self.Right:GetWidth() + self.Middle:GetWidth())
 
 	self.Middle:SetWidth(width);
 	local defaultPadding = 25;
@@ -1057,7 +1022,6 @@ function BtWQuestsDropDownMenuMixin:SetDropDownWidth(width, padding)
 	else
 		self.Text:SetWidth(width - defaultPadding);
 	end
-	-- frame.noResize = 1;
 end
 function BtWQuestsDropDownMenuMixin:SetText(text)
 	self.Text:SetText(text)
@@ -1136,14 +1100,12 @@ function BtWQuestsDropDownMenuMixin:GetButtonWidth(button)
         width = normalText:GetWidth() + 40;
 
         if ( button.icon ) then
-            -- Add padding for the icon
             width = width + 10;
         end
     else
         return minWidth;
     end
 
-    -- Add padding if has and expand arrow or color swatch
     if ( button.hasArrow or button.hasColorSwatch ) then
         width = width + 10;
     end
@@ -1163,51 +1125,38 @@ function BtWQuestsDropDownMenuMixin:AddButton(info)
 
 	local normalText = button.NormalText
 	local icon = button.Icon
-	-- This button is used to capture the mouse OnEnter/OnLeave events if the dropdown button is disabled, since a disabled button doesn't receive any events
-	-- This is used specifically for drop down menu time outs
-    -- local invisibleButton = button.InvisibleButton
 
     button:SetWidth(listFrame:GetWidth() - 30)
 
-	-- Default settings
 	button:SetDisabledFontObject(GameFontDisableSmallLeft);
-	-- invisibleButton:Hide();
 	button:Enable();
 
-	-- If not clickable then disable the button and set it white
 	if ( info.notClickable ) then
 		info.disabled = true;
 		button:SetDisabledFontObject(GameFontHighlightSmallLeft);
 	end
 
-	-- Set the text color and disable it if its a title
 	if ( info.isTitle ) then
 		info.disabled = true;
 		button:SetDisabledFontObject(GameFontNormalSmallLeft);
 	end
 
-	-- Disable the button if disabled and turn off the color code
 	if ( info.disabled ) then
 		button:Disable();
-		-- invisibleButton:Show();
 		info.colorCode = nil;
 	end
 
-	-- If there is a color for a disabled line, set it
 	if( info.disablecolor ) then
 		info.colorCode = info.disablecolor;
 	end
 
-	-- Configure button
 	if ( info.text ) then
-		-- look for inline color code this is only if the button is enabled
 		if ( info.colorCode ) then
 			button:SetText(info.colorCode..info.text.."|r");
 		else
 			button:SetText(info.text);
 		end
 
-		-- Set icon
 		if ( info.icon or info.mouseOverIcon ) then
 			icon:SetSize(16,16);
 			icon:SetTexture(info.icon);
@@ -1224,7 +1173,6 @@ function BtWQuestsDropDownMenuMixin:AddButton(info)
 			icon:Hide();
 		end
 
-		-- Check to see if there is a replacement font
 		if ( info.fontObject ) then
 			button:SetNormalFontObject(info.fontObject);
 			button:SetHighlightFontObject(info.fontObject);
@@ -1256,7 +1204,6 @@ function BtWQuestsDropDownMenuMixin:AddButton(info)
 		icon:SetPoint("LEFT");
 	end
 
-	-- Pass through attributes
 	button.func = info.func;
 	button.owner = info.owner;
 	button.hasOpacity = info.hasOpacity;
@@ -1293,7 +1240,6 @@ function BtWQuestsDropDownMenuMixin:AddButton(info)
 		button.value = nil;
 	end
 
-	-- If not checkable move everything over to the left to fill in the gap where the check would be
 	local xPos = 5;
 	local yPos = -((index - 1) * UIDROPDOWNMENU_BUTTON_HEIGHT) - UIDROPDOWNMENU_BORDER_HEIGHT;
 	local displayInfo = normalText;
@@ -1358,13 +1304,11 @@ function BtWQuestsDropDownMenuMixin:AddButton(info)
 			uncheck:SetTexture("Interface\\Common\\UI-DropDownRadioChecks");
 		end
 
-		-- Checked can be a function now
 		local checked = info.checked;
 		if ( type(checked) == "function" ) then
 			checked = checked(button);
 		end
 
-		-- Show the check if checked
 		if ( checked ) then
 			button:LockHighlight();
 			check:Show();
@@ -1380,7 +1324,6 @@ function BtWQuestsDropDownMenuMixin:AddButton(info)
 	end
 	button.checked = info.checked;
 
-	-- If has a colorswatch, show it and vertex color it
 	local colorSwatch = button.ColorSwatch
 	if ( info.hasColorSwatch ) then
 		button.ColorSwatch.NormalTexture:SetVertexColor(info.r, info.g, info.b);
@@ -1406,12 +1349,10 @@ function BtWQuestsDropDownMenuMixin:AddButton(info)
 	button.minWidth = info.minWidth;
 
 	local width = max(self:GetButtonWidth(button), info.minWidth or 0);
-	--Set maximum button width
 	if ( width > listFrame.maxWidth ) then
 		listFrame.maxWidth = width;
     end
 
-    -- Set the height of the listframe
 	listFrame:SetHeight((index * UIDROPDOWNMENU_BUTTON_HEIGHT) + (UIDROPDOWNMENU_BORDER_HEIGHT * 2));
 
     button:Show()
@@ -1429,7 +1370,6 @@ function BtWQuestsDropDownMenuMixin:Open(anchorName, xOffset, yOffset)
     CloseDropDownMenus()
 
     local list = self:GetListFrame()
-    -- Set the dropdownframe scale
     local uiScale;
     local uiParentScale = UIParent:GetScale();
     if GetCVar("useUIScale") == "1" then
@@ -1446,7 +1386,6 @@ function BtWQuestsDropDownMenuMixin:Open(anchorName, xOffset, yOffset)
     local point, relativeTo, relativePoint
 
     if ( not anchorName ) then
-        -- See if the anchor was set manually using setanchor
         if ( self.xOffset ) then
             xOffset = self.xOffset;
         end
@@ -1479,7 +1418,6 @@ function BtWQuestsDropDownMenuMixin:Open(anchorName, xOffset, yOffset)
         xOffset = cursorX + xOffset;
         yOffset = cursorY + yOffset;
     else
-        -- See if the anchor was set manually using setanchor
         if ( self.xOffset ) then
             xOffset = self.xOffset;
         end
@@ -1562,29 +1500,22 @@ function BtWQuestsDropDownMenuMixin:Close()
     self:GetListFrame():Hide()
 end
 
--- [[ Character Dropdown ]]
 BtWQuestsCharacterDropDownMixin = {}
 function BtWQuestsCharacterDropDownMixin:OnLoad()
     self:SetDropDownWidth(156, 23 * 2);
     self.xOffset = 8
     self.yOffset = 15
-    -- self:JustifyText("LEFT");
-    -- if not self.Initialized then
-    --     UIDropDownMenu_SetWidth(self, 156, 23 * 2);
-	-- 	UIDropDownMenu_SetInitializeFunction(self, self.Initialize);
-    --     -- UIDropDownMenu_Initialize(self, self.Initialize);
-    --     self.xOffset = 8
-    --     self.yOffset = 15
 
-    --     self.Initialized = true
-    -- end
 end
 function BtWQuestsCharacterDropDownMixin:Initialize()
     local function Select (button)
         self:GetParent():SelectCharacter(button.value)
     end
 
-    local name = UnitName("player")
+    local name, surname = UnitName("player");
+    if WOW_PROJECT_ID == WOW_PROJECT_CAMELOT then
+        name = name .. " " .. surname
+    end
     local realm = GetRealmName()
     local player = name .. "-" .. realm
 
@@ -1609,8 +1540,11 @@ function BtWQuestsCharacterDropDownMixin:Initialize()
     end
 
     local info = self:CreateInfo();
-    info.text = RAID_CLASS_COLORS[select(2,UnitClass("player"))]:WrapTextInColorCode(player .. " (" .. UnitLevel("player") .. ")")
-    -- info.text = player
+    if WOW_PROJECT_ID == WOW_PROJECT_CAMELOT then
+        info.text = RAID_CLASS_COLORS[select(2,UnitClass("player"))]:WrapTextInColorCode(name .. " (" .. UnitLevel("player") .. ")")
+    else
+        info.text = RAID_CLASS_COLORS[select(2,UnitClass("player"))]:WrapTextInColorCode(player .. " (" .. UnitLevel("player") .. ")")
+    end
     info.value = player
     info.func = Select
     info.checked = player == current
@@ -1624,7 +1558,6 @@ function BtWQuestsCharacterDropDownMixin:Initialize()
     for _,character,data in BtWQuestsCharacters:ipairs() do
         if character ~= player then
             info.text = RAID_CLASS_COLORS[data:GetClassString()]:WrapTextInColorCode(character .. " (" .. data:GetLevel() .. ")")
-            -- info.text = character
             info.value = character
             info.func = Select
             info.checked = character == current
@@ -1633,19 +1566,11 @@ function BtWQuestsCharacterDropDownMixin:Initialize()
     end
 end
 
--- [[ Expansion Dropdown ]]
 BtWQuestsExpansionDropDownMixin = {}
 function BtWQuestsExpansionDropDownMixin:OnLoad()
     self:SetDropDownWidth(156);
     self:JustifyText("LEFT");
-    -- if not self.Initialized then
-    --     UIDropDownMenu_SetWidth(self, 156);
-    --     UIDropDownMenu_JustifyText(self, "LEFT");
-	-- 	UIDropDownMenu_SetInitializeFunction(self, self.Initialize);
-    --     -- UIDropDownMenu_Initialize(self, self.Initialize);
 
-    --     self.Initialized = true
-    -- end
 end
 function BtWQuestsExpansionDropDownMixin:Initialize(level)
     local function Select (button)
@@ -1673,7 +1598,6 @@ function BtWQuestsExpansionDropDownMixin:Initialize(level)
     end
 end
 
--- [[ Tooltip ]]
 BtWQuestsTooltipMixin = {}
 function BtWQuestsTooltipMixin:OnLoad()
     GameTooltip_OnLoad(self)
@@ -1777,7 +1701,6 @@ if not IsUnitOnQuest then
         return IsUnitOnQuestByQuestID(questID, unit)
     end
 end
--- Custom function for displaying an active quest showing completed requirements
 function BtWQuestsTooltipMixin:SetActiveQuest(id, character)
     local id = tonumber(id)
 
@@ -1840,7 +1763,6 @@ function BtWQuestsTooltipMixin:SetActiveQuest(id, character)
 	local partyMembersOnQuest = 0;
     for i=1, GetNumSubgroupMembers() do
         if IsUnitOnQuest("party"..i, i) then
-			-- Found at least one party member who is also on the quest, set it up!
 			self:AddLine(" ");
 			self:AddLine(PARTY_QUEST_STATUS_ON);
 
@@ -1855,7 +1777,6 @@ function BtWQuestsTooltipMixin:SetActiveQuest(id, character)
     self:OnSetQuest()
     self:Show()
 end
--- Custom function for displaying quests not in the log, used for bcc and before SetHyperlink
 function BtWQuestsTooltipMixin:SetQuest(id, character)
     local id = tonumber(id)
 
@@ -1867,10 +1788,6 @@ function BtWQuestsTooltipMixin:SetQuest(id, character)
     self:ClearLines()
     self:SetText(quest:GetName())
 
-    -- if objectiveText then
-    --     self:AddLine(" ")
-    --     self:AddLine(objectiveText, 1, 1, 1, true)
-    -- end
 
     local objectives = C_QuestLog.GetQuestObjectives(id);
     if objectives then
@@ -1890,7 +1807,6 @@ function BtWQuestsTooltipMixin:SetQuest(id, character)
 
     for i=1, GetNumSubgroupMembers() do
         if IsUnitOnQuest("party"..i, i) then
-			-- Found at least one party member who is also on the quest, set it up!
 			self:AddLine(" ");
 			self:AddLine(PARTY_QUEST_STATUS_ON);
 
@@ -1914,7 +1830,6 @@ if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall then
     end)
 end
 
--- Doing this because TSM and Auctioneer tainted GameTooltip.SetHyperlink without checking if their variables exist
 local dummpGameTooltip = CreateFrame("GameTooltip", "BtWQuestsDummyTooltip", UIParent, "GameTooltipTemplate")
 dummpGameTooltip:Hide()
 function BtWQuestsTooltipMixin:SetHyperlink(link, character)
@@ -1955,13 +1870,12 @@ function BtWQuestsTooltipMixin:SetHyperlink(link, character)
     end
 end
 
--- [[ Search ]]
 local MIN_CHARACTER_SEARCH = 3
 BTWQUESTS_NUM_SEARCH_PREVIEWS = 5;
 BTWQUESTS_SHOW_ALL_SEARCH_RESULTS_INDEX = BTWQUESTS_NUM_SEARCH_PREVIEWS + 1;
 
 BtWQuestsSearchBoxMixin = {}
-function BtWQuestsSearchBoxMixin:GetViewFrame() -- Should be the BtWQuestsFrame
+function BtWQuestsSearchBoxMixin:GetViewFrame() 
     return self:GetParent()
 end
 function BtWQuestsSearchBoxMixin:GetPreviewFrame()
@@ -1984,7 +1898,6 @@ function BtWQuestsSearchBoxMixin:SetSearch(query)
     end
     wipe(self.results);
     BtWQuestsDatabase:Search(self.results, query, self:GetCharacter())
-    -- print (string.format("BtWQuests search found %d in %fms", #self.results, debugprofilestop() - start))
 end
 function BtWQuestsSearchBoxMixin:ClearSearch()
     self.query = nil
@@ -2080,7 +1993,6 @@ function BtWQuestsSearchBoxMixin:OnFocusGained()
         if resultsFrame then
             resultsFrame:Hide()
         end
-        -- self:SetPreviewSelection(1)
         previewFrame:UpdateResults(self.query, self.results)
     end
 end
@@ -2115,7 +2027,6 @@ function BtWQuestsSearchPreviewMixin:UpdateResults(query, results)
     self:Show()
 
     self.ShowAllResults:Hide();
-    -- self.searchBox.searchProgress:Hide();
     if numResults > BTWQUESTS_NUM_SEARCH_PREVIEWS then
         self.ShowAllResults.text:SetText(string.format(ENCOUNTER_JOURNAL_SHOW_SEARCH_RESULTS, numResults));
         self.ShowAllResults:Show();
@@ -2179,10 +2090,8 @@ function BtWQuestsSearchPreviewMixin:SetSelection(selectedIndex)
     if numShown == 0 then
         selectedIndex = 1;
     elseif selectedIndex > numShown then
-        -- Wrap under to the beginning.
         selectedIndex = 1;
     elseif selectedIndex < 1 then
-        -- Wrap over to the end;
         selectedIndex = numShown;
     end
 
@@ -2252,9 +2161,9 @@ function BtWQuestsSearchResultsMixin:UpdateSearch()
 end
 
 BtWQuestsSearchResultMixin = {}
-function BtWQuestsSearchResultMixin:GetResultsFrame() -- Gets the preview or full results frame
+function BtWQuestsSearchResultMixin:GetResultsFrame() 
 end
-function BtWQuestsSearchResultMixin:GetViewFrame() -- Normally would get BtWQuestsFrame
+function BtWQuestsSearchResultMixin:GetViewFrame() 
 end
 function BtWQuestsSearchResultMixin:OnEnter()
     local viewFrame = self:GetViewFrame()
@@ -2277,10 +2186,10 @@ function BtWQuestsSearchResultMixin:OnClick()
 end
 
 BtWQuestsSearchResultPreviewMixin = {}
-function BtWQuestsSearchResultPreviewMixin:GetResultsFrame() -- Gets the preview or full results frame
+function BtWQuestsSearchResultPreviewMixin:GetResultsFrame() 
     return self:GetParent()
 end
-function BtWQuestsSearchResultPreviewMixin:GetViewFrame() -- Normally would get BtWQuestsFrame
+function BtWQuestsSearchResultPreviewMixin:GetViewFrame() 
     return self:GetParent():GetParent()
 end
 function BtWQuestsSearchResultPreviewMixin:OnEnter()
@@ -2289,9 +2198,9 @@ function BtWQuestsSearchResultPreviewMixin:OnEnter()
 end
 
 BtWQuestsSearchResultFullMixin = {}
-function BtWQuestsSearchResultFullMixin:GetResultsFrame() -- Gets the preview or full results frame
+function BtWQuestsSearchResultFullMixin:GetResultsFrame() 
     return self:GetParent():GetParent():GetParent()
 end
-function BtWQuestsSearchResultFullMixin:GetViewFrame() -- Normally would get BtWQuestsFrame
+function BtWQuestsSearchResultFullMixin:GetViewFrame() 
     return self:GetParent():GetParent():GetParent():GetParent()
 end

@@ -1,7 +1,5 @@
----@class addonTableCoolinator
 local addonTable = select(2, ...)
 
--- Needed to prevent multi-selected widgets breaking
 local function Apply(tbl, to)
   for key, val in pairs(tbl) do
     if type(val) == "table" then

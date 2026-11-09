@@ -1,6 +1,3 @@
--------------------------------------------------------------------------------
----------------------------------- NAMESPACE ----------------------------------
--------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local Map = ns.Map
@@ -16,35 +13,31 @@ local Transmog = ns.reward.Transmog
 local POI = ns.poi.POI
 local Path = ns.poi.Path
 
--------------------------------------------------------------------------------
 
 local map = Map({id = 115, settings = true})
 
--------------------------------------------------------------------------------
------------------------------------- RARES ------------------------------------
--------------------------------------------------------------------------------
 
 map.nodes[24005400] = Rare({
     id = 32409,
     rewards = {
-        Achievement({id = 2257, criteria = 11}), -- Frostbitten
-        Transmog({item = 44672, slot = L['leather']}) -- Seal-Fur Spaulders
+        Achievement({id = 2257, criteria = 11}), 
+        Transmog({item = 44672, slot = L['leather']}) 
     },
     pois = {
         POI({
             15604560, 15605820, 20605520, 26605860, 28806160, 30605860, 33405760
         })
     }
-}) -- Crazed Indu'le Survivor
+}) 
 
-local Daion = Class('daion', Rare, { -- ,
+local Daion = Class('daion', Rare, { 
     id = 32417,
     fgroup = 'daion',
     rewards = {
-        Achievement({id = 2257, criteria = 12}), -- Scarlet Highlord Daion
-        Transmog({item = 44671, slot = L['mail']}) -- Highlord's Padded Legguards
+        Achievement({id = 2257, criteria = 12}), 
+        Transmog({item = 44671, slot = L['mail']}) 
     }
-}) -- Scarlet Highlord Daion
+}) 
 
 map.nodes[72007400] = Daion({pois = {POI({72207060, 69007580})}})
 map.nodes[86003640] = Daion({pois = {POI({86804160, 88003660})}})
@@ -53,8 +46,8 @@ map.nodes[72202560] = Daion({pois = {POI({75602720, 71202260})}})
 map.nodes[53805920] = Rare({
     id = 32400,
     rewards = {
-        Achievement({id = 2257, criteria = 10}), -- Frostbitten
-        Transmog({item = 44673, slot = L['cloth']}) -- Mammoth-Riding Boots
+        Achievement({id = 2257, criteria = 10}), 
+        Transmog({item = 44673, slot = L['cloth']}) 
     },
     pois = {
         Path({
@@ -68,20 +61,14 @@ map.nodes[53805920] = Rare({
             68865683, 67965908, 66206147
         })
     }
-}) -- Tukemuth
+}) 
 
--------------------------------------------------------------------------------
-------------------- TO ALL THE SQUIRRELS WHO SHARED MY LIFE -------------------
--------------------------------------------------------------------------------
 
 map.nodes[22314886] = Squirrel({
     id = 29328,
     rewards = {Achievement({id = 2557, criteria = 1})}
-}) -- Arctic Hare
+}) 
 
--------------------------------------------------------------------------------
------------------------------------- SAFARI -----------------------------------
--------------------------------------------------------------------------------
 
 map.nodes[43205060] = Safari.ArcticHare({
     pois = {
@@ -97,7 +84,7 @@ map.nodes[43205060] = Safari.ArcticHare({
             84203140, 85001940, 86206000, 88806500, 89603220, 89806940, 90806520
         })
     }
-}) -- Arctic Hare
+}) 
 
 map.nodes[57405840] = Safari.DragonboneHatchling({
     pois = {
@@ -111,8 +98,8 @@ map.nodes[57405840] = Safari.DragonboneHatchling({
             65604360, 66004300, 66406220, 66406260, 66606280, 67006360
         })
     }
-}) -- Dragonbone Hatchling
+}) 
 
 map.nodes[10806320] = Safari.TundraPenguin({
     pois = {POI({06406220, 08406300, 10806320, 13006120, 18206200, 18606260})}
-}) -- Tundra Penguin
+}) 

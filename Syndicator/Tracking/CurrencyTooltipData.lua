@@ -1,4 +1,3 @@
----@class addonTableSyndicator
 local addonTable = select(2, ...)
 
 function addonTable.Tracking.GetCurrencyTooltipData(currencyID, sameConnectedRealm, sameFaction)

@@ -1,6 +1,3 @@
--- BossBanner Revamp
--- Hide player name when solo
--- Loot Filter
 
 
 local _, addon = ...
@@ -38,7 +35,6 @@ local function New_BossBanner_OnEvent(self, event, ...)
 					else
 						local _, _, _, _, _, classID, subClassID = GetItemInfoInstant(itemID);
 						if (classID == 15 and (subClassID == 5 or subClassID == 2)) or (classID == 5 and subClassID == 2) then
-							--Mount, Pet, Context Token (Curio)
 							proceed = true;
 						end
 					end
@@ -80,7 +76,6 @@ function EL.LoadSettings()
 	EL:EnableModule(enabled)
 	EL.hideLootWhenSolo = enabled and GetDBBool("BossBanner_HideLootWhenSolo");
 	EL.valuableItemOnly = enabled and GetDBBool("BossBanner_ValuableItemOnly");
-	--print(EL.enabled, EL.hideLootWhenSolo, EL.valuableItemOnly);
 end
 
 function EL:OnEvent(event, ...)
@@ -90,7 +85,6 @@ function EL:OnEvent(event, ...)
 		self.shouldShowLootFrame = not (self.hideLootWhenSolo and (GetNumGroupMembers() <= 1));
 		self:StartEndCountdown();
 	elseif event == "ENCOUNTER_LOOT_RECEIVED" then
-		--Unused
 		local encounterID, itemID, itemLink, quantity, playerName, className = ...;
 		local _, instanceType = GetInstanceInfo();
 		if encounterID == self.encounterID and (instanceType == "party" or instanceType == "raid") and itemLink then
@@ -100,8 +94,6 @@ function EL:OnEvent(event, ...)
 			end
 		end
 	elseif event == "TRANSMOG_COLLECTION_SOURCE_ADDED" then
-		--Unused
-		--Sometimes fires after CHAT_MSG_LOOT, but usually before
 		local itemModifiedAppearanceID = ...;
 		if not self.recentlyAddedSources then
 			self.recentlyAddedSources = {};
@@ -117,7 +109,6 @@ function EL:OnUpdate(elapsed)
 		self:SetScript("OnUpdate", nil);
 		self:WipeQueue();
 		if BossBanner and (not BossBanner:IsShown()) then
-			--wipe pendingLoot
 			API.CloseBossBanner();
 		end
 	end
@@ -135,40 +126,9 @@ function EL:StartEndCountdown()
 end
 
 
---[[
-function TTTTest()
-	local self = BossBanner;
-	local BB_STATE_LOOT_EXPAND = 4;
-	local BB_STATE_LOOT_INSERT = 5;
-	local BB_MAX_LOOT = 7;
-	local encounterID = 2480;
-
-	local function BossBanner_IsExclusiveQueued()
-		return true
-	end
-
-	TopBannerManager_Show(self, { encounterID = encounterID, name = "Illidan Stormrage", mode = "KILL" }, BossBanner_IsExclusiveQueued)
-
-	if true then
-		for i = 1, BB_MAX_LOOT do
-			local data = { itemID = 195480, quantity = 1, playerName = "Peter", className = "ROGUE", itemLink = "item:195480" };
-			tinsert(self.pendingLoot, data);
-			-- check state
-			if ( self.animState == BB_STATE_LOOT_INSERT and self.lootShown < BB_MAX_LOOT ) then
-				-- show it now
-				BossBanner_SetAnimState(self, BB_STATE_LOOT_EXPAND);
-			elseif ( not self.animState and self.lootShown == 0 ) then
-				-- banner is not displaying and have not done loot for this encounter yet
-				-- TODO: animate in kill banner
-				TopBannerManager_Show(self, { encounterID = encounterID, name = nil, mode = "LOOT" }, BossBanner_IsExclusiveQueued);
-			end
-		end
-	end
-end
---]]
 
 
-do  --Module Registry
+do  
 	local L = addon.L;
 
 	local moduleData = {
@@ -204,9 +164,7 @@ do  --Module Registry
 end
 
 
-do  --ValuableLoot
-	--Extremely Rare: https://wago.tools/db2/JournalEncounterItem?filter%5BFlags%5D=0x10&page=1
-	--Very Rare:      https://wago.tools/db2/JournalEncounterItem?filter%5BFlags%5D=0x8&page=1
+do  
 
 	ValuableLoot = {
 		[195480] = true,

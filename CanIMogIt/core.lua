@@ -1,10 +1,6 @@
---[[
-    Check http://wow.gamepedia.com/Localizing_an_addon for how this works.
-]]
 
 CanIMogIt = LibStub("AceAddon-3.0"):NewAddon("CanIMogIt", "AceConsole-3.0", "AceEvent-3.0")
 
--- This just fixes VSCode's intellisense, so it doesn't complain about not finding Print.
 CanIMogIt.Print = CanIMogIt.Print
 
 CanIMogIt.L = CanIMogIt.L or setmetatable({}, {
@@ -38,12 +34,9 @@ function CanIMogIt:RegisterLocale(locale, tbl)
 end
 
 
--- Overwrite Ace3's messaging system, since it doesn't work
--- (or at least I can't figure out how it works).
 CanIMogIt.messageFunctions = {}
 
 function CanIMogIt:RegisterMessage(message, func)
-    -- Adds the func to the list of functions that are called for the custom message.
     if not CanIMogIt.messageFunctions[message] then
         CanIMogIt.messageFunctions[message] = {}
     end
@@ -51,7 +44,6 @@ function CanIMogIt:RegisterMessage(message, func)
 end
 
 function CanIMogIt:SendMessage(message)
-    -- Call functions attached to the message
     if CanIMogIt.messageFunctions[message] == nil then return end
     for i, func in ipairs(CanIMogIt.messageFunctions[message]) do
         func(message)

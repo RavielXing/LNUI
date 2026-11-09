@@ -7,9 +7,11 @@
 ## Category: 地图
 ## Category-zhCN: 地图
 ## Category-zhTW: 地圖
-## Version: 12.0.5
+## Version: 12.0.6
 ## Author: Alex Shubert
 ## Notes: Quest handling automation
+## Notes-zhCN: 自动接受并交还任务，可在任务奖励处显示物品售价
+## Notes-zhTW: 自動接受並交還任務，可在任務獎勵處顯示物品售價
 ## Notes-ruRU: Автоматическая обработка заданий
 ## Notes-enUS: Quest handling automation
 ## Notes-frFR: Accepte et rend automatiquement les quêtes
@@ -29,7 +31,6 @@ RewardsConst.lua
 Defaults.lua
 AutoTurnIn.lua
 QuestLevel.lua
-Merchants.lua
 Utils.lua
 MapCoords.lua
 Cinematics.lua

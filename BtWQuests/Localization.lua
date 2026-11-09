@@ -1,4 +1,3 @@
------ AUTO GENERATED - DO NOT EDIT
 
 local L = BtWQuests.L
 L["ACCOUNT_BOUND_SETTINGS"] = "Account-Bound settings"

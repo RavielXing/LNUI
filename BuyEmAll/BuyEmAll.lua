@@ -1,13 +1,10 @@
--- BuyEmAll.L is set by the client's locale file, if there is one; missing keys fall back to English (enUS.lua).
 BuyEmAll.L = setmetatable(BuyEmAll.L or {}, { __index = BuyEmAll.DefaultL });
 local L = BuyEmAll.L;
 
--- These are used for the text on the Max and Stack buttons. See BuyEmAll.xml.
 
 BUYEMALL_MAX = L.MAX;
 BUYEMALL_STACK = L.STACK;
 function BuyEmAll:OnLoad()
-    -- Set up confirmation dialog.
 
     StaticPopupDialogs["BUYEMALL_CONFIRM"] = {
         preferredIndex = 3,
@@ -29,7 +26,6 @@ function BuyEmAll:OnLoad()
         hideOnEscape = true,
     };
 
-    -- Clear textures and text to prevent pink textures.
 
     BuyEmAllCurrency1:SetTexture();
     BuyEmAllCurrency2:SetTexture();
@@ -79,7 +75,6 @@ function BuyEmAll:ItemIsUnique(itemIDOrLink)
     return false;
 end
 
--- Variable setup/check.
 
 local BEAframe = CreateFrame("FRAME", "BEAFrame");
 BEAframe:Hide();
@@ -96,7 +91,6 @@ end
 
 BEAframe:SetScript("OnEvent", eventHandler);
 
--- Makes sure the BuyEmAll frame goes away, and any purchase in progress stops, when you leave a vendor.
 
 function BuyEmAll:MerchantFrame_OnHide(...)
     BuyEmAllFrame:Hide();
@@ -111,11 +105,10 @@ end
 
 function BuyEmAll:GetFreeBagSpace(itemID)
     local canFit = 0;
-    -- Global item functions were removed in 12.1.5; use the C_Item namespace.
     local itemType = C_Item.GetItemFamily(itemID) or 0;
     local stackSize = C_Item.GetItemMaxStackSizeByID(itemID);
     if (stackSize == nil) then
-        return 0, 1; -- Item data not cached yet.
+        return 0, 1; 
     end
 
     for currentBag = 0, 4 do
@@ -137,13 +130,10 @@ function BuyEmAll:GetFreeBagSpace(itemID)
     return canFit, stackSize;
 end
 
--- Hooks left-clicks on merchant item buttons.
 
 function BuyEmAll:MerchantItemButton_OnModifiedClick(frame, button)
     self.itemIndex = frame:GetID();
 
-    -- Don't think this is needed anymore.
-    --if ChatFrame1EditBox:HasFocus() then ChatFrame1EditBox:Insert(GetMerchantItemLink(frame:GetID()));
 
 
     if (MerchantFrame.selectedTab == 1)
@@ -152,24 +142,21 @@ function BuyEmAll:MerchantItemButton_OnModifiedClick(frame, button)
             and not ((C_AzeriteEmpoweredItem.IsAzeriteEmpoweredItemByID(GetMerchantItemLink(self.itemIndex))) and (button == "RightButton"))
             and not (ChatFrame1EditBox:HasFocus()) then
 
-        -- Set up various data before showing the BuyEmAll frame.
 
-        -- Misc variables for help with error logs.
         self.NPCName = UnitName("npc");
 
         self.AltCurrencyMode = false;
-        self.AtVendor = true; -- Currently at the vendor, for later purchase interruption.
+        self.AtVendor = true; 
 
-        -- C_MerchantFrame.GetItemInfo returns a table in WoW 11.0.5+
         local info = C_MerchantFrame.GetItemInfo(self.itemIndex);
         if not info then return end
 
         local name = info.name;
         local texture = info.texture;
         local price = info.price;
-        local quantity = info.stackCount;  -- was 'quantity' in old API
+        local quantity = info.stackCount;  
         local numAvailable = info.numAvailable;
-        local hasExtendedCostInfo = info.hasExtendedCost;  -- was 'hasExtendedCostInfo' in old API
+        local hasExtendedCostInfo = info.hasExtendedCost;  
 
         self.itemName = name;
         self.price = price;
@@ -178,7 +165,6 @@ function BuyEmAll:MerchantItemButton_OnModifiedClick(frame, button)
 
         self.itemLink = GetMerchantItemLink(self.itemIndex);
 
-        -- Bypass for purchasable things without an itemlink, don't know any other way right now.
 
         if (self.itemLink == nil) then
             self.ConfirmNoItemLink = self.itemIndex;
@@ -186,7 +172,6 @@ function BuyEmAll:MerchantItemButton_OnModifiedClick(frame, button)
             return
         end
 
-        -- Buying a currency with a currency! Thanks to recent changes, this should cover all cases.
         if ((strmatch(self.itemLink, "currency")) and (self.price <= 0 or self.price == nil)) then
             local totalMax = C_CurrencyInfo.GetCurrencyInfoFromLink(self.itemLink).maxQuantity;
 			self.fit = (totalMax <= 0 and 10000000 or totalMax);
@@ -196,31 +181,29 @@ function BuyEmAll:MerchantItemButton_OnModifiedClick(frame, button)
         end
         
         
-        if (strmatch(self.itemLink, "item")) then -- Check if purchase is an item and setup the needed variables.
+        if (strmatch(self.itemLink, "item")) then 
             self.itemID = tonumber(strmatch(self.itemLink, "item:(%d+):"));
             local bagMax, stack = self:GetFreeBagSpace(self.itemID);
             self.stack = stack;
             self.fit = bagMax;
             self.partialFit = self.fit % stack;
-        elseif (strmatch(self.itemLink, "currency")) then -- Same for if the purchase is a currency.
+        elseif (strmatch(self.itemLink, "currency")) then 
             self.stack = self.preset;
             local totalMax = C_CurrencyInfo.GetCurrencyInfoFromLink(self.itemLink).maxQuantity;
 			self.fit = (totalMax == 0 and 10000000 or totalMax - C_CurrencyInfo.GetCurrencyInfoFromLink(self.itemLink).quantity)
-            self.partialFit = 0; -- Currencies don't have stacks, so there can't be a partial stack.
+            self.partialFit = 0; 
         end
 
-        if ((hasExtendedCostInfo == true) and (self.price <= 0 or self.price == nil)) then -- Checks for alternate currency information then passes purchase to handler.
+        if ((hasExtendedCostInfo == true) and (self.price <= 0 or self.price == nil)) then 
             self:AltCurrencyHandling(self.itemIndex, frame);
             return
         end
 
         BuyEmAllCurrency1:SetTexture("Interface\\MONEYFRAME\\UI-GoldIcon");
-        BuyEmAllCurrency2:SetTexture("Interface\\MONEYFRAME\\UI-SilverIcon"); -- Once known it's a standard transaction, use regular money textures.
+        BuyEmAllCurrency2:SetTexture("Interface\\MONEYFRAME\\UI-SilverIcon"); 
         BuyEmAllCurrency3:SetTexture("Interface\\MONEYFRAME\\UI-CopperIcon");
 
 
-        -- Modified to check for free items. Mostly for the PTR/Beta servers, but it shouldn't hurt to leave it in.
-        -- Put after the alternate currency trigger to prevent issues. Always had it here, just adding the note.
 
         if (self.itemID ~= nil and BuyEmAll:ItemIsUnique(self.itemLink)) then
             self.afford = 1
@@ -252,7 +235,6 @@ function BuyEmAll:MerchantItemButton_OnModifiedClick(frame, button)
     end
 end
 
--- Processor for Alternate Currencies. I think I got it compact as it can be.
 
 function BuyEmAll:AltCurrencyHandling(itemIndex, frame)
     self.AltCurrencyMode = true;
@@ -271,10 +253,10 @@ function BuyEmAll:AltCurrencyHandling(itemIndex, frame)
             self.AltCurrTex[i] = altCurrTex;
             self.AltCurrPrice[i] = altCurrPrice;
 
-            if (strmatch(altCurrLink, "currency")) then -- Item/Currency link check
-                self.AltCurrAfford[i] = floor(C_CurrencyInfo.GetCurrencyInfoFromLink(altCurrLink).quantity / self.AltCurrPrice[i]) * self.preset; -- Calculate how many can be purchased.
+            if (strmatch(altCurrLink, "currency")) then 
+                self.AltCurrAfford[i] = floor(C_CurrencyInfo.GetCurrencyInfoFromLink(altCurrLink).quantity / self.AltCurrPrice[i]) * self.preset; 
             else
-                self.AltCurrAfford[i] = floor((C_Item.GetItemCount(tonumber(strmatch(altCurrLink, "item:(%d+):")), true)) / self.AltCurrPrice[i]) * self.preset; -- Calculate how many can be purchased.
+                self.AltCurrAfford[i] = floor((C_Item.GetItemCount(tonumber(strmatch(altCurrLink, "item:(%d+):")), true)) / self.AltCurrPrice[i]) * self.preset; 
             end
         end
     self.afford = self.AltCurrAfford[1];
@@ -307,7 +289,6 @@ function BuyEmAll:AltCurrencyHandling(itemIndex, frame)
     self.partialFit = self.fit % self.stack;
     self:SetStackClick();
 
-    -- Misc variables for help with error logs.
 
     self.NPCName = UnitName("npc");
     local itemInfo = C_MerchantFrame.GetItemInfo(self.itemIndex);
@@ -316,7 +297,6 @@ function BuyEmAll:AltCurrencyHandling(itemIndex, frame)
     self:Show(frame);
 end
 
--- Prepare the various UI elements of the BuyEmAll frame and show it.
 
 function BuyEmAll:Show(frame)
     self.typing = false;
@@ -336,7 +316,6 @@ function BuyEmAll:Show(frame)
 end
 
 
--- If the amount is more than stack and defaultStack, show a confirmation. Otherwise, do the purchase.
 
 function BuyEmAll:VerifyPurchase(amount)
     amount = amount or self.split;
@@ -346,7 +325,6 @@ function BuyEmAll:VerifyPurchase(amount)
     end
     
     if (amount > 0) then
-        -- amount = (amount / self.preset) * self.preset; Leaving this here just in case, but commenting it out because as far as I can tell and test, it does nothing.
         if (amount > self.stack) and (amount > self.defaultStack) then
             if (BEAConfirmToggle == true) then
                 self:DoConfirmation(amount);
@@ -359,21 +337,18 @@ function BuyEmAll:VerifyPurchase(amount)
     end
 end
 
--- The outer layers of this code are from Treeston on the MMO-Champion forums, and modified to suit my needs. Link: https://is.gd/25JTV1
 
-local framePurchAmount, frameNumLoops, frameLeftover = 0, 0, 0; -- Have to use locals because the whole self bit doesn't work in this function. Fun fact, that still goes over my head. ;.;
+local framePurchAmount, frameNumLoops, frameLeftover = 0, 0, 0; 
 local frameItemIndex;
-local frameItemLinkID; -- "item:12345" part of the link being bought, to detect the vendor list changing mid-run.
-local frameTotal = 0;  -- Amount the current run was started with, for the stopped-early message.
+local frameItemLinkID; 
+local frameTotal = 0;  
 
 local PurchaseLoopFrame = CreateFrame("Frame");
 
--- Returns the "item:12345" / "currency:123" part of a link, or nil.
 local function LinkID(link)
     return link and strmatch(link, "|H(%a+:%d+)") or nil;
 end
 
--- Stops a purchase run in progress, saying how much was left unbought if it was cut short.
 function BuyEmAll:StopPurchaseLoop()
     PurchaseLoopFrame:SetScript("OnUpdate", nil);
     local remaining = frameNumLoops * framePurchAmount + frameLeftover;
@@ -385,12 +360,11 @@ end
 
 function BuyEmAll:onUpdate(sinceLastUpdate)
     self.sinceLastUpdate = (self.sinceLastUpdate or 0) + sinceLastUpdate;
-    if (self.sinceLastUpdate >= 0.5) then -- In seconds, this being half a second.
+    if (self.sinceLastUpdate >= 0.5) then 
         if (frameNumLoops == 0) and (frameLeftover == 0) then
-            PurchaseLoopFrame:SetScript("OnUpdate", nil); -- When purchasing is done, clear the script so it's not running constantly.
+            PurchaseLoopFrame:SetScript("OnUpdate", nil); 
             return
         end
-        -- The vendor closed, or its list changed so this index is now a different item: stop rather than buy the wrong thing.
         if (LinkID(GetMerchantItemLink(frameItemIndex)) ~= frameItemLinkID) then
             BuyEmAll:StopPurchaseLoop();
             return
@@ -406,14 +380,12 @@ function BuyEmAll:onUpdate(sinceLastUpdate)
     end
 end
 
--- End of code from Treeston.
 
--- Makes the actual purchase(s)
 function BuyEmAll:DoPurchase(amount)
     BuyEmAllFrame:Hide();
     local numLoops, purchAmount, leftover;
 
-    if(strmatch(self.itemLink, "currency")) then --if item being purchased is a currency, then skip the loop logic and buy everything at once.
+    if(strmatch(self.itemLink, "currency")) then 
         BuyMerchantItem(self.itemIndex, amount);
         return;
     end
@@ -446,9 +418,6 @@ function BuyEmAll:DoPurchase(amount)
     PurchaseLoopFrame:SetScript("OnUpdate", BuyEmAll.onUpdate);
 end
 
--- Items bought with alternate currencies come in bundles of self.preset (the vendor's stack count), and,
--- like Blizzard's own stack split frame, only whole bundles are bought. Rounds up to a whole bundle,
--- or down instead if rounding up would go past the maximum (which bag space need not make a whole bundle).
 
 function BuyEmAll:AltCurrRounding(purchase)
     local preset = self.preset or 1;
@@ -464,7 +433,6 @@ function BuyEmAll:AltCurrRounding(purchase)
     return amount;
 end
 
--- Changes the money display to however much amount of the item will cost. If amount is not specified, it uses the current split value.
 
 function BuyEmAll:UpdateDisplay()
     BuyEmAllLeftButton:Enable();
@@ -501,7 +469,7 @@ function BuyEmAll:UpdateDisplay()
     
     elseif (#self.AltCurrPrice >= 1) then  
         local amount = self:AltCurrRounding(purchase);
-        self.AltNumPurchases = amount / self.preset; -- Adjustment for not being able to buy less than the preset of items using alternate currency.
+        self.AltNumPurchases = amount / self.preset; 
         
         BuyEmAllCurrencyAmt1:SetText(self.AltNumPurchases * self.AltCurrPrice[1]);
         BuyEmAllCurrency1:SetTexture(self.AltCurrTex[1]);
@@ -517,7 +485,6 @@ function BuyEmAll:UpdateDisplay()
 end
 
 
--- Shows the confirmation dialog.
 
 function BuyEmAll:DoConfirmation(amount)
     local dialog = StaticPopup_Show("BUYEMALL_CONFIRM", amount, self.itemName);
@@ -525,7 +492,6 @@ function BuyEmAll:DoConfirmation(amount)
 end
 
 
--- Calculates the amount that the Stack button will enter.
 
 function BuyEmAll:SetStackClick()
     local increase = (self.partialFit == 0 and self.stack or self.partialFit) - (self.split % self.stack);
@@ -544,7 +510,6 @@ function BuyEmAll:DeStackClick()
 end
 
 
--- OnClick handler for the four main buttons.
 
 function BuyEmAll:OnClick(frame, button)
     if (frame == BuyEmAllOkayButton) then
@@ -577,40 +542,38 @@ function BuyEmAll:OnClick(frame, button)
 end
 
 
--- Allows you to type a number to buy. This is adapted directly from the Default UI's code.
 
 function BuyEmAll:OnChar(text)
-    if (text < "0") or (text > "9") then    -- If input is not a number, then stop/ignore it.
+    if (text < "0") or (text > "9") then    
         return
     end
 
-    if (self.typing == false) then  -- Note down that typing is starting and set the input variable to 0.
+    if (self.typing == false) then  
         self.typing = true;
         self.split = 0;
     end
     
     
-    local input = (self.split * 10) + text; -- Adds a local variable to hold the input numbers and keep track of them.
+    local input = (self.split * 10) + text; 
 
-    if (input == self.split) then   -- Checks if the input number is the same as the current value, if so it calls to update the UI and exits.
-        if (self.split == 0) then   -- Checks if the current value is 0, if so it sets it to 1.
+    if (input == self.split) then   
+        if (self.split == 0) then   
             self.split = 1;
         end
         self:UpdateDisplay();
         return
     end
-    if (input <= self.max) then -- If the input is smaller than or equal to the maximum that can be purchased, set the UI to the input number.
+    if (input <= self.max) then 
         self.split = input;
-    elseif (input > self.max) then  -- If the input is larger than the maximum purchase somehow, push it back to the maximum.
+    elseif (input > self.max) then  
         self.split = self.max;
-    elseif (input <= 0) then    -- If the input is somehow a negative number, push it back to 1.
+    elseif (input <= 0) then    
         self.split = 1;
     end
     self:UpdateDisplay();
 end
 
 
--- Key handler for keys other than 0-9.
 
 function BuyEmAll:OnKeyDown(key)
     if (key == "BACKSPACE") or (key == "DELETE") then
@@ -639,7 +602,6 @@ function BuyEmAll:OnKeyDown(key)
 end
 
 
--- Decreases the amount by however much is necessary to go down to the next lowest multiple of the preset stack size.
 
 function BuyEmAll:Left_Click()
     if (self.AltCurrencyMode == false) then
@@ -652,7 +614,6 @@ function BuyEmAll:Left_Click()
 end
 
 
--- Increases the amount by however much is necessary to go up to the next highest multiple of the preset stack size.
 
 function BuyEmAll:Right_Click()
     if (self.AltCurrencyMode == false) then
@@ -665,7 +626,6 @@ function BuyEmAll:Right_Click()
 end
 
 
--- This table is used for the two functions that follow.
 
 BuyEmAll.lines = {
     stack = {
@@ -690,7 +650,6 @@ BuyEmAll.lines = {
 }
 
 
--- Shows tooltips when you hover over the Stack or Max buttons.
 
 function BuyEmAll:OnEnter(frame)
     local lines = self.lines[frame == BuyEmAllMaxButton and "max" or "stack"];
@@ -704,7 +663,6 @@ function BuyEmAll:OnEnter(frame)
 end
 
 
--- Creates the tooltip from the given lines table. See the structure of lines above for more insight.
 
 function BuyEmAll:CreateTooltip(frame, lines)
     GameTooltip:SetOwner(frame, "ANCHOR_BOTTOMRIGHT");
@@ -718,23 +676,17 @@ function BuyEmAll:CreateTooltip(frame, lines)
         end
     end
 
-    --SetTooltipMoney(GameTooltip, ceil(lines.amount / self.preset) * self.price);
-    -- Need to replace, but also need to understand tooltips more to do so.
 
     GameTooltip:Show();
 end
 
 
--- Hides the tooltip.
 
 function BuyEmAll:OnLeave()
     GameTooltip:Hide();
 
-    --GameTooltip_ClearMoney(GameTooltip);
-    -- Not needed because of previous commenting out.
 end
 
--- When the BuyEmAll frame is closed, close any confirmations waiting for a response as well as clear the currencies.
 
 function BuyEmAll:OnHide()
     BuyEmAllCurrency1:SetTexture();

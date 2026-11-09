@@ -1,7 +1,3 @@
-------------------------------------------------------------
--- ConsumableScan.lua
--- 公共消耗品统一扫描：所有按钮注册物品后，共享一次背包扫描再分发
-------------------------------------------------------------
 
 
 
@@ -34,8 +30,6 @@ function scanner:Scan()
     if InCombatLockdown() then
         return
     end
-    -- 只写变化的项, 数量没变化就不派发回调:
-    -- 每秒/每事件都重建可用列表+刷新按钮, 白白制造垃圾和CPU开销
     local counts = self.counts
     local changed = false
     for _, id in ipairs(self.ids) do
@@ -77,12 +71,10 @@ local f = CreateFrame("Frame")
 f:RegisterEvent("BAG_UPDATE")
 f:RegisterEvent("BAG_UPDATE_COOLDOWN")
 f:SetScript("OnEvent", function()
-    -- BAG_UPDATE来过说明背包数据已开始下发, 登录兜底ticker可以退了
     bagsReady = true
     scanner:RequestScan()
 end)
 
--- 登录初期背包未就绪时的兜底: 每秒扫一次直到首个BAG_UPDATE到来, 之后只靠事件驱动
 local ticker
 ticker = C_Timer.NewTicker(1, function()
     scanner:Scan()

@@ -1,9 +1,7 @@
 local SI, L = unpack((select(2, ...)))
 
--- Lua functions
 local format, strmatch, strupper = format, strmatch, strupper
 
--- WoW API / Variables
 local C_Map_GetBestMapForUnit = C_Map.GetBestMapForUnit
 local C_UnitAuras_GetPlayerAuraBySpellID = C_UnitAuras.GetPlayerAuraBySpellID
 local GetCurrentRegion = GetCurrentRegion
@@ -15,7 +13,6 @@ function SI:GetPlayerAuraExpirationTime(spellID)
   return info and info.expirationTime
 end
 
--- Chat Message and Bug Report Reminder
 function SI:ChatMsg(...)
   DEFAULT_CHAT_FRAME:AddMessage("|cFFFF0000SavedInstances|r: " .. format(...))
 end
@@ -38,21 +35,19 @@ do
   end
 end
 
--- Get Region
 do
   local region
   function SI:GetRegion()
     if not region then
       local portal = GetCVar("portal")
       if portal == "public-test" then
-        -- PTR uses US region resets, despite the misleading realm name suffix
         portal = "US"
       end
       if not portal or #portal ~= 2 then
         local regionID = GetCurrentRegion()
         portal = portal and ({ "US", "KR", "EU", "TW", "CN" })[regionID]
       end
-      if not portal or #portal ~= 2 then -- other test realms?
+      if not portal or #portal ~= 2 then 
         portal = strmatch(SI.realmName or "", "%((%a%a)%)")
       end
       portal = portal and strupper(portal)
@@ -64,7 +59,6 @@ do
   end
 end
 
--- Get Current uiMapID
 function SI:GetCurrentMapAreaID()
   return C_Map_GetBestMapForUnit("player")
 end

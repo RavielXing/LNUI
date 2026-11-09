@@ -1,4 +1,3 @@
----@class AbstractFramework
 local AF = select(2, ...)
 
 local tt = CreateFrame("GameTooltip", nil, nil, "GameTooltipTemplate")
@@ -6,9 +5,6 @@ local SetOwner = tt.SetOwner
 local SetItemByID = tt.SetItemByID
 local SetSpellByID = tt.SetSpellByID
 
----------------------------------------------------------------------
--- show / hide
----------------------------------------------------------------------
 local anchorOverride = {
     ["LEFT"] = "RIGHT",
     ["RIGHT"] = "LEFT",
@@ -20,11 +16,6 @@ local anchorOverride = {
     ["TOPRIGHT"] = "BOTTOMRIGHT",
 }
 
----@param widget Frame
----@param anchor string
----@param x number
----@param y number
----@param lines string[]
 function AF.ShowTooltip(widget, anchor, x, y, lines)
     if type(lines) ~= "table" or #lines == 0 then
         AF.Tooltip:Hide()
@@ -44,14 +35,13 @@ function AF.ShowTooltip(widget, anchor, x, y, lines)
             AF.Tooltip:SetOwner(widget, "ANCHOR_NONE")
             AF.Tooltip:SetPoint(anchorOverride[anchor], widget, anchor, x, y)
         else
-            -- if anchor and not strfind(anchor, "^ANCHOR_") then anchor = "ANCHOR_" .. anchor end
             AF.Tooltip:SetOwner(widget, anchor or "ANCHOR_TOP", x or 0, y or 0)
         end
     end
 
     local r, g, b = AF.GetColorRGB(widget.accentColor or "accent")
 
-    AF.Tooltip.accentColor = widget.accentColor -- for iconBG color
+    AF.Tooltip.accentColor = widget.accentColor 
     AF.Tooltip:SetBackdropBorderColor(r, g, b)
 
     AF.Tooltip:AddLine(lines[1], r, g, b)
@@ -65,18 +55,12 @@ function AF.ShowTooltip(widget, anchor, x, y, lines)
     end
 
     AF.Tooltip:SetFrameStrata("TOOLTIP")
-    -- AF.Tooltip:SetCustomLineSpacing(5)
     if AF.Tooltip.SetCustomWordWrapMinWidth then
         AF.Tooltip:SetCustomWordWrapMinWidth(widget._tooltipWordWrapMinWidth or 300)
     end
     AF.Tooltip:Show()
 end
 
----@param widget Frame
----@param anchor string
----@param x number
----@param y number
----@param ... string
 function AF.SetTooltip(widget, anchor, x, y, ...)
     if type(select(1, ...)) == "table" then
         widget._tooltip = ...
@@ -91,7 +75,7 @@ function AF.SetTooltip(widget, anchor, x, y, ...)
         widget._tooltipInited = true
 
         widget:HookScript("OnEnter", function()
-            if widget.IsEnabled and not widget:IsEnabled() then return end -- for slider
+            if widget.IsEnabled and not widget:IsEnabled() then return end 
             AF.ShowTooltip(widget, anchor, x, y, widget._tooltip)
         end)
         widget:HookScript("OnLeave", function()
@@ -111,13 +95,10 @@ function AF.HideTooltip(hideAll)
             tooltip:Hide()
         end
     else
-        AF.Tooltip:Hide() -- AFTooltip
+        AF.Tooltip:Hide() 
     end
 end
 
----------------------------------------------------------------------
--- event related functions
----------------------------------------------------------------------
 local strupper = strupper
 
 local function IsRequiredModifierKeyDown(self)
@@ -131,8 +112,6 @@ local function IsRequiredModifierKeyDown(self)
         return IsControlKeyDown()
     elseif self.requiredModifier == "SHIFT" then
         return IsShiftKeyDown()
-    -- elseif -- TODO:
-    --     return IsMetaKeyDown()
     end
 end
 
@@ -144,8 +123,6 @@ end
 
 local function TOOLTIP_DATA_UPDATE(self)
     if self:IsVisible() then
-        -- Interface\FrameXML\GameTooltip.lua GameTooltipDataMixin:RefreshData()
-        -- self:RefreshData()
         if self.itemID then
             self:SetItemByID(self.itemID, self.showIcon)
         elseif self.spellID then
@@ -154,9 +131,6 @@ local function TOOLTIP_DATA_UPDATE(self)
     end
 end
 
----------------------------------------------------------------------
--- create
----------------------------------------------------------------------
 local GetItemIconByID = C_Item.GetItemIconByID
 local GetSpellTexture = C_Spell.GetSpellTexture
 local GetItemQualityByID = C_Item.GetItemQualityByID
@@ -179,18 +153,16 @@ local function GameTooltip_OnHide(self)
     self:SetPadding(0, 0, 0, 0)
 
     if AF.isRetail then
-        -- self:ClearHandlerInfo()
         TooltipComparisonManager:Clear(self)
         GameTooltip_ClearStatusBarWatch(self)
     end
 end
 
----@class AF_Tooltip:GameTooltip
 local AF_TooltipMixin = {}
 
 function AF_TooltipMixin:SetOwner(owner, ...)
     self:Hide()
-    self:SetParent(owner) -- update scale
+    self:SetParent(owner) 
     SetOwner(self, owner, ...)
     AF.ReBorder(self)
 end
@@ -207,10 +179,8 @@ function AF_TooltipMixin:OnHide()
     AF.ClearPoints(self)
     GameTooltip_OnHide(self)
 
-    -- reset border color
     self:SetBackdropBorderColor(AF.GetColorRGB("accent"))
 
-    -- SetX with invalid data may or may not clear the tooltip's contents.
     self:ClearLines()
 
     if self.icon then
@@ -227,7 +197,6 @@ function AF_TooltipMixin:OnShow()
     self:UpdatePixels()
 end
 
----@param modifier string "ALT"|"CTRL"|"SHIFT", only accepts single modifier key
 function AF_TooltipMixin:RequireModifier(modifier)
     if AF.IsBlank(modifier) then return end
     self.requiredModifier = strupper(modifier)
@@ -326,11 +295,8 @@ function AF_TooltipMixin:HideIcon()
     end
 end
 
----@return AF_Tooltip
 local function CreateTooltip(name)
-    ---@type AF_Tooltip
     local tooltip = CreateFrame("GameTooltip", name, AF.UIParent, "AFTooltipTemplate,BackdropTemplate")
-    -- local tooltip = CreateFrame("GameTooltip", name, AF.UIParent, "SharedTooltipTemplate,BackdropTemplate")
     tinsert(tooltips, tooltip)
     AF.ApplyDefaultBackdrop(tooltip)
     tooltip:SetBackdropColor(0.1, 0.1, 0.1, 0.9)
@@ -340,14 +306,8 @@ local function CreateTooltip(name)
     Mixin(tooltip, AF_BaseWidgetMixin)
     Mixin(tooltip, AF_TooltipMixin)
 
-    -- if AF.isRetail then
         tooltip:RegisterEvent("TOOLTIP_DATA_UPDATE", TOOLTIP_DATA_UPDATE)
-    -- end
 
-    -- tooltip:SetScript("OnTooltipSetItem", function()
-    --     -- color border with item quality color
-    --     tooltip:SetBackdropBorderColor(_G[name.."TextLeft1"]:GetTextColor())
-    -- end)
 
     tooltip:SetOnHide(tooltip.OnHide)
     tooltip:SetOnShow(tooltip.OnShow)

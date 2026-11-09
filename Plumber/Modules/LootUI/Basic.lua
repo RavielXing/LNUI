@@ -3,22 +3,20 @@ local L = addon.L;
 local API = addon.API;
 
 
----@class LootUISystem
 local LootUI = {};
 addon.LootUI = LootUI;
 
 
 LootUI.Templates = {};
-LootUI.QualityColorGetter = API.GetItemQualityColor; -- Can be switched to ColorManager.GetColorDataForItemQuality
+LootUI.QualityColorGetter = API.GetItemQualityColor; 
 
 
 LootUI.Defination = {
-	-- Constant
 	SLOT_TYPE_CURRENCY = 3,
-	SLOT_TYPE_CUSTOM = -1,      --Display custom info like a notifaction sent by another module
-	SLOT_TYPE_MONEY = 10,       --Game value is 2, but we sort it to top
-	SLOT_TYPE_OVERFLOW = 128,   --Display overflown currency
-	SLOT_TYPE_REP = 9,          --Custom Value
+	SLOT_TYPE_CUSTOM = -1,      
+	SLOT_TYPE_MONEY = 10,       
+	SLOT_TYPE_OVERFLOW = 128,   
+	SLOT_TYPE_REP = 9,          
 	SLOT_TYPE_ITEM = 1,
 
 	QUEST_TYPE_NEW = 2,
@@ -29,7 +27,6 @@ LootUI.Defination = {
 	AUTO_LOOT_ENABLE_TOOLTIP = true,
 
 
-	-- Variable
 	BG_OPACITY = 0.5,
 	LOOT_UNDER_MOUSE = false,
 	SHOW_ITEM_COUNT = false,
@@ -41,17 +38,15 @@ LootUI.Defination = {
 	FORCE_AUTO_LOOT = true,
 	USE_MOG_MARKER = true,
 	TAKE_ALL_KEY = "E";
-	TAKE_ALL_MODIFIER_KEY = nil;	--"LALT"
+	TAKE_ALL_MODIFIER_KEY = nil;	
 };
 
 
--- The MainFrame is created upfront here. Its methods can be found in MainFrame.lua
 local MainFrame = CreateFrame("Frame", "PlumberLootWindow", UIParent);
 LootUI.MainFrame = MainFrame;
 MainFrame:Hide();
 
 
--- Our UI dimensions are determined by the primary fontSize
 local Formatter = {};
 LootUI.Formatter = Formatter;
 do
@@ -96,7 +91,7 @@ do
 			normalizedFontSize = fontSize;
 		end
 
-		self.BASE_FONT_SIZE = fontSize;                      --GameFontNormal
+		self.BASE_FONT_SIZE = fontSize;                      
 		self.ICON_SIZE = Round(32/12 * normalizedFontSize);
 		self.TEXT_BUTTON_HEIGHT = Round(16/12 * normalizedFontSize);
 		self.ICON_BUTTON_HEIGHT = self.ICON_SIZE;
@@ -155,33 +150,10 @@ do
 end
 
 
--- Merge similar items (e.g. junks) into one entry
 do
 	local ItemToGroupID = {};
 	local ItemGroupName = {};
 
-	-- Not implemented for now, for these were items from Legion Remix.
-	--[[
-	local SimilarItemData = {
-		{	--Epoch
-			items = {242516, 246937, 242515, 242513, 242508, 242501,242510, 242503, 242505, 242502, 242514, 242512, 242506, 242507, 242504, 242509, 242511},
-			name = L["Epoch Mementos"],
-		},
-
-		{	--Timeless Scroll
-			items = {217605, 217606, 217607, 217608, 217730, 217731, 217901, 217928, 217929, 217956},
-			name = L["Timeless Scrolls"],
-		},
-	};
-
-	for groupID, v in ipairs(SimilarItemData) do
-		ItemGroupName[groupID] = v.name;
-		for _, itemID in ipairs(v.items) do
-			ItemToGroupID[itemID] = groupID;
-		end
-	end
-	SimilarItemData = nil;
-	--]]
 
 	function LootUI.MergeSimilarItems(d1, d2)
 		if not (d1.id and d2.id) then return; end
@@ -256,15 +228,12 @@ do
 end
 
 
--- Determine if item is "Rare" and derserve a Glow animating
 do
 	local RareItems = {
-		--[210796] = true,    --debug
-		[224025] = true,    --Crackling Shard
+		[224025] = true,    
 	};
 
 	local TertiaryStats = {
-		--"ITEM_MOD_STAMINA_SHORT", -- debug
 		"ITEM_MOD_CR_LIFESTEAL_SHORT",
 		"ITEM_MOD_CR_AVOIDANCE_SHORT",
 		"ITEM_MOD_CR_SPEED_SHORT",
@@ -272,25 +241,18 @@ do
 	};
 
 	local ItemStatExclusion = {
-		-- Items that come with tertiaries
-		[251783] = "ITEM_MOD_CR_SPEED_SHORT",	-- Lost Idol of the Hash'ey
-		[262754] = "ITEM_MOD_CR_SPEED_SHORT",	-- Void Pearl of Haste
+		[251783] = "ITEM_MOD_CR_SPEED_SHORT",	
+		[262754] = "ITEM_MOD_CR_SPEED_SHORT",	
 	};
 
-	---Determine if is the lootData contains rare item
-	---@return boolean? isRare
-	---@return string? itemSubtitle Show the bonus tertiary stat name
 	function LootUI.IsRareItem(data)
 		if RareItems[data.id] then
 			return true;
 		elseif data.classID == 15 and (data.subclassID == 2 or data.subclassID == 5) then
-			-- CompanionPet/Mount
 			return true;
 		elseif data.classID == 17 then
-			-- Battlepet
 			return true;
 		elseif (data.classID == 2 or data.classID == 4) and data.link and C_Item.GetItemStats then
-			-- Equipment with tertiary stats. Retail only.
 			local stats = C_Item.GetItemStats(data.link);
 			if stats then
 				local excludeStat = ItemStatExclusion[data.id];
@@ -306,29 +268,28 @@ do
 end
 
 
--- SortFunc for lootData
 do
 	local CLASS_SORT_ORDER = {
-		[0] = 0,    --Consumable
-		[1] = 1,    --Container
-		[2] = 90,   --Weapon
-		[3] = 3,    --Gem
-		[4] = 80,   --Armor
-		[5] = 5,    --Reagent
-		[6] = 6,    --Projectile
-		[7] = 7,    --Tradegoods
-		[8] = 8,    --ItemEnhancement
-		[9] = 9,    --Recipe
-		[10] = 10,  --CurrencyTokenObsolete
-		[11] = 11,  --Quiver
-		[12] = 99,  --Quest Item
-		[13] = 13,  --Key
-		[14] = 14,  --PermanentObsolete
-		[15] = 15,  --Miscellaneous
-		[16] = 16,  --Glyph
-		[17] = 17,  --Battlepet
-		[18] = 18,  --WoWToken
-		[19] = 19,  --Profession
+		[0] = 0,    
+		[1] = 1,    
+		[2] = 90,   
+		[3] = 3,    
+		[4] = 80,   
+		[5] = 5,    
+		[6] = 6,    
+		[7] = 7,    
+		[8] = 8,    
+		[9] = 9,    
+		[10] = 10,  
+		[11] = 11,  
+		[12] = 99,  
+		[13] = 13,  
+		[14] = 14,  
+		[15] = 15,  
+		[16] = 16,  
+		[17] = 17,  
+		[18] = 18,  
+		[19] = 19,  
 	};
 
 	local function SortFunc_LootSlot(a, b)

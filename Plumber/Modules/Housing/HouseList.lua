@@ -20,13 +20,12 @@ local Def = {
 local Module = {};
 
 
-do	-- HouseListEntry
+do	
 	local NeighborhoodMapXTexCoord = {
-		--[uiMapID] = {top, bottom},
 
-		[0] = {304/512, 456/512},		-- Fallback, No Image
-		[2351] = {0/512, 152/512},		-- Razorwind Shores
-		[2352] = {152/512, 304/512},	-- Founder's Point
+		[0] = {304/512, 456/512},		
+		[2351] = {0/512, 152/512},		
+		[2352] = {152/512, 304/512},	
 	};
 
 	local HouseListEntryMixin = {};
@@ -35,7 +34,6 @@ do	-- HouseListEntry
 		if houseInfo then
 			self.HouseNameText:SetText(houseInfo.houseName);
 			self.HouseOwnerText:SetText(houseInfo.ownerName);
-			-- Raeminder: There might be more neighborhood map in the future
 			local uiMapID = C_Housing.GetUIMapIDForNeighborhood(houseInfo.neighborhoodGUID);
 			if not (uiMapID and NeighborhoodMapXTexCoord[uiMapID]) then
 				uiMapID = 0;
@@ -198,7 +196,6 @@ do
 		local headerHeight = 32;
 
 		if houseInfoList and #houseInfoList > 0 then
-			--Always show 2
 			for i = 1, 2 do
 				if houseInfoList[i] then
 					local card = self.cards[i];
@@ -227,14 +224,13 @@ do
 		end
 
 		self:SetHeight(headerHeight + numEntries * (Def.CardEffectiveHeight + Def.CardSpacing) + Def.CardSpacing + 7 + extraHeight);
-		--self:UpdatePosition();
 		self:Raise();
 	end
 
 
 	local FrameCandidates = {
 		FriendsListFrame = 16,
-		CommunitiesFrame = 36, -- Leave room for tab buttons
+		CommunitiesFrame = 36, 
 	};
 
 	function MainFrameMixin:UpdatePosition()
@@ -288,7 +284,7 @@ do
 end
 
 
-do	-- Module Control
+do	
 	local function OverrideOnClick(self, contextData)
 		local name = UnitPopupSharedUtil.GetFullPlayerName(contextData);
 		local guid = UnitPopupSharedUtil.GetGUID(contextData);
@@ -299,8 +295,6 @@ do	-- Module Control
 	end
 
 	local function RegisterFrame()
-		-- Since overwriting UnitPopupViewHousesButtonMixin is unsafe
-		-- We use this less unsafe method by replacing HouseListFrame with ours
 
 		C_AddOns.LoadAddOn("Blizzard_HouseList");
 
@@ -318,13 +312,9 @@ do	-- Module Control
 	local function EnableModule(state)
 		if state then
 			Module.enabled = true;
-			-- This taint the Menu and prohibits Copy Character Name if View Houses is on the same menu.
-			--UnitPopupViewHousesButtonMixin.OnClick = OverrideOnClick;
 			RegisterFrame();
 		elseif Module.enabled then
 			Module.enabled = false;
-			-- Once tainted, it's irreversible and we ask the user to /reload
-			--UnitPopupViewHousesButtonMixin.OnClick = OriginalOnClick;
 		end
 	end
 

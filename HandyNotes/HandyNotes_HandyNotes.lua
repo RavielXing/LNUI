@@ -1,6 +1,4 @@
-﻿---------------------------------------------------------
--- Module declaration
-local HandyNotes = LibStub("AceAddon-3.0"):GetAddon("HandyNotes")
+﻿local HandyNotes = LibStub("AceAddon-3.0"):GetAddon("HandyNotes")
 local HN = HandyNotes:NewModule("HandyNotes", "AceEvent-3.0", "AceConsole-3.0")
 local L = LibStub("AceLocale-3.0"):GetLocale("HandyNotes", false)
 
@@ -9,13 +7,11 @@ local PIN_DRAG_SCALE = 1.2
 
 
 local WoWMainline = (WOW_PROJECT_ID == WOW_PROJECT_MAINLINE or WOW_PROJECT_ID == WOW_PROJECT_CAMELOT)
----------------------------------------------------------
--- Our db upvalue and db defaults
 local db
 local dbdata
 local defaults = {
 	global = {
-		["*"] = {},  -- ["mapFile"] = {[coord] = {note data}, [coord] = {note data}}
+		["*"] = {},  
 	},
 	profile = {
 		icon_scale         = 1.0,
@@ -23,26 +19,20 @@ local defaults = {
 	},
 }
 
----------------------------------------------------------
--- Localize some globals
 local next = next
 local wipe = wipe
 local GameTooltip = GameTooltip
 
 
----------------------------------------------------------
--- Constants
--- An addon can replace this table or add to it directly, but keep in mind
--- notes are currently stored with the index number of the chosen icon.
 HN.icons = {
-	[1] = {text = RAID_TARGET_1, icon = "Interface\\TargetingFrame\\UI-RaidTargetingIcons", tCoordLeft = 0, tCoordRight = 0.25, tCoordTop  = 0, tCoordBottom = 0.25}, -- Star
-	[2] = {text = RAID_TARGET_2, icon = "Interface\\TargetingFrame\\UI-RaidTargetingIcons", tCoordLeft = 0.25, tCoordRight = 0.5, tCoordTop  = 0, tCoordBottom = 0.25}, -- Circle
-	[3] = {text = RAID_TARGET_3, icon = "Interface\\TargetingFrame\\UI-RaidTargetingIcons", tCoordLeft = 0.5, tCoordRight = 0.75, tCoordTop  = 0, tCoordBottom = 0.25}, -- Diamond
-	[4] = {text = RAID_TARGET_4, icon = "Interface\\TargetingFrame\\UI-RaidTargetingIcons", tCoordLeft = 0.75, tCoordRight = 1, tCoordTop  = 0, tCoordBottom = 0.25}, -- Triangle
-	[5] = {text = RAID_TARGET_5, icon = "Interface\\TargetingFrame\\UI-RaidTargetingIcons", tCoordLeft = 0, tCoordRight = 0.25, tCoordTop  = 0.25, tCoordBottom = 0.5}, -- Moon
-	[6] = {text = RAID_TARGET_6, icon = "Interface\\TargetingFrame\\UI-RaidTargetingIcons", tCoordLeft = 0.25, tCoordRight = 0.5, tCoordTop  = 0.25, tCoordBottom = 0.5}, -- Square
-	[7] = {text = RAID_TARGET_7, icon = "Interface\\TargetingFrame\\UI-RaidTargetingIcons", tCoordLeft = 0.5, tCoordRight = 0.75, tCoordTop  = 0.25, tCoordBottom = 0.5}, -- Cross
-	[8] = {text = RAID_TARGET_8, icon = "Interface\\TargetingFrame\\UI-RaidTargetingIcons", tCoordLeft = 0.75, tCoordRight = 1, tCoordTop  = 0.25, tCoordBottom = 0.5}, -- Skull
+	[1] = {text = RAID_TARGET_1, icon = "Interface\\TargetingFrame\\UI-RaidTargetingIcons", tCoordLeft = 0, tCoordRight = 0.25, tCoordTop  = 0, tCoordBottom = 0.25}, 
+	[2] = {text = RAID_TARGET_2, icon = "Interface\\TargetingFrame\\UI-RaidTargetingIcons", tCoordLeft = 0.25, tCoordRight = 0.5, tCoordTop  = 0, tCoordBottom = 0.25}, 
+	[3] = {text = RAID_TARGET_3, icon = "Interface\\TargetingFrame\\UI-RaidTargetingIcons", tCoordLeft = 0.5, tCoordRight = 0.75, tCoordTop  = 0, tCoordBottom = 0.25}, 
+	[4] = {text = RAID_TARGET_4, icon = "Interface\\TargetingFrame\\UI-RaidTargetingIcons", tCoordLeft = 0.75, tCoordRight = 1, tCoordTop  = 0, tCoordBottom = 0.25}, 
+	[5] = {text = RAID_TARGET_5, icon = "Interface\\TargetingFrame\\UI-RaidTargetingIcons", tCoordLeft = 0, tCoordRight = 0.25, tCoordTop  = 0.25, tCoordBottom = 0.5}, 
+	[6] = {text = RAID_TARGET_6, icon = "Interface\\TargetingFrame\\UI-RaidTargetingIcons", tCoordLeft = 0.25, tCoordRight = 0.5, tCoordTop  = 0.25, tCoordBottom = 0.5}, 
+	[7] = {text = RAID_TARGET_7, icon = "Interface\\TargetingFrame\\UI-RaidTargetingIcons", tCoordLeft = 0.5, tCoordRight = 0.75, tCoordTop  = 0.25, tCoordBottom = 0.5}, 
+	[8] = {text = RAID_TARGET_8, icon = "Interface\\TargetingFrame\\UI-RaidTargetingIcons", tCoordLeft = 0.75, tCoordRight = 1, tCoordTop  = 0.25, tCoordBottom = 0.5}, 
 	[9] = {text = MINIMAP_TRACKING_AUCTIONEER, icon = "Interface\\Minimap\\Tracking\\Auctioneer"},
 	[10] = {text = MINIMAP_TRACKING_BANKER, icon = "Interface\\Minimap\\Tracking\\Banker"},
 	[11] = {text = MINIMAP_TRACKING_BATTLEMASTER, icon = "Interface\\Minimap\\Tracking\\BattleMaster"},
@@ -69,13 +59,11 @@ HN.icons = {
 }
 
 
----------------------------------------------------------
--- Plugin Handlers to HandyNotes
 
 local HNHandler = {}
 
 function HNHandler:OnEnter(mapID, coord)
-	if ( self:GetCenter() > UIParent:GetCenter() ) then -- compare X coordinate
+	if ( self:GetCenter() > UIParent:GetCenter() ) then 
 		GameTooltip:SetOwner(self, "ANCHOR_LEFT")
 	else
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
@@ -107,7 +95,7 @@ local function editPin(button, mapID, coord)
 	HNEditFrame.x, HNEditFrame.y = HandyNotes:getXY(coord)
 	HNEditFrame.coord = coord
 	HNEditFrame.mapID = mapID
-	HNEditFrame:Hide() -- Hide first to trigger the OnShow handler
+	HNEditFrame:Hide() 
 	HNEditFrame:Show()
 end
 
@@ -133,7 +121,6 @@ do
 		if (not level) then return end
 		for k in pairs(info) do info[k] = nil end
 		if (level == 1) then
-			-- Create the title of the menu
 			info.isTitle      = 1
 			info.text         = L["HandyNotes"]
 			info.notCheckable = 1
@@ -145,7 +132,6 @@ do
 			info.tCoordBottom = t.tCoordBottom
 			UIDropDownMenu_AddButton(info, level)
 
-			-- Edit menu item
 			info.disabled     = nil
 			info.isTitle      = nil
 			info.notCheckable = nil
@@ -160,7 +146,6 @@ do
 			info.arg2 = clickedCoord
 			UIDropDownMenu_AddButton(info, level)
 
-			-- Delete menu item
 			info.text = L["Delete Handy Note"]
 			info.func = deletePin
 			info.arg1 = clickedMapID
@@ -175,7 +160,6 @@ do
 				UIDropDownMenu_AddButton(info, level)
 			end
 
-			-- Close menu item
 			info.text         = CLOSE
 			info.func         = function() CloseDropDownMenus() end
 			info.arg1         = nil
@@ -183,7 +167,6 @@ do
 			info.notCheckable = 1
 			UIDropDownMenu_AddButton(info, level)
 
-			-- Add the dragging hint
 			info.isTitle      = 1
 			info.func         = nil
 			info.text         = L["|cFF00FF00Hint: |cffeda55fCtrl+Shift+LeftDrag|cFF00FF00 to move a note"]
@@ -200,7 +183,6 @@ do
 			clickedCoord = coord
 			ToggleDropDownMenu(1, nil, HandyNotes_HandyNotesDropdownMenu, self, 0, 0)
 		elseif button == "LeftButton" and down and IsControlKeyDown() and IsShiftKeyDown() then
-			-- Only move if we're viewing the same map as the icon's map
 			if mapID == WorldMapFrame:GetMapID() then
 				isMoving = true
 				movingPinScale = self:GetScale()
@@ -232,16 +214,13 @@ do
 			self:SetFrameStrata("TOOLTIP")
 			self:SetUserPlaced(false)
 
-			-- Get the new coordinate
 			x = x / WorldMapFrame.ScrollContainer.Child:GetWidth()
 			y = -y / WorldMapFrame.ScrollContainer.Child:GetHeight()
-			-- Move the button back into the map if it was dragged outside
 			if x < 0.001 then x = 0.001 end
 			if x > 0.999 then x = 0.999 end
 			if y < 0.001 then y = 0.001 end
 			if y > 0.999 then y = 0.999 end
 			local newCoord = HandyNotes:getCoord(x, y)
-			-- Search in 4 directions till we find an unused coord
 			local count = 0
 			local zoneData = dbdata[mapID]
 			while true do
@@ -269,7 +248,6 @@ end
 do
 	local tablepool = setmetatable({}, {__mode = 'k'})
 
-	-- This is a custom iterator we use to iterate over every node in a given zone
 	local function iter(t, prestate)
 		if not t then return end
 		local data = t.data
@@ -281,24 +259,21 @@ do
 		tablepool[t] = true
 	end
 
-	-- This is a funky custom iterator we use to iterate over every zone's nodes
-	-- in a given continent + the continent itself
 	local function iterCont(t, prestate)
 		if not t then return end
 		local zone = t.C[t.Z]
 		local data = dbdata[zone]
 		local state, value
 		while zone do
-			if data then -- Only if there is data for this zone
+			if data then 
 				state, value = next(data, prestate)
-				while state do -- Have we reached the end of this zone?
-					if value.cont or zone == t.contId then -- Show on continent?
+				while state do 
+					if value.cont or zone == t.contId then 
 						return state, zone, HN.icons[value.icon], db.icon_scale, db.icon_alpha
 					end
-					state, value = next(data, state) -- Get next data
+					state, value = next(data, state) 
 				end
 			end
-			-- Get next zone
 			t.Z = next(t.C, t.Z)
 			zone = t.C[t.Z]
 			data = dbdata[zone]
@@ -309,7 +284,7 @@ do
 	end
 
 	function HNHandler:GetNodes2(uiMapId, minimap)
-		local C = HandyNotes:GetContinentZoneList(uiMapId) -- Is this a continent?
+		local C = HandyNotes:GetContinentZoneList(uiMapId) 
 		if C then
 			local tbl = next(tablepool) or {}
 			tablepool[tbl] = nil
@@ -317,7 +292,7 @@ do
 			tbl.Z = next(C)
 			tbl.contId = uiMapId
 			return iterCont, tbl, nil
-		else -- It is a zone
+		else 
 			local tbl = next(tablepool) or {}
 			tablepool[tbl] = nil
 			tbl.data = dbdata[uiMapId]
@@ -327,8 +302,6 @@ do
 end
 
 
----------------------------------------------------------
--- HandyNotes core
 
 function HN.OnCanvasClicked(mapCanvas, button, cursorX, cursorY)
 	local self = HN
@@ -337,13 +310,12 @@ function HN.OnCanvasClicked(mapCanvas, button, cursorX, cursorY)
 		local coord = HandyNotes:getCoord(cursorX, cursorY)
 		local x, y = HandyNotes:getXY(coord)
 
-		-- Pass the data to the edit note frame
 		local HNEditFrame = self.HNEditFrame
 		HNEditFrame.x = x
 		HNEditFrame.y = y
 		HNEditFrame.coord = coord
 		HNEditFrame.mapID = mapCanvas:GetMapID()
-		HNEditFrame:Hide() -- Hide first to trigger the OnShow handler
+		HNEditFrame:Hide() 
 		HNEditFrame:Show()
 
 		return true
@@ -351,16 +323,13 @@ function HN.OnCanvasClicked(mapCanvas, button, cursorX, cursorY)
 	return false
 end
 
--- Function to create a note where the player is
 function HN:CreateNoteHere(arg1)
 	local mapID, x, y
 
 	if arg1 ~= "" then
-		-- Coordinates entered
 		x, y = string.match(strtrim(arg1), "([%d.]+)[, ]+([%d.]+)")
 		x, y = tonumber(x), tonumber(y)
 		if x and y and x > 1 and x < 100 and y > 1 and y < 100 then
-			-- Normalize coordinates to between 0 and 1
 			x, y = x/100, y/100
 		end
 		if not x or not y or x <= 0 or x >= 1 or y <= 0 or y >= 1 then
@@ -369,7 +338,6 @@ function HN:CreateNoteHere(arg1)
 		end
 		mapID = HBD:GetPlayerZone()
 	else
-		-- No coordinates entered, get the coordinates of player
 		x, y, mapID = HBD:GetPlayerZonePosition()
 	end
 
@@ -377,21 +345,18 @@ function HN:CreateNoteHere(arg1)
 		local coord = HandyNotes:getCoord(x, y)
 		x, y = HandyNotes:getXY(coord)
 
-		-- Pass the data to the edit note frame
 		local HNEditFrame = self.HNEditFrame
 		HNEditFrame.x = x
 		HNEditFrame.y = y
 		HNEditFrame.coord = coord
 		HNEditFrame.mapID = mapID
-		HNEditFrame:Hide() -- Hide first to trigger the OnShow handler
+		HNEditFrame:Hide() 
 		HNEditFrame:Show()
 	else
 		self:Print(L["ERROR_CREATE_NOTE1"])
 	end
 end
 
----------------------------------------------------------
--- Options table
 local options = {
 	type = "group",
 	name = L["HandyNotes"],
@@ -427,16 +392,12 @@ local options = {
 }
 
 
----------------------------------------------------------
--- Addon initialization, enabling and disabling
 
 function HN:OnInitialize()
-	-- Set up our database
 	self.db = LibStub("AceDB-3.0"):New("HandyNotes_HandyNotesDB", defaults)
 	db = self.db.profile
 	dbdata = self.db.global
 
-	-- migrate data, if neccessary
 	local HBDMigrate = LibStub("HereBeDragons-Migrate")
 
 	local migration = {}
@@ -465,18 +426,14 @@ function HN:OnInitialize()
 	end
 	HNData = dbdata
 
-	-- Initialize our database with HandyNotes
 	HandyNotes:RegisterPluginDB("HandyNotes", HNHandler, options)
 
-	--WorldMapMagnifyingGlassButton:SetText(WorldMapMagnifyingGlassButton:GetText() .. L["\nAlt+Right Click To Add a HandyNote"])
 
 	if WoWMainline then
-		-- Work-around for taint from canvas click handlers
 		self.ClickHandlerFrame = CreateFrame("Frame", nil, WorldMapFrame.ScrollContainer)
 		self.ClickHandlerFrame:SetAllPoints()
 
 		self.ClickHandlerFrame.UpdateCapture = function(f)
-			-- only Alt and no other keys, then show our capture frame
 			if IsAltKeyDown() and not IsControlKeyDown() and not IsShiftKeyDown() then
 				f:Show()
 			else
@@ -487,10 +444,8 @@ function HN:OnInitialize()
 		self.ClickHandlerFrame:RegisterEvent("MODIFIER_STATE_CHANGED")
 		self.ClickHandlerFrame:SetScript("OnEvent", self.ClickHandlerFrame.UpdateCapture)
 
-		-- fallback check OnUpdate. It'll only run while the capture frame is visible, and hide if the modifiers change
 		self.ClickHandlerFrame:SetScript("OnUpdate", self.ClickHandlerFrame.UpdateCapture)
 
-		-- always pass through buttons other then right click
 		self.ClickHandlerFrame:SetPassThroughButtons("LeftButton", "MiddleButton", "Button4", "Button5")
 		self.ClickHandlerFrame:UpdateCapture()
 
@@ -501,7 +456,6 @@ function HN:OnInitialize()
 		WorldMapFrame:AddCanvasClickHandler(self.OnCanvasClicked)
 	end
 
-	-- Slash command
 	self:RegisterChatCommand("hnnew", "CreateNoteHere")
 end
 

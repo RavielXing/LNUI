@@ -2,7 +2,7 @@
 
 local locale = GetLocale()
 
-ADDON.isMetric = (locale ~= "enUS") -- is the metric or imperial unit system used?
+ADDON.isMetric = (locale ~= "enUS") 
 ADDON.L = {}
 local L = ADDON.L
 
@@ -83,7 +83,6 @@ L["EVENT_SECRETS"] = "Secrets of Azeroth"
 L["KEYBINDING_MOUNT_SPECIAL"] = PERKS_PROGRAM_MOUNT_SPECIAL_ANIM or "Mount Special Animation"
 L["KEYBINDING_MOUNT_SELECTED"] = "Summon your selected mount"
 
--- Settings
 L["DISPLAY_ALL_SETTINGS"] = "Display all settings"
 L["RESET_WINDOW_SIZE"] = "Reset journal size"
 L["SETTING_ABOUT_AUTHOR"] = "Author"
@@ -111,8 +110,6 @@ L["SETTING_TRACK_USAGE"] = "Track mount usage behavior on all characters"
 L["SETTING_YCAMERA"] = "Unlock Y rotation with mouse in display"
 L["SETTING_SHOW_FILTER_PROFILES_IN_MENU"] = "Show filter profiles in filter menu."
 
--- Families
--- Families
 L["Airplanes"] = "Airplanes"
 L["Airships"] = "Airships"
 L["Albatross"] = "Albatross"
@@ -390,7 +387,6 @@ L["SYNC_TARGET_TIP_TITLE"] = "将日志与目标同步"
 L["TOGGLE_COLOR"] = "显示下一个颜色变体"
 L["Transform"] = "变形"
 
-    -- Settings
 L["DISPLAY_ALL_SETTINGS"] = "显示所有设置"
 L[ [=[RESET_WINDOW_SIZE
 ]=] ] = "重置日志尺寸"
@@ -419,7 +415,6 @@ L["SETTING_SUMMONPREVIOUSPET"] = "下马时再次召唤前一只宠物。"
 L["SETTING_TRACK_USAGE"] = "跟踪所有角色的坐骑使用行为"
 L["SETTING_YCAMERA"] = "展示窗解锁鼠标Y轴旋转"
 
-    -- Families
 L["Airplanes"] = "飞行器"
 L["Airships"] = "飞艇"
 L["Albatross"] = "信天翁"
@@ -539,8 +534,6 @@ L["Others"] = "其他"
 L["Ottuk"] = "奥獭"
 L["Owl"] = "猫头鹰"
 L["Owlbear"] = "月兽"
---[[Translation missing --]]
---[[ L["Owlcat"] = "Owlcat"--]] 
 L["Ox"] = "公牛"
 L["Pandaren Phoenixes"] = "熊猫人凤凰"
 L["Pangolin"] = "穿山甲"
@@ -700,7 +693,6 @@ L["SYNC_TARGET_TIP_TITLE"] = "將日志與目標同步"
 L["TOGGLE_COLOR"] = "顯示下壹個顔色變體"
 L["Transform"] = "變形"
 
-    -- Settings
 L["DISPLAY_ALL_SETTINGS"] = "顯示所有設置"
 L[ [=[RESET_WINDOW_SIZE
 ]=] ] = "重置日志尺寸"
@@ -729,7 +721,6 @@ L["SETTING_SUMMONPREVIOUSPET"] = "下馬時再次召喚前壹只寵物。"
 L["SETTING_TRACK_USAGE"] = "跟蹤所有角色的坐騎使用行爲"
 L["SETTING_YCAMERA"] = "展示窗解鎖鼠標Y軸旋轉"
 
-    -- Families
 L["Airplanes"] = "飛行器"
 L["Airships"] = "飛艇"
 L["Albatross"] = "信天翁"
@@ -849,8 +840,6 @@ L["Others"] = "其他"
 L["Ottuk"] = "奧獺"
 L["Owl"] = "貓頭鷹"
 L["Owlbear"] = "月獸"
---[[Translation missing --]]
---[[ L["Owlcat"] = "Owlcat"--]] 
 L["Ox"] = "公牛"
 L["Pandaren Phoenixes"] = "熊貓人鳳凰"
 L["Pangolin"] = "穿山甲"
@@ -936,7 +925,6 @@ L["Yaks"] = "牦牛"
 L["Yetis"] = "雪人"
 end
 
--- update labels for keyboard bindings (see: Bindings_Standard.xml)
 _G["BINDING_NAME_MJE_RANDOM_MOUNT"] = MOUNT_JOURNAL_SUMMON_RANDOM_FAVORITE_MOUNT
 _G["BINDING_NAME_CLICK MJESwapFlightStyleButton:LeftButton"] = C_Spell.GetSpellName(460003)
 _G["BINDING_NAME_CLICK MJEMountSpecialButton:LeftButton"] = L["KEYBINDING_MOUNT_SPECIAL"]

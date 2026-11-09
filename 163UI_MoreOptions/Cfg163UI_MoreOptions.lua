@@ -6,12 +6,6 @@ local function untex(text)
 	return text and text:gsub("\124T.*\124t", "")
 end
 
---[[------------------------------------------------------------
-单次复制共享配置到当前角色 - 弹框确认
-"单次复制"按钮触发:把 sharedProfile.u1dbaddons 一次性复制到当前角色
-不修改 U1DB.shareAddonEnable(本角色不会加入共享)
-不修改 U1DBG.preSharedBackup(本按钮跟"开启共享"无关)
----------------------------------------------------------------]]
 StaticPopupDialogs["U1_COPY_SHARED_CONFIRM"] = {
     preferredIndex = 3,
     text = LOCALE_zhCN
@@ -24,11 +18,6 @@ StaticPopupDialogs["U1_COPY_SHARED_CONFIRM"] = {
     button1 = YES,
     button2 = CANCEL,
     OnAccept = function(self)
-        -- 单次复制:把 sharedProfile.u1dbaddons 拷贝到当前角色
-        -- 注意:
-        --   1. 不修改 U1DB.shareAddonEnable(本角色不会因此加入共享)
-        --   2. 不修改 U1DBG.preSharedBackup(跟"开启共享"的 backup 无关)
-        --   3. 复制后,本角色后续修改不会双写到 sharedProfile
         if not U1Profiles or not U1DB or not U1DB.addons then return end
         local prof = U1Profiles:EnsureSharedProfile()
         if not prof or not prof.u1dbaddons or next(prof.u1dbaddons) == nil then return end
@@ -36,7 +25,7 @@ StaticPopupDialogs["U1_COPY_SHARED_CONFIRM"] = {
         local applied = 0
         for k, v in pairs(prof.u1dbaddons) do
             if type(k) == "string" and (v == 0 or v == 1) then
-                U1DB.addons[k] = v  -- 同步到角色级
+                U1DB.addons[k] = v  
                 local curEnabled = C_AddOns.GetAddOnEnableState(k, U1PlayerGuid) >= 2
                 local wantEnabled = v == 1
                 if curEnabled ~= wantEnabled then
@@ -68,24 +57,6 @@ U1RegisterAddon("163UI_MoreOptions", {
     author = "warbaby(爱不易)",
     defaultEnable = 1,
 
-    --[[------------------------------------------------------------
-    全账号共享插件启停
-    开关 = per-character(每个角色各自决定是否使用共享配置)
-    配置 = shared(账号级 Profile 方案"全局通用配置",manual[1],受保护不可删)
-    1. 开启时(本角色):
-       - 备份 U1DB.addons → U1DBG.preSharedBackup[本角色]
-       - 设 U1DB.shareAddonEnable = true
-       - EnsureSharedProfile(不存在就用当前角色状态生成基线;存在就跳过)
-       - ApplySharedToCurrent(立即把 sharedProfile 应用到本角色,无 reload)
-    2. 启动 ADDON_LOADED:本角色开关已开时,自动 ApplySharedToCurrent(覆盖 U1DB.addons)
-    3. 开启后本角色修改:双写到 U1DB.addons + sharedProfile.u1dbaddons + 暴雪 AddOns.txt
-    4. "单次复制共享配置到当前角色"按钮(给未开启共享的角色用):
-       - 一次性把 sharedProfile.u1dbaddons 复制到当前角色 U1DB + 暴雪 AddOns.txt
-       - 不修改 U1DB.shareAddonEnable(本角色不会因此加入共享)
-       - 不修改 preSharedBackup(跟"开启共享"无关)
-       - 复制后独立修改不关联
-    5. 关闭:从 backup 恢复 U1DB.addons(完全回到"开启前"状态),清 backup + 清开关
-    ---------------------------------------------------------------]]
     {
         var = "shareAddonEnable",
         text = LOCALE_zhCN and U1_NEW_ICON.."全账号共享插件启停" or U1_NEW_ICON.."全帳號共用插件啟停",
@@ -108,11 +79,6 @@ U1RegisterAddon("163UI_MoreOptions", {
             if loading then return end
             U1DB = U1DB or {}
             if v then
-                -- 开启:
-                -- 1. 先备份本角色当前 U1DB.addons(只备份一次,后续启动不覆盖原备份)
-                -- 2. 设置开关标志
-                -- 3. 确保 sharedProfile 存在(不存在就用当前角色状态生成基线;存在就跳过)
-                -- 4. 立即 ApplySharedToCurrent(无 reload,让 UI 跟实际一致)
                 if U1Profiles then
                     U1Profiles:BackupPreSharedAddons()
                     U1DB.shareAddonEnable = true
@@ -128,10 +94,6 @@ U1RegisterAddon("163UI_MoreOptions", {
                     U1Profiles:ApplySharedToCurrent()
                 end
             else
-                -- 关闭:
-                -- 1. 清除开关标志
-                -- 2. 从 backup 恢复 U1DB.addons(让角色回到"开启前"的状态)
-                -- 3. 清掉 backup
                 U1DB.shareAddonEnable = nil
                 if U1Profiles then
                     U1Profiles:RestorePreSharedAddons()
@@ -156,15 +118,10 @@ U1RegisterAddon("163UI_MoreOptions", {
         callback = function(cfg, v, loading)
             if loading then return end
             if not U1Profiles then return end
-            -- 条件 1: 本角色已开启共享 → 不可用(已开启就用 ApplySharedToCurrent,不需要这个按钮)
             if U1DB and U1DB.shareAddonEnable then
                 U1Message(LOCALE_zhCN and "[单次复制]本角色已开启共享,请直接使用共享配置(无需单次复制)。" or "[單次複製]本角色已開啟共用,請直接使用共用配置(無需單次複製)。")
                 return
             end
-            -- 条件 2: 共享配置不存在/为空 → 不可用(得先有角色开开关生成基线)
-            -- 注意: 用 GetSharedProfile(只读)而不是 EnsureSharedProfile(会创建)
-            --       否则没人开过开关时,会创建一份"以本角色状态为基线"的 profile,
-            --       导致"单次复制把自己复制给自己"的奇怪行为
             local prof = U1Profiles:GetSharedProfile()
             if not prof or not prof.u1dbaddons or next(prof.u1dbaddons) == nil then
                 U1Message(LOCALE_zhCN and "[单次复制]共享配置不存在,请先在某个角色开启共享以生成基线。" or "[單次複製]共用配置不存在,請先在某個角色開啟共用以生成基線。")
@@ -215,10 +172,6 @@ U1RegisterAddon("163UI_MoreOptions", {
         reload = 1,
     }),
 
-    -- U1CfgMakeCVarOption(LOCALE_zhCN and "自动解除离开状态" or "自動解除離開狀態", "autoClearAFK", 1, {
-        -- tip = LOCALE_zhCN and "说明`自动解除离开状态" or "說明`自動解除離開狀態",
-        -- reload = 1,
-    -- }),
 
     U1CfgMakeCVarOption(LOCALE_zhCN and "自动显示装备对比" or "自動顯示裝備對比", "alwaysCompareItems", 1, {
         tip = LOCALE_zhCN and "说明`自动显示装备对比" or "說明`自動顯示裝備對比",
@@ -289,9 +242,6 @@ U1RegisterAddon("163UI_MoreOptions", {
         callback = function(cfg, v, loading) SetCVar("cameraDistanceMaxZoomFactor", v) end,
     },
 
-    --[[------------------------------------------------------------
-    -- 姓名板设置
-    ---------------------------------------------------------------]]
     {
         text = LOCALE_zhCN and "姓名板设置" or "姓名板設置", type = "text",
         U1CfgMakeCVarOption(LOCALE_zhCN and U1_NEW_ICON.."友方玩家姓名板职业颜色" or U1_NEW_ICON.."友方玩家姓名板職業顏色", "ShowClassColorInFriendlyNameplate", nil, {
@@ -304,11 +254,8 @@ U1RegisterAddon("163UI_MoreOptions", {
             tip = LOCALE_zhCN and "说明`7.1之后，友方NPC的姓名板无法通过界面设置" or "說明`7.1之後，友方NPC的姓名板無法通過界面設置",
         }),
 
-        -- U1CfgMakeCVarOption(untex(DISPLAY_PERSONAL_RESOURCE) or LOCALE_zhCN and "显示个人资源" or "顯示個人資源", "nameplateShowSelf", 0, { tip = OPTION_TOOLTIP_DISPLAY_PERSONAL_RESOURCE, secure = 1 }),
 
-        --U1CfgMakeCVarOption("总是显示姓名板", "nameplateShowAll", { tip = OPTION_TOOLTIP_UNIT_NAMEPLATES_AUTOMODE, secure = 1 }),
 
-        --makeCVarOption("能量点位于目标姓名板", "nameplateResourceOnTarget", { tip = '连击点等框体显示在目标姓名板上而不是自己脚下', secure = 1 }),
 
         U1CfgMakeCVarOption(LOCALE_zhCN and "姓名板分散不重叠" or "姓名板分散不重疊", "nameplateMotion", 1, { tip = UNIT_NAMEPLATES_TYPE_TOOLTIP_2, callback = function(cfg, v, loading)
             if not loading then
@@ -316,7 +263,7 @@ U1RegisterAddon("163UI_MoreOptions", {
                     SetCVar(cfg.var:gsub("^cvar_", ""), v)
                     local d = InterfaceOptionsNamesPanelUnitNameplatesMotionDropDown
                     if d then
-                        local v --= v and 1 or 0 will taint
+                        local v 
                         d.value = v
                         d.selectedValue = v
                     end
@@ -334,7 +281,6 @@ U1RegisterAddon("163UI_MoreOptions", {
                     SetCVar("nameplateTargetRadialPosition", 2)
                     SetCVar("nameplateOtherTopInset", 0.08)
                     SetCVar("nameplateOtherBottomInset", 0.1)
-                    --C.NamePlate.SetTargetClampingInsets
                 else
                     SetCVar("nameplateTargetRadialPosition", GetCVarDefault("nameplateTargetRadialPosition"))
                     SetCVar("nameplateOtherTopInset", GetCVarDefault("nameplateOtherTopInset"))
@@ -348,9 +294,6 @@ U1RegisterAddon("163UI_MoreOptions", {
         end}),
     },
 
-    --[[------------------------------------------------------------
-    -- 浮动战斗信息设置
-    ---------------------------------------------------------------]]
     {
         text = LOCALE_zhCN and "暴雪伤害数字设置" or "暴雪傷害數字設置", type = "text",
         U1CfgMakeCVarOption(LOCALE_zhCN and "人物伤害" or "人物傷害", "floatingCombatTextCombatDamage_v2", 1),
@@ -358,7 +301,6 @@ U1RegisterAddon("163UI_MoreOptions", {
         U1CfgMakeCVarOption(LOCALE_zhCN and "人物持续伤害" or "人物持續傷害", "floatingCombatTextCombatLogPeriodicSpells_v2", 1),
         U1CfgMakeCVarOption(LOCALE_zhCN and "宠物普攻" or "寵物普攻", "floatingCombatTextPetMeleeDamage_v2", 0),
         U1CfgMakeCVarOption(LOCALE_zhCN and "宠物技能" or "寵物技能", "floatingCombatTextPetSpellDamage_v2", 0),
-        --fctSpellMechanics floatingCombatTextAllSpellMechanics floatingCombatTextSpellMechanics floatingCombatTextSpellMechanicsOther
     }
 
 })

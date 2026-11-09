@@ -1,4 +1,3 @@
----@class addonTableBaganator
 local addonTable = select(2, ...)
 
 local Refresh = addonTable.Constants.RefreshReason
@@ -46,7 +45,7 @@ local function Prearrange(isLive, bagID, bag, bagType, isGrouping)
 
   local emptySlots = {}
   local everything = {}
-  if not bagID then -- Avoid errors from bags removed from the possible indexes
+  if not bagID then
     return {emptySlots = emptySlots, everything = {}, bagType = bagType}
   end
   for slotIndex, slot in ipairs(bag) do
@@ -216,7 +215,6 @@ function addonTable.CategoryViews.BagLayoutMixin:Display(bagWidth, bagIndexes, b
               existingItem.bagType = "?"
             end
 
-            -- Used to clear new item status on items that are hidden in a stack
             table.insert(self.notShown, {bagID = item.bagID, slotID = item.slotID})
           else
             entriesByKey[groupingKey] = item
@@ -257,9 +255,7 @@ function addonTable.CategoryViews.BagLayoutMixin:Display(bagWidth, bagIndexes, b
         break
       elseif current.results and (current.source and (current.source ~= addonTable.CategoryViews.Constants.RecentItemsCategory)
           and not old.emptySlots and (old.oldLength or #old.results) < #current.results) then
-        for _, item in ipairs(current.results) do -- Put returning items back where they were before
-          -- Check if the exact item existed before, or at least a similar one
-          -- (for warband transfers)
+        for _, item in ipairs(current.results) do
           if not old.keysGUID or (not old.keysGUID[item.keyGUID] and (not old.keysNoGUID[item.keyNoGUID] or old.keysNoGUID[item.keyNoGUID] <= 0)) then
             anyNew = true
             break
@@ -284,17 +280,13 @@ function addonTable.CategoryViews.BagLayoutMixin:Display(bagWidth, bagIndexes, b
                 break
               end
               local currentInfo = current.results[index2]
-              -- Check for missing items, and persist slot location/holes in the list
               if info.bagID and info.slotID and (
                   not currentInfo or
                   (
-                  -- Admittedly if the keyNoGUID is the only thing that matches
-                  -- (warband bank) the position may not be exact, but it'll be
-                  -- close enough
                     (currentInfo.keyGUID ~= info.keyGUID and currentInfo.keyGUID ~= info.oldKeyGUID and
                       (
-                        (currentInfo.keyNoGUID ~= info.keyNoGUID and currentInfo.keyNoGUID ~= info.oldKeyNoGUID) or -- not the same item/binding
-                        (old.keysGUID and old.keysGUID[currentInfo.keyGUID]) -- doesn't appear later
+                        (currentInfo.keyNoGUID ~= info.keyNoGUID and currentInfo.keyNoGUID ~= info.oldKeyNoGUID) or
+                        (old.keysGUID and old.keysGUID[currentInfo.keyGUID])
                       )
                     )
                   )
@@ -313,8 +305,6 @@ function addonTable.CategoryViews.BagLayoutMixin:Display(bagWidth, bagIndexes, b
     for _, current in ipairs(composed.details) do
       if current.results then
         current.keysGUID = {}
-        -- We use keyNoGUID as a backup because the guid shifts when moving items
-        -- in-and-out of the warband bank
         current.keysNoGUID = {}
         for _, item in ipairs(current.results) do
           if item.bagID and item.slotID and (item.keyGUID or item.oldKeyGUID) and (item.keyNoGUID or item.oldKeyNoGUID) then
@@ -359,8 +349,6 @@ function addonTable.CategoryViews.BagLayoutMixin:Display(bagWidth, bagIndexes, b
         layout:DeallocateUnusedButtons(existing.results)
       else
         table.insert(unusedLayouts, layout)
-        -- Ensure we don't overflow the preallocated buttons by returning all
-        -- buttons no longer needed by a particular group
         layout:DeallocateUnusedButtons({})
         layout:Hide()
       end
@@ -399,7 +387,6 @@ function addonTable.CategoryViews.BagLayoutMixin:Display(bagWidth, bagIndexes, b
       divider.type = details.type
       divider.section = details.section
     elseif details.type == "section" then
-      -- Check whether the section has any non-empty items in it
       local itemCount = 0
       local any = false
       local level = #details.section + 1
@@ -410,7 +397,7 @@ function addonTable.CategoryViews.BagLayoutMixin:Display(bagWidth, bagIndexes, b
             break
           elseif d.type == "category" and #d.results > 0 and not hidden[d.source] then
             itemCount = itemCount + (d.oldLength or #d.results)
-            any = true -- keep section active if blank slots in it
+            any = true
           end
         end
       end
@@ -435,7 +422,7 @@ function addonTable.CategoryViews.BagLayoutMixin:Display(bagWidth, bagIndexes, b
         table.insert(layoutsShown, button)
         button.type = details.type
       else
-        table.insert(layoutsShown, {}) -- {} causes the packing code to ignore this
+        table.insert(layoutsShown, {})
       end
     elseif details.type == "category" then
       if #details.results > 0 and not hidden[details.source] then
@@ -503,8 +490,6 @@ function addonTable.CategoryViews.BagLayoutMixin:Layout(allBags, bagWidth, bagTy
     self.wasGrouping = nil
   end
 
-  -- Just in case the rendering takes so long there's another bag update ready
-  -- that triggers a conflicting render.
   self.SpecialisedSplitting:Cancel()
   self.CategoryFilter:Cancel()
   self.CategoryGrouping:Cancel()
@@ -550,7 +535,6 @@ function addonTable.CategoryViews.BagLayoutMixin:Layout(allBags, bagWidth, bagTy
         for index, bagID in ipairs(bagIndexes) do
           if allBags[index] then
             local result = Prearrange(container.isLive, bagID, allBags[index], bagTypes[index], container.isGrouping)
-            -- Optimisations
             local everythingIndex = #everything + 1
             for _, item in ipairs(result.everything) do
               everything[everythingIndex] = item
@@ -561,7 +545,6 @@ function addonTable.CategoryViews.BagLayoutMixin:Layout(allBags, bagWidth, bagTy
                 emptySlotsByType[bagTypes[index]] = {}
                 table.insert(emptySlotsOrder, bagTypes[index])
               end
-              -- Optimisations
               local emptySlotsTyped = emptySlotsByType[bagTypes[index]]
               local emptySlotIndex = #emptySlotsTyped + 1
               for _, item in ipairs(result.emptySlots) do

@@ -3,7 +3,6 @@ local _, SELFAQ = ...
 
 local L = SELFAQ.L
 
--- 复制table的数据，而不是引用
 SELFAQ.clone = function(org)
     local function copy(org, res)
         for k,v in pairs(org) do
@@ -21,7 +20,6 @@ SELFAQ.clone = function(org)
     return res
 end
 
--- 合并两个数组
 SELFAQ.merge = function(...)
     local tabs = {...}
     if not tabs then
@@ -42,7 +40,6 @@ SELFAQ.merge = function(...)
     return origin
 end
 
--- 去掉重复的值
 SELFAQ.diff = function( t1, t2 )
     local new = {}
 
@@ -111,7 +108,6 @@ SELFAQ.loopSlots = function( func )
     end
 end
 
--- 调试函数
 SELFAQ.debug = function(t)
     if not SELFAQ.enableDebug then
         return
@@ -174,10 +170,6 @@ SELFAQ.GetItemLink = function( id )
     return link
 end
 
--- 内存优化：优先使用 C_Item.GetItemInfoInstant
--- 该 API 直接从静态物品数据库读取"即时信息"，不会把物品强制加载进客户端物品缓存(Item Cache)，
--- 避免背包扫描/按钮刷新时反复调用 GetItemInfo 导致缓存无限膨胀、内存占用升高。
--- GetItemInfoInstant 返回: itemID, itemType, itemSubType, itemEquipLoc, itemIcon, classID, subclassID
 SELFAQ.GetItemEquipLoc = function( id )
     if C_Item and C_Item.GetItemInfoInstant then
         local itemEquipLoc = select(4, C_Item.GetItemInfoInstant(id))
@@ -277,10 +269,8 @@ SELFAQ.equipByID = function(item_id, slot_id, popup)
 end
 
 SELFAQ.popupInfo = function(text)
-    -- 弹出提示已移除
 end
 
--- 判断玩家是否可以换装
 SELFAQ.playerCanEquip = function()
     if UnitAffectingCombat("player") then
         return false

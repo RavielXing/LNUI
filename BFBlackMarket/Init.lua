@@ -1,4 +1,3 @@
----@class BFBM
 local BFBM = select(2, ...)
 _G.BFBlackMarket = BFBM
 
@@ -9,23 +8,18 @@ BFBM.minVersion = 1
 BFBM.MAX_BID = 99999990000
 
 local L = BFBM.L
----@type AbstractFramework
 local AF = _G.AbstractFramework
 local LRI = LibStub("LibRealmInfoCN")
 
 AF.RegisterAddon(BFBM.name, L["BFBlackMarket"])
 AF.AddEventHandler(BFBM)
 
----------------------------------------------------------------------
--- events
----------------------------------------------------------------------
 BFBM:RegisterEvent("ADDON_LOADED", function(_, _, addon)
     if addon == BFBM.name then
         BFBM.version, BFBM.versionNum = AF.GetAddOnVersion(BFBM.name)
 
         if type(BFBM_DB) ~= "table" then BFBM_DB = {} end
 
-        -- config
         if type(BFBM_DB.config) ~= "table" then
             BFBM_DB.config = {
                 scale = 1.1,--lnui
@@ -40,77 +34,29 @@ BFBM:RegisterEvent("ADDON_LOADED", function(_, _, addon)
         BFBMMainFrame:SetScale(BFBM_DB.config.scale)
         BFBM.DisableInstanceReceiving(BFBM_DB.config.noDataReceivingInInstance)
 
-        -- favorites
         if type(BFBM_DB.favorites) ~= "table" then
             BFBM_DB.favorites = {
-                -- [itemID] = true,
             }
         end
 
-        -- data
         if type(BFBM_DB.data) ~= "table" then
             BFBM_DB.data = {
                 servers = {
-                    -- [serverName] = {
-                    --     items = {
-                    --         [itemID] = {
-                    --             name = (string),
-                    --             texture = (number),
-                    --             link = (string),
-                    --             quantity = (number),
-                    --             quality = (number),
-                    --             itemType = (string),
-                    --             currBid = (number),
-                    --             numBids = (number),
-                    --             timeLeft = (number),
-                    --         }
-                    --     },
-                    --     lastUpdate = (number),
-                    -- },
                 },
                 items = {
-                    -- [itemID] = {
-                    --     name = (string),
-                    --     texture = (number),
-                    --     link = (string),
-                    --     quality = (number),
-                    --     itemType = (string),
-                    --     history = {
-                    --         [serverName] = {
-                    --             [date] = { -- 20250413
-                    --                 bids = {
-                    --                     [bidIndex] = (number),
-                    --                 },
-                    --                 finalBid = (number|nil),
-                    --             },
-                    --         },
-                    --     },
-                    --     lastUpdate = (number),
-                    --     lastAvgCalc = (number),
-                    --     lastMerge = (number),
-                    --     avgBid = (number),
-                    -- },
                 },
             }
         end
 
-        -- alert
         if type(BFBM_DB.alert) ~= "table" then BFBM_DB.alert = {} end
         if not AF.IsToday(BFBM_DB.alert.created, true) then
             BFBM_DB.alert.servers = {
-                -- [serverName] = {
-                --     [itemID] = numBids,
-                -- },
             }
             BFBM_DB.alert.created = GetServerTime()
         end
 
-        -- my bids
         if type(BFBM_DB.myBids) ~= "table" then
             BFBM_DB.myBids = {
-                -- [server] = {
-                --     itemID = {bid, time},
-                -- }
             }
         end
         for server, t in pairs(BFBM_DB.myBids) do
@@ -121,7 +67,6 @@ BFBM:RegisterEvent("ADDON_LOADED", function(_, _, addon)
             end
         end
 
-        -- auto wipe
         if BFBM_DB.config.autoWipeOutdatedServerData then
             for server, t in pairs(BFBM_DB.data.servers) do
                 if not AF.IsToday(t.lastUpdate, true) then
@@ -130,20 +75,17 @@ BFBM:RegisterEvent("ADDON_LOADED", function(_, _, addon)
             end
         end
 
-        -- NOTE: cache is only for CN servers
         BFBM_DataUpload = nil
         if AF.portal == "CN" and LOCALE_zhCN then
             BFBM_DataUpload = {}
         end
 
-        -- minimap button
         if type(BFBM_DB.minimap) ~= "table" then BFBM_DB.minimap = {} end
         AF.NewMinimapButton(BFBM.name, "Interface\\AddOns\\BFBlackMarket\\BFBM", BFBM_DB.minimap, BFBM.ToggleMainFrame, L["BFBlackMarket"])
 
     elseif addon == "Blizzard_BlackMarketUI" then
         BFBM:UnregisterEvent("ADDON_LOADED")
 
-        -- title container button
         local button = AF.CreateButton(BlackMarketFrame, nil, "accent_hover", 20, 20)
         AF.SetPoint(button, "RIGHT", BlackMarketFrame.CloseButton, "LEFT", -5, 0)
         AF.SetTooltip(button, "TOP", 0, 5, L["BFBlackMarket"])
@@ -207,7 +149,6 @@ AF.RegisterCallback("AF_PLAYER_LOGIN", function()
         MergeConnectedRealmData()
     end
 
-    -- current server
     if type(BFBM_DB.data.servers[AF.player.realm]) ~= "table" then
         BFBM_DB.data.servers[AF.player.realm] = {
             items = {},
@@ -216,19 +157,14 @@ AF.RegisterCallback("AF_PLAYER_LOGIN", function()
     end
     BFBM.currentServerData = BFBM_DB.data.servers[AF.player.realm]
 
-    -- my bids
     if type(BFBM_DB.myBids[AF.player.realm]) ~= "table" then
         BFBM_DB.myBids[AF.player.realm] = {}
     end
     BFBM.currentServerBids = BFBM_DB.myBids[AF.player.realm]
 
-    -- update data for send
     BFBM.UpdateDataForSend()
 end)
 
----------------------------------------------------------------------
--- channel
----------------------------------------------------------------------
 AF.RegisterTemporaryChannel(BFBM.channelName)
 AF.BlockChatConfigFrameInteractionForChannel(BFBM.channelName)
 AF.RegisterCallback("AF_JOIN_TEMP_CHANNEL", function(_, channelName, channelID)
@@ -238,9 +174,6 @@ AF.RegisterCallback("AF_JOIN_TEMP_CHANNEL", function(_, channelName, channelID)
     end
 end)
 
----------------------------------------------------------------------
--- slash
----------------------------------------------------------------------
 SLASH_BFBLACKMARKET1 = "/bfbm"
 SlashCmdList["BFBLACKMARKET"] = function(msg)
     if msg == "reset" then
@@ -251,9 +184,6 @@ SlashCmdList["BFBLACKMARKET"] = function(msg)
     end
 end
 
----------------------------------------------------------------------
--- addon button
----------------------------------------------------------------------
 function BFBM_OnAddonCompartmentClick()
     BFBM.ToggleMainFrame()
 end

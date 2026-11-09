@@ -32,7 +32,6 @@ local remoteChangeLog
 local buildChangeLogText
 local buildPlayerVersionsText
 local activeTab = "changelog"
----Controls of the open version check dialog; nil while it is closed.
 local view
 
 local function getFullName(unit)

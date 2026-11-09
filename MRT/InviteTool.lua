@@ -475,7 +475,6 @@ function module.options:Load()
 		{"group",LOOT_GROUP_LOOT},
 		{"master",LOOT_MASTER_LOOTER},
 		{"needbeforegreed",LOOT_NEED_BEFORE_GREED},
-		--{"personalloot",LOOT_PERSONAL_LOOT},
 		{"roundrobin",LOOT_ROUND_ROBIN},
 	}
 	self.dropDownLootMethod = ELib:DropDown(self,235,10):Point("TOPLEFT",self.chkEnableMasterLooter,"BOTTOMLEFT",175,-5):Size(250)
@@ -856,7 +855,6 @@ local function AutoRaidSetup()
 				if ExRT.isClassic and VMRT.InviteTool.LootMethodEnabled then
 					local name = UnitName("player")
 					SetLootMethod(TransitionLootMethodFromOpt(VMRT.InviteTool.LootMethod),name)
-					--SetLootThreshold(VMRT.InviteTool.LootThreshold)	--http://us.battle.net/wow/en/forum/topic/14610481537
 					ExRT.F.ScheduleTimer(SetLootThreshold, 2, VMRT.InviteTool.LootThreshold)
 				end
 			end
@@ -948,7 +946,6 @@ do
 		local b,a=BNGetNumFriends() for i=1,a do local bName=select(5,BNGetFriendInfo(i)) if bName==name then return true end end
 	end
 	function module.main:PARTY_INVITE_REQUEST(nameinv)
-		-- PhoenixStyle
 		nameinv = nameinv and ExRT.F.delUnitNameServer(nameinv)
 		if nameinv and (IsFriend(nameinv)) then
 			AcceptGroup()
@@ -974,7 +971,6 @@ do
 		end
 		local confirmationType, name = GetInviteConfirmationInfo(firstInvite)
 		local suggesterGuid, suggesterName, relationship = C_PartyInfo.GetInviteReferralInfo(firstInvite)
-		--if (suggesterName and IsFriend(ExRT.F.delUnitNameServer(suggesterName))) or (name and IsFriend(ExRT.F.delUnitNameServer(name))) then
 		if name and IsFriend(ExRT.F.delUnitNameServer(name)) then
 			RespondToInviteConfirmation(firstInvite, true)
 			for i = 1, 4 do

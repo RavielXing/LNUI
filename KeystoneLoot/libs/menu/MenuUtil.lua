@@ -138,15 +138,8 @@ function KSLMenuUtil.CreateRootMenuDescription(menuMixin)
 	return elementDescription;
 end
 
---[[
-Creates a context menu at the cursor. The region provided will inform the menu to close if it
-becomes hidden. If no region is provided, then an explicit mouse press or ESC press will
-be required to close it.
-]]
 
 local function SecureGetMenuMixin(ownerRegion)
-	-- An addon may choose to override GetDefaultContextMenuMixin, though the implications that has on
-	-- forbidden frames aren't clear yet.
 	return ownerRegion.menuMixin or KSLMenuVariants.GetDefaultContextMenuMixin();
 end
 
@@ -168,9 +161,7 @@ function KSLMenuUtil.CreateContextMenu(ownerRegion, generator, ...)
 	return menu;
 end
 
---[[ Accessors so the implementation can change. Avoid grabbing .text off a description unless you're
-prepared to fixup broken references when it moves or changes.
-]]--
+
 function KSLMenuUtil.SetElementText(elementDescription, text)
 	elementDescription.text = text;
 end
@@ -209,49 +200,31 @@ function KSLMenuUtil.CreateTitle(text, color)
 end
 
 function KSLMenuUtil.CreateButton(text, callback, data)
-	--assert(type(text) == "string");
-	--assert((callback == nil) or type(callback) == "function");
 	local elementDescription = KSLMenuTemplates.CreateButton(text, callback, data);
 	return ConfigureTextButton(text, elementDescription);
 end
 
 function KSLMenuUtil.CreateCheckbox(text, isSelected, setSelected, data)
-	--assert(type(text) == "string");
-	--assert(type(isSelected) == "function");
-	--assert(type(setSelected) == "function");
 	local elementDescription = KSLMenuTemplates.CreateCheckbox(text, isSelected, setSelected, data);
 	return ConfigureTextButton(text, elementDescription);
 end
 
 function KSLMenuUtil.CreateRadio(text, isSelected, setSelected, data)
-	--assert(type(text) == "string");
-	--assert(type(isSelected) == "function");
-	--assert(type(setSelected) == "function");
 	local elementDescription = KSLMenuTemplates.CreateRadio(text, isSelected, setSelected, data);
 	return ConfigureTextButton(text, elementDescription);
 end
 
--- looks good with KSLStyle2DropdownTemplate, immitates the Settings menu
 function KSLMenuUtil.CreateHighlightRadio(text, isSelected, setSelected, data, onEnter)
-	--assert(type(text) == "string");
-	--assert(type(isSelected) == "function");
-	--assert(type(setSelected) == "function");
 	local elementDescription = KSLMenuTemplates.CreateHighlightRadio(text, isSelected, setSelected, data, onEnter);
 	return ConfigureTextButton(text, elementDescription);
 end
 
 function KSLMenuUtil.CreateColorSwatch(text, callback, colorInfo)
-	--assert(type(text) == "string");
-	--assert(type(callback) == "function");
-	--assert(type(colorInfo) == "table");
 	local elementDescription = KSLMenuTemplates.CreateColorSwatch(text, callback, colorInfo);
 	return ConfigureTextButton(text, elementDescription);
 end
 
---[[
-Wrappers for convenience since all other create functions are in KSLMenuUtil. Note that these
-are not accompanied by any additional utilities or inserters.
-]]--
+
 KSLMenuUtil.CreateDivider = KSLMenuTemplates.CreateDivider;
 KSLMenuUtil.CreateSpacer = KSLMenuTemplates.CreateSpacer;
 
@@ -327,12 +300,7 @@ function KSLMenuUtilPrivate.GetUtilities()
 	return KSLMenuUtilPrivate.Utilities;
 end
 
---Variadic menu functions
 
---[[
-... is a variadic array of non-associative tables, whose values match the Inserter function below.
-The 'data' argument is optional.
-]]
 function KSLMenuUtil.CreateButtonMenu(dropdown, ...)
 	local function Inserter(text, onClick, data)
 		return KSLMenuUtil.CreateButton(text, onClick, data);
@@ -348,10 +316,6 @@ function KSLMenuUtil.CreateButtonContextMenu(ownerRegion, ...)
 	return CreateContextMenuUsingInserter(ownerRegion, Inserter, ...);
 end
 
---[[
-... is a variadic array of non-associative tables, whose values match the Inserter function below.
-The 'data' argument is optional.
-]]
 function KSLMenuUtil.CreateCheckboxMenu(dropdown, isSelected, setSelected, ...)
 	local function Inserter(text, data)
 		return KSLMenuUtil.CreateCheckbox(text, isSelected, setSelected, data);
@@ -367,10 +331,6 @@ function KSLMenuUtil.CreateCheckboxContextMenu(ownerRegion, isSelected, setSelec
 	return CreateContextMenuUsingInserter(ownerRegion, Inserter, ...);
 end
 
---[[
-... is a variadic array of non-associative tables, whose values match the Inserter function below.
-The 'data' argument is optional.
-]]
 function KSLMenuUtil.CreateRadioMenu(dropdown, isSelected, setSelected, ...)
 	local function Inserter(text, data)
 		return KSLMenuUtil.CreateRadio(text, isSelected, setSelected, data);

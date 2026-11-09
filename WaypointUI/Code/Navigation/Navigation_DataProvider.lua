@@ -1,4 +1,3 @@
-local IsAddOnLoaded = IsAddOnLoaded or C_AddOns.IsAddOnLoaded
 local env = select(2, ...)
 local L = env.L
 local Config = env.Config

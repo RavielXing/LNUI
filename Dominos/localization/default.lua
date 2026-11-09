@@ -1,16 +1,8 @@
-﻿--[[
-	Localization.lua
-		Translations for Dominos
-
-	English: Default language
---]]
-
+﻿
 local AddonName = ...
 local L = LibStub('AceLocale-3.0'):NewLocale(AddonName, 'enUS', true)
 
 L.ActionBarDisplayName = HUD_EDIT_MODE_ACTION_BAR_LABEL
--- fully saying "Dominos Action Bar %d Button %d" gets cut off in the default
--- bindings editor
 L.ActionBarButtonDisplayName = AddonName .. " Bar %d Button %d"
 L.AlertsBarDisplayName = "Alerts"
 L.AvailableProfiles = 'Available Profiles'

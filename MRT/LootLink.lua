@@ -23,7 +23,7 @@ function module.main:ADDON_LOADED()
 end
 
 local bannedItems = {
-	["124442"] = true,	--Chaos Crystal
+	["124442"] = true,	
 }
 
 if ExRT.isClassic then

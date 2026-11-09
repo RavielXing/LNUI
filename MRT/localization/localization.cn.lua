@@ -485,7 +485,7 @@ L.cd2InspectCritGem = "在此区域语言设置下无法使用"
 L.cd2InspectCritGemLegendary = "%+%]%]（%d+） 暴击，"
 L.cd2InspectSpirit = "%+（%d+） 精神"
 L.cd2InspectInt = "%+（%d+） 智力"
-L.cd2InspectIntGem = "在此区域语言设置下无法使用" -- Legendary
+L.cd2InspectIntGem = "在此区域语言设置下无法使用" 
 L.cd2InspectStr = "%+（%d+） 力量"
 L.cd2InspectStrGem = "在此区域语言设置下无法使用"
 L.cd2InspectAgi = "%+（%d+） 敏捷"
@@ -1716,7 +1716,7 @@ L.minimapmenu = "MRT菜单"
 L.minimapmenuset = "设置"
 L.minimapmenuclose = "关闭"
 
-L.creatureNames = {	--> Used LibBabble-CreatureType and WowHead
+L.creatureNames = {	
 	Abyssal = "深渊魔",
 	Basilisk = "石化蜥蜴",
 	Bat = "蝙蝠",
@@ -1795,9 +1795,8 @@ L.creatureNames = {	--> Used LibBabble-CreatureType and WowHead
 	[3] = "狂野",
 }
 
-L.TranslateBy = "御天缺-国王之谷"           --2021.11.07
+L.TranslateBy = "御天缺-国王之谷"           
 
--- 可能已经移除，暂时保留在底层
 L.addonname = "MRT团队助手"
 L.openoptionframe = "开启MRT团队助手"
 L.optionframename = "团队助手"

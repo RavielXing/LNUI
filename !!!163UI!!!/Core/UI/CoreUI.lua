@@ -1,6 +1,5 @@
 local coreui_frame = CreateFrame("Frame");
 
---- 将材质变为单色, 是否支持材质变色
 local isDesaturatedSupported = coreui_frame:CreateTexture():SetDesaturated(true)
 function CoreUIDesaturateTexture(texture, r, g, b, alpha)
     if isDesaturatedSupported == 1 then
@@ -42,10 +41,7 @@ function CoreUIGetTextSize(text, fontstring)
     return test:GetStringWidth(), test:GetStringHeight()
 end
 
-local CreateResizeButton_OnMouseDown, CreateResizeButton_OnMouseUp --通用函数节约内存
----创建一个缩放的HandlerButton
---@param point 缩放按钮的位置,一般是BOTTOMRIGHT
---@param resizePoint 设置缩放的边缘,用于调用Frame:StartSizing方法,如果省略,则和point是一样的
+local CreateResizeButton_OnMouseDown, CreateResizeButton_OnMouseUp
 function CoreUICreateResizeButton(frame, point, resizePoint, offsetX, offsetY, size)
     local btn = CreateFrame("Button", nil, frame);
     local size = size or 16;
@@ -71,7 +67,7 @@ function CoreUICreateResizeButton(frame, point, resizePoint, offsetX, offsetY, s
     end
     CreateResizeButton_OnMouseUp = CreateResizeButton_OnMouseUp or function(self)
         self:SetButtonState("NORMAL", false);
-        SetCursor(nil); --Show the cursor again
+        SetCursor(nil);
         self:GetHighlightTexture():Show();
         self:GetParent():StopMovingOrSizing();
     end
@@ -80,10 +76,6 @@ function CoreUICreateResizeButton(frame, point, resizePoint, offsetX, offsetY, s
     return btn;
 end
 
----页面框架增加鼠标提示
---@param frame 要增加支持的框架
---@param title 提示的标题, 可以省略, 颜色自动为白色
---@param content 提示的信息, 如果是字符串则直接显示, 或者是function(frame, tip)
 local EnableTooltip_OnLeave
 function CoreUIEnableTooltip(frame, title, content, update)
 	if frame == nil then return end
@@ -105,7 +97,6 @@ function CoreUIAddNewbieTooltip(self, newbieText, r, g, b)
     end
 end
 
---tooltipTitle,tooltipText,tooltipLines,tooltipAnchorPoint
 function CoreUIShowTooltip(self, anchor, tip)
     if(self.tooltipTitle or self.tooltipText or self.tooltipLines) then
         tip = tip or GameTooltip
@@ -118,7 +109,7 @@ function CoreUIShowTooltip(self, anchor, tip)
             if(type(self.tooltipLines)=="table" and #self.tooltipLines > 0)then
                 tip:AddLine(self.tooltipLines[1],1,1,1)
                 for i=2, #self.tooltipLines do
-                    tip:AddLine(self.tooltipLines[i],nil,nil,nil,true); --最后一个参数是换行
+                    tip:AddLine(self.tooltipLines[i],nil,nil,nil,true);
                 end
             end
         else
@@ -128,17 +119,13 @@ function CoreUIShowTooltip(self, anchor, tip)
         if(type(self._tooltipText)=="function") then
             self._tooltipText(self, tip);
         else
-            tip:AddLine(self.tooltipText,nil,nil,nil,true); --最后一个参数是换行
+            tip:AddLine(self.tooltipText,nil,nil,nil,true);
         end
 
         tip:Show();
     end
 end
 
----设置职业颜色
---@param buttonString fontString对象, 要有SetText和SetTextColor方法
---@param text 文本
---@param class 职业英文,全大写
 function CoreUISetTextWithClassColor(buttonString, text, class)
     buttonString:SetText(text);
     if ( class ) then
@@ -149,21 +136,15 @@ function CoreUISetTextWithClassColor(buttonString, text, class)
     end
 end
 
----创建一个包含标题框的对话框, 层次为DIALOG
---@return wrapped, 具有title属性.
 function CoreUICreateDialog(name,parent,width,height)
     local f = WW:Frame(name,parent,"BackdropTemplate"):Size(width,height)
     f:SetFrameStrata("DIALOG");
-    -- wrapped:Backdrop(bgFile, edgeFile, edgeSize, insets, tileSize)
     f:Backdrop("Interface\\DialogFrame\\UI-DialogBox-Background-Dark","Interface\\DialogFrame\\UI-DialogBox-Border",32,{11,11,12,10},32);
     local header = f:Texture(nil, "ARTWORK", "Interface\\DialogFrame\\UI-DialogBox-Header"):Size(300,68):TOP(0,12)
     f.title = f:CreateFontString(nil, "ARTWORK", "GameFontNormal"):TOP(header,0,-14);
     return f;
 end
 
----创建一个CheckButton, 默认值为size=26, font="GameFontNormalSmall"
---对象可以具有tooltipText, tooltipOwnerPoint(默认为ANCHOR_RIGHT), func(OnClick脚本)属性
---@return wrapped
 function CoreUICreateCheckButton(parent, name, size, text, font)
     size = size or 26;
     font = font or "GameFontNormalSmall";
@@ -174,9 +155,6 @@ function CoreUICreateCheckButton(parent, name, size, text, font)
     return cb;
 end
 
----创建一个右侧有图标的CheckButton
---具有SetIcon和SetText属性
---SetText一定要在SetIcon之后调用才能正确计算宽度
 function CoreUICreateCheckButtonWithIcon(parent, name, size, iconSize)
     local cb = CoreUICreateCheckButton(parent, name, size);
     cb:Button():Key("icon"):LEFT(cb.text, "RIGHT", 3, -1):SetSize(iconSize)
@@ -186,7 +164,6 @@ function CoreUICreateCheckButtonWithIcon(parent, name, size, iconSize)
     cb.SetText = CoreUISetCheckButtonText;
     return cb;
 end
----参数为nil则隐藏图标
 function CoreUISetCheckButtonIcon(self, ...)
     if(...==nil) then
         self.icon:Hide();
@@ -195,16 +172,11 @@ function CoreUISetCheckButtonIcon(self, ...)
         self.icon.tex:SetTexture(...);
     end
 end
----右侧图标紧跟按钮, 但如果文字过长则自动缩短
 function CoreUISetCheckButtonText(self, text, left)
-    self.text:SetSize(0,0); --自动大小
+    self.text:SetSize(0,0);
     self.text:SetText(text);
 
-    --计算控件的实际宽度, 用于缩减宽度
     local width = (left or 0) + self:GetWidth() * (1-0.183) + self.text:GetWidth();
-    --不知道为什么, 如果用LEFT-RIGHT的anchor, 第一个控件会错位一点. 但用下面的方式, OnMouseDown有问题
-    --self.text:ClearAllPoints();
-    --self.text:SetPoint("TOPLEFT", self, "TOPRIGHT", -2, (select(2, self.text:GetFont())-self:GetSize())/2+0.5);
 
     if(self.icon:IsVisible()) then
         width = width + 3 + self.icon:GetWidth() + 10;
@@ -219,7 +191,6 @@ function CoreUISetCheckButtonText(self, text, left)
     end
 end
 
----创建一个移动响应区，Anchor是TOPLEFT和TOPRIGHT的
 local Mover_OnMouseDown, Mover_OnMouseUp;
 function CoreUICreateMover(frame, height, offsetLeft, offsetRight, offsetTop)
     frame:SetMovable(true)
@@ -232,13 +203,8 @@ function CoreUICreateMover(frame, height, offsetLeft, offsetRight, offsetTop)
     mover:SetScript("OnMouseUp", Mover_OnMouseUp);
 end
 
---- 移动, 如果有target函数, 则实际移动的是
 local CoreUIMakeMovable_OnMouseDown,CoreUIMakeMovable_OnMouseUp;
 function CoreUIMakeMovable(f, target)
-    --[[ 用这种方法不能点击外部移动
-        f:EnableMouse(true);
-        f:CreateTitleRegion():SetAllPoints();
-    --]]
     if(target)then
         f._moveTarget = target;
         target:SetMovable(true);
@@ -260,14 +226,6 @@ function CoreUIMakeMovable(f, target)
     f:SetScript("OnMouseUp", CoreUIMakeMovable_OnMouseUp);
 end
 
----用4.2的tile创建高分辨率的边框
---@param frame 要创建边框的框体
---@param outset 边框距离框体的空白，正数是在外面，负数是在里面
---@param borderTextureTemplatePrefix 需要在XML里创建的Texture模板前缀，会自动加上"L","R","T","B"
---@param borderWidth 边框宽度，对左和右是宽度，上和下是高度, 暂时要求一致
---@param cornerTextureFile 四角的材质文件
---@param cornerSize 四角的大小，必须是一样的
---@param rotateCorner 是否旋转材质，如果为true，则材质文件是左上角，旋转得到的，如果是false则切割四角
 function CoreUIDrawBorder(frame, outset, borderTextureTemplatePrefix, borderWidth, cornerTextureFile, cornerSize, rotateCorner)
     local f = WW(frame)
     local layer = "BORDER"
@@ -294,7 +252,6 @@ function CoreUIDrawBorder(frame, outset, borderTextureTemplatePrefix, borderWidt
 end
 
 local nonUIParent = CreateFrame("Frame") nonUIParent:SetFrameStrata("BACKGROUND")
----创建一个平铺的背景,而且可以不随UI缩放而变化
 function CoreUIDrawBG(frame, textureTemplateName, inset, noParent)
     frame = WW:un(frame)
     local tex = (noParent and nonUIParent or frame):CreateTexture(nil, "BACKGROUND", textureTemplateName)
@@ -315,9 +272,8 @@ function CoreUIRegisterSlash(name, slash1, slash2, func)
 end
 
 CoreUIRegisterSlash("RL", "/rl", nil, function() U1DB.loadSpeed2 = nil ReloadUI() end)
-CoreUIRegisterSlash("RL2", "/rl2", nil, function() U1DB.loadSpeed2 = 1 ReloadUI() end) --慢速加载
+CoreUIRegisterSlash("RL2", "/rl2", nil, function() U1DB.loadSpeed2 = 1 ReloadUI() end)
 
----一系列控件排列用的方法
 function CoreUIAnchor(container, initPoint, initRelative, initX, initY, subPoint, subRelative, subX, subY, ...)
     local first = ...;
     first:ClearAllPoints();
@@ -330,7 +286,6 @@ function CoreUIAnchor(container, initPoint, initRelative, initX, initY, subPoint
     end
 end
 
----闪烁
 function CoreUICreateFlash(frame, texture, ...)
     if not frame.__flash then
         local tex = frame:CreateTexture(nil);
@@ -349,7 +304,6 @@ CoreDependCall("Blizzard_BindingUI", function()
     KeyBindingFrameScrollFrame:HookScript("OnVerticalScroll", CoreUIHideCallOut)
 end)
 
---No use, can't find header
 function CoreUIShowKeyBindingFrame(scrollTo)
     if not C_AddOns.IsAddOnLoaded("Blizzard_BindingUI") then KeyBindingFrame_LoadUI(); end
 
@@ -384,7 +338,6 @@ function CoreUISelectAce3Tree(...)
     AceGUI30TreeButton1:GetParent().obj:RefreshTree();
 end
 
----当frame可以移动时，强制设置锚点，以便保持左上角或右上角不变
 function CoreUIKeepCorner(frame, point)
     local left, top, width, height = frame:GetLeft(), frame:GetTop(), frame:GetWidth(), frame:GetHeight();
     if left==nil or top==nil then return end
@@ -404,7 +357,6 @@ function CoreUISetButtonFonts(button, normal, highlight, disable)
     if disable then button:SetDisabledFontObject(disable) end
 end
 
---- 缩放时保持左上角位置不变
 function CoreUISetScale(frame, scale)
     local anchor = select(2, frame:GetPoint())
     if frame:GetNumPoints()<=1 and (anchor == UIParent or anchor == nil) then
@@ -419,7 +371,6 @@ function CoreUISetScale(frame, scale)
     end
 end
 
----参数是左上角和右下角 --U1CallOut:HookScript("OnHide", function(self) self:SetParent(UIParent) self:ClearAllPoints() end) 就会崩溃
 function CoreUIShowCallOut(parent, relative1, relative2, x1, y1, x2, y2)
     if U1CallOut then
         relative1 = relative1 or parent
@@ -436,7 +387,6 @@ function CoreUIHideCallOut()
 end
 
 function CoreUIChatEdit_Insert(text, clear, no_highlight)
-    -- see ChatEdit_InsertLink
     local eb = ChatEdit_GetActiveWindow();
     if not eb then
         local chatFrame = GetCVar("chatStyle")=="im" and SELECTED_CHAT_FRAME or DEFAULT_CHAT_FRAME

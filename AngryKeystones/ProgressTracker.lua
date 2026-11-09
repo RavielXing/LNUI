@@ -23,10 +23,8 @@ local function OnTooltipSetUnit(tooltip)
 
 			local tiptext = _G["GameTooltipTextLeft6"]
 			if tiptext then
-				-- Replace tooltip line.
 				tiptext:SetText(text)
 			else
-				-- Add tooltip line.
 				tooltip:AddLine(text, 1, 1, 1)
 			end
 

@@ -24,7 +24,7 @@ local ipairs = ipairs;
 
 
 local QuickSlot = CreateFrame("Frame", nil, UIParent);
-do  --QuickSlot "OnLoad"
+do  
 	addon.QuickSlot = QuickSlot;
 	QuickSlot:Hide();
 	QuickSlot:SetSize(46, 46);
@@ -63,12 +63,11 @@ local Positioner = CreateFrame("Frame", nil, UIParent);
 Positioner.alpha = 0;
 Positioner:Hide();
 Positioner:SetFrameStrata("BACKGROUND");
-Positioner.buttonSize = 46;     --Constant
-Positioner.buttonGap = 8;       --Constant
-Positioner.fromRadian = 0;      --User customizable
+Positioner.buttonSize = 46;     
+Positioner.buttonGap = 8;       
+Positioner.fromRadian = 0;      
 
 function Positioner:GetButtonGap()
-	--the gap between to round buttons
 	return 8
 end
 
@@ -191,7 +190,7 @@ function Positioner:FadeOutGuideLine()
 		if self.alpha >= 0.8 then
 			self.t = 0;
 		else
-			self.t = 1; --no delay
+			self.t = 1; 
 		end
 	end
 	self:SetScript("OnUpdate", self.OnUpdate_FadeOut);
@@ -212,27 +211,13 @@ function Positioner:ShowGuideLineCircle(state)
 			self.GuideLineCircle:SetFromRadian(fromRadian);
 			self.GuideLineCircle:SetAlpha(0.5);
 
-			--[[
-			local snappedRadian = math.rad(45);
-
-			if radian > snappedRadian then
-				radian = snappedRadian;
-			else
-				snappedRadian = math.rad(-60) + self:GetButtonRadianByIndex(-1);
-				if radian < snappedRadian then
-					radian = snappedRadian;
-				end
-			end
-			--]]
 		end
 
 		local radius = self:GetRadius();
 		self.GuideLineCircle:SetRadius(radius);
 
-		--self:Show();
 		self:FadeInGuideLine();
 	else
-		--self:Hide();
 		self:FadeOutGuideLine();
 	end
 end
@@ -301,7 +286,6 @@ local function RealActionButton_PostClick(self, button)
 					type = "divider",
 				});
 				tinsert(menuData, {
-					--type == "info",
 					color = {0.5, 0.5, 0.5},
 					text = L["Quickslot Module Info"];
 					tooltip = QuickSlot.buttonData.developerInfo,
@@ -427,18 +411,10 @@ function QuickSlot:Init()
 	Header:SetSpacing(2);
 
 	local font, height = GameTooltipText:GetFont();
-	Header:SetFont(font, height, "");   --OUTLINE
+	Header:SetFont(font, height, "");   
 	Header:SetShadowColor(0, 0, 0);
 	Header:SetShadowOffset(1, -1);
 
-	--[[
-	local HeaderShadow = self:CreateTexture(nil, "ARTWORK");
-	HeaderShadow:SetPoint("TOPLEFT", Header, "TOPLEFT", -8, 6);
-	HeaderShadow:SetPoint("BOTTOMRIGHT", Header, "BOTTOMRIGHT", 8, -8);
-	HeaderShadow:SetTexture("Interface/AddOns/Plumber/Art/Button/GenericTextDropShadow");
-	HeaderShadow:Hide();
-	HeaderShadow:SetAlpha(0);
-	--]]
 
 	local HeaderShadow = self:CreateTexture(nil, "ARTWORK");
 	HeaderShadow:SetTexture("Interface/AddOns/Plumber/Art/Frame/NameplateTextShadow");
@@ -541,10 +517,8 @@ function QuickSlot:SetButtonData(buttonData)
 	for i, info in ipairs(buttonData.buttons) do
 		positionIndex = positionIndex + 1;
 		if info.spacer then
-			--Used as a spacer
 
 		elseif info.track then
-			--reset radian, reduce radius
 			positionIndex = 0;
 			trackIndex = trackIndex + 1;
 		else
@@ -633,18 +607,9 @@ function QuickSlot:SetButtonOrder(side)
 	local spells = self.spellData;
 
 	if side > 0 then
-		--right side of the screen
 	else
-		--left side
-		--items = API.ReverseList(items);
-		--spells = API.ReverseList(spells);
 	end
 
-	--for i, button in ipairs(self.Buttons) do
-	--    button:SetItem(items[i]);
-	--    button.spellID = spells[i];
-	--    self.SpellXButton[ spells[i] ] = button;
-	--end
 end
 
 function QuickSlot:SetFrameLayout(layoutIndex)
@@ -664,11 +629,8 @@ function QuickSlot:SetFrameLayout(layoutIndex)
 	local sin = math.sin;
 
 	if layoutIndex == 1 then
-		--Normal, below the center
 		x, y = Positioner:GetCustomPosition();
 		if not (x and y) then
-			--x = cx + radius * cos(fromRadian);
-			--y = cy + radius * sin(fromRadian);
 			x = cx + radius;
 			y = cy;
 		end
@@ -697,7 +659,6 @@ function QuickSlot:SetFrameLayout(layoutIndex)
 			self.RepositionButton:SetPoint("CENTER", UIParent, "BOTTOMLEFT", x, y + REPOSITION_BUTTON_OFFSET);
 		end
 	else
-		--Circular, on the right side
 		local trackIndex = 0;
 
 		for i, button in ipairs(self.Buttons) do
@@ -719,7 +680,7 @@ function QuickSlot:SetFrameLayout(layoutIndex)
 			end
 		end
 
-		local headerRadiusOffset = 112;  --Positive value moves towards center
+		local headerRadiusOffset = 112;  
 		local headerMaxWidth = 2*(headerRadiusOffset - buttonSize*0.5) - 8;
 		radian = fromRadian - (self.numActiveButtons - 1)*radianGap*0.5;
 		x = cx + (radius - headerRadiusOffset) * cos(radian);
@@ -730,20 +691,10 @@ function QuickSlot:SetFrameLayout(layoutIndex)
 		self.Header:SetPoint("CENTER", UIParent, "BOTTOMLEFT", x, y);
 
 		if self.RepositionButton then
-			--Adjust Radian:
 			radian = Positioner:GetEditButtonRadian();
 			self.RepositionButton:ClearAllPoints();
 			self.RepositionButton:SetPoint("CENTER", UIParent, "BOTTOMLEFT", cx + radius * cos(radian), cy + radius * sin(radian));
-			--self.RepositionButton:SetRotation(radian);
 
-			--Adjust Radius:
-			--[[
-			radian = fromRadian;
-			radius = radius + buttonSize;
-			self.RepositionButton:ClearAllPoints();
-			self.RepositionButton:SetPoint("CENTER", UIParent, "BOTTOMLEFT", cx + radius * cos(radian), cy + radius * sin(radian));
-			self.RepositionButton:SetRotation(radian);
-			--]]
 		end
 	end
 end
@@ -848,13 +799,6 @@ local function RepositionButton_OnUpdate_Radial(self, elapsed)
 			self.radian = radian;
 			Positioner:SetFromRadian(self.frameRadian + radian - self.selfRadian);
 			QuickSlot:UpdateFrameLayout();
-			--[[
-			if radian > -1.57 and radian < 1.57 then
-				QuickSlot:SetButtonOrder(1);
-			else
-				QuickSlot:SetButtonOrder(-1);
-			end
-			--]]
 		end
 	end
 end
@@ -917,7 +861,7 @@ local function RepositionButton_OnMouseUp(self)
 end
 
 local function RepositionButton_OnClick(self)
-	local delta = -1;   --clock-wise
+	local delta = -1;   
 	local oldRadian = Positioner:GetFromRadian();
 	local dRadian = Positioner:GetButtonCenterGap();
 	local newRadian = oldRadian + delta*dRadian;
@@ -982,7 +926,6 @@ function QuickSlot:EnableEditMode(state)
 			b.Highlight:SetTexture(tex.."-Highlight", nil, nil, "TRILINEAR");
 
 			b.SetRotation = RepositionButton_SetRotation;
-			--b:SetScript("OnClick", RepositionButton_OnClick);
 			b:SetScript("OnMouseDown", RepositionButton_OnMouseDown);
 			b:SetScript("OnMouseUp", RepositionButton_OnMouseUp);
 
@@ -1025,7 +968,7 @@ function QuickSlot:EnableEditMode(state)
 			self.RepositionButton.AnimIn:Play();
 			UIFrameFade(self.EditModeConfirmButton, 0.25, 1, 0);
 			self:SetInteractable(false);
-			self:SetHeaderText();   --HUD_EDIT_MODE_MENU
+			self:SetHeaderText();   
 			self:StartShowingDefaultHeaderCountdown(false);
 			for i, button in ipairs(self.Buttons) do
 				button.Count:Hide();
@@ -1197,7 +1140,7 @@ function QuickSlot:ExitEditMode()
 end
 addon.AddModuleOptionExitMethod(QuickSlot, QuickSlot.ExitEditMode);
 
-do  --Spell Cooldown
+do  
 	local Throttler = CreateFrame("Frame", nil, QuickSlot);
 	QuickSlot.Throttler = Throttler;
 	Throttler:SetScript("OnHide", function(self)

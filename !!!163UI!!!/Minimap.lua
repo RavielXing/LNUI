@@ -1,7 +1,6 @@
 local _ = ...;
 local L = select(2, ...).L
 
---必须在hook之前设置
 if QueueStatusMinimapButton then
     QueueStatusMinimapButton:SetPoint("TOPLEFT", 17, -94)
 else
@@ -13,7 +12,6 @@ function U1MMB_HasConflictAddons()
             or HidingBarDB or HidingBarAddonPanel or MinimapButtonButtonOptions
 end
 
---skipList是永远不会被处理的图标名.
 local protectList = {
     "LibDBIcon10_U1MMB",
     "QueueStatusMinimapButton",
@@ -23,23 +21,20 @@ local protectList = {
 }
 for i=1, #protectList do protectList[protectList[i]] = true end
 
---no used
 local forceCollect = {
     'HealiumMiniMap',
 }
 
---这是默认会被加入的. 逻辑是从数据库里加上要加入的，再减去不加入的, 在OnLoad之后会调整
 local defaultCollectSet = {}
 
---DB对应
 local collectList = {}
-local collectSet = {} for i=1, #collectList do collectSet[collectList[i]] = true end --快速索引
+local collectSet = {} for i=1, #collectList do collectSet[collectList[i]] = true end
 local ignoreList = {}
-local ignoreSet = {} for i=1, #ignoreList do ignoreSet[ignoreList[i]] = true end --快速索引
+local ignoreSet = {} for i=1, #ignoreList do ignoreSet[ignoreList[i]] = true end
 
-local hookedList = {} --只用来记录一个按钮是否已经被hook了，另外也负责记录顺序，顺序就是插件加载的顺序，很固定。
+local hookedList = {}
 
-local newlyCollected = {} --新加入的按钮, 用来闪光
+local newlyCollected = {}
 
 function U1MMB_ShouldCollect(name)
     return collectSet[name] or (defaultCollectSet[name] and not ignoreSet[name])
@@ -53,7 +48,6 @@ end
 
 local function tipAddLine(self, tip)
     if U1MMB_HasConflictAddons() then return end
-    --tip:AddLine("小地图图标收集");
     local text;
     if(self._base:GetParent()==Minimap)then
         text = L["按住CTRL点击可以收集"];
@@ -68,8 +62,7 @@ local function mmbOnDragStart(self) if self._hookOnDragStart then self._hookOnDr
 local function mmbHookOnMouseDown(self) self:GetScript("OnMouseUp")(self) end
 local function mmbHookOnDragStart(self) self:GetScript("OnDragStop")(self) end
 local function mmbHookOnShow(self)
-    --HookOnShow的作用是在初始时刻可以记录位置的变动，而不显示按钮，而当按钮被收集后又由于配置隐藏了，也能进行处理
-    if(self._hidden) then self._hidden = nil end --hidden是用来标记在收集状态下被单独隐藏的.
+    if(self._hidden) then self._hidden = nil end
     if not self._specialCall and U1MMB_ShouldCollect(self:GetName()) then
         if not U1MMB_GetContainer():GetParent():IsVisible() then
             self:Hide()
@@ -81,10 +74,9 @@ end
 
 local function mmbHookOnHide(self)
     if(not self._specialCall) then
-        --对于我们发起的隐藏不处理
         if self:GetParent()==U1MMB_GetContainer() and U1MMB_GetContainer():GetParent():IsVisible() then
             self._hidden = true
-            if(strlen(_)~=11) then U1_MMBRestore(self); end --插件名保护，如果用Restore意思是隐藏以后就不再收纳了, 但是会导致客户端崩溃...
+            if(strlen(_)~=11) then U1_MMBRestore(self); end
             U1_MMBUpdateUI()
         end
     end
@@ -117,11 +109,9 @@ local function mmbHookOnClick(self, ...)
             U1_MMBCollect(self, true);
         else
             U1_MMBRestore(self);
-            --U1_Raise(false);
         end
         U1_MMBUpdateUI();
     else
-        --U1_CloseCompactMode(); --还原并不好用.
         if(GameMenuFrame:IsVisible())then
             HideUIPanel(GameMenuFrame);
         end
@@ -133,7 +123,6 @@ local function mmbHookOnClick(self, ...)
 end
 
 local function hookButton(btn, name)
-    --需要处理FishBuddy这种外面有个Frame的
     if btn:GetObjectType()~="Button" then
         for j=1, select("#", btn:GetChildren()) do
             local sub = select(j, btn:GetChildren());
@@ -151,11 +140,10 @@ local function hookButton(btn, name)
 
     hookedList[btn] = true
     btn._base:SetToplevel(true);
-    table.insert(hookedList, btn) --用table来保证顺序
-    --btn:SetFrameStrata("LOW");
+    table.insert(hookedList, btn)
     hooksecurefunc(btn._base, "Show", mmbHookOnShow);
     hooksecurefunc(btn._base, "Hide", mmbHookOnHide);
-    hooksecurefunc(btn._base, "SetPoint", mmbHookOnShow); --新机制需要的
+    hooksecurefunc(btn._base, "SetPoint", mmbHookOnShow);
 
     if(btn:GetScript("OnMouseDown")) then btn:HookScript("OnMouseDown", mmbOnMouseDown) end
     if(btn:GetScript("OnDragStart")) then btn:HookScript("OnDragStart", mmbOnDragStart) end
@@ -174,19 +162,16 @@ local function hookButton(btn, name)
     return btn
 end
 
-local initReallyComplete --用来在RunOnNextFrame里也能判断是否初始化完毕
+local initReallyComplete
 function U1MMB_CheckMinimapChildren()
-    if U1MMB_HasConflictAddons() then return end --防止死循环
+    if U1MMB_HasConflictAddons() then return end
     local hasnew;
-    --TODO: OutfitterMinimapButton父是MinimapBackdrop的
     for i=1, select("#", Minimap:GetChildren()) do
         local btn = select(i, Minimap:GetChildren());
         if not btn or btn=="MinimapBackdrop" or btn:IsProtected() or btn.__u1mmbchecked then
-            --continue --如果不增加安全按钮保护判断，则会报 Interface\FrameXML\RestrictedExecution.lua:375: Cannot declare closure factories from insecure code
         else
             local name = btn:GetName();
             if(name and name:sub(1,10)=="HandyNotes") and name:find("Pin", 11, true) then
-                --HandyNotes卡顿
             elseif(not hookedList[btn]) then
                 btn.__u1mmbchecked = 1
                 local name = btn:GetName();
@@ -202,16 +187,14 @@ function U1MMB_CheckMinimapChildren()
         end
     end
     if hasnew then
-        --当已经收集的小地图按钮被修改位置时，不动。必须用GetParent()来判断，因为右侧区域可以隐藏
         local mmbct = U1MMB_GetContainer()
         if mmbct and mmbct:GetParent():IsVisible() then
-            U1_MMBUpdateUI(); --保持位置不变
+            U1_MMBUpdateUI();
         end
     end
     if U1IsInitComplete() then initReallyComplete = true end
 end
 
----@param manully表示当玩家手工把一个图标收回时, 才记录到collectList里
 function U1_MMBCollect(btn, manually)
     if U1MMB_HasConflictAddons() then return end
 
@@ -229,22 +212,19 @@ function U1_MMBCollect(btn, manually)
     tremovedata(ignoreList, btn:GetName());
     tremovedata(ignoreList, btn._base:GetName());
 
-    --btn:SetParent(U1MMB_GetContainer()); --我们是希望只有当显示的才设置parent, 这样保持其他插件对位置的修改
-    U1MMB_SpecialCall(btn._base, "Hide") --隐藏即可, 在控制台显示的时候会显示出来, 这里不直接放到控制台中, 是为了防止之后又修改位置.
+    U1MMB_SpecialCall(btn._base, "Hide")
 
-    if initReallyComplete then --因为是下一帧才调用的，所以不能用U1IsInitComplete
+    if initReallyComplete then
         newlyCollected[btn:GetName()] = true;
         if not container:GetParent():IsVisible() then U1_MMBStartFlash(); end
     end
 end
 
----供外部调用
 function U1_MMBAddDefaultCollect(name)
     defaultCollectSet[name] = true;
 end
 
 local function restorePos(btn)
-    --btn:SetUserPlaced(true);
     btn = btn._base;
     U1MMB_SpecialCall(btn, "SetParent", Minimap);
     btn:SetFrameStrata("LOW");
@@ -273,7 +253,6 @@ function U1_MMBRestore(btn, noset)
     restorePos(btn);
     btn._hookOnMouseDown = nil;
     btn._hookOnDragStart = nil;
-    --btn:Show();
 end
 
 function U1_MMBCollectAll()
@@ -288,9 +267,7 @@ function U1_MMBRestoreAll()
 end
 
 local hasGameMenuFrameHeight = false
----被CreateUI调用的创建函数
 function U1MMB_CreateContainer()
-    --主界面上的区域
     local ct = WW:Frame(nil, UUI(), "BackdropTemplate"):Key("mmbct"):TL("$parent", "TR", 13,8):Size(43,200):Backdrop("Interface\\DialogFrame\\UI-DialogBox-Background", nil, 5, 3):un();
     CoreUIDrawBorder(ct, 1, "U1T_InnerBorder", 16, UUI.Tex'UI2-border-inner-corner', 16, true)
     CoreUIDrawBG(ct, "U1T_OuterBG", 2, true)
@@ -299,19 +276,15 @@ function U1MMB_CreateContainer()
     CoreHookScript(ct, "OnHide", U1_MMBOnFrameHide);
     CoreHookScript(ct, "OnShow", U1_MMBOnFrameShow);
 
-	-- 11.0后游戏主菜单动态生成，高度也是动态。除非打开一次菜单，否则高度默认1（见下链接）
-	-- https://github.com/Gethe/wow-ui-source/blob/7547929cf58cc69525bfe193a5444e7acb2646df/Interface/AddOns/Blizzard_SharedXML/Mainline/SharedUIPanelTemplates.xml#L3108
-	-- 这里使用笨办法：尝试模拟打开主菜单让他生成高度
 	if not hasGameMenuFrameHeight then
 		GameMenuFrame:InitButtons()
 		GameMenuFrame:Layout()
 		hasGameMenuFrameHeight = true
 	end
-    --游戏菜单附着区域
     local ct = WW:Frame(nil, GameMenuFrame, "BackdropTemplate"):Key("mmbct"):TL("$parent", "TR", -14, 0):Size(100,GameMenuFrame:GetHeight()):AddFrameLevel(-1, GameMenuFrame)
     :Backdrop("Interface\\DialogFrame\\UI-DialogBox-Background","Interface\\DialogFrame\\UI-DialogBox-Border", 32, 8, 32)
     :Frame():Key("btn"):TL(-22, 24):Size(60, 60):AddFrameLevel(2, GameMenuFrame):Hide()
-    :Frame():Key("first"):up() --游戏菜单图标下的第一个位置的占位符
+    :Frame():Key("first"):up()
     :up():un()
 
     CoreUIMakeMovable(ct, GameMenuFrame)
@@ -322,16 +295,14 @@ function U1MMB_CreateContainer()
 end
 
 function U1MMB_GetContainer()
-    if not GameMenuFrame.mmbct then return end --没有mmbct则表示还未创建
+    if not GameMenuFrame.mmbct then return end
     return GameMenuFrame:IsVisible() and GameMenuFrame.mmbct or UUI().mmbct;
 end
 
 local function updateGameMenuHeight(self) self:SetHeight(GameMenuFrame:GetHeight()) end
----核心函数
 function U1_MMBUpdateUI()
     local ct = U1MMB_GetContainer();
 
-    --有冲突插件或者容器未显示就不用处理，所以要强制显示容器
     if U1MMB_HasConflictAddons() or not ct:GetParent():IsVisible() then
         return
     end
@@ -354,7 +325,6 @@ function U1_MMBUpdateUI()
 
     local COUNT = 0;
 
-    --计算要收集的按钮数量
     for i, btn in ipairs(hookedList) do
         if U1MMB_ShouldCollect(btn:GetName()) and not btn._base._hidden then COUNT = COUNT + 1 end
     end
@@ -363,7 +333,6 @@ function U1_MMBUpdateUI()
         ct:SetBackdropColor(1,1,1,COUNT==0 and 0 or 0.6)
         ct:SetBackdropBorderColor(1,1,1,COUNT==0 and 0 or 0.6)
         if COUNT > 1 then
-            --处理占位符, 最后要删除掉,如果只有一个按钮就不加占位符了
             ct.btn.first._base =  ct.btn.first
             ct.btn.first._holder = 1
             ct.btn.first:SetSize(SIZE,SIZE);
@@ -375,7 +344,6 @@ function U1_MMBUpdateUI()
     local maxLines = math.floor((MAX_HEIGHT - OFFSET_Y*2) / (SIZE + PADDING_Y))
     local cols = math.ceil(COUNT / maxLines);
 
-    --没有任何按钮的时候隐藏, 对于compact是肯定不会隐藏的, 所有IsVisible判断改为parent:IsVisible()
     if not compact and cols == 0 then
         ct:Hide()
         return
@@ -391,7 +359,7 @@ function U1_MMBUpdateUI()
         OFFSET_Y = OFFSET_Y + modi/2
         PADDING_X = PADDING_X + (modi >= 6 and 3 or 0)
         ct:SetHeight(MAX_HEIGHT)
-        RunOnNextFrameKey(ct, updateGameMenuHeight) --for acp add game menu button.
+        RunOnNextFrameKey(ct, updateGameMenuHeight)
     else
         ct:SetHeight(height)
     end
@@ -410,11 +378,9 @@ function U1_MMBUpdateUI()
                 save[6] = btn:GetScale();
                 save[7] = btn:GetFrameLevel();
             end
-            --btn:SetUserPlaced(false);
-            U1MMB_SpecialCall(btn, "SetParent", ct); --SetParent会触发OnShow
-            --btn:SetFrameLevel(top:GetFrameLevel()+1)
+            U1MMB_SpecialCall(btn, "SetParent", ct);
             btn:ClearAllPoints();
-            btnReal._hookOnMouseDown = (not btnReal:GetName() or not btnReal:GetName():find("LibDBIcon10_")) and mmbHookOnMouseDown or nil; --LibDBIcon的MouseDown只是设置按下效果的
+            btnReal._hookOnMouseDown = (not btnReal:GetName() or not btnReal:GetName():find("LibDBIcon10_")) and mmbHookOnMouseDown or nil;
             btnReal._hookOnDragStart = mmbHookOnDragStart;
             btn:SetScale(SCALE);
             width = width + (SIZE+PADDING_X)
@@ -443,9 +409,8 @@ function U1_MMBUpdateUI()
 
 end
 
---初始收集, 指在玩家用鼠标点击控制之前的处理, 已经统一了, 暂时保留
 function U1_MMBInitialCollect(btn)
-    U1_MMBCollect(btn, false); --收纳小地图按钮
+    U1_MMBCollect(btn, false);
 end
 
 function U1_MMBStartFlash()
@@ -454,7 +419,6 @@ function U1_MMBStartFlash()
     UICoreFrameFlash(flash, 0.5 , 0.5, -1,nil, 0, 0);
 end
 
---当界面显示出来时的回调
 function U1_MMBOnFrameShow(self)
     if U1MMB_HasConflictAddons() then self:Hide() end
     UICoreFrameFlashStop(LibDBIcon10_U1MMB.__flash);
@@ -516,7 +480,6 @@ function U1_MMBCreateCoordsButton()
     local fot= btn:CreateFontString(nil,"ARTWORK","NumberFontNormalYellow")
     fot:SetPoint("CENTER", 0, 0.5)
 
-    --位面ID
     local function getPhaseIdFromGUID(guid)
         if not guid then return end
 		if issecretvalue(guid) then return end
@@ -610,7 +573,6 @@ end
 
 U1_MMBCreateCoordsButton();
 
---战斗中停止检查小地图按钮
 local checkTimer, stopCheckTimer
 local function startCheckTimer()
     U1MMB_CheckMinimapChildren();

@@ -1,158 +1,153 @@
 local _, tpm = ...
 
---- @type { [integer]: boolean }
 tpm.ItemTeleports = {
-	-- Kirin Tor rings
-	-- Slight note on these, it is technically possible to have ALL of them, but that'd cost too much inventory space if you ask me.
-	[32757] = true, -- Blessed Medallion of Karabor
-	[37863] = true, -- Direbrew's Remote
-	[40586] = true, -- Band of the Kirin Tor
-	[44935] = true, -- Ring of the Kirin Tor
-	[40585] = true, -- Signet of the Kirin Tor
-	[44934] = true, -- Loop of the Kirin Tor
-	[45688] = true, -- Inscribed Band of the Kirin Tor
-	[45690] = true, -- Inscribed Ring of the Kirin Tor
-	[45691] = true, -- Inscibed Signet of the Kirin Tor
-	[45689] = true, -- Inscribed Loop of the Kirin Tor
-	[48954] = true, -- Etched Band of the Kirin Tor
-	[48955] = true, -- Etched Loop of the Kirin Tor
-	[48956] = true, -- Etched Ring of the Kirin Tor
-	[48957] = true, -- Etched Signet of the Kirin Tor
-	[51557] = true, -- Runed Signet of the Kirin Tor
-	[51558] = true, -- Runed Loop of the Kirin Tor
-	[51559] = true, -- Runed Ring of the Kirin Tor
-	[51560] = true, -- Runed Band of the Kirin Tor
-	[52251] = true, -- Jaina's Locket
-	-- Faction Cloaks
-	[63206] = true, -- Wrap of Unity: Stormwind
-	[63207] = true, -- Wrap of Unity: Orgrimmar
-	[63352] = true, -- Shroud of Cooperation: Stormwind
-	[63353] = true, -- Shroud of Cooperation: Orgrimmar
-	[65274] = true, -- Cloak of Coordination: Orgrimmar
-	[65360] = true, -- Cloak of Coordination: Stormwind
-	-- Other items
-	[43824] = true, -- The Schools of Arcane Magic - Mastery
-	[46874] = true, -- Argent Crusader's Tabard
-	[50287] = true, -- Boots of the Bay
-	[58487] = true, -- Potion of Deepholm
-	[61379] = true, -- Gidwin's Hearthstone
-	[63378] = true, -- Hellscream's Reach Tabard
-	[63379] = true, -- Baradin's Wardens Tabard
-	[64457] = true, -- The Last Relic of Argus
-	[68808] = true, -- Hero's Hearthstone
-	[68809] = true, -- Veteran's Hearthstone
-	[87548] = true, -- Lorewalker's Lodestone
-	[92510] = true, -- Vol'jin's Hearthstone
-	[95050] = true, -- The Brassiest Knuckle (Brawl'gar Arena)
-	[95051] = true, -- The Brassiest Knuckle (Bizmo's Brawlpub)
-	[95567] = true, -- Kirin Tor Beacon
-	[95568] = true, -- Sunreaver Beacon
-	[103678] = true, -- Time-Lost Artifact
-	[117389] = true, -- Draenor Archaeologist's Lodestone
-	[118662] = true, -- Bladespire Relic
-	[118663] = true, -- Relic of Karabor
-	[118907] = true, -- Pit Fighter's Punching Ring (Bizmo's Brawlpub)
-	[118908] = true, -- Pit Fighter's Punching Ring (Brawl'gar Arena)
-	[119183] = true, -- Scroll of Risky Recall
-	[128353] = true, -- Admiral's Compass
-	[128502] = true, -- Hunter's Seeking Crystal
-	[128503] = true, -- Master Hunter's Seeking Crystal
-	[129276] = true, -- Beginner's Guide to Dimensional Rifting
-	[129929] = true, -- Ever-Shifting Mirror
-	[132119] = true, -- Orgrimmar Portal Stone
-	[132120] = true, -- Stormwind Portal Stone
-	[132517] = true, -- Intra-Dalaran Wormhole Generator
-	[132523] = true, -- Reaves Battery
-	[136849] = true, -- Nature's Beacon (Druid Toy)
-	[138448] = true, -- Emblem of Margoss
-	[139590] = true, -- Scroll of Teleport: Ravenholdt
-	[139599] = true, -- Empowered Ring of the Kirin Tor
-	[140324] = true, -- Mobile Telemancy Beacon
-	[140493] = true, -- Adept's Guide to Dimensional Rifting
-	[141013] = true, -- Scroll of Town Portal: Shala'nir
-	[141014] = true, -- Scroll of Town Portal: Sashj'tar
-	[141015] = true, -- Scroll of Town Portal: Kal'delar
-	[141016] = true, -- Scroll of Town Portal: Faronaar
-	[141017] = true, -- Scroll of Town Portal: Lian'tril
-	[141324] = true, -- Talisman of the Shal'dorei
-	[141605] = true, -- Flight Master's Whistle
-	[142298] = true, -- Astonishingly Scarlet Slippers
-	[142469] = true, -- Violet Seal of the Grand Magus
-	[142543] = true, -- Scroll of Town Portal (Diablo 3 event)
-	[144341] = true, -- Rechargeable Reaves Battery
-	[144391] = true, -- Pugilist's Powerful Punching Ring (Alliance)
-	[144392] = true, -- Pugilist's Powerful Punching Ring (Horde)
-	[150733] = true, -- Scroll of Town Portal (Ar'gorok in Arathi)
-	[151016] = true, -- Fractured Necrolyte Skull
-	[159224] = true, -- Zuldazar Hearthstone
-	[160219] = true, -- Scroll of Town Portal (Stromgarde in Arathi)
-	[163694] = true, -- Scroll of Luxurious Recall
-	[166559] = true, -- Commander's Signet of Battle
-	[166560] = true, -- Captain's Signet of Command
-	[167075] = true, -- Ultrasafe Transporter: Mechagon
-	[168862] = true, -- G.E.A.R. Tracking Beacon
-	[169064] = true, -- Montebank's Colorful Cloak
-	[169297] = true, -- Stormpike Insignia
-	[172203] = true, -- Cracked Hearthstone
-	[173373] = true, -- Faol's Hearthstone
-	[173430] = true, -- Nexus Teleport Scroll
-	[173528] = true, -- Gilded Hearthstone
-	[173532] = true, -- Tirisfal Camp Scroll
-	[173537] = true, -- Glowing Hearthstone
-	[173716] = true, -- Mossy Hearthstone
-	[180817] = true, -- Cypher of Relocation (Ve'nari's Refuge)
-	[181163] = true, -- Scroll of Teleport: Theater of Pain
-	[184500] = true, -- Attendant's Pocket Portal: Bastion
-	[184501] = true, -- Attendant's Pocket Portal: Revendreth
-	[184502] = true, -- Attendant's Pocket Portal: Maldraxxus
-	[184503] = true, -- Attendant's Pocket Portal: Ardenweald
-	[184504] = true, -- Attendant's Pocket Portal: Oribos
-	[189827] = true, -- Cartel Xy's Proof of Initiation
-	[191029] = true, -- Lilian's Hearthstone
-	[193000] = true, -- Ring-Bound Hourglass
-	[200613] = true, -- Aylaag Windstone Fragment
-	[201957] = true, -- Thrall's Hearthstone
-	[202046] = true, -- Lucky Tortollan Charm
-	[204481] = true, -- Morqut Hearth Totem
-	[205255] = true, -- Niffen Diggin' Mitts
-	[205456] = true, -- Lost Dragonscale (1)
-	[205458] = true, -- Lost Dragonscale (2)
-	[211788] = true, -- Tess's Peacebloom
-	[230850] = true, -- Delve-O-Bot 7001
-	[234389] = true, -- Gallagio Loyalty Rewards Card: Silver
-	[234390] = true, -- Gallagio Loyalty Rewards Card: Gold
-	[234391] = true, -- Gallagio Loyalty Rewards Card: Platinum
-	[234392] = true, -- Gallagio Loyalty Rewards Card: Black
-	[234393] = true, -- Gallagio Loyalty Rewards Card: Diamond
-	[234394] = true, -- Gallagio Loyalty Rewards Card: Legendary
-	[238727] = true, -- Nostwin's Voucher
-	[243056] = true, -- Delver's Mana-Bound Ethergate
-	[249699] = true, -- Shadowguard Translocator
-	[253629] = true, -- Personal Key to the Arcantina
-	[266370] = true, -- Dundun's Abundant Travel Method
-	[276371] = true, -- Lightveil Recall Beacon 12.0.7
+	[32757] = true, 
+	[37863] = true, 
+	[40586] = true, 
+	[44935] = true, 
+	[40585] = true, 
+	[44934] = true, 
+	[45688] = true, 
+	[45690] = true, 
+	[45691] = true, 
+	[45689] = true, 
+	[48954] = true, 
+	[48955] = true, 
+	[48956] = true, 
+	[48957] = true, 
+	[51557] = true, 
+	[51558] = true, 
+	[51559] = true, 
+	[51560] = true, 
+	[52251] = true, 
+	[63206] = true, 
+	[63207] = true, 
+	[63352] = true, 
+	[63353] = true, 
+	[65274] = true, 
+	[65360] = true, 
+	[43824] = true, 
+	[46874] = true, 
+	[50287] = true, 
+	[58487] = true, 
+	[61379] = true, 
+	[63378] = true, 
+	[63379] = true, 
+	[64457] = true, 
+	[68808] = true, 
+	[68809] = true, 
+	[87548] = true, 
+	[92510] = true, 
+	[95050] = true, 
+	[95051] = true, 
+	[95567] = true, 
+	[95568] = true, 
+	[103678] = true, 
+	[117389] = true, 
+	[118662] = true, 
+	[118663] = true, 
+	[118907] = true, 
+	[118908] = true, 
+	[119183] = true, 
+	[128353] = true, 
+	[128502] = true, 
+	[128503] = true, 
+	[129276] = true, 
+	[129929] = true, 
+	[132119] = true, 
+	[132120] = true, 
+	[132517] = true, 
+	[132523] = true, 
+	[136849] = true, 
+	[138448] = true, 
+	[139590] = true, 
+	[139599] = true, 
+	[140324] = true, 
+	[140493] = true, 
+	[141013] = true, 
+	[141014] = true, 
+	[141015] = true, 
+	[141016] = true, 
+	[141017] = true, 
+	[141324] = true, 
+	[141605] = true, 
+	[142298] = true, 
+	[142469] = true, 
+	[142543] = true, 
+	[144341] = true, 
+	[144391] = true, 
+	[144392] = true, 
+	[150733] = true, 
+	[151016] = true, 
+	[159224] = true, 
+	[160219] = true, 
+	[163694] = true, 
+	[166559] = true, 
+	[166560] = true, 
+	[167075] = true, 
+	[168862] = true, 
+	[169064] = true, 
+	[169297] = true, 
+	[172203] = true, 
+	[173373] = true, 
+	[173430] = true, 
+	[173528] = true, 
+	[173532] = true, 
+	[173537] = true, 
+	[173716] = true, 
+	[180817] = true, 
+	[181163] = true, 
+	[184500] = true, 
+	[184501] = true, 
+	[184502] = true, 
+	[184503] = true, 
+	[184504] = true, 
+	[189827] = true, 
+	[191029] = true, 
+	[193000] = true, 
+	[200613] = true, 
+	[201957] = true, 
+	[202046] = true, 
+	[204481] = true, 
+	[205255] = true, 
+	[205456] = true, 
+	[205458] = true, 
+	[211788] = true, 
+	[230850] = true, 
+	[234389] = true, 
+	[234390] = true, 
+	[234391] = true, 
+	[234392] = true, 
+	[234393] = true, 
+	[234394] = true, 
+	[238727] = true, 
+	[243056] = true, 
+	[249699] = true, 
+	[253629] = true, 
+	[266370] = true, 
+	[276371] = true, 
 }
 
 local itemRequirements = {
-	[63206] = { faction = "Alliance" }, -- Wrap of Unity: Stormwind
-	[63207] = { faction = "Horde" }, -- Wrap of Unity: Orgrimmar
-	[63352] = { faction = "Alliance" }, -- Shroud of Cooperation: Stormwind
-	[63353] = { faction = "Horde" }, -- Shroud of Cooperation: Orgrimmar
-	[65274] = { faction = "Horde" }, -- Cloak of Coordination: Orgrimmar
-	[65360] = { faction = "Alliance" }, -- Cloak of Coordination: Stormwind
-	[95050] = { faction = "Horde" }, -- The Brassiest Knuckle (Brawl'gar Arena)
-	[95051] = { faction = "Alliance" }, -- The Brassiest Knuckle (Bizmo's Brawlpub)
-	[95567] = { faction = "Alliance" }, -- Kirin Tor Beacon
-	[95568] = { faction = "Horde" }, -- Sunreaver Beacon
-	[118907] = { faction = "Alliance" }, -- Pit Fighter's Punching Ring (Bizmo's Brawlpub)
-	[118908] = { faction = "Horde" }, -- Pit Fighter's Punching Ring (Brawl'gar Arena)
-	[132119] = { faction = "Horde" }, -- Orgrimmar Portal Stone
-	[132120] = { faction = "Alliance" }, -- Stormwind Portal Stone
-	[136849] = { class = "DRUID" }, -- Nature's Beacon (Druid Toy)
-	[144391] = { faction = "Alliance" }, -- Pugilist's Powerful Punching Ring (Alliance)
-	[144392] = { faction = "Horde" }, -- Pugilist's Powerful Punching Ring (Horde)
-	[169297] = { faction = "Alliance" }, -- Stormpike Insignia
-	[211788] = { race = "Worgen" }, -- Tess's Peacebloom
+	[63206] = { faction = "Alliance" }, 
+	[63207] = { faction = "Horde" }, 
+	[63352] = { faction = "Alliance" }, 
+	[63353] = { faction = "Horde" }, 
+	[65274] = { faction = "Horde" }, 
+	[65360] = { faction = "Alliance" }, 
+	[95050] = { faction = "Horde" }, 
+	[95051] = { faction = "Alliance" }, 
+	[95567] = { faction = "Alliance" }, 
+	[95568] = { faction = "Horde" }, 
+	[118907] = { faction = "Alliance" }, 
+	[118908] = { faction = "Horde" }, 
+	[132119] = { faction = "Horde" }, 
+	[132120] = { faction = "Alliance" }, 
+	[136849] = { class = "DRUID" }, 
+	[144391] = { faction = "Alliance" }, 
+	[144392] = { faction = "Horde" }, 
+	[169297] = { faction = "Alliance" }, 
+	[211788] = { race = "Worgen" }, 
 }
 
 function tpm:CanUseItemTeleport(id)
@@ -181,7 +176,6 @@ function tpm:IsToyTeleport(id)
 	return cachedToys[id] or false
 end
 
--- An item teleport is owned when it's in the bags or learned as a toy
 function tpm:IsItemTeleportOwned(id)
 	return (C_Item.GetItemCount(id) or 0) > 0 or PlayerHasToy(id)
 end
@@ -190,9 +184,6 @@ function tpm:UpdateAvailableItemTeleports()
 	local AvailableItemTeleports = {}
 
 	for id, _ in pairs(tpm.ItemTeleports) do
-		-- 先做低成本判定：只有"已拥有 + 可用 + 已启用"的物品才查询玩具信息。
-		-- 原实现无条件对 130+ 个物品调用 C_ToyBox.GetToyInfo，数据未缓存时会触发
-		-- 大量玩具数据加载，是登录后内存飙高、随后才回落的原因之一。
 		if tpm:IsItemTeleportOwned(id) and tpm:CanUseItemTeleport(id) and tpm:GetOptions()[id] == true then
 			local isToy = select(1, C_ToyBox.GetToyInfo(id)) ~= nil
 			cachedToys[id] = isToy

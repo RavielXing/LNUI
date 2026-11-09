@@ -7,14 +7,12 @@ local _G = _G
 local TIPNAME = "LibScanTip_TooltipFrame"
 local TIPOWNER = WorldFrame
 
--- FIXED: was checking undefined variable 'tip' instead of 'tooltip'
 local tooltip = _G[TIPNAME]
 if type(tooltip) == "table" then
     local version = tooltip._libversion
     if type(version) == "number" and version >= VERSION then
         return
     end
-    -- Old version exists; reuse the frame but reset scripts
 else
     tooltip = CreateFrame("GameTooltip", TIPNAME, TIPOWNER, "GameTooltipTemplate")
 end
@@ -43,7 +41,6 @@ function lib:CallMethod(method, ...)
 
     tooltip:ClearLines()
     local ok, ret1, ret2, ret3, ret4 = pcall(func, tooltip, ...)
-    -- Always hide after scanning to prevent tooltip from staying active
     tooltip:Hide()
     if ok then
         return 1, ret1, ret2, ret3, ret4

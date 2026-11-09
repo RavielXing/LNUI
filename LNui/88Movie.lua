@@ -1,5 +1,5 @@
 U1PLUG["88Movie"] = function()
--- 跳过所有过场动画
+-- 跳过所有过场动画，lnui
 local skipAllAnimations = CreateFrame("Frame")
 skipAllAnimations:RegisterEvent("CINEMATIC_START")
 skipAllAnimations:RegisterEvent("PLAY_MOVIE")

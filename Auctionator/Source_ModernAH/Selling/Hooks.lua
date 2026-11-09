@@ -3,7 +3,6 @@ local function SelectOwnItem(itemLocation)
     return
   end
 
-  -- Deselect any items in the "Sell" tab
   AuctionHouseFrame.ItemSellFrame:SetItem(nil, nil, false)
   AuctionHouseFrame.CommoditiesSellFrame:SetItem(nil, nil, false)
 

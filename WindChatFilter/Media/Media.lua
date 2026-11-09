@@ -31,7 +31,6 @@ do
 		texHeight = 512,
 		texWidth = 1024,
 		languages = {
-			-- {offsetY, width, height}
 			enUS = { 0, 430, 102 },
 			zhCN = { 150, 378, 112 },
 			zhTW = { 300, 385, 114 },

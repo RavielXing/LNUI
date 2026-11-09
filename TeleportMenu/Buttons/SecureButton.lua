@@ -2,34 +2,22 @@ local _, tpm = ...
 local SecureButton = {}
 tpm.SecureButton = SecureButton
 
---------------------------------------
--- Libraries
---------------------------------------
 
 local L = LibStub("AceLocale-3.0"):GetLocale("TeleportMenu")
 local MSQ = LibStub("Masque", true)
 local MasqueGroup = MSQ and MSQ:Group(L["ADDON_NAME"])
 
---------------------------------------
--- Locales
---------------------------------------
 
 local DEFAULT_ICON = "Interface\\Icons\\INV_Misc_QuestionMark"
 
 local secureButtons = {}
 local secureButtonsPool = {}
 
---------------------------------------
--- Texture Stuff
---------------------------------------
 
 function SecureButton:SetTextureByItemId(frame, itemId)
-	frame.icon:SetTexture(DEFAULT_ICON) -- Temp while loading
+	frame.icon:SetTexture(DEFAULT_ICON) 
 
 	local id = tonumber(itemId)
-	-- 物品数据已在客户端缓存时直接同步设置图标，跳过 Item 异步加载。
-	-- 登录后重建按钮（开/关 Esc 菜单、TOYS_UPDATED 等）会反复调用本函数，
-	-- 数据一旦被加载过（悬停、开包、懒加载的物品源等），此处即可零开销返回。
 	local cachedIcon = C_Item.GetItemIconByID(id)
 	if cachedIcon and cachedIcon ~= "" then
 		frame.pendingIconItem = nil
@@ -41,7 +29,7 @@ function SecureButton:SetTextureByItemId(frame, itemId)
 	frame.pendingIconItem = item
 	item:ContinueOnItemLoad(function()
 		if frame.pendingIconItem ~= item then
-			return -- A newer texture was set while this item was loading
+			return 
 		end
 		frame.pendingIconItem = nil
 		local icon = item:GetItemIcon()
@@ -49,9 +37,6 @@ function SecureButton:SetTextureByItemId(frame, itemId)
 	end)
 end
 
---------------------------------------
--- Frames
---------------------------------------
 
 local function createCooldownFrame(frame)
 	if frame.cooldownFrame then
@@ -67,9 +52,8 @@ local function createCooldownFrame(frame)
 		local start, duration, enabled
 		if type == "toy" or type == "item" then
 			if not C_Item.IsItemDataCachedByID(id) then
-				-- The cooldown can read as none until the item is loaded, so check again once it is
 				Item:CreateFromItemID(tonumber(id)):ContinueOnItemLoad(function()
-					if self:GetParent().id == id then -- The button may show something else by now
+					if self:GetParent().id == id then 
 						self:CheckCooldown(id, type)
 					end
 				end)
@@ -96,20 +80,16 @@ local function createCooldownFrame(frame)
 	return cooldownFrame
 end
 
----@param id ItemInfo
----@return boolean
 local function IsItemEquipped(id)
 	return C_Item.IsEquippableItem(id) and C_Item.IsEquippedItem(id)
 end
 
--- Shows the equipped border on every item button whose item is currently worn
 function SecureButton:UpdateEquippedHighlights()
 	for _, button in ipairs(secureButtons) do
 		button:UpdateEquipped()
 	end
 end
 
--- Rechecks the cooldown of every visible button, so it updates while the menu stays open
 function SecureButton:UpdateCooldowns()
 	for _, button in ipairs(secureButtons) do
 		if button:IsVisible() then
@@ -120,8 +100,8 @@ end
 
 local buttonEvents = CreateFrame("Frame")
 buttonEvents:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
-buttonEvents:RegisterEvent("SPELL_UPDATE_COOLDOWN") -- Spells and toys
-buttonEvents:RegisterEvent("BAG_UPDATE_COOLDOWN") -- Items
+buttonEvents:RegisterEvent("SPELL_UPDATE_COOLDOWN") 
+buttonEvents:RegisterEvent("BAG_UPDATE_COOLDOWN") 
 buttonEvents:SetScript("OnEvent", function(_, event)
 	if event == "PLAYER_EQUIPMENT_CHANGED" then
 		SecureButton:UpdateEquippedHighlights()
@@ -130,12 +110,6 @@ buttonEvents:SetScript("OnEvent", function(_, event)
 	end
 end)
 
----@param frame Frame
----@param buttonType string
----@param text string|nil
----@param id integer
----@param hearthstone? boolean
----@return Frame
 function SecureButton:Create(frame, buttonType, text, id, hearthstone)
 	local db = tpm:GetOptions()
 	local globalWidth, globalHeight = tpm:GetButtonSize()
@@ -163,24 +137,20 @@ function SecureButton:Create(frame, buttonType, text, id, hearthstone)
 			end
 		end
 
-		-- Icon
 		button.icon = button:CreateTexture(nil, "BACKGROUND")
 		button.icon:SetAllPoints()
-		button:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD") -- Hover highlight
+		button:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD") 
 
-		-- Cooldown Frame
 		button.cooldownFrame = createCooldownFrame(button)
 
 		function button:CheckCooldown()
 			self.cooldownFrame:CheckCooldown(self.id, self.buttonType)
 		end
 
-		-- Text
 		button.text = button:CreateFontString(nil, "OVERLAY")
 		button.text:SetPoint("BOTTOM", button, "BOTTOM", 0, 5)
 		button.text:SetTextColor(1, 1, 1, 1)
 
-		-- Equipped border, like the action bars use for equipped items
 		button.equippedBorder = button:CreateTexture(nil, "OVERLAY")
 		button.equippedBorder:SetTexture("Interface\\Buttons\\UI-ActionButton-Border")
 		button.equippedBorder:SetBlendMode("ADD")
@@ -192,19 +162,14 @@ function SecureButton:Create(frame, buttonType, text, id, hearthstone)
 			self.equippedBorder:SetShown(self.buttonType == "item" and self.id ~= nil and IsItemEquipped(self.id))
 		end
 
-		-- Mouse Interaction
 		button:EnableMouse(true)
 		button:RegisterForClicks("AnyDown", "AnyUp")
 		button:SetAttribute("useOnKeyDown", true)
 
-		-- Scripts
 		button:SetScript("OnLeave", function(self)
 			GameTooltip:Hide()
 		end)
 
-		-- Clicking an equippable item that isn't worn equips it instead of using it. Keep the
-		-- menu open then, so it can be clicked again to teleport once it's equipped. Checked
-		-- before the click, since equipping changes the state.
 		button:SetScript("PreClick", function(self)
 			self.equipsOnClick = self.buttonType == "item" and C_Item.IsEquippableItem(self.id) and not C_Item.IsEquippedItem(self.id)
 		end)
@@ -226,12 +191,10 @@ function SecureButton:Create(frame, buttonType, text, id, hearthstone)
 		table.insert(secureButtons, button)
 	end
 
-	-- Properties
 	button.buttonType = buttonType
 	button.id = id
 	button.hearthstone = hearthstone
 
-	-- Text
 	button.text:Hide()
 	if db["Button:Text:Show"] == true and text then
 		button.text:SetFont(STANDARD_TEXT_FONT, db["Button:Text:Size"], "OUTLINE")
@@ -239,14 +202,12 @@ function SecureButton:Create(frame, buttonType, text, id, hearthstone)
 		button.text:Show()
 	end
 
-	-- Cooldown
 	button:CheckCooldown()
 
-	-- Textures
 	if buttonType == "spell" then
 		local spellTexture = C_Spell.GetSpellTexture(id)
 		button.icon:SetTexture(spellTexture)
-	else -- item or toy
+	else 
 		self:SetTextureByItemId(button, id)
 	end
 
@@ -254,7 +215,6 @@ function SecureButton:Create(frame, buttonType, text, id, hearthstone)
 	local offset = zoomFactor / 2
 	button.icon:SetTexCoord(offset, 1-offset, offset, 1-offset)
 
-	-- Attributes
 	button:SetAttribute("type", buttonType)
 	if buttonType == "item" then
 		button:SetAttribute(buttonType, "item:" .. id)
@@ -262,13 +222,12 @@ function SecureButton:Create(frame, buttonType, text, id, hearthstone)
 		button:SetAttribute(buttonType, id)
 	end
 
-	-- Positioning/Size
 	button:SetParent(frame)
 	button:SetSize(globalWidth, globalHeight)
-	button.equippedBorder:SetSize(globalWidth * 62 / 36, globalHeight * 62 / 36) -- The border texture is 62px for a 36px button
+	button.equippedBorder:SetSize(globalWidth * 62 / 36, globalHeight * 62 / 36) 
 	button:UpdateEquipped()
 	button:SetFrameStrata("HIGH")
-	button:SetFrameLevel(102) -- This needs to be lower than the flyout frame
+	button:SetFrameLevel(102) 
 
 	if MasqueGroup then
 		MasqueGroup:AddButton(button, { Icon = button.icon, Cooldown = button.cooldownFrame, Highlight = button:GetHighlightTexture() })

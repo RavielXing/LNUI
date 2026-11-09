@@ -2,13 +2,9 @@ local _,rematch = ...
 local L = rematch.localization
 local C = rematch.constants
 
---[[ RematchTooltipScripts ]]
 
 RematchTooltipScriptsMixin = {}
 
--- the OnEnter/OnLeave are "append" script handlers so safe to inherit to frames that already have an OnEnter/OnLeave,
--- but the RematchTooltipScripts should be inherited last: <Frame inherits="MyTemplate,RematchTooltipScripts"/>
--- note to self: don't refactor and use OnEnter/OnLeave because whatever inherits this may have them already
 function RematchTooltipScriptsMixin:TooltipOnEnter()
     rematch.tooltip:ShowSimpleTooltip(self)
 end
@@ -17,7 +13,6 @@ function RematchTooltipScriptsMixin:TooltipOnLeave()
     rematch.tooltip:Hide()
 end
 
---[[ RematchPanelButtonTemplate ]]
 
 RematchPanelButtonMixin = {}
 
@@ -80,7 +75,6 @@ function RematchPanelButtonMixin:OnEnable()
     self.Text:SetTextColor(1,0.82,0)
 end
 
---[[ RematchCheckButtonTemplate ]]
 
 RematchCheckButtonMixin = {}
 
@@ -118,11 +112,9 @@ function RematchCheckButtonMixin:DeferredOnClick()
     PlaySound(C.SOUND_CHECKBUTTON)
 end
 
---[[ RematchTitlebarButtonTemplate ]]
 
 RematchTitlebarButtonMixin = {}
 
--- texcoords into Interface\AddOns\Rematch\textures\titlebarButtons.blp
 local texCoords = {
     close = {0.00390625,0.14453125,0.01171875,0.15234375},
     minimize = {0.15234375,0.29296875,0.01171875,0.15234375},
@@ -145,7 +137,6 @@ function RematchTitlebarButtonMixin:DeferredOnClick()
     end
 end
 
--- sets the button's texture to one of the texcoords at the top
 function RematchTitlebarButtonMixin:SetIcon(icon)
     if icon and texCoords[icon] then
         self.icon = icon
@@ -164,19 +155,16 @@ function RematchTitlebarButtonMixin:Update()
     end
 end
 
---[[ RematchAllButtonTemplate mixin ]]
 
 RematchAllButtonMixin = {}
 
--- the OnClick for this is undefined since it's overwritten in autoScrollBox.lua
 
--- texcoords for allButton depending on plus/minus or up/down state
 local allButtonTexCoords = {
-    plus = { -- isExpanded = false
+    plus = { 
         up = {0,1,0,0.1875},
         down = {0,1,0.1875,0.375}
     },
-    minus = { -- isExpanded = true
+    minus = { 
         up = {0,1,0.375,0.5625},
         down = {0,1,0.5625,0.75}
     },
@@ -234,7 +222,6 @@ function RematchAllButtonMixin:OnEnable()
     self:Update()
 end
 
---[[ RematchClearButtonTemplate ]]
 
 RematchClearButtonMixin = {}
 
@@ -254,7 +241,6 @@ function RematchClearButtonMixin:OnMouseUp()
     self.Texture:SetPoint("TOPLEFT",0,0)
 end
 
---[[ RematchEditBoxTemplate mixin ]]
 
 RematchEditBoxMixin = {}
 
@@ -293,7 +279,6 @@ function RematchEditBoxMixin:OnEditFocusGained()
     end
 end
 
---[[ RematchSmallGreyButtonTemplate ]]
 
 RematchSmallGreyButtonMixin = {}
 
@@ -304,13 +289,12 @@ function RematchSmallGreyButtonMixin:OnLoad()
             if tonumber(left) then
                 self:SetIcon(self.icon,tonumber(left),tonumber(right),tonumber(top),tonumber(bottom))
             end
-        else -- no texcoords, set just the icon
+        else 
             self:SetIcon(self.icon)
         end
     end
 end
 
--- sets the icon texture to the given icon and optional texcoords
 function RematchSmallGreyButtonMixin:SetIcon(icon,left,right,top,bottom)
     if icon then
         self.Icon:SetTexture(icon)
@@ -322,7 +306,6 @@ function RematchSmallGreyButtonMixin:SetIcon(icon,left,right,top,bottom)
     end
 end
 
--- set button's icon to an arrow pointing "up", "down", "left" or "right"
 function RematchSmallGreyButtonMixin:SetDirection(direction)
     self.direction = direction
     if direction=="up" then
@@ -355,7 +338,6 @@ function RematchSmallGreyButtonMixin:OnMouseDown()
     end
 end
 
--- called 0 frames after OnMouseUp
 local function delayedSmallGreyButtonHighlight(self)
     if self:IsEnabled() then
         rematch.textureHighlight:Show(self.Back,self.Icon)
@@ -368,7 +350,6 @@ function RematchSmallGreyButtonMixin:OnMouseUp()
         self.Back:SetTexCoord(0.375,0.46875,0.25,0.34375)
         self.Icon:SetVertexColor(1,1,1)
         if self:IsMouseMotionFocus() then
-            -- delay because if click is changing the icon we want highlight to change too
             rematch.timer:Start(0,delayedSmallGreyButtonHighlight,self)
         end
     end
@@ -386,7 +367,6 @@ function RematchSmallGreyButtonMixin:OnEnable()
     self.Icon:SetVertexColor(1,1,1)
 end
 
---[[ RematchGreyPanelButtonTemplate and RematchWideGreyPanelButtonTemplate mixin ]]
 
 RematchGreyPanelButtonMixin = {}
 
@@ -404,7 +384,6 @@ function RematchGreyPanelButtonMixin:OnLeave()
     self.Highlight:Hide()
 end
 
--- for dimensions other than 80x24, grey buttons should have a coord keyvalue from C.GREY_BUTTON_COORDS
 function RematchGreyPanelButtonMixin:OnMouseDown()
     if self:IsEnabled() then
         local coord = self.coord and C.GREY_BUTTON_COORDS[self.coord] or C.GREY_BUTTON_COORDS["80x24"]
@@ -417,7 +396,6 @@ function RematchGreyPanelButtonMixin:OnMouseDown()
     end
 end
 
--- for dimensions other than 80x24, grey buttons should have a coord keyvalue from C.GREY_BUTTON_COORDS
 function RematchGreyPanelButtonMixin:OnMouseUp()
     local coord = self.coord and C.GREY_BUTTON_COORDS[self.coord] or C.GREY_BUTTON_COORDS["80x24"]
     self.Back:SetTexCoord(coord.Up[1],coord.Up[2],coord.Up[3],coord.Up[4])
@@ -437,7 +415,6 @@ function RematchGreyPanelButtonMixin:OnEnable()
     self.Text:SetTextColor(1,1,1)
 end
 
---[[ RematchTextureMouseMixin is used by various textures-as-buttons for a highlight effect ]]
 
 RematchTextureMouseMixin = {}
 
@@ -468,7 +445,6 @@ function RematchTextureMouseMixin:OnMouseUp()
     end
 end
 
---[[ RematchColorSwatchTemplate mixin ]]
 
 RematchColorSwatchMixin = {}
 
@@ -510,7 +486,6 @@ function RematchColorSwatchMixin:SetColor(color)
     end
 end
 
---[[ RematchRoundButtonTemplate mixin ]]
 
 RematchRoundButtonMixin = {}
 
@@ -526,7 +501,6 @@ function RematchRoundButtonMixin:OnLoad()
     end
 end
 
---[[ RematchNotesButtonTemplate mixin ]]
 
 RematchNotesButtonMixin = {}
 
@@ -555,41 +529,33 @@ function RematchNotesButtonMixin:OnMouseUp()
 end
 
 function RematchNotesButtonMixin:OnClick()
-    -- card manager onclick for notes
 end
 
---[[ RematchHeaderListButtonTemplate mixin ]]
 
 RematchHeaderListButtonMixin = {}
 
--- sets the background depending on whether in single-panel mode (wide header) and all other modes
 function RematchHeaderListButtonMixin:SetBack()
-    if rematch.layout:GetMode(C.CURRENT)==1 then -- if in single-panel mode, use wide header
+    if rematch.layout:GetMode(C.CURRENT)==1 then 
         self.Back:SetTexCoord(0,0.611328125,0.5,0.90625)
-    else -- otherwise use normal-width header
+    else 
         self.Back:SetTexCoord(0,0.494140625,0,0.40625)
     end
 end
 
--- if isSearching is true, update ExpandIcon to an empty square and desaturate it
--- if isExpanded is true, update ExpandIcon to a "-"
--- if isExpanded is false, update ExpandIcon to a "+"
 function RematchHeaderListButtonMixin:SetExpanded(isExpanded,isSearching)
-    -- update the +/- to show if header collapsed
     local desaturate,left,right,top,bottom = false
     if isSearching then
-        left,right,top,bottom = 0.8515625,0.902343750,0,0.40625 -- neither plus or minus while searching
+        left,right,top,bottom = 0.8515625,0.902343750,0,0.40625 
         desaturate = true
     elseif isExpanded then
-        left,right,top,bottom = 0.80078125,0.8515625,0,0.40625 -- minus
+        left,right,top,bottom = 0.80078125,0.8515625,0,0.40625 
     else
-        left,right,top,bottom = 0.75,0.80078125,0,0.40625 -- plus
+        left,right,top,bottom = 0.75,0.80078125,0,0.40625 
     end
     self.ExpandIcon:SetTexCoord(left,right,top,bottom)
     self.ExpandIcon:SetDesaturated(desaturate)
 end
 
---[[ RematchStretchTabTemplate mixin ]]
 
 RematchStretchTabMixin = {}
 
@@ -648,13 +614,12 @@ function RematchStretchTabMixin:OnMouseUp()
     self.Text:SetPoint("CENTER")
 end
 
---[[ RematchPetTextureMixin has no XML template, this is a mixin to make pet cards viewable from ]]
 
 RematchPetTextureMixin = {}
 
 function RematchPetTextureMixin:OnEnter()
     rematch.textureHighlight:Show(self)
-    rematch.cardManager:OnEnter(rematch.petCard,self,self.petID) -- anchor to parent
+    rematch.cardManager:OnEnter(rematch.petCard,self,self.petID) 
 end
 
 function RematchPetTextureMixin:OnLeave()
@@ -669,7 +634,7 @@ end
 function RematchPetTextureMixin:OnMouseUp(button)
     if self:IsMouseMotionFocus() then
         rematch.textureHighlight:Show(self)
-        if button~="RightButton" then -- textures don't have an OnClick
+        if button~="RightButton" then 
             local petInfo = rematch.petInfo:Fetch(self.petID)
             if petInfo.isValid then
                 rematch.cardManager:OnClick(rematch.petCard,self,self.petID)

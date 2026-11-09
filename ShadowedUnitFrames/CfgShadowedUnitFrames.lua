@@ -5,7 +5,6 @@ U1RegisterAddon("ShadowedUnitFrames", {
     defaultEnable = 0,
     load = "NORMAL",
     optionsAfterLogin = 1,
-    -- weakConflicts = { "HealthBarColor", "Adapt" },
     tags = { TAG_INTERFACE, TAG_GOOD },
     icon = [[Interface\AddOns\ShadowedUnitFrames\media\textures\suf]],
     desc = LOCALE_zhCN and "定制型很强的著名头像插件`配置命令 /suf`解锁命令 /suf lock" or "定製型很強的著名頭像插件`配置命令 /suf`解鎖命令 /suf lock",
@@ -16,12 +15,10 @@ U1RegisterAddon("ShadowedUnitFrames", {
 
     toggle = function(name, info, enable, justload)
         if justload then
-            -- 首次加载且从未使用过 SUF 时，应用预设方案 SIDE
             if enable and info.neverUsedSUF then
                 data2profile(preset_datas.SIDE)
             end
         else
-            -- 用户手动勾选/取消勾选插件
             if enable then
                 U1ChangeReloadList("ShadowedUnitFrames", false, 0, 1)
                 if UUI and UUI.ReloadFlashRefresh then
@@ -99,18 +96,11 @@ U1RegisterAddon("ShadowedUnitFrames", {
 
 U1RegisterAddon("ShadowedUF_Options", { hide = 1, protected = 1, })
 
---[[-------------------------------------------------------------------------
-	AceDB Utility Functions
----------------------------------------------------------------------------]]
 local function copyDefaults(dest, src)
-	-- this happens if some value in the SV overwrites our default value with a non-table
-	--if type(dest) ~= "table" then return end
 	for k, v in pairs(src) do
 		if k == "*" or k == "**" then
 			if type(v) == "table" then
-				-- This is a metatable used for table defaults
 				local mt = {
-					-- This handles the lookup and creation of new subtables
 					__index = function(t,k)
 							if k == nil then return nil end
 							local tbl = {}
@@ -120,14 +110,12 @@ local function copyDefaults(dest, src)
 						end,
 				}
 				setmetatable(dest, mt)
-				-- handle already existing tables in the SV
 				for dk, dv in pairs(dest) do
 					if not rawget(src, dk) and type(dv) == "table" then
 						copyDefaults(dv, v)
 					end
 				end
 			else
-				-- Values are not tables, so this is just a simple return
 				local mt = {__index = function(t,k) return k~=nil and v or nil end}
 				setmetatable(dest, mt)
 			end
@@ -148,30 +136,23 @@ local function copyDefaults(dest, src)
 end
 
 local function removeDefaults(db, defaults, blocker)
-	-- remove all metatables from the db, so we don't accidentally create new sub-tables through them
 	setmetatable(db, nil)
-	-- loop through the defaults and remove their content
 	for k,v in pairs(defaults) do
 		if k == "*" or k == "**" then
 			if type(v) == "table" then
-				-- Loop through all the actual k,v pairs and remove
 				for key, value in pairs(db) do
 					if type(value) == "table" then
-						-- if the key was not explicitly specified in the defaults table, just strip everything from * and ** tables
 						if defaults[key] == nil and (not blocker or blocker[key] == nil) then
 							removeDefaults(value, v)
-							-- if the table is empty afterwards, remove it
 							if next(value) == nil then
 								db[key] = nil
 							end
-						-- if it was specified, only strip ** content, but block values which were set in the key table
 						elseif k == "**" then
 							removeDefaults(value, v, defaults[key])
 						end
 					end
 				end
 			elseif k == "*" then
-				-- check for non-table default
 				for key, value in pairs(db) do
 					if defaults[key] == nil and v == value then
 						db[key] = nil
@@ -179,13 +160,11 @@ local function removeDefaults(db, defaults, blocker)
 				end
 			end
 		elseif type(v) == "table" and type(db[k]) == "table" then
-			-- if a blocker was set, dive into it, to allow multi-level defaults
 			removeDefaults(db[k], v, blocker and blocker[k])
 			if next(db[k]) == nil then
 				db[k] = nil
 			end
 		else
-			-- check if the current value matches the default, and that its not blocked by another defaults table
 			if db[k] == defaults[k] and (not blocker or blocker[k] == nil) then
 				db[k] = nil
 			end
@@ -198,13 +177,10 @@ _G.AceCopyDefaults = copyDefaults
 function data2profile(data)
     local before = ShadowUF.db:GetCurrentProfile()
     
-    -- 直接深拷贝当前 profile 到备份，避免 SetProfile 触发 OnProfileChanged 导致框架提前重载
-    -- 首次启用时 ShadowUF 的数据库尚未完全初始化，SetProfile 会引起 Units:SetHeaderAttributes 访问到 nil 字段
     if type(ShadowUF.db.profile) == "table" then
         ShadowUF.db.profiles["备份"] = CopyTable(ShadowUF.db.profile)
     end
     
-    -- 重置当前方案（静默，不触发回调）
     ShadowUF.db:ResetProfile(false, true)
     
     local old = ShadowUF.db
@@ -214,7 +190,6 @@ function data2profile(data)
     ShadowUF.db = old
     data = CopyTable(data)
     AceCopyDefaults(data, defaults.profile)
-    -- AceCopyDefaults(data, ShadowUF.db.profile) --此时profile相当于defaults
     for k, v in pairs(data) do
         ShadowUF.db.profile[k] = v
     end
@@ -2019,8 +1994,6 @@ preset_datas = {
             -- { anchorPoint = "RC", text = "[perhp]", width = 5, x = -40, },--LNui：左右头像型自己框架
             -- { anchorPoint = "C", size = -2, text = "[level]", width = 5, x = 23, },--LNui：左右头像型自己框架
             { anchorPoint = "RC", size = -2, text = "[curpp] | [perpp]", width = 0, x = -60, },--LNui：左右头像型自己框架
-            -- nil,
-            -- nil,
             { anchorTo = "", text = "", },
             { anchorTo = "", text = "", },
             { anchorTo = "", text = "", },

@@ -1,4 +1,3 @@
----@class addonTableSyndicator
 local addonTable = select(2, ...)
 
 function addonTable.Search.GetBaseInfo(cacheData)
@@ -26,15 +25,3 @@ end
 
 Syndicator.Search.GetBaseInfo = addonTable.Search.GetBaseInfo
 
---[[
-You can potentially add the following keys after calling this function to alter
-search results (any may be left as nil to be ignored):
-- setInfo: array, with entries {name: string} for equipment sets the item is in, leave nil if the array would be empty
-- isUpgrade: boolean -- Is the item (usually gear) an upgrade compared to current equipped
-- isEngravable: boolean -- Does the item support runes (classic Season of Discovery)
-- engravingInfo: table -- Any details about the SoD runes currently applied on the item, leave nil if no runes applied
-- isJunk: boolean -- Is this item junk to just be sold to a vendor (used for junk status overrides)
-- tooltipGetter: function() return {lines: {{leftText: string, rightText:string?, leftColor: ColorMixin, rightColor: ColorMixin?}}} end
-    - Used to get live tooltip information, a hyperlink based tooltipGetter is supplied by default.
-- itemLocation: {bagID, slotIndex} OR {equipmentSlotIndex} (ie an ItemLocation), used for data only available live
-]]

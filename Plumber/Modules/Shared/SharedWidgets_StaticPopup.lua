@@ -14,11 +14,6 @@ local WHICH_DUMMY = "PLUMBER_SHARED_POPUP_CONTAINER";
 local SharedDialogInfo = {
 	text = "",
 	hideOnEscape = true,
-	--OnHide = function(dialog, data)
-		-- InsertedFrame is released by StaticPopup_OnHide, but the dialog is still shown
-		-- Hide the dialog otherwise it will be a blank window
-	--	StaticPopup_Hide(WHICH_DUMMY, data)
-	--end,
 };
 
 
@@ -46,7 +41,6 @@ do
 			offsetY = offsetY + 24;
 		end
 
-		-- Widgets like checkbox are vertically aligned
 		if self.topWidget and self.widgetSpanY then
 			offsetY = offsetY + 16;
 			self.topWidget:ClearAllPoints();
@@ -54,7 +48,6 @@ do
 			offsetY = offsetY + self.widgetSpanY;
 		end
 
-		-- Red buttons like Confirm/Cancel are horizontally aligned
 		if self.firstButton and self.buttonSpanX then
 			offsetY = offsetY + 16;
 			widgetWidth = math.max(widgetWidth, self.buttonSpanX);
@@ -371,14 +364,6 @@ local function CreatePopup()
 
 	StaticPopupDialogs[WHICH_DUMMY] = SharedDialogInfo;
 
-	--[[ -- This one taints, so we instead add our frame as an InsertedFrame in WoW StaticPopup
-	RegisterGameMenuEscHandler(GameMenuEscPriority.Dialog, function()
-		if MainFrame:IsShown() then
-			MainFrame:Hide();
-			return true;
-		end
-	end);
-	--]]
 end
 
 

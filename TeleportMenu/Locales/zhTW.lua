@@ -1,7 +1,7 @@
 local L = LibStub("AceLocale-3.0"):NewLocale("TeleportMenu", "zhTW")
 if not L then return end
 
-L["AddonNamePrint"] = "\124cFFFF0000傳送選單：\124r " -- 1 space after the :
+L["AddonNamePrint"] = "\124cFFFF0000傳送選單：\124r " 
 L["Common:Loading"] = "載入中"
 L["Not In Combat Tooltip"] = "\124cFFFF0000<戰鬥中不可用>\124r"
 L["Random Hearthstone"] = "隨機爐石"
@@ -10,7 +10,6 @@ L["Random Hearthstone Location"] = "\n\124cFF34B7EB爐石所在地：\124r \124c
 L["No Hearthtone In Bags"] = "您的背包中沒有爐石或自訂的設置。請使用 /tpm指令以設置一個。"
 L["Hearthone Reset Error"] = "我們已將你的爐石重置為預設狀態，因為此物品ID：%s的玩具並不在您的收藏中。"
 
--- dungeons abreviated Text
 L["The Vortex Pinnacle"] = "漩渦"
 L["Throne of the Tides"] = "海潮"
 L["Grim Batol"] = "格瑞"
@@ -94,7 +93,6 @@ L["Den of Nalorakk"] = "熊穴"
 L["Murder Row"] = "兇殺路"
 L["Altar of Fangs"] = "毒牙"
 
--- expansion abreviated Text
 L["Cataclysm"] = "浩劫\n重生\n"
 L["Mists of Pandaria"] = "潘達\n利亞\n"
 L["Warlords of Draenor"] = "德拉\n諾\n"
@@ -113,8 +111,6 @@ L["Season 4"] = "賽季4"
 L["Midnight"] = "至暗"
 L["Midnight Raids"] = "至暗\n團\n"
 
--- Mage teleport/portal abreviated text
--- Alliance
 L["Stormwind"] = "暴風"
 L["Ironforge"] = "鐵爐\n堡\n"
 L["Darnassus"] = "達納"
@@ -123,7 +119,6 @@ L["Theramore"] = "賽拉摩"
 L["Stormshield"] = "風暴\n盾\n"
 L["Boralus"] = "波拉\n勒斯\n"
 
--- Horde
 L["Orgrimmar"] = "奧格瑪"
 L["Undercity"] = "幽暗"
 L["Thunder Bluff"] = "雷霆"
@@ -132,7 +127,6 @@ L["Stonard"] = "斯通"
 L["Warspear"] = "戰矛"
 L["Dazar'alor"] = "達薩"
 
--- Shared
 L["Shattrath"] = "撒塔斯"
 L["Dalaran - Northrend"] = "達拉\n北\n"
 L["Tol Barad"] = "托巴"
@@ -145,7 +139,6 @@ L["Hall of the Guardian"] = "守衛廳"
 L["Dornogal"] = "多恩"
 L["Silvermoon City"] = "銀月"
 
--- Options
 L["Enabled"] = "啟用"
 L["Enable Tooltip"] = "啟用/停用 此傳送選單。"
 L["Character Settings"] = "角色專屬設定"
@@ -179,7 +172,6 @@ L["Teleports:Items:Filters:Items_To_Be_Obtained"] = "不可用的物品"
 L["Teleports:Hearthstone:Random:Pool"] = "隨機爐石"
 L["Reset Page Confirm"] = "是否將 %s 上的所有選項重設為預設值？"
 
--- Settings
 L["ADDON_NAME"] = "傳送選單"
 L["GENERAL"] = "一般設定"
 L["BUTTON_SETTINGS"] = "按鈕設定"

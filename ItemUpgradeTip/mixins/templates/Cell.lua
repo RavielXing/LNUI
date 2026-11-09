@@ -1,20 +1,11 @@
----@class ItemUpgradeTipCellMixin: Button
----@field rowData table
----@field index number
----@field OnEnter fun()?
----@field OnLeave fun()?
----@field OnClick fun()?
 ItemUpgradeTipCellMixin = {}
 
----@param rowData table
----@param index number
 function ItemUpgradeTipCellMixin:Populate(rowData, index)
     self.rowData = rowData
     self.index = index
 end
 
 function ItemUpgradeTipCellMixin:OnEnter()
-    ---@type ItemUpgradeTipCellMixin | nil
     local parentButton = self:GetParent()
 
     if parentButton == nil then
@@ -27,7 +18,6 @@ function ItemUpgradeTipCellMixin:OnEnter()
 end
 
 function ItemUpgradeTipCellMixin:OnLeave()
-     ---@type ItemUpgradeTipCellMixin | nil
     local parentButton = self:GetParent()
 
     if parentButton == nil then
@@ -40,7 +30,6 @@ function ItemUpgradeTipCellMixin:OnLeave()
 end
 
 function ItemUpgradeTipCellMixin:OnClick(...)
-    ---@type ItemUpgradeTipCellMixin | nil
     local parentButton = self:GetParent()
 
     if parentButton == nil then

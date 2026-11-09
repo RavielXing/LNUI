@@ -1,10 +1,9 @@
----@class addonTablePlatynator
 local addonTable = select(2, ...)
 
 addonTable.Display.HealthFillTextBarMixin = {}
 
 function addonTable.Display.HealthFillTextBarMixin:PostInit()
-  if self.details.background.applyColor then -- Apply tint to colours
+  if self.details.background.applyColor then
     self.modColors = addonTable.Display.Utilities.TintAutoColors(self.details.autoColors, self.details.background.color)
   end
 
@@ -19,7 +18,6 @@ function addonTable.Display.HealthFillTextBarMixin:SetUnit(unit)
     self:SaveName()
     self:SetText(self.defaultText)
 
-    -- Disable animation for initial setup
     local animate = self.animate
     self.animate = nil
     self:UpdateHealth(addonTable.Cache:Get(self.unit, "health"))
@@ -99,7 +97,11 @@ end
 function addonTable.Display.HealthFillTextBarMixin:SaveName()
   if UnitIsPlayer(self.unit) and RegionalUniqueNamesEnabled and RegionalUniqueNamesEnabled() then
     local part1, part2 = UnitName(self.unit)
-    self.defaultText = part1 and part2 and part1 .. Constants.CharacterNameSeparatorConsts.CHARACTERNAME_SURNAME_SEPARATOR .. part2 or part1
+    if self.details.showFirstNameOnly then
+      self.defaultText = part1
+    else
+      self.defaultText = part1 and part2 and part1 .. Constants.CharacterNameSeparatorConsts.CHARACTERNAME_SURNAME_SEPARATOR .. part2 or part1
+    end
   else
     self.defaultText = UnitName(self.unit)
   end

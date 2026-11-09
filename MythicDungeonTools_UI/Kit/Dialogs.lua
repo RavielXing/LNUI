@@ -8,26 +8,19 @@ local TITLE_HEIGHT = 30
 local LEVEL_BASE = 100
 local LEVEL_STEP = 20
 
----Stackable dialogs. Escape closes the top one; a keyed dialog re-opened replaces itself; one close path, one reason.
----Opening one closes open menus and popovers (reason "replaced"), whose click catcher would otherwise cover it.
----@class MDT.UI.DialogsApi
 local Dialogs = {}
 UI.Dialogs = Dialogs
 
----@type MDT.UI.Control[]
 local stack = {}
 local keyed = {}
 local parentProvider
 
----@param provider fun(): table? returns the default parent, usually the main window
 function Dialogs.SetDefaultParent(provider)
   parentProvider = provider
 end
 
 local Methods = {}
 
----The one close path. X, Escape, buttons, CloseAll, replacement and the parent hiding all land here; onClose runs once.
----@param reason string?
 function Methods:Close(reason)
   if self.kitClosing or self.kitReleased then return end
   self.kitClosing = true
@@ -42,10 +35,6 @@ function Methods:Close(reason)
   self:Release()
 end
 
----@class MDT.UI.DialogFrameSpec : MDT.UI.CommonSpec
----@field title string?
----@field onClose fun(dialog: MDT.UI.Control, reason: string)?
----@field pinned boolean? the title bar does not drag the dialog
 
 UI.Define({
   name = "DialogFrame", frameType = "Frame", mixins = { Methods },
@@ -85,7 +74,6 @@ UI.Define({
     self.closeButton = UI.CloseButton(self.kitTitleBar, { tooltip = L["Close"], onClick = function() self:Close("x") end })
     self.closeButton:SetPoint("RIGHT", self.kitTitleBar, "RIGHT", -(TITLE_HEIGHT - 24) / 2, 0)
 
-    -- The dialog takes its size from its content after every layout, without waiting for OnSizeChanged.
     self.content = UI.Stack(self, { padding = "lg", gap = "md", onLayout = function(content)
       self:SetSize(content:GetWidth(), TITLE_HEIGHT + content:GetHeight())
     end })
@@ -98,8 +86,6 @@ UI.Define({
   end,
 })
 
----@param spec MDT.UI.DialogSpec
----@return MDT.UI.Control dialog with Close(reason), `.content` and `.closeButton`
 function Dialogs.Open(spec)
   UI.Overlay.PopAll("menu", "replaced")
   UI.Overlay.PopAll("popover", "replaced")
@@ -145,8 +131,6 @@ local function dispatch(spec, reason, ...)
   end
 end
 
----@param spec MDT.UI.ConfirmSpec
----@return MDT.UI.Control
 function Dialogs.Confirm(spec)
   local checked = spec.checkbox and spec.checkbox.value or nil
   return Dialogs.Open({
@@ -168,8 +152,6 @@ function Dialogs.Confirm(spec)
   })
 end
 
----@param spec MDT.UI.PromptSpec
----@return MDT.UI.Control
 function Dialogs.Prompt(spec)
   local text, checked = spec.value or "", spec.checkbox and spec.checkbox.value or nil
   local valid = true
@@ -214,8 +196,6 @@ function Dialogs.Prompt(spec)
   })
 end
 
----@param reason string?
----@param keep table<string, boolean>? keys of dialogs to leave open
 function Dialogs.CloseAll(reason, keep)
   for i = #stack, 1, -1 do
     local dialog = stack[i]
@@ -223,12 +203,8 @@ function Dialogs.CloseAll(reason, keep)
   end
 end
 
----@return MDT.UI.Control?
 function Dialogs.Top() return stack[#stack] end
 
----@param key string
----@return MDT.UI.Control?
 function Dialogs.Get(key) return keyed[key] end
 
----@return integer
 function Dialogs.Count() return #stack end

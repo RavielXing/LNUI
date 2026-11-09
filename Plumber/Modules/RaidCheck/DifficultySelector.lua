@@ -9,17 +9,17 @@ local DataProvider = RaidCheck.DataProvider;
 local GetInstanceInfo = GetInstanceInfo;
 local IsLegacyDifficulty = IsLegacyDifficulty;
 local IsEncounterComplete = C_RaidLocks.IsEncounterComplete;
-local GetInstanceInfoForSelector = API.GetInstanceInfoForSelector;    --See ExpansionLandingPage\API_Encounter.lua
+local GetInstanceInfoForSelector = API.GetInstanceInfoForSelector;    
 local GetInstanceEncounters = API.GetInstanceEncounters;
 
 
-local DifficultyAnnouncer = CreateFrame("Frame", "PlumberInstanceDifficultyAnnouncer", UIParent, "PlumberPropagateMouseTemplate");    --Show difficulty when entering the instance
+local DifficultyAnnouncer = CreateFrame("Frame", "PlumberInstanceDifficultyAnnouncer", UIParent, "PlumberPropagateMouseTemplate");    
 RaidCheck.DifficultyAnnouncer = DifficultyAnnouncer;
-local SelectorUI = CreateFrame("Frame", "PlumberInstanceDifficultySelector", UIParent);             --Show difficulty selector at the entrance
+local SelectorUI = CreateFrame("Frame", "PlumberInstanceDifficultySelector", UIParent);             
 RaidCheck.SelectorUI = SelectorUI;
 DifficultyAnnouncer:Hide();
 SelectorUI:Hide();
-local DummyFrame;   --Edit Mode: For Reposition
+local DummyFrame;   
 
 
 local function SetupFont(fontString, fontHeight)
@@ -29,17 +29,14 @@ end
 
 
 local ColorCodes = {
-	"c6c6c6",   --Unfinished Instance
-	"f55a4f",   --Red
-	"5e5e5e",   --Grey
+	"c6c6c6",   
+	"f55a4f",   
+	"5e5e5e",   
 };
 
 
 local MapThemes = {
-	--1: Blue  2:Green
-	[118] = 1,  --Icecrown
-	--[646] = 2,  --Broken Shore
-	--[885] = 2,  --Antoran Wastes
+	[118] = 1,  
 };
 
 
@@ -74,7 +71,7 @@ local function CanChangeDifficulty()
 		return false
 	end
 
-	if IsInGroup(2) then    --LE_PARTY_CATEGORY_INSTANCE
+	if IsInGroup(2) then    
 		return false
 	end
 
@@ -445,7 +442,7 @@ do
 end
 
 
-do  --SelectorUI
+do  
 	local BAR_IDLE_ALPHA = 0.5;
 
 	function SelectorUI:CreateBasicElements()
@@ -474,8 +471,7 @@ do  --SelectorUI
 		SetupFont(Title);
 		Title:SetJustifyH("CENTER");
 		Title:SetPoint("TOP", self, "TOP", 0, 0);
-		Title:SetTextColor(0.9, 0.81, 0.67);    --AREA_NAME_FONT_COLOR
-		--Title:SetShadowOffset(1, -1);
+		Title:SetTextColor(0.9, 0.81, 0.67);    
 
 
 		local ButtonBackground = CreateFrame("Frame", nil, self.Bar);
@@ -887,16 +883,14 @@ do  --SelectorUI
 	end
 
 	function SelectorUI:LinkProgressInChat(difficultyID)
-		--Dungeon progress sent as plain text for some reason?
 
 		local index = self:GetSavedInstanceIndex(difficultyID);
 		if index then
-			return API.ChatInsertLink(GetSavedInstanceChatLink(index));  --Dungeon progress sent as plain text for some reason?
+			return API.ChatInsertLink(GetSavedInstanceChatLink(index));  
 		end
 	end
 
 	function SelectorUI:UpdateLockedDifficultyID()
-		-- For legacy raids pre SoO
 
 		self.difficultyID = nil;
 
@@ -914,7 +908,6 @@ do  --SelectorUI
 					end
 				end
 				if anyComplete then
-					--print("Active Lockout on:", API.GetRaidDifficultyString(difficultyID));
 				end
 			end
 		end
@@ -922,7 +915,7 @@ do  --SelectorUI
 end
 
 
-do  --DifficultyAnnouncer
+do  
 	DifficultyAnnouncer:SetFrameStrata("HIGH");
 	local UpdateFrame;
 
@@ -948,19 +941,6 @@ do  --DifficultyAnnouncer
 		Text2:SetPoint("TOP", Text1, "BOTTOM", 0, -4);
 
 
-		--[[
-		local Banner = self:CreateTexture(nil, "ARTWORK");
-		self.Banner = Banner;
-		local bannerHeight = 48;
-		local bannerRatio = 6;
-		Banner:SetSize(bannerRatio * bannerHeight, 48);
-		Banner:SetPoint("CENTER", self, "CENTER", 0, 0);
-		Banner:SetTexCoord(0, 0.7617187, 0, 0.65625);
-
-		local offsetH = 0.1;
-		local coordV = (0.7617187 - 2 * offsetH)/bannerRatio/2;
-		Banner:SetTexCoord(offsetH, 0.7617187 - offsetH, 0.65625/2 - coordV, 0.65625/2 + coordV)
-		--]]
 
 
 		self:SetScript("OnShow", self.OnShow);
@@ -976,7 +956,6 @@ do  --DifficultyAnnouncer
 
 	function DifficultyAnnouncer:Enable(state)
 		if state then
-			--self:RegisterEvent("RAID_INSTANCE_WELCOME");
 			self:RegisterEvent("LOADING_SCREEN_DISABLED");
 			self:SetScript("OnEvent", self.OnEvent);
 			if not UpdateFrame then
@@ -985,7 +964,6 @@ do  --DifficultyAnnouncer
 		else
 			self.instanceID = nil;
 			self:Hide();
-			--self:UnregisterEvent("RAID_INSTANCE_WELCOME");
 			self:UnregisterEvent("LOADING_SCREEN_DISABLED");
 			if UpdateFrame then
 				UpdateFrame:SetScript("OnUpdate", nil);
@@ -1057,7 +1035,6 @@ do  --DifficultyAnnouncer
 		end
 
 		if difficultyID and difficultyID > 0 and instanceID and instanceType and (instanceType == "raid" or instanceType == "party" or instanceType == "scenario") then
-			--local difficultyName = API.GetRaidDifficultyString(difficultyID);
 			self.instanceName = name;
 			self.difficultyName = difficultyName;
 			self.instanceID = instanceID;
@@ -1070,9 +1047,6 @@ do  --DifficultyAnnouncer
 
 			local journalInstanceID = C_EncounterJournal.GetInstanceForGameMap(instanceID);
 			if journalInstanceID then
-				--EJ_SelectInstance(journalInstanceID);
-				--local instanceName, description, bgImage, _, loreImage, buttonImage, dungeonAreaMapID, _, _, mapID, covenantID = EJ_GetInstanceInfo();
-				--self.Banner:SetTexture(loreImage);
 				self.encounters = GetInstanceEncounters(journalInstanceID, difficultyID);
 			else
 				self.encounters = nil;
@@ -1145,7 +1119,7 @@ do  --DifficultyAnnouncer
 end
 
 
-do  --Edit Mode Reposition
+do  
 	local DummyFrameMixin = {};
 
 	function RaidCheck.ExitEditMode()

@@ -1,11 +1,7 @@
----@class AbstractFramework
 local AF = select(2, ...)
 
 local sort = table.sort
 
----------------------------------------------------------------------
--- mover tip
----------------------------------------------------------------------
 local moverTip
 
 local function MoverTip_SetData(widget)
@@ -34,12 +30,8 @@ local function CreateMoverTip()
     local text = AF.CreateFontString(moverTip)
     moverTip.text = text
     AF.SetPoint(text, "LEFT", icon, "RIGHT", 5, 0)
-    -- AF.SetPoint(text, "RIGHT", moverTip, -2, 0)
 end
 
----------------------------------------------------------------------
--- drag and drop
----------------------------------------------------------------------
 local function IsWidgetDisabled(widget)
     return widget and widget.disabled or (widget.IsEnabled and not widget:IsEnabled())
 end
@@ -50,7 +42,6 @@ local function FindTargetWidget()
 
     for i, slot in next, owner.slots do
         if moverTip.from.index ~= i and slot:IsMouseOver() and not IsWidgetDisabled(slot.widget) then
-            -- print(moverTip.from.index, "->", i)
             AF.MoveElementToIndex(owner.configTable, moverTip.from.index, i)
             owner:Refresh()
             break
@@ -88,7 +79,6 @@ local function OnDragStop(widget)
 end
 
 local function RegisterDragAndDrop(widget)
-    -- widget:RegisterForDrag("LeftButton")
     if not widget._dragSorterHooked then
         widget._dragSorterHooked = true
         widget:HookScript("OnMouseDown", OnDragStart)
@@ -96,10 +86,6 @@ local function RegisterDragAndDrop(widget)
     end
 end
 
----------------------------------------------------------------------
--- AF_DragSorter
----------------------------------------------------------------------
----@class AF_DragSorter
 local AF_DragSorterMixin = {}
 
 local function SortWidgets(self)
@@ -113,27 +99,22 @@ local function SortWidgets(self)
         local aOrder = configOrder[a.value]
         local bOrder = configOrder[b.value]
 
-        -- both have config values, sort by config order
         if aOrder and bOrder then
             return aOrder < bOrder
         end
 
-        -- only a has config value, a comes first
         if aOrder and not bOrder then
             return true
         end
 
-        -- only b has config value, b comes first
         if not aOrder and bOrder then
             return false
         end
 
-        -- neither has config value, sort by defaultOrder
         return a.defaultOrder < b.defaultOrder
     end)
 end
 
--- update widget positions based on configTable, and invoke the callback
 function AF_DragSorterMixin:Refresh()
     if type(self.widgets) ~= "table" or #self.widgets == 0 then
         for _, slot in next, self.slots do
@@ -141,10 +122,8 @@ function AF_DragSorterMixin:Refresh()
         end
     end
 
-    -- sort
     SortWidgets(self)
 
-    -- update position
     for i, slot in next, self.slots do
         if self.widgets[i] then
             self.widgets[i].index = i
@@ -163,49 +142,16 @@ function AF_DragSorterMixin:Refresh()
         end
     end
 
-    -- callback
     if type(self.callback) == "function" then
         self.callback(self.configTable)
     end
 end
 
---[[
-    widget.value = (any)
-            └─ the value associated with the widget, it's the same value in the config table
-
-    widget.tipText = (string|nil)
-            └─ text to display in the mover tip, if not set, will use widget.value
-
-    widget.tipIcon = (string|nil)
-            └─ icon to display in the mover tip
-
-    widget.tipIconIsAtlas = (boolean|nil)
-            └─ whether the mover tip icon is an atlas
-
-    widget.tipIconNoBG = (boolean|nil)
-            └─ whether the mover tip icon should have a black background/border
-
-    widget.defaultOrder = (number|nil)
-            └─ if not set, will use the index in the widgets table
-
-    widget.disabled
-            ├─ if true, it will not respond to drag and drop events
-            └─ if widget:IsEnabled() exists, it will use that to determine whether the widget is draggable
-
-    widget.update = function(widget, index) | widget:update(index) | nil
-            └─ called when the widget is positioned/updated, index is the current index in the sorted list
-
-    widget.index
-            ├─ the index of the widget in the sorted list, set by the sorter
-            └─ do not modify this value directly
-]]
 function AF_DragSorterMixin:SetWidgets(widgets, skipRefresh)
     assert(type(widgets) == "table", "AF_DragSorter:SetWidgets expects a table of widgets.")
 
-    -- check required fields
     for i, widget in next, widgets do
         assert(widget.value ~= nil, "AF_DragSorter:SetWidgets widget at index " .. i .. " is missing 'value'.")
-        -- assert(widget.tipText, "AF_DragSorter:SetWidgets widget at index " .. i .. " is missing 'tipText'.")
 
         if not widget.defaultOrder then
             widget.defaultOrder = i
@@ -217,7 +163,6 @@ function AF_DragSorterMixin:SetWidgets(widgets, skipRefresh)
     self.widgets = widgets
     local n = #widgets
 
-    -- create slots
     local name = self:GetName()
     for i = 1, n do
         if not self.slots[i] then
@@ -251,26 +196,16 @@ function AF_DragSorterMixin:SetWidgets(widgets, skipRefresh)
     end
 end
 
--- TODO: SetWidgetPool
 
 function AF_DragSorterMixin:SetConfigTable(configTable)
     self.configTable = configTable
     self:Refresh()
 end
 
----@param callback fun(configTable: table)
 function AF_DragSorterMixin:SetCallback(callback)
     self.callback = callback
 end
 
--- Do not forget to dragSorter:SetConfigTable(t)
----@param parent Frame
----@param name? string
----@param slotSpacing number|nil default 3
----@param slotWidth number|nil default 20
----@param slotHeight number|nil default 20
----@param orientation "HORIZONTAL"|"VERTICAL"|nil default "HORIZONTAL"
----@return AF_DragSorter dragSorter
 function AF.CreateDragSorter(parent, name, slotSpacing, slotWidth, slotHeight, orientation)
     local dragSorter = CreateFrame("Frame", name, parent)
     dragSorter.accentColor = AF.GetAddonAccentColorName()

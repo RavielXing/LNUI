@@ -1,6 +1,4 @@
----@class Data
 local Data = select(2, ...)
----@class BattleGroundEnemies
 local BattleGroundEnemies = BattleGroundEnemies
 
 function BattleGroundEnemies:NewContainer(playerButton, createChildF, setupChildF)
@@ -101,12 +99,12 @@ function BattleGroundEnemies:NewContainer(playerButton, createChildF, setupChild
       end
     end
 
-    for i = numInputs + 1, #self.childFrames do --hide all unused frames
+    for i = numInputs + 1, #self.childFrames do 
       local childFrame = self.childFrames[i]
       childFrame:Hide()
     end
 
-    if numInputs == 0 then --This same as widestRow == 0 and highestColumn == 0
+    if numInputs == 0 then 
       self:SetWidth(0.01)
       self:SetHeight(iconSize)
       self:Hide()

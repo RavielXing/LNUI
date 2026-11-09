@@ -2,44 +2,32 @@ local _, Addon = ...
 local ActionButton = {}
 
 local function GetActionButtonCommand(id)
-    -- 0
     if id <= 0 then
         return
-    -- 1
     elseif id <= 12 then
         return "ACTIONBUTTON" .. id
-    -- 2
     elseif id <= 24 then
         return
-    -- 3
     elseif id <= 36 then
         return "MULTIACTIONBAR3BUTTON" .. (id - 24)
-    -- 4
     elseif id <= 48 then
         return "MULTIACTIONBAR4BUTTON" .. (id - 36)
-    -- 5
     elseif id <= 60 then
         return "MULTIACTIONBAR2BUTTON" .. (id - 48)
-    -- 6
     elseif id <= 72 then
         return "MULTIACTIONBAR1BUTTON" .. (id - 60)
-    -- 7-11
     elseif id <= 132 then
         return
-    -- 12
     elseif id <= 144 then
         return "MULTIACTIONBAR5BUTTON" .. (id - 132)
-    -- 13
     elseif id <= 156 then
         return "MULTIACTIONBAR6BUTTON" .. (id - 144)
-    -- 14
     elseif id <= 168 then
         return "MULTIACTIONBAR7BUTTON" .. (id - 156)
     end
 end
 
 function ActionButton:OnCreate(id)
-    -- initialize secure state
     self:SetAttributeNoHandler("action", 0)
     self:SetAttributeNoHandler("commandName", GetActionButtonCommand(id) or ("CLICK %s:HOTKEY"):format(self:GetName()))
     self:SetAttributeNoHandler("showgrid", 0)
@@ -47,11 +35,9 @@ function ActionButton:OnCreate(id)
     self:SetAttributeNoHandler("useparent-checkmouseovercast", true)
     self:SetAttributeNoHandler("useparent-checkselfcast", true)
 
-    -- register for clicks on all buttons, and enable mousewheel bindings
     self:EnableMouseWheel()
     self:RegisterForClicks("AnyUp", "AnyDown")
 
-    -- handle action id updates
     self:SetAttributeNoHandler('_childupdate-offset', [[
         local offset = message or 0
         local id = self:GetAttribute('index') + offset
@@ -70,7 +56,6 @@ function ActionButton:OnCreate(id)
         end
     ]])
 
-    -- showgrid tracking
     self:SetAttributeNoHandler("SetShowGrid", [[
         local show, reason, force = ...
         local value = self:GetAttribute("showgrid")
@@ -98,7 +83,6 @@ function ActionButton:OnCreate(id)
         end
     ]])
 
-    -- ...and the rest
     Addon.BindableButton:AddQuickBindingSupport(self)
 
     if Addon.SpellFlyout then
@@ -139,9 +123,6 @@ function ActionButton:UpdateShown()
     )
 end
 
---------------------------------------------------------------------------------
--- configuration
---------------------------------------------------------------------------------
 
 function ActionButton:SetFlyoutDirectionInsecure(direction)
     if InCombatLockdown() then return end
@@ -150,8 +131,6 @@ function ActionButton:SetFlyoutDirectionInsecure(direction)
     self:UpdateFlyout()
 end
 
--- the stock UI shows and hides hotkeys based on if there's a binding or not
--- so we simply make our hotkeys transparent when we don't want them shown
 function ActionButton:SetShowBindingText(show)
     local parent = (show and self) or Addon.ShadowUIParent
 
@@ -160,8 +139,6 @@ function ActionButton:SetShowBindingText(show)
     end
 end
 
--- we hide cooldowns when action buttons are transparent
--- so that the sparks don't appear
 function ActionButton:SetShowCooldowns(show)
     if show then
         if self.cooldown:GetParent() ~= self then
@@ -218,5 +195,4 @@ function ActionButton:SetShowMacroText(show)
     self.Name:SetShown(show and true)
 end
 
--- exports
 Addon.ActionButton = ActionButton

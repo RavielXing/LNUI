@@ -2,16 +2,13 @@ local AddonName, Addon = ...
 local ButtonThemer = Addon:NewModule('ButtonThemer')
 
 local theme
--- modern theming
 if Addon:IsGameType('standard', "forever") then
-    -- reserved for if I want to retheme buttons in Dragonflight
     theme = function(button)
         if button.SlotArt and button.SlotArt:IsShown() then
             button.SlotArt:Hide()
             button.SlotBackground:Show()
         end
     end
--- classic, post edit mode
 else
     local NORMAL_TEXTURE_RATIO = Round(ActionButton1.NormalTexture:GetWidth()) / Round(ActionButton1:GetWidth())
 
@@ -28,13 +25,11 @@ else
     end
 
     theme = function(button)
-        -- crop icon edges to remove borders drawn into the icon
         local icon = getIcon(button)
         if icon then
             icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
         end
 
-        -- resize the normal texture to fit (mostly for stance buttons)
         local nt = button.NormalTexture
         if nt then
             nt:SetSize(button:GetWidth() * NORMAL_TEXTURE_RATIO, button:GetHeight() * NORMAL_TEXTURE_RATIO)
@@ -46,16 +41,13 @@ function ButtonThemer:Unload()
     self.shouldReskin = true
 end
 
--- masque installed, use for theming
 local Masque, MasqueVersion = LibStub('Masque', true)
 
 if Masque then
-    -- lets a group show up in masque before it has any buttons
     function ButtonThemer:CreateGroup(groupName)
         Masque:Group(AddonName, groupName)
     end
 
-    -- masque not installed
     function ButtonThemer:Register(button, groupName, ...)
         local group = Masque:Group(AddonName, groupName)
 

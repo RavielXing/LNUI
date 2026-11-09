@@ -5,14 +5,12 @@ local settings = rematch.settings
 rematch.teamMenu = {}
 local tm = rematch.teamMenu
 
---[[ this is a place to hold common functions used across multiple team menus ]]
 
 rematch.events:Register(rematch.teamMenu,"PLAYER_LOGIN",function(self)
 
-    -- menu when you right-click a group in the team list
     local groupMenu = {
         {title=tm.GetGroupName},
-        {text=L["Create New Group"], func=function(groupID) tm:EditGroup() end}, -- EditGroup needs nil to create new group
+        {text=L["Create New Group"], func=function(groupID) tm:EditGroup() end}, 
         {text=L["Edit Group"], func=tm.EditGroup},
         {text=L["Move Group"], func=tm.MoveGroup},
         {text=L["Delete Group"], isDisabled=tm.IsUndeletable, disabledTooltip=L["This is a system group that cannot be deleted."], func=tm.DeleteGroup},
@@ -26,7 +24,6 @@ rematch.events:Register(rematch.teamMenu,"PLAYER_LOGIN",function(self)
     }
     rematch.menus:Register("GroupMenu",groupMenu)
 
-    -- menu when you right-click a team in the team list
     local teamMenu = {
         {title=tm.GetTeamName},
         {text=L["Unload Team"], hidden=tm.IsTeamNotLoaded, func=tm.UnloadTeam},
@@ -50,7 +47,6 @@ rematch.events:Register(rematch.teamMenu,"PLAYER_LOGIN",function(self)
     }
     rematch.menus:Register("ShareTeamMenu",shareTeamMenu)
 
-    -- menu for the Teams button at the top of the panel
     local teamsButtonMenu = {
         {text=L["Create New Group"], func=tm.EditGroup},
         {text=L["Team Herder"], func=tm.TeamHerder},
@@ -61,7 +57,6 @@ rematch.events:Register(rematch.teamMenu,"PLAYER_LOGIN",function(self)
     }
     rematch.menus:Register("TeamsButtonMenu",teamsButtonMenu)
 
-    -- menu from the right-click of the loadedTeamPanel TeamButton
     local loadedTeamMenu = {
         {title=tm.GetTeamName},
         {text=L["Unload Team"], func=tm.UnloadTeam},
@@ -75,16 +70,14 @@ rematch.events:Register(rematch.teamMenu,"PLAYER_LOGIN",function(self)
     }
     rematch.menus:Register("LoadedTeamMenu",loadedTeamMenu)
 
-    -- submenus have just title, subMenuFuncs fill them in
     rematch.menus:Register("TeamEditTargetMenu",{{title=L["Targets"]}})
     rematch.menus:Register("TeamLoadTargetMenu",{{title=L["Targets"]}})
 
-    -- dialog for editing a team group
     rematch.dialog:Register("EditGroup",{
         title = L["New Group"],
         accept = SAVE,
         cancel = CANCEL,
-        minHeight = 230, --314, -- 250
+        minHeight = 230, 
         layouts = {
             Default={"LayoutTabs","EditBox","ColorPicker","DropDown","CheckButton","Help"},
             Icon={"LayoutTabs","IconPicker"},
@@ -127,7 +120,6 @@ rematch.events:Register(rematch.teamMenu,"PLAYER_LOGIN",function(self)
                 self.Preferences:Set(group and group.preferences or {})
                 rematch.dialog.AcceptButton:Enable()
             end
-            -- these run every refresh (above is only on first run)
             local openLayout = rematch.dialog:GetOpenLayout()
             if openLayout=="Default" then
                 self.Help:SetText(format(L["Groups are categories you create for organizing your teams. Unlimited groups can be made but only %d can be shown as tabs."],C.MAX_TEAM_TABS))
@@ -159,7 +151,7 @@ rematch.events:Register(rematch.teamMenu,"PLAYER_LOGIN",function(self)
             end
             group.icon = self.IconPicker:GetIcon()
             if self.Preferences:IsAnyUsed() then
-                group.preferences = CopyTable(self.Preferences:Get()) -- preferences dialog returns a reused table; make a copy!
+                group.preferences = CopyTable(self.Preferences:Get()) 
             else
                 group.preferences = nil
             end
@@ -209,16 +201,15 @@ rematch.events:Register(rematch.teamMenu,"PLAYER_LOGIN",function(self)
             end
         end,
         acceptFunc = function(self,info,subject)
-            if self.CheckButton:GetChecked() then -- if 'Also delete teams in this group' checked
+            if self.CheckButton:GetChecked() then 
                 for teamID,team in rematch.savedTeams:AllTeams() do
                     if team.groupID==subject then
-                        rematch.savedTeams[teamID] = nil -- delete team
+                        rematch.savedTeams[teamID] = nil 
                     end
                 end
             end
-            -- the following delete will move teams to Ungrouped Teams (if any remain)
             rematch.savedGroups:Delete(subject)
-            rematch.savedGroups:Update() -- just in case anything weird happened
+            rematch.savedGroups:Update() 
             rematch.teamsPanel:Update()
         end
     })
@@ -235,7 +226,7 @@ rematch.events:Register(rematch.teamMenu,"PLAYER_LOGIN",function(self)
         acceptFunc = function(self,info,subject)
             for teamID,team in rematch.savedTeams:AllTeams() do
                 if team.groupID==subject then
-                    rematch.savedTeams[teamID] = nil -- delete team
+                    rematch.savedTeams[teamID] = nil 
                 end
             end
             rematch.savedGroups:Update()
@@ -250,7 +241,6 @@ rematch.events:Register(rematch.teamMenu,"PLAYER_LOGIN",function(self)
         cancel = NO,
         layout = {"Feedback","Team","CheckButton"},
         refreshFunc = function(self,info,subject,firstRun)
-            --self.Text:SetText("Are you sure you want to delete this team?")
             self.Feedback:Set("warning",format(L["%sAre you sure you want to %sdelete\124r this team? This cannot be undone."],C.HEX_GOLD,C.HEX_WHITE))
             self.CheckButton:SetChecked(false)
             self.CheckButton:SetText(L["Don't Ask When Deleting Teams"])
@@ -264,7 +254,6 @@ rematch.events:Register(rematch.teamMenu,"PLAYER_LOGIN",function(self)
         end
     })
 
-    -- subject is {teamID=teamID, isPlainText=true/false} where isPlainText is true to export in plain text (really)
     rematch.dialog:Register("ExportSingleTeam",{
         title = L["Export Team"],
         accept = OKAY,
@@ -287,7 +276,6 @@ rematch.events:Register(rematch.teamMenu,"PLAYER_LOGIN",function(self)
         end
     })
 
-    -- subject is a groupID to export a group and its teams, or nil to export all teams (backup)
     rematch.dialog:Register("ExportMultipleTeams",{
         title = L["Export Teams"],
         accept = OKAY,
@@ -312,7 +300,6 @@ rematch.events:Register(rematch.teamMenu,"PLAYER_LOGIN",function(self)
 
 end)
 
--- returns unformatted name of group
 function rematch.teamMenu:GetGroupName(groupID)
     local group = rematch.savedGroups[groupID]
     return group.name or L["New Group"]
@@ -323,22 +310,18 @@ function rematch.teamMenu:GetTeamName(teamID)
     return team.name or L["New Team"]
 end
 
--- summon EditGroup dialog
 function rematch.teamMenu:EditGroup(groupID)
     rematch.dialog:ShowDialog("EditGroup",groupID)
 end
 
--- returns true if group can't be deleted (favorites or ungrouped teams)
 function rematch.teamMenu:IsUndeletable(groupID)
     return groupID=="group:favorites" or groupID=="group:none"
 end
 
--- summon DeleteGroup dialog
 function rematch.teamMenu:DeleteGroup(groupID)
     rematch.dialog:ShowDialog("DeleteGroup",groupID)
 end
 
--- dummon DeleteTeam dialog
 function rematch.teamMenu:DeleteTeam(teamID)
     if not settings.DontConfirmDeleteTeams then
         rematch.dialog:ShowDialog("DeleteTeam",teamID)
@@ -347,33 +330,28 @@ function rematch.teamMenu:DeleteTeam(teamID)
     end
 end
 
--- returns "Show Tab" or group's tab is not shown; "Hide Tab" otherwise
 function rematch.teamMenu:HideShowGroupTabText(groupID)
     local group = rematch.savedGroups[groupID]
     return group.showTab and L["Hide Tab"] or L["Show Tab"]
 end
 
--- if Never Show Team Tabs enabled, then never show options to show or hide tabs too
 function rematch.teamMenu:IsHideShowGroupTabHidden(groupID)
     return settings.NeverTeamTabs
 end
 
--- returns true if max groups are tabs
 function rematch.teamMenu:IsHideShowGroupTabDisabled(groupID)
     local group = rematch.savedGroups[groupID]
     if group.showTab then
-        return false -- always make hiding the tab enabled
+        return false 
     else
-        return rematch.savedGroups:GetNumTeamTabs() >= C.MAX_TEAM_TABS -- disable if at team tab limit
+        return rematch.savedGroups:GetNumTeamTabs() >= C.MAX_TEAM_TABS 
     end
 end
 
--- tooltip to explain why Show Tab is disabled
 function rematch.teamMenu:HideShowGroupTabDisabledTooltip(groupID)
     return format(L["%s%d of %d\124r tabs are currently shown.\n\nBefore the tab for this group can be shown, another one needs to be hidden."],C.HEX_WHITE,rematch.savedGroups:GetNumTeamTabs(),C.MAX_TEAM_TABS)
 end
 
--- shows or hides team tab for the groupID
 function rematch.teamMenu:HideShowGroupTab(groupID)
     local group = rematch.savedGroups[groupID]
     if group.showTab then
@@ -441,10 +419,10 @@ function rematch.teamMenu:IsTeamNotLoaded(teamID)
 end
 
 function rematch.teamMenu:ExportTeam(teamID)
-    if rematch.menus:IsMenuOpen("LoadedTeamMenu") then -- if this is the export from the loadedTeamPanel Share -> Export
-        rematch.saveDialog:SidelineLoadouts(newTeam) -- then export pets actually loaded
+    if rematch.menus:IsMenuOpen("LoadedTeamMenu") then 
+        rematch.saveDialog:SidelineLoadouts(newTeam) 
         rematch.dialog:ShowDialog("ExportSingleTeam",{teamID="sideline", isPlainText=self.isPlainText})
-    else -- otherwise export teamID
+    else 
         rematch.dialog:ShowDialog("ExportSingleTeam",{teamID=teamID, isPlainText=self.isPlainText})
     end
 end
@@ -481,8 +459,8 @@ function rematch.teamMenu:TeamHerder()
             Herding = {"Text","GroupSelect","Help"}
         },
         refreshFunc = function(self,info,subject,firstRun)
-            self.GroupPicker:SetReturn("Herding",true) -- GroupPicker will return to "Herding" layout
-            self.GroupSelect:SetReturn("Default") -- GroupSelect will return to "Default" layout
+            self.GroupPicker:SetReturn("Herding",true) 
+            self.GroupSelect:SetReturn("Default") 
             self.GroupSelect:Fill(settings.LastSelectedGroup or "group:none")
             if rematch.dialog:GetOpenLayout()=="Default" then
                 self.Text:SetText(L["Pick a group to move teams to:"])
@@ -506,7 +484,6 @@ end
 
 function rematch.teamMenu:BuildTargetSubMenu(teamID,menu,func)
     local def = rematch.menus:GetDefinition(menu)
-    -- remove any existing targets
     for i=#def,2,-1 do
         tremove(def,i)
     end
@@ -514,7 +491,7 @@ function rematch.teamMenu:BuildTargetSubMenu(teamID,menu,func)
     if targets and #targets>0 then
         for _,npcID in ipairs(targets) do
             local name = rematch.utils:GetFormattedTargetName(npcID)
-            if name==C.CACHE_RETRIEVING then -- name is not cached, need to rebuild this in a bit
+            if name==C.CACHE_RETRIEVING then 
 
             end
             tinsert(def,{text=name,npcID=npcID,func=func})
@@ -526,7 +503,6 @@ function rematch.teamMenu:BuildTargetSubMenu(teamID,menu,func)
     rematch.menus:Register(menu,def)
 end
 
--- called just before the Edit Targets submenu is shown to rebuild menu for team's targets
 function rematch.teamMenu:BuildEditTargetSubMenu(teamID)
     rematch.teamMenu:BuildTargetSubMenu(teamID,"TeamEditTargetMenu",tm.EditTeamTarget)
 end
@@ -541,14 +517,12 @@ end
 
 function rematch.teamMenu:LoadTeamTarget(teamID,targetID)
     rematch.layout:SummonView("teams")
-    -- if in single panel mode, expand so the loaded team shows
     if rematch.layout:GetMode()==1 then
         rematch.layout:ChangeMode(2)
     end
     rematch.loadedTargetPanel:SetTarget(targetID or self.npcID,true)
 end
 
--- click of the Load Target menu option will load the first target (this menu option opens a submenu of targets)
 function rematch.teamMenu:LoadSavedTarget(teamID)
     local targets = rematch.savedTeams[teamID] and rematch.savedTeams[teamID].targets
     if #targets>0 then

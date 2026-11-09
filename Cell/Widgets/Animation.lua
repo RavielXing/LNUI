@@ -2,18 +2,11 @@ local addonName, Cell = ...
 local L = Cell.L
 local F = Cell.funcs
 local P = Cell.pixelPerfectFuncs
----@class CellAnimations
 local A = Cell.animations
 
------------------------------------------
--- forked from ElvUI
------------------------------------------
 local FADEFRAMES, FADEMANAGER = {}, CreateFrame('FRAME')
 FADEMANAGER.interval = 0.025
 
------------------------------------------
--- fade manager onupdate
------------------------------------------
 local function Fading(_, elapsed)
     FADEMANAGER.timer = (FADEMANAGER.timer or 0) + elapsed
 
@@ -23,7 +16,7 @@ local function Fading(_, elapsed)
         for frame, info in next, FADEFRAMES do
             if frame:IsVisible() then
                 info.fadeTimer = (info.fadeTimer or 0) + (elapsed + FADEMANAGER.interval)
-            else -- faster for hidden frames
+            else 
                 info.fadeTimer = info.timeToFade + 1
             end
 
@@ -35,7 +28,6 @@ local function Fading(_, elapsed)
                 end
             else
                 frame:SetAlpha(info.endAlpha)
-                -- NOTE: remove from FADEFRAMES
                 if frame and FADEFRAMES[frame] then
                     if frame.fade then
                         frame.fade.fadeTimer = nil
@@ -46,15 +38,11 @@ local function Fading(_, elapsed)
         end
 
         if not next(FADEFRAMES) then
-            -- print("FINISHED FADING!")
             FADEMANAGER:SetScript('OnUpdate', nil)
         end
     end
 end
 
------------------------------------------
--- fade
------------------------------------------
 local function FrameFade(frame, info)
     frame:SetAlpha(info.startAlpha)
 
@@ -70,11 +58,6 @@ local function FrameFade(frame, info)
     end
 end
 
--- fix from MiliUI: the start alpha is GetAlpha() at every call site, and in 12.1 it can be
--- secret (SetAlphaFromBoolean, the health-fade curve). A plain SetAlpha afterwards does NOT make
--- GetAlpha readable again -- the aspect sticks until SetToDefaults, which a secure unit button
--- can't take -- so callers can't snap-then-read. No readable start = nothing to animate from:
--- land on the end value, and drop any running fade so it stops writing over it.
 local function SnapIfSecretStart(frame, startAlpha, endAlpha)
     if F.IsValueNonSecret(startAlpha) then return false end
     FADEFRAMES[frame] = nil
@@ -117,7 +100,6 @@ function A.FrameFadeOut(frame, timeToFade, startAlpha, endAlpha)
     FrameFade(frame, frame.fade)
 end
 
--- fix from MiliUI: drop a running fade so it stops writing alpha (the caller sets it itself).
 function A.FrameFadeStop(frame)
     if FADEFRAMES[frame] then
         FADEFRAMES[frame] = nil
@@ -125,9 +107,6 @@ function A.FrameFadeStop(frame)
     end
 end
 
------------------------------------------
--- fade in/out on mouseover/mouseout
------------------------------------------
 function A.ApplyFadeInOutToParent(parent, condition, ...)
     for _, f in pairs({...}) do
         f:SetHitRectInsets(-2, -2, -2, -2)
@@ -146,9 +125,6 @@ function A.ApplyFadeInOutToParent(parent, condition, ...)
     end
 end
 
------------------------------------------
--- add fade in/out
------------------------------------------
 function A.CreateFadeIn(frame, fromAlpha, toAlpha, duration, delay, onFinished)
     local fadeIn = frame:CreateAnimationGroup()
     frame.fadeIn = fadeIn
@@ -202,9 +178,6 @@ function A.CreateFadeOut(frame, fromAlpha, toAlpha, duration, delay, onFinished)
     end
 end
 
------------------------------------------
--- apply fade in/out to menu
------------------------------------------
 function A.ApplyFadeInOutToMenu(anchorFrame, hoverFrame)
     local fadingIn, fadedIn, fadingOut, fadedOut
     anchorFrame.fadeIn = anchorFrame:CreateAnimationGroup()
@@ -266,9 +239,6 @@ function A.ApplyFadeInOutToMenu(anchorFrame, hoverFrame)
     end)
 end
 
------------------------------------------
--- blink
------------------------------------------
 function A.CreateBlinkAnimation(region, duration, enableShowHideHook)
     local blink = region:CreateAnimationGroup()
     region.blink = blink

@@ -3,7 +3,6 @@ local UI = MDT.UI
 local Theme, Fonts = UI.Theme, UI.Fonts
 
 local LABEL_HEIGHT = 14
--- MethodInternal's slider: a bordered track with a tall, thin thumb and no fill.
 local TRACK_HEIGHT = 10
 local THUMB_WIDTH, THUMB_HEIGHT = 6, 14
 local NATURAL_WIDTH = 160
@@ -28,8 +27,6 @@ local function repaint(self)
   self.kitValueText:SetText(formatValue(self, self.kitProps.value or 0))
 end
 
--- The client stores slider values as single floats (a 0.1 step reads back as 1.2000000476837), so values snap to the
--- step and round to its decimals before anyone sees them.
 local function snap(self, value)
   local step, min = self.kitProps.step, self.kitProps.min
   if not step or step <= 0 then return value end
@@ -61,16 +58,6 @@ local function arrange(self)
   self:InvalidateLayout()
 end
 
----@class MDT.UI.SliderSpec : MDT.UI.CommonSpec
----@field label string?
----@field min number
----@field max number
----@field step number?
----@field value number?
----@field format (string|fun(value: number): string)?
----@field disabled boolean?
----@field onChange fun(value: number, self: MDT.UI.Control)? while dragging
----@field onCommit fun(value: number, self: MDT.UI.Control)? on mouse up
 UI.Define({
   name = "Slider", frameType = "Frame", mixins = { Methods },
   props = {
@@ -96,7 +83,6 @@ UI.Define({
     self.kitValueText:SetHeight(LABEL_HEIGHT)
     self.kitValueText:SetJustifyH("RIGHT")
 
-    -- The slider frame is the track: the thumb is one of its textures, so a separate track frame would cover it.
     self.kitSlider = CreateFrame("Slider", nil, self)
     self.kitSlider:SetOrientation("HORIZONTAL")
     self.kitSlider:SetPoint("BOTTOMLEFT", self, "BOTTOMLEFT", 0, (THUMB_HEIGHT - TRACK_HEIGHT) / 2)

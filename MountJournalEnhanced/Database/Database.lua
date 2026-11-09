@@ -19,1594 +19,1389 @@ end
 
 ADDON.DB.Source = {
     ["Drop"] = {
-        -- sourceType = 1
-        -- generated drop chances and locations are within sources.db.lua
 
-        -- Wrath of the Lich King
-        [61294] = true, -- Green Proto-Drake - Mysterious Egg
+        [61294] = true, 
 
-        -- Mists of Pandaria
-        [132036] = true, -- Thundering Ruby Cloud Serpent - 10x Skyshard
-        [138641] = true, -- Red Primal Raptor - Primal Egg
-        [138642] = true, -- Black Primal Raptor - Primal Egg
-        [138643] = true, -- Green Primal Raptor - Primal Egg
+        [132036] = true, 
+        [138641] = true, 
+        [138642] = true, 
+        [138643] = true, 
 
-        -- Warlords of Draenor
-        [171619] = true, -- Tundra Icehoof - Vengeance, Deathtalon, Terrorfist, Doomroller
-        [171630] = true, -- Armored Razorback - Vengeance, Deathtalon, Terrorfist, Doomroller
-        [171837] = true, -- Warsong Direfang - Vengeance, Deathtalon, Terrorfist, Doomroller
-        [179478] = true, -- Voidtalon of the Dark Star- Edge of Reality
+        [171619] = true, 
+        [171630] = true, 
+        [171837] = true, 
+        [179478] = true, 
 
-        -- Legion
-        [223018] = true, -- Fathom Dweller - World Boss, Kosumoth the Hungering
-        [235764] = true, -- Darkspore Mana Ray
-        [243025] = true, -- Riddler's Mind-Worm
-        [243652] = true, -- Vile Fiend
-        [247402] = true, -- Lucid Nightmare
-        [253058] = true, -- Maddened Chaosrunner
-        [253106] = true, -- Vibrant Mana Ray
-        [253107] = true, -- Lambent Mana Ray
-        [253108] = true, -- Felglow Mana Ray
-        [253109] = true, -- Scintillating Mana Ray
-        [253660] = true, -- Biletooth Gnasher
-        [253661] = true, -- Crimson Slavermaw
-        [253662] = true, -- Acid Belcher
+        [223018] = true, 
+        [235764] = true, 
+        [243025] = true, 
+        [243652] = true, 
+        [247402] = true, 
+        [253058] = true, 
+        [253106] = true, 
+        [253107] = true, 
+        [253108] = true, 
+        [253109] = true, 
+        [253660] = true, 
+        [253661] = true, 
+        [253662] = true, 
 
-        -- Battle for Azeroth
-        [261395] = true, -- The Hivemind - hidden mount
-        [288499] = true, -- Frightened Kodo - Darkshore Warfront
-        [300150] = true, -- Fabious - Nazjatar
-        [315014] = true, -- Ivory Cloud Serpent - Vale of Eternal Blossoms
-        [315427] = true, -- Rajani Warserpent (actually just the scale drops from rare) - Vale of Eternal Blossoms
-        [316493] = true, -- Elusive Quickhoof - Vol'dun
+        [261395] = true, 
+        [288499] = true, 
+        [300150] = true, 
+        [315014] = true, 
+        [315427] = true, 
+        [316493] = true, 
 
-        -- Shadowlands
-        [215545] = true, -- Mastercraft Gravewing - Korthia - venthyr drop: Gravewing Crystal
-        [312765] = true, -- Sundancer - Bastion - Sundancer
-        [332252] = true, -- Shimmermist Runner - Ardenweald - Treasure
-        [334352] = true, -- Wildseed Cradle - Ardenweald - Treasure
-        [334433] = true, -- Silverwind Larion - Bastion - Treasure
-        [336038] = true, -- Callow Flayedwing - Random Egg drop in Maldraxxus
-        [342335] = true, -- Ascended Skymane - Bastion - Kyrian drop
-        [344574] = true, -- Bulbous Necroray - Necroray Egg
-        [344575] = true, -- Pestilent Necroray - Necroray Egg
-        [344576] = true, -- Infested Necroray - Necroray Egg
-        [347250] = true, -- Lord of the Corpseflies - Korthia - necrolord drop: Fleshwing
-        [353859] = true, -- Summer Wilderling - Korthia - Escaped Wilderling
-        [353877] = true, -- Foresworn Aquilon - Korthia - Wild Worldcracker
-        [354354] = true, -- Hand of Nilganihmaht - The Maw - secret/treasure hunt
-        [368105] = true, -- Colossal Plaguespew Mawrat - Rhuv, Gorger of Ruin - Zereth Mortis
-        [368128] = true, -- Colossal Wraithbound Mawrat - Zereth Mortis - treasure
+        [215545] = true, 
+        [312765] = true, 
+        [332252] = true, 
+        [334352] = true, 
+        [334433] = true, 
+        [336038] = true, 
+        [342335] = true, 
+        [344574] = true, 
+        [344575] = true, 
+        [344576] = true, 
+        [347250] = true, 
+        [353859] = true, 
+        [353877] = true, 
+        [354354] = true, 
+        [368105] = true, 
+        [368128] = true, 
 
-        -- Dragonflight
-        [350219] = true, -- Magmashell
-        [374138] = true, -- Seething Slug
-        [374157] = true, -- Gooey Snailemental
-        [374194] = true, -- Mossy Mammoth
-        [374196] = true, -- Plainswalker Bearer
-        [374278] = true, -- Renewed Magmammoth
-        [385266] = true, -- Zenet Hatchling - Ohn'ahran Plains - Zenet Egg
-        [408651] = true, -- Cataloged Shalewing
-        [424476] = true, -- Winter Night Dreamsaber
+        [350219] = true, 
+        [374138] = true, 
+        [374157] = true, 
+        [374194] = true, 
+        [374196] = true, 
+        [374278] = true, 
+        [385266] = true, 
+        [408651] = true, 
+        [424476] = true, 
 
-        -- War Within
-        [448979] = true, -- Dauntless Imperial Lynx
-        [466020] = true, -- Personalized Goblin S.C.R.A.Per
-        [466021] = true, -- Violet Goblin Shredder
-        [466026] = true, -- Salvaged Goblin Gazillionaire's Flying Machine
-        [471562] = true, -- Thrayir, Eyes of the Siren (secret hunt)
-        [1228865] = true, -- Void-Scarred Lynx -- Daily Incursions in Hallowfall
-        [1233561] = true, -- Curious Slateback
-        [1240632] = true, -- Pearlesent Krolusk
-        [1241070] = true, -- Translocated Gorger
-        [1241076] = true, -- Sthaarb's Last Lunch
+        [448979] = true, 
+        [466020] = true, 
+        [466021] = true, 
+        [466026] = true, 
+        [471562] = true, 
+        [1228865] = true, 
+        [1233561] = true, 
+        [1240632] = true, 
+        [1241070] = true, 
+        [1241076] = true, 
         
-        -- Midnight
-        [1243597] = true, -- Rootstalker Grimlynx
-        [1253938] = true, -- Ruddy Sporeglider -- Treasure
-        [1260354] = true, -- Untainted Grove Crawler -- Treasure
-        [1260356] = true, -- Echo of Aln'sharan
-        [1261332] = true, -- Duskbrute Harrower
-        [1261360] = true, -- Ancestral War Bear -- Treasure
-        [1261576] = true, -- Hexed Vilefeather Eagle -- Treasure
-        [1261334] = true, -- Contained Stormarion Defender
-        [1261583] = true, -- Insatiable Shredclaw -- Treasure
-        [1261362] = true, -- Witherbark Warbear Mother
-        [1268919] = true, -- Delver's Arcane Golem -- Treasure
-        [1286606] = true, -- Void-Corrupted Hex Eagle
-        [1287359] = true, -- Void-Corrupted Lynx
-        [1287357] = true, -- Void-Touched Snapdragon
-        [1297407] = true, -- Hexflame Reaver -- Ral'kala
-        [1299961] = true, -- Topaz Skyfang -- Rares
-        [1300779] = true, -- Ruby Writhe -- Rares
+        [1243597] = true, 
+        [1253938] = true, 
+        [1260354] = true, 
+        [1260356] = true, 
+        [1261332] = true, 
+        [1261360] = true, 
+        [1261576] = true, 
+        [1261334] = true, 
+        [1261583] = true, 
+        [1261362] = true, 
+        [1268919] = true, 
+        [1286606] = true, 
+        [1287359] = true, 
+        [1287357] = true, 
+        [1297407] = true, 
+        [1299961] = true, 
+        [1300779] = true, 
 
     },
 
     ["Quest"] = {
-        -- sourceType = 2
-        ------------------------------
-        -- Alliance & Horde ----------
-        ------------------------------
 
-        [54753] = true, -- White Polar Bear - Quest from Gretta the Arbiter, needs reputation to be able to accept the quest
-        [73313] = true, -- Crimson Deathcharger - Mograine's Reunion
-        [75207] = true, -- Abyssal Seahorse - The Abyssal Ride
-        [127154] = true, -- Onyx Cloud Serpent - Quest Surprise Attack!, needs reputation to be able to accept the quest
-        [138640] = true, -- Bone-White Primal Raptor - A Mountain of Giant Dinosaur Bones
-        [171850] = true, -- Llothien Prowler - Volpin the Elusive
-        [213158] = true, -- Predatory Bloodgazer - Bloodgazer Reunion
-        [213163] = true, -- Snowfeather Hunter - Snowfeather Reunion
-        [213164] = true, -- Brilliant Direbeak - Direbeak Reunion
-        [213165] = true, -- Viridian Sharptalon - Sharptalon Reunion
-        [215159] = true, -- Long-Forgotten Hippogryph - Ephemeral Crystal x5
-        [230987] = true, -- Arcanist's Manasaber - Fate of the Nightborne
-        [299159] = true, -- Scrapforged Mechaspider - Drive It Away Today
-        [312754] = true, -- Battle Gargon Vrednic - venthyr campaign quest
-        [312759] = true, -- Dreamlight Runestag - night fae campaign quest
-        [312761] = true, -- Enchanted Dreamlight Runestag - night fae campaign quest
-        [316339] = true, -- Shadowbarb Drone - Uldum
-        [316802] = true, -- Springfur Alpaca - Uldum
-        [332455] = true, -- War-Bred Tauralus - necrolord campaign quest
-        [332462] = true, -- Armored War-Bred Tauralus - necrolord covenant quest
-        [332904] = true, -- Harvester's Dredwing - Venthyr Assault
-        [332932] = true, -- Crypt Gargon - venthyr campaign quest
-        [333027] = true, -- Loyal Gorger - Revendreth
-        [334391] = true, -- Phalynx of Courage - kyrian campaign quest
-        [334406] = true, -- Eternal Phalynx of Courage - kyrian campaign quest
-        [339588] = true, -- Sinrunner Blanchy - treasure quest chain
-        [344577] = true, -- Bound Shadehound (secret)
-        [352441] = true, -- Wild Hunt Legsplitter - Night Fae Assault
-        [352742] = true, -- Undying Darkhound - Necrolord Assault
-        [354358] = true, -- Darkmaul - Korthia - Darkmaul treasure quest
-        [354361] = true, -- Dusklight Razorwing - Korthia - random eggs
-        [354362] = true, -- Maelie the Wanderer - Korthia - treasure quest chain
-        [360954] = true, -- Highland Drake
-        [363701] = true, -- Patient Bufonid - Zereth Mortis - treasure quest chain
-        [368893] = true, -- Winding Slitherdrake
-        [368896] = true, -- Renewed Proto-Drake
-        [368899] = true, -- Windborne Velocidrake
-        [368901] = true, -- Cliffside Wylderdrake
-        [374247] = true, -- Lizi, Thunderspine Tramper
-        [376873] = true, -- Otto
-        [385738] = true, -- Temperamental Skyclaw
-        [395644] = true, -- Divine Kiss of Ohn'ahra
-        [407555] = true, -- Tarecgosa's Visage
-        [408313] = true, -- Big Slick in the City
-        [413409] = true, -- Highland Drake
-        [413825] = true, -- Scarlet Pterrordax
-        [413827] = true, -- Harbor Gryphon
-        [417548] = true, -- Renewed Proto-Drake
-        [417552] = true, -- Windborne Velocidrake
-        [417554] = true, -- Cliffside Wylderdrake
-        [417556] = true, -- Winding Slitherdrake
-        [412088] = true, -- Grotto Netherwing Drake
-        [425338] = true, -- Flourishing Whimsydrake
-        [427041] = true, -- Ochre Dreamtalon
-        [430225] = true, -- Gilnean Prowler
-        [446052] = true, -- Delver's Dirigible
-        [451489] = true, -- Siesbarg
-        [466027] = true, -- Darkfuse Spy-Eye -- WQ
-        [466133] = true, -- Delver's Gob-Trotter -- I Want My Hat Back
-        [474086] = true, -- Prismatic Snapdragon
-        [1221132] = true, -- Resplendent K'arroc
-        [1224048] = true, -- Delver's Mana-Skimmer
-        [1233559] = true, -- Blue Barry
-        [1242272] = true, -- Royal Voidwing
-        [353264] = true, -- Xy Trustee's Gearglider
-        [1233516] = true, -- K'arroc Swiftwing
-        [1261293] = true, -- Peridot Dragonhawk
-        [1261391] = true, -- Relinquished Scarlet Charger
-        [1265785] = true, -- Emerald Hawkstrider
-        [1243582] = true, -- Dusk Grimlynx
-        [1292668] = true, -- Spirit of Tok'jara
+        [54753] = true, 
+        [73313] = true, 
+        [75207] = true, 
+        [127154] = true, 
+        [138640] = true, 
+        [171850] = true, 
+        [213158] = true, 
+        [213163] = true, 
+        [213164] = true, 
+        [213165] = true, 
+        [215159] = true, 
+        [230987] = true, 
+        [299159] = true, 
+        [312754] = true, 
+        [312759] = true, 
+        [312761] = true, 
+        [316339] = true, 
+        [316802] = true, 
+        [332455] = true, 
+        [332462] = true, 
+        [332904] = true, 
+        [332932] = true, 
+        [333027] = true, 
+        [334391] = true, 
+        [334406] = true, 
+        [339588] = true, 
+        [344577] = true, 
+        [352441] = true, 
+        [352742] = true, 
+        [354358] = true, 
+        [354361] = true, 
+        [354362] = true, 
+        [360954] = true, 
+        [363701] = true, 
+        [368893] = true, 
+        [368896] = true, 
+        [368899] = true, 
+        [368901] = true, 
+        [374247] = true, 
+        [376873] = true, 
+        [385738] = true, 
+        [395644] = true, 
+        [407555] = true, 
+        [408313] = true, 
+        [413409] = true, 
+        [413825] = true, 
+        [413827] = true, 
+        [417548] = true, 
+        [417552] = true, 
+        [417554] = true, 
+        [417556] = true, 
+        [412088] = true, 
+        [425338] = true, 
+        [427041] = true, 
+        [430225] = true, 
+        [446052] = true, 
+        [451489] = true, 
+        [466027] = true, 
+        [466133] = true, 
+        [474086] = true, 
+        [1221132] = true, 
+        [1224048] = true, 
+        [1233559] = true, 
+        [1242272] = true, 
+        [353264] = true, 
+        [1233516] = true, 
+        [1261293] = true, 
+        [1261391] = true, 
+        [1265785] = true, 
+        [1243582] = true, 
+        [1292668] = true, 
 
-        ------------------------------
-        -- Alliance ------------------
-        ------------------------------
 
-        [136163] = true, -- Grand Gryphon - Operation: Shieldwall; The Silence
-        [259741] = true, -- Honeyback Harvester - Leaving the Hive: Harvester
-        [300147] = true, -- Deepcoral Snapdragon - Wild Tame
-        [369666] = true, -- Grimhowl - Good Fiery Boy
+        [136163] = true, 
+        [259741] = true, 
+        [300147] = true, 
+        [369666] = true, 
 
-        ------------------------------
-        -- Horde ---------------------
-        ------------------------------
 
-        [136164] = true, -- Grand Wyvern - Dominance Offensive; Breath of Darkest Shadow
-        [267270] = true, -- Kua'fon - Down, But Not Out
-        [297560] = true, -- Child of Torcali - Wander Not Alone
-        [300146] = true, -- Snapdragon Kelpstalker - Good Girl
-        [370620] = true, -- Elusive Emerald Hawkstrider - Blood Knight
+        [136164] = true, 
+        [267270] = true, 
+        [297560] = true, 
+        [300146] = true, 
+        [370620] = true, 
     },
 
     ["Vendor"] = {
-        -- sourceType = 3
-        ------------------------------
-        -- Alliance & Horde ----------
-        ------------------------------
 
-        [122708] = true, -- Grand Expedition Yak
-        [127216] = true, -- Grey Riding Yak
-        [127220] = true, -- Blonde Riding Yak
-        [171616] = true, -- Witherhide Cliffstomper
-        [171628] = true, -- Rocktusk Battleboar - Trader Araanda, Trader Darakk
-        [171825] = true, -- Mosshide Riverwallow
-        [213115] = true, -- Bloodfang Widow - The Mad Merchant
-        [214791] = true, -- Brinedeep Bottom-Feeder - Conjurer Margoss
-        [227956] = true, -- Arcadian War Turtle - Xur'ios
-        [259740] = true, -- Green Marsh Hopper
-        [266925] = true, -- Siltwing Albatross - Island expedition
-        [279474] = true, -- Palehide Direhorn
-        [288506] = true, -- Sandy Nightsaber
-        [288587] = true, -- Blue Marsh Hopper
-        [288589] = true, -- Yellow Marsh Hopper
-        [288711] = true, -- Saltwater Seahorse - Island expedition
-        [294143] = true, -- X-995 Mechanocat
-        [300151] = true, -- Inkscale Deepseeker
-        [300153] = true, -- Crimson Tidestallion
-        [316340] = true, -- Wicked Swarmer
-        [318051] = true, -- Silky Shimmermoth - Ardenweald
-        [332243] = true, -- Shadeleaf Runestag - night fae renown vendor
-        [332245] = true, -- Winterborn Runestag - night fae feature vendor
-        [332246] = true, -- Enchanted Shadeleaf Runestag - night fae renown vendor
-        [332248] = true, -- Enchanted Winterborn Runestag - night fae feature vendor
-        [332456] = true, -- Plaguerot Tauralus - necrolord renown vendor
-        [332464] = true, -- Armored Plaguerot Tauralus - necrolord renown vendor
-        [332927] = true, -- Sinfall Gargon - venthyr renown vendor
-        [333021] = true, -- Gravestone Battle Armor - venthyr renown vendor
-        [334386] = true, -- Phalynx of Humility - kyrian renown vendor
-        [334398] = true, -- Phalynx of Purity - kyrian renown vendor
-        [334403] = true, -- Eternal Phalynx of Purity - kyrian renown vendor
-        [334408] = true, -- Eternal Phalynx of Loyalty - kyrian feature vendor
-        [334409] = true, -- Eternal Phalynx of Humility - kyrian feature vendor
-        [340503] = true, -- Umbral Scythehorn - night fae feature vendor
-        [342667] = true, -- Vibrant Flutterwing - night fae feature vendor
-        [349935] = true, -- Noble Bruffalon
-        [352926] = true, -- Skyskin Hornstrider - Brendormi
-        [359409] = true, -- Iskaara Trader's Ottuk - Tattukiaka
-        [371176] = true, -- Subterranean Magmammoth
-        [373859] = true, -- Loyal Magmammoth - Yries Lightfingers
-        [374098] = true, -- Stormhide Salamanther
-        [374162] = true, -- Scrappy Worldsnail - Dealer Vexil
-        [374204] = true, -- Explorer's Stonehide Packbeast - Azerothian Archivists
-        [376875] = true, -- Brown Scouting Ottuk - Tatto
-        [376879] = true, -- Ivory Trader's Ottuk - Tattukiaka
-        [376880] = true, -- Yellow Scouting Ottuk - Tatto
-        [376910] = true, -- Brown War Ottuk - Tatto
-        [376913] = true, -- Yellow War Ottuk - Tatto
-        [384963] = true, -- Guardian Vorquin - dracthyr vendor
-        [385115] = true, -- Swift Armored Vorquin - dracthyr vendor
-        [385131] = true, -- Armored Vorquin Leystrider - dracthyr vendor
-        [385134] = true, -- Majestic Armored Vorquin - dracthyr vendor
-        [385262] = true, -- Duskwing Ohuna
-        [394216] = true, -- Crimson Vorquin - dracthyr vendor
-        [394218] = true, -- Sapphire Vorquin - dracthyr vendor
-        [394219] = true, -- Bronze Vorquin - dracthyr vendor
-        [394220] = true, -- Obsidian Vorquin - dracthyr vendor
-        [408627] = true, -- Igneous Shalewing
-        [408653] = true, -- Boulder Hauler
-        [408655] = true, -- Morsel Sniffer
-        [414316] = true, -- White War Wolf - Time Rift vendor
-        [414323] = true, -- Ravenous Black Gryphon - Time Rift vendor
-        [414324] = true, -- Gold-Toed Albatross - Time Rift vendor
-        [414326] = true, -- Felstorm Dragon - Time Rift vendor
-        [414327] = true, -- Sulfur Hound - Time Rift vendor
-        [414328] = true, -- Perfected Juggernaut - Time Rift vendor
-        [414334] = true, -- Scourgebound Vanquisher - Time Rift vendor
-        [423871] = true, -- Blossoming Dreamstag - Emerald Dream vendor
-        [423873] = true, -- Suntouched Dreamstag - Emerald Dream Renown vendor
-        [423877] = true, -- Rekindled Dreamstag - Emerald Dream vendor
-        [423891] = true, -- Lunar Dreamstag - Emerald Dream Renown vendor
-        [424479] = true, -- Evening Sun Dreamsaber - Emerald Dream vendor
-        [424482] = true, -- Mourning Flourish Dreamsaber - Emerald Dream vendor
-        [426955] = true, -- Springtide Dreamtalon - Emerald Dream vendor
-        [427043] = true, -- Snowfluff Dreamtalon - Emerald Dream vendor
-        [427222] = true, -- Delugen - Emerald Dream vendor
-        [427224] = true, -- Talont - Emerald Dream vendor
-        [427226] = true, -- Stargrazer - Emerald Dream vendor
-        [427546] = true, -- Mammyth - Emerald Dream vendor
-        [427549] = true, -- Imagiwing - Emerald Dream vendor
-        [427724] = true, -- Salatrancer - Emerald Dream vendor
-        [428060] = true, -- Golden Regal Scarab
+        [122708] = true, 
+        [127216] = true, 
+        [127220] = true, 
+        [171616] = true, 
+        [171628] = true, 
+        [171825] = true, 
+        [213115] = true, 
+        [214791] = true, 
+        [227956] = true, 
+        [259740] = true, 
+        [266925] = true, 
+        [279474] = true, 
+        [288506] = true, 
+        [288587] = true, 
+        [288589] = true, 
+        [288711] = true, 
+        [294143] = true, 
+        [300151] = true, 
+        [300153] = true, 
+        [316340] = true, 
+        [318051] = true, 
+        [332243] = true, 
+        [332245] = true, 
+        [332246] = true, 
+        [332248] = true, 
+        [332456] = true, 
+        [332464] = true, 
+        [332927] = true, 
+        [333021] = true, 
+        [334386] = true, 
+        [334398] = true, 
+        [334403] = true, 
+        [334408] = true, 
+        [334409] = true, 
+        [340503] = true, 
+        [342667] = true, 
+        [349935] = true, 
+        [352926] = true, 
+        [359409] = true, 
+        [371176] = true, 
+        [373859] = true, 
+        [374098] = true, 
+        [374162] = true, 
+        [374204] = true, 
+        [376875] = true, 
+        [376879] = true, 
+        [376880] = true, 
+        [376910] = true, 
+        [376913] = true, 
+        [384963] = true, 
+        [385115] = true, 
+        [385131] = true, 
+        [385134] = true, 
+        [385262] = true, 
+        [394216] = true, 
+        [394218] = true, 
+        [394219] = true, 
+        [394220] = true, 
+        [408627] = true, 
+        [408653] = true, 
+        [408655] = true, 
+        [414316] = true, 
+        [414323] = true, 
+        [414324] = true, 
+        [414326] = true, 
+        [414327] = true, 
+        [414328] = true, 
+        [414334] = true, 
+        [423871] = true, 
+        [423873] = true, 
+        [423877] = true, 
+        [423891] = true, 
+        [424479] = true, 
+        [424482] = true, 
+        [426955] = true, 
+        [427043] = true, 
+        [427222] = true, 
+        [427224] = true, 
+        [427226] = true, 
+        [427546] = true, 
+        [427549] = true, 
+        [427724] = true, 
+        [428060] = true, 
 
-        -- War Within
-        [447057] = true, -- Smoldering Cinderbee
-        [447151] = true, -- Soaring Meaderbee
-        [447176] = true, -- Cyan Glowmite
-        [447185] = true, -- Aquamarine Swarmite
-        [447957] = true, -- Ferocious Jawcrawler
-        [448680] = true, -- Widow's Undercrawler
-        [448685] = true, -- Heritage Undercrawler
-        [448689] = true, -- Royal Court Undercrawler
-        [448939] = true, -- Shackled Shadow
-        [448978] = true, -- Vermillion Imperial Lynx
-        [449269] = true, -- Crimson Mudnose
-        [449418] = true, -- Shale Ramolith
-        [465999] = true, -- Crimson Armored Growler -- renown
-        [466000] = true, -- Darkfuse Chompactor -- Gallagio Rewards Club 17
-        [466002] = true, -- Violet Armored Growler -- renown
-        [466011] = true, -- Furious Flarendo -- Gallagio Rewards Club 20
-        [466012] = true, -- Thunderdrum Misfire -- Gallagio Rewards Club 8
-        [466013] = true, -- Ocher Delivery Rocket -- renown
-        [466016] = true, -- The Topskimmer Special -- renown
-        [466017] = true, -- Innovation Investigator -- Mechanica vendor
-        [466018] = true, -- Darkfuse Demolisher -- ?
-        [466019] = true, -- Blackwater Shredder Deluxe Mk 2 -- renown
-        [466023] = true, -- Asset Advocator -- Mechanica vendor
-        [466025] = true, -- Margin Manipulator -- Mechanica vendor
-        [466028] = true, -- Mean Green Flying Machine -- renown
-        [473137] = true, -- Soweezi's Vintage Waveshredder
-        [1218316] = true, -- Corruption of the Aspects
-        [1226421] = true, -- Radiant Imperial Lynx -- renown
-        [1233518] = true, -- Lavender K'arroc
-        [1233547] = true, -- Acidic Void Creeper
+        [447057] = true, 
+        [447151] = true, 
+        [447176] = true, 
+        [447185] = true, 
+        [447957] = true, 
+        [448680] = true, 
+        [448685] = true, 
+        [448689] = true, 
+        [448939] = true, 
+        [448978] = true, 
+        [449269] = true, 
+        [449418] = true, 
+        [465999] = true, 
+        [466000] = true, 
+        [466002] = true, 
+        [466011] = true, 
+        [466012] = true, 
+        [466013] = true, 
+        [466016] = true, 
+        [466017] = true, 
+        [466018] = true, 
+        [466019] = true, 
+        [466023] = true, 
+        [466025] = true, 
+        [466028] = true, 
+        [473137] = true, 
+        [1218316] = true, 
+        [1226421] = true, 
+        [1233518] = true, 
+        [1233547] = true, 
 
-        -- Midnight
-        [447173] = true, -- Elder Glowmite
-        [451487] = true, -- Retrained Skyrazor
-        [1243593] = true, -- Fierce Grimlynx
-        [1251433] = true, -- Amani Sunfeather
-        [1251630] = true, -- Amani Windcaller
-        [1253929] = true, -- Cerulean Sporeglider
-        [1261291] = true, -- Fiery Dragonhawk
-        [1261322] = true, -- Crimson Silvermoon Hawkstrider
-        [1261336] = true, -- Preyseeker's Hubris
-        [1261337] = true, -- Preyseeker's Wrath
-        [1261348] = true, -- Blessed Amani Burrower
-        [1261357] = true, -- Amani Blessed Bear
-        [1261579] = true, -- Ravenous Shredclaw - Voidstorm Renown
-        [1261584] = true, -- Prowling Shredclaw
-        [1261585] = true, -- Frenzied Shredclaw
-        [1268924] = true, -- Silvermoon's Arcane Defender
-        [1268926] = true, -- Elven Arcane Guardian
-        [1270675] = true, -- Vivid Chloroceros
-        [1271698] = true, -- Unbound Manawyrm
-        [1282936] = true, -- Void-Corrupted Hawkstrider
-        [1294648] = true, -- Voidmancer's Starcarver - Val Renown
-        [1294663] = true, -- Netherforged Nullframe - Naigtal Renown
-        [1297427] = true, -- Tortured Gorger - Val & Naigtal Renown
-        [1217235] = true, -- Chrimson Shreddertank - Lindormi
-        [1221694] = true, -- Enterprising Shreddertank - Lindormi
-        [1245517] = true, -- Scarlet Void Flyer - Lindormi
-        [1246781] = true, -- Azure Void Flyer - Lindormi
-        [1296731] = true, -- Cerulean Deathwalker - Lindormi
-        [1296734] = true, -- Amethyst Mechsuit - Lindormi
-        [1296756] = true, -- Blue-Chip Shreddertank - Lindormi
-        [1296758] = true, -- Profit-Green Shreddertank - Lindormi
-        [1296759] = true, -- High-Yield Shreddertank - Lindormi
-        [1296760] = true, -- Speculative Shreddertank - Lindormi
-        [316637] = true, -- Awakened Mindborer - Lindormi
-        [334482] = true, -- Restoration Deathwalker - Lindormi
-        [340068] = true, -- Sintouched Deathwalker - Lindormi
-        [358319] = true, -- Soultwisted Deathwalker - Lindormi
-        [359407] = true, -- Wastewarped Deathwalker - Lindormi
-        [387231] = true, -- Hailstorm Armoredon - Lindormi
-        [406637] = true, -- Inferno Armoredon - Lindormi
-        [422486] = true, -- Verdant Armoredon - Lindormi
-        [434462] = true, -- Infinite Armoredon - Lindormi
-        [458335] = true, -- Diamond Mechsuit - Lindormi
-        [1297216] = true, -- Sea Dwelling Isle Serpent - Captain Tokka Renown
-        [1297217] = true, -- Caustic Venomfang - Skull of Er'inye
-        [1297408] = true, -- Preyhunter's Fury - Construct V'anore
-        [1298808] = true, -- Corroded Soul Crusher - Telemancer Astrandis
-        [1299963] = true, -- Violet-Backed Skyfang - Zu'Jara Forces Renown
-        [1300778] = true, -- Indigo Coiled Horror - Zu'Jara Forces Renown
-        [1301331] = true, -- Corrupted Swarmer
-        [1313788] = true, -- Sporebearer Fungal Strider
+        [447173] = true, 
+        [451487] = true, 
+        [1243593] = true, 
+        [1251433] = true, 
+        [1251630] = true, 
+        [1253929] = true, 
+        [1261291] = true, 
+        [1261322] = true, 
+        [1261336] = true, 
+        [1261337] = true, 
+        [1261348] = true, 
+        [1261357] = true, 
+        [1261579] = true, 
+        [1261584] = true, 
+        [1261585] = true, 
+        [1268924] = true, 
+        [1268926] = true, 
+        [1270675] = true, 
+        [1271698] = true, 
+        [1282936] = true, 
+        [1294648] = true, 
+        [1294663] = true, 
+        [1297427] = true, 
+        [1217235] = true, 
+        [1221694] = true, 
+        [1245517] = true, 
+        [1246781] = true, 
+        [1296731] = true, 
+        [1296734] = true, 
+        [1296756] = true, 
+        [1296758] = true, 
+        [1296759] = true, 
+        [1296760] = true, 
+        [316637] = true, 
+        [334482] = true, 
+        [340068] = true, 
+        [358319] = true, 
+        [359407] = true, 
+        [387231] = true, 
+        [406637] = true, 
+        [422486] = true, 
+        [434462] = true, 
+        [458335] = true, 
+        [1297216] = true, 
+        [1297217] = true, 
+        [1297408] = true, 
+        [1298808] = true, 
+        [1299963] = true, 
+        [1300778] = true, 
+        [1301331] = true, 
+        [1313788] = true, 
 
-        ------------------------------
-        -- Alliance ------------------
-        ------------------------------
 
-        [171846] = true, -- Champion's Treadblade
+        [171846] = true, 
 
-        -- pre 1.4
-        [15780] = true, -- Green Mechanostrider
-        [33630] = true, -- Green Mechanostrider
+        [15780] = true, 
+        [33630] = true, 
 
-        -- Stormwind
-        [32235] = true, -- Golden Gryphon
-        [32239] = true, -- Ebon Gryphon
-        [32240] = true, -- Snowy Gryphon
-        [32242] = true, -- Swift Blue Gryphon
-        [32289] = true, -- Swift Red Gryphon
-        [32290] = true, -- Swift Green Gryphon
-        [32292] = true, -- Swift Purple Gryphon
+        [32235] = true, 
+        [32239] = true, 
+        [32240] = true, 
+        [32242] = true, 
+        [32289] = true, 
+        [32290] = true, 
+        [32292] = true, 
 
-        -- Kirin Tor
-        [59791] = true, -- Wooly Mammoth - Alliance
-        [60114] = true, -- Armored Brown Bear - Alliance
-        [61229] = true, -- Armored Snowy Gryphon
-        [61425] = true, -- Traveler's Tundra Mammoth - Alliance
+        [59791] = true, 
+        [60114] = true, 
+        [61229] = true, 
+        [61425] = true, 
 
-        -- Warfront Service Medal
-        [288740] = true, -- Priestess' Moonsaber
-        [288736] = true, -- Azureshell Krolusk
+        [288740] = true, 
+        [288736] = true, 
 
-        ------------------------------
-        -- Horde ---------------------
-        ------------------------------
 
-        -- pre 1.4
-        [578] = true, -- Black Wolf
+        [578] = true, 
 
-        -- Orgrimmar
-        [32243] = true, -- Tawny Wind Rider
-        [32244] = true, -- Blue Wind Rider
-        [32245] = true, -- Green Wind Rider
-        [32246] = true, -- Swift Red Wind Rider
-        [32295] = true, -- Swift Green Wind Rider
-        [32296] = true, -- Swift Yellow Wind Rider
-        [32297] = true, -- Swift Purple Wind Rider
+        [32243] = true, 
+        [32244] = true, 
+        [32245] = true, 
+        [32246] = true, 
+        [32295] = true, 
+        [32296] = true, 
+        [32297] = true, 
 
-        -- Kirin Tor
-        [59793] = true, -- Wooly Mammoth - Horde
-        [60116] = true, -- Armored Brown Bear - Horde
-        [61230] = true, -- Armored Blue Wind Rider
-        [61447] = true, -- Traveler's Tundra Mammoth - Horde
+        [59793] = true, 
+        [60116] = true, 
+        [61230] = true, 
+        [61447] = true, 
 
-        -- Warfront Service Medal
-        [288714] = true, -- Bloodthirsty Dreadwing
-        [288735] = true, -- Rubyshell Krolusk
+        [288714] = true, 
+        [288735] = true, 
     },
 
     ["Profession"] = {
         sourceType = { 4 },
-        [30174] = true, -- Riding Turtle
-        [121838] = true, -- Ruby Panther
+        [30174] = true, 
+        [121838] = true, 
     },
 
     ["Instance"] = {
-        -- spellId => {JournalEncounterID, difficultyId}
-        -- look for JournalEncounterID in JournalEncounterItem with ItemId
-        -- https://warcraft.wiki.gg/wiki/JournalEncounterID
-        -- or after opening Encounter Journal:
-        -- /dump EncounterJournal.encounterID
 
-        -- Dungeon
-        -- difficulty: 1=Normal; 2=Heroic; 23=Mythic
-        [17481] = { 456, 0 }, -- Rivendare's Deathcharger - Stratholme, Lord Aurius Rivendare
-        [41252] = { 542, 2 }, -- Raven Lord - Sethekk Halls, Anzu
-        [46628] = { 533, 2}, -- Swift White Hawkstrider - Magisters' Terrace, Kael'thas Sunstrider
-        [59569] = true, -- Bronze Drake - The Culling of Stratholme, Infinite Corruptor
-        [59996] = { 643, 2 }, -- Blue Proto-Drake - Utgarde Pinnacle, Skadi
-        [88742] = { 115, 0 }, -- Drake of the North Wind - The Vortex Pinnacle, Altarius
-        [88746] = { 111, 0 }, -- Vitreous Stone Drake - The Stonecore, Slabhide
-        [96491] = { 176, 0 }, -- Armored Razzashi Raptor - Zul'Gurub, Bloodlord Mandokir
-        [96499] = { 181, 0 }, -- Swift Zulian Panther - Zul'Gurub, High Priestess Kilnara
-        [231428] = true, -- Smoldering Ember Wyrm - Return to Karazhan timerun
-        [229499] = { 1835, 23 }, -- Midnight - Return to Karazhan
-        [254813] = { 2095, 23 }, -- Sharkbait - Freehold (Mythic)
-        [266058] = { 2172, 23 }, -- Tomb Stalker - Kings' Rest (Mythic)
-        [273541] = { 2158, 23 }, -- Underrot Crawg - The Underrot (Mythic)
-        [290718] = { 2331, 23 }, -- Aerial Unit R-21/X - King Mechagon
-        [299158] = { 2355, 23 }, -- Mechagon Peacekeeper - Mechagon
-        [336036] = { 2396, 23 }, -- Marrowfang - The Necrotic Wake
-        [346141] = true, -- Slime Serpent - Plaguefall (secret)
-        [353263] = { 2455, 2 }, -- Cartel Master's Gearglider - Tazavesh, the Veiled Market
-        [363178] = true, -- Colossal Umbrahide Mawrat - Torghast 13+
-        [442358] = { 2582, 23 }, -- Stonevault Mechasuit -- Stonevault mythic
-        [449264] = { 2561, 23 }, -- Wick - Darkflame Cleft
-        [428068] = true, -- Felreaver Deathcycle - Vision of Stormwind/Orgrimmar (Revisited)
-        [447189] = true, -- Nesting Swarmite - Vision of Stormwind/Orgrimmar (Revisited)
-        [1218229] = true, -- Void-Scarred Gryphon - Vision of Stormwind (Revisited)
-        [1218305] = true, -- Void-Forged Stallion - Vision of Stormwind (Revisited)
-        [1218306] = true, -- Void-Scarred Pack Mother - Vision of Orgrimmar (Revisited)
-        [1218307] = true, -- Void-Scarred Windrider - Vision of Orgrimmar (Revisited)
-        [1263635] = { 2658, 23 }, -- Spectral Hawkstrider - Windrunner Spire (Mythic)
-        [1265784] = { 2662, 23 }, -- Lucent Hawkstrider - Magister's Terrace (Mythic)
-        [1300776] = { 2880, 1 }, -- The Writhing Brood -- Altar of Fangs
+        [17481] = { 456, 0 }, 
+        [41252] = { 542, 2 }, 
+        [46628] = { 533, 2}, 
+        [59569] = true, 
+        [59996] = { 643, 2 }, 
+        [88742] = { 115, 0 }, 
+        [88746] = { 111, 0 }, 
+        [96491] = { 176, 0 }, 
+        [96499] = { 181, 0 }, 
+        [231428] = true, 
+        [229499] = { 1835, 23 }, 
+        [254813] = { 2095, 23 }, 
+        [266058] = { 2172, 23 }, 
+        [273541] = { 2158, 23 }, 
+        [290718] = { 2331, 23 }, 
+        [299158] = { 2355, 23 }, 
+        [336036] = { 2396, 23 }, 
+        [346141] = true, 
+        [353263] = { 2455, 2 }, 
+        [363178] = true, 
+        [442358] = { 2582, 23 }, 
+        [449264] = { 2561, 23 }, 
+        [428068] = true, 
+        [447189] = true, 
+        [1218229] = true, 
+        [1218305] = true, 
+        [1218306] = true, 
+        [1218307] = true, 
+        [1263635] = { 2658, 23 }, 
+        [1265784] = { 2662, 23 }, 
+        [1300776] = { 2880, 1 }, 
 
-        -- Raid
-        -- difficulty: 3=10Normal; 4=25Normal; 5=10Hero; 6=25Hero; 14=Normal; 15=Hero; 16=Mythic; 17=LFR
-        [25953] = true, -- Blue Qiraji Battle Tank - Temple of Ahn'Qiraj
-        [26054] = true, -- Red Qiraji Battle Tank - Temple of Ahn'Qiraj
-        [26055] = true, -- Yellow Qiraji Battle Tank - Temple of Ahn'Qiraj
-        [26056] = true, -- Green Qiraji Battle Tank - Temple of Ahn'Qiraj
-        [36702] = { 1553, 0 }, -- Fiery Warhorse - Karazhan, Attumen the Huntsman
-        [40192] = { 1576, 0 }, -- Ashes of Al'ar - The Eye, Kael'thas Sunstrider
-        [59567] = { 1617, 0 }, -- Azure Drake - The Eye of Eternity, Malygos
-        [59568] = { 1617, 0 }, -- Blue Drake - The Eye of Eternity, Malygos
-        [59571] = { 1616, 4 }, -- Twilight Drake - The Obsidian Sanctum, Sartharion
-        [59650] = { 1616, 3 }, -- Black Drake - The Obsidian Sanctum, Sartharion
-        [61465] = { 1597, 0}, -- Grand Black War Mammoth - Vault of Archavon, Alliance
-        [61467] = { 1597, 0}, -- Grand Black War Mammoth - Vault of Archavon, Horde
-        [69395] = { 1651, 0 }, -- Onyxian Drake - Onyxia's Lair, Onyxia
-        [63796] = { 1649, 0 }, -- Mimiron's Head - Ulduar, Yogg-Saron
-        [72286] = { 1636, 6 }, -- Invincible - Icecrown Citadel, The Lich King
-        [88744] = { 155, 0 }, -- Drake of the South Wind - Throne of Four Winds, Al'Akir
-        [97493] = { 198, 0 }, -- Pureblood Fire Hawk - Firelands, Ragnaros
-        [101542] = { 194, 0 }, -- Flametalon of Alysrazor - Firelands, Alysrazor
-        [107842] = { 333, 3 }, -- Blazing Drake - Dragon Soul, Deathwing
-        [107845] = { 333, 6 }, -- Life-Binder's Handmaiden - Dragon Soul, Deathwing
-        [110039] = { 331, 3 }, -- Experiment 12-B - Dragon Soul, Ultraxion
-        [127170] = { 726, 3 }, -- Astral Cloud Serpent - Mogu'shan Vaults, Elegon
-        [136471] = { 819, 3 }, -- Spawn of Horridon - Throne of Thunder, Horridon
-        [139448] = { 828, 3 }, -- Clutch of Ji-Kun - Throne of Thunder, Ji-Kun
-        [148417] = { 869, 16 }, -- Kor'kron Juggernaut - Siege of Orgrimmar, Garrosh Hellscream Mythic
-        [171621] = { 959, 16 }, -- Ironhoof Destroyer - Blackrock Foundry, Blackhand Mythic
-        [182912] = { 1438, 16 }, -- Felsteel Annihilator - Hellfire Citadel, Archimonde
-        [213134] = { 1737, 14 }, -- Felblaze Infernal - The Nighthold, Gul'dan
-        [171827] = { 1737, 16 }, -- Hellfire Infernal - The Nighthold, Gul'dan (Mythic)
-        [232519] = { 1861, 14 }, -- Abyss Worm - Tomb of Sargeras, Mistress Sassz'ine
-        [253088] = { 1987, 14 }, -- Antoran Charhound - Antorus, Shatug
-        [243651] = { 2031, 16 }, -- Shackled Ur'zul - Antorus, Argus Mythic
-        [289083] = { 2334, 14 }, -- G.M.O.D. - Battle of Dazar'alor
-        [289555] = { 2343, 16 }, -- Glacial Tidestorm - Battle of Dazar'alor
-        [308814] = { 2375, 16 }, -- Ny'alotha Allseer - Mythic N'Zoth, Ny'alotha
-        [351195] = { 2441, 16 }, -- Vengeance - Sylvanas Mythic
-        [354351] = { 2439, 14 }, -- Sanctum Gloomcharger - The Nine, Sanctum of Domination
-        [368158] = { 2464, 16 }, -- Zereth Overseer - The Jailer, Sepulcher of the First Ones
-        [413922] = true, -- Valiance -- Naxxramas - Discovery
-        [424484] = { 2519, 16 }, -- Anu'relos -- Amirdrassil - Fyrak Mythic
-        [451486] = { 2602, 17 }, -- Sureki Skyrazor -- Nerub-ar Palace
-        [451491] = { 2602, 16 }, -- Ascendant Skyrazor -- Nerub-ar Palace Mythic
-        [1217760] = { 2646, 16 }, -- The Big G -- Liberation of Undermine Mythic
-        [1221155] = { 2646, 17 }, -- Prototype A.S.M.R. -- Liberation of Undermine
-        [1234573] = { 2691, 16 }, -- Unbound Star-Eater -- Manaforge Omega Hc
-        [1242272] = true, -- Royal Voidwing -- Manaforge Omega Hc
-        [1242904] = { 2740, 16 }, -- Ashes of Belo'ren -- March on Quel Danas Mythic
-        [1284973] = { 2711, 17 }, -- Luminous Sporeglider -- Sporefall
-        [1297405] = { 2895, 16 }, -- Primeval Skyfriend -- Ula'tek (Mythic)
+        [25953] = true, 
+        [26054] = true, 
+        [26055] = true, 
+        [26056] = true, 
+        [36702] = { 1553, 0 }, 
+        [40192] = { 1576, 0 }, 
+        [59567] = { 1617, 0 }, 
+        [59568] = { 1617, 0 }, 
+        [59571] = { 1616, 4 }, 
+        [59650] = { 1616, 3 }, 
+        [61465] = { 1597, 0}, 
+        [61467] = { 1597, 0}, 
+        [69395] = { 1651, 0 }, 
+        [63796] = { 1649, 0 }, 
+        [72286] = { 1636, 6 }, 
+        [88744] = { 155, 0 }, 
+        [97493] = { 198, 0 }, 
+        [101542] = { 194, 0 }, 
+        [107842] = { 333, 3 }, 
+        [107845] = { 333, 6 }, 
+        [110039] = { 331, 3 }, 
+        [127170] = { 726, 3 }, 
+        [136471] = { 819, 3 }, 
+        [139448] = { 828, 3 }, 
+        [148417] = { 869, 16 }, 
+        [171621] = { 959, 16 }, 
+        [182912] = { 1438, 16 }, 
+        [213134] = { 1737, 14 }, 
+        [171827] = { 1737, 16 }, 
+        [232519] = { 1861, 14 }, 
+        [253088] = { 1987, 14 }, 
+        [243651] = { 2031, 16 }, 
+        [289083] = { 2334, 14 }, 
+        [289555] = { 2343, 16 }, 
+        [308814] = { 2375, 16 }, 
+        [351195] = { 2441, 16 }, 
+        [354351] = { 2439, 14 }, 
+        [368158] = { 2464, 16 }, 
+        [413922] = true, 
+        [424484] = { 2519, 16 }, 
+        [451486] = { 2602, 17 }, 
+        [451491] = { 2602, 16 }, 
+        [1217760] = { 2646, 16 }, 
+        [1221155] = { 2646, 17 }, 
+        [1234573] = { 2691, 16 }, 
+        [1242272] = true, 
+        [1242904] = { 2740, 16 }, 
+        [1284973] = { 2711, 17 }, 
+        [1297405] = { 2895, 16 }, 
     },
 
     ["Reputation"] = {
-        ------------------------------
-        -- Alliance & Horde ----------
-        ------------------------------
-
-        -- Sha'tari Skyguard
-        [39798] = true, -- Green Riding Nether Ray
-        [39800] = true, -- Red Riding Nether Ray
-        [39801] = true, -- Purple Riding Nether Ray
-        [39802] = true, -- Silver Riding Nether Ray
-        [39803] = true, -- Blue Riding Nether Ray
-
-        -- Netherwing
-        [41513] = true, -- Onyx Netherwing Drake
-        [41514] = true, -- Azure Netherwing Drake
-        [41515] = true, -- Cobalt Netherwing Drake
-        [41516] = true, -- Purple Netherwing Drake
-        [41517] = true, -- Veridian Netherwing Drake
-        [41518] = true, -- Violet Netherwing Drake
-
-        -- Cenarion Expedition
-        [43927] = true, -- Cenarion War Hippogryph
-
-        -- The Storm Peaks
-        [54753] = true, -- White Polar Bear - Quest from Gretta the Arbiter
-
-        -- The Wyrmrest Accord
-        [59570] = true, -- Red Drake
-
-        -- Argent Tournament
-        [63844] = true, -- Argent Hippogryph
-        [66906] = true, -- Argent Charger
-        [67466] = true, -- Argent Warhorse
-
-        -- Ramkahen
-        [88748] = true, -- Brown Riding Camel
-        [88749] = true, -- Tan Riding Camel
-
-        -- Tol Barad
-        [88741] = true, -- Drake of the West Wind
-
-        -- The Anglers
-        [118089] = true, -- Azure Water Strider
-
-        -- The Klaxxi
-        [123886] = true, -- Amber Scorpion
-
-        -- Order of the Cloud Serpent
-        [113199] = true, -- Jade Cloud Serpent
-        [123992] = true, -- Azure Cloud Serpent
-        [123993] = true, -- Golden Cloud Serpent
-
-        -- Golden Lotus
-        [127174] = true, -- Azure Riding Crane
-        [127176] = true, -- Golden Riding Crane
-        [127177] = true, -- Regal Riding Crane
-
-        -- Tushui Pandaren/Huojin Pandaren
-        [120822] = true, -- Great Red Dragon Turtle
-        [120395] = true, -- Green Dragon Turtle
-        [127286] = true, -- Black Dragon Turtle
-        [127287] = true, -- Blue Dragon Turtle
-        [127288] = true, -- Brown Dragon Turtle
-        [127289] = true, -- Purple Dragon Turtle
-        [127290] = true, -- Red Dragon Turtle
-        [127293] = true, -- Great Green Dragon Turtle
-        [127295] = true, -- Great Black Dragon Turtle
-        [127302] = true, -- Great Blue Dragon Turtle
-        [127308] = true, -- Great Brown Dragon Turtle
-        [127310] = true, -- Great Purple Dragon Turtle
-
-        -- Shado-Pan
-        [127154] = true, -- Onyx Cloud Serpent - From Quest Surprise Attack!
-        [129932] = true, -- Green Shado-Pan Riding Tiger
-        [129934] = true, -- Blue Shado-Pan Riding Tiger
-        [129935] = true, -- Red Shado-Pan Riding Tiger
-
-        -- The Tillers
-        [130086] = true, -- Brown Riding Goat
-        [130137] = true, -- White Riding Goat
-        [130138] = true, -- Black Riding Goat
-
-        -- The August Celestials
-        [129918] = true, -- Thundering August Cloud Serpent
-
-        -- The Lorewalkers
-        [130092] = true, -- Red Flying Cloud
-
-        -- Emperor Shaohao
-        [127164] = true, -- Heavenly Golden Cloud Serpent
-
-        -- The Saberstalkers
-        [171633] = true, -- Wild Goretusk
-        [190690] = true, -- Bristling Hellboar
-
-        -- Steamwheedle Preservation Society
-        [171634] = true, -- Domesticated Razorback
-
-        -- Arakkoa Outcasts
-        [171829] = true, -- Shadowmane Charger
-
-        -- Order of the Awakened
-        [183117] = true, -- Corrupted Dreadwing
-
-        -- Vol'jin's Headhunters, Hand of the Prophet
-        [190977] = true, -- Deathtusk Felboar
-
-        [230401] = true, -- White Hawkstrider -- Talon's Vengeance
-        [242305] = true, -- Sable Ruinstrider -- Argussian Reach
-        [253004] = true, -- Amethyst Ruinstrider -- Argussian Reach
-        [253005] = true, -- Beryl Ruinstrider -- Argussian Reach
-        [253006] = true, -- Russet Ruinstrider -- Argussian Reach
-        [253007] = true, -- Cerulean Ruinstrider -- Argussian Reach
-        [253008] = true, -- Umber Ruinstrider -- Argussian Reach
-        [239013] = true, -- Lightforged Warframe -- Army of the Light
-        [242881] = true, -- Cloudwing Hippogryph - Farondis cache (paragon)
-        [242874] = true, -- Highmountain Elderhorn - Highmountain Supplies (paragon)
-        [233364] = true, -- Leywoven Flying Carpet - Nightfallen Cache (paragon)
-        [242882] = true, -- Valarjar Stormwing - Valarjar Strongbox (paragon)
-        [242875] = true, -- Wild Dreamrunner - Dreamweaver Cache (paragon)
-        [254258] = true, -- Blessed Felcrusher - Army of the Light Cache (paragon)
-        [254259] = true, -- Avenging Felcrusher - Army of the Light Cache (paragon)
-        [254069] = true, -- Glorious Felcrusher - Army of the Light Cache (paragon)
-
-        [294038] = true, -- Royal Snapdragon - Nazjatar (supplies/paragon)
-        [299170] = true, -- Rustbolt Resistor -- Rustbolt Resistance
-        [316276] = true, -- Wastewander Skyterror -- Uldum Accord
-
-        [327405] = true, -- Colossal Slaughterclaw - Supplies of the Undying Army (paragon)
-        [332256] = true, -- Duskflutter Ardenmoth - Wild Hunt
-        [332484] = true, -- Lurid Bloodtusk - The Undying Army
-        [332923] = true, -- Inquisition Gargon - The Avowed
-        [341639] = true, -- Court Sinrunner -- Court of Harvesters
-        [342334] = true, -- Gilded Prowler - The Ascended
-        [342666] = true, -- Amber Ardenmoth - Wild Hunt Supplies (paragon)
-        [347251] = true, -- Soaring Razorwing - Korthia - The Archivists' Codex - Tier 6
-        [347536] = true, -- Tamed Mauler - Korthia - Supplies of the Archivists' Codex
-        [347810] = true, -- Beryl Shardhide - Korthia - Death's Advance Supplies
-        [354352] = true, -- Soulbound Gloomcharger - The Maw - Mysterious Gift from Ve'nari
-        [354356] = true, -- Amber Shardhide - Korthia - Death's Advance
-        [354359] = true, -- Fierce Razorwing - Korthia - Death's Advance Supplies
-        [359229] = true, -- Heartlight Vombata - Zereth Mortis - The Enlightened
-        [359276] = true, -- Anointed Protostag - Zereth Mortis - The Enlightened
-
-        [374204] = true, -- Explorer's Stonehide Packbeast - Azerothian Archivists
-        [374034] = true, -- Azure Skitterfly - Dragonscale Expedition
-        [374048] = true, -- Verdant Skitterfly - Dragonscale Expedition
-        [374032] = true, -- Tamed Skitterfly - Dragonscale Expedition
-        [376875] = true, -- Brown Scouting Ottuk - Iskaara Tuskar - Renown 34
-        [376880] = true, -- Yellow Scouting Ottuk - Iskaara Tuskar - Renown 34
-        [376910] = true, -- Brown War Ottuk - Iskaara Tuskarr - Renown 30
-        [376913] = true, -- Yellow War Ottuk - Iskaara Tuskarr - Renown 30
-        [408655] = true, -- Morsel Sniffer - Niffel Renown 18
-        [423873] = true, -- Suntouched Dreamstag - Emerald Dream Renown vendor
-        [423891] = true, -- Lunar Dreamstag - Emerald Dream Renown vendor
-
-        [353265] = true, -- Vandal's Gearglider -- Manaforge Vandals Renown 8
-        [447057] = true, -- Smoldering Cinderbee
-        [447176] = true, -- Cyan Glowmite
-        [447185] = true, -- Aquamarine Swarmite
-        [447957] = true, -- Ferocious Jawcrawler
-        [448680] = true, -- Widow's Undercrawler
-        [448685] = true, -- Heritage Undercrawler
-        [448689] = true, -- Royal Court Undercrawler
-        [448939] = true, -- Shackled Shadow
-        [448978] = true, -- Vermillion Imperial Lynx
-        [449269] = true, -- Crimson Mudnose
-        [449418] = true, -- Shale Ramolith
-        [465999] = true, -- Crimson Armored Growler -- renown
-        [466000] = true, -- Darkfuse Chompactor -- Gallagio Rewards Club 17
-        [466001] = true, -- Blackwater Bonecrusher -- Trove from weekly reputation or maybe from paragon grind ?
-        [466002] = true, -- Violet Armored Growler -- renown
-        [466011] = true, -- Furious Flarendo -- Gallagio Rewards Club 20
-        [466012] = true, -- Thunderdrum Misfire -- Gallagio Rewards Club 8
-        [466013] = true, -- Ocher Delivery Rocket -- renown
-        [466014] = true, -- Steamwheedle Supplier -- Trove
-        [466016] = true, -- The Topskimmer Special -- renown
-        [466018] = true, -- Darkfuse Demolisher -- ?
-        [466019] = true, -- Blackwater Shredder Deluxe Mk 2 -- renown
-        [466022] = true, -- Venture co-ordinator -- Trove
-        [466024] = true, -- Bilgewater Bombardier -- Trove
-        [466028] = true, -- Mean Green Flying Machine -- renown
-        [473188] = true, -- Bronze Goblin Waveshredder -- Trove
-        [1226421] = true, -- Radiant Imperial Lynx -- renown
-        [1223187] = true, -- Terror of the Wastes -- K'aresh Trust renown 19
-        [1233542] = true, -- The Bone Freezer - Manaforge Vandals renown 14
-        [1233546] = true, -- Ruby Void Creeper - K'aresh Trust 15
-        [1264621] = true, -- Brawlin' Bruno -- Brawlers Guild
-        [1264643] = true, -- Ballistic Bronco -- Brawlers Guild
-
-        [1261579] = true, -- Ravenous Shredclaw - Voidstorm Renown
-        [1266702] = true, -- Voidbound Stormray - Voidstorm Renown
-        [1294648] = true, -- Voidmancer's Starcarver - Val Renown
-        [1294663] = true, -- Netherforged Nullframe - Naigtal Renown
-        [1297216] = true, -- Sea Dwelling Isle Serpent - Captain Tokka Renown
-        [1297427] = true, -- Tortured Gorger - Val & Naigtal Renown
-        [1299963] = true, -- Violet-Backed Skyfang - Zu'Jara Forces Renown
-        [1300778] = true, -- Indigo Coiled Horror - Zu'Jara Forces Renown
-
-        ------------------------------
-        -- Alliance ------------------
-        ------------------------------
-
-        -- Stormwind
-        [458] = true, -- Brown Horse
-        [470] = true, -- Black Stallion
-        [472] = true, -- Pinto
-        [6648] = true, -- Chestnut Mare
-        [23227] = true, -- Swift Palomino
-        [23228] = true, -- Swift White Steed
-        [23229] = true, -- Swift Brown Steed
-
-        -- Ironforge
-        [6777] = true, -- Gray Ram
-        [6898] = true, -- White Ram
-        [6899] = true, -- Brown Ram
-        [23238] = true, -- Swift Brown Ram
-        [23239] = true, -- Swift Gray Ram
-        [23240] = true, -- Swift White Ram
-
-        -- Gnomeregan
-        [10873] = true, -- Red Mechanostrider
-        [10969] = true, -- Blue Mechanostrider
-        [17453] = true, -- Green Mechanostrider
-        [17454] = true, -- Unpainted Mechanostrider
-        [23222] = true, -- Swift Yellow Mechanostrider
-        [23223] = true, -- Swift White Mechanostrider
-        [23225] = true, -- Swift Green Mechanostrider
-
-        -- Darnassus
-        [8394] = true, -- Striped Frostsaber
-        [10793] = true, -- Striped Nightsaber
-        [10789] = true, -- Spotted Frostsaber
-        [23219] = true, -- Swift Mistsaber
-        [23221] = true, -- Swift Frostsaber
-        [23338] = true, -- Swift Stormsaber
-        [66847] = true, -- Striped Dawnsaber
-
-        -- Exodar
-        [34406] = true, -- Brown Elekk
-        [35710] = true, -- Gray Elekk
-        [35711] = true, -- Purple Elekk
-        [35712] = true, -- Great Green Elekk
-        [35713] = true, -- Great Blue Elekk
-        [35714] = true, -- Great Purple Elekk
-
-        -- Gilneas
-        [103195] = true, -- Mountain Horse
-        [103196] = true, -- Swift Mountain Horse
-
-        -- Wintersaber Trainers
-        [17229] = true, -- Winterspring Frostsaber
-
-        -- Kurenai & Mag'har
-        [34896] = true, -- Cobalt War Talbuk
-        [34897] = true, -- White War Talbuk
-        [34898] = true, -- Silver War Talbuk
-        [34899] = true, -- Tan War Talbuk
-        [39315] = true, -- Cobalt Riding Talbuk
-        [39317] = true, -- Silver Riding Talbuk
-        [39318] = true, -- Tan Riding Talbuk
-        [39319] = true, -- White Riding Talbuk
-
-        -- The Sons of Hodir
-        [59799] = true, -- Ice Mammoth - Alliance
-        [61470] = true, -- Grand Ice Mammoth - Alliance
-
-        -- Argent Tournament
-        [63232] = true, -- Stormwind Steed
-        [63636] = true, -- Ironforge Ram
-        [63637] = true, -- Darnassian Nightsaber
-        [63638] = true, -- Gnomeregan Mechanostrider
-        [63639] = true, -- Exodar Elekk
-        [65637] = true, -- Great Red Elekk
-        [65638] = true, -- Swift Moonsaber
-        [65640] = true, -- Swift Gray Steed
-        [65642] = true, -- Turbostrider
-        [65643] = true, -- Swift Violet Ram
-
-        -- The Silver Covenant
-        [66087] = true, -- Silver Covenant Hippogryph
-        [66090] = true, -- Quel'dorei Steed
-
-        -- Tol Barad
-        [92231] = true, -- Spectral Steed
-
-        -- Operation: Shieldwall
-        [135416] = true, -- Grand Armored Gryphon
-
-        -- Kirin Tor Offensive
-        [140249] = true, -- Golden Primal Direhorn
-
-        -- Council of Exarchs
-        [171625] = true, -- Dusty Rockhide
-
-        -- Order of Embers
-        [260173] = true, -- Smoky Charger
-        [275859] = true, -- Dusky Waycrest Gryphon
-
-        -- Proudmoore Admiralty
-        [259213] = true, -- Admiralty Stallion
-        [275868] = true, -- Proudmoore Sea Scout
-
-        -- Storm's Wake
-        [260172] = true, -- Dapple Gray
-        [275866] = true, -- Stormsong Coastwatcher
-
-        -- Ankoan
-        [292407] = true, -- Ankoan Waveray
-
-        ------------------------------
-        -- Horde ---------------------
-        ------------------------------
-
-        -- Orgrimmar
-        [580] = true, -- Timber Wolf
-        [6653] = true, -- Dire Wolf
-        [6654] = true, -- Brown Wolf
-        [23250] = true, -- Swift Brown Wolf
-        [23251] = true, -- Swift Timber Wolf
-        [23252] = true, -- Swift Gray Wolf
-        [64658] = true, -- Black Wolf
-
-        -- Darkspear Trolls
-        [8395] = true, -- Emerald Raptor
-        [10796] = true, -- Turquoise Raptor
-        [10799] = true, -- Violet Raptor
-        [23241] = true, -- Swift Blue Raptor
-        [23242] = true, -- Swift Olive Raptor
-        [23243] = true, -- Swift Orange Raptor
-
-        -- Undercity
-        [17462] = true, -- Red Skeletal Horse
-        [17463] = true, -- Blue Skeletal Horse
-        [17464] = true, -- Brown Skeletal Horse
-        [17465] = true, -- Green Skeletal Warhorse
-        [23246] = true, -- Purple Skeletal Warhorse
-        [64977] = true, -- Black Skeletal Horse
-        [66846] = true, -- Ochre Skeletal Warhorse
-
-        -- Thunder Bluff
-        [18989] = true, -- Gray Kodo
-        [18990] = true, -- Brown Kodo
-        [23247] = true, -- Great White Kodo
-        [23248] = true, -- Great Gray Kodo
-        [23249] = true, -- Great Brown Kodo
-        [64657] = true, -- White Kodo
-
-        -- Silvermoon City
-        [35027] = true, -- Swift Purple Hawkstrider
-        [33660] = true, -- Swift Pink Hawkstrider
-        [34795] = true, -- Red Hawkstrider
-        [35018] = true, -- Purple Hawkstrider
-        [35020] = true, -- Blue Hawkstrider
-        [35022] = true, -- Black Hawkstrider
-        [35025] = true, -- Swift Green Hawkstrider
-
-        -- Bilgewater Cartel
-        [87090] = true, -- Goblin Trike
-        [87091] = true, -- Goblin Turbo-Trike
-
-        -- Darkspear Trolls in Un'Goro Crater
-        [64659] = true, -- Venomhide Ravasaur
-
-        -- The Sons of Hodir
-        [59797] = true, -- Ice Mammoth - Horde
-        [61469] = true, -- Grand Ice Mammoth - Horde
-
-        -- The Sunreavers
-        [66088] = true, -- Sunreaver Dragonhawk
-        [66091] = true, -- Sunreaver Hawkstrider
-
-        -- Argent Tournament
-        [63635] = true, -- Darkspear Raptor
-        [63641] = true, -- Thunder Bluff Kodo
-        [63640] = true, -- Orgrimmar Wolf
-        [63642] = true, -- Silvermoon Hawkstrider
-        [63643] = true, -- Forsaken Warhorse
-        [65645] = true, -- White Skeletal Warhorse
-        [65639] = true, -- Swift Red Hawkstrider
-        [65641] = true, -- Great Golden Kodo
-        [65644] = true, -- Swift Purple Raptor
-        [65646] = true, -- Swift Burgundy Wolf
-
-        -- Tol Barad
-        [92232] = true, -- Spectral Wolf
-
-        -- Sunreaver Onslaught
-        [140250] = true, -- Crimson Primal Direhorn
-
-        -- Dominance Offensive
-        [135418] = true, -- Grand Armored Wyvern
-
-        -- Frostwolf Orcs
-        [171842] = true, -- Swift Frostwolf
-
-        -- Talanji's Expedition
-        [275838] = true, -- Captured Swampstalker
-        [275841] = true, -- Expedition Bloodswarmer
-
-        -- Voldunai
-        [237287] = true, -- Alabaster Hyena
-        [275840] = true, -- Voldunai Dunescraper
-
-        -- Zandalari Empire
-        [244712] = true, -- Spectral Pterrorwing
-        [275837] = true, -- Cobalt Pterrordax
-
-        -- Unshackled
-        [291538] = true, -- Unshackled Waveray
+
+        [39798] = true, 
+        [39800] = true, 
+        [39801] = true, 
+        [39802] = true, 
+        [39803] = true, 
+
+        [41513] = true, 
+        [41514] = true, 
+        [41515] = true, 
+        [41516] = true, 
+        [41517] = true, 
+        [41518] = true, 
+
+        [43927] = true, 
+
+        [54753] = true, 
+
+        [59570] = true, 
+
+        [63844] = true, 
+        [66906] = true, 
+        [67466] = true, 
+
+        [88748] = true, 
+        [88749] = true, 
+
+        [88741] = true, 
+
+        [118089] = true, 
+
+        [123886] = true, 
+
+        [113199] = true, 
+        [123992] = true, 
+        [123993] = true, 
+
+        [127174] = true, 
+        [127176] = true, 
+        [127177] = true, 
+
+        [120822] = true, 
+        [120395] = true, 
+        [127286] = true, 
+        [127287] = true, 
+        [127288] = true, 
+        [127289] = true, 
+        [127290] = true, 
+        [127293] = true, 
+        [127295] = true, 
+        [127302] = true, 
+        [127308] = true, 
+        [127310] = true, 
+
+        [127154] = true, 
+        [129932] = true, 
+        [129934] = true, 
+        [129935] = true, 
+
+        [130086] = true, 
+        [130137] = true, 
+        [130138] = true, 
+
+        [129918] = true, 
+
+        [130092] = true, 
+
+        [127164] = true, 
+
+        [171633] = true, 
+        [190690] = true, 
+
+        [171634] = true, 
+
+        [171829] = true, 
+
+        [183117] = true, 
+
+        [190977] = true, 
+
+        [230401] = true, 
+        [242305] = true, 
+        [253004] = true, 
+        [253005] = true, 
+        [253006] = true, 
+        [253007] = true, 
+        [253008] = true, 
+        [239013] = true, 
+        [242881] = true, 
+        [242874] = true, 
+        [233364] = true, 
+        [242882] = true, 
+        [242875] = true, 
+        [254258] = true, 
+        [254259] = true, 
+        [254069] = true, 
+
+        [294038] = true, 
+        [299170] = true, 
+        [316276] = true, 
+
+        [327405] = true, 
+        [332256] = true, 
+        [332484] = true, 
+        [332923] = true, 
+        [341639] = true, 
+        [342334] = true, 
+        [342666] = true, 
+        [347251] = true, 
+        [347536] = true, 
+        [347810] = true, 
+        [354352] = true, 
+        [354356] = true, 
+        [354359] = true, 
+        [359229] = true, 
+        [359276] = true, 
+
+        [374204] = true, 
+        [374034] = true, 
+        [374048] = true, 
+        [374032] = true, 
+        [376875] = true, 
+        [376880] = true, 
+        [376910] = true, 
+        [376913] = true, 
+        [408655] = true, 
+        [423873] = true, 
+        [423891] = true, 
+
+        [353265] = true, 
+        [447057] = true, 
+        [447176] = true, 
+        [447185] = true, 
+        [447957] = true, 
+        [448680] = true, 
+        [448685] = true, 
+        [448689] = true, 
+        [448939] = true, 
+        [448978] = true, 
+        [449269] = true, 
+        [449418] = true, 
+        [465999] = true, 
+        [466000] = true, 
+        [466001] = true, 
+        [466002] = true, 
+        [466011] = true, 
+        [466012] = true, 
+        [466013] = true, 
+        [466014] = true, 
+        [466016] = true, 
+        [466018] = true, 
+        [466019] = true, 
+        [466022] = true, 
+        [466024] = true, 
+        [466028] = true, 
+        [473188] = true, 
+        [1226421] = true, 
+        [1223187] = true, 
+        [1233542] = true, 
+        [1233546] = true, 
+        [1264621] = true, 
+        [1264643] = true, 
+
+        [1261579] = true, 
+        [1266702] = true, 
+        [1294648] = true, 
+        [1294663] = true, 
+        [1297216] = true, 
+        [1297427] = true, 
+        [1299963] = true, 
+        [1300778] = true, 
+
+
+        [458] = true, 
+        [470] = true, 
+        [472] = true, 
+        [6648] = true, 
+        [23227] = true, 
+        [23228] = true, 
+        [23229] = true, 
+
+        [6777] = true, 
+        [6898] = true, 
+        [6899] = true, 
+        [23238] = true, 
+        [23239] = true, 
+        [23240] = true, 
+
+        [10873] = true, 
+        [10969] = true, 
+        [17453] = true, 
+        [17454] = true, 
+        [23222] = true, 
+        [23223] = true, 
+        [23225] = true, 
+
+        [8394] = true, 
+        [10793] = true, 
+        [10789] = true, 
+        [23219] = true, 
+        [23221] = true, 
+        [23338] = true, 
+        [66847] = true, 
+
+        [34406] = true, 
+        [35710] = true, 
+        [35711] = true, 
+        [35712] = true, 
+        [35713] = true, 
+        [35714] = true, 
+
+        [103195] = true, 
+        [103196] = true, 
+
+        [17229] = true, 
+
+        [34896] = true, 
+        [34897] = true, 
+        [34898] = true, 
+        [34899] = true, 
+        [39315] = true, 
+        [39317] = true, 
+        [39318] = true, 
+        [39319] = true, 
+
+        [59799] = true, 
+        [61470] = true, 
+
+        [63232] = true, 
+        [63636] = true, 
+        [63637] = true, 
+        [63638] = true, 
+        [63639] = true, 
+        [65637] = true, 
+        [65638] = true, 
+        [65640] = true, 
+        [65642] = true, 
+        [65643] = true, 
+
+        [66087] = true, 
+        [66090] = true, 
+
+        [92231] = true, 
+
+        [135416] = true, 
+
+        [140249] = true, 
+
+        [171625] = true, 
+
+        [260173] = true, 
+        [275859] = true, 
+
+        [259213] = true, 
+        [275868] = true, 
+
+        [260172] = true, 
+        [275866] = true, 
+
+        [292407] = true, 
+
+
+        [580] = true, 
+        [6653] = true, 
+        [6654] = true, 
+        [23250] = true, 
+        [23251] = true, 
+        [23252] = true, 
+        [64658] = true, 
+
+        [8395] = true, 
+        [10796] = true, 
+        [10799] = true, 
+        [23241] = true, 
+        [23242] = true, 
+        [23243] = true, 
+
+        [17462] = true, 
+        [17463] = true, 
+        [17464] = true, 
+        [17465] = true, 
+        [23246] = true, 
+        [64977] = true, 
+        [66846] = true, 
+
+        [18989] = true, 
+        [18990] = true, 
+        [23247] = true, 
+        [23248] = true, 
+        [23249] = true, 
+        [64657] = true, 
+
+        [35027] = true, 
+        [33660] = true, 
+        [34795] = true, 
+        [35018] = true, 
+        [35020] = true, 
+        [35022] = true, 
+        [35025] = true, 
+
+        [87090] = true, 
+        [87091] = true, 
+
+        [64659] = true, 
+
+        [59797] = true, 
+        [61469] = true, 
+
+        [66088] = true, 
+        [66091] = true, 
+
+        [63635] = true, 
+        [63641] = true, 
+        [63640] = true, 
+        [63642] = true, 
+        [63643] = true, 
+        [65645] = true, 
+        [65639] = true, 
+        [65641] = true, 
+        [65644] = true, 
+        [65646] = true, 
+
+        [92232] = true, 
+
+        [140250] = true, 
+
+        [135418] = true, 
+
+        [171842] = true, 
+
+        [275838] = true, 
+        [275841] = true, 
+
+        [237287] = true, 
+        [275840] = true, 
+
+        [244712] = true, 
+        [275837] = true, 
+
+        [291538] = true, 
     },
 
     ["Achievement"] = {
-        -- sourceType = 6
-        ------------------------------
-        -- Alliance & Horde ----------
-        ------------------------------
 
-        [60024] = 2144, -- Violet Proto-Drake - What a Long, Strange Trip It's Been
-        [60025] = 2143, -- Albino Drake - Leading the Cavalry
-        [98204] = 5858, -- Amani Battle Bear - Bear-ly Made It
-        [133023] = { 7860, 7862 }, -- Jade Pandaren Kite - We're Going to Need More Saddles
-        [127169] = { 10355, 10356 }, -- Heavenly Azure Cloud Serpent - Lord of the Reins
+        [60024] = 2144, 
+        [60025] = 2143, 
+        [98204] = 5858, 
+        [133023] = { 7860, 7862 }, 
+        [127169] = { 10355, 10356 }, 
 
-        -- Wrath of the Lichking
-        [59961] = 2136, -- Red Proto-Drake - Glory of the Hero
-        [63956] = { 2958, 12401 }, -- Ironbound Proto-Drake - Glory of the Ulduar Raider (25 player)
-        [63963] = { 2957, 12401 }, -- Rusted Proto-Drake - Glory of the Ulduar Raider (10 player)
-        [72807] = 4603, -- Icebound Frostbrood Vanquisher - Glory of the Icecrown Raider (25 player)
-        [72808] = 4602, -- Bloodbathed Frostbrood Vanquisher - Glory of the Icecrown Raider (10 player)
+        [59961] = 2136, 
+        [63956] = { 2958, 12401 }, 
+        [63963] = { 2957, 12401 }, 
+        [72807] = 4603, 
+        [72808] = 4602, 
 
-        -- Cataclysm
-        [97359] = 5866, -- Flameward Hippogryph - The Molten Front Offensive
-        [88331] = 4845, -- Volcanic Stone Drake - Glory of the Cataclysm Hero
-        [88335] = 4853, -- Drake of the East Wind - Glory of the Cataclysm Raider
-        [88990] = true, -- Dark Phoenix - Guild Glory of the Cataclysm Raider
-        [97560] = 5828, -- Corrupted Fire Hawk - Glory of the Firelands Raider
-        [107844] = 6169, -- Twilight Harbinger - Glory of the Dragon Soul Raider
+        [97359] = 5866, 
+        [88331] = 4845, 
+        [88335] = 4853, 
+        [88990] = true, 
+        [97560] = 5828, 
+        [107844] = 6169, 
 
-        -- Mists of Pandaria
-        [124408] = true, -- Thundering Jade Cloud Serpent - Guild Glory of the Pandaria Raider
-        [127156] = 6927, -- Crimson Cloud Serpent - Glory of the Pandaria Hero
-        [127161] = 6932, -- Heavenly Crimson Cloud Serpent - Glory of the Pandaria Raider
-        [136400] = 8124, -- Armored Skyscreamer - Glory of the Thundering Raider
-        [148392] = 8454, -- Spawn of Galakras - Glory of the Orgrimmar Raider
+        [124408] = true, 
+        [127156] = 6927, 
+        [127161] = 6932, 
+        [136400] = 8124, 
+        [148392] = 8454, 
 
-        -- Warlords of Draenor
-        [97501] = { 9598, 9599 }, -- Felfire Hawk - Mountacular
-        [170347] = 9550, -- Core Hound - Boldly, You Sought the Power of Ragnaros
-        [175700] = 9713, -- Emerald Drake - Awake the Drakes
-        [171436] = 8985, -- Gorestrider Gronnling - Glory of the Draenor Raider
-        [171627] = true, -- Blacksteel Battleboar - Guild Glory of the Draenor Raider
-        [171632] = 9396, -- Frostplains Battleboar - Glory of the Draenor Hero
-        [186305] = 10149, -- Infernal Direwolf - Glory of the Hellfire Raider
-        [191633] = 10018, -- Soaring Skyterror - Draenor Pathfinder
+        [97501] = { 9598, 9599 }, 
+        [170347] = 9550, 
+        [175700] = 9713, 
+        [171436] = 8985, 
+        [171627] = true, 
+        [171632] = 9396, 
+        [186305] = 10149, 
+        [191633] = 10018, 
 
-        -- Legion
-        [223814] = 11176, -- Mechanized Lumber Extractor - Remember to Share
-        [225765] = 11163, -- Leyfeather Hippogryph - Glory of the Legion Hero
-        [215558] = 11066, -- Ratstallion - Underbelly Tycoon
-        [193007] = 11180, -- Grove Defiler - Glory of the Legion Raider
-        [254260] = 12103, -- Bleakhoof Ruinstrider - ...And Chew Mana Buns
-        [253087] = 11987, -- Antoran Gloomhound - Glory of the Argus Raider
-        [258022] = 12243, -- Lightforged Felcrusher - Allied Races: Lightforged Draenei
-        [258060] = 12245, -- Highmountain Thunderhoof - Allied Races: Highmountain Tauren
-        [258845] = 12244, -- Nightborne Manasaber - Allied Races: Nightborne
-        [259202] = 12242, -- Starcursed Voidstrider - Allied Races: Void Elf
-        [359318] = 15310, -- Soaring Spelltome - A Tour of Towers
+        [223814] = 11176, 
+        [225765] = 11163, 
+        [215558] = 11066, 
+        [193007] = 11180, 
+        [254260] = 12103, 
+        [253087] = 11987, 
+        [258022] = 12243, 
+        [258060] = 12245, 
+        [258845] = 12244, 
+        [259202] = 12242, 
+        [359318] = 15310, 
 
-        -- Battle for Azeroth
-        [213350] = { 12931, 12932 }, -- Frostshard Infernal - No Stable Big Enough
-        [280729] = { 12933, 12934 }, -- Frenzied Feltalon - A Horde of Hoofbeats
-        [263707] = 13161, -- Zandalari Direhorn - Allied Races: Zandalari Troll
-        [267274] = 12518, -- Mag'har Direwolf - Allied Races: Mag'har Orc
-        [271646] = 12515, -- Dark Iron Core Hound - Allied Races: Dark Iron Dwarf
-        [239049] = 12812, -- Obsidian Krolusk - Glory of the Wartorn Hero
-        [250735] = 12806, -- Bloodgorged Crawg - Glory of the Uldir Raider
-        [279454] = { 12604, 12605 }, -- Conquerer's Scythemaw - Conqueror of Azeroth
-        [280730] = 12866, -- Pureheart Courser - 100 Exalted Reputations
-        [289101] = 13315, -- DazarDazar'alor Windreaver - Glory of the Dazar'alor Raider
-        [282682] = 13163, -- Kul Tiran Charger - Allied Races: Kul Tiran Human
-        [290328] = 13250, -- Wonderwing 2.0 - Battle for Azeroth Pathfinder, Part Two
-        [292419] = 13687, -- Azshari Bloatray - Glory of the Eternal Raider
-        [294039] = 13638, -- Snapback Scuttler - Undersea Usurper
-        [296788] = 13541, -- Mechacycle Model W - Mecha-Done
-        [294197] = 13931, -- Obsidian Worldbreaker - Memories of Fel, Frost and Fire
-        [305182] = { 13994, 41929 }, -- Black Serpent of N'Zoth - Through the Depths of Visions
-        [305592] = 14013, -- Mechagon Mechanostrider - Allied Races: Mechagnome
-        [306423] = 13206, -- Caravan Hyena - Allied Races: Vulpera
-        [316343] = 14146, -- Wriggling Parasite - Glory of the Ny'alotha Raider
-        [405623] = 13541, -- Armadillo Roller - Mecha-Done
+        [213350] = { 12931, 12932 }, 
+        [280729] = { 12933, 12934 }, 
+        [263707] = 13161, 
+        [267274] = 12518, 
+        [271646] = 12515, 
+        [239049] = 12812, 
+        [250735] = 12806, 
+        [279454] = { 12604, 12605 }, 
+        [280730] = 12866, 
+        [289101] = 13315, 
+        [282682] = 13163, 
+        [290328] = 13250, 
+        [292419] = 13687, 
+        [294039] = 13638, 
+        [296788] = 13541, 
+        [294197] = 13931, 
+        [305182] = { 13994, 41929 }, 
+        [305592] = 14013, 
+        [306423] = 13206, 
+        [316343] = 14146, 
+        [405623] = 13541, 
 
-        -- Shadowlands
-        [318052] = 14520, -- Deathbringer's Flayedwing - Deathbringer
-        [332460] = 14751, -- Chosen Tauralus - The Gang's All Here
-        [332467] = 14752, -- Armored Chosen Tauralus - Things To Do When You're Dead
-        [332903] = 14355, -- Rampart Screecher - Glory of the Nathria Raider
-        [344578] = 14570, -- Corridor Creeper - Twisting Corridors: Layer 8
-        [344659] = 14322, -- Voracious Gorger - Glory of the Shadowlands Hero
-        [339956] = 15089, -- Mawsworn Charger - Flawless Master
-        [339957] = 15130, -- Hand of Hrestimorak - Glory of the Dominant Raider
-        [346554] = 15178, -- Tazavesh Gearglider - Fake It 'Til You Make It
-        [354355] = 15064, -- Hand of Salaranga - Breaking the Chains
-        [359379] = 15491, -- Shimmering Aurelid - Glory of the Sepulcher Raider
-        [359381] = 15336, -- Cryptic Aurelid - From A to Zereth
-        [363136] = 15254, -- Colossal Ebonclaw Mawrat - The Jailer's Gauntlet: Layer 4
-        [363297] = 15322, -- Colossal Soulshredder Mawrat - Flawless Master (Layer 16)
-        [366791] = 15684, -- Jigglesworth, Sr. - Fates of the Shadowlands Raids
+        [318052] = 14520, 
+        [332460] = 14751, 
+        [332467] = 14752, 
+        [332903] = 14355, 
+        [344578] = 14570, 
+        [344659] = 14322, 
+        [339956] = 15089, 
+        [339957] = 15130, 
+        [346554] = 15178, 
+        [354355] = 15064, 
+        [359379] = 15491, 
+        [359381] = 15336, 
+        [363136] = 15254, 
+        [363297] = 15322, 
+        [366791] = 15684, 
 
-        -- Dragonflight
-        [351408] = 19481, -- Bestowed Thunderspine Packleader - Centaur of Attention
-        [360954] = 15797, -- Highland Drake - An Azure Ally
-        [368893] = 17779, -- Winding Slitherdrake - A Serpentine Discovery
-        [368896] = 15794, -- Renewed Proto-Drake - A New Friend
-        [368899] = 15795, -- Windborne Velocidrake - Together in the Skies
-        [368901] = 15796, -- Cliffside Wylderdrake - Cliffside Companion
-        [373967] = 19486, -- Stormtouched Bruffalon - Across the Isles
-        [374071] = 19485, -- Bestowed Sandskimmer - Closing Time
-        [374097] = 16492, -- Coralscale Salamanther - Into the Storm
-        [374155] = 16295, -- Shellack - Glory of the Dragonflight Hero
-        [374172] = 19482, -- Bestowed Trawling Mammoth - Army of the Fed
-        [374275] = 16355, -- Raging Magmammoth - Glory of the Vault Raider
-        [376898] = 19483, -- Bestowed Ottuk Vanguard - Fight Club
-        [376912] = { 15833, 15834 }, -- Otterworldly Ottuk Carrier - Thanks for the Carry!
-        [385260] = 19479, -- Bestowed Ohuna Spotter - Wake Me Up
-        [408648] = 17785, -- Calescent Shalewing - Que Zara(lek), Zara(lek)
-        [408649] = 18251, -- Shadowflame Shalewing - Glory of the Aberrus Raider
-        [413409] = 15797, -- Highland Drake - An Azure Ally
-        [417548] = 15794, -- Renewed Proto-Drake - A New Friend
-        [417552] = 15795, -- Windborne Velocidrake - Together in the Skies
-        [417554] = 15796, -- Cliffside Wylderdrake - Cliffside Companion
-        [417556] = 17779, -- Winding Slitherdrake - A Serpentine Discovery
-        [418078] = 18646, -- Pattie - Whodunnit?
-        [424474] = 19349, -- Shadow Dusk Dreamsaber - Glory of the Dream Raider
-        [424607] = 19458, -- Taivan - A World Awoken
-        [439138] = 19574, -- Voyaging Wilderling - Awakening the Dragonflight Raids
-        [440444] = 20501, -- Zovaal's Soul Eater - Back from the Beyond
+        [351408] = 19481, 
+        [360954] = 15797, 
+        [368893] = 17779, 
+        [368896] = 15794, 
+        [368899] = 15795, 
+        [368901] = 15796, 
+        [373967] = 19486, 
+        [374071] = 19485, 
+        [374097] = 16492, 
+        [374155] = 16295, 
+        [374172] = 19482, 
+        [374275] = 16355, 
+        [376898] = 19483, 
+        [376912] = { 15833, 15834 }, 
+        [385260] = 19479, 
+        [408648] = 17785, 
+        [408649] = 18251, 
+        [413409] = 15797, 
+        [417548] = 15794, 
+        [417552] = 15795, 
+        [417554] = 15796, 
+        [417556] = 17779, 
+        [418078] = 18646, 
+        [424474] = 19349, 
+        [424607] = 19458, 
+        [439138] = 19574, 
+        [440444] = 20501, 
 
-        -- War Within
-        [447160] = 40097, -- Raging Cinderbee
-        [447190] = 40232, -- Shadowed Swarmite - Glory of the Nerub-ar Raider
-        [447195] = 40702, -- Swarmite Skyhunter - Swarmite Skyhunter
-        [448188] = 40662, -- Machine Defense Unit 1-11 - It's not much
-        [448850] = 40539, -- Kah, Legend of the Deep - The Derby Dash
-        [449415] = 40307, -- Slatestone Ramolith - Allied Races: Earthen
-        [452779] = 40438, -- Ivory Goliathus - Glory of the Delver
-        [303767] = 40956, -- Honeyback Hivemother - I'm On Island Time
-        [448934] = 41201, -- Shadow of Doubt - You Xal Not Pass
-        [468068] = 41286, -- Junkmaestro's Magnetomech - Glory of the Liberation of Undermine Raider
-        [472752] = 41133, -- The Breaker's Song - Isle Remember You
-        [473472] = 40953, -- Jani's Trashpile - A Farewell to Arms
-        [1218314] = 41966, -- Ny'alothan Shadow Worm - Mastering the Visions
-        [1241263] = 42212, -- OC91 Chariot - Titan Console Overcharged
-        [1223191] = 41980, -- Terror of the Night - Vigilante
-        [1233511] = 41597, -- Umbral K'arroc - Glory of the Omega Raider
-        [1250578] = 61017, -- Phase-Lost Slateback - Phase-Lost-and-Found
-        [1262886] = 61451, -- Geargrinder MK. 11 - Worldsoul-Searching
+        [447160] = 40097, 
+        [447190] = 40232, 
+        [447195] = 40702, 
+        [448188] = 40662, 
+        [448850] = 40539, 
+        [449415] = 40307, 
+        [452779] = 40438, 
+        [303767] = 40956, 
+        [448934] = 41201, 
+        [468068] = 41286, 
+        [472752] = 41133, 
+        [473472] = 40953, 
+        [1218314] = 41966, 
+        [1241263] = 42212, 
+        [1223191] = 41980, 
+        [1233511] = 41597, 
+        [1250578] = 61017, 
+        [1262886] = 61451, 
 
-        -- Midnight
-        [1243003] = 42300, -- Light-Forged Mechsuit - Two Minutes to Midnight
-        [1243598] = 61506, -- Ivory Grimlynx - Allied Races: Haranir
-        [1253924] = 62386, -- Brilliant Petalwing - Light Up the Night
-        [1257058] = 61256, -- Calamitous Carrion - Midnight Keystone Master: Season One
-        [1257081] = 61258, -- Convalescent Carrion - Midnight Keystone Legend: Season One
-        [1261296] = 62190, -- Umbral Dragonhawk - Life of the Party
-        [1261298] = 61584, -- Crimson Dragonhawk - Midnight Glyph Hunter
-        [1261338] = 42703, -- Preyseeker's Nightmare - Prey: Nightmare Mode III
-        [1261349] = 61906, -- Giganto Manis - Glory of the Midnight Delver
-        [1264184] = 61463, -- Spawn of Vyranoth - Master of the Turbulent Timeways V
-        [1266703] = 62385, -- Lab-grown Stormray - Staring Into The Void
-        [1266980] = 61380, -- Tenebrous Harrower - Glory of the Midnight Raider
-        [1268949] = 61799, -- Arcanovoid Construct - Let Me Solo Him: Nullaeus
-        [1270673] = 61263, -- Vivacious Chloroceros - Treasures of Harandar
-        [1276650] = {62103,62096}, -- Anu'shalla, Shadow's Guidance - Insurmountable Collection
-        [1297220] = 63254, -- Crimson Venomfang - Glory of the Venomous Raider
-        [1297224] = 63359, -- Auriferous Venomfang - Treasures of the Coiled Isle
-        [1297404] = 63333, -- Apophic Soul Crusher - Let Me Solo Him: Azta'rec
-        [1301070] = 62447, -- Breath of Blight - Midnight Keystone Master: Season Two
-        [1301074] = 62449, -- Breath of Ruin - Midnight Keystone Legend: Season Two
-        [1299965] = 63653, -- Emerald Skyfang - Pro Poison Patroller
-        [1300777] = 63630, -- Venomous Coiler - Assault the Vault
-        [1301775] = 63104, -- Umbral Ashes - Umbral Champion: Midnight Season 1
-        [1314715] = 63715, -- Loa-Blessed Wayfarer - Let Me Solo Him: Kindo'jan
+        [1243003] = 42300, 
+        [1243598] = 61506, 
+        [1253924] = 62386, 
+        [1257058] = 61256, 
+        [1257081] = 61258, 
+        [1261296] = 62190, 
+        [1261298] = 61584, 
+        [1261338] = 42703, 
+        [1261349] = 61906, 
+        [1264184] = 61463, 
+        [1266703] = 62385, 
+        [1266980] = 61380, 
+        [1268949] = 61799, 
+        [1270673] = 61263, 
+        [1276650] = {62103,62096}, 
+        [1297220] = 63254, 
+        [1297224] = 63359, 
+        [1297404] = 63333, 
+        [1301070] = 62447, 
+        [1301074] = 62449, 
+        [1299965] = 63653, 
+        [1300777] = 63630, 
+        [1301775] = 63104, 
+        [1314715] = 63715, 
 
-        ------------------------------
-        -- Alliance ------------------
-        ------------------------------
 
-        [90621] = true, -- Golden King - Guild Level 25
-        [130985] = 6828, -- Pandaren Kite - Pandaren Ambassador, Alliance
-        [295386] = 13517, -- Ironclad Frostclaw - Two Sides to Every Tale
+        [90621] = true, 
+        [130985] = 6828, 
+        [295386] = 13517, 
 
-        [61996] = 2536, -- Blue Dragonhawk - Mountain o' Mounts, Alliance
-        [142478] = 8304, -- Armored Blue Dragonhawk - Mount Parade, Alliance
-        [179245] = 9909, -- Chauffeur - Heirloom Hoarder, Alliance
-        [308250] = 13928, -- Stormpike Battle Ram - Alterac Valley of Olde
+        [61996] = 2536, 
+        [142478] = 8304, 
+        [179245] = 9909, 
+        [308250] = 13928, 
 
-        ------------------------------
-        -- Horde ---------------------
-        ------------------------------
 
-        [93644] = true, -- Kor'kron Annihilator - Guild Level 25
-        [118737] = 6827, -- Pandaren Kite - Pandaren Ambassador, Horde
-        [295387] = 13517, -- Bloodflank Charger - Two Sides to Every Tale
+        [93644] = true, 
+        [118737] = 6827, 
+        [295387] = 13517, 
 
-        [61997] = 2537, -- Red Dragonhawk - Mountain o' Mounts, Horde
-        [142266] = 8302, -- Armored Red Dragonhawk - Mount Parade, Horde
-        [179244] = 9909, -- Chauffeur - Heirloom Hoarder, Horde
-        [306421] = 13930, -- Frostwolf Snarler - Alterac Valley of Olde
+        [61997] = 2537, 
+        [142266] = 8302, 
+        [179244] = 9909, 
+        [306421] = 13930, 
     },
 
     ["Covenants"] = {
-        -- adventures
-        [312763] = true, -- Darkwarren Hardshell
-        [312776] = true, -- Chittering Animite
-        [341766] = true, -- Warstitched Darkhound
-        [341776] = true, -- Highwind Darkmane
+        [312763] = true, 
+        [312776] = true, 
+        [341766] = true, 
+        [341776] = true, 
 
-        [215545] = true, -- Mastercraft Gravewing - Korthia - venthyr drop: Gravewing Crystal
-        [312753] = true, -- Hopecrusher Gargon - Venthyr drop: Hopecrusher
-        [312754] = true, -- Battle Gargon Vrednic - venthyr campaign quest
-        [312759] = true, -- Dreamlight Runestag - night fae campaign quest
-        [312761] = true, -- Enchanted Dreamlight Runestag - night fae campaign quest
-        [312777] = true, -- Silvertip Dredwing - generic covenant feature
-        [332243] = true, -- Shadeleaf Runestag - night fae renown vendor
-        [332244] = true, -- Wakener's Runestag - night fae covenant feature
-        [332245] = true, -- Winterborn Runestag - night fae feature vendor
-        [332246] = true, -- Enchanted Shadeleaf Runestag - night fae renown vendor
-        [332247] = true, -- Enchanted Wakener's Runestag - night fae feature
-        [332248] = true, -- Enchanted Winterborn Runestag - night fae feature vendor
-        [332455] = true, -- War-Bred Tauralus - necrolord campaign quest
-        [332456] = true, -- Plaguerot Tauralus - necrolord renown vendor
-        [332457] = true, -- Bonehoof Tauralus - necrolord drop: Tahonta
-        [332460] = true, -- Chosen Tauralus - necrolord achievement: The Gang's All Here
-        [332462] = true, -- Armored War-Bred Tauralus - necrolord covenant quest
-        [332464] = true, -- Armored Plaguerot Tauralus - necrolord renown vendor
-        [332466] = true, -- Armored Bonehoof Tauralus - necrolord drop: Sabriel
-        [332467] = true, -- Armored Chosen Tauralus - necrolord feature achievement: Things To Do When You're Dead
-        [332882] = true, -- Horrid Dredwing - Revendreth - venthyr drop: Harika the Horrid
-        [332923] = true, -- Inquisition Gargon - The Avowed (venthyr)
-        [332927] = true, -- Sinfall Gargon - venthyr renown vendor
-        [332932] = true, -- Crypt Gargon - venthyr campaign quest
-        [332949] = true, -- Desire's Battle Gargon - venthyr feature
-        [333021] = true, -- Gravestone Battle Armor - venthyr renown vendor
-        [333023] = true, -- Battle Gargon Silessa - venthyr feature
-        [334365] = true, -- Pale Acidmaw - generic covenant feature
-        [334366] = true, -- Wild Glimmerfur Prowler - Ardenweald - Valfir the Unrelenting for night fae
-        [334382] = true, -- Phalynx of Loyalty - kyrian covenant feature
-        [334386] = true, -- Phalynx of Humility - kyrian renown vendor
-        [334391] = true, -- Phalynx of Courage - kyrian campaign quest
-        [334398] = true, -- Phalynx of Purity - kyrian renown vendor
-        [334403] = true, -- Eternal Phalynx of Purity - kyrian renown vendor
-        [334406] = true, -- Eternal Phalynx of Courage - kyrian campaign quest
-        [334408] = true, -- Eternal Phalynx of Loyalty - kyrian feature vendor
-        [334409] = true, -- Eternal Phalynx of Humility - kyrian feature vendor
-        [336039] = true, -- Gruesome Flayedwing - generic covenant feature
-        [336041] = true, -- Bonesewn Fleshroc - necrolord feature
-        [336045] = true, -- Predatory Plagueroc - Maldraxxus - Gieger for necrolord
-        [336064] = true, -- Dauntless Duskrunner - generic covenant feature
-        [340503] = true, -- Umbral Scythehorn - night fae feature vendor
-        [342667] = true, -- Vibrant Flutterwing - night fae feature vendor
-        [343550] = true, -- Battle-Hardened Aquilon - kyrian korthia vendor
-        [347250] = true, -- Lord of the Corpseflies - Korthia - necrolord drop: Fleshwing
-        [353856] = true, -- Ardenweald Wilderling - night fae renown 45
-        [353857] = true, -- Autumnal Wilderling - night fae renown vendor
-        [353858] = true, -- Winter Wilderling - night fae korthia vendor
-        [353859] = true, -- Summer Wilderling - Korthia - Escaped Wilderling for night fae
-        [353866] = true, -- Obsidian Gravewing - venthyr renown vendor
-        [353872] = true, -- Sinfall Gravewing - venthyr renown 45
-        [353873] = true, -- Pale Gravewing - venthyr korthia vendor
-        [353875] = true, -- Elysian Aquilon - kyrian renown 45
-        [353877] = true, -- Foresworn Aquilon - Korthia - Wild Worldcracker for Kyrian
-        [353880] = true, -- Ascendant's Aquilon - kyrian renown vendor
-        [353883] = true, -- Maldraxxian Corpsefly - necrolord renown 45
-        [353884] = true, -- Regal Corpsefly - necrolord renown vendor
-        [353885] = true, -- Battlefield Swarmer - necrolord korthia vendor
+        [215545] = true, 
+        [312753] = true, 
+        [312754] = true, 
+        [312759] = true, 
+        [312761] = true, 
+        [312777] = true, 
+        [332243] = true, 
+        [332244] = true, 
+        [332245] = true, 
+        [332246] = true, 
+        [332247] = true, 
+        [332248] = true, 
+        [332455] = true, 
+        [332456] = true, 
+        [332457] = true, 
+        [332460] = true, 
+        [332462] = true, 
+        [332464] = true, 
+        [332466] = true, 
+        [332467] = true, 
+        [332882] = true, 
+        [332923] = true, 
+        [332927] = true, 
+        [332932] = true, 
+        [332949] = true, 
+        [333021] = true, 
+        [333023] = true, 
+        [334365] = true, 
+        [334366] = true, 
+        [334382] = true, 
+        [334386] = true, 
+        [334391] = true, 
+        [334398] = true, 
+        [334403] = true, 
+        [334406] = true, 
+        [334408] = true, 
+        [334409] = true, 
+        [336039] = true, 
+        [336041] = true, 
+        [336045] = true, 
+        [336064] = true, 
+        [340503] = true, 
+        [342667] = true, 
+        [343550] = true, 
+        [347250] = true, 
+        [353856] = true, 
+        [353857] = true, 
+        [353858] = true, 
+        [353859] = true, 
+        [353866] = true, 
+        [353872] = true, 
+        [353873] = true, 
+        [353875] = true, 
+        [353877] = true, 
+        [353880] = true, 
+        [353883] = true, 
+        [353884] = true, 
+        [353885] = true, 
     },
 
     ["Island Expedition"] = {
-        [254811] = true, -- Squawks
-        [278979] = true, -- Surf Jelly
-        [279466] = true, -- Twilight Avenger
-        [279469] = true, -- Qinsho's Eternal Hound
-        [279467] = true, -- Craghorn Chasm-Leaper
-        [288711] = true, -- Saltwater Seahorse
-        [288712] = true, -- Stonehide Elderhorn
-        [288720] = true, -- Bloodgorged Hunter
-        [288721] = true, -- Island Thunderscale
-        [288722] = true, -- Risen Mare
-        [266925] = true, -- Siltwing Albatross
+        [254811] = true, 
+        [278979] = true, 
+        [279466] = true, 
+        [279469] = true, 
+        [279467] = true, 
+        [288711] = true, 
+        [288712] = true, 
+        [288720] = true, 
+        [288721] = true, 
+        [288722] = true, 
+        [266925] = true, 
     },
 
     ["Garrison"] = {
-        ------------------------------
-        -- Alliance & Horde ----------
-        ------------------------------
 
-        -- Stables
-        [171617] = true, -- Trained Icehoof
-        [171623] = true, -- Trained Meadowstomper
-        [171637] = true, -- Trained Rocktusk
-        [171638] = true, -- Trained Riverwallow
-        [171831] = true, -- Trained Silverpelt
-        [171841] = true, -- Trained Snarler
-        [171629] = true, -- Armored Frostboar - Advanced Husbandry
-        [171838] = true, -- Armored Frostwolf - The Stable Master
+        [171617] = true, 
+        [171623] = true, 
+        [171637] = true, 
+        [171638] = true, 
+        [171831] = true, 
+        [171841] = true, 
+        [171629] = true, 
+        [171838] = true, 
 
-        -- Fishing Shack
-        [127271] = true, -- Crimson Water Strider
+        [127271] = true, 
 
-        -- Garrison Invasion
-        [171624] = true, -- Shadowhide Pearltusk
-        [171635] = true, -- Giant Coldsnout
-        [171836] = true, -- Garn Steelmaw
-        [171843] = true, -- Smoky Direwolf
+        [171624] = true, 
+        [171635] = true, 
+        [171836] = true, 
+        [171843] = true, 
 
-        -- Garrison Mission
-        [189364] = true, -- Coalfist Gronnling - Breaker Two
-        [171826] = true, -- Mudback Riverbeast - It's a Boat, It's a Plane, It's... Just a Riverbeast.
+        [189364] = true, 
+        [171826] = true, 
 
-        ------------------------------
-        -- Alliance ------------------
-        ------------------------------
 
-        -- Trading Post
-        [171626] = true, -- Armored Irontusk - Alliance
+        [171626] = true, 
 
-        ------------------------------
-        -- Horde ---------------------
-        ------------------------------
 
-        -- Trading Post
-        [171839] = true, -- Ironside Warwolf - Horde
+        [171839] = true, 
     },
 
     ["PVP"] = {
-        ------------------------------
-        -- Alliance & Horde ----------
-        ------------------------------
 
-        -- Halaa
-        [39316] = true, -- Dark Riding Talbuk
-        [34790] = true, -- Dark War Talbuk
+        [39316] = true, 
+        [34790] = true, 
 
-        -- Tol Barad
-        [88741] = true, -- Drake of the West Wind
+        [88741] = true, 
 
-        -- Timeless Isle
-        [148428] = true, -- Ashhide Mushan Beast
+        [148428] = true, 
 
-        -- Arena
-        [434470] = true, -- Vicious Dreamtalon - Dragonflight: Season 4
-        [434477] = true, -- Vicious Dreamtalon - Dragonflight: Season 4
-        [447405] = true, -- Vicious Skyflayer - War Within: Season 1
-        [449325] = true, -- Vicious Skyflayer - War Within: Season 1
-        [1266211] = true, -- Venomous Gladiator's Goredrake - Gladiator: Midnight Season 2
+        [434470] = true, 
+        [434477] = true, 
+        [447405] = true, 
+        [449325] = true, 
+        [1266211] = true, 
 
-        -- Prestige Reward
-        [222202] = true, -- Prestigious Bronze Courser
-        [222236] = true, -- Prestigious Royal Courser
-        [222237] = true, -- Prestigious Forest Courser
-        [222238] = true, -- Prestigious Ivory Courser
-        [222240] = true, -- Prestigious Azure Courser
-        [222241] = true, -- Prestigious Midnight Courser
-        [281044] = true, -- Prestigious Bloodforged Courser
+        [222202] = true, 
+        [222236] = true, 
+        [222237] = true, 
+        [222238] = true, 
+        [222240] = true, 
+        [222241] = true, 
+        [281044] = true, 
 
-        ------------------------------
-        -- Alliance ------------------
-        ------------------------------
 
-        -- War Mounts
-        [22717] = true, -- Black War Steed
-        [22719] = true, -- Black Battlestrider
-        [22720] = true, -- Black War Ram
-        [22723] = true, -- Black War Tiger
-        [48027] = true, -- Black War Elekk
-        [183889] = true, -- Vicious War Mechanostrider
-        [223578] = true, -- Vicious War Elekk
-        [223341] = true, -- Vicious Gilnean Warhorse
-        [229487] = true, -- Vicious War Bear
-        [229512] = true, -- Vicious War Lion
-        [232523] = true, -- Vicious War Turtle
-        [242896] = true, -- Vicious War Fox
-        [261433] = true, -- Vicious War Basilisk
-        [272481] = true, -- Vicious War Riverbeast
-        [281887] = true, -- Vicious Black Warsaber
-        [281888] = true, -- Vicious White Warsaber
-        [327407] = true, -- Vicious War Spider
-        [348770] = true, -- Vicious War Gorm
-        [347256] = true, -- Vicious War Croaker
-        [349824] = true, -- Vicious War Warstalker
-        [394737] = true, -- Vicious Sabertooth
-        [409034] = true, -- Vicious War Snail
-        [424534] = true, -- Vicious Moon Beast
-        [466145] = true, -- Vicious Electro Eel
-        [1234820] = true, -- Vicious Void Creeper
-        [1296670] = true, -- Vicious Lightbloom Boar - Midnight Season 2
+        [22717] = true, 
+        [22719] = true, 
+        [22720] = true, 
+        [22723] = true, 
+        [48027] = true, 
+        [183889] = true, 
+        [223578] = true, 
+        [223341] = true, 
+        [229487] = true, 
+        [229512] = true, 
+        [232523] = true, 
+        [242896] = true, 
+        [261433] = true, 
+        [272481] = true, 
+        [281887] = true, 
+        [281888] = true, 
+        [327407] = true, 
+        [348770] = true, 
+        [347256] = true, 
+        [349824] = true, 
+        [394737] = true, 
+        [409034] = true, 
+        [424534] = true, 
+        [466145] = true, 
+        [1234820] = true, 
+        [1296670] = true, 
 
-        -- Achievement
-        [60118] = true, -- Black War Bear - For The Alliance!
-        [100332] = true, -- Vicious War Steed - Veteran of the Alliance
-        [146615] = true, -- Vicious Warsaber - Grievous Combatant
-        [171834] = true, -- Vicious War Ram - Primal Combatant
-        [193695] = true, -- Prestigious War Steed - Free For All, More For Me
-        [1261648] = true, -- Vicious Snaplizard - Galactic Combatant
+        [60118] = true, 
+        [100332] = true, 
+        [146615] = true, 
+        [171834] = true, 
+        [193695] = true, 
+        [1261648] = true, 
 
-        -- Stormpike Guard
-        [23510] = true, -- Stormpike Battle Charger
+        [23510] = true, 
 
-        -- Wintergrasp
-        [59785] = true, -- Black War Mammoth - Alliance
+        [59785] = true, 
 
-        -- Tol Barad
-        [92231] = true, -- Spectral Steed
+        [92231] = true, 
 
-        -- Wrynn's Vanguard
-        [171833] = true, -- Pale Thorngrazer
+        [171833] = true, 
 
-        ------------------------------
-        -- Horde ---------------------
-        ------------------------------
 
-        -- War Mounts
-        [22718] = true, -- Black War Kodo
-        [22724] = true, -- Black War Wolf
-        [22722] = true, -- Red Skeletal Warhorse
-        [35028] = true, -- Swift Warstrider
-        [22721] = true, -- Black War Raptor
-        [185052] = true, -- Vicious War Kodo
-        [223354] = true, -- Vicious War Trike
-        [223363] = true, -- Vicious Warstrider
-        [229486] = true, -- Vicious War Bear
-        [232525] = true, -- Vicious War Turtle
-        [230988] = true, -- Vicious War Scorpion
-        [242897] = true, -- Vicious War Fox
-        [261434] = true, -- Vicious War Basilisk
-        [270560] = true, -- Vicious War Clefthoof
-        [281889] = true, -- Vicious White Bonesteed
-        [281890] = true, -- Vicious Black Bonesteed
-        [327408] = true, -- Vicious War Spider
-        [348769] = true, -- Vicious War Gorm
-        [347255] = true, -- Vicious War Croaker
-        [349823] = true, -- Vicious War Warstalker
-        [394738] = true, -- Vicious Sabertooth
-        [409032] = true, -- Vicious War Snail
-        [424535] = true, -- Vicious Moon Beast
-        [466146] = true, -- Vicious Electro Eel
-        [1234821] = true, -- Vicious Void Creeper
-        [1296672] = true, -- Vicious Lightbloom Boar - Midnight Season 2
+        [22718] = true, 
+        [22724] = true, 
+        [22722] = true, 
+        [35028] = true, 
+        [22721] = true, 
+        [185052] = true, 
+        [223354] = true, 
+        [223363] = true, 
+        [229486] = true, 
+        [232525] = true, 
+        [230988] = true, 
+        [242897] = true, 
+        [261434] = true, 
+        [270560] = true, 
+        [281889] = true, 
+        [281890] = true, 
+        [327408] = true, 
+        [348769] = true, 
+        [347255] = true, 
+        [349823] = true, 
+        [394738] = true, 
+        [409032] = true, 
+        [424535] = true, 
+        [466146] = true, 
+        [1234821] = true, 
+        [1296672] = true, 
 
-        -- Achievement
-        [60119] = true, -- Black War Bear - For The Horde!
-        [100333] = true, -- Vicious War Wolf - Veteran of the Horde
-        [146622] = true, -- Vicious Skeletal Warhorse - Grievous Combatant
-        [171835] = true, -- Vicious War Raptor - Primal Combatant
-        [204166] = true, -- Prestigious War Wolf - Free For All, More For Me
-        [1261629] = true, -- Vicious Snaplizard - Galactic Combatant
+        [60119] = true, 
+        [100333] = true, 
+        [146622] = true, 
+        [171835] = true, 
+        [204166] = true, 
+        [1261629] = true, 
 
-        -- Frostwolf Clan
-        [23509] = true, -- Frostwolf Howler
+        [23509] = true, 
 
-        -- Wintergrasp
-        [59788] = true, -- Black War Mammoth - Horde
+        [59788] = true, 
 
-        -- Tol Barad
-        [92232] = true, -- Spectral Wolf
+        [92232] = true, 
 
-        -- Vol'jin's Spear
-        [171832] = true, -- Breezestrider Stallion
+        [171832] = true, 
     },
 
     ["Class"] = {
-        ------------------------------
-        -- Alliance & Horde ----------
-        ------------------------------
 
-        --Warlock
-        [5784] = true, -- Felsteed
-        [23161] = true, -- Dreadsteed
-        [232412] = true, -- Netherlord's Chaotic Wrathsteed
-        [238452] = true, -- Netherlord's Brimstone Wrathsteed
-        [238454] = true, -- Netherlord's Accursed Wrathsteed
+        [5784] = true, 
+        [23161] = true, 
+        [232412] = true, 
+        [238452] = true, 
+        [238454] = true, 
 
-        -- Death Knight
-        [48778] = true, -- Acherus Deathcharger
-        [54729] = true, -- Winged Steed of the Ebon Blade
-        [229387] = true, -- Deathlord's Vilebrood Vanquisher
+        [48778] = true, 
+        [54729] = true, 
+        [229387] = true, 
 
-        -- Demon Hunter
-        [200175] = true, -- Felsaber
-        [229417] = true, -- Slayer's Felbroken Shrieker
+        [200175] = true, 
+        [229417] = true, 
 
-        -- Mage
-        [229376] = true, -- Archmage's Prismatic Disc
+        [229376] = true, 
 
-        -- Paladin
-        [66906] = true, -- Argent Charger
-        [231435] = true, -- Highlord's Golden Charger
-        [231587] = true, -- Highlord's Vengeful Charger
-        [231588] = true, -- Highlord's Vigilant Charger
-        [231589] = true, -- Highlord's Valorous Charger
-        [270564] = true, -- Dawnforge Ram
-        [270562] = true, -- Darkforge Ram
-        [290608] = true, -- Crusader's Direhorn
-        [363613] = true, -- Lightforged Ruinstrider
-        [453785] = true, -- Earthen Ordinant's Ramolith
+        [66906] = true, 
+        [231435] = true, 
+        [231587] = true, 
+        [231588] = true, 
+        [231589] = true, 
+        [270564] = true, 
+        [270562] = true, 
+        [290608] = true, 
+        [363613] = true, 
+        [453785] = true, 
 
-        -- Priest
-        [229377] = true, -- High Priest's Lightsworn Seeker
+        [229377] = true, 
 
-        -- Monk
-        [229385] = true, -- Ban-Lu, Grandmaster's Companion
+        [229385] = true, 
 
-        --Hunter
-        [229438] = true, -- Huntmaster's Fierce Wolfhawk
-        [229439] = true, -- Huntmaster's Dire Wolfhawk
-        [229386] = true, -- Huntmaster's Loyal Wolfhawk
+        [229438] = true, 
+        [229439] = true, 
+        [229386] = true, 
 
-        -- Warrior
-        [229388] = true, -- Battlelord's Bloodthirsty War Wyrm
+        [229388] = true, 
 
-        -- Shaman
-        [231442] = true, -- Farseer's Raging Tempest
+        [231442] = true, 
 
-        -- Rogue
-        [231434] = true, -- Shadowblade's Murderous Omen
-        [231523] = true, -- Shadowblade's Lethal Omen
-        [231524] = true, -- Shadowblade's Baneful Omen
-        [231525] = true, -- Shadowblade's Crimson Omen
+        [231434] = true, 
+        [231523] = true, 
+        [231524] = true, 
+        [231525] = true, 
 
-        ------------------------------
-        -- Alliance ------------------
-        ------------------------------
 
-        -- Paladin
-        [23214] = true, -- Summon Charger
-        [13819] = true, -- Summon Warhorse
-        [73629] = true, -- Summon Exarch's Elekk
-        [73630] = true, -- Summon Great Exarch's Elekk
+        [23214] = true, 
+        [13819] = true, 
+        [73629] = true, 
+        [73630] = true, 
 
-        ------------------------------
-        -- Horde ---------------------
-        ------------------------------
 
-        -- Paladin
-        [34767] = true, -- Summon Thalassian Charger
-        [34769] = true, -- Summon Thalassian Warhorse
-        [69820] = true, -- Summon Sunwalker Kodo
-        [69826] = true, -- Summon Great Sunwalker Kodo
+        [34767] = true, 
+        [34769] = true, 
+        [69820] = true, 
+        [69826] = true, 
     },
 
     ["World Event"] = {
-        -- https://wago.tools/db2/Mount?filter%5BSourceTypeEnum%5D=6&page=1
-        --sourceType = { 7 }, -- cant use it, because some mounts are missassigned
 
         ["Timewalking"] = {
-            [127165] = true, -- Yu'lei, Daughter of Jade
-            [142910] = true, -- Ironbound Wraithcharger
-            [194464] = true, -- Eclipse Dragonhawk
-            [201098] = true, -- Infinite Timereaver
-            [294568] = true, -- Beastlord's Irontusk
-            [294569] = true, -- Beastlord's Warwolf
-            [332482] = true, -- Bonecleaver's Skullboar
-            [350220] = true, -- Liquid Hot Magma Slug
-            [359013] = true, -- Val'sharah Hippogryph
-            [359318] = true, -- Soaring Spelltome - A Tour of Towers
-            [404018] = true, -- Black-Furred Bakar
-            [408654] = true, -- Sandy Shalewing
-            [452645] = true, -- Amani Hunting Bear
-            [468353] = true, -- Enchanted Spellweave Carpet
-            [471538] = true, -- Timely Buzzbee
-            [1214920] = true, -- Nightfall Skyreaver
-            [1214940] = true, -- Ur'zul Fleshreaper
-            [1214946] = true, -- Broodling of Sinestra
-            [1214974] = true, -- Copper-Maned Quilen
-            [1226144] = true, -- Chrono Corsair
-            [1237631] = true, -- Moonlit Nightsaber
-            [1237703] = true, -- Ivory Savagemane
-            [1261668] = true, -- Bronze Wilderling
-            [1261671] = true, -- Bronze Aquilon
-            [1261677] = true, -- Bronze Corpsefly
-            [1261681] = true, -- Bronze Gravewing
-            [1263369] = true, -- Skypaw Glimmerfur
-            [1263387] = true, -- Crimson Lupine
-            [1264988] = true, -- Snowpaw Glimmerfur Prowler
+            [127165] = true, 
+            [142910] = true, 
+            [194464] = true, 
+            [201098] = true, 
+            [294568] = true, 
+            [294569] = true, 
+            [332482] = true, 
+            [350220] = true, 
+            [359013] = true, 
+            [359318] = true, 
+            [404018] = true, 
+            [408654] = true, 
+            [452645] = true, 
+            [468353] = true, 
+            [471538] = true, 
+            [1214920] = true, 
+            [1214940] = true, 
+            [1214946] = true, 
+            [1214974] = true, 
+            [1226144] = true, 
+            [1237631] = true, 
+            [1237703] = true, 
+            [1261668] = true, 
+            [1261671] = true, 
+            [1261677] = true, 
+            [1261681] = true, 
+            [1263369] = true, 
+            [1263387] = true, 
+            [1264988] = true, 
         },
 
         ["Darkmoon Faire"] = {
-            [103081] = true, -- Darkmoon Dancing Bear
-            [102346] = true, -- Swift Forest Strider
-            [228919] = true, -- Darkwater Skate
-            [247448] = true, -- Darkmoon Dirigible
+            [103081] = true, 
+            [102346] = true, 
+            [228919] = true, 
+            [247448] = true, 
         },
 
         ["Plunderstorm"] = {
-            [254812] = true, -- Royal Seafeather
-            [300154] = true, -- Silver Tidestallion
-            [437162] = true, -- Polly Roger
-            [446902] = true, -- Polly Roger (classic)
-            [457656] = true, -- Plunderlord's Midnight Crocolisk
-            [471696] = true, -- Hooktalon
+            [254812] = true, 
+            [300154] = true, 
+            [437162] = true, 
+            [446902] = true, 
+            [457656] = true, 
+            [471696] = true, 
         },
 
         ["Call of the Scarab"] = {
-            [239766] = true, -- Blue Qiraji War Tank
-            [239767] = true, -- Red Qiraji War Tank
+            [239766] = true, 
+            [239767] = true, 
         },
 
         ["Lunar Festival"] = {
-            [472253] = true, -- Lunar Launcher
+            [472253] = true, 
         },
 
         ["Love is in the Air"] = {
-            [71342] = true, -- Big Love Rocket
-            [102350] = true, -- Swift Lovebird
-            [427777] = true, -- Heartseeker Mana Ray
-            [472479] = true, -- Love Witch's Sweeper
-            [1218013] = true, -- Spring Butterfly
+            [71342] = true, 
+            [102350] = true, 
+            [427777] = true, 
+            [472479] = true, 
+            [1218013] = true, 
         },
 
         ["Noblegarden"] = {
-            [102349] = true, -- Swift Springstrider
-            [432455] = true, -- Noble Flying Carpet
+            [102349] = true, 
+            [432455] = true, 
         },
 
         ["Midsummer"] = {
-            [1298439] = true, -- Sun Festival's Painted Roc
+            [1298439] = true, 
         },
 
         ["Secrets of Azeroth"] = {
-            [418078] = true, -- Pattie - Whodunnit?
-            [424082] = true, -- Mimiron's Jumpjets
+            [418078] = true, 
+            [424082] = true, 
         },
 
         ["Brewfest"] = {
-            [43900] = true, -- Swift Brewfest Ram
-            [49378] = true, -- Brewfest Riding Kodo
-            [49379] = true, -- Great Brewfest Kodo
-            [1247662] = true, -- Brewfest Barrel Bomber
+            [43900] = true, 
+            [49378] = true, 
+            [49379] = true, 
+            [1247662] = true, 
         },
 
         ["Anniversary"] = {
-            [62048] = true, -- Illidari Doomhawk - 17th Anniversary
-            [294197] = true, -- Obsidian Worldbreaker - 15th Anniversary
-            [428013] = true, -- Incognitro
-            [452643] = true, -- Frayfeather Hippogryph
-            [463133] = true, -- Coldflame Tempest
+            [62048] = true, 
+            [294197] = true, 
+            [428013] = true, 
+            [452643] = true, 
+            [463133] = true, 
         },
 
         ["Hallow's End"] = {
-            [48025] = true, -- Headless Horseman's Mount
-            [1245198] = true, -- The Headless Horseman's Ghoulish Charger
+            [48025] = true, 
+            [1245198] = true, 
         },
 
         ["Feast of Winter Veil"] = {
-            [191314] = true, -- Minion of Grumpus
+            [191314] = true, 
         },
     },
 
@@ -1619,313 +1414,306 @@ ADDON.DB.Source = {
     ["Shop"] = {
         sourceType = { 10 },
 
-        [431360] = true, -- Twilight Sky Prowler
-        [457485] = true, -- Grizzly Hills Packmaster
-        [1255159] = true, -- Mechanical Prototype Panther MK-0
-        [1255179] = true, -- Steel Prototype Panther MK-0
+        [431360] = true, 
+        [457485] = true, 
+        [1255159] = true, 
+        [1255179] = true, 
     },
 
     ["Promotion"] = {
         sourceType = { 8, 9 },
-        --  8 = promotion
-        --  9 = TCG
     },
 }
 
 ADDON.DB.FeatsOfStrength = {
-    -- from https://wowhead.com/mount-feats-of-strength (69)
-    -- and https://www.wowhead.com/achievements/character-achievements/feats-of-strength/player-vs-player?filter=3;0;Mount#0+4+7 (14)
-    -- mountId => AchievementId
-    [55] = 3356, -- Winterspring Frostsaber
-    [69] = 729, -- Deathcharger's Reins
-    [110] = 881, -- Swift Razzashi Raptor
-    [111] = 880, -- Swift Zulian Tiger
-    [122] = 416, -- Scarab Lord
-    [168] = 882, -- Fiery Warhorse's Reins
-    [169] = 886, -- Swift Nether Drake
-    [183] = 885, -- Ashes of Al'ar
-    [185] = 883, -- Reins of the Raven Lord
-    [199] = 430, -- Amani War Bear - no longer available
-    [207] = 887, -- Merciless Nether Drake
-    [213] = 884, -- Swift White Hawkstrider
-    [219] = 980, -- The Horseman's Reins
-    [223] = 888, -- Vengeful Nether Drake
-    [224] = 1436, -- Friends In High Places
-    [241] = 2316, -- Brutal Nether Drake
-    [263] = 2138, -- Black Proto-Drake - no longer available - Glory of the Raider (25 player)
-    [286] = 2081, -- Grand Black War Mammoth
-    [287] = 2081, -- Grand Black War Mammoth
-    [304] = 4626, -- And I'll Form the Head!
-    [311] = 3357, -- Venomhide Ravasaur
-    [313] = 3096, -- Deadly Gladiator's Frost Wyrm
-    [317] = 3756, -- Furious Gladiator's Frost Wyrm
-    [340] = 3757, -- Relentless Gladiator's Frost Wyrm
-    [352] = 4627, -- X-45 Heartbreaker
-    [358] = 4600, -- Wrathful Gladiator's Frost Wyrm
-    [363] = 4625, -- Invincible's Reins
-    [382] = 4832, -- Friends In Even Higher Places
-    [400] = 5767, -- Scourer of the Eternal Sands
-    [424] = 6003, -- Vicious Gladiator's Twilight Drake
-    [428] = 6322, -- Ruthless Gladiator's Twilight Drake
-    [454] = 9925, -- Friends In Places Yet Even Higher Than That
-    [455] = 8213, -- Friends In Places Higher Yet
-    [467] = 6741, -- Cataclysmic Gladiator's Twilight Drake
-    [537] = 8092, -- Bone-White Primal Raptor
-    [541] = 8216, -- Malevolent Gladiator's Cloud Serpent
-    [558] = { 8398, 8399 }, -- Kor'kron War Wolf - Ahead of the Curve: Garrosh Hellscream (10/25 player)
-    [562] = 8678, -- Tyrannical Gladiator's Cloud Serpent
-    [563] = 8705, -- Grievous Gladiator's Cloud Serpent
-    [564] = 8707, -- Prideful Gladiator's Cloud Serpent
-    [568] = 8794, -- Friends In Places Even Higher Than That
-    [651] = 9496, -- Warlord's Deathwheel - Warlord's Deathwheel
-    [654] = 8898, -- Challenger's War Yeti - Challenge Warlord: Silver
-    [759] = 9229, -- Primal Gladiator's Felblood Gronnling
-    [760] = 10137, -- Wild Gladiator's Felblood Gronnling
-    [761] = 10146, -- Warmongering Gladiator's Felblood Gronnling
-    [848] = 10999, -- Vindictive Gladiator's Storm Dragon
-    [849] = 11000, -- Fearless Gladiator's Storm Dragon
-    [850] = 11001, -- Cruel Gladiator's Storm Dragon
-    [851] = 11002, -- Ferocious Gladiator's Storm Dragon
-    [852] = 13450, -- Fierce Gladiator's Storm Dragon
-    [853] = 12139, -- Dominating Gladiator's Storm Dragon
-    [936] = 424, -- Why? Because It's Red
-    [948] = 12140, -- Demonic Gladiator's Storm Dragon
-    [1026] = 13636, -- Vicious War Basilisk -- Notorious Combatant
-    [1027] = 13637, -- Vicious War Basilisk -- Notorious Combatant
-    [1030] = {12961, 13093}, -- Dread Gladiator's Proto-Drake -- Gladiator: Battle for Azeroth Season 1
-    [1031] = {13202, 13212}, -- Sinister Gladiator's Proto-Drake -- Gladiator: Battle for Azeroth Season 2
-    [1032] = {13632, 13647}, -- Notorious Gladiator's Proto-Drake -- Gladiator: Battle for Azeroth Season 3
-    [1035] = {13958, 13967}, -- Corrupted Gladiator's Proto-Drake -- Gladiator: Battle for Azeroth Season 4
-    [1039] = 14183, -- Mighty Caravan Brutosaur
-    [1045] = 13136, -- Vicious War Clefthoof -- Dread Combatant
-    [1050] = 13137, -- Vicious War Riverbeast -- Dread Combatant
-    [1194] = 13943, -- Vicious White Warsaber -- Corrupted Combatant
-    [1195] = 13228, -- Vicious Black Warsaber -- Sinister Combatant
-    [1196] = 13227, -- Vicious Black Bonestead -- Sinister Combatant
-    [1197] = 13944, -- Vicious White Bonesteed -- Corrupted Combatant
-    [1326] = 14145, -- Awakened Mindborer - Battle for Azeroth Keystone Master: Season Four
-    [1351] = 14612, -- Vicious War Spider -- Sinful Combatant
-    [1352] = 14611, -- Vicious War Spider -- Sinful Combatant
-    [1363] = {14816, 14689}, -- Sinful Gladiator's Soul Eater -- Gladiator: Shadowlands Season 1
-    [1405] = 15690, -- Restoration Deathwalker - Shadowlands Keystone Master: Season Four
-    [1419] = 14532, -- Sintouched Deathwalker - Shadowlands Keystone Master: Season One
-    [1451] = 15346, -- Vicious War Croaker -- Cosmic Combatant
-    [1452] = 15347, -- Vicious War Croaker -- Cosmic Combatant
-    [1459] = 14966, -- Vicious War Gorm -- Unchained Combatant
-    [1460] = 14967, -- Vicious War Gorm -- Unchained Combatant
-    [1465] = 15599, -- Vicious Warstalker -- Eternal Combatant
-    [1466] = 15598, -- Vicious Warstalker -- Eternal Combatant
-    [1480] = {14999, 14972}, -- Unchained Gladiator's Soul Eater -- Gladiator: Shadowlands Season 2
-    [1520] = 15078, -- Soultwisted Deathwalker - Shadowlands Keystone Master: Season Two
-    [1544] = 15499, -- Wastewarped Deathwalker - Shadowlands Keystone Master: Season Three
-    [1552] = 15470, -- Carcinized Zerethsteed - Ahead of the Curve: The Jailer
-    [1572] = {15384, 15352}, -- Cosmic Gladiator's Soul Eater -- Gladiator: Shadowlands Season 3
-    [1599] = {15612, 15605}, -- Eternal Gladiator's Soul Eater -- Gladiator: Shadowlands Season 4
-    [1660] = {16730, 15957}, -- Crimson Gladiator's Drake -- Gladiator: Dragonflight Season 1
-    [1681] = 16649, -- Hailstorm Armoredon - Dragonflight Keystone Master: Season One
-    [1688] = 15943, -- Vicious Sabertooth -- Crimson Combatant
-    [1689] = 15942, -- Vicious Sabertooth -- Crimson Combatant
-    [1725] = 17844, -- Inferno Armoredon - Dragonflight Keystone Master: Season Two
-    [1737] = 19079, -- Sandy Shalewing - Master of the Turbulent Timeways
-    [1739] = {17740, 17764, 17778}, -- Obsidian Gladiator's Slitherdrake - Gladiator: Dragonflight Season 2
-    [1740] = 17727, -- Vicious War Snail -- Obsidian Combatant
-    [1741] = 17728, -- Vicious War Snail -- Obsidian Combatant
-    [1819] = 19140, -- Vicious Moonbeast -- Verdant Combatant
-    [1820] = 19141, -- Vicious Moonbeast -- Verdant Combatant
-    [1822] = {19490, 19503}, -- Draconic Gladiator's Drake - Gladiator: Dragonflight Season 4
-    [1831] = {19091, 19295}, -- Verdant Gladiator's Slitherdrake - Gladiator: Dragonflight Season 3
-    [2056] = 19501, -- Vicious Dreamtalon -- Draconic Combatant
-    [2057] = 19502, -- Vicious Dreamtalon -- Draconic Combatant
-    [2142] = 20593, -- August Phoenix
-    [2143] = 19876, -- Astral Emperor's Serpent
-    [2150] = 40397, -- Vicious Skyflayer - Forged Combatant -- War Within: Season 1
-    [2211] = 40396, -- Vicious Skyflayer - Forged Combatant -- War Within: Season 1
-    [2218] = {40398, 40393}, -- Forged Gladiator's Fel Bat - Gladiator: War Within Season 1
-    [2298] = {41032, 41362}, -- Prized Gladiator's Fel Bat - Gladiator: War Within Season 2
-    [2299] = 41129, -- Vicious Electro Eel - Prized Combatant
-    [2300] = 41128, -- Vicious Electro Eel - Prized Combatant
-    [2321] = 41056, -- Timely Buzzbee - Master of the Turbulent Timeways II
-    [2326] = 41049, -- Astral Gladiator's Fel Bat - Gladiator: The War Within Season 3
-    [2480] = 41533, -- Crimson Shreddertank - WW Keystone Master S2
-    [2508] = 40951, -- Enterprising Shreddertank - WW Keystone Legend S2
-    [2570] = 42043, -- Vicious Void Creeper - Astral Combatant
-    [2571] = 42042, -- Vicious Void Creeper - Astral Combatant
-    [2631] = 42172, -- Scarlet Void Flyer - WW Keystone Legend S3
-    [2633] = 41973, -- Azure Void Flyer - WW Keystone Master S3
-    [2733] = 61256, -- Calamitous Carrion - Midnight Keystone Master: Season One
-    [2734] = 61258, -- Convalescent Carrion - Midnight Keystone Legend: Season One
-    [2793] = 61403, -- Vicious Snaplizard - Galactic Combatant
-    [2794] = 61405, -- Vicious Snaplizard - Galactic Combatant
-    [2801] = 61188, -- Galactic Gladiator's Goredrake - Gladiator: Midnight Season One
-    [2842] = 61799, -- Arcanovoid Construct - Let Me Solo Him: Nullaeus
-    [2806] = 61463, -- Spawn of Vyranoth - Master of the Turbulent Timeways V
-    [3069] = 63104, -- Umbral Ashes - Umbral Champion: Midnight Season 1
+    [55] = 3356, 
+    [69] = 729, 
+    [110] = 881, 
+    [111] = 880, 
+    [122] = 416, 
+    [168] = 882, 
+    [169] = 886, 
+    [183] = 885, 
+    [185] = 883, 
+    [199] = 430, 
+    [207] = 887, 
+    [213] = 884, 
+    [219] = 980, 
+    [223] = 888, 
+    [224] = 1436, 
+    [241] = 2316, 
+    [263] = 2138, 
+    [286] = 2081, 
+    [287] = 2081, 
+    [304] = 4626, 
+    [311] = 3357, 
+    [313] = 3096, 
+    [317] = 3756, 
+    [340] = 3757, 
+    [352] = 4627, 
+    [358] = 4600, 
+    [363] = 4625, 
+    [382] = 4832, 
+    [400] = 5767, 
+    [424] = 6003, 
+    [428] = 6322, 
+    [454] = 9925, 
+    [455] = 8213, 
+    [467] = 6741, 
+    [537] = 8092, 
+    [541] = 8216, 
+    [558] = { 8398, 8399 }, 
+    [562] = 8678, 
+    [563] = 8705, 
+    [564] = 8707, 
+    [568] = 8794, 
+    [651] = 9496, 
+    [654] = 8898, 
+    [759] = 9229, 
+    [760] = 10137, 
+    [761] = 10146, 
+    [848] = 10999, 
+    [849] = 11000, 
+    [850] = 11001, 
+    [851] = 11002, 
+    [852] = 13450, 
+    [853] = 12139, 
+    [936] = 424, 
+    [948] = 12140, 
+    [1026] = 13636, 
+    [1027] = 13637, 
+    [1030] = {12961, 13093}, 
+    [1031] = {13202, 13212}, 
+    [1032] = {13632, 13647}, 
+    [1035] = {13958, 13967}, 
+    [1039] = 14183, 
+    [1045] = 13136, 
+    [1050] = 13137, 
+    [1194] = 13943, 
+    [1195] = 13228, 
+    [1196] = 13227, 
+    [1197] = 13944, 
+    [1326] = 14145, 
+    [1351] = 14612, 
+    [1352] = 14611, 
+    [1363] = {14816, 14689}, 
+    [1405] = 15690, 
+    [1419] = 14532, 
+    [1451] = 15346, 
+    [1452] = 15347, 
+    [1459] = 14966, 
+    [1460] = 14967, 
+    [1465] = 15599, 
+    [1466] = 15598, 
+    [1480] = {14999, 14972}, 
+    [1520] = 15078, 
+    [1544] = 15499, 
+    [1552] = 15470, 
+    [1572] = {15384, 15352}, 
+    [1599] = {15612, 15605}, 
+    [1660] = {16730, 15957}, 
+    [1681] = 16649, 
+    [1688] = 15943, 
+    [1689] = 15942, 
+    [1725] = 17844, 
+    [1737] = 19079, 
+    [1739] = {17740, 17764, 17778}, 
+    [1740] = 17727, 
+    [1741] = 17728, 
+    [1819] = 19140, 
+    [1820] = 19141, 
+    [1822] = {19490, 19503}, 
+    [1831] = {19091, 19295}, 
+    [2056] = 19501, 
+    [2057] = 19502, 
+    [2142] = 20593, 
+    [2143] = 19876, 
+    [2150] = 40397, 
+    [2211] = 40396, 
+    [2218] = {40398, 40393}, 
+    [2298] = {41032, 41362}, 
+    [2299] = 41129, 
+    [2300] = 41128, 
+    [2321] = 41056, 
+    [2326] = 41049, 
+    [2480] = 41533, 
+    [2508] = 40951, 
+    [2570] = 42043, 
+    [2571] = 42042, 
+    [2631] = 42172, 
+    [2633] = 41973, 
+    [2733] = 61256, 
+    [2734] = 61258, 
+    [2793] = 61403, 
+    [2794] = 61405, 
+    [2801] = 61188, 
+    [2842] = 61799, 
+    [2806] = 61463, 
+    [3069] = 63104, 
 }
 
 ADDON.DB.Expansion = {
 
-    [0] = { -- Classic
+    [0] = { 
         ["minID"] = 0,
         ["maxID"] = 122,
     },
 
-    [1] = { -- The Burning Crusade
+    [1] = { 
         ["minID"] = 123,
         ["maxID"] = 226,
-        [241] = true, -- Brutal Nether Drake
-        [243] = true, -- Big Blizzard Bear
+        [241] = true, 
+        [243] = true, 
     },
 
-    [2] = { -- Wrath of the Lich King
+    [2] = { 
         ["minID"] = 227,
         ["maxID"] = 382,
-        [211] = true, -- X-51 Nether-Rocket
-        [212] = true, -- X-51 Nether-Rocket X-TREME
-        [221] = true, -- Acherus Deathcharger
-        [1679] = true, -- Frostbrood Proto-Wyrm (WotLK Classic)
+        [211] = true, 
+        [212] = true, 
+        [221] = true, 
+        [1679] = true, 
     },
 
-    [3] = { -- Cataclysm
+    [3] = { 
         ["minID"] = 383,
         ["maxID"] = 447,
-        [358] = true, -- Wrathful Gladiator's Frost Wyrm
-        [373] = true, -- Abyssal Seahorse
-        [1812] = true, -- Runebound Firelord (Cataclysm Classic)
+        [358] = true, 
+        [373] = true, 
+        [1812] = true, 
     },
 
-    [4] = { -- Mists of Pandaria
+    [4] = { 
         ["minID"] = 448,
         ["maxID"] = 571,
-        [467] = true, -- Cataclysmic Gladiator's Twilight Drake
-        [2476] = true, -- Sha-Warped Cloud Serpent (MoP Classic)
-        [2477] = true, -- Sha-Warped Riding Tiger (MoP Classic)
-        [2582] = true, -- Shaohao's Sage Serpent (MoP Classic)
+        [467] = true, 
+        [2476] = true, 
+        [2477] = true, 
+        [2582] = true, 
     },
 
-    [5] = { -- Warlords of Draenor
+    [5] = { 
         ["minID"] = 572,
         ["maxID"] = 772,
-        [454] = true, -- Cindermane Charger
-        [552] = true, -- Ironbound Wraithcharger
-        [778] = true, -- Eclipse Dragonhawk
-        [781] = true, -- Infinite Timereaver
+        [454] = true, 
+        [552] = true, 
+        [778] = true, 
+        [781] = true, 
     },
 
-    [6] = { -- Legion
+    [6] = { 
         ["minID"] = 773,
         ["maxID"] = 991,
-        [476] = true, -- Yu'lei, Daughter of Jade
-        [633] = true, -- Hellfire Infernal
-        [656] = true, -- Llothien Prowler
-        [663] = true, -- Bloodfang Widow
-        [763] = true, -- Illidari Felstalker - Legion Collector's Edition
-        [1006] = true, -- Lightforged Felcrusher
-        [1007] = true, -- Highmountain Thunderhoof
-        [1008] = true, -- Nightborne Manasaber
-        [1009] = true, -- Starcursed Voidstrider
-        [1011] = true, -- Shu-zen, the Divine Sentinel
+        [476] = true, 
+        [633] = true, 
+        [656] = true, 
+        [663] = true, 
+        [763] = true, 
+        [1006] = true, 
+        [1007] = true, 
+        [1008] = true, 
+        [1009] = true, 
+        [1011] = true, 
     },
 
-    [7] = { -- Battle for Azeroth
+    [7] = { 
         ["minID"] = 993,
         ["maxID"] = 1329,
-        [926] = true, -- Alabaster Hyena
-        [928] = true, -- Dune Scavenger
-        [933] = true, -- Obsidian Krolusk
-        [956] = true, -- Leaping Veinseeker
-        [958] = true, -- Spectral Pterrorwing
-        [963] = true, -- Bloodgorged Crawg
-        [1346] = true, -- Steamscale Incinerator
+        [926] = true, 
+        [928] = true, 
+        [933] = true, 
+        [956] = true, 
+        [958] = true, 
+        [963] = true, 
+        [1346] = true, 
     },
 
-    [8] = { -- Shadowlands
+    [8] = { 
         ["minID"] = 1330,
         ["maxID"] = 1576,
-        [803] = true, -- Mastercraft Gravewing
-        [1289] = true, -- Ensorcelled Everwyrm
-        [1298] = true, -- Hopecrusher Gargon
-        [1299] = true, -- Battle Gargon Vrednic
-        [1302] = true, -- Dreamlight Runestag
-        [1303] = true, -- Enchanted Dreamlight Runestag
-        [1304] = true, -- Mawsworn Soulhunter
-        [1305] = true, -- Darkwarren Hardshell
-        [1306] = true, -- Swift Gloomhoof
-        [1307] = true, -- Sundancer
-        [1309] = true, -- Chittering Animite
-        [1310] = true, -- Horrid Dredwing
-        [1580] = true, -- Heartbond Lupine
-        [1581] = true, -- Nether-Gorged Greatwyrm
-        [1584] = true, -- Colossal Plaguespew Mawrat
-        [1585] = true, -- Colossal Wraithbound Mawrat
-        [1587] = true, -- Zereth Overseer
-        [1597] = true, -- Grimhowl
-        [1599] = true, -- Eternal Gladiator's Soul Eater
-        [1600] = true, -- Elusive Emerald Hawkstrider
-        [1602] = true, -- Tuskarr Shoreglider
-        [1679] = true, -- Frostbrood Proto-Wyrm
+        [803] = true, 
+        [1289] = true, 
+        [1298] = true, 
+        [1299] = true, 
+        [1302] = true, 
+        [1303] = true, 
+        [1304] = true, 
+        [1305] = true, 
+        [1306] = true, 
+        [1307] = true, 
+        [1309] = true, 
+        [1310] = true, 
+        [1580] = true, 
+        [1581] = true, 
+        [1584] = true, 
+        [1585] = true, 
+        [1587] = true, 
+        [1597] = true, 
+        [1599] = true, 
+        [1600] = true, 
+        [1602] = true, 
+        [1679] = true, 
     },
 
-    [9] = { -- Dragonflight
+    [9] = { 
         ["minID"] = 1577,
         ["maxID"] = 2115,
-        [1469] = true, -- Magmashell
-        [1478] = true, -- Skyskin Hornstrider
-        [1545] = true, -- Divine Kiss of Ohn'ahra
-        [1546] = true, -- Iskaara Trader's Ottuk
-        [1553] = true, -- Liberated Slyvern
-        [1556] = true, -- Tangled Dreamweaver
-        [1563] = true, -- Highland Drake
-        [2118] = true, -- Amber Pterrordax
-        [2142] = true, -- August Phoenix
-        [2143] = true, -- Astral Emperor's Serpent
-        [2152] = true, -- Pearlescent Goblin Wave Shredder
-        [2140] = true, -- Charming Courier
-        [2189] = true, -- Underlight Corrupted Behemoth
+        [1469] = true, 
+        [1478] = true, 
+        [1545] = true, 
+        [1546] = true, 
+        [1553] = true, 
+        [1556] = true, 
+        [1563] = true, 
+        [2118] = true, 
+        [2142] = true, 
+        [2143] = true, 
+        [2152] = true, 
+        [2140] = true, 
+        [2189] = true, 
     },
 
-    [10] = { -- War Within
+    [10] = { 
         ["minID"] = 2116,
         ["maxID"] = 2732,
-        [1550] = true, -- Depthstalker
-        [1792] = true, -- Algarian Stormrider
-        [2795] = true, -- Bronze Wilderling
-        [2796] = true, -- Bronze Aquilon
-        [2797] = true, -- Bronze Corpsefly
-        [2798] = true, -- Bronze Gravewing
-        [2802] = true, -- Geargrinder Mk. 11
-        [2803] = true, -- Skypaw Glimmerfur
-        [2804] = true, -- Crimson Lupine
-        [2807] = true, -- Brawlin' Bruno
-        [2808] = true, -- Ballistic Bronco
-        [2815] = true, -- Snowpaw Glimmerfur Prowler
-        [2823] = true, -- Savage Crimson Battle Turtle
-        [2825] = true, -- Cloudborn Razorwing
+        [1550] = true, 
+        [1792] = true, 
+        [2795] = true, 
+        [2796] = true, 
+        [2797] = true, 
+        [2798] = true, 
+        [2802] = true, 
+        [2803] = true, 
+        [2804] = true, 
+        [2807] = true, 
+        [2808] = true, 
+        [2815] = true, 
+        [2823] = true, 
+        [2825] = true, 
     },
 
-    [11] = { -- Midnight
+    [11] = { 
         ["minID"] = 2733,
         ["maxID"] = 9999999999,
-        [16] = true, -- Lost Nether Drake
-        [1946] = true, -- Jeweled Jade Scarab
-        [2161] = true, -- Elder Glowmite
-        [2220] = true, -- Retrained Skyrazor
-        [2492] = true, -- Spring Butterfly
-        [2595] = true, -- Swift Spectral Dragonhawk
-        [2607] = true, -- Ashens of Belo'ren
-        [2608] = true, -- Light-Forged Mechsuit
-        [2614] = true, -- Fierce Grimlynx
-        [2615] = true, -- Rootstalker Grimlynx
-        [2693] = true, -- Amani Sunfeather
-        [2694] = true, -- Amani Windcaller
-        [2708] = true, -- Vibrant Petalwing
-        [2710] = true, -- Cerulean Sporeglider
-        [2713] = true, -- Ruddy Sporeglider
+        [16] = true, 
+        [1946] = true, 
+        [2161] = true, 
+        [2220] = true, 
+        [2492] = true, 
+        [2595] = true, 
+        [2607] = true, 
+        [2608] = true, 
+        [2614] = true, 
+        [2615] = true, 
+        [2693] = true, 
+        [2694] = true, 
+        [2708] = true, 
+        [2710] = true, 
+        [2713] = true, 
     }
 }
 
 ADDON.DB.Type = {
-    -- https://warcraft.wiki.gg/wiki/API_C_MountJournal.GetMountInfoExtraByID
-    -- https://wago.tools/db2/MountType
     ground = {
         typeIDs = { 225, 230, 231, 241, 269, 284, 408, 412 },
     },
@@ -1936,92 +1724,88 @@ ADDON.DB.Type = {
         typeIDs = { 231, 232, 254, 407, 412, 436},
     },
     repair = {
-        [280] = true, -- Traveler's Tundra Mammoth (Alliance)
-        [284] = true, -- Traveler's Tundra Mammoth (Horde)
-        [460] = true, -- Grand Expedition Yak
-        [1039] = true, -- Mighty Caravan Brutosaur
-        [2237] = true, -- Grizzly Hills Packmaster
+        [280] = true, 
+        [284] = true, 
+        [460] = true, 
+        [1039] = true, 
+        [2237] = true, 
     },
     passenger = {
-        [240] = true, -- Mechano-Hog
-        [275] = true, -- Mekgineer's Chopper
-        [280] = true, -- Traveler's Tundra Mammoth (Alliance)
-        [284] = true, -- Traveler's Tundra Mammoth (Horde)
-        [286] = true, -- Grand Black War Mammoth
-        [287] = true, -- Grand Black War Mammoth
-        [288] = true, -- Grand Ice Mammoth
-        [289] = true, -- Grand Ice Mammoth
-        [382] = true, -- X-53 Touring Rocket
-        [407] = true, -- Sandstone Drake
-        [455] = true, -- Obsidian Nightwing
-        [460] = true, -- Grand Expedition Yak
-        [959] = true, -- Stormwind Skychaser - Blizzcon 2017
-        [960] = true, -- Orgrimmar Interceptor - Blizzcon 2017
-        [1025] = true, -- The Hivemind
-        [1039] = true, -- Mighty Caravan Brutosaur
-        [1287] = true, -- Explorer's Jungle Hopper
-        [1288] = true, -- Explorer's Dunetrekker
-        [1698] = true, -- Rocket Shredder 9001
+        [240] = true, 
+        [275] = true, 
+        [280] = true, 
+        [284] = true, 
+        [286] = true, 
+        [287] = true, 
+        [288] = true, 
+        [289] = true, 
+        [382] = true, 
+        [407] = true, 
+        [455] = true, 
+        [460] = true, 
+        [959] = true, 
+        [960] = true, 
+        [1025] = true, 
+        [1039] = true, 
+        [1287] = true, 
+        [1288] = true, 
+        [1698] = true, 
     },
     rideAlong = {
         typeIDs = { 402, 445},
     },
 }
 
--- used as filter
--- mountId as Index
 ADDON.DB.Ignored = {
-    [7] = true, -- Gray Wolf
-    [8] = true, -- White Stallion
-    [13] = true, -- Red Wolf
-    [15] = true, -- Winter Wolf
-    [22] = true, -- Black Ram
-    [28] = true, -- Skeletal Horse
-    [32] = true, -- Tiger
-    [35] = true, -- Ivory Raptor
-    [70] = true, -- Riding Kodo
-    [116] = true, -- Black Qiraji Battle Tank
-    [121] = true, -- Black Qiraji Battle Tank
-    [123] = true, -- Nether Drake
-    [206] = true, -- Merciless Nether Drake
-    [251] = true, -- Black Polar Bear
-    [273] = true, -- Grand Caravan Mammoth
-    [274] = true, -- Grand Caravan Mammoth
-    [308] = true, -- Blue Skeletal Warhorse
-    [333] = true, -- Magic Rooster
-    [334] = true, -- Magic Rooster
-    [335] = true, -- Magic Rooster
-    [462] = true, -- White Riding Yak
-    [484] = true, -- Black Riding Yak
-    [485] = true, -- Brown Riding Yak
-    [776] = true, -- Swift Spectral Rylak
-    [1269] = true, -- Swift Spectral Fathom Ray
-    [1578] = true, -- DNT Test Mount JZB
-    [1690] = true, -- Whelpling
-    [1796] = true, -- Whelpling
-    [2115] = true, -- Soar
-    [2301] = true, -- Unstable Rocket
-    [2302] = true, -- Unstable Rocket
-    [2716] = true, -- (PH) Legion Remix Mount
+    [7] = true, 
+    [8] = true, 
+    [13] = true, 
+    [15] = true, 
+    [22] = true, 
+    [28] = true, 
+    [32] = true, 
+    [35] = true, 
+    [70] = true, 
+    [116] = true, 
+    [121] = true, 
+    [123] = true, 
+    [206] = true, 
+    [251] = true, 
+    [273] = true, 
+    [274] = true, 
+    [308] = true, 
+    [333] = true, 
+    [334] = true, 
+    [335] = true, 
+    [462] = true, 
+    [484] = true, 
+    [485] = true, 
+    [776] = true, 
+    [1269] = true, 
+    [1578] = true, 
+    [1690] = true, 
+    [1796] = true, 
+    [2115] = true, 
+    [2301] = true, 
+    [2302] = true, 
+    [2716] = true, 
 
-    -- Ghosts (type=242)
-    [238] = true, -- Swift Spectral Gryphon
-    [776] = true, -- Swift Spectral Rylak
-    [934] = true, -- Swift Spectral Hippogryph
-    [1270] = true, -- Swift Spectral Magnetocraft
-    [1271] = true, -- Swift Spectral Armored Gryphon
-    [1272] = true, -- Swift Spectral Pterrordax
-    [1607] = true, -- Swift Spectral Drake
-    [2595] = true, -- Swift Spectral Dragonhawk
-    [2969] = true, -- Swift Spectral Dragonhawk
-    [2999] = true, -- Swift Spectral Eagle
+    [238] = true, 
+    [776] = true, 
+    [934] = true, 
+    [1270] = true, 
+    [1271] = true, 
+    [1272] = true, 
+    [1607] = true, 
+    [2595] = true, 
+    [2969] = true, 
+    [2999] = true, 
 
-    -- dragonriding racing duplicates (type=426)
-    [1771] = true, -- Highland Drake
-    [1786] = true, -- Renewed Proto-Drake
-    [1787] = true, -- Windborne Velocidrake
-    [1788] = true, -- Cliffside Wylderdrake
-    [1789] = true, -- Winding Slitherdrake
-    [1953] = true, -- Grotto Netherwing Drake
-    [1954] = true, -- Flourishing Whimsydrake
+    [1771] = true, 
+    [1786] = true, 
+    [1787] = true, 
+    [1788] = true, 
+    [1789] = true, 
+    [1953] = true, 
+    [1954] = true, 
 }

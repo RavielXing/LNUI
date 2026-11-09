@@ -1,34 +1,17 @@
---[[
-
-	This file is part of 'Masque', an add-on for World of Warcraft. For bug reports,
-	suggestions and license information, please visit https://github.com/SFX-WoW/Masque.
-
-	* File...: Skins\Defaults.lua
-	* Author.: StormFX
-
-	Skin Defaults
-
-]]
 
 local _, Core = ...
 
-----------------------------------------
--- Locals
----
 
 local Hidden = {Hide = true}
 
--- Base Paths
 local PATH_BASE = [[Interface\AddOns\Masque\Textures\]]
 local PATH_BACKDROP = PATH_BASE..[[Backdrop\]]
 local PATH_SQUARE = PATH_BASE..[[Square\]]
 
--- Backdrop Paths
 local BACKDROP_ACTION = PATH_BACKDROP.."Action"
 local BACKDROP_AURA = PATH_BACKDROP.."Aura"
 local BACKDROP_ITEM = PATH_BACKDROP.."Action"
 
--- String Constants
 local STR_ADD = "ADD"
 local STR_ARTWORK = "ARTWORK"
 local STR_BOTTOM = "BOTTOM"
@@ -42,15 +25,9 @@ local STR_TOP = "TOP"
 local STR_TOPLEFT = "TOPLEFT"
 local STR_TOPRIGHT = "TOPRIGHT"
 
--- Skin Defaults
 local Defaults = {
-	-- [ Shared ]
-	-- TexCoords = {0, 1, 0, 1}, -- @ Core/Utility/GetTexCoords
-	-- Color = {1, 1, 1, 1}, -- @ Core/Utility/GetColor
 	BlendMode = "BLEND",
 	WrapMode = "CLAMPTOBLACKADDITIVE",
-	-- Width = 36,
-	-- Height = 36,
 	Scale = 1,
 	Size = 36,
 	Point = STR_CENTER,
@@ -58,7 +35,6 @@ local Defaults = {
 	OffsetX = 0,
 	OffsetY = 0,
 
-	-- [ Regions ]
 
 	Backdrop = {
 		Texture = PATH_BACKDROP.."Slot-Modern",
@@ -77,7 +53,7 @@ local Defaults = {
 			ReagentBag = BACKDROP_ITEM,
 			Stance = BACKDROP_ACTION,
 		},
-		Color = {0, 0, 0, 0.5}, -- Color Texture Only
+		Color = {0, 0, 0, 0.5}, 
 		DrawLayer = STR_BACKGROUND,
 		DrawLevel = -1,
 	},
@@ -95,46 +71,46 @@ local Defaults = {
 		DrawLayer = STR_ARTWORK,
 		DrawLevel = 0,
 	},
-	Disabled = Hidden, -- [IT]
-	Pushed = { -- [IT]
+	Disabled = Hidden, 
+	Pushed = { 
 		Texture = [[Interface\Buttons\UI-Quickslot-Depress]],
 		DrawLayer = STR_ARTWORK,
 		DrawLevel = 0,
 	},
-	Checked = { -- [IT]
+	Checked = { 
 		Texture = [[Interface\Buttons\CheckButtonHilight]],
 		DrawLayer = STR_OVERLAY,
 		DrawLevel = 0,
 	},
-	SlotHighlight = { -- [IT]
+	SlotHighlight = { 
 		Texture = [[Interface\Buttons\CheckButtonHilight]],
 		DrawLayer = STR_OVERLAY,
 		DrawLevel = 0,
 	},
-	Flash = { -- [IT]
+	Flash = { 
 		Texture = [[Interface\Buttons\UI-QuickslotRed]],
 		DrawLayer = STR_ARTWORK,
 		DrawLevel = 1,
 	},
-	Border = { -- [IT]
+	Border = { 
 		Texture = [[Interface\Buttons\UI-ActionButton-Border]],
 		DrawLayer = STR_OVERLAY,
 		DrawLevel = 0,
 		Size = 62,
-		Item = { -- Still necessary for some add-ons.
+		Item = { 
 			Texture = [[Interface\Common\WhiteIconFrame]],
 			DrawLayer = STR_OVERLAY,
 			DrawLevel = 0,
 		},
 	},
-	DebuffBorder = { -- [IT]
+	DebuffBorder = { 
 		Texture = [[Interface\Buttons\UI-Debuff-Overlays]],
 		TexCoords = {0.296875, 0.5703125, 0, 0.515625},
 		DrawLayer = STR_OVERLAY,
 		DrawLevel = 0,
 		Size = 38,
 	},
-	EnchantBorder = { -- [IT]
+	EnchantBorder = { 
 		Texture = [[Interface\Buttons\UI-TempEnchant-Border]],
 		DrawLayer = STR_OVERLAY,
 		DrawLevel = 0,
@@ -150,27 +126,27 @@ local Defaults = {
 		DrawLayer = STR_OVERLAY,
 		DrawLevel = 1,
 	},
-	NewAction = { -- [IT]
+	NewAction = { 
 		Atlas = "Bags-NewItem",
 		BlendMode = STR_ADD,
 		DrawLayer = STR_OVERLAY,
 		DrawLevel = 1,
 		Size = 44,
 	},
-	SpellHighlight = { -- [IT]
+	SpellHighlight = { 
 		Atlas = "Bags-NewItem",
 		BlendMode = STR_ADD,
 		DrawLayer = STR_OVERLAY,
 		DrawLevel = 1,
 		Size = 44,
 	},
-	IconOverlay = { -- [IT]
+	IconOverlay = { 
 		Atlas = "AzeriteIconFrame",
 		DrawLayer = STR_OVERLAY,
 		DrawLevel = 1,
 		Size = 36,
 	},
-	IconOverlay2 = { -- [IT]
+	IconOverlay2 = { 
 		Atlas = "ConduitIconFrame-Corners",
 		DrawLayer = STR_OVERLAY,
 		DrawLevel = 2,
@@ -189,30 +165,30 @@ local Defaults = {
 		DrawLayer = STR_OVERLAY,
 		DrawLevel = 2,
 	},
-	UpgradeIcon = { -- [IT]
+	UpgradeIcon = { 
 		Atlas = "Bags-GreenArrow",
 		UseAtlasSize = true,
 		DrawLayer = STR_OVERLAY,
-		DrawLevel = 3, -- 1
+		DrawLevel = 3, 
 		Size = 16,
 		Point = STR_TOPLEFT,
 		RelPoint = STR_TOPLEFT,
 	},
-	ContextOverlay = { -- [IT]
+	ContextOverlay = { 
 		Color = {0, 0, 0, 0.8},
 		DrawLayer = STR_OVERLAY,
 		DrawLevel = 4,
 		Size = 37,
 		UseColor = true,
 	},
-	SearchOverlay = { -- [IT]
+	SearchOverlay = { 
 		Color = {0, 0, 0, 0.8},
 		DrawLayer = STR_OVERLAY,
 		DrawLevel = 4,
 		Size = 37,
 		UseColor = true,
 	},
-	JunkIcon = { -- [IT]
+	JunkIcon = { 
 		Atlas = "Bags-JunkCoin",
 		UseAtlasSize = true,
 		DrawLayer = STR_OVERLAY,
@@ -236,18 +212,17 @@ local Defaults = {
 		JustifyV = STR_BOTTOM,
 		DrawLayer = STR_OVERLAY,
 		Width = 36,
-		Height = 0, -- 10
+		Height = 0, 
 		Anchor = STR_ICON,
 		Point = STR_BOTTOM,
 		RelPoint = STR_BOTTOM,
 	},
-	Highlight = { -- [IT]
+	Highlight = { 
 		Texture = [[Interface\Buttons\ButtonHilight-Square]],
 		BlendMode = STR_ADD,
 		DrawLayer = "HIGHLIGHT",
 		DrawLevel = 0,
 	},
-	-- [ TextOverlayContainer (Retail) ]
 	Count = {
 		JustifyH = STR_RIGHT,
 		JustifyV = STR_BOTTOM,
@@ -263,17 +238,11 @@ local Defaults = {
 		JustifyV = STR_TOP,
 		DrawLayer = STR_OVERLAY,
 		Width = 36,
-		Height = 0, -- 10
+		Height = 0, 
 		Anchor = STR_ICON,
 		Point = STR_TOPRIGHT,
 		RelPoint = STR_TOPRIGHT,
 	},
-	-- [ AutoCast]
-	-- AB (45) / SAB (30) = 1.5
-	-- Lua @ SAB: 31 * 1.5 = 46.5
-	-- AB (45) / 36 = 1.25
-	-- Masque: 46.5 / 1.25 = 37.2
-	-- Multiplier = 1.2 (1.5 / 1.25)
 	AutoCast_Frame = {
 		Size = 37,
 		Classic = {
@@ -288,7 +257,6 @@ local Defaults = {
 	},
 	AutoCast_Mask = {
 		Atlas = "UI-HUD-ActionBar-PetAutoCast-Mask",
-		-- UseAtlasSize = false,
 		Size = 30,
 	},
 	AutoCast_Corners = {
@@ -303,7 +271,6 @@ local Defaults = {
 			Size = 58,
 		},
 	},
-	-- [ Cooldown ]
 	Cooldown = {
 		Swipe = PATH_SQUARE.."Mask",
 		SwipeCircle = PATH_BASE..[[Circle\Mask]],
@@ -317,9 +284,6 @@ local Defaults = {
 	},
 }
 
-----------------------------------------
--- Core
----
 
 Core._Hidden = Hidden
 Core.SKIN_BASE = Defaults

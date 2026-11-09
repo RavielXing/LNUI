@@ -13,10 +13,9 @@ local debugTypes = {
     teams = false,
 }
 
-rematch.debug.times = {} -- used to log times
+rematch.debug.times = {} 
 local profileStop
 
--- returns where the calling function was called from
 function rematch.debug:CallerID()
     local where = (debugstack():match(".-\n.-\n.-\n.-\\AddOns\\.-\\(.-:%d+.-)\n") or ""):gsub("\"]","")
     if where:len()==0 then
@@ -32,7 +31,6 @@ function rematch.debug:Write(debugType,...)
     end
 end
 
--- returns the parentKey under rematch of the given frame
 function rematch.debug:GetModuleName(module)
     for k,v in pairs(rematch) do
         if module==v then
@@ -42,7 +40,6 @@ function rematch.debug:GetModuleName(module)
     return module
 end
 
--- call this to wrap all update functions to print "Updating <parentKey>"
 local updateHooks
 function rematch.debug:MonitorUpdates()
     for k,v in pairs(rematch) do

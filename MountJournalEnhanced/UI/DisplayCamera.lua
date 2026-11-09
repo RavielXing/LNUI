@@ -1,6 +1,5 @@
 local _, ADDON = ...
 
--- unlock Y rotation with mouse
 
 ADDON:RegisterUISetting('unlockDisplayCamera', true, ADDON.L.SETTING_YCAMERA, function(flag)
     if ADDON.initialized then
@@ -28,7 +27,6 @@ local function SetMinMaxZoom()
             end
         end
 
-        -- initially force update again to recalculate min/max zoom values
         MountJournal_UpdateMountDisplay(true)
     end
 end
@@ -38,7 +36,6 @@ local function SetupCamera()
     if cam then
         ADDON:ApplySetting('unlockDisplayCamera', ADDON.settings.ui.unlockDisplayCamera)
 
-        -- revert Y rotation for a better feel
         local org_GetDelta = cam.GetDeltaModifierForCameraMode
         cam.GetDeltaModifierForCameraMode = function(self, mode)
             local result = org_GetDelta(self, mode)

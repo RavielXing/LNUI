@@ -1,9 +1,3 @@
--- StyleEngine.lua – Core visual style application for cooldown frames
---
--- Owns frameState / fontState helpers, text region discovery, font styling,
--- swipe/edge application, stack count styling, charge cooldown detection,
--- cooldown context resolution, and the main ApplyStyle entry point.
--- Duration colors are handled by DurationColorController.
 
 local _, addon = ...
 local C = addon.Constants
@@ -46,19 +40,14 @@ local NESTED_UNIT_TOKEN_KEYS = {
     "unit",
 }
 
--- Shared state from addon namespace
 local frameState = addon.frameState
 local fontState = addon.fontState
 local hookedFontStrings = setmetatable({}, addon.weakMeta)
--- Keep provider sizes across the style-cache wipes caused by option changes.
 local fitSourceSizes = setmetatable({}, addon.weakMeta)
 
--- Lazy module references (resolved on first use in OnEnable)
 local Registry, DurationColor, Classifier
 local GetParentSafe
 
--- Pre-computed style keys to avoid per-call string concatenation.
--- category x subtype combinations are a small fixed set.
 local styleKeyCache = {}
 
 local function GetStyleKey(category, subtype)
@@ -82,11 +71,7 @@ function StyleEngine:OnEnable()
     Classifier = MCE:GetModule("Classifier")
 end
 
--- =========================================================================
--- SAFE VALUE HELPERS
--- =========================================================================
 
--- Re-export from shared addon namespace for external module access
 StyleEngine.IsSecretValue = addon.IsSecretValue
 StyleEngine.CanAccessAllValues = addon.CanAccessAllValues
 
@@ -133,9 +118,6 @@ local function IsUsableFontString(region)
         and not MCE:IsForbiddenCached(region)
 end
 
--- =========================================================================
--- FRAME STATE
--- =========================================================================
 
 function StyleEngine:GetFrameState(frame)
     local s = frameState[frame]
@@ -155,9 +137,6 @@ function StyleEngine:GetFontState(region)
     return s
 end
 
--- =========================================================================
--- NUMERIC COMPARISON
--- =========================================================================
 
 local IsNearlyEqual = addon.IsNearlyEqual
 local IsSameSwipeColor = addon.IsSameSwipeColor
@@ -217,9 +196,6 @@ local function RestoreCountdownThresholdState(cdFrame, fs)
     fs.originalCountdownMillisecondsThreshold = nil
 end
 
--- =========================================================================
--- UNIT / AURA HELPERS
--- =========================================================================
 
 local function ExtractUnitToken(unit)
     local directToken = MCE:GetNonSecretString(unit)
@@ -258,11 +234,6 @@ function StyleEngine:GetFrameAuraInstanceID(frame)
     return nil
 end
 
--- WoW 12.1 turns aura data secret while combat, instance, or PvP restrictions
--- are active, so Blizzard aura items expose an unreadable auraInstanceID.
--- The strict reader above drops it, which also loses the owner frame it was
--- found on. Passing the raw handle through keeps owner resolution working;
--- callers must treat the value itself as opaque and only hand it to APIs.
 function StyleEngine:GetFrameAuraInstanceIDValue(frame)
     if not frame then return nil end
     for i = 1, #AURA_INSTANCE_ID_KEYS do
@@ -370,9 +341,6 @@ function StyleEngine:IsCooldownManagerChargeDisplay(cdFrame, parent)
     return maxCharges and maxCharges > 1 or false
 end
 
--- =========================================================================
--- ACTION BAR HELPERS
--- =========================================================================
 
 function StyleEngine:GetActionIDFromButton(parent)
     if not parent then return nil end
@@ -448,9 +416,6 @@ function StyleEngine:IsAssistedCombatActionCooldown(cdFrame)
     return fs.assistedCombatAction
 end
 
--- =========================================================================
--- COOLDOWN CONTEXT RESOLUTION
--- =========================================================================
 
 local MAX_OWNER_SCAN_DEPTH = STYLER_CONSTANTS.MaxCooldownOwnerScanDepth
 
@@ -544,9 +509,6 @@ function StyleEngine:ResolveCooldownContext(cdFrame, forceRefresh)
     return fs
 end
 
--- =========================================================================
--- SWIPE / EDGE
--- =========================================================================
 
 function StyleEngine:GetSwipeShadeAlpha(config)
     local alphaPercent = config and config.swipeAlpha
@@ -575,10 +537,6 @@ function StyleEngine:ResetSwipeColor(cdFrame)
     fs.swipeColor = nil
 end
 
--- MiniAuras paints its swipe once, when it creates the cooldown, and never
--- re-applies it. The generic reset above would hand back Blizzard's opaque
--- default and visibly darken frames MiniCE no longer manages, so release
--- MiniAuras cooldowns to the provider's own value instead.
 local function RestoreMiniAurasSwipeColor(cdFrame, fs)
     if not fs or not fs.swipeColor then return end
     local setSwipeColor = MCE:SafeTableGet(cdFrame, "SetSwipeColor")
@@ -667,15 +625,9 @@ function StyleEngine:GetDesiredEdgeColor(cdFrame)
     return nil
 end
 
--- =========================================================================
--- TEXT REGION MANAGEMENT
--- =========================================================================
 
 local textRegionScratch = {}
 
--- Keep Blizzard ActionButton countdown FontStrings in their native hierarchy.
--- Reparenting one through an addon-owned overlay can taint the protected button
--- path that later forwards secret cooldown values to Cooldown:SetCooldown.
 GetParentSafe = function(region)
     local getParent = MCE:SafeTableGet(region, "GetParent")
     if type(getParent) ~= "function" then return nil end
@@ -709,16 +661,6 @@ function StyleEngine:GetCooldownTextRegions(cdFrame)
 
     local state = frameState[cdFrame]
 
-    -- A 12.1 MiniAuras aura button carries two countdown FontStrings: the bound
-    -- duration text, and the cooldown widget's own. MiniAuras shows the bound one
-    -- only for bars, colour-by-time or a milliseconds threshold, and parks it at
-    -- alpha 0 otherwise - which is the default Group Auras / Raid Frame Auras case,
-    -- where its native numbers are what is on screen.
-    --
-    -- Which one is live cannot be determined from Lua: alpha values on these buttons
-    -- are secret, so the parked FontString reads identically to the drawn one, and
-    -- GetHideCountdownNumbers does not settle it either. Style both instead - the
-    -- configured size then lands on whichever MiniAuras actually draws.
     if state and state.miniAurasNativeDurationText == true then
         local regionCount = 0
 
@@ -758,9 +700,6 @@ function StyleEngine:GetCooldownTextRegions(cdFrame)
             end
         end
 
-        -- CustomAuraContainer applies access restrictions after its public
-        -- initialize callback. The retained output FontString stays usable,
-        -- while querying the cooldown for it later can be forbidden in combat.
         if IsUsableFontString(countdownText) then
             textRegionScratch[1] = countdownText
             for i = 2, #textRegionScratch do
@@ -775,12 +714,6 @@ function StyleEngine:GetCooldownTextRegions(cdFrame)
         return textRegionScratch, 0
     end
 
-    -- Shackled hides Blizzard's own countdown numbers and draws its own
-    -- remaining-time FontString on a sibling frame instead, so the generic
-    -- GetRegions() scan below (which only looks at cdFrame's own regions) would
-    -- never find it. The adapter resolves it via a cheap structural lookup
-    -- (icon.timeText); cache the result since nothing else on this plain,
-    -- non-secret frame tree can invalidate it.
     if Registry and Registry:GetCategory(cdFrame) == CATEGORY.Shackled then
         local durationText = state and state.shackledDurationText
         if not IsUsableFontString(durationText) then
@@ -803,9 +736,6 @@ function StyleEngine:GetCooldownTextRegions(cdFrame)
         return textRegionScratch, 0
     end
 
-    -- MyDRs parents its DR state label ("50%" / "IMM") to the cooldown itself.
-    -- Restrict styling to the countdown FontString so that label keeps MyDRs'
-    -- own font, anchor, and text.
     if Registry and Registry:GetCategory(cdFrame) == CATEGORY.MyDRs then
         local getMyDRsCountdown = MCE:SafeTableGet(cdFrame, "GetCountdownFontString")
         if type(getMyDRsCountdown) == "function" then
@@ -825,9 +755,6 @@ function StyleEngine:GetCooldownTextRegions(cdFrame)
         return textRegionScratch, 0
     end
 
-    -- MiniAuras caches its countdown FontString on the cooldown frame after the
-    -- first size update. Reuse that reference so repeated MiniAuras style passes
-    -- do not rescan every region on the frame.
     local miniAurasCountdownText = MCE:SafeTableGet(cdFrame, "MiniAurasFontString")
     if IsUsableFontString(miniAurasCountdownText) then
         textRegionScratch[1] = miniAurasCountdownText
@@ -918,9 +845,6 @@ function StyleEngine:SetCooldownTextRegionsVisible(cdFrame, visible)
     end
 end
 
--- =========================================================================
--- TEXT COLOR APPLICATION
--- =========================================================================
 
 function StyleEngine:ApplyRGBAColorToCooldownRegions(cdFrame, r, g, b, a)
     local textRegions, textRegionCount = self:GetCachedCooldownTextRegions(cdFrame)
@@ -932,9 +856,6 @@ function StyleEngine:ApplyRGBAColorToCooldownRegions(cdFrame, r, g, b, a)
     for i = 1, textRegionCount do
         local region = textRegions[i]
         if region and not MCE:IsForbiddenCached(region) then
-            -- Duration curves evaluated from secret aura data return secret
-            -- colour components. FontStrings accept them, but the call is
-            -- guarded so a restricted region cannot abort the style pass.
             pcall(region.SetTextColor, region, r, g, b, a)
         end
     end
@@ -956,9 +877,6 @@ function StyleEngine:ResetCountdownTextColor(cdFrame, config)
     return self:ApplyTextColorToCooldownRegions(cdFrame, tc)
 end
 
--- =========================================================================
--- FONT STRING STYLING
--- =========================================================================
 
 local function EnsureFontStringSetFontHook(region)
     local fs = fontState[region]
@@ -1107,8 +1025,6 @@ function StyleEngine:ApplyFontStringStyle(region, relativeFrame, fontPath, fontS
 
     if drawLayer and region.SetDrawLayer then
         if state.drawLayer ~= drawLayer or state.drawLayerSubLevel ~= drawLayerSubLevel then
-            -- Restricted aura output regions can refuse layer changes. Keep
-            -- the cached state untouched so a later pass retries.
             if pcall(region.SetDrawLayer, region, drawLayer, drawLayerSubLevel) then
                 state.drawLayer = drawLayer
                 state.drawLayerSubLevel = drawLayerSubLevel
@@ -1117,9 +1033,6 @@ function StyleEngine:ApplyFontStringStyle(region, relativeFrame, fontPath, fontS
     end
 end
 
--- =========================================================================
--- STACK COUNT STYLING
--- =========================================================================
 
 local function ResolveCountRegion(container)
     if not container or MCE:IsForbiddenCached(container) then return nil end
@@ -1153,10 +1066,6 @@ local function GetStackCountRegion(cdFrame, category)
             cachedParent ~= false and cachedParent or nil
     end
 
-    -- MiniAuras registers its stack count on the aura button, which goes
-    -- restricted after initialization, so the region is captured by the adapter
-    -- rather than looked up here. Without this branch the count fell through
-    -- every case below and kept MiniAuras' own icon-derived size for good.
     if category == CATEGORY.MiniAuras
        and state and IsUsableFontString(state.miniAurasStackText) then
         return state.miniAurasStackText, cdFrame
@@ -1164,9 +1073,6 @@ local function GetStackCountRegion(cdFrame, category)
 
     if category == CATEGORY.Unitframe
        and state and IsUsableFontString(state.unitFrameCount) then
-        -- WoW 12.1 custom AuraButtons become inaccessible while auras are
-        -- secret. Their public count FontString is captured at initialization,
-        -- so style it without inspecting the restricted parent button.
         return state.unitFrameCount, cdFrame
     end
 
@@ -1250,8 +1156,6 @@ function StyleEngine:StyleStackCount(cdFrame, config, category)
     if config.hideStackText then
         if not fs.stackCountHidden then
             countRegion:SetAlpha(0)
-            -- SetApplicationCount owns the Shown aspect on 12.1 custom aura
-            -- buttons. Alpha remains addon-controlled; Show/Hide does not.
             if not isCustomUnitFrameAura then
                 countRegion:Hide()
             end
@@ -1270,8 +1174,6 @@ function StyleEngine:StyleStackCount(cdFrame, config, category)
         end
         fs.stackCountHidden = nil
     elseif isCustomUnitFrameAura then
-        -- WipeState deliberately discards transient style flags. Explicitly
-        -- restore alpha when Hide Stack Text is turned off after a refresh.
         countRegion:SetAlpha(1)
     end
 
@@ -1292,8 +1194,6 @@ function StyleEngine:StyleStackCount(cdFrame, config, category)
         countRegion:Show()
     end
 
-    -- MiniAuras re-derives this font from the icon size on every restyle pass,
-    -- so the chosen size has to be enforced the way the countdown font is.
     local enforceStackFont = category == CATEGORY.MiniAuras
 
     self:ApplyFontStringStyle(
@@ -1313,9 +1213,6 @@ function StyleEngine:StyleStackCount(cdFrame, config, category)
     end
 end
 
--- =========================================================================
--- FONT SIZE RESOLUTION
--- =========================================================================
 
 function StyleEngine:GetCooldownFontSize(cdFrame, category, config, subtype)
     if category == CATEGORY.MiniAuras then
@@ -1350,9 +1247,6 @@ function StyleEngine:GetCooldownFontSize(cdFrame, category, config, subtype)
     return config.fontSize
 end
 
--- =========================================================================
--- HIDE COUNTDOWN NUMBERS RESOLUTION
--- =========================================================================
 
 local function GetProviderTimerOption(cdFrame, category, optionKey)
     local adapter = Registry and Registry:GetAdapter(category) or nil
@@ -1396,8 +1290,6 @@ function StyleEngine:GetDesiredHideCountdownNumbers(cdFrame, category, config, i
         return hideNums
     end
 
-    -- MyDRs owns whether its DR icons show countdown numbers at all, so its
-    -- own "Show countdown text" toggle stays authoritative when it is off.
     if category == CATEGORY.MyDRs and not hideNums then
         local adapter = Registry and Registry:GetAdapter(CATEGORY.MyDRs) or nil
         local getter = adapter and adapter.IsCountdownTextEnabled or nil
@@ -1434,9 +1326,6 @@ function StyleEngine:GetDesiredHideCountdownNumbers(cdFrame, category, config, i
     return hideNums
 end
 
--- =========================================================================
--- DRAW SWIPE RESOLUTION
--- =========================================================================
 
 local function GetMiniAurasHideSwipeSetting(config, subtype)
     if subtype == MINIAURAS_FRAME_TYPE.CC then
@@ -1478,8 +1367,6 @@ function StyleEngine:GetDesiredDrawSwipe(cdFrame, category, config, isChargeCool
 end
 
 function StyleEngine:GetDesiredEdgeEnabled(cdFrame, category, config, subtype)
-    -- Charge recovery is represented by a dedicated cooldown frame. Keep its
-    -- progress edge visible even when regular action-bar edges are disabled.
     if category == CATEGORY.Actionbar then
         local parent = GetParentSafe(cdFrame)
         if self:IsChargeCooldownFrame(cdFrame, parent) then
@@ -1497,9 +1384,6 @@ function StyleEngine:GetDesiredEdgeEnabled(cdFrame, category, config, subtype)
     return true
 end
 
--- =========================================================================
--- UNIT FRAME LARGE AURA
--- =========================================================================
 
 function StyleEngine:IsUnitFrameLargeAura(cdFrame)
     local trackedState = frameState[cdFrame]
@@ -1508,9 +1392,6 @@ function StyleEngine:IsUnitFrameLargeAura(cdFrame)
     end
 
     local fs = self:ResolveCooldownContext(cdFrame)
-    -- Preserve pre-refactor behavior: once a cooldown is already classified as a
-    -- unit-frame aura, the "Only Mine" heuristic should still run even if the
-    -- current parent chain does not expose Buff/Debuff/Aura in frame names.
     if not fs.hasAuraNamedAncestor then
         local category = Registry and Registry:GetCategory(cdFrame)
         if category ~= CATEGORY.Unitframe then
@@ -1551,28 +1432,22 @@ function StyleEngine:IsUnitFrameLargeAura(cdFrame)
     return isLargeAura
 end
 
--- =========================================================================
--- MAIN STYLE APPLICATION
--- =========================================================================
 
 function StyleEngine:ApplyStyle(cdFrame, forcedCategory)
     if MCE:IsForbiddenCached(cdFrame) then return end
 
-    -- Check blacklist
     local trackedState = frameState[cdFrame]
     if not (trackedState and trackedState.allowBlacklisted == true)
        and Classifier and Classifier:IsBlacklisted(cdFrame) then
         return
     end
 
-    -- Get category from registry
     local category = forcedCategory
     if not category then
         category = Registry and Registry:GetCategory(cdFrame)
     end
     if not category then return end
 
-    -- Override: MiniAuras takes precedence when detected
     local subtype = Registry and Registry:GetSubtype(cdFrame) or nil
     if forcedCategory == CATEGORY.Nameplate and subtype then
         if subtype == MINIAURAS_FRAME_TYPE.CC or subtype == MINIAURAS_FRAME_TYPE.RaidFrameAura
@@ -1583,7 +1458,6 @@ function StyleEngine:ApplyStyle(cdFrame, forcedCategory)
         end
     end
 
-    -- Guard: DB must be ready
     if not (MCE.db and MCE.db.profile and MCE.db.profile.categories) then return end
 
     local config = MCE.db.profile.categories[category]
@@ -1596,8 +1470,6 @@ function StyleEngine:ApplyStyle(cdFrame, forcedCategory)
         return
     end
 
-    -- Resolved below the enabled guard: the release branch above never reads it,
-    -- and IsAssistedCombatActionCooldown walks the parent chain for the action ID.
     local isAssistedCombat = (category == CATEGORY.Actionbar and self:IsAssistedCombatActionCooldown(cdFrame))
 
     local fs = self:GetFrameState(cdFrame)
@@ -1606,7 +1478,6 @@ function StyleEngine:ApplyStyle(cdFrame, forcedCategory)
     local isChargeCooldown = self:IsChargeCooldownFrame(cdFrame, parent)
     local hasActiveCharge = isChargeCooldown and self:IsMainCooldownWithActiveChargeCooldown(cdFrame)
 
-    -- Draw Swipe
     local wantSwipe = self:GetDesiredDrawSwipe(cdFrame, category, config, isChargeCooldown, hasActiveCharge, subtype)
     if wantSwipe ~= nil and cdFrame.SetDrawSwipe then
         if fs.drawSwipe ~= wantSwipe then
@@ -1619,7 +1490,6 @@ function StyleEngine:ApplyStyle(cdFrame, forcedCategory)
         fs.drawSwipe = nil
     end
 
-    -- Reverse Swipe
     if (category == CATEGORY.Actionbar or category == CATEGORY.MyDRs
         or category == CATEGORY.Shackled) and cdFrame.SetReverse then
         local wantReverse = config.reverseSwipe == true
@@ -1631,7 +1501,6 @@ function StyleEngine:ApplyStyle(cdFrame, forcedCategory)
         end
     end
 
-    -- Draw Edge
     local wantEdge = self:GetDesiredEdgeEnabled(cdFrame, category, config, subtype)
     if wantEdge ~= nil and cdFrame.SetDrawEdge then
         if fs.edge ~= wantEdge then
@@ -1671,7 +1540,6 @@ function StyleEngine:ApplyStyle(cdFrame, forcedCategory)
         fs.edgeColor = nil
     end
 
-    -- Swipe Color
     local isMasqueManaged = IsMasqueManagedCooldown(cdFrame)
     local isMUIManaged = IsMUIStyledCooldown(cdFrame)
     if cdFrame.SetSwipeColor and not isMasqueManaged and not isMUIManaged then
@@ -1695,7 +1563,6 @@ function StyleEngine:ApplyStyle(cdFrame, forcedCategory)
         fs.swipeColor = nil
     end
 
-    -- Hide countdown numbers
     local hideNums
     local miniAurasWantTextHidden
     if cdFrame.SetHideCountdownNumbers then
@@ -1711,8 +1578,6 @@ function StyleEngine:ApplyStyle(cdFrame, forcedCategory)
                 pcall(setAlpha, holder, requestedHideNums and 0 or 1)
                 fs.unitFrameDurationTextHidden = requestedHideNums
             end
-            -- The secure duration FontString replaces the cooldown widget's
-            -- own numbers; keeping both enabled draws duplicate countdowns.
             hideNums = true
         elseif category == CATEGORY.MiniAuras
                and fs.miniAurasNativeDurationText == true
@@ -1723,13 +1588,8 @@ function StyleEngine:ApplyStyle(cdFrame, forcedCategory)
                 SetMiniAurasDurationTextAlpha(fs, requestedHideNums and 0 or 1)
                 fs.miniAurasDurationTextHidden = requestedHideNums
             end
-            -- AuraContainer owns the secret remaining time. Its bound
-            -- FontString replaces the cooldown widget's own numbers.
             hideNums = true
         elseif category == CATEGORY.Shackled then
-            -- Shackled's own FontString is a plain, non-secret region: unlike
-            -- MiniAuras nothing fights the alpha back, so a direct SetAlpha
-            -- toggle is all "Hide Numbers" needs here.
             local durationText = fs.shackledDurationText
             if IsUsableFontString(durationText) then
                 local wantHidden = requestedHideNums == true
@@ -1738,10 +1598,6 @@ function StyleEngine:ApplyStyle(cdFrame, forcedCategory)
                     fs.shackledDurationTextHidden = wantHidden
                 end
             end
-            -- Blizzard's own countdown text never draws on these cooldowns
-            -- regardless (Shackled disables it and renders its own FontString
-            -- instead); keep the widget flag aligned so nothing ever tries to
-            -- draw a second number over Shackled's own.
             hideNums = true
         else
             hideNums = requestedHideNums
@@ -1756,7 +1612,6 @@ function StyleEngine:ApplyStyle(cdFrame, forcedCategory)
         end
     end
 
-    -- Style key for change detection (cached to avoid per-call string concat)
     local styleKey
     if category == CATEGORY.CooldownManager
        or category == CATEGORY.MiniAuras
@@ -1782,8 +1637,6 @@ function StyleEngine:ApplyStyle(cdFrame, forcedCategory)
 
     if needsFullRestyle then fs.styledCat = styleKey end
 
-    -- Action Button count regions and layout are structural. Blizzard owns the
-    -- displayed value, so ordinary cooldown/GCD broadcasts need no work here.
     if category ~= CATEGORY.Actionbar
        or needsFullRestyle
        or needsDeferredTextRefresh
@@ -1791,7 +1644,6 @@ function StyleEngine:ApplyStyle(cdFrame, forcedCategory)
         self:StyleStackCount(cdFrame, config, category)
     end
 
-    -- Assisted combat action: hide text
     if isAssistedCombat then
         if not fs.assistedCombatTextHidden then
             self:SetCooldownTextRegionsVisible(cdFrame, false)
@@ -1804,7 +1656,6 @@ function StyleEngine:ApplyStyle(cdFrame, forcedCategory)
         fs.assistedCombatTextHidden = nil
     end
 
-    -- Font styling (only when category/viewer changed or text regions changed)
     addon.WatchTextFit(cdFrame, config.fitTextToFrame == true, QueueFittedCooldown)
     if needsFullRestyle or textRegionsChanged or needsDeferredTextRefresh then
         fs.appliedTextColor = nil
@@ -1812,19 +1663,12 @@ function StyleEngine:ApplyStyle(cdFrame, forcedCategory)
         local resolvedFont = MCE.ResolveFontPath(config.font)
         local fontSize = self:GetCooldownFontSize(cdFrame, category, config, subtype)
         local preserveFontSize = (category == CATEGORY.HealerCC)
-        -- Aura buttons draw dispel borders and third-party glows in OVERLAY on
-        -- the button itself, and their cooldowns
-        -- inherit the button frame level, so corner-anchored countdown text
-        -- is covered unless it is raised to a higher sublevel.
         local raiseText = category == CATEGORY.Actionbar
             or category == CATEGORY.Unitframe
             or category == CATEGORY.Nameplate
         local textLayer = raiseText and STYLER_CONSTANTS.CooldownTextLayer or nil
         local textSubLevel = raiseText and STYLER_CONSTANTS.CooldownTextSubLevel or nil
 
-        -- Some third-party addons recalculate cooldown font size after MiniCE
-        -- applies styling. Enforce our chosen font for those integrations so
-        -- the configured text size remains stable.
         local enforceFont = (category == CATEGORY.SArena
             or category == CATEGORY.MiniAuras
             or category == CATEGORY.HealerCC
@@ -1832,10 +1676,6 @@ function StyleEngine:ApplyStyle(cdFrame, forcedCategory)
             or (category == CATEGORY.Unitframe and fs.unitFrameCustomAura == true))
         local cooldownTextColor = fs.unitFrameNativeDurationText == true
             and nil or config.textColor
-        -- MiniAuras re-tints the cooldown's own countdown text from its style on
-        -- every restyle pass, so MiniCE has to hold its colour there. Threshold
-        -- colours stay off for these frames (DurationColorController bails on
-        -- miniAurasNativeDurationText), so a static colour cannot fight them.
         local enforceMiniAurasColor = category == CATEGORY.MiniAuras
             and fs.miniAurasNativeDurationText == true
             and cooldownTextColor ~= nil
@@ -1847,9 +1687,6 @@ function StyleEngine:ApplyStyle(cdFrame, forcedCategory)
                and type(region.SetScale) == "function" then
                 pcall(region.SetScale, region, 1)
             end
-            -- MiniAuras binds an engine-evaluated colour curve to its duration
-            -- text; the engine owns that one's colour, so only the size/face are
-            -- applied there. The native countdown text has no such binding.
             local isMiniAurasDurationText = region == fs.miniAurasDurationText
             local regionColor = isMiniAurasDurationText and nil or cooldownTextColor
             local regionEnforceColor = enforceMiniAurasColor
@@ -1870,15 +1707,6 @@ function StyleEngine:ApplyStyle(cdFrame, forcedCategory)
         end
     end
 
-    -- SetHideCountdownNumbers does not suppress the countdown on MiniAuras' 12.1
-    -- duration-object cooldowns: the widget reports the flag set while the number
-    -- stays on screen. Alpha on the regions themselves is the lever that works -
-    -- the same one that makes the font size stick - so drive both text regions
-    -- with it rather than trusting the widget flag alone.
-    -- The engine writes a secret alpha back over ours on most of these regions
-    -- (the number blinks out for a frame and returns), so alpha alone does not
-    -- hold. Shown state and text colour are separate properties on the same
-    -- FontString; drive all three so whichever one the engine leaves alone wins.
     if miniAurasWantTextHidden ~= nil then
         local regions, regionCount = self:GetCachedCooldownTextRegions(cdFrame)
         fs.miniAurasSuppressDurationTextAlpha = true
@@ -1889,9 +1717,6 @@ function StyleEngine:ApplyStyle(cdFrame, forcedCategory)
                 if miniAurasWantTextHidden then
                     pcall(region.SetAlpha, region, 0)
                     pcall(region.Hide, region)
-                    -- The draw layer is the one that holds: it is plain Lua
-                    -- state the engine never recomputes, so parking the text
-                    -- under the icon texture survives the alpha overwrite.
                     pcall(region.SetDrawLayer, region, "BACKGROUND", -8)
                     fontStyleState.drawLayer = nil
                     fontStyleState.suppressSetTextColor = true
@@ -1912,7 +1737,6 @@ function StyleEngine:ApplyStyle(cdFrame, forcedCategory)
         fs.miniAurasTextRegionsHidden = miniAurasWantTextHidden
     end
 
-    -- Abbreviation threshold
     local profile = MCE.db and MCE.db.profile
     if profile and cdFrame.SetCountdownAbbrevThreshold then
         CaptureCountdownThresholdState(cdFrame, fs)
@@ -1935,15 +1759,11 @@ function StyleEngine:ApplyStyle(cdFrame, forcedCategory)
         end
     end
 
-    -- Duration colors
     if DurationColor then
         DurationColor:RefreshTrackedDurationColor(cdFrame, category, config)
     end
 end
 
--- =========================================================================
--- STATE MANAGEMENT
--- =========================================================================
 
 function StyleEngine:WipeState()
     local preservedUnitFrameState = {}
@@ -1978,9 +1798,6 @@ function StyleEngine:WipeState()
                 requestedHideCountdownNumbers = state.miniAurasRequestedHideCountdownNumbers,
                 nativeDurationTextReady = state.miniAurasNativeDurationTextReady,
                 stackText = state.miniAurasStackText,
-                -- Records that the countdown is currently parked out of sight;
-                -- without it the restore path cannot tell there is anything to
-                -- put back, and turning Hide Numbers off needs a reload.
                 textRegionsHidden = state.miniAurasTextRegionsHidden,
                 textRegions = state.textRegions,
             }
@@ -1990,19 +1807,10 @@ function StyleEngine:WipeState()
     wipe(frameState)
     wipe(fontState)
 
-    -- An adapter sets allowBlacklisted to claim a frame whose parent chain would
-    -- otherwise be rejected: a MiniAuras aura button goes forbidden right after
-    -- initialization, and Classifier:IsBlacklisted walks parents, so its cooldown
-    -- is blacklisted from then on without the claim. That claim is adapter
-    -- metadata, not styling cache - dropping it here left every tracked cooldown
-    -- that carries no richer preserved state (the pooled majority) permanently
-    -- skipped by ApplyStyle after the first option refresh.
     for i = 1, #preservedClaims do
         frameState[preservedClaims[i]] = { allowBlacklisted = true }
     end
 
-    -- Adapter metadata describes stable public output widgets, not styling
-    -- cache. Preserve it across ordinary (non-discovery) option refreshes.
     for i = 1, #preservedUnitFrameState do
         local preserved = preservedUnitFrameState[i]
         frameState[preserved.cooldown] = {

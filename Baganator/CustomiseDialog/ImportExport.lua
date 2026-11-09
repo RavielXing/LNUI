@@ -1,4 +1,3 @@
----@class addonTableBaganator
 local addonTable = select(2, ...)
 
 function addonTable.CustomiseDialog.ImportData(import, name, overwrite)

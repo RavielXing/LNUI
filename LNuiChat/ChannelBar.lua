@@ -1055,59 +1055,101 @@ end
 local communityInfoList = {}
 local communityNameById = {}   -- clubId -> 社区名（用于按钮首字与提示）
 
+-- ==========================================
+-- secret 字符串安全工具
+-- 12.x 起，聊天限制期间（地下城/团本/大秘境/竞技场等）频道名、聊天文本等会是 secret 值，
+-- 插件（tainted）代码对它做任何字符串操作都会报
+-- "attempt to perform string conversion on a secret string value"。
+-- 这里统一用 pcall 兜住：读不出来就当作"没有这个字符串"，绝不让异常抛到游戏。
+-- ==========================================
+local function IsReadableString(v)
+    if type(v) ~= "string" then return false end
+    -- 用真正访问字符串内容的操作试探（len 只读长度，未必和 find/sub 一样被拦）
+    return (pcall(string.sub, v, 1, 1))
+end
+
+-- 可安全使用的字符串；secret 值返回 nil
+local function ReadableString(v)
+    if IsReadableString(v) then return v end
+    return nil
+end
+
+-- 安全 find：读不出内容时返回 nil
+local function SafeStringFind(haystack, needle)
+    if not IsReadableString(haystack) or type(needle) ~= "string" then return nil end
+    local ok, found = pcall(string.find, haystack, needle, 1, true)
+    if not ok then return nil end
+    return found
+end
+
 -- 取名称首个字符（兼容中文等多字节 UTF-8 字符）
 local function GetFirstChar(text)
-    if type(text) ~= "string" or text == "" then return "社" end
-    local byte1 = string.byte(text, 1)
-    if not byte1 then return "社" end
-    local n = 1
-    if byte1 >= 0xF0 then n = 4
-    elseif byte1 >= 0xE0 then n = 3
-    elseif byte1 >= 0xC0 then n = 2 end
-    n = math.min(n, string.len(text))
-    return string.sub(text, 1, n)
+    local ok, ch = pcall(function()
+        if type(text) ~= "string" or text == "" then return nil end
+        local byte1 = string.byte(text, 1)
+        if not byte1 then return nil end
+        local n = 1
+        if byte1 >= 0xF0 then n = 4
+        elseif byte1 >= 0xE0 then n = 3
+        elseif byte1 >= 0xC0 then n = 2 end
+        n = math.min(n, string.len(text))
+        return string.sub(text, 1, n)
+    end)
+    if ok and ch and ch ~= "" then return ch end
+    return "社"
 end
 
 function ChannelBar:IsCommunityChannelNumber(num)
-    num = tonumber(num)
-    if not num then return false end
-    local _, name, _, isCommunities = GetChannelName(num)
+    local okNum, n = pcall(tonumber, num)
+    if not okNum or not n then return false end
+    num = n
+    local okGet, _, name, _, isCommunities = pcall(GetChannelName, num)
+    if not okGet then return false end
     local okFlag, isComm = pcall(function() return isCommunities or false end)
     if okFlag and isComm then return true end
-    if name and type(name) == "string" then
-        local okSec = true
-        if type(issecretvalue) == "function" then
-            local ok, secret = pcall(issecretvalue, name)
-            okSec = ok and not secret
-        end
-        if okSec and string.sub(name, 1, 10) == "Community:" then return true end
-    end
-    return false
+    -- 频道名可能是 secret 值：字符串比较也用 pcall 兜住，读不出就当作不是社区频道
+    local okPrefix, hasPrefix = pcall(function()
+        return type(name) == "string" and string.sub(name, 1, 10) == "Community:"
+    end)
+    return okPrefix and hasPrefix == true
 end
 
 local function ParseCommunityChannelName(name)
-    if type(name) ~= "string" or string.sub(name, 1, 10) ~= "Community:" then return nil, nil end
-    local rest = string.sub(name, 11)
-    local sep = string.find(rest, ":", 1, true)
-    if not sep then return nil, nil end
-    local clubId = tonumber(string.sub(rest, 1, sep - 1))
-    local streamId = tonumber(string.sub(rest, sep + 1))
+    local ok, clubId, streamId = pcall(function()
+        if type(name) ~= "string" or string.sub(name, 1, 10) ~= "Community:" then return nil, nil end
+        local rest = string.sub(name, 11)
+        local sep = string.find(rest, ":", 1, true)
+        if not sep then return nil, nil end
+        return tonumber(string.sub(rest, 1, sep - 1)), tonumber(string.sub(rest, sep + 1))
+    end)
+    if not ok then return nil, nil end
     return clubId, streamId
 end
 
 local function IsCommunityStreamAttached(clubId, streamId)
-    local pattern = "Community:" .. tostring(clubId) .. ":" .. tostring(streamId)
+    if clubId == nil or streamId == nil then return false end
+
+    -- 频道名由我们自己拼（clubId/streamId 也可能是 secret，pcall 兜住）
+    local okPattern, pattern = pcall(function()
+        return "Community:" .. tostring(clubId) .. ":" .. tostring(streamId)
+    end)
+    if not okPattern or type(pattern) ~= "string" then return false end
+
+    -- 首选：拿名字反查频道号。名字可能在聊天限制期间被 secret 化，但从不上手读它，
+    -- 匹配交给引擎的 C 侧完成，返回值只有频道号。
+    local okId, id = pcall(GetChannelName, pattern)
+    if okId and id ~= nil then
+        local okJoined, joined = pcall(function() return id > 0 end)
+        if okJoined and joined then return true end
+    end
+
+    -- 兜底：逐个比对频道名（名字可读时才可能命中，读不出就自然跳过）
     local function nameMatches(name)
-        if type(name) ~= "string" then return false end
-        if type(issecretvalue) == "function" then
-            local ok, secret = pcall(issecretvalue, name)
-            if not ok or secret then return false end
-        end
-        return string.find(name, pattern, 1, true) ~= nil
+        return SafeStringFind(name, pattern) ~= nil
     end
     for i = 1, 50 do
-        local _, name = GetChannelName(i)
-        if name and nameMatches(name) then return true end
+        local okGet, _, name = pcall(GetChannelName, i)
+        if okGet and name and nameMatches(name) then return true end
     end
     if ChatFrame1 and ChatFrame1.channelList then
         for _, v in ipairs(ChatFrame1.channelList) do
@@ -1168,35 +1210,51 @@ local function AttachJoinedCommunityStreams()
     end
     wipe(communityNameById)
 
+    -- 每个社区单独 pcall：clubId / streamId / 社区名在聊天限制期间都可能被 secret 化，
+    -- 单个社区读不出来就跳过它，不影响其它社区，也不把异常抛到游戏
+    local stopAttach = false
     for _, g in ipairs(clubs) do
-        local clubId = g and (g.clubId or g.id)
-        if clubId and clubId ~= guildClubId then
-            local clubName = g.name or g.shortName or ""
+        if stopAttach then break end
+        pcall(function()
+            local clubId = g and (g.clubId or g.id)
+            if not clubId then return end
+
+            local sameAsGuild = false
+            if guildClubId ~= nil then
+                local okCmp, isSame = pcall(function() return clubId == guildClubId end)
+                sameAsGuild = okCmp and isSame
+            end
+            if sameAsGuild then return end
+
+            -- 社区名在聊天限制期间也可能被 secret 化，读不出来就留空，避免后续拼接报错
+            local clubName = ReadableString(g.name) or ReadableString(g.shortName) or ""
             communityNameById[clubId] = clubName
+
             local okS, streams = pcall(C_Club.GetStreams, clubId)
-            if okS and type(streams) == "table" then
-                local mainStream = GetPrimaryStream(streams)
-                local mainStreamId = GetStreamId(mainStream)
+            if not okS or type(streams) ~= "table" then return end
+            local mainStream = GetPrimaryStream(streams)
+            local mainStreamId = GetStreamId(mainStream)
 
-                if mainStreamId and type(C_Club.LeaveClubStreamChatChannel) == "function" then
-                    for _, s in ipairs(streams) do
-                        local streamId = GetStreamId(s)
-                        if streamId and streamId ~= mainStreamId
-                           and IsCommunityStreamAttached(clubId, streamId) then
-                            pcall(C_Club.LeaveClubStreamChatChannel, clubId, streamId)
-                        end
+            if mainStreamId and type(C_Club.LeaveClubStreamChatChannel) == "function" then
+                for _, s in ipairs(streams) do
+                    local streamId = GetStreamId(s)
+                    local okCmp, isNotMain = pcall(function() return streamId ~= mainStreamId end)
+                    if streamId and okCmp and isNotMain
+                       and IsCommunityStreamAttached(clubId, streamId) then
+                        pcall(C_Club.LeaveClubStreamChatChannel, clubId, streamId)
                     end
-                end
-
-                if mainStreamId and not IsCommunityStreamAttached(clubId, mainStreamId) then
-                    local joinedCount = GetJoinedChannelCount()
-                    if joinedCount >= MAX_JOINED_CHANNELS then
-                        return
-                    end
-                    pcall(C_Club.AddClubStreamChatChannel, clubId, mainStreamId)
                 end
             end
-        end
+
+            if mainStreamId and not IsCommunityStreamAttached(clubId, mainStreamId) then
+                local joinedCount = GetJoinedChannelCount()
+                if joinedCount >= MAX_JOINED_CHANNELS then
+                    stopAttach = true
+                    return
+                end
+                pcall(C_Club.AddClubStreamChatChannel, clubId, mainStreamId)
+            end
+        end)
     end
 end
 
@@ -1221,32 +1279,41 @@ local function RefreshCommunityInfoList()
         if n and n > scanMax then scanMax = n end
     end
     for i = 1, scanMax do
-        local id, name, _, isCommunities = GetChannelName(i)
-        if id and id > 0 and name and type(name) == "string" then
-            local okInfo, info = pcall(function()
-                if type(issecretvalue) == "function" then
-                    local okSec, secret = pcall(issecretvalue, name)
-                    if not okSec or secret then return nil end
-                end
-                local isComm = false
-                local okFlag = pcall(function() isComm = isCommunities or false end)
-                if not okFlag then isComm = false end
-                if not isComm and string.sub(name, 1, 10) ~= "Community:" then return nil end
-                local clubId = ParseCommunityChannelName(name)
-                local clubName = clubId and communityNameById[clubId]
-                local label = GetFirstChar(clubName or name)
-                return {
-                    key = "comm_" .. id,
-                    text = label,
-                    isCommunity = true,
-                    channelTarget = id,
-                    clubName = clubName or name,
-                    tooltip = "社区频道：" .. (clubName or name) .. "\n左键：社区频道发言",
-                }
-            end)
-            if okInfo and info then
-                tinsert(newList, info)
+        -- 每个频道单独 pcall：名字被 secret 化时只跳过这一个频道，不影响整条聊天条
+        local okChannel, info = pcall(function()
+            local okGet, id, name, _, isCommunities = pcall(GetChannelName, i)
+            if not okGet or not id or id <= 0 then return nil end
+
+            local readableName = ReadableString(name)
+            local isComm = false
+            local okFlag = pcall(function() isComm = isCommunities or false end)
+            if not okFlag then isComm = false end
+            if not isComm and readableName then
+                isComm = string.sub(readableName, 1, 10) == "Community:"
             end
+            if not isComm then return nil end
+
+            local clubId = readableName and ParseCommunityChannelName(readableName) or nil
+            local clubName = clubId and communityNameById[clubId] or nil
+            if clubName == "" then clubName = nil end
+            local label = GetFirstChar(clubName or readableName)
+            local tooltip
+            local okTip, tip = pcall(function()
+                return "社区频道：" .. (clubName or readableName) .. "\n左键：社区频道发言"
+            end)
+            if okTip and type(tip) == "string" then tooltip = tip end
+
+            return {
+                key = "comm_" .. id,
+                text = label,
+                isCommunity = true,
+                channelTarget = id,
+                clubName = clubName,
+                tooltip = tooltip or "社区频道\n左键：社区频道发言",
+            }
+        end)
+        if okChannel and info then
+            tinsert(newList, info)
         end
     end
 
@@ -1749,24 +1816,22 @@ local channelAbbreviations = {
 local channelColorCache = {}
 
 local function shortenChannelName(chatFrame, event, msg, playerName, languageName, channelName, playerName2, specialFlags, zoneChannelID, channelIndex, channelBaseName, unused1, unused2, lineID, senderGUID, ...)
-    if type(issecretvalue) == "function" then
-        if type(channelName) == "string" then
-            local ok, secret = pcall(issecretvalue, channelName)
-            if not ok or secret then return false end
-        end
-        if type(channelBaseName) == "string" then
-            local ok, secret = pcall(issecretvalue, channelBaseName)
-            if not ok or secret then return false end
-        end
+    -- 聊天限制期间频道名是 secret 值，读不出内容就当作没有名字处理，
+    -- 否则后面任何 str_find / str_upper / 字符串匹配都会报 "secret string" 错误
+    if type(channelName) == "string" and not IsReadableString(channelName) then
+        channelName = nil
+    end
+    if type(channelBaseName) == "string" and not IsReadableString(channelBaseName) then
+        channelBaseName = nil
     end
     if ChannelBar.worldBlockEnabled then
-        if channelName and type(channelName) == "string" then
-            if str_find(channelName, "大脚世界频道") or str_find(channelName, "BigFootWorldChannel") or str_find(channelName, "BigFoot") then
+        if channelName then
+            if SafeStringFind(channelName, "大脚世界频道") or SafeStringFind(channelName, "BigFootWorldChannel") or SafeStringFind(channelName, "BigFoot") then
                 return true
             end
         end
-        if channelBaseName and type(channelBaseName) == "string" then
-            if str_find(channelBaseName, "大脚世界频道") or str_find(channelBaseName, "BigFootWorldChannel") or str_find(channelBaseName, "BigFoot") then
+        if channelBaseName then
+            if SafeStringFind(channelBaseName, "大脚世界频道") or SafeStringFind(channelBaseName, "BigFootWorldChannel") or SafeStringFind(channelBaseName, "BigFoot") then
                 return true
             end
         end

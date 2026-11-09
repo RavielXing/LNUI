@@ -1,6 +1,6 @@
 function PLH_CreateOptionsPanel()
 
-	--[[ Main Panel ]]--
+	
 	local configFrame = CreateFrame('Frame', 'PLHConfigFrame', InterfaceOptionsFramePanelContainer)
 	configFrame:Hide()
 	configFrame.name = 'Personal Loot Helper'
@@ -8,39 +8,30 @@ function PLH_CreateOptionsPanel()
 	category.ID = configFrame.name;
 	Settings.RegisterAddOnCategory(category);
 
-	--[[ Title ]]--
+	
 	local titleLabel = configFrame:CreateFontString(nil, 'ARTWORK', 'GameFontNormalLarge')
 	titleLabel:SetPoint('TOPLEFT', configFrame, 'TOPLEFT', 16, -16)
 	titleLabel:SetText('Personal Loot Helper (PLH)')
 
-	-- [[ Version ]] --
 	local versionLabel = configFrame:CreateFontString(nil, 'ARTWORK', 'GameFontNormalSmall')
 	local metaVersion = C_AddOns.GetAddOnMetadata('PersonalLootHelper', 'Version')
 	versionLabel:SetPoint('BOTTOMLEFT', titleLabel, 'BOTTOMRIGHT', 8, 0)
 	versionLabel:SetText(((metaVersion:find("^v") ~= nil) and "" or "v") .. metaVersion)
 
-	--[[ Author ]]--
+	
 	local authorLabel = configFrame:CreateFontString(nil, 'ARTWORK', 'GameFontNormalSmall')
 	authorLabel:SetPoint('TOPRIGHT', configFrame, 'TOPRIGHT', -16, -24)
 	authorLabel:SetText(C_AddOns.GetAddOnMetadata('PersonalLootHelper', 'Author'))
 
-	--[[ Display Options ]]--
+	
 	local displayLabel = configFrame:CreateFontString(nil, 'ARTWORK', 'GameFontHighlight')
 	displayLabel:SetPoint('TOPLEFT', titleLabel, 'BOTTOMLEFT', 0, -20)
 	displayLabel:SetText("显示选项")
 	
-	--[[ PLH_PREFS_AUTO_HIDE ]]--
---[[
-	local autoHideCheckbox = CreateFrame('CheckButton', nil, configFrame, 'InterfaceOptionsCheckButtonTemplate')
-	autoHideCheckbox:SetPoint('TOPLEFT', displayLabel, 'BOTTOMLEFT', 20, -5)
-	autoHideCheckbox:SetChecked(PLH_PREFS[PLH_PREFS_AUTO_HIDE])
+	
 
-	local autoHideLabel = configFrame:CreateFontString(nil, 'ARTWORK', 'GameFontHighlight')
-	autoHideLabel:SetPoint('LEFT', autoHideCheckbox, 'RIGHT', 0, 0)
-	autoHideLabel:SetText("Automatically hide PLH when there is no loot to trade")
-]]--
 
-	--[[ PLH_PREFS_SKIP_CONFIRMATION ]]--
+	
 	local skipConfirmationCheckbox = CreateFrame('CheckButton', nil, configFrame, 'InterfaceOptionsCheckButtonTemplate')
 	skipConfirmationCheckbox:SetPoint('TOPLEFT', displayLabel, 'BOTTOMLEFT', 20, -5)
 	skipConfirmationCheckbox:SetChecked(PLH_PREFS[PLH_PREFS_SKIP_CONFIRMATION])
@@ -51,7 +42,7 @@ function PLH_CreateOptionsPanel()
 	skipConfirmationLabel:SetPoint('LEFT', skipConfirmationCheckbox, 'RIGHT', 0, 0)
 	skipConfirmationLabel:SetText("在提供或请求战利品时自动跳过确认")
 
-	--[[ PLH_PREFS_ANNOUNCE_TRADES ]]--
+	
 	local announceTradesCheckbox = CreateFrame('CheckButton', nil, configFrame, 'InterfaceOptionsCheckButtonTemplate')
 	announceTradesCheckbox:SetPoint('TOPLEFT', skipConfirmationCheckbox, 'BOTTOMLEFT', 0, -5)
 	announceTradesCheckbox:SetChecked(PLH_PREFS[PLH_PREFS_ANNOUNCE_TRADES])
@@ -61,12 +52,11 @@ function PLH_CreateOptionsPanel()
 	announceTradeLabel:SetPoint('LEFT', announceTradesCheckbox, 'RIGHT', 0, 0)
 	announceTradeLabel:SetText("宣布已完成的交易(仅限公会队伍)")
 	
-	--[[ Looter Options ]]--
+	
 	local looterLabel = configFrame:CreateFontString(nil, 'ARTWORK', 'GameFontHighlight')
 	looterLabel:SetPoint('TOPLEFT', announceTradesCheckbox, 'BOTTOMLEFT', -20, -15)
 	looterLabel:SetText("当我收到可交易的战利品时...")
 	
-	--[[ PLH_PREFS_ONLY_OFFER_IF_UPGRADE ]]
 	local onlyOfferIfUpgradeCheckbox = CreateFrame('CheckButton', nil, configFrame, 'InterfaceOptionsCheckButtonTemplate')
 	onlyOfferIfUpgradeCheckbox:SetPoint('TOPLEFT', looterLabel, 'BOTTOMLEFT', 20, -5)
 	onlyOfferIfUpgradeCheckbox:SetChecked(PLH_PREFS[PLH_PREFS_ONLY_OFFER_IF_UPGRADE])
@@ -76,7 +66,7 @@ function PLH_CreateOptionsPanel()
 	onlyOfferIfUpgradeLabel:SetPoint('LEFT', onlyOfferIfUpgradeCheckbox, 'RIGHT', 0, 0)
 	onlyOfferIfUpgradeLabel:SetText("仅在战利品为其他玩家提供装备等级升级时提示我进行交易")
 
-	--[[ PLH_PREFS_NEVER_OFFER_BOE ]]--
+	
 	local neverOfferBOECheckbox = CreateFrame('CheckButton', nil, configFrame, 'InterfaceOptionsCheckButtonTemplate')
 	neverOfferBOECheckbox:SetPoint('TOPLEFT', onlyOfferIfUpgradeCheckbox, 'BOTTOMLEFT', 0, -5)
 	neverOfferBOECheckbox:SetChecked(PLH_PREFS[PLH_PREFS_NEVER_OFFER_BOE])
@@ -86,7 +76,6 @@ function PLH_CreateOptionsPanel()
 	neverOfferBOELabel:SetPoint('LEFT', neverOfferBOECheckbox, 'RIGHT', 0, 0)
 	neverOfferBOELabel:SetText("永不提示我交易装备后绑定的战利品")
 
-	-- [[ PLH_PREFS_SHOW_TRADEABLE_ALERT ]] --
 	local showTradeableAlertCheckbox = CreateFrame('CheckButton', nil, configFrame, 'InterfaceOptionsCheckButtonTemplate')
 	showTradeableAlertCheckbox:SetPoint('TOPLEFT', neverOfferBOECheckbox, 'BOTTOMLEFT', 0, -5)
 	showTradeableAlertCheckbox:SetChecked(PLH_PREFS[PLH_PREFS_SHOW_TRADEABLE_ALERT])
@@ -96,12 +85,12 @@ function PLH_CreateOptionsPanel()
 	showTradeableAlertLabel:SetPoint('LEFT', showTradeableAlertCheckbox, 'RIGHT', 0, 0)
 	showTradeableAlertLabel:SetText("向我显示可以使用该战利品的玩家列表")
 	
-	--[[ Non-looter Options ]]--
+	
 	local nonLooterLabel = configFrame:CreateFontString(nil, 'ARTWORK', 'GameFontHighlight')
 	nonLooterLabel:SetPoint('TOPLEFT', showTradeableAlertCheckbox, 'BOTTOMLEFT', -20, -15)
 	nonLooterLabel:SetText("当其他玩家收到可交易的战利品时...")
 
-	--[[ PLH_PREFS_CURRENT_SPEC_ONLY ]]--
+	
 	local currentSpecOnlyCheckbox = CreateFrame('CheckButton', nil, configFrame, 'InterfaceOptionsCheckButtonTemplate')
 	currentSpecOnlyCheckbox:SetPoint('TOPLEFT', nonLooterLabel, 'BOTTOMLEFT', 20, -5)
 	currentSpecOnlyCheckbox:SetChecked(PLH_PREFS[PLH_PREFS_CURRENT_SPEC_ONLY])
@@ -111,7 +100,7 @@ function PLH_CreateOptionsPanel()
 	currentSpecOnlyLabel:SetPoint('LEFT', currentSpecOnlyCheckbox, 'RIGHT', 0, 0)
 	currentSpecOnlyLabel:SetText("仅在我可以在当前天赋中装备时提示我")
 
-	--[[ PLH_PREFS_ILVL_THRESHOLD ]]--
+	
 
 	local ilvlThresholdLabel = configFrame:CreateFontString(nil, 'ARTWORK', 'GameFontHighlight')
 	ilvlThresholdLabel:SetPoint('TOPLEFT', currentSpecOnlyCheckbox, 'BOTTOMLEFT', 5, -10)
@@ -168,7 +157,7 @@ function PLH_CreateOptionsPanel()
 				return ilvlThresholdDescription[i]
 			end
 		end
-		return ilvlThresholdDescription[2]  -- we couldn't find a match, so return default
+		return ilvlThresholdDescription[2]  
 	end
 
 	local function GetILVLThresholdValue(description)
@@ -177,12 +166,12 @@ function PLH_CreateOptionsPanel()
 				return ilvlThresholdValue[i]
 			end
 		end
-		return ilvlThresholdValue[2]  -- we couldn't find a match, so return default
+		return ilvlThresholdValue[2]  
 	end
 
 	MSA_DropDownMenu_SetText(ilvlThresholdMenu, GetILVLThresholdDescription(PLH_PREFS[PLH_PREFS_ILVL_THRESHOLD]))
 	
-	--[[ PLH_PREFS_INCLUDE_XMOG ]]--
+	
 	
 	local includeXMOGCheckbox = CreateFrame('CheckButton', nil, configFrame, 'InterfaceOptionsCheckButtonTemplate')
 	includeXMOGCheckbox:SetPoint('TOPLEFT', neverOfferBOECheckbox, 'BOTTOMLEFT', 0, -120)
@@ -193,7 +182,6 @@ function PLH_CreateOptionsPanel()
 	includeXMOGLabel:SetPoint('LEFT', includeXMOGCheckbox, 'RIGHT', 0, 0)
 	includeXMOGLabel:SetText("即使物品不是升级也请提示我进行幻化")
 
-	-- [[ PLH_PREFS_WHISPER_MESSAGE ]]--
 	
 	local sampleItem = '\124cffa335ee\124Hitem:151981::::::::110::::2:1522:3610:\124h[Life-Bearing Footpads]\124h\124r'
 	local whisperMessageLabel = configFrame:CreateFontString(nil, 'ARTWORK', 'GameFontHighlight')
@@ -232,7 +220,7 @@ function PLH_CreateOptionsPanel()
 	whisperMessageEditBoxBorder:SetPoint('CENTER', whisperMessageEditBox, 'CENTER')
 	whisperMessageEditBoxBorder:SetBackdrop(whisperMessageEditBoxBackdrop)
 
-	--[[ Thank You Message ]] --
+	 
 	local thankYouLabel = configFrame:CreateFontString(nil, 'ARTWORK', 'GameFontNormal')
 	thankYouLabel:SetPoint('BOTTOM', configFrame, 'BOTTOM', 0, 24)
 	thankYouLabel:SetSpacing(5)
@@ -241,22 +229,11 @@ function PLH_CreateOptionsPanel()
 	
 	local function UpdateThankYouLabel()
 		local text = ''
---		if PLH_STATS[PLH_ITEMS_REQUESTED] > 0 or PLH_STATS[PLH_ITEMS_RECEIVED] > 0 then
---			text = text .. "You have requested " .. PLH_STATS[PLH_ITEMS_REQUESTED] .. " and received " .. PLH_STATS[PLH_ITEMS_RECEIVED] .. " item(s) through PLH\n"
---		end
---		if PLH_STATS[PLH_ITEMS_OFFERED] > 0 or PLH_STATS[PLH_ITEMS_GIVEN_AWAY] > 0 then
---			text = text .. "You have offered " .. PLH_STATS[PLH_ITEMS_OFFERED] .. " and given away " .. PLH_STATS[PLH_ITEMS_GIVEN_AWAY] .. " item(s) through PLH\n"
---		end
---		if PLH_GetNumberOfPLHUsers() > 0 then
---			text = text .. PLH_GetNumberOfPLHUsers() .. " of " .. GetNumGroupMembers() .. " group members are running PLH\n"
---		end
 		text = text .. "\n如果你觉得PLH有用, 请告诉你的朋友和公会成员!"
 		thankYouLabel:SetText(text)
 	end
 	
-	--[[ OnShow Event]]
 	configFrame:SetScript('OnShow', function(frame)
-		-- autoHideCheckbox:SetChecked(PLH_PREFS[PLH_PREFS_AUTO_HIDE])
 		skipConfirmationCheckbox:SetChecked(PLH_PREFS[PLH_PREFS_SKIP_CONFIRMATION])
 		announceTradesCheckbox:SetChecked(PLH_PREFS[PLH_PREFS_ANNOUNCE_TRADES])
 		onlyOfferIfUpgradeCheckbox:SetChecked(PLH_PREFS[PLH_PREFS_ONLY_OFFER_IF_UPGRADE])
@@ -269,9 +246,8 @@ function PLH_CreateOptionsPanel()
 		UpdateThankYouLabel()
 	end)
 
-	--[[ Save config ]]--
+	
     configFrame:SetScript("OnHide", function()
-		-- PLH_PREFS[PLH_PREFS_AUTO_HIDE] = autoHideCheckbox:GetChecked()
 		PLH_PREFS[PLH_PREFS_SKIP_CONFIRMATION] = skipConfirmationCheckbox:GetChecked()
 		PLH_PREFS[PLH_PREFS_ANNOUNCE_TRADES] = announceTradesCheckbox:GetChecked()
 		PLH_PREFS[PLH_PREFS_ONLY_OFFER_IF_UPGRADE] = onlyOfferIfUpgradeCheckbox:GetChecked()

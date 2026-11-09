@@ -1,7 +1,3 @@
-------------------------------------------------------------
--- MissingBuffEntries.lua
--- 缺失状态提示的检测与数据层: 按职业列出「该缺什么」、判定缺不缺。
-------------------------------------------------------------
 
 local _, addon = ...
 local C_Spell = C_Spell
@@ -20,19 +16,15 @@ local wipe = wipe
 local FALLBACK_ICON = "Interface\\Icons\\INV_MISC_QUESTIONMARK"
 local shieldSlotSelections = {}
 
--- 数据读不到(受secret保护)时统一标记: 一旦标记, 本批提示全部不显示。
--- 由各检测函数在自己返回"未知"时调用, 调用点就不必逐个处理三态
 local dataUnknown = false
 local function markDataUnknown()
     dataUnknown = true
 end
 
--- 某技能的光环数据是否受secret保护(读不到); 读不到就不能拿它判"缺少"
 local function AuraIsProtected(id)
     return C_Secrets and C_Secrets.ShouldSpellAuraBeSecret and C_Secrets.ShouldSpellAuraBeSecret(id)
 end
 
--- 三态: true=有, false=没有, nil=读不到(受保护)
 local function HasBuff(id)
     if AuraIsProtected(id) then
         markDataUnknown()
@@ -46,7 +38,6 @@ local function HasBuff(id)
     return not not addon:GetUnitBuffTimer("player", id)
 end
 
--- 有任一id命中就是true; 都没有但存在读不到的返回nil(未知)
 local function HasAnyBuff(ids)
     local hasUnknown = false
     for _, id in ipairs(ids) do
@@ -67,7 +58,6 @@ local function HasBuffByName(name)
     if not name or name == "" then
         return false
     end
-    -- secret环境下GetAuraDataByIndex会直接报错，名字扫描只在不secret时用
     if C_Secrets and C_Secrets.ShouldAurasBeSecret and C_Secrets.ShouldAurasBeSecret() then
         return false
     end
@@ -102,9 +92,6 @@ local function GetEnchants()
     return (hasMH and mhID) or nil, (hasOH and ohID) or nil
 end
 
--- GetWeaponEnchantInfo在大秘境secret环境下可能读不到，改用扫武器tooltip兜底
--- 同一轮MissingEntries里多个附魔要连查, 共享一个节流窗口会互相踩掉后面的查询,
--- 所以改成按附魔ID缓存结果, 节流期内返回上次结果而不是false
 local enchantCache = {}
 local ENCHANT_CACHE_TTL = 1
 local function TooltipHasEnchantBySpellIDs(cacheKey, ids)
@@ -147,14 +134,13 @@ local function TooltipHasEnchantBySpellIDs(cacheKey, ids)
 end
 
 local ENCHANT_SPELL_IDS = {
-    [5400] = {318038, 319778},          -- 火舌武器
-    [6498] = {382021, 382022, 382024},  -- 大地生命武器
-    [7528] = {457481, 457496},          -- 唤潮者的护卫
-    [7143] = {433568, 433550},          -- 圣言祭礼
-    [7144] = {433583, 433584},          -- 恳求祭礼
+    [5400] = {318038, 319778},          
+    [6498] = {382021, 382022, 382024},  
+    [7528] = {457481, 457496},          
+    [7143] = {433568, 433550},          
+    [7144] = {433583, 433584},          
 }
 
--- 三态: true=有该附魔, false=没有, nil=读不到(附魔数据受保护)
 local function HasEnchant(id)
     if C_Secrets and C_Secrets.ShouldItemEnchantmentsBeSecret and C_Secrets.ShouldItemEnchantmentsBeSecret() then
         markDataUnknown()
@@ -171,19 +157,16 @@ local function HasEnchant(id)
     return false
 end
 
--- 符文熔铸附魔ID; GetWeaponEnchantInfo只返回临时附魔, 符文熔铸在itemString第3段
 local RUNEFORGE_ENCHANT_IDS = {
-    [3368] = true, -- 堕落十字军符文
-    [3370] = true, -- 锋锐之霜符文
-    [3847] = true, -- 岩肤石像鬼符文
-    [6241] = true, -- 鲜红符文
-    [6242] = true, -- 法术防护符文
-    [6244] = true, -- 无尽饥渴符文
-    [6245] = true, -- 天启符文
+    [3368] = true, 
+    [3370] = true, 
+    [3847] = true, 
+    [6241] = true, 
+    [6242] = true, 
+    [6244] = true, 
+    [6245] = true, 
 }
 
--- 取武器永久附魔ID(itemString的|Hitem:物品ID:附魔ID:段)
--- 三态: 数字=附魔ID, nil=该槽无武器(或整体受保护), false=有武器但附魔段读不到
 local function GetWeaponPermanentEnchantID(slot)
     local link = GetInventoryItemLink("player", slot)
     if not link then
@@ -192,12 +175,10 @@ local function GetWeaponPermanentEnchantID(slot)
     if issecretvalue and type(issecretvalue) == "function" and issecretvalue(link) then
         return false
     end
-    -- 链接可能带|cnIQn品质前缀, 不能按冒号位置取, 按结构匹配
     local enchant = string.match(link, "|Hitem:%d+:(%d+)")
     return tonumber(enchant) or false
 end
 
--- 三态: true=所有武器都已符文熔铸(或没武器), false=确知缺失, nil=读不到(受保护)
 local function HasRuneforge()
     if C_Secrets and C_Secrets.ShouldItemEnchantmentsBeSecret and C_Secrets.ShouldItemEnchantmentsBeSecret() then
         markDataUnknown()
@@ -285,7 +266,6 @@ local function SpellName(id)
     return info and info.name or tostring(id)
 end
 
--- 三态: true=该形态激活, false=未激活, nil=读不到(数据受保护或查不到该形态)
 local function HasForm(id)
     local name = SpellName(id)
     if not name then
@@ -300,8 +280,6 @@ local function HasForm(id)
     return not not active
 end
 
--- 暗影形态技能ID与光环ID同为232698; 形态类光环用IsFormActive兜底
--- 三态: true=在形态中, false=不在, nil=读不到
 local SHADOWFORM_SPELL_ID = 232698
 local function HasShadowform()
     local has = HasAnyBuff({SHADOWFORM_SPELL_ID})
@@ -313,7 +291,6 @@ local function HasShadowform()
     return HasForm(SHADOWFORM_SPELL_ID)
 end
 
--- 三态: true=在CD, false=不在CD, nil=读不到(受保护)
 local function IsSpellOnCooldown(spellID)
     if not spellID then
         return false
@@ -397,9 +374,8 @@ local function MissingEntries()
         return {}
     end
 
-    -- 每次求值前先清标记; 检测函数发现"读不到"时会自己置位(markDataUnknown)
     dataUnknown = false
-    local markUnknown = markDataUnknown   -- 分支内主动标记用(可选, 检测函数已自动标记)
+    local markUnknown = markDataUnknown   
     local missing = {}
     local function add(text, icon, cast, options, fixedText)
         if dataUnknown then
@@ -411,8 +387,6 @@ local function MissingEntries()
         tinsert(missing, { text = text, icon = icon or FALLBACK_ICON, cast = cast, options = options, fixedText = fixedText })
     end
 
-    -- 宠物状态能否可靠判定: 受secret保护时读不到,
-    -- 此时不提示, 避免拿读不到的数据当"没有宠物"
     local function PetStateReadable()
         if C_Secrets and C_Secrets.ShouldUnitIdentityBeSecret and C_Secrets.ShouldUnitIdentityBeSecret("player") then
             markDataUnknown()
@@ -423,7 +397,6 @@ local function MissingEntries()
 
     if class == "PALADIN" then
         local auras = {32223, 465, 317920}
-        -- 默认优先虔诚光环，其次专注，最后十字军；后续可按版本/场景再调
         local knownAuras = SortByPriority(KnownIDs(auras), {465, 317920, 32223})
         local anyAuraActive = false
         local auraUnknown = false
@@ -441,11 +414,9 @@ local function MissingEntries()
         elseif #knownAuras > 0 and not anyAuraActive then
             add("缺少光环(十字军/虔诚/专注)", FirstKnownIcon(knownAuras), knownAuras[1], knownAuras)
         end
-        -- 铸光者祭礼：圣言祭礼/恳求祭礼二选一，只检查已学会的那个
-        -- 圣言祭礼附魔7143，恳求祭礼附魔7144；祭礼也可能是技能本身的光环，所以多重检测
         local rites = {
-            { skill = 433568, aura = 433550, enchant = 7143 }, -- 圣言祭礼
-            { skill = 433583, aura = 433584, enchant = 7144 }, -- 恳求祭礼
+            { skill = 433568, aura = 433550, enchant = 7143 }, 
+            { skill = 433583, aura = 433584, enchant = 7144 }, 
         }
         local knownRiteSkills = {}
         local anyRiteActive = false
@@ -478,7 +449,6 @@ local function MissingEntries()
     elseif class == "ROGUE" then
         local lethal = {315584, 8679, 2823, 381664}
         local nonlethal = {3408, 381637, 5761}
-        -- 优先级参考当前版本常见选择：增效/夺命/速效/致伤，萎缩/麻痹/减速
         local knownLethal = SortByPriority(KnownIDs(lethal), {381664, 2823, 315584, 8679})
         local knownNonlethal = SortByPriority(KnownIDs(nonlethal), {381637, 5761, 3408})
         local hasLethal = HasAnyBuff(lethal)
@@ -507,7 +477,6 @@ local function MissingEntries()
         elseif not hasArcane then
             add("缺少" .. SpellName(1459), GetIcon(1459), 1459)
         end
-        -- 水元素: 学会召唤水元素才提示; 召唤有CD, CD中不提示免得点了没反应
         local waterCD = IsSpellOnCooldown(31687)
         if waterCD == nil or not PetStateReadable() then
             markUnknown()
@@ -522,7 +491,6 @@ local function MissingEntries()
         elseif not hasSkyfury then
             add("缺少" .. SpellName(462854), GetIcon(462854), 462854)
         end
-        -- 大地之盾施法用974，检测用被动光环383648
         local shieldDefs = {
             { cast = 192106, buff = 192106 },
             { cast = 52127, buff = 52127 },
@@ -561,7 +529,6 @@ local function MissingEntries()
                 end
                 local knownOrdered = SortByPriority(knownShieldCasts, shieldPriority)
 
-                -- 为每个缺失的护盾槽生成一个图标，槽位之间互斥
                 local usedCast = {}
                 local function IsCastPresent(cast)
                     for _, def in ipairs(shieldDefs) do
@@ -631,7 +598,6 @@ local function MissingEntries()
         end
     elseif class == "DEATHKNIGHT" then
         local specID = GetCurrentSpecID()
-        -- 亡者复生在CD时不提示缺宠物，免得明知道召不了还一直闪
         local ghoulCD = IsSpellOnCooldown(46584)
         if ghoulCD == nil or not PetStateReadable() then
             markUnknown()
@@ -639,7 +605,6 @@ local function MissingEntries()
             local icon, cast, options = GetPetPersistentInfo()
             add("缺失宠物", icon or 461121, cast, options, true)
         end
-        -- 符文熔铸只能在特定区域使用, 所以只提示不给按钮
         local runeforge = HasRuneforge()
         if runeforge == nil then
             markUnknown()
@@ -668,7 +633,6 @@ local function MissingEntries()
         elseif not hasFortitude then
             add("缺少" .. SpellName(21562), GetIcon(21562), 21562)
         end
-        -- 暗影形态, 学会才提示
         local shadow = IsSpellKnown(SHADOWFORM_SPELL_ID) and HasShadowform() or false
         if shadow == nil then
             markUnknown()
@@ -683,7 +647,6 @@ local function MissingEntries()
     return missing
 end
 
--- 渲染层(MissingBuffAlert.lua)要用的就这几个
 addon.alertData = {
     GetEntries = MissingEntries,
     SpellName = SpellName,

@@ -1,6 +1,3 @@
-------------------------------------------------------------
--- Totem.lua
-------------------------------------------------------------
 
 local C_Spell = C_Spell
 
@@ -9,7 +6,6 @@ local templates = addon.templates
 
 local RIGHTSPELL = C_Spell.GetSpellInfo(36936)
 
--- C_Spell.GetTotemInfo不存在, 用全局GetTotemInfo, 并对secret值做保护
 local function Button_OnUpdateTimer(self, spell)
 	for i = 1, 4 do
 		local haveTotem, name, startTime, duration = GetTotemInfo(i)
@@ -29,6 +25,5 @@ templates.RegisterTemplate("TOTEM", function(button)
 	button.spell2 = RIGHTSPELL
 	button:SetAttribute("spell2", RIGHTSPELL)
 	button:SetFlyProtect()
-	-- FIXED: Was incorrectly assigned as string "Y" due to typo
 	button.OnUpdateTimer = Button_OnUpdateTimer
 end, "DUAL")

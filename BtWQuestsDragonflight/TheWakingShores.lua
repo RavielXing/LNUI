@@ -1,4 +1,3 @@
--- AUTO GENERATED - NEEDS UPDATING
 
 local BtWQuests = BtWQuests
 local Database = BtWQuests.Database
@@ -1008,7 +1007,7 @@ Database:AddChain(Chain.TempChain01, {
             x = 3,
             y = 0,
         },
-        { -- Isolated questline, no apparent requirements. 69896 is a possible breadcrumb, currently (2022-09-11) leads to npc but not either quest, might change
+        { 
             type = "npc",
             id = 188735,
             x = 0,
@@ -1077,7 +1076,7 @@ Database:AddChain(Chain.TempChain02, {
         id = 69902,
     },
     items = {
-        { -- no apparent requirements
+        { 
             type = "npc",
             id = 193500,
             x = 0,
@@ -1378,7 +1377,7 @@ Database:AddChain(Chain.TempChain06, {
         id = 65691,
     },
     items = {
-        { -- No apparently requirements
+        { 
             type = "npc",
             id = 185627,
             x = 0,
@@ -1533,7 +1532,7 @@ Database:AddChain(Chain.TempChain09, {
     },
 })
 Database:AddChain(Chain.TempChain13, {
-    name = { -- A Gift for Miguel
+    name = { 
         type = "quest",
         id = 67100,
     },
@@ -2210,11 +2209,6 @@ Database:AddChain(Chain.TempChain33, {
             x = -1,
             comment = "Triggers achievement criteria Captian Garrick & Sjunka Grimaxe for achievement All Sides of the Story",
         },
-        -- {
-        --     type = "quest",
-        --     id = 69965,
-        --     comment = "Requires something else too. Alliance? Engineering? NPC seems to be missing, maybe goes away at 70, or not there for horde? NPC seems to leave when completeing this zone, a new quest becomes available from the same named npc at Ruby Life Pools and this npc vanishes",
-        -- },
         {
             type = "quest",
             id = 66112,
@@ -2815,19 +2809,19 @@ Database:AddChain(Chain.OtherBoth, {
     expansion = EXPANSION_ID,
     range = LEVEL_RANGE,
     items = {
-        { -- Djaradin Djustice -- Bonus Objective at Scalecracker Keep
+        { 
             type = "quest",
             id = 65994,
         },
-        { -- Clear the Battlefield -- Bonus Objective at Flashfrost Enclave
+        { 
             type = "quest",
             id = 66117,
         },
-        { -- Dragonhunter Igordan -- Bonus Objective Rare at Scalecracker Keep
+        { 
             type = "quest",
             id = 66956,
         },
-        { -- Klozicc the Ascended -- Bonus Objective Rare at Flashfrost Enclave
+        { 
             type = "quest",
             id = 66960,
         },
@@ -2839,7 +2833,7 @@ Database:AddChain(Chain.OtherBoth, {
             type = "quest",
             id = 69946,
         },
-        { -- Lookout Mordren
+        { 
             type = "quest",
             id = 69967,
         },
@@ -2847,23 +2841,23 @@ Database:AddChain(Chain.OtherBoth, {
             type = "quest",
             id = 69979,
         },
-        { -- Artisan's Supply: Salamanther Scale
+        { 
             type = "quest",
             id = 70034,
         },
-        { -- Without Purpose
+        { 
             type = "quest",
             id = 70148,
         },
-        { -- A Tinker's Chance
+        { 
             type = "quest",
             id = 70164,
         },
-        { -- Pruning the Preserve -- Bonus Objective
+        { 
             type = "quest",
             id = 70196,
         },
-        { -- Firava the Rekindler -- Bonus Objective Rare?
+        { 
             type = "quest",
             id = 70648,
         },
@@ -2947,24 +2941,6 @@ Database:AddCategory(CATEGORY_ID, {
             type = "chain",
             id = Chain.TempChain47,
         },
---[==[@debug@
-        {
-            type = "chain",
-            id = Chain.TempChain37,
-        },
-        {
-            type = "chain",
-            id = Chain.OtherAlliance,
-        },
-        {
-            type = "chain",
-            id = Chain.OtherHorde,
-        },
-        {
-            type = "chain",
-            id = Chain.OtherBoth,
-        },
---@end-debug@]==]
     },
 })
 
@@ -3055,10 +3031,4 @@ Database:AddContinentItems(CONTINENT_ID, {
         type = "chain",
         id = Chain.TempChain47,
     },
---[==[@debug@
-    {
-        type = "chain",
-        id = Chain.TempChain13,
-    },
---@end-debug@]==]
 })

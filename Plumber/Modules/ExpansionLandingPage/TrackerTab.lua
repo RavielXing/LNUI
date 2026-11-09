@@ -236,7 +236,7 @@ do
 end
 
 
-do  --DropdownInfoGetters
+do  
 	local function GetSelectedTrackerTypeText()
 		local trackerTypeID = EditorPopup and EditorPopup.trackerTypeID;
 		if trackerTypeID and Enum_TrackerTypes[trackerTypeID] then
@@ -368,7 +368,7 @@ end
 
 local EditorPopupMixin = {};
 local EditorPopup_Init;
-do  --EditorPopupMixin
+do  
 	function EditorPopupMixin:ReleaseAllObjects()
 		self.LabelFramePool:ReleaseAll();
 		self.DropdownButtonPool:ReleaseAll();
@@ -493,7 +493,6 @@ do  --EditorPopupMixin
 						obj:SetText(self[v.valueKey] or "");
 					end
 					if v.disabledFromEditing then
-						--The primary ID for exisiting tracker should not be modified
 						enabled = false;
 					end
 				end
@@ -706,7 +705,7 @@ do  --EditorPopupMixin
 end
 
 
-do  --EditorPopupMixin:CanSaveOptions
+do  
 	function EditorPopupMixin:UpdateSaveButton(forceEnabled)
 		local enabled;
 		local failureReason;
@@ -721,7 +720,6 @@ do  --EditorPopupMixin:CanSaveOptions
 	end
 
 	function EditorPopupMixin:CanSaveOptions()
-		--Override
 	end
 
 	function EditorPopupMixin:CanSaveOptions_False()
@@ -743,7 +741,6 @@ do  --EditorPopupMixin:CanSaveOptions
 	end
 
 	function EditorPopupMixin:CanSaveOptions_Quest()
-		--We also update some widgets here
 		local valid, failureReason;
 		local questID = self.questID;
 		local editBoxText;
@@ -780,7 +777,6 @@ do  --EditorPopupMixin:CanSaveOptions
 	end
 
 	function EditorPopupMixin:CanSaveOptions_Rare()
-		--We also update some widgets here
 		local valid, failureReason;
 		local creatureID = self.creatureID;
 		local editBoxText;
@@ -853,7 +849,7 @@ do  --EditorPopupMixin:CanSaveOptions
 					success = TrackingList:AddRareCreature(self.creatureID, self.flagQuestID, self.rareAccountwide);
 				end
 			end
-		elseif self.selectedData then   --Edit exisiting entry
+		elseif self.selectedData then   
 			local selectedData = self.selectedData;
 			local trackerTypeID = selectedData.typeID;
 			if trackerTypeID == TrackerTypeXID.Quest then
@@ -866,7 +862,6 @@ do  --EditorPopupMixin:CanSaveOptions
 		TrackerTab:MarkForUpdate();
 
 		if success then
-			--print("Saved Successfully")
 		end
 
 		EditorPopup:Hide();
@@ -896,7 +891,6 @@ local function SearchBox_QusetID(searchBox, questID)
 end
 
 local function SearchBox_CreatureID(searchBox, creatureID)
-	--API.GetCreatureName
 	EditorPopup.creatureID = creatureID;
 	EditorPopup:UpdateSaveButton();
 end
@@ -923,7 +917,7 @@ local function Checkbox_Accountwide_Rare_OnClick(checkbox, state)
 end
 
 
-do  --SearchResultMenu
+do  
 	function SearchResultMenu:OnLoad()
 		self.OnLoad = nil;
 		LandingPageUtil.CreateMenuFrame(TrackerTab, self);
@@ -977,8 +971,8 @@ do  --SearchResultMenu
 
 			local format = string.format;
 			local displayedName;
-			local nameFormat1 = "%s, |cff808080%s|r";   --Grey instance name
-			local nameFormat2 = "|cff808080%s|r, %s";   --Grey boss name
+			local nameFormat1 = "%s, |cff808080%s|r";   
+			local nameFormat2 = "|cff808080%s|r, %s";   
 
 			local widgets = {};
 			for k, v in ipairs(results) do
@@ -1020,7 +1014,7 @@ do  --SearchResultMenu
 end
 
 
-do  --PopupLayouts
+do  
 	local SharedHeader = {type = "Dropdown", label = L["Type"], widgetKey = "TrackerTypeDropdown", menuInfoGetter = DropdownInfoGetters.NewTrackerType, valueGetter = DropdownInfoGetters.GetSelectedTrackerTypeText};
 
 	PopupLayouts.HomePage = {
@@ -1107,7 +1101,6 @@ do
 	};
 
 	local OptionalEvents = {
-		--For Classic
 		"QUESTLINE_UPDATE",
 	};
 
@@ -1158,7 +1151,6 @@ do
 		EditorPopup_Init();
 
 
-		--Right List
 		local headerWidgetOffsetY = -10;
 		local Checkbox_HideCompleted = LandingPageUtil.CreateCheckboxButton(self);
 		self.Checkbox_HideCompleted = Checkbox_HideCompleted;
@@ -1181,7 +1173,6 @@ do
 		end);
 
 
-		--ScrollView
 		local ScrollView = LandingPageUtil.CreateScrollViewForTab(self, -32);
 		ScrollView:SetScrollBarOffsetY(-4);
 

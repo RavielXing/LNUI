@@ -13,7 +13,6 @@ local GetItemIcon = C_Item.GetItemIconByID;
 local KEY_QUANTITY_FORMAT = "%d / %d |T%s:16:16|t";
 
 local NAME_KEYS = {
-	--Name = {type, id, requiredQuantity}     --type: 0(currency) 1(item) (get object name from itemID)
 	["Delve Chest 1 Rare"] = {0, 3028, 1, 228942},
 };
 
@@ -23,37 +22,6 @@ for _, data in pairs(NAME_KEYS) do
 	end
 end
 
---[[
-local SUPPORTED_MAPS = {};
-
-do
-	local DELVE_INSTANCE = {    --/dump GetInstanceInfo()
-		2664,
-		2679,
-		2680,
-		2681,
-		2682,
-		2683,
-		2684,
-		2685,
-		2686,
-		2687,
-		2688,
-		2689,
-		2690,
-		2767,
-		2815,
-		2826,
-		2803,
-
-		2962,
-	};
-
-	for _, mapID in ipairs(DELVE_INSTANCE) do
-		SUPPORTED_MAPS[mapID] = true;
-	end
-end
--]]
 
 
 local SubModule = GameTooltipWorldObjectManager:CreateSubModule("TooltipChestKeys");

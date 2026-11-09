@@ -25,13 +25,10 @@ local CLASS_TEXTURES = {
     ["SHAMAN"] = "Artifacts-Shaman-BG-rune",
     ["WARLOCK"] = "Artifacts-Warlock-BG-rune",
     ["WARRIOR"] = "Artifacts-Warrior-BG-rune",
-    -- TODO: Evoker ?
 }
 
--- originally from MountJournal_InitMountButton()
 local function InitMountButton(button, elementData)
     local creatureName, spellID, icon, active, isUsable, _, _, isFactionSpecific, faction, _, isCollected, mountID, isSteadyFlight = ADDON.Api:GetMountInfoByID(elementData.mountID)
-    -- everything below this line is from the original function
     local needsFanfare = C_MountJournal.NeedsFanfare(mountID);
 
     button.name:SetText(creatureName);
@@ -122,7 +119,6 @@ local function SetupExtras(button)
 
         button:SetScript("OnClick", function(self, clickButton)
             if clickButton ~= "LeftButton" then
-                -- right click is handled in MountListDropDown.lua
                 ADDON.UI:HandleListDropDown(self, self)
             elseif IsModifiedClick("CHATLINK") and not IsControlKeyDown() and MacroFrame and MacroFrame:IsShown() then
                 local spellName = C_Spell.GetSpellName(self.spellID)
@@ -157,7 +153,6 @@ local function SetupExtras(button)
             end
         end)
 
-        -- IsHidden Icon
         button.DragButton.IsHidden = button.DragButton:CreateTexture(nil, "OVERLAY")
         button.DragButton.IsHidden:SetTexture("Interface\\BUTTONS\\UI-GroupLoot-Pass-Up")
         button.DragButton.IsHidden:SetSize(34, 34)
@@ -237,10 +232,8 @@ ADDON.Events:RegisterCallback("preloadUI", function()
         UpdateExtras(button, elementData)
     end
 
-    -- inject fixed data provider
     MountJournal.ScrollBox:SetDataProvider(ADDON.Api:GetDataProvider(), ScrollBoxConstants.RetainScrollPosition)
     MountJournal.ScrollBox.SetDataProvider = function(self)
-        -- called from MountJournal_UpdateMountList. we just repaint the list instead
         self:ForEachFrame(function(button, elementData)
             MountJournal_InitMountButton(button, elementData)
         end)

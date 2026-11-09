@@ -19,38 +19,35 @@ local tinsert, CopyTable, wipe = tinsert, CopyTable, wipe
 local maxDepth = 50
 
 local defaultFramePriorities = {
-  -- raid frames
-  "^Vd1", -- vuhdo
-  "^Vd2", -- vuhdo
-  "^Vd3", -- vuhdo
-  "^Vd4", -- vuhdo
-  "^Vd5", -- vuhdo
-  "^Vd", -- vuhdo
-  "^HealBot_HealUnit", -- healbot
-  "^hbPet_HealUnit", -- healbot
-  "^GridLayout", -- grid
-  "^Grid2Layout", -- grid2
-  "^NugRaid%d+UnitButton%d+", -- Aptechka
-  "^PlexusLayout", -- plexus
-  "^ElvUF_Raid%d*Group", -- elv
-  "^oUF_bdGrid", -- bdgrid
-  "^oUF_.-Raid", -- generic oUF
-  "^LimeGroup", -- lime
-  "^InvenRaidFrames3Group%dUnitButton", -- InvenRaidFrames3
-  "^SUFHeaderraid", -- suf
-  "^LUFHeaderraid", -- luf
-  "^AshToAshUnit%d+Unit%d+", -- AshToAsh
-  "^Cell", -- Cell
-  -- party frames
-  "^AleaUI_GroupHeader", -- Alea
-  "^SUFHeaderparty", --suf
-  "^LUFHeaderparty", --luf
-  "^ElvUF_PartyGroup", -- elv
-  "^oUF_.-Party", -- generic oUF
-  "^PitBull4_Groups_Party", -- pitbull4
-  "^CompactRaid", -- blizz
-  "^CompactParty", -- blizz
-  -- player frame
+  "^Vd1", 
+  "^Vd2", 
+  "^Vd3", 
+  "^Vd4", 
+  "^Vd5", 
+  "^Vd", 
+  "^HealBot_HealUnit", 
+  "^hbPet_HealUnit", 
+  "^GridLayout", 
+  "^Grid2Layout", 
+  "^NugRaid%d+UnitButton%d+", 
+  "^PlexusLayout", 
+  "^ElvUF_Raid%d*Group", 
+  "^oUF_bdGrid", 
+  "^oUF_.-Raid", 
+  "^LimeGroup", 
+  "^InvenRaidFrames3Group%dUnitButton", 
+  "^SUFHeaderraid", 
+  "^LUFHeaderraid", 
+  "^AshToAshUnit%d+Unit%d+", 
+  "^Cell", 
+  "^AleaUI_GroupHeader", 
+  "^SUFHeaderparty", 
+  "^LUFHeaderparty", 
+  "^ElvUF_PartyGroup", 
+  "^oUF_.-Party", 
+  "^PitBull4_Groups_Party", 
+  "^CompactRaid", 
+  "^CompactParty", 
   "^InvenUnitFrames_Player",
   "^SUFUnitplayer",
   "^LUFUnitplayer",
@@ -160,7 +157,6 @@ local getDefaultRaidFrames = function()
 end
 lib.getDefaultRaidFrames = getDefaultRaidFrames
 
---
 local CacheMonitorMixin = {}
 function CacheMonitorMixin:Init(makeDiff)
   self.data = {}
@@ -172,7 +168,6 @@ function CacheMonitorMixin:Init(makeDiff)
     self.removed = {}
   end
 end
--- fill cache, added, updated
 function CacheMonitorMixin:Add(key, ...)
   local args = select("#", ...)
   if args > 1 then
@@ -225,9 +220,8 @@ function CacheMonitorMixin:Reset()
     wipe(self.added)
   end
 end
---
-local FrameToFrameName = {}   -- frame adress => frame name
-local FrameToUnit = {}        -- frame adress => unitToken
+local FrameToFrameName = {}   
+local FrameToUnit = {}        
 Mixin(FrameToFrameName, CacheMonitorMixin)
 Mixin(FrameToUnit, CacheMonitorMixin)
 FrameToFrameName:Init()
@@ -333,7 +327,6 @@ end
 
 coroutineFrame:SetScript("OnUpdate", function()
   local start = debugprofilestop()
-  -- Limit to 5ms per frame
   StartProfiling("scan frames")
   while debugprofilestop() - start < 5 and coroutine.status(co) ~= "dead" do
     coroutine.resume(co, 0, UIParent)
@@ -347,7 +340,6 @@ coroutineFrame:SetScript("OnUpdate", function()
     StartProfiling("callback GETFRAME_REFRESH")
     callbacks:Fire("GETFRAME_REFRESH")
     StopProfiling("callback GETFRAME_REFRESH")
-    -- FrameToUnit
     if next(FrameToUnit.added) then
       StartProfiling("callback FRAME_UNIT_ADDED")
       for frame in pairs(FrameToUnit.added) do
@@ -490,7 +482,7 @@ local IterateGroupMembers = function(reversed, forceParty)
   end
 end
 
-local unitPetState = {} -- track if unit's pet exists
+local unitPetState = {} 
 
 local GetFramesCacheListener
 local function Init(noDelay)
@@ -512,7 +504,6 @@ local function Init(noDelay)
       if not (UnitIsUnit("player", unit) or UnitInParty(unit) or UnitInRaid(unit)) then
         return
       end
-      -- skip if unit's pet existance has not changed
       local exists = UnitExists(unit .. "pet") and true or nil
       if unitPetState[unit] == exists then
         return
@@ -595,42 +586,31 @@ function lib.GetUnitFrame(target, opt)
     return frames
   end
 end
-lib.GetFrame = lib.GetUnitFrame -- compatibility
+lib.GetFrame = lib.GetUnitFrame 
 
--- nameplates
 function lib.GetUnitNameplate(unit)
   if not unit then
     return
   end
   local nameplate = C_NamePlate.GetNamePlateForUnit(unit)
   if nameplate then
-    -- credit to Exality for https://wago.io/explosiveorbs
     if nameplate.unitFrame and nameplate.unitFrame.Health then
-      -- elvui
       return nameplate.unitFrame.Health
     elseif nameplate.unitFramePlater and nameplate.unitFramePlater.healthBar then
-      -- plater
       return nameplate.unitFramePlater.healthBar
     elseif nameplate.kui and nameplate.kui.HealthBar then
-      -- kui
       return nameplate.kui.HealthBar
     elseif nameplate.extended and nameplate.extended.visual and nameplate.extended.visual.healthbar then
-      -- tidyplates
       return nameplate.extended.visual.healthbar
     elseif nameplate.TPFrame and nameplate.TPFrame.visual and nameplate.TPFrame.visual.healthbar then
-      -- tidyplates: threat plates
       return nameplate.TPFrame.visual.healthbar
     elseif nameplate.unitFrame and nameplate.unitFrame.Health then
-      -- bdui nameplates
       return nameplate.unitFrame.Health
     elseif nameplate.ouf and nameplate.ouf.Health then
-      -- bdNameplates
       return nameplate.ouf.Health
     elseif nameplate.slab and nameplate.slab.components and nameplate.slab.components.healthBar and nameplate.slab.components.healthBar.frame then
-      -- Slab
       return nameplate.slab.components.healthBar.frame
     elseif nameplate.UnitFrame and nameplate.UnitFrame.healthBar then
-      -- default
       return nameplate.UnitFrame.healthBar
     else
       return nameplate

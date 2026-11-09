@@ -22,9 +22,6 @@ buttonsFrame:SetScript("OnDragStop", function()
     F.StopAnchorMoving()
 end)
 
--------------------------------------------------
--- mover
--------------------------------------------------
 buttonsFrame.moverText = buttonsFrame:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
 buttonsFrame.moverText:SetPoint("TOP", 0, -3)
 buttonsFrame.moverText:SetText(L["Mover"])
@@ -36,7 +33,7 @@ local function ShowMover(show)
         buttonsFrame:EnableMouse(true)
         buttonsFrame.moverText:Show()
         Cell.StylizeFrame(buttonsFrame, {0, 1, 0, 0.4}, {0, 0, 0, 0})
-        if not F.HasPermission() then -- button not shown
+        if not F.HasPermission() then 
             readyBtn:Show()
             pullBtn:Show()
         end
@@ -45,7 +42,7 @@ local function ShowMover(show)
         buttonsFrame:EnableMouse(false)
         buttonsFrame.moverText:Hide()
         Cell.StylizeFrame(buttonsFrame, {0, 0, 0, 0}, {0, 0, 0, 0})
-        if not F.HasPermission() then -- button should not shown
+        if not F.HasPermission() then 
             readyBtn:Hide()
             pullBtn:Hide()
         end
@@ -54,16 +51,10 @@ local function ShowMover(show)
 end
 Cell.RegisterCallback("ShowMover", "RaidButtons_ShowMover", ShowMover)
 
--------------------------------------------------
--- pull
--------------------------------------------------
 pullBtn = Cell.CreateStatusBarButton(buttonsFrame, L["Pull"], {60, 17}, 7, "SecureActionButtonTemplate")
-pullBtn:RegisterForClicks("LeftButtonUp", "RightButtonUp", "LeftButtonDown", "RightButtonDown") -- NOTE: ActionButtonUseKeyDown will affect this
+pullBtn:RegisterForClicks("LeftButtonUp", "RightButtonUp", "LeftButtonDown", "RightButtonDown") 
 pullBtn:Hide()
 
--------------------------------------------------
--- pull bar
--------------------------------------------------
 pullBtn:SetScript("OnEvent", function(self, event, ...)
     self[event](self, ...)
 end)
@@ -74,7 +65,6 @@ local function Start(sec, sendToChat)
     pullBtn:SetMaxValue(sec)
     pullBtn:Start()
 
-    -- update button text
     pullBtn:SetText(sec)
     if pullTicker then
         pullTicker:Cancel()
@@ -108,7 +98,6 @@ local function Stop()
     isPullTickerRunning = false
     pullBtn:Stop()
 
-    -- update button text
     pullBtn:SetText(L["Pull"])
     if pullTicker then
         pullTicker:Cancel()
@@ -117,21 +106,15 @@ local function Stop()
 end
 
 function pullBtn:CHAT_MSG_ADDON(prefix, text)
-    if prefix == "D4" then -- DBM
+    if prefix == "D4" then 
         local pre, sec = strsplit("\t", text)
         sec = tonumber(sec)
-        if pre == "PT" and sec > 0 then -- start
+        if pre == "PT" and sec > 0 then 
             Start(sec)
-        elseif pre == "PT" and sec  == 0 then -- cancel
+        elseif pre == "PT" and sec  == 0 then 
             Stop()
         end
 
-    -- elseif prefix == "BigWigs" then
-    --     local _, pre, sec = strsplit("^", text)
-    --     sec = tonumber(sec)
-    --     if pre == "Pull" and sec > 0 then -- start
-    --     elseif pre == "Pull" and sec  == 0 then -- cancel
-    --     end
     end
 end
 
@@ -143,11 +126,7 @@ function pullBtn:START_TIMER(timerType, timeRemaining, totalTime)
     end
 end
 
--------------------------------------------------
--- ready
--------------------------------------------------
 readyBtn = Cell.CreateStatusBarButton(buttonsFrame, L["Ready"], {60, 17}, 35)
--- P.Point(readyBtn, "BOTTOMLEFT", pullBtn, "TOPLEFT", 0, 3)
 readyBtn:Hide()
 
 readyBtn:RegisterForClicks("LeftButtonDown", "RightButtonDown")
@@ -171,7 +150,7 @@ readyBtn:SetScript("OnEvent", function(self, event, arg1, arg2)
         readyBtn:Stop()
         readyBtn:SetText(L["Ready"])
     else
-        if arg2 then -- isReady
+        if arg2 then 
             if IsInRaid() then
                 if string.find(arg1, "raid") then tinsert(ready, arg1) end
             else
@@ -182,16 +161,12 @@ readyBtn:SetScript("OnEvent", function(self, event, arg1, arg2)
     end
 end)
 
--------------------------------------------------
--- style
--------------------------------------------------
 local function CreateTexture(b, tex)
     b.tex = b:CreateTexture(nil, "ARTWORK")
     b.tex:SetPoint("CENTER")
     P.Size(b.tex, 16, 16)
     b.tex:SetTexture(tex)
 
-    -- push effect
     b.onMouseDown = function()
         b.tex:ClearAllPoints()
         b.tex:SetPoint("CENTER", 0, -1)
@@ -203,7 +178,6 @@ local function CreateTexture(b, tex)
     b:SetScript("OnMouseDown", b.onMouseDown)
     b:SetScript("OnMouseUp", b.onMouseUp)
 
-    -- enable / disable
     b:HookScript("OnEnable", function()
         b.tex:SetVertexColor(1, 1, 1)
         b:SetScript("OnMouseDown", b.onMouseDown)
@@ -243,14 +217,14 @@ local function UpdateStyle()
         pullBtn:UnregisterAllEvents()
         readyBtn:UnregisterAllEvents()
 
-        if CellDB["tools"]["readyAndPull"][2] == "icon_button_h" then -- horizontal
+        if CellDB["tools"]["readyAndPull"][2] == "icon_button_h" then 
             buttonsFrame:SetSize(P.Scale(40)+P.Scale(2), P.Scale(40))
             P.Size(pullBtn, 20, 20)
             P.Size(readyBtn, 20, 20)
 
             P.Point(readyBtn, "BOTTOMLEFT")
             P.Point(pullBtn, "BOTTOMLEFT", readyBtn, "BOTTOMRIGHT", 2, 0)
-        else -- vertical
+        else 
             P.Size(buttonsFrame, 20, 62)
             P.Size(pullBtn, 20, 20)
             P.Size(readyBtn, 20, 20)
@@ -266,16 +240,10 @@ local function UpdateStyle()
     end
 end
 
--------------------------------------------------
--- fade out
--------------------------------------------------
 A.ApplyFadeInOutToParent(buttonsFrame, function()
     return CellDB["tools"]["fadeOut"] and not buttonsFrame.moverText:IsShown()
 end, readyBtn, pullBtn)
 
--------------------------------------------------
--- functions
--------------------------------------------------
 local function CheckPermission()
     if InCombatLockdown() then
         buttonsFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
@@ -328,9 +296,8 @@ local function UpdateTools(which)
             pullBtn:RegisterEvent("CHAT_MSG_ADDON")
             pullBtn:SetAttribute("macrotext1", "/pull "..CellDB["tools"]["readyAndPull"][3][2])
             pullBtn:SetAttribute("macrotext2", "/pull 0")
-        else -- default
+        else 
             if Cell.isRetail then
-                -- C_PartyInfo.DoCountdown(CellDB["tools"]["readyAndPull"][3][2])
                 pullBtn:RegisterEvent("START_TIMER")
                 pullBtn:SetAttribute("macrotext1", "/cd "..CellDB["tools"]["readyAndPull"][3][2])
                 pullBtn:SetAttribute("macrotext2", "/cd 0")
@@ -363,14 +330,13 @@ local function UpdateTools(which)
         end
     end
 
-    if not which then -- position
+    if not which then 
         P.LoadPosition(buttonsFrame, CellDB["tools"]["readyAndPull"][4])
     end
 end
 Cell.RegisterCallback("UpdateTools", "RaidButtons_UpdateTools", UpdateTools)
 
 local function UpdatePixelPerfect()
-    -- P.Resize(buttonsFrame)
     readyBtn:UpdatePixelPerfect()
     pullBtn:UpdatePixelPerfect()
 end

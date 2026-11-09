@@ -1,20 +1,14 @@
 local _, tpm = ...
 
---------------------------------------
--- Libraries
---------------------------------------
 
 local L = LibStub("AceLocale-3.0"):GetLocale("TeleportMenu")
 local MSQ = LibStub("Masque", true)
 local MasqueGroup = MSQ and MSQ:Group(L["ADDON_NAME"])
 
---------------------------------------
--- Locales
---------------------------------------
 
 local db = {}
 local APPEND = L["AddonNamePrint"]
-local globalWidth, globalHeight = 40, 40 -- defaults
+local globalWidth, globalHeight = 40, 40 
 tpm.TEXTURE_SCALE = 0
 
 function tpm:GetButtonSize()
@@ -28,20 +22,14 @@ function tpm:IsSecret(value)
 	return issecretvalue(value)
 end
 
---------------------------------------
--- Teleport Tables
---------------------------------------
 
 tpm.AvailableSeasonalTeleports = {}
 
 local shortNames = {
-	-- CATA
 	[410080] = L["The Vortex Pinnacle"],
 	[424142] = L["Throne of the Tides"],
 	[445424] = L["Grim Batol"],
-	-- WLK
-	[1254555] = L["Pit of Saron"],	-- Midnight S1
-	-- MoP
+	[1254555] = L["Pit of Saron"],	
 	[131204] = L["Temple of the Jade Serpent"],
 	[131205] = L["Stormstout Brewery"],
 	[131206] = L["Shado-Pan Monastery"],
@@ -51,7 +39,6 @@ local shortNames = {
 	[131229] = L["Scarlet Monastery"],
 	[131231] = L["Scarlet Halls"],
 	[131232] = L["Scholomance"],
-	-- WoD
 	[159901] = L["The Everbloom"],
 	[159899] = L["Shadowmoon Burial Grounds"],
 	[159900] = L["Grimrail Depot"],
@@ -60,16 +47,14 @@ local shortNames = {
 	[159897] = L["Auchindoun"],
 	[159898] = L["Skyreach"],
 	[159902] = L["Upper Blackrock Spire"],
-	[1254557] = L["Skyreach"], -- Midnight S1
-	-- Legion
+	[1254557] = L["Skyreach"], 
 	[393764] = L["Halls of Valor"],
 	[410078] = L["Neltharion's Lair"],
 	[393766] = L["Court of Stars"],
 	[373262] = L["Karazhan"],
 	[424153] = L["Black Rook Hold"],
 	[424163] = L["Darkheart Thicket"],
-	[1254551] = L["Seat of the Triumvirate"], -- Midnight S1
-	-- BFA
+	[1254551] = L["Seat of the Triumvirate"], 
 	[410071] = L["Freehold"],
 	[410074] = L["The Underrot"],
 	[373274] = L["Mechagon"],
@@ -79,9 +64,8 @@ local shortNames = {
 	[464256] = L["Siege of Boralus"],
 	[467553] = L["The MOTHERLODE!!"],
 	[467555] = L["The MOTHERLODE!!"],
-	[1286828] = L["Temple of Sethraliss"], -- Midnight S2
-	[1286831] = L["Kings' Rest"], -- Midnight S2
-	-- SL
+	[1286828] = L["Temple of Sethraliss"], 
+	[1286831] = L["Kings' Rest"], 
 	[354462] = L["The Necrotic Wake"],
 	[354463] = L["Plaguefall"],
 	[354464] = L["Mists of Tirna Scithe"],
@@ -91,25 +75,21 @@ local shortNames = {
 	[354468] = L["De Other Side"],
 	[354469] = L["Sanguine Depths"],
 	[367416] = L["Tazavesh, the Veiled Market"],
-	-- SL R
 	[373190] = L["Castle Nathria"],
 	[373191] = L["Sanctum of Domination"],
 	[373192] = L["Sepulcher of the First Ones"],
-	-- DF
 	[393256] = L["Ruby Life Pools"],
 	[393262] = L["The Nokhud Offensive"],
 	[393267] = L["Brackenhide Hollow"],
-	[393273] = L["Algeth'ar Academy"],  -- Midnight S1
+	[393273] = L["Algeth'ar Academy"],  
 	[393276] = L["Neltharus"],
 	[393279] = L["The Azure Vault"],
 	[393283] = L["Halls of Infusion"],
 	[393222] = L["Uldaman"],
 	[424197] = L["Dawn of the Infinite"],
-	-- DF R
 	[432254] = L["Vault of the Incarnates"],
 	[432257] = L["Aberrus, the Shadowed Crucible"],
 	[432258] = L["Amirdrassil, the Dream's Hope"],
-	-- TWW
 	[445416] = L["City of Threads"],
 	[445414] = L["The Dawnbreaker"],
 	[445269] = L["The Stonevault"],
@@ -120,21 +100,17 @@ local shortNames = {
 	[445441] = L["Darkflame Cleft"],
 	[1216786] = L["Operation: Floodgate"],
 	[1237215] = L["Eco-Dome Al'dani"],
-	-- TWW R
 	[1226482] = L["Liberation of Undermine"],
 	[1239155] = L["Manaforge Omega"],
-	-- Midnight
-	[1254400] = L["Windrunner Spire"], -- Midnight S1
-	[1254559] = L["Maisara Caverns"], -- Midnight S1
-	[1254563] = L["Nexus-Point Xenas"], -- Midnight S1
-	[1254572] = L["Magisters' Terrace"], -- Midnight S1
-	[1286801] = L["The Blinding Vale"], -- Midnight S2
-	[1286804] = L["Voidscar Arena"], -- Midnight S2
-	[1286807] = L["Den of Nalorakk"], -- Midnight S2
-	[1286809] = L["Murder Row"], -- Midnight S2
-	[1286812] = L["Altar of Fangs"], -- Midnight S2
-	-- Midnight R
-	-- Mage teleports
+	[1254400] = L["Windrunner Spire"], 
+	[1254559] = L["Maisara Caverns"], 
+	[1254563] = L["Nexus-Point Xenas"], 
+	[1254572] = L["Magisters' Terrace"], 
+	[1286801] = L["The Blinding Vale"], 
+	[1286804] = L["Voidscar Arena"], 
+	[1286807] = L["Den of Nalorakk"], 
+	[1286809] = L["Murder Row"], 
+	[1286812] = L["Altar of Fangs"], 
 	[3561] = L["Stormwind"],
 	[3562] = L["Ironforge"],
 	[3563] = L["Undercity"],
@@ -148,11 +124,11 @@ local shortNames = {
 	[49358] = L["Stonard"],
 	[49359] = L["Theramore"],
 	[53140] = L["Dalaran - Northrend"],
-	[88342] = L["Tol Barad"], -- Alliance
-	[88344] = L["Tol Barad"], -- Horde
+	[88342] = L["Tol Barad"], 
+	[88344] = L["Tol Barad"], 
 	[120145] = L["Dalaran - Ancient"],
-	[132621] = L["Vale of Eternal Blossoms"], -- Alliance
-	[132627] = L["Vale of Eternal Blossoms"], -- Horde
+	[132621] = L["Vale of Eternal Blossoms"], 
+	[132627] = L["Vale of Eternal Blossoms"], 
 	[176242] = L["Warspear"],
 	[176248] = L["Stormshield"],
 	[193759] = L["Hall of the Guardian"],
@@ -162,7 +138,6 @@ local shortNames = {
 	[344587] = L["Oribos"],
 	[395277] = L["Valdrakken"],
 	[446540] = L["Dornogal"],
-	-- Mage portals
 	[10059] = L["Stormwind"],
 	[11416] = L["Ironforge"],
 	[11417] = L["Orgrimmar"],
@@ -176,11 +151,11 @@ local shortNames = {
 	[49360] = L["Theramore"],
 	[49361] = L["Stonard"],
 	[53142] = L["Dalaran - Northrend"],
-	[88345] = L["Tol Barad"], -- Alliance
-	[88346] = L["Tol Barad"], -- Horde
+	[88345] = L["Tol Barad"], 
+	[88346] = L["Tol Barad"], 
 	[120146] = L["Dalaran - Ancient"],
-	[132620] = L["Vale of Eternal Blossoms"], -- Alliance
-	[132626] = L["Vale of Eternal Blossoms"], -- Horde
+	[132620] = L["Vale of Eternal Blossoms"], 
+	[132626] = L["Vale of Eternal Blossoms"], 
 	[176244] = L["Warspear"],
 	[176246] = L["Stormshield"],
 	[224871] = L["Dalaran - Broken Isles"],
@@ -189,54 +164,45 @@ local shortNames = {
 	[344597] = L["Oribos"],
 	[395289] = L["Valdrakken"],
 	[446534] = L["Dornogal"],
-	[1259194] = L["Silvermoon City"], -- Midnight
+	[1259194] = L["Silvermoon City"], 
 }
 
 local tpTable = {
-	-- Hearthstones
-	{ id = 6948, type = "item", hearthstone = true }, -- Hearthstone
-	{ id = 1233637, type = "housing", faction = "Alliance"}, -- Teleport Home (Alliance House)
-	{ id = 1233637, type = "housing", faction = "Horde"}, -- Teleport Home (Horde House)
-	{ id = 556, type = "spell" }, -- Astral Recall (Shaman)
-	{ id = 110560, type = "toy", quest = { 34378, 34586 } }, -- Garrison Hearthstone
-	{ id = 140192, type = "toy", quest = { 44184, 44663 } }, -- Dalaran Hearthstone
-	-- Engineering
-	{ type = "wormholes", iconId = 4620673 }, -- Engineering Wormholes
-	{ type = "item_teleports", iconId = 133655 }, -- Item Teleports
-	-- Class Teleports
-	{ id = 1, type = "flyout", iconId = 237509, subtype = "mage" }, -- Teleport (Mage) (Horde)
-	{ id = 8, type = "flyout", iconId = 237509, subtype = "mage" }, -- Teleport (Mage) (Alliance)
-	{ id = 11, type = "flyout", iconId = 135744, subtype = "mage" }, -- Portals (Mage) (Horde)
-	{ id = 12, type = "flyout", iconId = 135748, subtype = "mage" }, -- Portals (Mage) (Alliance)
-	{ id = 126892, type = "spell" }, -- Zen Pilgrimage (Monk)
-	{ id = 50977, type = "spell" }, -- Death Gate (Death Knight)
-	{ id = 18960, type = "spell" }, -- Teleport: Moonglade (Druid)
-	{ id = 193753, type = "spell" }, -- Dreamwalk (Druid) (replaces Teleport: Moonglade)
-	-- Racials
-	{ id = 312370, type = "spell" }, -- Make Camp (Vulpera)
-	{ id = 312372, type = "spell" }, -- Return to Camp (Vulpera)
-	{ id = 265225, type = "spell" }, -- Mole Machine (Dark Iron Dwarf)
-	{ id = 1238686, type = "spell" }, -- Rootwalking (Haranir)
+	{ id = 6948, type = "item", hearthstone = true }, 
+	{ id = 1233637, type = "housing", faction = "Alliance"}, 
+	{ id = 1233637, type = "housing", faction = "Horde"}, 
+	{ id = 556, type = "spell" }, 
+	{ id = 110560, type = "toy", quest = { 34378, 34586 } }, 
+	{ id = 140192, type = "toy", quest = { 44184, 44663 } }, 
+	{ type = "wormholes", iconId = 4620673 }, 
+	{ type = "item_teleports", iconId = 133655 }, 
+	{ id = 1, type = "flyout", iconId = 237509, subtype = "mage" }, 
+	{ id = 8, type = "flyout", iconId = 237509, subtype = "mage" }, 
+	{ id = 11, type = "flyout", iconId = 135744, subtype = "mage" }, 
+	{ id = 12, type = "flyout", iconId = 135748, subtype = "mage" }, 
+	{ id = 126892, type = "spell" }, 
+	{ id = 50977, type = "spell" }, 
+	{ id = 18960, type = "spell" }, 
+	{ id = 193753, type = "spell" }, 
+	{ id = 312370, type = "spell" }, 
+	{ id = 312372, type = "spell" }, 
+	{ id = 265225, type = "spell" }, 
+	{ id = 1238686, type = "spell" }, 
 
-	-- Dungeon/Raid Teleports
-	{ id = 230, type = "flyout", iconId = 574788, name = L["Cataclysm"], subtype = "path" }, -- Hero's Path: Cataclysm
-	{ id = 84, type = "flyout", iconId = 328269, name = L["Mists of Pandaria"], subtype = "path" }, -- Hero's Path: Mists of Pandaria
-	{ id = 96, type = "flyout", iconId = 1413856, name = L["Warlords of Draenor"], subtype = "path" }, -- Hero's Path: Warlords of Draenor
-	{ id = 224, type = "flyout", iconId = 1260827, name = L["Legion"], subtype = "path" }, -- Hero's Path: Legion
-	{ id = 223, type = "flyout", iconId = 1869493, name = L["Battle for Azeroth"], subtype = "path" }, -- Hero's Path: Battle for Azeroth
-	{ id = 220, type = "flyout", iconId = 236798, name = L["Shadowlands"], subtype = "path" }, -- Hero's Path: Shadowlands
-	{ id = 222, type = "flyout", iconId = 4062765, name = L["Shadowlands Raids"], subtype = "path" }, -- Hero's Path: Shadowlands Raids
-	{ id = 227, type = "flyout", iconId = 4640496, name = L["Dragonflight"], subtype = "path" }, -- Hero's Path: Dragonflight
-	{ id = 231, type = "flyout", iconId = 5342925, name = L["Dragonflight Raids"], subtype = "path" }, -- Hero's Path: Dragonflight Raids
-	{ id = 232, type = "flyout", iconId = 5872031, name = L["The War Within"], subtype = "path" }, -- Hero's Path: The War Within
-	{ id = 242, type = "flyout", iconId = 6997112, name = L["The War Within Raids"], subtype = "path" }, -- Hero's Path: The War Within Raids
-	{ id = 246, type = "flyout", iconId = 7266215, name = L["Midnight"], subtype = "path", currentExpansion = true }, -- Hero's Path: Midnight
-	--{ id = 246, type = "flyout", iconId = 7266215, name = L["Midnight Raids"], subtype = "path", currentExpansion = true }, -- Hero's Path: Midnight Raids
+	{ id = 230, type = "flyout", iconId = 574788, name = L["Cataclysm"], subtype = "path" }, 
+	{ id = 84, type = "flyout", iconId = 328269, name = L["Mists of Pandaria"], subtype = "path" }, 
+	{ id = 96, type = "flyout", iconId = 1413856, name = L["Warlords of Draenor"], subtype = "path" }, 
+	{ id = 224, type = "flyout", iconId = 1260827, name = L["Legion"], subtype = "path" }, 
+	{ id = 223, type = "flyout", iconId = 1869493, name = L["Battle for Azeroth"], subtype = "path" }, 
+	{ id = 220, type = "flyout", iconId = 236798, name = L["Shadowlands"], subtype = "path" }, 
+	{ id = 222, type = "flyout", iconId = 4062765, name = L["Shadowlands Raids"], subtype = "path" }, 
+	{ id = 227, type = "flyout", iconId = 4640496, name = L["Dragonflight"], subtype = "path" }, 
+	{ id = 231, type = "flyout", iconId = 5342925, name = L["Dragonflight Raids"], subtype = "path" }, 
+	{ id = 232, type = "flyout", iconId = 5872031, name = L["The War Within"], subtype = "path" }, 
+	{ id = 242, type = "flyout", iconId = 6997112, name = L["The War Within Raids"], subtype = "path" }, 
+	{ id = 246, type = "flyout", iconId = 7266215, name = L["Midnight"], subtype = "path", currentExpansion = true }, 
 }
 
---------------------------------------
--- Functions
---------------------------------------
 
 function tpm:GetShortName(spellId)
 	return shortNames[spellId]
@@ -263,27 +229,25 @@ function tpm:UpdateAvailableSeasonalTeleports()
 	local motherlode = factionData.motherlode
 
 	local seasonalTeleports = {
-		-- Midnight S1
 		[1] = {
-			[161] = 159898, -- Skyreach XXX 1254557 seems incorrect
-			[402] = 393273, -- Algeth'ar Academy
-			[556] = 1254555, -- Pit of Saron
-			[557] = 1254400, -- Windrunner Spire
-			[558] = 1254572, -- Magisters' Terrace
-			[559] = 1254563, -- Nexus-Point Xenas
-			[560] = 1254559, -- Maisara Caverns
-			[239] = 1254551, -- Seat of the Triumvirate
+			[161] = 159898, 
+			[402] = 393273, 
+			[556] = 1254555, 
+			[557] = 1254400, 
+			[558] = 1254572, 
+			[559] = 1254563, 
+			[560] = 1254559, 
+			[239] = 1254551, 
 		},
-		-- Midnight S2
 		[2] = {
-			[249] = 1286831, -- King's Rest
-			[250] = 1286828, -- Temple of Sethraliss
-			[399] = 393256, -- Ruby Life Pools
-			[584] = 1286801, -- The Blinding Vale
-			[585] = 1286804, -- Voidscar Arena
-			[586] = 1286807, -- Den of Nalorakk
-			[587] = 1286809, -- Murder Row
-			[588] = 1286812, -- Altar of Fangs
+			[249] = 1286831, 
+			[250] = 1286828, 
+			[399] = 393256, 
+			[584] = 1286801, 
+			[585] = 1286804, 
+			[586] = 1286807, 
+			[587] = 1286809, 
+			[588] = 1286812, 
 		},
 	}
 
@@ -325,8 +289,8 @@ function tpm:updateHearthstone()
 	end
 
 	if db["Teleports:Hearthstone"] == "rng" then
-		hearthstoneButton.pendingIconItem = nil -- Drop any pending toy icon load so it can't overwrite the random icon
-		hearthstoneButton.icon:SetTexture(1669494) -- misc_rune_pvp_random
+		hearthstoneButton.pendingIconItem = nil 
+		hearthstoneButton.icon:SetTexture(1669494) 
 		hearthstoneButton:SetAttribute("type", "toy")
 		tpm:SetRandomHearthstoneOnButton(hearthstoneButton)
 	elseif db["Teleports:Hearthstone"] == "disabled" then
@@ -407,23 +371,20 @@ local function createAnchors()
 	buttonsFrameLeft:SetPoint("TOPRIGHT", GameMenuFrame,  "TOPLEFT", -globalHeight + 1, -buttonFrameYOffset - 35)--lnui
 	buttonsFrameRight:SetPoint("TOPLEFT", GameMenuFrame.mmbct, "TOPRIGHT", 0, -buttonFrameYOffset - 35)--lnui
 
-	buttonsFrameLeft.hearthstoneButton = nil -- The previous one was recycled; set again below if created
+	buttonsFrameLeft.hearthstoneButton = nil 
 
 	for _, teleport in ipairs(tpTable) do
 		local showHearthstone = db["Teleports:Hearthstone"] ~= "disabled"
 		local texture
 		local known
 
-		-- Checks and overwrites
-		if showHearthstone and teleport.hearthstone and db["Teleports:Hearthstone"] ~= "none" then -- Overwrite main HS with user set HS
+		if showHearthstone and teleport.hearthstone and db["Teleports:Hearthstone"] ~= "none" then 
 			tpm:DebugPrint("Overwriting main HS with user set HS")
 			teleport.type = "toy"
 			known = true
 			if db["Teleports:Hearthstone"] == "rng" then
-				texture = 1669494 -- misc_rune_pvp_random
+				texture = 1669494 
 				teleport.id = tpm:GetRandomHearthstone()
-				-- Toy data can briefly be unavailable (e.g. during a loading screen), leaving nothing to
-				-- pick from. Skip the button then; it's rebuilt on the next TOYS_UPDATED.
 				known = teleport.id ~= nil
 			else
 				teleport.id = db["Teleports:Hearthstone"]
@@ -432,7 +393,7 @@ local function createAnchors()
 		elseif teleport.type == "item" and C_Item.GetItemCount(teleport.id) > 0 then
 			known = true
 		elseif
-			teleport.type == "toy" and PlayerHasToy(teleport.id --[[@as integer]])
+			teleport.type == "toy" and PlayerHasToy(teleport.id )
 		then
 			if teleport.quest then
 				known = tpm:checkQuestCompletion(teleport.quest)
@@ -440,28 +401,27 @@ local function createAnchors()
 				known = true
 			end
 		elseif
-			teleport.type == "spell" and IsSpellKnown(teleport.id --[[@as integer]])
+			teleport.type == "spell" and IsSpellKnown(teleport.id )
 		then
 			known = true
 		end
 
-		if showHearthstone and not known and teleport.hearthstone and db["Teleports:Hearthstone"] == "none" then -- Player has no HS in bags and not set a custom TP.
+		if showHearthstone and not known and teleport.hearthstone and db["Teleports:Hearthstone"] == "none" then 
 			print(APPEND .. L["No Hearthtone In Bags"])
 		end
 
-		-- Create Stuff
 		if known and (teleport.type == "toy" or teleport.type == "item" or teleport.type == "spell" or (showHearthstone and teleport.hearthstone)) then
 			tpm:DebugPrint(teleport.hearthstone)
-			local button = tpm.SecureButton:Create(buttonsFrameLeft, teleport.type, nil, teleport.id --[[@as integer]], teleport.hearthstone)
+			local button = tpm.SecureButton:Create(buttonsFrameLeft, teleport.type, nil, teleport.id , teleport.hearthstone)
 			local yOffset = -globalHeight * buttonsFrameLeft:GetButtonAmount()
 			button:SetPoint("LEFT", buttonsFrameLeft, "TOPRIGHT", 0, yOffset)
-			if teleport.hearthstone then -- store to replace item later
+			if teleport.hearthstone then 
 				buttonsFrameLeft.hearthstoneButton = button
 			end
 			buttonsFrameLeft:IncrementButtons()
 		elseif teleport.type == "housing" and C_Housing and C_Housing.HasHousingExpansionAccess() then
 			local playerFaction = UnitFactionGroup("player")
-			if tpm.Housing:HasAPlot() and tpm.Housing:GetActiveHousingButtons() == 0 and (#houseData == 1 or playerFaction == teleport.faction) then -- only 1 house for now, fix more
+			if tpm.Housing:HasAPlot() and tpm.Housing:GetActiveHousingButtons() == 0 and (#houseData == 1 or playerFaction == teleport.faction) then 
 				local button = tpm.Housing:CreateSecureHousingButton(teleport.faction)
 				button:SetParent(buttonsFrameLeft)
 				local yOffset = -globalHeight * buttonsFrameLeft:GetButtonAmount()
@@ -495,7 +455,7 @@ local function createAnchors()
 	end
 
 	CreateCurrentSeasonTeleports()
-	tpm:updateHearthstone() -- XXX Temp as this fixes the rng icon if it's selected
+	tpm:updateHearthstone() 
 end
 
 function tpm:ReloadFrames()
@@ -512,8 +472,6 @@ function tpm:ReloadFrames()
 
 	tpm.TEXTURE_SCALE = db["Button:Texture:Zoom"] or 0
 
-	-- Rebuilding closes all flyouts. Remember the open one, e.g. when equipping an item from
-	-- a flyout triggers a bag update and with it a rebuild.
 	local openFlyoutKey = tpm.Flyout:GetOpenFlyoutKey()
 
 	tpm.Flyout:RecycleAll()
@@ -524,9 +482,6 @@ function tpm:ReloadFrames()
 		TeleportMeButtonsFrameRight.reload = true
 	end
 
-	-- Why can't we clear these? causes bugs when re-sizing.
-	-- secureButtons = {}
-	-- housingButtons = {}
 
 	createAnchors()
 	tpm.Flyout:ReopenFlyout(openFlyoutKey)
@@ -539,7 +494,6 @@ function tpm:CloseMainMenu()
 	end
 end
 
--- Slash Commands
 SLASH_TPMENU1 = "/tpm"
 SLASH_TPMENU2 = "/tpmenu"
 SlashCmdList["TPMENU"] = function(msg)
@@ -556,28 +510,17 @@ SlashCmdList["TPMENU"] = function(msg)
 		print(APPEND .. " unknown command: " .. msg)
 	end
 end
---------------------------------------
--- Loading
---------------------------------------
 
--- 登录初始化。原 checkItemsLoaded 用 ipairs 遍历 { [id]=true } 哈希表（Wormholes /
--- Hearthstones / ItemTeleports 均无连续整数键），实际一个物品都不会加载，纯空转，
--- 真正的物品数据加载在 Options.lua 的 SourceItemTeleportScrollBoxes（已改为懒加载）。
--- 因此这里直接做 UI 初始化，不再创建无用的 ContinuableContainer。
 local function OnPlayerLogin()
 	tpm:Setup()
 	tpm:LoadOptions()
 end
 
--- Recomputes which toy/item-gated teleports are currently available and
--- redraws frames. Called on login and whenever toy/bag data that these
--- checks depend on changes, since PlayerHasToy/GetItemCount can still be
--- stale right after PLAYER_LOGIN.
 function tpm:RefreshAvailableTeleports()
 	tpm:UpdateAvailableHearthstones()
 	tpm:UpdateAvailableWormholes()
 	tpm:UpdateAvailableItemTeleports()
-	if tpm.RefreshHearthstoneOptions then -- Set once the options are loaded
+	if tpm.RefreshHearthstoneOptions then 
 		tpm:RefreshHearthstoneOptions()
 	end
 	tpm:ReloadFrames()
@@ -598,7 +541,7 @@ function tpm:Setup()
 		and db["Teleports:Hearthstone"] ~= "rng"
 		and db["Teleports:Hearthstone"] ~= "none"
 		and db["Teleports:Hearthstone"] ~= "disabled"
-		and not PlayerHasToy(db["Teleports:Hearthstone"] --[[@as integer]])
+		and not PlayerHasToy(db["Teleports:Hearthstone"] )
 	then
 		print(APPEND .. L["Hearthone Reset Error"]:format(db["Teleports:Hearthstone"]))
 		db["Teleports:Hearthstone"] = "none"
@@ -608,7 +551,6 @@ function tpm:Setup()
 	hooksecurefunc("ToggleGameMenu", tpm.ReloadFrames)
 end
 
--- Event Handlers
 local events = {}
 local f = CreateFrame("Frame")
 f:RegisterEvent("ADDON_LOADED")
@@ -636,9 +578,6 @@ function events:PLAYER_LOGIN()
 	f:UnregisterEvent("PLAYER_LOGIN")
 end
 
--- 登录/换图/拾取期间 TOYS_UPDATED 与 BAG_UPDATE_DELAYED 会连续触发，每次都会触发
--- RefreshAvailableTeleports -> ReloadFrames 全量重建按钮（每个 item/toy 按钮的图标
--- 都要走 Item 加载）。把 0.35s 内的连续触发合并为一次，避免重复重建造成的内存/CPU 峰值。
 local refreshScheduled = false
 local function ScheduleItemRefresh()
 	if refreshScheduled then
@@ -660,7 +599,6 @@ function events:BAG_UPDATE_DELAYED()
 	ScheduleItemRefresh()
 end
 
--- Debug Functions
 function tpm:DebugPrint(...)
 	if not db.debug then
 		return

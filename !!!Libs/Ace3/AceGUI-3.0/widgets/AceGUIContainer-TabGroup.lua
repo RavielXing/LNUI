@@ -1,27 +1,17 @@
---[[-----------------------------------------------------------------------------
-TabGroup Container
-Container that uses tabs on top to switch between groups.
--------------------------------------------------------------------------------]]
 local Type, Version = "TabGroup", 38
 local AceGUI = LibStub and LibStub("AceGUI-3.0", true)
 if not AceGUI or (AceGUI:GetWidgetVersion(Type) or 0) >= Version then return end
 
--- Lua APIs
 local pairs, ipairs, assert, type, wipe = pairs, ipairs, assert, type, table.wipe
 
--- WoW APIs
 local PlaySound = PlaySound
 local CreateFrame, UIParent = CreateFrame, UIParent
 local _G = _G
 
--- local upvalue storage used by BuildTabs
 local widths = {}
 local rowwidths = {}
 local rowends = {}
 
---[[-----------------------------------------------------------------------------
-Support functions
--------------------------------------------------------------------------------]]
 
 local function PanelTemplates_TabResize(tab, padding, absoluteSize, minWidth, maxWidth, absoluteTextSize)
 	local tabName = tab:GetName();
@@ -41,7 +31,6 @@ local function PanelTemplates_TabResize(tab, padding, absoluteSize, minWidth, ma
 		tabText:SetWidth(0);
 		textWidth = tabText:GetWidth();
 	end
-	-- If there's an absolute size specified then use it
 	if ( absoluteSize ) then
 		if ( absoluteSize < sideWidths) then
 			width = 1;
@@ -52,13 +41,11 @@ local function PanelTemplates_TabResize(tab, padding, absoluteSize, minWidth, ma
 		end
 		tabText:SetWidth(width);
 	else
-		-- Otherwise try to use padding
 		if ( padding ) then
 			width = textWidth + padding;
 		else
 			width = textWidth + 24;
 		end
-		-- If greater than the maxWidth then cap it
 		if ( maxWidth and width > maxWidth ) then
 			if ( padding ) then
 				width = maxWidth + padding;
@@ -98,7 +85,6 @@ local function PanelTemplates_DeselectTab(tab)
 	left:Show();
 	middle:Show();
 	right:Show();
-	--tab:UnlockHighlight();
 	tab:Enable();
 	local text = tab.Text or _G[name.."Text"];
 	text:SetPoint("CENTER", tab, "CENTER", (tab.deselectedTextX or 0), (tab.deselectedTextY or 2));
@@ -120,7 +106,6 @@ local function PanelTemplates_SelectTab(tab)
 	left:Hide();
 	middle:Hide();
 	right:Hide();
-	--tab:LockHighlight();
 	tab:Disable();
 	tab:SetDisabledFontObject(GameFontHighlightSmall);
 	local text = tab.Text or _G[name.."Text"];
@@ -146,10 +131,8 @@ local function PanelTemplates_SetDisabledTabState(tab)
 	left:Show();
 	middle:Show();
 	right:Show();
-	--tab:UnlockHighlight();
 	tab:Disable();
 	tab.text = tab:GetText();
-	-- Gray out text
 	tab:SetDisabledFontObject(GameFontDisableSmall);
 	local leftDisabled = tab.LeftDisabled or _G[name.."LeftDisabled"];
 	local middleDisabled = tab.MiddleDisabled or _G[name.."MiddleDisabled"];
@@ -191,12 +174,9 @@ local function BuildTabsOnUpdate(frame)
 	frame:SetScript("OnUpdate", nil)
 end
 
---[[-----------------------------------------------------------------------------
-Scripts
--------------------------------------------------------------------------------]]
 local function Tab_OnClick(frame)
 	if not (frame.selected or frame.disabled) then
-		PlaySound(841) -- SOUNDKIT.IG_CHARACTER_INFO_TAB
+		PlaySound(841) 
 		frame.obj:SelectTab(frame.value)
 	end
 end
@@ -215,9 +195,6 @@ local function Tab_OnShow(frame)
 	_G[frame:GetName().."HighlightTexture"]:SetWidth(frame:GetTextWidth() + 30)
 end
 
---[[-----------------------------------------------------------------------------
-Methods
--------------------------------------------------------------------------------]]
 local methods = {
 	["OnAcquire"] = function(self)
 		self:SetTitle()
@@ -293,7 +270,7 @@ local methods = {
 		tab.obj = self
 		tab.id = id
 
-		tab.text = tab.Text -- compat
+		tab.text = tab.Text 
 		tab.text:ClearAllPoints()
 		tab.text:SetPoint("LEFT", 14, -3)
 		tab.text:SetPoint("RIGHT", -12, -3)
@@ -362,7 +339,6 @@ local methods = {
 		wipe(rowwidths)
 		wipe(rowends)
 
-		--Place Text into tabs and get thier initial width
 		for i, v in ipairs(tablist) do
 			local tab = tabs[i]
 			if not tab then
@@ -375,38 +351,32 @@ local methods = {
 			tab:SetDisabled(v.disabled)
 			tab.value = v.value
 
-			widths[i] = tab:GetWidth() - 6 --tabs are anchored 10 pixels from the right side of the previous one to reduce spacing, but add a fixed 4px padding for the text
+			widths[i] = tab:GetWidth() - 6 
 		end
 
 		for i = (#tablist)+1, #tabs, 1 do
 			tabs[i]:Hide()
 		end
 
-		--First pass, find the minimum number of rows needed to hold all tabs and the initial tab layout
 		local numtabs = #tablist
 		local numrows = 1
 		local usedwidth = 0
 
 		for i = 1, #tablist do
-			--If this is not the first tab of a row and there isn't room for it
 			if usedwidth ~= 0 and (width - usedwidth - widths[i]) < 0 then
-				rowwidths[numrows] = usedwidth + 10 --first tab in each row takes up an extra 10px
+				rowwidths[numrows] = usedwidth + 10 
 				rowends[numrows] = i - 1
 				numrows = numrows + 1
 				usedwidth = 0
 			end
 			usedwidth = usedwidth + widths[i]
 		end
-		rowwidths[numrows] = usedwidth + 10 --first tab in each row takes up an extra 10px
+		rowwidths[numrows] = usedwidth + 10 
 		rowends[numrows] = #tablist
 
-		--Fix for single tabs being left on the last row, move a tab from the row above if applicable
 		if numrows > 1 then
-			--if the last row has only one tab
 			if rowends[numrows-1] == numtabs-1 then
-				--if there are more than 2 tabs in the 2nd last row
 				if (numrows == 2 and rowends[numrows-1] > 2) or (rowends[numrows] - rowends[numrows-1] > 2) then
-					--move 1 tab from the second last row to the last, if there is enough space
 					if (rowwidths[numrows] + widths[numtabs-1]) <= width then
 						rowends[numrows-1] = rowends[numrows-1] - 1
 						rowwidths[numrows] = rowwidths[numrows] + widths[numtabs-1]
@@ -416,7 +386,6 @@ local methods = {
 			end
 		end
 
-		--anchor the rows as defined and resize tabs to fill thier row
 		local starttab = 1
 		for row, endtab in ipairs(rowends) do
 			local first = true
@@ -431,10 +400,6 @@ local methods = {
 				end
 			end
 
-			-- equal padding for each tab to fill the available width,
-			-- if the used space is above 75% already
-			-- the 18 pixel is the typical width of a scrollbar, so we can have a tab group inside a scrolling frame,
-			-- and not have the tabs jump around funny when switching between tabs that need scrolling and those that don't
 			local padding = 0
 			if not (numrows == 1 and rowwidths[1] < width*0.75 - 18) then
 				padding = (width - rowwidths[row]) / (endtab - starttab+1)
@@ -478,9 +443,6 @@ local methods = {
 	end
 }
 
---[[-----------------------------------------------------------------------------
-Constructor
--------------------------------------------------------------------------------]]
 local PaneBackdrop  = {
 	bgFile = "Interface\\ChatFrame\\ChatFrameBackground",
 	edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",

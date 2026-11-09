@@ -1,7 +1,4 @@
 local type = "text"
---[[------------------------------------------------------------
-控件的自定义方法
----------------------------------------------------------------]]
 local methods = {}
 
 local function titleOnEnter(self)
@@ -43,9 +40,6 @@ function methods:CtlPlace(parent, cfg, last)
     self:SetHeight(16);
 end
 
---[[------------------------------------------------------------
-生成初始化,注意,不能返回wrapper, 反正GetChildren那里都不会使用wrapper
----------------------------------------------------------------]]
 local creator = function()
     local ct = WW:Frame();
     CoreUIEnableTooltip(ct);

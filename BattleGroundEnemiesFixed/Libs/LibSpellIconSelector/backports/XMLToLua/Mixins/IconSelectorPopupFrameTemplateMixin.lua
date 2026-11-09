@@ -36,7 +36,6 @@ function IconSelectorPopupFrameTemplateMixin:OnLoad()
 	self.BorderBox.EditBoxHeaderText:SetText(self.editBoxHeaderText);
 end
 
--- Usually overridden by inheriting frame.
 function IconSelectorPopupFrameTemplateMixin:OnShow()
 	IconSelectorPopupFramesShown = IconSelectorPopupFramesShown + 1;
 
@@ -44,12 +43,10 @@ function IconSelectorPopupFrameTemplateMixin:OnShow()
 	self.BorderBox.IconSelectorEditBox:SetIconSelector(self);
 end
 
--- Usually overridden by inheriting frame.
 function IconSelectorPopupFrameTemplateMixin:OnHide()
 	IconSelectorPopupFramesShown = IconSelectorPopupFramesShown - 1;
 end
 
--- Usually overridden by inheriting frame.
 function IconSelectorPopupFrameTemplateMixin:Update()
 end
 
@@ -65,7 +62,6 @@ function IconSelectorPopupFrameTemplateMixin:SetIconFromMouse()
 			if ( cursorType == "item" ) then
 				icon = GetItemInfo and select(10, GetItemInfo(ID)) or C_Item and C_Item.GetItemInfo and select(10, C_Item.GetItemInfo(ID));
 			elseif ( cursorType == "spell" ) then
-				-- 'ID' field for spells would actually be the slot number, not the actual spellID, so we get this separately.
 				local spellID = select(4, GetCursorInfo());
 				icon = GetSpellInfo and select(3, GetSpellInfo(spellID)) or C_Spell and C_Spell.GetSpellInfo and C_Spell.GetSpellInfo(spellID) and C_Spell.GetSpellInfo(spellID).iconID;
 			elseif ( cursorType == "mount" ) then
@@ -103,12 +99,10 @@ function IconSelectorPopupFrameTemplateMixin:SetSelectedIconText()
 	self.BorderBox.SelectedIconArea.SelectedIconText:Layout();
 end
 
--- Usually overridden by inheriting frame.
 function IconSelectorPopupFrameTemplateMixin:OkayButton_OnClick()
 	self:Hide();
 end
 
--- Usually overridden by inheriting frame.
 function IconSelectorPopupFrameTemplateMixin:CancelButton_OnClick()
 	self:Hide();
 end

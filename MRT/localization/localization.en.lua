@@ -5,7 +5,7 @@ if ExRT.locale == "ruRU" or ExRT.alwaysRU then
 end
 
 local L = ExRT.L
-local PH = ExRT.L --> Promt, Need retranslate
+local PH = ExRT.L 
 
 L.message = "Note"
 L.marks = "Marks"
@@ -487,7 +487,7 @@ L.cd2InspectCritGem = "NOT USABLE IN THIS LOCALE"
 L.cd2InspectCritGemLegendary = "%+%]%](%d+) Crit,"
 L.cd2InspectSpirit = "%+(%d+) Spirit"
 L.cd2InspectInt = "%+(%d+) Intellect"
-L.cd2InspectIntGem = "NOT USABLE IN THIS LOCALE" -- Legendary
+L.cd2InspectIntGem = "NOT USABLE IN THIS LOCALE" 
 L.cd2InspectStr = "%+(%d+) Strength"
 L.cd2InspectStrGem = "NOT USABLE IN THIS LOCALE"
 L.cd2InspectAgi = "%+(%d+) Agility"
@@ -1718,7 +1718,7 @@ L.minimapmenu = "Menu MRT"
 L.minimapmenuset = "Settings"
 L.minimapmenuclose = "Close"
 
-L.creatureNames = {	--> Used LibBabble-CreatureType and WowHead
+L.creatureNames = {	
 	Abyssal = "Abyssal",
 	Basilisk = "Basilisk",
 	Bat = "Bat",

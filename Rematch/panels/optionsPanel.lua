@@ -5,39 +5,32 @@ local settings = rematch.settings
 rematch.optionsPanel = rematch.frame.OptionsPanel
 rematch.frame:Register("optionsPanel")
 
--- ordered list of indexes into rematch.optionsList to display
 local optionIndexes = {}
--- indexed by var, sub-tables of ordered list of option indexes that are dependent on this index (for search hits)
 searchDependencies = {}
 
--- indexed by dropdown setting name (var in optionsList), the listbutton control made for the setting
 local dropDownFrames = {}
 
 rematch.events:Register(rematch.optionsPanel,"PLAYER_LOGIN",function(self)
     self.Top.SearchBox.Instructions:SetText(L["Search Options"])
-    -- expanded headers savedvar
     if type(settings.ExpandedOptionsHeaders)~="table" then
         settings.ExpandedOptionsHeaders = {}
     end
 
-    -- when no breed addon loaded, then remove breed options (do any list removal before autoscrollbox setup)
     if not rematch.breedInfo:IsAnyBreedAddOnLoaded() then
         for index=#rematch.optionsList,1,-1 do
             local info = rematch.optionsList[index]
-            if info.group==18 then -- remove all entries in Breed Options
+            if info.group==18 then 
                 tremove(rematch.optionsList,index)
-                if info.type=="header" then -- and nil its expanded header if it was open
+                if info.type=="header" then 
                     settings.ExpandedOptionsHeaders[index] = nil
                 end
             end
-            -- remove "Always Hide Possible Breeds" from Pet Card Options or "Prioritize Breed On Import" on Team Options
             if info.var=="PetCardHidePossibleBreeds" or info.var=="PrioritizeBreedOnImport" then
                 tremove(rematch.optionsList,index)
             end
         end
     end
 
-    -- if soft target is not fully enabled (SoftTargetInteract is 3) then hide soft target dropdown
     if GetCVar("SoftTargetInteract")~="3" then
         for index=#rematch.optionsList,1,-1 do
             local info = rematch.optionsList[index]
@@ -48,11 +41,9 @@ rematch.events:Register(rematch.optionsPanel,"PLAYER_LOGIN",function(self)
         settings.InteractOnSoftInteract = C.INTERACT_NONE
     end
 
-    -- for autoScrollBox, using the indexes into optionsList
     for index in ipairs(rematch.optionsList) do
         tinsert(optionIndexes,index)
     end
-    -- for search hits, build dependency references
     for index,info in ipairs(rematch.optionsList) do
         if info.dependency then
             if not searchDependencies[info.dependency] then
@@ -61,7 +52,6 @@ rematch.events:Register(rematch.optionsPanel,"PLAYER_LOGIN",function(self)
             tinsert(searchDependencies[info.dependency],index)
         end
     end
-    -- setup autoScrollBox
     self.List:Setup({
         allData = optionIndexes,
         normalTemplate = "RematchOptionsNormalTemplate",
@@ -76,18 +66,15 @@ rematch.events:Register(rematch.optionsPanel,"PLAYER_LOGIN",function(self)
         searchBox = self.Top.SearchBox,
         searchHit = self.SearchHit,
     })
-    -- setup widgets
     for widget,setup in pairs(self.widgetSetup) do
         setup(self[widget])
     end
-    -- go through all options and if any have runOnLogin set, then run their functions (named func is a member of rematch.optionPanel.funcs)
     for _,info in ipairs(rematch.optionsList) do
         if info.runOnLogin and rematch.optionsPanel.funcs[info.runOnLogin] then
             rematch.optionsPanel.funcs[info.runOnLogin](self,info)
         end
     end
 
-    -- register CustomScaleDialog
     rematch.dialog:Register("CustomScaleDialog",{
         title = L["Use Custom Scale"],
         accept = SAVE,
@@ -196,7 +183,6 @@ local function clearWidget(self)
     end
 end
 
--- updates the options panel
 function rematch.optionsPanel:Update()
     self.List:Update()
     for widget,update in pairs(self.widgetUpdate) do
@@ -204,12 +190,11 @@ function rematch.optionsPanel:Update()
     end
 end
 
--- returns the dropdown listbutton frame for the given variable, creating and initializing it if needed
 function rematch.optionsPanel:GetDropDownFrame(var)
     local frame = var and dropDownFrames[var]
     if frame then
         return frame
-    elseif var then -- frame for this dropdown doesn't exist, go get its details and build it
+    elseif var then 
         for _,info in ipairs(rematch.optionsList) do
             if info.var==var then
                 frame = CreateFrame("Button",nil,self,"RematchOptionsDropDownTemplate")
@@ -235,7 +220,6 @@ function rematch.optionsPanel:GetDropDownFrame(var)
     end
 end
 
--- when a dropdown affects other dropdowns, this should be called on those others to change their value
 function rematch.optionsPanel:UpdateDropDown(var)
     local frame = var and dropDownFrames[var]
     if frame then
@@ -243,13 +227,11 @@ function rematch.optionsPanel:UpdateDropDown(var)
     end
 end
 
--- returns true if the index is a header
 function rematch.optionsPanel:HeaderCriteria(index)
     local info = rematch.optionsList[index]
     return info and info.type=="header" or false
 end
 
--- fills a header button with details at index
 function rematch.optionsPanel:FillHeader(index)
     self.index = index
     self.info = rematch.optionsList[index]
@@ -259,7 +241,6 @@ function rematch.optionsPanel:FillHeader(index)
     self:SetExpanded(rematch.optionsPanel.List:IsHeaderExpanded(index),rematch.optionsPanel.List:IsSearching())
 end
 
--- fills a normal (non-header) button with details at the index
 function rematch.optionsPanel:FillNormal(index)
     self.index = index
     self.info = rematch.optionsList[index]
@@ -274,11 +255,11 @@ function rematch.optionsPanel:FillNormal(index)
         self.Check:SetPoint("LEFT",self.info.dependency and 16 or 0,0)
         self.dependencyUnchecked = self.info.dependency and not settings[self.info.dependency]
 
-        if settings[self.info.var]==nil then -- temporary, when a default doesn't exist for this setting, make it red
+        if settings[self.info.var]==nil then 
             self.Text:SetTextColor(1,0.5,0.5)
-        elseif self.dependencyUnchecked then -- dependent option disabled, grey this one
+        elseif self.dependencyUnchecked then 
             self.Text:SetTextColor(0.5,0.5,0.5)
-        else -- for everything else, white text
+        else 
             self.Text:SetTextColor(0.9,0.9,0.9)
         end
         self.Text:SetPoint("LEFT",self.Check,"RIGHT",2,0)
@@ -316,13 +297,12 @@ end
 function rematch.optionsPanel:SearchHit(mask,index)
     local info = rematch.optionsList[index]
     if info.text and rematch.utils:match(mask,info.text,info.tooltip) then
-        return true -- this option was a search hit
+        return true 
     end
-    -- while this option didn't match, see if it has dependants that do
     if info.var and searchDependencies[info.var] then
         for _,dependant in ipairs(searchDependencies[info.var]) do
             if rematch.optionsPanel.SearchHit(self,mask,dependant) then
-                return true -- if at least one dependant was a hit, list this dependency
+                return true 
             end
         end
     end
@@ -361,32 +341,30 @@ function RematchOptionsListButtonMixin:OnMouseUp()
     end
 end
 
--- onclick shared by header and non-header
 function RematchOptionsListButtonMixin:OnClick()
     if not self.info or self.dependencyUnchecked then
-        return -- don't click anything unknown or if dependency unchecked
+        return 
     end
     if self.info.type=="header" then
         rematch.optionsPanel.List:ToggleHeader(self.index)
         PlaySound(C.SOUND_HEADER_CLICK)
     elseif self.info.type=="check" then
         if settings[self.info.var]==nil then
-            return -- for settings in development; don't update settings that don't have a default (they'll be colored red)
+            return 
         end
         settings[self.info.var] = not settings[self.info.var]
-        if self.info.func then -- if there's a function to run, run that
+        if self.info.func then 
             rematch.optionsPanel.funcs[self.info.func](self)
         end
-        if self.info.update then -- if not and whole UI should be updated
+        if self.info.update then 
             rematch.frame:Update()
-        else -- otherwise just update options panel
+        else 
             rematch.optionsPanel:Update()
         end
         PlaySound(C.SOUND_CHECKBUTTON)
     end
 end
 
---[[ option funcs (to run when an option changes) ]]
 
 rematch.optionsPanel.funcs = {}
 
@@ -421,10 +399,9 @@ function rematch.optionsPanel.funcs:InteractOnMouseover(value)
 end
 
 function rematch.optionsPanel.funcs:Anchor(anchor)
-    -- changing anchor while in journal mode (or while window is not on screen) messes up anchoring
     if rematch.journal:IsActive() then
-        rematch.frame:Toggle() -- hide journal
-        rematch.frame:Toggle() -- show standalone window
+        rematch.frame:Toggle() 
+        rematch.frame:Toggle() 
         if rematch.layout:GetMode()==0 then
             rematch.frame:ToggleMinimized()
         end
@@ -439,17 +416,15 @@ function rematch.optionsPanel.funcs:PanelTabAnchor(anchor)
     end
 end
 
--- when checking UseDefaultJournal while in the journal, turn off the journal (like bottombar's rematch checkbutton)
 function rematch.optionsPanel.funcs:UseDefaultJournal()
     if settings.UseDefaultJournal and rematch.journal:IsActive() then
         rematch.frame:Hide()
         rematch.frame:SetParent(UIParent)
         PetJournal:Show()
-        PetJournal_UpdatePetLoadOut() -- in case journal wasn't keeping up while rematch was doing stuff
+        PetJournal_UpdatePetLoadOut() 
     end
 end
 
--- Standalone Window Options: Lower Window Behind UI; toggles the framestrata between LOW and MEDIUM
 function rematch.optionsPanel.funcs:LowerStrata()
     if not rematch.journal:IsActive() then
         rematch.frame:SetFrameStrata(settings.LowerStrata and "LOW" or "MEDIUM")
@@ -480,35 +455,30 @@ function rematch.optionsPanel.funcs:CompactQueueList()
     rematch.queuePanel.List:Update()
 end
 
--- any option that can change the results of the filtered list (including sort) should run this if the option changes
 function rematch.optionsPanel.funcs:UpdateFilters()
-    rematch.filters:ForceUpdate() -- sets the dirty flag so the filtered list is rerun in the update
+    rematch.filters:ForceUpdate() 
     rematch.petsPanel:Update()
 end
 
--- Pet Filter Options: Allow Hidden Pets; turn off filter it was enabled
 function rematch.optionsPanel.funcs:UpdateHiddenPetFilter()
     rematch.filters:Set("Other","Hidden",nil)
-    rematch.menus:Hide() -- in case Other filter menu is up (hide the Hidden Pets filter)
+    rematch.menus:Hide() 
     rematch.filters:ForceUpdate()
     rematch.petsPanel:Update()
 end
 
--- any option that can change the pet card
 function rematch.optionsPanel.funcs:UpdatePetCard()
     if rematch.petCard:IsVisible() then
         rematch.petCard:Update()
     end
 end
 
--- Pet Card Options: Allow Pet Cards To Be Pinned; unpin it if option unchecked and snap card back to its relativeTo
 function rematch.optionsPanel.funcs:UpdatePetCardPin()
     if rematch.petCard:IsVisible() and not rematch.cardManager:IsCardPinned(rematch.petCard) then
         rematch.cardManager:Unpin(rematch.petCard)
     end
 end
 
--- Team Win Record Options: Display Total Wins Instead
 function rematch.optionsPanel.funcs:AlternateWinRecord()
     for groupID,group in rematch.savedGroups:AllGroups() do
         if group.sortMode==C.GROUP_SORT_WINS then
@@ -517,13 +487,11 @@ function rematch.optionsPanel.funcs:AlternateWinRecord()
     end
 end
 
--- Team Options: Always Show Team Tabs
 function rematch.optionsPanel.funcs:AlwaysTeamTabs()
     settings.NeverTeamTabs = false
     rematch.teamTabs:Configure()
 end
 
--- Team Options: Never Show Team Tabs
 function rematch.optionsPanel.funcs:NeverTeamTabs()
     settings.AlwaysTeamTabs = false
     rematch.teamTabs:Configure()
@@ -533,12 +501,10 @@ function rematch.optionsPanel.funcs:ShowNewGroupTab()
     rematch.teamTabs:Update()
 end
 
--- for any options that may change queue/behavior
 function rematch.optionsPanel.funcs:ProcessQueue()
     rematch.queue:Process()
 end
 
--- for changes to win record options to register/unregister monitoring battles
 function rematch.optionsPanel.funcs:AutoWinRecord()
     rematch.winrecord:Update()
 end
@@ -547,7 +513,6 @@ function rematch.optionsPanel.funcs:UseMinimapButton()
     rematch.minimap:Configure()
 end
 
--- if ExportPetsDialog is open when changing ExportSimplePetList option, then switch to new list
 function rematch.optionsPanel.funcs:ExportSimplePetList()
     if rematch.dialog:GetOpenDialog()=="ExportPetsDialog" then
         rematch.dialog.Canvas.CheckButton:SetChecked(settings.ExportSimplePetList)
@@ -565,17 +530,17 @@ end
 
 function rematch.optionsPanel.funcs:BreedSource(value)
     if value=="BattlePetBreedID" and settings.BreedFormat==C.BREED_FORMAT_ICONS then
-        settings.BreedFormat = C.BREED_FORMAT_LETTERS -- if changing to BattlePetBreedID and format is icons, change format to letters
+        settings.BreedFormat = C.BREED_FORMAT_LETTERS 
     end
     rematch.breedInfo:ResetBreedSource()
-    rematch.optionsPanel:UpdateDropDown("BreedSource") -- in case ResetBreedSource asserts a different one
+    rematch.optionsPanel:UpdateDropDown("BreedSource") 
     rematch.optionsPanel:UpdateDropDown("BreedFormat")
     rematch.frame:Update()
 end
 
 function rematch.optionsPanel.funcs:BreedFormat(value)
     if value==C.BREED_FORMAT_ICONS and settings.BreedSource=="BattlePetBreedID" then
-        settings.BreedSource = "PetTracker" -- if changing to Icons and source isn't PetTracker, change source to PetTracker
+        settings.BreedSource = "PetTracker" 
         rematch.breedInfo:ResetBreedSource()
     end
     rematch.optionsPanel:UpdateDropDown("BreedSource")
@@ -587,7 +552,6 @@ function rematch.optionsPanel.funcs:MousewheelSpeed(speed)
     rematch.optionsPanel.List:SetSpeed(speed)
 end
 
---[[ widget setups ]]
 
 rematch.optionsPanel.widgetSetup = {}
 
@@ -635,13 +599,10 @@ function rematch.optionsPanel.widgetSetup:OptionsManagementWidget()
     self.ExportButton:SetText(L["Export"])
 end
 
--- exports all non-default options in this format: var=value:var=value:etc=value:
--- settings that are tables are just the count of elements within the table
 function rematch.optionsPanel.OptionsManagementWidget.ExportButton:OnClick()
-    -- building a table so it can be sorted
     local results = {}
     for k,v in pairs(settings:GetDefaults()) do
-        if type(v)=="table" then -- table contents aren't saved, just a count of its contents
+        if type(v)=="table" then 
             tinsert(results,k.."="..rematch.utils:GetSize(settings[k]))
         elseif v~=settings[k] then
             tinsert(results,k.."="..tostring(settings[k]))
@@ -660,7 +621,6 @@ function rematch.optionsPanel.OptionsManagementWidget.ResetButton:OnClick()
     rematch.dialog:ShowDialog("ResetOptions")
 end
 
---[[ widget updates ]]
 
 rematch.optionsPanel.widgetUpdate = {}
 
@@ -671,11 +631,8 @@ function rematch.optionsPanel.widgetUpdate:UseCustomScaleWidget()
     self.ScaleButton:SetText(format("%d%%",settings.CustomScaleValue or 0))
 end
 
--- resets all non-table options to default, sets non-table options in import to given values, then reloads the UI
--- this is used for troubleshooting to mimic another user's options that was exported from the Export button in options
 function rematch.optionsPanel:ImportOptions(import)
     local defaults = settings:GetDefaults()
-    -- wipe all number, boolean or string settings
     for var,value in pairs(defaults) do
         if type(value)=="number" or type(value)=="boolean" or type(value)=="string" then
             settings[var] = value

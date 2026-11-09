@@ -1,4 +1,3 @@
--- Custom POIs for quest objectives, this isnt needed on more recent wow versions
 if GetQuestPOIs then
     return
 end
@@ -92,7 +91,6 @@ function BtWQuestsQuestPOIDataProviderMixin:RefreshAllData(fromOnShow)
                                     else
                                         local points = {-0.01, 0, 0, -0.01, 0.01, 0, 0, 0.01}
                                         local pin = self:GetMap():AcquirePin("BtWQuestsQuestPOITemplate", questID, index, "area", points);
-                                        -- local pin = self:GetMap():AcquirePin("BtWQuestsQuestPOITemplate", questID, index, "coords");
                                         pin:SetPosition(source[1][1], source[1][2]);
                                         pin:Show();
                                     end

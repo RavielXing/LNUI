@@ -7,7 +7,6 @@ local tm = rematch.targetMenu
 
 rematch.events:Register(rematch.targetMenu,"PLAYER_LOGIN",function(self)
 
-    -- menu when you right-click a target in the target list
     local targetMenu = {
         {title=tm.GetTargetName},
         {text=L["Edit Target"], func=tm.SetTeams},
@@ -18,7 +17,6 @@ rematch.events:Register(rematch.targetMenu,"PLAYER_LOGIN",function(self)
     }
     rematch.menus:Register("TargetMenu",targetMenu)
 
-    -- submenus have just title, subMenuFuncs fill them in
     rematch.menus:Register("TargetEditTeamMenu",{{title=L["Teams"]}})
     rematch.menus:Register("TargetLoadTeamMenu",{{title=L["Teams"]}})
 
@@ -74,12 +72,9 @@ function rematch.targetMenu:HasNoTeam(targetID)
     return not rematch.savedTargets:GetTeams(targetID)
 end
 
--- BuildLoadTeamSubMenu
--- BuildEditTeamSubMenu
 
 function rematch.targetMenu:BuildTeamSubMenu(targetID,menu,func)
     local def = rematch.menus:GetDefinition(menu)
-    -- remove any existing teams
     for i=#def,2,-1 do
         tremove(def,i)
     end
@@ -112,7 +107,6 @@ function rematch.targetMenu:EditTargetTeam(targetID)
     rematch.teamMenu:EditTeam(self.teamID)
 end
 
--- this loads the preferred teamID for the target (click of Load Team menu button that shows teams submenu)
 function rematch.targetMenu:LoadSavedTeam(targetID)
     local teams,index = rematch.savedTargets:GetTeams(targetID)
     if teams and index and teams[index] then

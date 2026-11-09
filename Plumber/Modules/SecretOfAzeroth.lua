@@ -1,4 +1,3 @@
---Show Toy Quick Slot in quest area when the buff is missing and the quest is incomplete
 
 local _, addon = ...
 local API = addon.API;
@@ -8,7 +7,7 @@ local QuestAreaTrigger = addon.QuestAreaTrigger;
 local QUICKSLOT_NAME = "secret_of_azeroth";
 
 local QuestData = {
-	[84363] = { --Tweasure Hunt
+	[84363] = { 
 
 	};
 }

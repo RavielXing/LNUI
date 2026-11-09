@@ -1,5 +1,4 @@
-﻿-- general options for Dominos
-
+﻿
 local _, Addon = ...
 local ParentAddon = Addon:GetParent()
 local L = Addon:GetLocale()

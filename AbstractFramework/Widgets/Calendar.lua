@@ -1,4 +1,3 @@
----@class AbstractFramework
 local AF = select(2, ...)
 
 if LOCALE_zhCN then
@@ -17,9 +16,6 @@ else
     AF.RAID_LOCKOUT_RESET_DAY = 4
 end
 
----------------------------------------------------------------------
--- utils
----------------------------------------------------------------------
 local days_in_month = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31}
 
 local function IsLeapYear(year)
@@ -37,9 +33,6 @@ local function GetMonthInfo(year, month)
     return numDays, firstWeekday
 end
 
----------------------------------------------------------------------
--- calendar
----------------------------------------------------------------------
 local MIN_YEAR, MAX_YEAR = 2020, 2040
 local calendar
 
@@ -50,14 +43,13 @@ local function FillDays(year, month)
     local day = 1
     for i, b in ipairs(calendar.days) do
         if i >= start and i < start + numDays then
-            b.id = day --! for button group
+            b.id = day 
             b:SetEnabled(true)
             b:SetText(day)
 
-            b.accentColor = calendar.owner.accentColor -- for Tooltip
-            b._hoverColor = AF.GetButtonHoverColor(b.accentColor) -- for highlight
+            b.accentColor = calendar.owner.accentColor 
+            b._hoverColor = AF.GetButtonHoverColor(b.accentColor) 
 
-            -- date highlights
             local str = string.format("%04d%02d%02d", calendar.date.year, calendar.date.month, day)
             if calendar.marks[str] then
                 b.tooltips = calendar.marks[str].tooltips
@@ -70,7 +62,7 @@ local function FillDays(year, month)
 
             day = day + 1
         else
-            b.id = -1 --! for button group
+            b.id = -1 
             b.tooltips = nil
             b.mark:Hide()
             b:SetEnabled(false)
@@ -78,7 +70,6 @@ local function FillDays(year, month)
         end
     end
 
-    -- show "today" mark
     local today = date("*t")
     if month == today.month and year == today.year then
         calendar.todayMark:SetParent(calendar.days[start + today.day - 1])
@@ -90,7 +81,6 @@ local function FillDays(year, month)
         calendar.todayMark:Hide()
     end
 
-    -- highlight selected day
     local selected = date("*t", calendar.date.timestamp)
     if year == selected.year and month == selected.month then
         calendar.highlight(selected.day)
@@ -98,7 +88,6 @@ local function FillDays(year, month)
         calendar.highlight()
     end
 
-    -- update previous/next
     calendar.previous:SetEnabled(not (year == MIN_YEAR and month == 1))
     calendar.next:SetEnabled(not (year == MAX_YEAR and month == 12))
 end
@@ -108,7 +97,6 @@ local function CreateCalendar()
     calendar:SetClampedToScreen(true)
     calendar:EnableMouse(true)
 
-    -- year dropdown
     local year = AF.CreateDropdown(calendar, 65, 7, "vertical")
     calendar.year = year
     local items = {}
@@ -123,12 +111,10 @@ local function CreateCalendar()
     end
     year:SetItems(items)
 
-    -- month dropdown
     local month = AF.CreateDropdown(calendar, 51, 7, "vertical")
     calendar.month = month
     items = {}
     for i = 1, 12 do
-        -- local name = CALENDAR_FULLDATE_MONTH_NAMES[i] -- needs utf8sub
         tinsert(items, {
             ["text"] = i,
             ["onClick"] = function()
@@ -139,7 +125,6 @@ local function CreateCalendar()
     end
     month:SetItems(items)
 
-    -- previous month
     local previous = AF.CreateButton(calendar, nil, "accent_hover", 35, 20)
     calendar.previous = previous
     previous:SetTexture(AF.GetIcon("ArrowLeft1"), {16, 16}, {"CENTER", 0, 0})
@@ -154,7 +139,6 @@ local function CreateCalendar()
         month:SetSelectedValue(calendar.date.month)
     end)
 
-    -- next month
     local next = AF.CreateButton(calendar, nil, "accent_hover", 35, 20)
     calendar.next = next
     next:SetTexture(AF.GetIcon("ArrowRight1"), {16, 16}, {"CENTER", 0, 0})
@@ -175,7 +159,6 @@ local function CreateCalendar()
     AF.SetPoint(month, "TOPLEFT", year, "TOPRIGHT", -1, 0)
     AF.SetPoint(month, "TOPRIGHT", next, "TOPLEFT", 1, 0)
 
-    -- headers
     local headers = {}
     calendar.headers = headers
     for i = 1, 7 do
@@ -193,10 +176,9 @@ local function CreateCalendar()
         headers[i].text = AF.CreateFontString(headers[i], name)
         AF.SetPoint(headers[i].text, "CENTER")
 
-        -- highlight raid lockout reset day
         if weekday == AF.RAID_LOCKOUT_RESET_DAY then
             headers[i].text:SetColor("accent")
-            headers[0] = headers[i] -- save for re-color
+            headers[0] = headers[i] 
         end
 
         if i == 1 then
@@ -206,7 +188,6 @@ local function CreateCalendar()
         end
     end
 
-    -- days
     local days = {}
     calendar.days = days
     for i = 1, 42 do
@@ -215,7 +196,6 @@ local function CreateCalendar()
         AF.ClearPoints(days[i].text)
         AF.SetPoint(days[i].text, "CENTER")
 
-        -- mark
         days[i].mark = AF.CreateTexture(days[i], AF.GetIcon("Mark"))
         AF.SetSize(days[i].mark, 8, 8)
         AF.SetPoint(days[i].mark, "TOPRIGHT", -1, -1)
@@ -242,37 +222,30 @@ local function CreateCalendar()
         AF.ShowTooltip(self, "TOPLEFT", 0, 2, self.tooltips)
     end)
 
-    -- "today" mark
     local todayMark = AF.CreateTexture(calendar, nil, "gray")
     calendar.todayMark = todayMark
     AF.SetHeight(todayMark, 1)
 
-    -- scripts
     calendar:SetScript("OnMouseWheel", function() end)
     calendar:SetScript("OnHide", function()
         calendar:Hide()
     end)
 
-    -- override UpdatePixels
-    -- update size, make it pixel perfect
     function calendar:UpdatePixels()
         AF.RePoint(calendar)
         AF.ReBorder(calendar)
 
-        -- height
         local height1 = AF.ConvertPixelsForRegion(51, calendar) + AF.ConvertPixelsForRegion(1, calendar)
         local height2 = AF.ConvertPixelsForRegion(20, calendar) * 6
         local height3 = AF.ConvertPixelsForRegion(1, calendar) * 5
         calendar:SetHeight(height1 + height2 - height3)
 
-        -- width
         local width1 = AF.ConvertPixelsForRegion(1, calendar) * 2
         local width2 = AF.ConvertPixelsForRegion(27, calendar) * 7
         local width3 = AF.ConvertPixelsForRegion(1, calendar) * 6
         calendar:SetWidth(width1 + width2 - width3)
     end
 
-    -- set date
     calendar.date = {}
     function calendar:SetDate(date)
         calendar.date.year = date.year
@@ -296,7 +269,6 @@ local function ShowCalendar(parent, position, date, marks, callback)
     calendar.callback = callback
     calendar.marks = marks
 
-    -- accent color system
     calendar:SetBackdropBorderColor(AF.GetColorRGB(parent.accentColor))
     calendar.headers[0].text:SetColor(parent.accentColor)
     calendar.previous:SetColor(parent.accentColor .. "_hover")
@@ -315,7 +287,7 @@ local function ShowCalendar(parent, position, date, marks, callback)
         AF.SetPoint(calendar, "TOPRIGHT", parent, "BOTTOMRIGHT", 0, -5)
     elseif position == "TOPRIGHT" then
         AF.SetPoint(calendar, "BOTTOMRIGHT", parent, "TOPRIGHT", 0, 5)
-    else -- TOPLEFT
+    else 
         AF.SetPoint(calendar, "BOTTOMLEFT", parent, "TOPLEFT", 0, 5)
     end
 
@@ -326,32 +298,9 @@ local function ShowCalendar(parent, position, date, marks, callback)
     calendar:Show()
 end
 
----------------------------------------------------------------------
--- date widget
----------------------------------------------------------------------
--- https://strftime.net/
--- %a  abbreviated weekday name (e.g., Wed)
--- %A  full weekday name (e.g., Wednesday)
--- %b  abbreviated month name (e.g., Sep)
--- %B  full month name (e.g., September)
--- %c  date and time (e.g., 09/16/98 23:48:10)
--- %d  day of the month (16) [01-31]
--- %H  hour, using a 24-hour clock (23) [00-23]
--- %I  hour, using a 12-hour clock (11) [01-12]
--- %M  minute (48) [00-59]
--- %m  month (09) [01-12]
--- %p  either "am" or "pm" (pm)
--- %S  second (10) [00-61]
--- %w  weekday (3) [0-6 = Sunday-Saturday]
--- %x  date (e.g., 09/16/98)
--- %X  time (e.g., 23:48:10)
--- %Y  full year (1998)
--- %y  two-digit year (98) [00-99]
 
----@class AF_CalendarButton:AF_Button
 local AF_CalendarButtonMixin = {}
 
----@param d string|number|table "YYYYMMDD", a epoch unix timestamp in seconds, or a "*t" table
 function AF_CalendarButtonMixin:SetDate(d)
     if type(d) == "string" then
         local _y, _m, _d = d:match("(%d%d%d%d)(%d%d)(%d%d)")
@@ -374,13 +323,6 @@ function AF_CalendarButtonMixin:SetDate(d)
     self:SetText(self.date.year .. "/" .. self.date.month .. "/" .. self.date.day)
 end
 
----@param marks table
--- {
---     ["YYYYMMDD"] = {
---         ["tooltips"] = {string...},
---         ["color"] = colorName(string|table),
---     },
--- }
 function AF_CalendarButtonMixin:SetMarks(marks)
     self.marks = marks
     if calendar and calendar:IsShown() and calendar.owner == self then
@@ -401,20 +343,13 @@ function AF_CalendarButtonMixin:SetOnDateChanged(callback)
     self.callback = callback
 end
 
----@param width number|nil default is 110
----@param calendarPosition "BOTTOMLEFT"|"BOTTOMRIGHT"|"TOPLEFT"|"TOPRIGHT"|nil default is "TOPLEFT"
----@return AF_CalendarButton
 function AF.CreateCalendarButton(parent, width, calendarPosition)
     local button = AF.CreateButton(parent, "", AF.GetAddonAccentColorName(), width or 110, 20)
     Mixin(button, AF_CalendarButtonMixin)
 
 
-    button.date = {} -- save show date info
-    button.marks = { -- store dates with extra marks
-    -- ["20240214"] = {
-        --     ["tooltips"] = {strings},
-        --     ["color"] = (string), -- in Color.lua
-        -- },
+    button.date = {} 
+    button.marks = { 
     }
 
     button:SetTexture(AF.GetIcon("Calendar"), {16, 16}, {"LEFT", 2, 0})

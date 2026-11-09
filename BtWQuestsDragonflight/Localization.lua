@@ -1,4 +1,3 @@
------ AUTO GENERATED - DO NOT EDIT
 
 local L = BtWQuests.L
 L["ANCIENT_WAYGATES"] = "Ancient Waygates"

@@ -5,11 +5,8 @@ rematch.events = {}
 
 local events = CreateFrame("Frame")
 
--- indexed by event name, ordered list of {module,callback} where module can be a "name" and rematch.name
--- is used as 'self' (or the given value if rematch[name] doesn't exist)
 local register = {}
 
--- calls any registered callbacks in the order they were registered for the given event
 local function runCallbacks(self,event,...)
     if register[event] then
         for _,info in ipairs(register[event]) do
@@ -21,12 +18,10 @@ local function runCallbacks(self,event,...)
 end
 events:SetScript("OnEvent",runCallbacks)
 
--- raises an abitrary event for other parts of the addon to handle, such as REMATCH_PET_PICKED_UP
 function rematch.events:Fire(event,...)
     runCallbacks(self,event,...)
 end
 
--- finds the index of a module's callback in the registered event, if it exists
 local function getModuleIndex(module,event)
     if register[event] then
         for index,info in pairs(register[event]) do
@@ -37,7 +32,6 @@ local function getModuleIndex(module,event)
     end
 end
 
--- any events flagged for removal will wait until all callbacks are handled for an event
 local function cleanup()
     for event,info in pairs(register) do
         for i=#info,1,-1 do
@@ -54,23 +48,21 @@ local function cleanup()
     end
 end
 
--- registers an event for a module with a callback
 function rematch.events:Register(module,event,callback)
     if not register[event] then
         register[event] = {}
     end
     local index = getModuleIndex(module,event)
-    if not index then -- newly registered
+    if not index then 
         tinsert(register[event],{module,callback})
         if not event:match("^REMATCH_") then
             events:RegisterEvent(event)
         end
-    elseif callback then -- already registered (or was flagged for remove), changing/restoring callback function
+    elseif callback then 
         register[event][index][2] = callback
     end
 end
 
--- unregisters an event for a module
 function rematch.events:Unregister(module,event)
     if register[event] then
         local index = getModuleIndex(module,event)
@@ -81,7 +73,6 @@ function rematch.events:Unregister(module,event)
     end
 end
 
--- for debugging
 function rematch.events:GetRegister()
     return register
 end

@@ -1,3 +1,7 @@
+
+local _, ptable = ...
+local L = ptable.L
+
 local updater = CreateFrame("Frame", "AutoTurnIn_CoordOverlay_Updater", UIParent)
 
 local coordOverlay = CreateFrame("Frame", "AutoTurnIn_CoordOverlay", WorldMapFrame)
@@ -77,12 +81,12 @@ updater:SetScript("OnUpdate", function(_, elapsed)
     if not IsSecretValue(worldMapShown) and worldMapShown and AutoTurnIn.db.profile.map_coords then
         local mx, my = GetMouseCoord()
         if mx and my then
-            coordMouse:SetText(string.format("cursor = %04.1f / %04.1f", mx, my))
+            coordMouse:SetText(string.format(L["cursor = %04.1f / %04.1f"], mx, my))
         end
 
         local px, py = GetPlayerCoord()
         if px and py then
-            coordPlayer:SetText(string.format("you = %04.1f / %04.1f", px, py))
+            coordPlayer:SetText(string.format(L["you = %04.1f / %04.1f"], px, py))
         end
     end
 

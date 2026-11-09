@@ -14,12 +14,10 @@ LandingPageUtil.TooltipUpdator = TooltipUpdator;
 
 
 local SkippedQuestRewardSpell = {
-	-- Ignore random/end-of-questline reward
-	-- Enum.QuestCompleteSpellType
-	[8] = true,		--QuestlineUnlock
-	[9] = true,		--QuestlineReward
-	[10] = true,	--QuestlineUnlockPart
-	[11] = true,	--PossibleReward
+	[8] = true,		
+	[9] = true,		
+	[10] = true,	
+	[11] = true,	
 };
 
 local function Tooltip_AddRewardLine(tooltip, texture, text, quality, quantity)
@@ -203,7 +201,6 @@ function TooltipUpdator:OnUpdate(elapsed)
 
 			if anyContent and self.headerText then
 				local tooltip = GameTooltip;
-				--tooltip:SetOwner(self.obj, "ANCHOR_CURSOR_RIGHT", 8, 8);
 				tooltip:SetOwner(self.obj, "ANCHOR_NONE");
 				tooltip:SetPoint("TOPLEFT", self.obj, "TOPRIGHT", 4, 12);
 
@@ -304,8 +301,6 @@ function TooltipUpdator:OnUpdate(elapsed)
 
 						tooltip:AddLine(info.description, 1, 1, 1, true);
 					end
-					--local text = API.ConvertTooltipInfoToOneString(" ", "GetCurrencyByID", self.currencyID);
-					--tooltip:AddLine(text, 1, 1, 1, true);
 				end
 
 				if self.uiMapID and self.supportShowOnMap and not InCombatLockdown() then
@@ -319,7 +314,6 @@ function TooltipUpdator:OnUpdate(elapsed)
 				end
 
 				if self.entryInfo then
-					-- Show entry conditions for Manage Mode
 					local extraInfo;
 					if self.entryInfo.shownIfActive then
 						extraInfo = L["Activity Shown Condition ShownIfActive"];

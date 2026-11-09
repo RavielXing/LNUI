@@ -1,13 +1,7 @@
---------------------------------------------------------------------------------
--- Stance bar
--- Lets you move around the bar for displaying forms/stances/etc
---------------------------------------------------------------------------------
 
 local AddonName, Addon = ...
 local L = LibStub('AceLocale-3.0'):GetLocale(AddonName)
 
--- test to see if the player has a stance bar
--- not the best looking, but I also don't need to keep it after I do the check
 if not ({
     DEATHKNIGHT = Addon:IsGameType('mists', 'cata', 'wrath'),
     DEMONHUNTER = false,
@@ -26,31 +20,23 @@ if not ({
     return
 end
 
---------------------------------------------------------------------------------
--- Button setup
---------------------------------------------------------------------------------
 
 local StanceButtons = setmetatable({}, {
     __index = function(self, index)
         local button = CreateFrame('CheckButton', ('%sStanceButton%d'):format(AddonName, index), nil, 'StanceButtonTemplate', index)
 
-        -- tag with the default stance button binding id
         button:SetAttribute("commandName", 'SHAPESHIFTBUTTON' .. index)
 
-        -- turn off cooldown edges
         button.cooldown:SetDrawEdge(false)
 
-        -- turn off constant usability updates
         button:SetScript("OnUpdate", nil)
 
-        -- register mouse clicks
         button:EnableMouseWheel(true)
 
         if button.SlotBackground then
             button.SlotBackground:Hide()
         end
 
-        -- apply hooks for quick binding
         Addon.BindableButton:AddQuickBindingSupport(button)
 
         self[index] = button
@@ -59,9 +45,6 @@ local StanceButtons = setmetatable({}, {
     end
 })
 
---------------------------------------------------------------------------------
--- Bar setup
---------------------------------------------------------------------------------
 
 local DominosStanceBar = Addon:CreateClass('Frame', Addon.ButtonBar)
 
@@ -125,7 +108,6 @@ function DominosStanceBar:UpdateActions()
     end
 end
 
--- binding text
 function DominosStanceBar:ShowingBindingText()
     local result = self.sets.showBindingText
 
@@ -165,12 +147,8 @@ DominosStanceBar.contextMenu = Addon.ButtonBar.contextMenu:Extend {
     }
 }
 
--- export
 Addon.StanceBar = DominosStanceBar
 
---------------------------------------------------------------------------------
--- Module
---------------------------------------------------------------------------------
 
 local StanceBarModule = Addon:NewModule('StanceBar', 'AceEvent-3.0')
 
@@ -206,9 +184,6 @@ function StanceBarModule:OnFirstLoad()
             button:Hide()
         end
 
-        -- Don't wipe the action buttons of the stance bar - the standard UI
-        -- accesses buttons directly in its code
-        -- table.wipe(StanceBar.actionButtons)
     end
 end
 

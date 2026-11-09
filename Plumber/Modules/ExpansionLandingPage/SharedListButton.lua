@@ -1,7 +1,7 @@
 local _, addon = ...
 local API = addon.API;
 local CallbackRegistry = addon.CallbackRegistry;
-local LandingPageUtil = addon.LandingPageUtil; ---@class LandingPageUtil
+local LandingPageUtil = addon.LandingPageUtil; 
 local TimedDispatcher = addon.TimedDispatcher;
 local SetupThreeSliceBackground = API.SetupThreeSliceBackground;
 local CreateFrame = CreateFrame;
@@ -13,7 +13,7 @@ local CreateEyeButton;
 
 
 local CreateSharedListButton;
-do  --ScrollViewListButton
+do  
 	local SharedListButtonMixin = {};
 
 	function SharedListButtonMixin:SetBackgroundColor(r, g, b)
@@ -23,7 +23,6 @@ do  --ScrollViewListButton
 	end
 
 	function SharedListButtonMixin:ShouldShowHighlight()
-		--Override when there is a child button
 		return self:IsMouseMotionFocus();
 	end
 
@@ -87,7 +86,6 @@ do  --ScrollViewListButton
 	end
 
 	function SharedListButtonMixin:SetEntry()
-		--Clear Atlas
 		self.isHeader = nil;
 		self.Icon:SetSize(18, 18);
 		self.Icon:SetTexture(nil);
@@ -167,7 +165,7 @@ do  --ScrollViewListButton
 end
 
 
-do	--EyeButton controls visibility
+do	
 	local EyeButtonMixin = {};
 
 	function EyeButtonMixin:OnEnter()
@@ -283,7 +281,7 @@ do	--EyeButton controls visibility
 end
 
 
-do	--DeleteButton
+do	
 	local DeleteButtonMixin = {};
 
 	function DeleteButtonMixin:OnEnter()
@@ -310,9 +308,9 @@ do	--DeleteButton
 	end
 
 	function DeleteButtonMixin:UpdateVisual()
-		if self.parentEntryMarkedDeleted then -- Undo
+		if self.parentEntryMarkedDeleted then 
 			self.Icon:SetTexCoord(144/512, 192/512, 64/512, 112/512);
-		else -- X
+		else 
 			self.Icon:SetTexCoord(96/512, 144/512, 64/512, 112/512);
 		end
 
@@ -377,7 +375,7 @@ do	--DeleteButton
 	LandingPageUtil.CreateDeleteButton = CreateDeleteButton;
 end
 
-do  --Generic Checklist Button
+do  
 	local ChecklistButtonMixin = {};
 
 	function ChecklistButtonMixin:OnEnter()

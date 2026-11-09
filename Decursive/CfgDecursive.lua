@@ -17,7 +17,6 @@ U1RegisterAddon("Decursive", {
             end
         end
     end,
-    -------- Options --------
     {
         text = LOCALE_zhCN and "运行命令/dcrshow" or "運行命令/dcrshow",
         callback = function(cfg, v, loading) SlashCmdList["ACECONSOLE_DCRSHOW"]() end,
@@ -27,5 +26,4 @@ U1RegisterAddon("Decursive", {
         tip = LOCALE_zhCN and "快捷命令`/decursive" or "快捷命令`/decursive",
         callback = function(cfg, v, loading) SlashCmdList["ACECONSOLE_DECURSIVE"]() end,
     },
-    --]]
 });

@@ -5,13 +5,9 @@ local settings = rematch.settings
 rematch.petFilterMenu = {}
 local pfm = rematch.petFilterMenu
 
---[[
-    The menu and its submenus from the Filter button in PetsPanel
-]]
 
 rematch.events:Register(rematch.petFilterMenu,"PLAYER_LOGIN",function(self)
 
-	-- parent filter menu with all the submenus
     local mainMenu = {
         {text=COLLECTED, check=true, group="Collected", key="Owned", isChecked=pfm.GetNotChecked, func=pfm.ToggleChecked},
 		{text=L["Only Favorites"], check=true, indent=true, group="Favorite", key=1, isChecked=pfm.GetChecked, func=pfm.ToggleChecked},
@@ -39,7 +35,6 @@ rematch.events:Register(rematch.petFilterMenu,"PLAYER_LOGIN",function(self)
     }
 	rematch.menus:Register("PetFilterMenu",mainMenu)
 
-	-- Pet Families, Strong Vs and Tough Vs submenus all built together since they're so similar
 	for _,info in ipairs({{"PetTypes","Types",PET_FAMILIES},{"PetStrong","Strong",L["Strong Vs"]},{"PetTough","Tough",L["Tough Vs"]}}) do
 		local menu = { {title=info[3]} }
 		for i=1,10 do
@@ -50,7 +45,6 @@ rematch.events:Register(rematch.petFilterMenu,"PLAYER_LOGIN",function(self)
 		rematch.menus:Register(info[1],menu)
 	end
 
-	-- Sources
 	local sourcesMenu = { {title=SOURCES} }
 	for i=1,12 do
 		tinsert(sourcesMenu,{text=_G["BATTLE_PET_SOURCE_"..i], check=true, group="Sources", key=i, icon=pfm.GetIcon, iconCoords=pfm.GetIconCoords, isChecked=pfm.GetChecked, func=pfm.ToggleChecked, multiCheck=12})
@@ -59,7 +53,6 @@ rematch.events:Register(rematch.petFilterMenu,"PLAYER_LOGIN",function(self)
 	tinsert(sourcesMenu,{text=RESET, group="Sources", stay=true, func=pfm.ResetGroup})
 	rematch.menus:Register("PetSources",sourcesMenu)
 
-	-- Expansion
 	local expansionMenu = { {title=EXPANSION_FILTER_TEXT} }
 	for i=10,0,-1 do
 		tinsert(expansionMenu,{text=rematch.utils:GetFormattedExpansionName(i), check=true, group="Expansion", key=i, icon=pfm.GetIcon, isChecked=pfm.GetChecked, func=pfm.ToggleChecked, multiCheck=10, multiCheckStart=0})
@@ -68,7 +61,6 @@ rematch.events:Register(rematch.petFilterMenu,"PLAYER_LOGIN",function(self)
 	tinsert(expansionMenu,{text=RESET, group="Expansion", stay=true, func=pfm.ResetGroup})
 	rematch.menus:Register("PetExpansion",expansionMenu)
 
-	-- Rarity
 	local rarityMenu = { {title=RARITY} }
 	for i=1,4 do
 		tinsert(rarityMenu,{text=pfm.GetRarityText, check=true, group="Rarity", key=i, isChecked=pfm.GetChecked, func=pfm.ToggleChecked, multiCheck=4})
@@ -77,7 +69,6 @@ rematch.events:Register(rematch.petFilterMenu,"PLAYER_LOGIN",function(self)
 	tinsert(rarityMenu,{text=RESET, group="Rarity", stay=true, func=pfm.ResetGroup})
 	rematch.menus:Register("PetRarity",rarityMenu)
 
-	-- Level
 	local levelMenu = {
 		{title=LEVEL},
 		{text=L["Low Level (1-7)"], check=true, group="Level", multiCheck=4, key=1, isChecked=pfm.GetChecked, func=pfm.ToggleChecked},
@@ -93,7 +84,6 @@ rematch.events:Register(rematch.petFilterMenu,"PLAYER_LOGIN",function(self)
 	}
 	rematch.menus:Register("PetLevel",levelMenu)
 
-	-- Breed
 	if rematch.breedInfo:GetBreedSource() then
 		local breedMenu = { {title=L["Breed"]} }
 		for i=3,12 do
@@ -105,7 +95,6 @@ rematch.events:Register(rematch.petFilterMenu,"PLAYER_LOGIN",function(self)
 		rematch.menus:Register("PetBreed",breedMenu)
 	end
 
-	-- Pet Marker
 	local markerMenu = { {title=L["Pet Tags"]} }
 	for i=8,1,-1 do
 		tinsert(markerMenu,{text=pfm.GetMarkerName, icon="Interface\\TargetingFrame\\UI-RaidTargetingIcons", iconCoords=pfm.GetIconCoords, check=true, group="Marker", multiCheck=9, key=i, isChecked=pfm.GetChecked, editButton=true, editFunc=pfm.RenameMarker, func=pfm.ToggleChecked})
@@ -115,7 +104,6 @@ rematch.events:Register(rematch.petFilterMenu,"PLAYER_LOGIN",function(self)
 	tinsert(markerMenu,{text=RESET, group="Marker", stay=true, func=pfm.ResetGroup})
 	rematch.menus:Register("PetMarker",markerMenu)
 
-	-- Other
 	local otherMenu = {
 		{title=OTHER},
 		{text=L["Leveling"], radio=true, group="Other", radioGroup="Leveling", key="Leveling", isChecked=pfm.GetRadioChecked, func=pfm.ToggleRadio},
@@ -198,10 +186,9 @@ rematch.events:Register(rematch.petFilterMenu,"PLAYER_LOGIN",function(self)
 
 	rematch.menus:Register("ScriptFilters",{})
 	rematch.menus:UpdateScriptFilters()
-	-- dialogs for script filters are defined in /dialogs/scriptFilter.lua
 
 	rematch.menus:Register("FavoriteFilters",{})
-	rematch.menus:UpdateFavoriteFilters() -- this populates the FavoriteFilters menu (menu can change as filters add/remove)
+	rematch.menus:UpdateFavoriteFilters() 
 
 	rematch.dialog:Register("FavoriteFilterDialog",{
 		title = L["Save Favorite Filter"],
@@ -210,7 +197,7 @@ rematch.events:Register(rematch.petFilterMenu,"PLAYER_LOGIN",function(self)
         prompt = L["Save this Favorite Filter?"],
         layout = {"Text","EditBox"},
 		refreshFunc = function(self,info,subject,firstRun)
-			if subject then -- if editing a filter
+			if subject then 
 				self.Text:SetText(format(L["Filters: %s%s\124r\n\nEnter a new name for this Favorite Filter:"],C.HEX_WHITE,rematch.filters:GetFilterList(settings.FavoriteFilters[subject][2])))
 				self.EditBox:SetText(settings.FavoriteFilters[subject][1],true)
 				rematch.dialog.AcceptButton:Enable()
@@ -226,16 +213,16 @@ rematch.events:Register(rematch.petFilterMenu,"PLAYER_LOGIN",function(self)
 			rematch.dialog.AcceptButton:SetEnabled(text and text:len()>0)
 		end,
 		acceptFunc = function(self,info,subject)
-			if subject then -- if we're editing the name of an existing favorite filter
+			if subject then 
 				settings.FavoriteFilters[subject][1] = self.EditBox:GetText():trim()
-			else -- this is a new favorite filter being saved
+			else 
 				local filters = CopyTable(settings.Filters)
 				if not next(filters.Search) then
-					filters.RawSearchText=nil -- special case, nil out the raw search term if search empty
+					filters.RawSearchText=nil 
 				end
 				tinsert(settings.FavoriteFilters,{self.EditBox:GetText():trim(),filters})
 			end
-			rematch.menus:UpdateFavoriteFilters() -- update the favorite filter menu to add new one
+			rematch.menus:UpdateFavoriteFilters() 
 		end,
 	})
 
@@ -304,37 +291,31 @@ rematch.events:Register(rematch.petFilterMenu,"PLAYER_LOGIN",function(self)
 
 end)
 
--- returns value of info.group/info.key
 function pfm:GetChecked()
     return rematch.filters:Get(self.group,self.key)
 end
--- for variables where false should be checked (collected/not collected)
 function pfm:GetNotChecked()
     return not rematch.filters:Get(self.group,self.key)
 end
--- returns whether radio is checked (specifically, if settings.Filters[group][radioGroup]==key)
 function pfm:GetRadioChecked()
 	return rematch.filters:Get(self.group,self.radioGroup)==self.key
 end
--- returns whether radio is default (this radioGroup value is nil and not a key)
 function pfm:GetRadioDefaultChecked()
 	return not rematch.filters:Get(self.group,self.radioGroup)
 end
--- toggles the value of a check
 function pfm:ToggleChecked()
 	local start = self.multiCheckStart or 1
-	if self.multiCheck and IsShiftKeyDown() then -- on multiCheck, check all but current if Shift down
+	if self.multiCheck and IsShiftKeyDown() then 
 		for i=start,start+self.multiCheck-1 do
 			rematch.filters:Set(self.group,i,i~=self.key)
 		end
-	elseif self.multiCheck and IsAltKeyDown() then -- on multiCheck, uncheck all but current if Alt down
+	elseif self.multiCheck and IsAltKeyDown() then 
 		for i=start,start+self.multiCheck-1 do
 			rematch.filters:Set(self.group,i,i==self.key)
 		end
-	else -- for all other cases, toggle the current check
+	else 
 		rematch.filters:Set(self.group,self.key,not rematch.filters:Get(self.group,self.key))
 	end
-	-- if this is a multicheck menu and all are checked, then clear all checks
 	if self.multiCheck then
 		local somethingUnchecked = false
 		for i=start,start+self.multiCheck-1 do
@@ -342,14 +323,12 @@ function pfm:ToggleChecked()
 				somethingUnchecked = true
 			end
 		end
-		-- if everything is checked then clear all checks
 		if not somethingUnchecked then
 			rematch.filters:Clear(self.group)
 		end
 	end
 	rematch.petsPanel:Update()
 end
--- either clears radio value or sets it to current key
 function pfm:ToggleRadio()
 	if pfm.GetRadioChecked(self) or (self.radioGroup=="Sort" and self.key=="Name") then
 		rematch.filters:Set(self.group,self.radioGroup,nil)
@@ -358,7 +337,6 @@ function pfm:ToggleRadio()
 	end
 	rematch.petsPanel:Update()
 end
--- gets an icon for the given group and key
 function pfm:GetIcon()
 	if self.group=="Types" or self.group=="Strong" or self.group=="Tough" then
 		return "Interface\\Icons\\Pet_Type_"..PET_TYPE_SUFFIX[self.key]
@@ -366,68 +344,53 @@ function pfm:GetIcon()
 		return "Interface\\AddOns\\Rematch\\textures\\sources"
 	end
 end
--- returns texcoords for an icon
 function pfm:GetIconCoords()
 	if (self.group=="Sources" or self.group=="Marker") and C.COORDS_4X4[self.key] then
 		return C.COORDS_4X4[self.key]
 	end
 end
--- resets all filter groups
 function pfm:ResetAll()
 	rematch.sort:ClearStickiedPetIDs()
 	rematch.filters:ClearAll()
 	rematch.petsPanel:Update()
 end
--- resets the group of the current subMenu
 function pfm:ResetGroup()
 	rematch.filters:Clear(self.group)
 	rematch.petsPanel:Update()
 end
--- returns true if the HideMenuHelp option is enabled
 function pfm:HideMenuHelp()
 	return settings.HideMenuHelp
 end
--- returns true if the filterGroup is currently used
 function pfm:GroupUsed()
 	return not rematch.filters:IsClear(self.group)
 end
--- returns colored text for rarity number
 function pfm:GetRarityText()
 	return rematch.utils:GetRarityColor(self.key-1).hex.._G["BATTLE_PET_BREED_QUALITY"..self.key]
 end
--- returns true if the user doesn't have a supported breed addon enabled
 function pfm:NoBreedAddon()
 	return not rematch.breedInfo:GetBreedSource()
 end
--- returns the name of the breed
 function pfm:GetBreedName()
 	return rematch.breedInfo:GetBreedNameByID(self.key,true)
 end
--- returns the color-coded name for a pet marker
 function pfm:GetMarkerName()
 	return rematch.utils:GetFormattedMarkerName(self.key)
 end
--- returns true if the option 'Hide Non-Battle Pets' is checked
 function pfm:NonBattlePetsHidden()
 	return settings.HideNonBattlePets
 end
--- for sort radio buttons, it should return true if default is nil
 function pfm:GetSortRadio()
 	return rematch.filters:GetSort(self.sortLevel)==self.key
 end
--- for sort radio buttons, setting the default should make it nil (and all subsorts should be adjusted so there's no repeats)
 function pfm:SetSortRadio()
 	rematch.filters:SetSort(self.sortLevel,self.key)
 	rematch.petsPanel:Update()
 end
--- for sort radio buttons, hide sorts that are already defined for a parent sort
 function pfm:HideSortRadio()
 	return not rematch.filters:IsSortKeyAvailable(self.sortLevel,self.key)
 end
 
---[[ Script Filters ]]
 
--- from settings.ScriptFilters, populate the Script filter menu
 function rematch.menus:UpdateScriptFilters()
 	local menu = rematch.menus:GetDefinition("ScriptFilters")
 	wipe(menu)
@@ -445,12 +408,10 @@ function rematch.menus:UpdateScriptFilters()
 	rematch.menus:Register("ScriptFilters",menu)
 end
 
--- returns true if self.index into settings.ScriptFilters is the currently-loaded script
 function pfm:IsCurrentScript()
 	return self.index and settings.ScriptFilters[self.index] and settings.ScriptFilters[self.index][2]==rematch.filters:Get("Script","Code")
 end
 
--- runs the saved script filter at self.index
 function pfm:LoadSavedScriptFilter()
 	local code = settings.ScriptFilters[self.index] and settings.ScriptFilters[self.index][2]
 	if code then
@@ -463,12 +424,10 @@ function pfm:LoadSavedScriptFilter()
 	end
 end
 
--- if self.index is nil, it's a new script filter; otherwise it's an existing one at index settings.ScriptFilters
 function pfm:EditScriptFilter()
 	rematch.dialog:ShowDialog("ScriptFilterDialog",self.index)
 end
 
--- only return a title if the script filter has a comment on the first line
 function pfm:SavedScriptFilterTooltipTitle()
 	local code = settings.ScriptFilters[self.index][2]
 	if code and code:match("^%-%-") then
@@ -476,7 +435,6 @@ function pfm:SavedScriptFilterTooltipTitle()
 	end
 end
 
--- only return a tooltip body if the script filter has a comment on the first line
 function pfm:SavedScriptFilterTooltipBody()
 	local code = settings.ScriptFilters[self.index][2]
 	if code and code:match("^%-%-") then
@@ -488,9 +446,7 @@ function pfm:DeleteScriptFilter()
 	rematch.dialog:ShowDialog("DeleteScriptFilterDialog",self.index)
 end
 
---[[ Favorite Filters ]]
 
--- from settings.FavoriteFilters, populate the Favorite Filters menu
 function rematch.menus:UpdateFavoriteFilters()
 	local menu = rematch.menus:GetDefinition("FavoriteFilters")
 	wipe(menu)
@@ -505,7 +461,6 @@ function rematch.menus:UpdateFavoriteFilters()
 	rematch.menus:Register("FavoriteFilters",menu)
 end
 
--- if self.index is nil, it's a new favorite filter; otherwise it's an existing one at index settings.FavoriteFilters
 function pfm:SaveFavoriteFilter()
 	rematch.dialog:ShowDialog("FavoriteFilterDialog",self.index)
 end
@@ -532,14 +487,11 @@ function pfm:DeleteFavoriteFilter()
 	rematch.dialog:ShowDialog("DeleteFavoriteFilterDialog",self.index)
 end
 
---[[ Export Pets ]]
 
--- returns the currently filtered pets as an ordered table where each element is a line of text
 function pfm:GetPetExportData()
 	local results = {}
-	local list = rematch.filters:RunFilters() -- get list of petIDs
+	local list = rematch.filters:RunFilters() 
 	if settings.ExportSimplePetList then
-		-- for a simple list, only listing (in alphabetical order) pets by their species name with a count if more than one
 		local speciesCount = {}
 		local total,unique = 0,0
 		for _,petID in ipairs(list) do
@@ -558,7 +510,7 @@ function pfm:GetPetExportData()
 		table.sort(results)
 		tinsert(results,format(L["Total Pets: %d"],total))
 		tinsert(results,format(L["Distinct Pets: %d"],unique))
-	else -- for detailed list, generate a csv of pet details
+	else 
 		local header = L["Species Name,Custom Name,Type,Collected,Favorite,Level,Rarity"]
 		if rematch.breedInfo:GetBreedSource() then
 			header = header..L[",Breed"]
@@ -570,11 +522,9 @@ function pfm:GetPetExportData()
 			local line = speciesName..","..(petInfo.customName or "")..","..(petInfo.petTypeName or "")..","..
 					(petInfo.isOwned and "Y" or "N")..","..(petInfo.isFavorite and "Y" or "N")..","..(petInfo.level or "")..","..
 					(petInfo.rarity and _G["BATTLE_PET_BREED_QUALITY"..(min(6,petInfo.rarity))] or "")
-			-- if a breed addon enabled, add breed to end (P/P letter breed, not icon breed)
-			-- with special handling for PetTracker. another reason not to use icons as breeds: you can't put icons in a csv!
 			if rematch.breedInfo:GetBreedSource() then
 				local breedName = petInfo.breedName and rematch.breedInfo:GetBreedNameByID(petInfo.breedID,nil,true)
-				if not breedName then -- a new breed for pettracker won't have a lettered value here, determine if new or breed n/a
+				if not breedName then 
 					if petInfo.isOwned and petInfo.canBattle then
 						breedName = "NEW"
 					else

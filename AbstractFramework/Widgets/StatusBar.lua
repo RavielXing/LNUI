@@ -1,16 +1,8 @@
----@class AbstractFramework
 local AF = select(2, ...)
 
 local CreateColor = CreateColor
 local UnpackColor = AF.UnpackColor
 
----------------------------------------------------------------------
--- status bar countdown
----------------------------------------------------------------------
----@param bar table
----@param totalTime number
----@param timeRemaining number|nil if nil then countdown will be used
----@param onFinish? fun(self:AF_BlizzardStatusBar|AF_SimpleStatusBar)
 function AF.StartStatusBarCountdown(bar, totalTime, timeRemaining, onFinish)
     bar._countdownTime = timeRemaining or totalTime
 
@@ -33,10 +25,6 @@ function AF.StopStatusBarCountdown(bar)
     bar:SetScript("OnUpdate", nil)
 end
 
----------------------------------------------------------------------
--- blizzard
----------------------------------------------------------------------
----@class AF_BlizzardStatusBar:AF_SmoothStatusBar,Frame
 local AF_BlizzardStatusBarMixin = {}
 
 function AF_BlizzardStatusBarMixin:SetBarValue(v)
@@ -59,14 +47,6 @@ function AF_BlizzardStatusBarMixin:UpdatePixels()
     end
 end
 
----@param minValue number|nil default is 0
----@param maxValue number|nil default is 100
----@param width number|nil
----@param height number|nil
----@param color string|nil default is addon accent color
----@param borderColor string|nil default is border color
----@param progressTextType string|nil "percentage" or "current_value" or "current_max".
----@return AF_BlizzardStatusBar bar
 function AF.CreateBlizzardStatusBar(parent, minValue, maxValue, width, height, color, borderColor, progressTextType)
     color = color or AF.GetAddonAccentColorName()
     borderColor = borderColor or "border"
@@ -81,7 +61,7 @@ function AF.CreateBlizzardStatusBar(parent, minValue, maxValue, width, height, c
     bar._SetMinMaxValues = bar.SetMinMaxValues
 
     Mixin(bar, AF_BaseWidgetMixin)
-    Mixin(bar, AF_SmoothStatusBarMixin) -- SetSmoothedValue/ResetSmoothedValue/SetMinMaxSmoothedValue
+    Mixin(bar, AF_SmoothStatusBarMixin) 
     Mixin(bar, AF_BlizzardStatusBarMixin)
 
     bar:SetStatusBarTexture(AF.GetPlainTexture())
@@ -119,17 +99,8 @@ function AF.CreateBlizzardStatusBar(parent, minValue, maxValue, width, height, c
     return bar
 end
 
----------------------------------------------------------------------
--- AF_BaseStatusBar
----------------------------------------------------------------------
----@class AF_BaseStatusBar
 AF_BaseStatusBarMixin = {}
 
----@param fillTexture string
----@param unfillTexture string|nil if nil then use fillTexture
----@param wrapModeHorizontal string|nil
----@param wrapModeVertical string|nil
----@param filterMode string|nil
 function AF_BaseStatusBarMixin:SetTexture(fillTexture, unfillTexture, wrapModeHorizontal, wrapModeVertical, filterMode)
     self.fill:SetTexture(fillTexture, wrapModeHorizontal, wrapModeVertical, filterMode)
     self.unfill:SetTexture(unfillTexture or fillTexture, wrapModeHorizontal, wrapModeVertical, filterMode)
@@ -145,8 +116,6 @@ function AF_BaseStatusBarMixin:SetFillColor(r, g, b, a)
     self.fill:SetVertexColor(r, g, b, a)
 end
 
----@param orientation Orientation|nil
----@param ... number|table (r1, g1, b1, a1, r2, g2, b2, a2) or {startColorTable, endColorTable}
 function AF_BaseStatusBarMixin:SetGradientFillColor(orientation, ...)
     if select("#", ...) == 2 then
         local startColor, endColor = ...
@@ -161,8 +130,6 @@ function AF_BaseStatusBarMixin:SetUnfillColor(r, g, b, a)
     self.unfill:SetVertexColor(r, g, b, a)
 end
 
-----@param orientation Orientation|nil
----@param ... number|table (r1, g1, b1, a1, r2, g2, b2, a2) or {startColorTable, endColorTable}
 function AF_BaseStatusBarMixin:SetGradientUnfillColor(orientation, ...)
     if select("#", ...) == 2 then
         local startColor, endColor = ...
@@ -173,20 +140,7 @@ function AF_BaseStatusBarMixin:SetGradientUnfillColor(orientation, ...)
     end
 end
 
--- function AF_BaseStatusBarMixin:SetGradient(gradientType)
---     if gradientType == "disabled" then
---         self.fill.gradientMask:Hide()
---         self.unfill.gradientMask:Hide()
---     else
---         self.fill.gradientMask:Show()
---         self.unfill.gradientMask:Show()
 
---         if gradientType == "horizontal" then
---             self.fill.gradientMask:SetTexture(AF.GetTexture("Gradient_Linear_Left"), "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE", "NEAREST")
---             self.unfill.gradientMask:SetTexture(AF.GetTexture("Gradient_Linear_Left"), "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE", "NEAREST")
---         end
---     end
--- end
 
 function AF_BaseStatusBarMixin:SetBackgroundColor(r, g, b, a)
     self:SetBackdropColor(r, g, b, a)
@@ -206,7 +160,6 @@ function AF_BaseStatusBarMixin:EnableBorder(enabled)
     end
 end
 
----@param orientation "left_to_right"|"right_to_left"|"bottom_to_top"|"top_to_bottom"
 function AF_BaseStatusBarMixin:SetOrientation(orientation)
     local innerBar = self.innerBar
     local fillMask = self.fill.mask
@@ -248,7 +201,6 @@ function AF_BaseStatusBarMixin:SetTextureQuarterRotations(quarterRotations)
     local rotations = (quarterRotations or 0) % 4
     local angle = (-PI / 2) * rotations
 
-    -- REVIEW:
     self.fill:SetRotation(angle)
     self.unfill:SetRotation(angle)
 end
@@ -276,9 +228,6 @@ function AF_BaseStatusBarMixin:DefaultUpdatePixels()
     AF.RePoint(self.innerBar)
 end
 
----------------------------------------------------------------------
--- simple
----------------------------------------------------------------------
 local ClampedPercentageBetween = AF.ClampedPercentageBetween
 local ApproxEqual = AF.ApproxEqual
 
@@ -312,10 +261,8 @@ local function UpdateValue_Vertical(self)
     end
 end
 
----@class AF_SimpleStatusBar:AF_BaseStatusBar,AF_SmoothStatusBar,Frame
 local AF_SimpleStatusBarMixin = {}
 
----@param orientation "left_to_right"|"right_to_left"|"bottom_to_top"|"top_to_bottom"
 function AF_SimpleStatusBarMixin:SetOrientation(orientation)
     self.fill.mask:ClearAllPoints()
     self.unfill.mask:ClearAllPoints()
@@ -349,7 +296,6 @@ function AF_SimpleStatusBarMixin:SetOrientation(orientation)
     self:UpdateValue()
 end
 
--- smooth
 function AF_SimpleStatusBarMixin:SetSmoothing(smoothing)
     self:ResetSmoothedValue()
     if smoothing then
@@ -361,7 +307,6 @@ function AF_SimpleStatusBarMixin:SetSmoothing(smoothing)
     end
 end
 
--- get
 function AF_SimpleStatusBarMixin:GetMinMaxValues()
     return self.min, self.max
 end
@@ -374,7 +319,6 @@ function AF_SimpleStatusBarMixin:GetRemainingValue()
     return self.max - self.value
 end
 
--- set
 function AF_SimpleStatusBarMixin:SetMinMaxValues(min, max)
     self.min = min
     self.max = max
@@ -386,19 +330,16 @@ function AF_SimpleStatusBarMixin:SetValue(value)
     self:UpdateValue()
 end
 
--- dim
 function AF_SimpleStatusBarMixin:Dim(enabled)
     self.mod:SetShown(enabled)
 end
 
----@return AF_SimpleStatusBar bar
 function AF.CreateSimpleStatusBar(parent, name, noBackdrop)
     local frame = CreateFrame("Frame", name, parent)
     Mixin(frame, AF_BaseWidgetMixin)
     Mixin(frame, AF_BaseStatusBarMixin)
     Mixin(frame, AF_SimpleStatusBarMixin)
 
-    -- smooth
     Mixin(frame, AF_SmoothStatusBarMixin)
     frame:SetSmoothing(false)
 
@@ -409,17 +350,14 @@ function AF.CreateSimpleStatusBar(parent, name, noBackdrop)
         AF.ApplyDefaultBackdropWithColors(frame)
     end
 
-    -- default value
     frame.min = 0
     frame.max = 0
     frame.value = 0
 
-    -- innerBar
     local innerBar = CreateFrame("Frame", nil, frame)
     frame.innerBar = innerBar
     AF.SetFrameLevel(innerBar, 0)
 
-    -- fill texture
     local fill = frame:CreateTexture(nil, "BORDER", nil, -1)
     frame.fill = fill
     fill:SetAllPoints(innerBar)
@@ -428,11 +366,7 @@ function AF.CreateSimpleStatusBar(parent, name, noBackdrop)
     fill.mask:SetTexture(AF.GetPlainTexture(), "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE", "NEAREST")
     fill:AddMaskTexture(fill.mask)
 
-    -- already done in PixelUtil
-    -- fill:SetTexelSnappingBias(0)
-    -- fill:SetSnapToPixelGrid(false)
 
-    -- unfill texture
     local unfill = frame:CreateTexture(nil, "BORDER", nil, -1)
     frame.unfill = unfill
     unfill:SetAllPoints(innerBar)
@@ -441,7 +375,6 @@ function AF.CreateSimpleStatusBar(parent, name, noBackdrop)
     unfill.mask:SetTexture(AF.GetPlainTexture(), "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE", "NEAREST")
     unfill:AddMaskTexture(unfill.mask)
 
-    -- dim
     local mod = frame:CreateTexture(nil, "ARTWORK", nil, 1)
     frame.mod = mod
     mod:SetAllPoints(fill.mask)
@@ -449,11 +382,9 @@ function AF.CreateSimpleStatusBar(parent, name, noBackdrop)
     mod:SetBlendMode("MOD")
     mod:Hide()
 
-    -- setup border and orientation
     frame:EnableBorder(not noBackdrop)
     frame:SetOrientation("left_to_right")
 
-    -- pixel perfect
     AF.AddToPixelUpdater_Auto(frame, frame.DefaultUpdatePixels)
 
     return frame

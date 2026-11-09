@@ -1,9 +1,5 @@
--- ----------------------------------------------------------------------------
--- AddOn Namespace
--- ----------------------------------------------------------------------------
-local AddOnFolderName = ... ---@type string
+local AddOnFolderName = ... 
 
----@type Localizations?
 local L = LibStub("AceLocale-3.0"):NewLocale(AddOnFolderName, "enUS", true, true)
 
 if not L then

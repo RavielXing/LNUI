@@ -25,10 +25,6 @@ local addonVersion = 71
 
 local options = module.options
 
---[[
-todo:
-second activation
-]]
 
 module.db.timers = {}
 module.db.reminders = {}
@@ -69,7 +65,6 @@ local profilesSorted = {1,2,3,4,5,6,7,8,9}
 local CURRENT_DATA = {}
 local CURRENT_DATA_SHARED = {}
 
---upvals
 local tCOMBAT_LOG_EVENT_UNFILTERED, tUNIT_HEALTH, tUNIT_POWER_FREQUENT, tUNIT_ABSORB_AMOUNT_CHANGED, tUNIT_AURA, tUNIT_TARGET, tUNIT_SPELLCAST_SUCCEEDED, tUNIT_CAST
 
 local REM = {
@@ -600,9 +595,6 @@ end
 
 ELib:FixPreloadFont(frame,function() 
 	if VMRT then
-		--frame.text:SetFont(GameFontWhite:GetFont(),11, "")
-		--frame.textBig:SetFont(GameFontWhite:GetFont(),11, "")
-		--frame.textSmall:SetFont(GameFontWhite:GetFont(),11, "")
 		module:UpdateVisual(true)
 		return true
 	end
@@ -877,7 +869,6 @@ local function GSUB_ExRTNote(patt)
 		for i=1,#lines do
 			if lines[i]:find(patt) then
 				return lines[i]
-				--return lines[i]:gsub("[{}]",""), nil
 			end
 		end
 	end
@@ -1433,7 +1424,6 @@ do
 			end
 			return rest
 		elseif mword:find("^specIcon") or mword:find("^classColor") then
-			--nothing, save for GSUB_ModNextWord
 			return
 		end
 		return GSUB_TriggerExtra(mword,word,num,rest) or "%"..mword..rest
@@ -1607,10 +1597,8 @@ do
 	}
 
 	local function replace_nocloser(mword,word,num,fullArg,arg)
-		--if module.db.debug then print('replace_nocloser','mword',mword,'word',word,'num',num,'fullArg',fullArg,'arg',arg) end
 		local handler = handlers_nocloser[word]
 		if handler then
-			--print('nc',word,arg)
 			replace_counter = true
 			return handler(arg) or ""
 		elseif handlers_nocloser_withname[word] then
@@ -1618,24 +1606,20 @@ do
 			return handlers_nocloser_withname[word](mword,arg) or ""
 		elseif word == "rt" then
 			replace_counter = true
-			--print('nc',word,arg)
 			if replace_forchat then
 				return "___M"..num.."___"
 			end
 			return GSUB_Mark(num) or ""
 		elseif gsub_trigger_params_now and (gsub_trigger_params_now[word] or gsub_trigger_params_now[mword] or listOfExtraTriggerWords[word] or listOfExtraTriggerWords[mword]) then
 			replace_counter = true
-			--print('nc',word,arg)
 			return GSUB_TriggerExtra(mword,word,num,fullArg) or ""
 		end 
 	end
 
 	local function replace_closer(word,arg,data)
-		--if module.db.debug then print('replace_closer',word,'arg',arg,'data',data) end
 		local handler = handlers_closer[word]
 		if handler then
 			replace_counter = true
-			--print('c',word,arg,data)
 			return handler(arg,data) or ""
 		end 
 	end
@@ -1659,7 +1643,6 @@ do
 
 		msg = msg:gsub("%%(([A-Za-z]+)(%d*))([^%% ,{}]*)",GSUB_Trigger)
 
-		--print('lets go')
 		local subcount = 0
 		while true do
 			replace_counter = false
@@ -1667,8 +1650,6 @@ do
 				print('Iteration',subcount,"|cffaaaaaa"..msg.."|r")
 			end
 			subcount = subcount + 1
-			--print('sc',subcount,msg)
-			--if module.db.debug then	print('FormatMsg',msg) end
 			msg = msg:gsub("{(([A-Za-z]+)(%d*))(:?([^{}]*))}",replace_nocloser)
 				:gsub("{([^:{}]+):?([^{}]*)}([^{}]-){/%1}",replace_closer)
 			if not replace_counter then
@@ -1900,7 +1881,7 @@ module.datas = {
 		{9,"BigWigs",[[Interface\AddOns\BigWigs\Media\Icons\core-enabled.tga]],64,64},
 		{0,L.ReminderCustom},
 	},
-	glowImagesData = {},	--create later via func from <glowImages>
+	glowImagesData = {},	
 	vcountdowns = {
 		{nil,"-"},
 		{1,"English: Amy","Interface\\AddOns\\"..GlobalAddonName.."\\Media\\Sounds\\Amy\\"},
@@ -1929,7 +1910,7 @@ module.datas = {
 		{24,"繁體中文:預設值 (女性)","Interface\\AddOns\\"..GlobalAddonName.."\\Media\\Sounds\\Heroes\\zhTW\\female\\"},
 		{25,"繁體中文:預設值 (男性)","Interface\\AddOns\\"..GlobalAddonName.."\\Media\\Sounds\\Heroes\\zhTW\\male\\"},
 	},
-	vcdsounds = {},	--create later via func from <vcountdowns>
+	vcdsounds = {},	
 }
 
 for _,v in pairs(module.datas.vcountdowns) do
@@ -2521,13 +2502,12 @@ function module:GetUnitRole(unit)
 		local _,class = UnitClass(unit)
 		return role, (class == "PALADIN" or class == "MONK") and "MHEALER" or "RHEALER"
 	elseif role ~= "DAMAGER" then
-		--TANK, NONE
 		return role
 	else
 		local _,class = UnitClass(unit)
 		local isMelee = (class == "WARRIOR" or class == "PALADIN" or class == "ROGUE" or class == "DEATHKNIGHT" or class == "MONK" or class == "DEMONHUNTER")
 		if class == "DRUID" then
-			isMelee = not (UnitPowerType(unit) == 8)	--astral power
+			isMelee = not (UnitPowerType(unit) == 8)	
 		elseif class == "SHAMAN" then
 			isMelee = not ((ExRT.A.Inspect and UnitName(unit) and ExRT.A.Inspect.db.inspectDB[UnitName(unit)] and ExRT.A.Inspect.db.inspectDB[UnitName(unit)].spec) == 262)
 		elseif class == "HUNTER" then
@@ -2541,7 +2521,6 @@ function module:GetUnitRole(unit)
 	end
 end
 
--- enh shaman can't be checked, always ranged
 function module:CmpUnitRole(unit,roleIndex)
 	if not UnitGUID(unit) then return end
 	local mainRole, subRole = module:GetUnitRole(unit)
@@ -2556,7 +2535,7 @@ function module:CmpUnitRole(unit,roleIndex)
 		return true
 	end
 
-	if roleIndex == 6 and main ~= "TANK" then	--not tank role, hardcoded
+	if roleIndex == 6 and main ~= "TANK" then	
 		return true
 	end
 end
@@ -2924,7 +2903,6 @@ function options:Load()
 		end
 	end
 
-	--phaseNum here for timeline phase, not actual phase
 	function options.timeLine:GetPhaseTotalCount(phaseNum)
 		local timeLineData = self.timeLineData
 		local c = {[1]=1}
@@ -2948,7 +2926,6 @@ function options:Load()
 		for i=1,#timeLineData.p do
 			local phase_time = self:GetTimeAdjust(timeLineData.p[i])
 			if time > phase_time then
-				--do this for wrong ordered phases
 				if not res_time or res_time < phase_time then
 					res = i
 					res_time = phase_time	
@@ -3249,7 +3226,6 @@ function options:Load()
 
 		return data_list, data_uncategorized
 	end
-	--GMRT.A.Reminder2.options.assign:GetRemindersList()
 	function options.timeLine:ExportToString()
 		local data_list = self:GetRemindersList()
 
@@ -3405,7 +3381,6 @@ function options:Load()
 		options.timeLine.CUSTOM_TIMELINE = nil
 		options.timeLine.CUSTOM_TIMELINE_CMP = nil
 		VMRT.Reminder2.TLBoss = nil
-		--options.timeLine.FILTER_SPELL = nil
 
 
 		options.timeLineBoss:SetText(arg2)
@@ -3611,7 +3586,6 @@ function options:Load()
 					ELib:DropDownClose()
 	
 					local str = options:GetHistoryString()
-					--local str = options:GetHistoryTimelineString()
 	
 					local compressed
 					if #str < 1000000 then
@@ -3659,7 +3633,7 @@ function options:Load()
 				}
 				for diffID,diffData in pairs(VMRT.Reminder2.TLHistory) do
 					for bossID,bossData in pairs(diffData) do
-						if type(bossID) == "number" then	--unk error fix
+						if type(bossID) == "number" then	
 							local toadd
 		
 							local zone, bossNum
@@ -3963,7 +3937,7 @@ function options:Load()
 
 
 		if self.mainframe.frame.bigBossButtons:IsShown() then
-			local list = self.List[3]	--most recent tier
+			local list = self.List[3]	
 			if list.zonemd then
 				self.mainframe.frame.bigBossButtons:Reset()
 				for i=2,#list.zonemd do
@@ -3992,46 +3966,6 @@ function options:Load()
 						bossFight.p[j] = bossFight[spell][j] + diff
 					end
 				end
-				--[[
-				if bossFight.p and bossFight.p.n then
-					for j=1,#bossFight.p.n do
-						if bossFight.p.n[j] < 0 and bossFight.p.n[j] > -10000 then
-							if newList[ -bossFight.p.n[j] ] then
-								print('double for',-bossFight.p.n[j])
-							end
-							local fight_start, fight_end = bossFight.p[j], bossFight.p[j+1]
-							local new = {d={8,fight_end - fight_start}}
-							newList[ -bossFight.p.n[j] ] = new
-
-							for k,v in pairs(bossFight) do
-								if type(k)=="number" then
-									new[k] = {}
-									for l=1,#v do
-										local time = (type(v[l]) == "table" and v[l][1] or v[l])
-										if time >= fight_start and time <= fight_end then
-											if type(v[l]) == "table" then
-												local n = table_copy2(v[l])
-												new[k][#new[k]+1] = n
-												n[1] = n[1] - fight_start
-											else
-												new[k][#new[k]+1] = v[l] - fight_start
-											end
-										end
-									end
-									for k2,v2 in pairs(v) do
-										if type(k2)~="number" then
-											new[k][k2] = v
-										end
-									end
-									if #new[k] == 0 then
-										new[k] = nil
-									end
-								end
-							end
-						end
-					end
-				end
-				]]
 			end
 		end
 	end
@@ -4122,7 +4056,6 @@ function options:Load()
 				
 						local toadd = true
 
-						--manual fixes
 						if cleu == "SCS:450483:1" then cleu = nil p = "1.5"
 						elseif cleu == "SAA:447207:1" then cleu = nil p = "2"
 
@@ -4602,8 +4535,6 @@ function options:Load()
 	options.timeLine.frame.bg = options.timeLine.frame.C:CreateTexture(nil,"BACKGROUND",nil,-8)
 	options.timeLine.frame.bg:SetColorTexture(23/255, 31/255, 33/255, 1)
 	options.timeLine.frame.bg:SetPoint("TOPLEFT",0,0)
-	--options.timeLine.frame.bg:SetPoint("BOTTOMRIGHT",options.timeLine.frame.cursorH,"TOPRIGHT",0,0)
-	--options.timeLine.frame.bg:SetPoint("BOTTOMRIGHT",0,0)
 	options.timeLine.frame.bg:SetPoint("BOTTOM",0,0)
 	options.timeLine.frame.bg:SetPoint("RIGHT",options,0,0)
 
@@ -6033,7 +5964,6 @@ function options:Load()
 	end
 
 	function options.timeLine:OpenQuickSetupFrame(x, y, button, data2)
-		--x - time, y - lineNum
 
 		local line = self.frame.lines[y]
 		local spell_time, spell_counter, spell_id
@@ -6043,7 +5973,6 @@ function options:Load()
 		end
 
 		local phase, x_phase, phaseCount, phaseNum = self:GetPhaseFromTime(x)
-		--phaseNum is here for data array, actual num is +1
 		if phase == 0 then
 			phase, x_phase, phaseCount = nil
 		end
@@ -6115,7 +6044,6 @@ function options:Load()
 		local t=floor(x*10)/10
 		data.triggers[1].delayTime = format("%d:%02d.%d",t/60,t%60,(t*10)%10)
 
-		--ignore any updates
 		if data2 then
 			data = ExRT.F.table_copy2(data2)
 		end
@@ -6137,7 +6065,6 @@ function options:Load()
 		y = ceil(y / self.TL_LINESIZE)
 
 		local phase, x_phase, phaseCount, phaseNum = self:GetPhaseFromTime(x)
-		--phaseNum is here for data array, actual num is +1
 		if phase == 0 then
 			phase, x_phase, phaseCount = nil
 		end
@@ -6457,7 +6384,7 @@ function options:Load()
 					self.frame.lines[line_c] = line
 					line:SetPoint("TOPLEFT",0,-self.TL_LINESIZE*(line_c-1))
 					line:SetSize(1000,self.TL_LINESIZE)
-					if line.SetPropagateMouseClicks then	--not working on classic client rn
+					if line.SetPropagateMouseClicks then	
 						line:SetScript("OnEnter",self.Util_LineOnEnter)
 						line:SetScript("OnLeave",self.Util_LineOnLeave)
 						line:SetPropagateMouseClicks(true)
@@ -6878,7 +6805,6 @@ function options:Load()
 			end
 			editInList.edit = search or ""
 			ELib.ScrollDropDown:Reload()
-			--this:SetFocus()
 		end
 		tinsert(self.List, 1, editInList)
 	end
@@ -7011,7 +6937,6 @@ function options:Load()
 		str[1] = "["..(options.timeLine.customTimeLineDataFrame.bossID or 0).."]="..str[1]
 		str = table.concat(str)
 
-		--ExRT.F:Export2(str)
 		options.timeLine.historyExportWindow.Edit:SetText(str)
 		options.timeLine.historyExportWindow:Show()
 
@@ -7474,7 +7399,7 @@ function options:Load()
 			if VMRT.ExCD2 and type(VMRT.ExCD2.userDB)=="table" then
 				for i=1,#VMRT.ExCD2.userDB do
 					local data = VMRT.ExCD2.userDB[i]
-					if 	--Prevent any errors for userbased cds
+					if 	
 						type(data[1]) == "number" and
 						type(data[2]) == "string" and
 						(data[4] or data[5] or data[6] or data[7] or data[8]) and
@@ -7567,7 +7492,6 @@ function options:Load()
 		options.assign.ZONE_ID = nil
 		options.assign.CUSTOM_TIMELINE = nil
 		VMRT.Reminder2.TLBoss = nil
-		--options.assign.FILTER_SPELL = nil
 
 		options.assign.var_draggedlastline = nil
 
@@ -7918,7 +7842,6 @@ function options:Load()
 	options.assign.frame.D:SetAllPoints()
 	options.assign.frame.D:SetFrameLevel(8000)
 
-	--options.assign.frame.ScrollBar:Hide()
 	options.assign.frame.headers.ScrollBar:Hide()
 
 	options.assign.frame.lines = {}
@@ -8197,7 +8120,6 @@ function options:Load()
 
 
 	options.assign.Util_LineOnClick = function(self)
-		--options.assign:AddNewReminderToLine(self,nil,true)
 	end
 
 	options.assign.Util_LineOnEnter = function(self)
@@ -8468,9 +8390,7 @@ function options:Load()
 							end
 						end
 						if bline.time < cdStartTime + lengthNow and not bline.isOff then
-							--bottom = bline
 
-							--filledRed[bline] = true
 
 							chargesCdD[k] = cdStartTime + lengthNow
 							chargesAv[k] = (chargesAv[k] or chargesMax) - 1
@@ -8517,14 +8437,6 @@ function options:Load()
 			end
 		end
 
-		--[[
-		for i=1,#linedata do
-			local line = linedata[i]
-			if line.line then
-				line.line:DebugText(i.." filledRed:"..tostring(filledRed[line]).." charges:"..(chargesAv[i] or chargesMax).." cdd:"..(chargesCdD[i] or ""))
-			end
-		end
-		]]
 
 		local c_y = 0
 		for i=1,#yellowCheck,2 do
@@ -8547,14 +8459,11 @@ function options:Load()
 					for l=1,#bline.a do
 						local ba = bline.a[l].frame
 						if ba:IsShown() and ba.data and options.assign:GetSpell(ba.data) == spell then
-							--lengthNow = lengthNow + length
-							--timestamp = ba.timestamp
 						end
 					end
 				end
 				if (bline.time > timestamp - lengthNow) and not bline.isOff then
 					if filledRed[bline] then
-						--isPass = false
 						break
 					end
 					isPass = bline
@@ -8660,8 +8569,6 @@ function options:Load()
 		a.bg = a:CreateTexture(nil,"BACKGROUND")
 		a.bg:SetPoint("TOPLEFT",0,0)
 		a.bg:SetPoint("BOTTOMRIGHT",0,0)
-		--local color = ExRT.F.table_random(RAID_CLASS_COLORS)
-		--a.bg:SetColorTexture(color.r,color.g,color.b)
 
 		a.iconRight = a:CreateTexture(nil,"BACKGROUND",nil,2)
 		a.iconRight:SetPoint("TOPRIGHT",0,0)
@@ -8673,7 +8580,7 @@ function options:Load()
 		a.icon:SetPoint("LEFT",a.bg,0,0)
 		a.icon:SetTexture(134399)
 
-		a.text = ELib:Text(a,"Myname",8):Point("TOPLEFT",a.icon,"TOPRIGHT",2,-2):Point("BOTTOMRIGHT",a,-2,2):Color(0,0,0):Shadow(true)--:Outline(true)
+		a.text = ELib:Text(a,"Myname",8):Point("TOPLEFT",a.icon,"TOPRIGHT",2,-2):Point("BOTTOMRIGHT",a,-2,2):Color(0,0,0):Shadow(true)
 		a.text:SetWordWrap(false)
 
 		a.AddSpace = self.Util_LineAssignAddSpace
@@ -8689,7 +8596,6 @@ function options:Load()
 		a:RegisterForDrag("LeftButton")
 		a:SetScript("OnDragStart", self.Util_AsignOnDragStart)
 		a:SetScript("OnMouseDown", self.Util_AsignOnMouseDown)
-		--a:SetScript("OnDragStop", self.Util_AsignOnDragStop)
 
 		a._SetAlpha = a.SetAlpha
 		a.HoverBorder = options.assign.Util_LineAssignHoverBorder
@@ -8918,7 +8824,6 @@ function options:Load()
 		local time = line_data.time
 
 		local phase, x_phase, phaseCount, phaseNum = self:GetPhaseFromTime(time)
-		--phaseNum is here for data array, actual num is +1
 		if phase == 0 then
 			phase, x_phase, phaseCount = nil
 		end
@@ -9034,7 +8939,6 @@ function options:Load()
 		wipe(self.frame.quick.pframes_data)
 
 		options.assign.frame.quick:Height(10)
-		--options.assign.frame.quick:UpdateView()
 	end
 
 	function options.assign:IsPassQFilter(fliter_table,filterval)
@@ -9687,7 +9591,6 @@ function options:Load()
 			self:PlayerListUpdateFromRoster()
 		end
 	end
-	--options.assign:PlayerListUpdate()
 
  
 	options.assign.frame.quick.filter = CreateFrame("Frame",nil,self.tab.tabs[5])
@@ -10433,7 +10336,6 @@ function options:Load()
 		ExRT.F.dprint("Str len:",#export,"Encoded len:",#encoded)
 
 		if IsShiftKeyDown() and IsControlKeyDown() then
-			--encoded = "EXRTREMD".."2"..export
 		end
 		options.assign.frame.quick.edit.exportWindow.Edit:SetText(encoded)
 		options.assign.frame.quick.edit.exportWindow:Show()
@@ -10528,7 +10430,7 @@ function options:Load()
 					line:SetScript("OnEnter",self.line_onenter)
 					line:SetScript("OnLeave",self.line_onleave)
 
-					if line.SetPropagateMouseClicks then	--not working on classic client rn
+					if line.SetPropagateMouseClicks then	
 						line:SetPropagateMouseClicks(true)
 					end
 				end	
@@ -10566,7 +10468,7 @@ function options:Load()
 						gbutton:SetScript("OnClick",options.assign.frame.quick.edit.gbutton_click)
 						gbutton.g = j
 
-						if gbutton.SetPropagateMouseClicks then	--not working on classic client rn
+						if gbutton.SetPropagateMouseClicks then	
 							gbutton:SetPropagateMouseClicks(true)
 						end
 					end
@@ -10756,8 +10658,7 @@ function options:Load()
 					self.frame.lines[line_c] = line
 					line:SetPoint("TOPLEFT",0,-self.TL_LINESIZE*(line_c-1))
 					line:SetSize(1000,self.TL_LINESIZE)
-					--line:SetScript("OnClick",self.Util_LineOnClick)
-					if line.SetPropagateMouseClicks then	--not working on classic client rn
+					if line.SetPropagateMouseClicks then	
 						line:SetScript("OnEnter",self.Util_LineOnEnter)
 						line:SetScript("OnLeave",self.Util_LineOnLeave)
 						line:SetPropagateMouseClicks(true)
@@ -11124,8 +11025,6 @@ function options:Load()
 					max_in_line = #line.a
 				end
 			else
-				--no lines for out-of-bounds
-				--print('line not found for',time,module:FormatTime(time))
 			end
 		end
 
@@ -11889,7 +11788,6 @@ function options:Load()
 					if journalInstance and EJ_GetInstanceInfo then
 						local name, description, bgImage, buttonImage1, loreImage, buttonImage2, dungeonAreaMapID, link, shouldDisplayDifficulty, mapID = EJ_GetInstanceInfo(journalInstance)
 						if name then
-							--"|A:questlog-questtypeicon-raid:20:20|a"
 							local icon = nil
 							fieldName = (icon or "")..name..(currZoneID == zoneID and " |cff00ff00("..L.ReminderNow..")|r" or "")
 						end
@@ -11990,7 +11888,6 @@ function options:Load()
 				tableToAdd[#tableToAdd+1] = {
 					name = data.name or data.msg and module:FormatMsg(data.msg) or "~"..L.ReminderNoName,
 					uid = uid,
-					--drag = true,
 					data = data,
 					isPersonal = isPersonal,
 				}
@@ -11999,7 +11896,6 @@ function options:Load()
 						tableToAddMulti[j][#tableToAddMulti[j]+1] = {
 							name = data.name or data.msg and module:FormatMsg(data.msg) or "~"..L.ReminderNoName,
 							uid = uid.."M:"..j,
-							--drag = true,
 							data = data,
 							isPersonal = isPersonal,
 						}
@@ -12047,7 +11943,6 @@ function options:Load()
 			}
 		end
 
-		--re add boss to dungeons
 		for i=#Mdata,1,-1 do
 			local bossID = Mdata[i].bossID
 			if bossID then
@@ -12088,27 +11983,18 @@ function options:Load()
 	self.lastUpdate = ELib:Text(self.tab.tabs[1],"",11):Point("LEFT",self.AddButton,"RIGHT",10,0):Color()
 
 	local zoneForRaid = {
-		--[mapID in encountersList] = zoneID,
-		[1735] = 2296,	--castle Nathria
-		[1998] = 2450,	--sod
-		[2047] = 2481,	--sfo
-		[2119] = 2522,	--voti
-		[2166] = 2569,	--a
-		[2232] = 2549,	--adh
-		[2292] = 2657,	--n
-		[2406] = 2769,	--lod
-		[2460] = 2810,	--mo
+		[1735] = 2296,	
+		[1998] = 2450,	
+		[2047] = 2481,	
+		[2119] = 2522,	
+		[2166] = 2569,	
+		[2232] = 2549,	
+		[2292] = 2657,	
+		[2406] = 2769,	
+		[2460] = 2810,	
 	}
 
 	self.SyncButton = ELib:Button(self.tab.tabs[1],L.ReminderSend):Point("TOPLEFT",self.AddButton,"BOTTOMLEFT",0,-5):Size(100,20):OnClick(function(self)
-		--[[
-		self:Disable()
-		self:SetText(L.ReminderSending.."...")
-		ExRT.F.ScheduleTimer(function()
-			self:Enable()
-			self:SetText(L.ReminderSend)
-		end, 1)
-		]]
 		if not VMRT.Reminder2.SyncOption then
 			if encountersList[1] then
 				local bossList = {}
@@ -12304,7 +12190,6 @@ function options:Load()
 		ExRT.F.dprint("Str len:",#export,"Encoded len:",#encoded)
 
 		if IsShiftKeyDown() and IsControlKeyDown() then
-			--encoded = "EXRTREMD".."2"..export
 		end
 		options.exportWindow.Edit:SetText(encoded)
 		options.exportWindow:Show()
@@ -12359,12 +12244,6 @@ function options:Load()
 		options.copyClickDropDown:Click()
 	end)
 
-	--[[
-	self.SendGuildButton = ELib:Button(self.tab.tabs[1],L.ReminderSendGuild):Point("RIGHT",self.CopyToButton,"LEFT",-5,0):Size(120,20):OnClick(function()
-		module:SyncGuild()
-		self.SyncButton:Click()
-	end)
-	]]
 
 
 
@@ -14321,7 +14200,6 @@ function options:Load()
 		self.setupFrame.triggersScrollFrame.triggers[triggerNum] = button
 
 		if triggerNum == 1 then
-			--button:Point("TOP",0,-5)
 			button:Point("TOP",self.setupFrame.triggersScrollFrame.generalOptions.sub,"BOTTOM",0,-5)
 		else
 			button:Point("TOP",self.setupFrame.triggersScrollFrame.triggers[triggerNum-1].sub,"BOTTOM",0,-5)
@@ -15167,9 +15045,7 @@ function options:Load()
 		self.disableRewrite:SetChecked(data.norewrite)
 		self.countdownVoice:SetValue(data.countdownVoice)
 		
-		--data.sound 
 		self.soundList:Update()
-		--data.soundafter
 		self.soundAfterList:Update()
 		self.soundDelayEdit:SetText(data.sounddelay or "")
 
@@ -15284,7 +15160,6 @@ function options:Load()
 	end)
 
 	self.setupFrame.historyFrame = CreateFrame("Frame",nil,self.setupFrame.tab.tabs[2])
-	--self.setupFrame.historyFrame:SetPoint("TOPLEFT",self.setupFrame,"TOPRIGHT",1,-15)
 	self.setupFrame.historyFrame:SetPoint("TOPLEFT",self.setupFrame.historyShowButton,"TOPRIGHT",1,-1)
 	self.setupFrame.historyFrame:SetSize(450,495)
 	ELib:Border(self.setupFrame.historyFrame,1,.4,.4,.4,.9)
@@ -15603,7 +15478,6 @@ function options:Load()
 		timelineContent[key].button:SetHeight(40)
 		timelineContent[key].button:RegisterForClicks("RightButtonUp","LeftButtonUp")
 		timelineContent[key].button.parent = timelineContent[key]
-		--ELib:DebugBack(timelineContent[key].button)
 
 		timelineContent[key].subs = {}
 
@@ -15856,7 +15730,6 @@ function options:Load()
 		GameTooltip:AddLine(L.ReminderCounterDest..": "..self.data2.count2)
 		GameTooltip:AddLine(" ")
 		GameTooltip:AddLine("Spell ID: "..self.data[12])
-		--GameTooltip:AddSpellByID(self.data[12])
 		GameTooltip:Show()
 	end
 	local function SpellIconButton_OnLeave(self)
@@ -16255,13 +16128,11 @@ function options:Load()
 	function historyList:HoverMultitableListValue(isEnter,index,obj)
 		if not isEnter then
 			local line = obj.parent:GetParent()
-			--line:GetScript("OnLeave")(line)
 			line.HighlightTexture2:Hide()
 
 			GameTooltip_Hide()
 		else
 			local line = obj.parent:GetParent()
-			--line:GetScript("OnEnter")(line)
 			if not line.HighlightTexture2 then
 				line.HighlightTexture2 = line:CreateTexture()
 				line.HighlightTexture2:SetTexture("Interface\\QuestFrame\\UI-QuestLogTitleHighlight")
@@ -17272,7 +17143,7 @@ function options:Load()
 		self.voicesList = ELib:DropDown(self.options_tab.tabs[2],350,-1):AddText("|cffffd100"..L.ReminderTTSVoice..":"):Size(320):Point("TOPLEFT",self["dropDownSound"..count],"BOTTOMLEFT",0,-5)
 		function self.voicesList:Update()
 			local voices = C_VoiceChat.GetTtsVoices()
-			local voiceID = module:GetTTSVoiceID()--VMRT.Reminder2.ttsVoice or TextToSpeech_GetSelectedVoice(Enum.TtsVoiceType.Standard).voiceID
+			local voiceID = module:GetTTSVoiceID()
 			for i=1,#voices do
 				if voices[i].voiceID == voiceID then
 					self:SetText(voices[i].name)
@@ -17482,7 +17353,6 @@ function module:Enable()
 			ExRT.F.SendExMsg("rmd", "S\tE\tR\t"..(zoneID or 0))
 		end
 		if select(3,GetInstanceInfo()) == 8 and C_ChallengeMode and C_ChallengeMode.IsChallengeModeActive and C_ChallengeMode.IsChallengeModeActive() then
-			--module.main:CHALLENGE_MODE_START()
 		end
 	end)
 end
@@ -17663,19 +17533,13 @@ function module:CheckAllTriggers(trigger, printLog)
 	for i,t in ipairs(reminder.triggers) do
 		if t.status and t.status.specialTriggerCheck and not t.status.specialTriggerCheck() then
 			module:DeactivateTrigger(t)
-			--module:RunAndRemoveTimer(module.DeactivateTrigger,nil,t,t.status.uid or t.status.guid or 1,true)
 
-			--print('discard trigger status',i)
 		end
 	end
 
 	local check = reminder.activeFunc(reminder.triggers)
 
-	--if module.db.debug and data.debug then
 	if module.db.debug then
-		--for i=1,#reminder.triggers do
-		--	print(GetTime(),data.msg,i,reminder.triggers[i].status,trigger.count)
-		--end
 		print('CheckAllTriggers',GetTime(),data.name or data.msg,"Check: "..tostring(check))
 	end
 	if module.db.debugLog then module:DebugLogAdd("CheckAllTriggers",data.name or data.msg,data.uid,check) end
@@ -17696,7 +17560,6 @@ function module:CheckAllTriggers(trigger, printLog)
 		if printLog then
 			print("Reminder activation: all triggers check passed")
 		end
-		--if (data.copy or (remType == REM.TYPE_NAMEPLATE or remType == REM.TYPE_RAIDFRAME)) and data.sametargets then
 		if data.sametargets then
 			local guid = type(trigger.status) == "table" and trigger.status.guid
 			if guid then
@@ -17724,7 +17587,6 @@ function module:CheckAllTriggers(trigger, printLog)
 				end
 			end
 
-		-- Duplicate show event for nameplate/frames highlights type reminder
 		elseif (remType == REM.TYPE_NAMEPLATE or remType == REM.TYPE_RAIDFRAME) then
 			local triggerNumToCheck = 1
 			if data.specialTarget then
@@ -17752,7 +17614,6 @@ function module:CheckAllTriggers(trigger, printLog)
 		end
 	end
 
-	--hide all copies for reminders without duration
 	if data.dur == 0 and not check then
 		for j=#module.db.showedReminders,1,-1 do
 			local showed = module.db.showedReminders[j]
@@ -17906,7 +17767,7 @@ function module:DeactivateTrigger(trigger, uid, isScheduled, printLog)
 
 	trigger.active[uid or 1] = nil
 
-	if trigger.untimed and trigger.units then	--??? double recheck for units
+	if trigger.untimed and trigger.units then	
 		module:CheckUnitTriggerStatusOnDeactivating(trigger)
 	end
 
@@ -17958,7 +17819,7 @@ do
 		vars.atime = GetTime()
 		vars.timeLeftB = vars.atime + (trigger._trigger.activeTime or 0)
 
-		if trigger.untimed and trigger.units then	--??? double recheck for units
+		if trigger.untimed and trigger.units then	
 			module:CheckUnitTriggerStatus(trigger)
 		end
 		module:CheckAllTriggers(trigger, printLog)
@@ -18183,9 +18044,6 @@ do
 				params.guid = guid
 			end
 		end
-		--if module.db.debug and data.debug then
-		--	print("Activate unit",params.guid)
-		--end
 
 		if data.extraCheck then
 			local isPass,isValid,extraCheckString = module:ExtraCheckParams(data.extraCheck,params)
@@ -18221,7 +18079,6 @@ do
 	function module:ShowReminderVisual(trigger,data,reminder,params)
 		local remType = module:GetReminderType(data.msgSize)
 
-		--hide all showed copies
 		if not data.copy then
 			for j=#module.db.showedReminders,1,-1 do
 				local showed = module.db.showedReminders[j]
@@ -18245,7 +18102,6 @@ do
 
 		local reminderDuration = trigger.status and trigger.status._customDuration or (data.dur and tonumber(data.dur)) or 2
 
-		--stop duplicates for untimed text reminders
 		if data.copy and reminderDuration == 0 then
 			for j=#module.db.showedReminders,1,-1 do
 				local showed = module.db.showedReminders[j]
@@ -18304,12 +18160,10 @@ do
 		elseif remType == REM.TYPE_NAMEPLATE then
 			if params.guid then
 				if reminder.nameplateguid then
-				--	module:NameplateRemoveHighlight(reminder.nameplateguid)
 				end
 				module:NameplateRemoveHighlight(params.guid, data.uid)
 				local frame = module:NameplateAddHighlight(params.guid,data,params)
 				if not data.copy then
-				--	reminder.nameplateguid = params.guid
 				end
 				if reminderDuration ~= 0 and frame then
 					if not module.db.frameHLtimers then
@@ -18329,12 +18183,10 @@ do
 		elseif remType == REM.TYPE_RAIDFRAME then
 			if params.guid then
 				if reminder.frameguid then
-				--	module:FrameRemoveHighlight(reminder.frameguid)
 				end
 				module:FrameRemoveHighlight(params.guid, data.uid)
 				local frame = module:FrameAddHighlight(params.guid,data,params)
 				if not data.copy then
-				--	reminder.frameguid = params.guid
 				end
 				if reminderDuration ~= 0 and frame then
 					if not module.db.frameHLtimers then
@@ -18428,7 +18280,7 @@ do
 						clist[#clist+1] = tmr
 					end
 					t.voice = clist
-				elseif data.countdownVoice == -9999 then --hardcoded ID for tts
+				elseif data.countdownVoice == -9999 then 
 					for i=1,min(5,reminderDuration-0.3) do
 						local sound = i
 						local tmr = ScheduleTimer(module.PlayTTS, reminderDuration-(i+0.3), module, i)
@@ -18515,11 +18367,9 @@ do
 					end
 			
 					if isPass then
-						C_Timer.After(0.01,function()	--Try to fix lag
-							--C_VoiceChat.StopSpeakingText()
+						C_Timer.After(0.01,function()	
 							if ExRT.isMN or (Enum and not Enum.VoiceTtsDestination) then
 								C_VoiceChat.SpeakText(
-									--VMRT.Reminder2.ttsVoice or TextToSpeech_GetSelectedVoice(Enum.TtsVoiceType.Standard).voiceID or 1, 
 									module:GetTTSVoiceID(), 
 									FormatMsgForSound( msg ), 
 									VMRT.Reminder2.ttsSpeechRate or C_TTSSettings.GetSpeechRate() or 0, 
@@ -18528,7 +18378,6 @@ do
 								)
 							else
 								C_VoiceChat.SpeakText(
-									--VMRT.Reminder2.ttsVoice or TextToSpeech_GetSelectedVoice(Enum.TtsVoiceType.Standard).voiceID or 1, 
 									module:GetTTSVoiceID(), 
 									FormatMsgForSound( msg ), 
 									Enum.VoiceTtsDestination.QueuedLocalPlayback, 
@@ -18550,8 +18399,7 @@ do
 		end
 	end
 	function module:PlayTTS(msg)
-		C_Timer.After(0.01,function()	--Try to fix lag
-			--C_VoiceChat.StopSpeakingText()
+		C_Timer.After(0.01,function()	
 			if ExRT.isMN or (Enum and not Enum.VoiceTtsDestination) then
 				C_VoiceChat.SpeakText(
 					module:GetTTSVoiceID(), 
@@ -18581,7 +18429,7 @@ do
 		if tmr > 0.03 then
 			tmr = 0
 
-			if self.unlocked then	--test mode active
+			if self.unlocked then	
 				return
 			end
 
@@ -18681,7 +18529,6 @@ local CLEUIsHistoryEvent = {
 function module.main.COMBAT_LOG_EVENT_UNFILTERED(timestamp,event,hideCaster,sourceGUID,sourceName,sourceFlags,sourceFlags2,destGUID,destName,destFlags,destFlags2,spellID,spellName,school,arg1,arg2)
 	local triggers = tCOMBAT_LOG_EVENT_UNFILTERED[event]
 	if triggers then
-		--remove server from names for party members
 		if sourceName and sourceName:find("%-") and UnitName(sourceName) then sourceName = strsplit("-",sourceName) end
 		if destName  and destName:find("%-") and UnitName(destName) then destName = strsplit("-",destName) end
 
@@ -18732,7 +18579,7 @@ function module.main.COMBAT_LOG_EVENT_UNFILTERED(timestamp,event,hideCaster,sour
 		end
 	end
 
-	if IsHistoryEnabled and CLEUIsHistoryEvent[event] and bit_band(sourceFlags,0x000003F0) == 0x00000240 then	--0x000000F0 ~= 0x00000010
+	if IsHistoryEnabled and CLEUIsHistoryEvent[event] and bit_band(sourceFlags,0x000003F0) == 0x00000240 then	
 		module:AddHistoryRecord(1,event,sourceGUID,sourceName,sourceFlags,sourceFlags2,destGUID,destName,destFlags,destFlags2,spellID)
 	end
 end
@@ -18940,7 +18787,6 @@ function module:TriggerBossPull(encounterID, encounterName)
 		module:AddHistoryRecord(3, encounterID, encounterName)
 	end
 end
---/run GExRT.A.Reminder2:TriggerBossPull()
 
 function module:ParseNoteTimers(phaseNum,doCLEU,globalPhaseNum,ignoreName)
 	local playerName = ExRT.SDB.charName
@@ -19042,7 +18888,6 @@ function module:TriggerBossPhase(phaseText,globalPhaseNum)
 				triggerData.pattFind
 			then
 				local phaseCheck = (phaseNum == triggerData.pattFind or (not tonumber(triggerData.pattFind) and phaseText:find(triggerData.pattFind,1,true)))
-				--print(debugprofilestop(),phaseCheck,phaseText,(not trigger.statuses[1] and phaseCheck) or (trigger.statuses[1] and phaseCheck),trigger.statuses[1] and not phaseCheck)
 
 				if (not trigger.statuses[1] and phaseCheck) or (trigger.statuses[1] and phaseCheck) then
 					module:AddTriggerCounter(trigger)
@@ -19054,7 +18899,6 @@ function module:TriggerBossPhase(phaseText,globalPhaseNum)
 					if not trigger.Dcounter or module:CheckNumber(trigger.Dcounter,trigger.count) then
 						module:RunTrigger(trigger, vars)
 					end
-					--print(phaseNum,'trigger.count',trigger.count,debugstack())
 				elseif trigger.statuses[1] and not phaseCheck then
 					trigger.statuses[1] = nil
 					module:DeactivateTrigger(trigger)
@@ -19118,7 +18962,6 @@ function module:TriggerBossPhase(phaseText,globalPhaseNum)
 		module:AddHistoryRecord(2,phaseText)
 	end
 end
---/run GExRT.A.Reminder2:TriggerBossPhase("1")
 
 function module:TriggerMplusStart()
 	local triggers = module.db.eventsToTriggers.MPLUS_START
@@ -19199,7 +19042,6 @@ do
 							tremove(trigger.delays2, i)
 						end
 					end
-					--wipe(trigger.delays2)
 				else
 					local counter = tonumber( type(text)=="string" and text:match(countString) or "",nil )
 					local t = ScheduleTimer(TriggerBWTimer_DelayActive, max(duration - triggerData.bwtimeleft, 0.01), trigger, triggerData, GetTime() + duration, key, text, counter)
@@ -19256,7 +19098,7 @@ do
 					isSoonAnnounce = true
 				end
 
-				if not isSoonAnnounce and false then	--deprecated
+				if not isSoonAnnounce and false then	
 					module:TriggerBossPhase(text)
 				end
 			end
@@ -19761,7 +19603,7 @@ if not ExRT.isClassic or C_UnitAuras_GetAuraDataByIndex then
 							vars.timeLeft = auraData.expirationTime
 							vars.stacks = auraData.applications
 
-							if auraData.rem_changed_dur then	--for auras with changed durations
+							if auraData.rem_changed_dur then	
 								for j=#trigger.delays2,1,-1 do
 									if trigger.delays2[j].args[3] == guid then
 										trigger.delays2[j]:Cancel()
@@ -19886,7 +19728,7 @@ else
 					then
 						if not trigger.statuses[guid] or auraData[7] then
 	
-							if auraData[7] then	--for auras with changed durations
+							if auraData[7] then	
 								for j=#trigger.delays2,1,-1 do
 									if trigger.delays2[j].args[3] == guid then
 										trigger.delays2[j]:Cancel()
@@ -20020,7 +19862,7 @@ function module:TriggerSpellCD(triggers)
 			if type(spell) == "number" and duration == 0 and startTime == 0 then
 				startTime, duration, enabled, modRate = GetSpellCooldown(GetSpellName(spell))
 			end 
-			if duration then	--spell found
+			if duration then	
 				if not enabled then
 					duration = 3600
 				end
@@ -20034,7 +19876,6 @@ function module:TriggerSpellCD(triggers)
 						counter = trigger.count,
 						timeLeft = startTime + duration * (modRate or 1),
 					}
-					--special case, check if spell have cd less then dur
 					if cdCheck and trigger._data.hideTextChanged and trigger._data.dur and tonumber(trigger._data.dur) > 0 then
 						vars.specialTriggerCheck = function(s) if vars.timeLeft < GetTime() + trigger._data.dur then return false else return s or true end end
 					end
@@ -20044,8 +19885,6 @@ function module:TriggerSpellCD(triggers)
 						module:RunTrigger(trigger, vars)
 					end
 
-					--schedule recheck after cd expiration
-					--still can be wrong if cd duration will change afterwards
 					local t = ScheduleTimer(module.TriggerSpellCD, duration * (modRate or 1), self, triggers)
 					module.db.timers[#module.db.timers+1] = t
 				elseif trigger.statuses[1] and not cdCheck then
@@ -20181,7 +20020,6 @@ do
 		for id, widget in pairs(timerWidgets) do
 			local toremove = true
 			local widgetProgressData = C_UIWidgetManager.GetStatusBarWidgetVisualizationInfo(id)
-			--print('tick',id,widgetProgressData and widgetProgressData.barValue)
 			if widgetProgressData and widgetProgressData.barValue ~= (widgetProgressData.layoutDirection == 0 and widgetProgressData.barMin or widgetProgressData.barMax) then
 				module.main:UPDATE_UI_WIDGET(widget)
 				toremove = false
@@ -21026,7 +20864,6 @@ function module:GetNameplateFrame(nameplate,text,textUpdateReq,color,noEdge,cust
 		frame.text = frame:CreateFontString(nil,"ARTWORK")
 		frame.text:SetPoint("BOTTOMLEFT",frame,"TOPLEFT",2,2)
 		frame.text:SetFont(ExRT.F.defFont, 12, "OUTLINE")
-		--frame.text:SetShadowOffset(1,-1)
 		frame.text:SetTextColor(1,1,1,1)
 		frame.text.size = 12
 
@@ -21316,8 +21153,6 @@ function module:RaidframeUpdate(frame, guid, guidTable)
 			end
 
 
-			--multi temp fix
-			--break
 		end
 	end
 end
@@ -21406,7 +21241,7 @@ function module:FrameAddHighlight(guid,data,params)
 	if data and data.glowScale then
 		t.customScale = data.glowScale
 	elseif t.customType == 6 then
-		t.customScale = 1	--fix default scale for image type
+		t.customScale = 1	
 	end
 	if data and data.glowN then
 		t.customN = data.glowN
@@ -21468,7 +21303,7 @@ end
 
 
 function module:SetProfile(profile,sharedProfile)
-	if sharedProfile == "x" and type(VMRT.Reminder2.ProfileShared)=="number" and VMRT.Reminder2.ProfileShared >= 0 and not VMRT.Reminder2.data[VMRT.Reminder2.ProfileShared] then	--if profile removed
+	if sharedProfile == "x" and type(VMRT.Reminder2.ProfileShared)=="number" and VMRT.Reminder2.ProfileShared >= 0 and not VMRT.Reminder2.data[VMRT.Reminder2.ProfileShared] then	
 		sharedProfile = 0
 	end
 
@@ -21499,7 +21334,6 @@ end
 function module.main:ADDON_LOADED()
 	VMRT = _G.VMRT
 	VMRT.Reminder2 = VMRT.Reminder2 or {
-		--enabled = true,
 		FontOutline = true,
 		HistoryEnabled = true,
 		FontSize = 50,
@@ -21588,7 +21422,6 @@ function module.main:ADDON_LOADED()
 		addNewIcon = true
 	end
 	if addNewIcon then
-		--"NewCharacter-Horde" for classic
 		ExRT.Options:AddIcon(module.name,{"CharacterCreate-NewLabel",40,isAtlas=true})
 	end
 
@@ -21616,7 +21449,6 @@ function module.main:ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED(eventID)
 		local info = C_EncounterTimeline.GetEventInfo(eventID)
 		if info then
 			module:AddHistoryRecord(-5,info.spellName,info.spellID,info.iconFileID)
-			--module:AddHistoryRecord(-5,secretwrap(info.spellName),secretwrap(info.spellID),secretwrap(info.iconFileID))
 			
 		end
 	end
@@ -21743,7 +21575,7 @@ function module.main:PLAYER_REGEN_ENABLED()
 end
 
 function module:StartHistoryRecord(mode)
-	if mode == 2 and VMRT.Reminder2.HistoryMPlusDisabled then --m+
+	if mode == 2 and VMRT.Reminder2.HistoryMPlusDisabled then 
 		return
 	end
 
@@ -21941,8 +21773,6 @@ function module:CreateCustomTimelineFromHistory(fight)
 					if var.spell[j][4] == hline[4] and var.spell[j][12] == hline[12] then
 						cast = hline[1]-var.spell[j][1]
 						if cast >= 10 then
-							--dur, cast = cast
-							--s = var.spell[j][1] - start
 						end
 						if cast > 10 then
 							cast = nil
@@ -21967,7 +21797,7 @@ function module:CreateCustomTimelineFromHistory(fight)
 				add(hline[12],2,s,dur)
 			end
 		elseif hline[2] == 2 and not isChallenge then
-			if (hline[1] - start) > 2 then	--filter stage on pull
+			if (hline[1] - start) > 2 then	
 				if not data.p then data.p = {n={}} end
 				data.p[ #data.p+1 ] = hline[1] - start
 				data.p.n[ #data.p ] = tonumber(hline[3] or "-")
@@ -21989,8 +21819,6 @@ function module:CreateCustomTimelineFromHistory(fight)
 			}
 		end
 	end
-	--for i=1,#var.spell do add(var.spell[i][12],1,var.spell[i][1] - start) end
-	--for i=1,#var.aura do add(var.aura[i][12],2,var.aura[i][1] - start) end
 	for _,list in pairs(data) do
 		sort(list,function(a,b)
 			if type(a) == type(b) and type(a) == "table" then
@@ -22105,12 +21933,6 @@ function module:UnloadAll()
 
 	frameBars:StopAllBars()
 
-	--[[
-	for _ in pairs(module.db.forceLoadUIDs) do
-		wipe(module.db.forceLoadUIDs)
-		break
-	end
-	]]
 end
 
 function module:CopyTriggerEventForReminder(trigger)
@@ -23164,7 +22986,6 @@ do
 		if not isLiveSession then
 			if isStringImport then
 				module:SetProfile("x","x")
-			--elseif not isSelfImport then
 			else
 				module:SetProfile("x",sharedProfileNum or 0)
 			end
@@ -23215,7 +23036,6 @@ do
 	end
 
 	function module:ProcessHistoryTextToData(str, sender)
-		--if true then return end
 
 		local header = str:sub(1,9)
 		if header:sub(1,8) ~= "EXRTREMH" or (header:sub(9,9) ~= "0" and header:sub(9,9) ~= "1") then
@@ -23274,7 +23094,6 @@ do
 				module.db.historyTL[i] = nil
 			end
 
-			--print('added history from',sender)
 		end
 	end
 end
@@ -23546,7 +23365,7 @@ do
 		if VMRT.Reminder2.SyncOnlyPersonal and not liveSession and not oneUID then
 			for uid,time in pairs(VMRT.Reminder2.removed) do
 				r = r .. uid .. DELIMITER_1.."\n"
-				if now - time > 7776000 then --90*24*60*60
+				if now - time > 7776000 then 
 					VMRT.Reminder2.removed[uid] = nil
 				end
 			end
@@ -23586,7 +23405,6 @@ do
 
 		newIndex = tostring(newIndex)
 		local parts = ceil(#encoded / 247)
-		--print("Reminder: sending parts",parts,'send size',#encoded)
 
 		if options.SyncProgress then
 			options:SyncProgress(0)
@@ -23628,7 +23446,6 @@ do
 	function module:StopLive()
 		isLiveSession = false
 		ExRT.F.SendExMsg("rmd","C\tLIVE_SESSION_STOP")
-		--module:Sync(false,savedbossID,savedzoneID)
 		if module.db.liveSessionMainProfile then
 			module:SetProfile(module.db.liveSessionMainProfile,0)
 		end
@@ -23798,7 +23615,7 @@ function module:addonMessage(sender, prefix, subprefix, arg1, ...)
 				local arg2,arg3,arg4,arg5 = ...
 				if arg2 == "P" then
 					local zoneID = tostring(select(8,GetInstanceInfo()))
-					if module.db.requestEncounterID and ( GetTime() - module.db.requestEncounterID < 5 ) and zoneID == arg3 and not module.db.encounterID then	--delayed pull
+					if module.db.requestEncounterID and ( GetTime() - module.db.requestEncounterID < 5 ) and zoneID == arg3 and not module.db.encounterID then	
 						module.db.nextPullIsDelayed = true
 						module.main:ENCOUNTER_START(tonumber(arg4), nil, select(3,GetInstanceInfo()), select(9,GetInstanceInfo()), nil)
 					end
@@ -24023,7 +23840,7 @@ end
 
 function module:Test_BW(phase)
 	if not BigWigs then
-		LibDBIcon10_BigWigs:GetScript("OnClick")(LibDBIcon10_BigWigs,"RightButton")--sorry
+		LibDBIcon10_BigWigs:GetScript("OnClick")(LibDBIcon10_BigWigs,"RightButton")
 		BigWigsOptions:Close()
 	end
 	BigWigsLoader:LoadZone(2913)
@@ -24046,12 +23863,10 @@ function module:Test_BW(phase)
 		mod:ManaSacrifice()
 		return
 	elseif phase == 1.5 then
-		--mod:CircuitRebootApplied({amount = 0, spellId = 450980, spellName = GetSpellName(450980), time = GetTime()})
 		mod:IntermissionStart()
 		return
 	elseif phase == 2 then
 		mod:Stage2Start()
-		--mod:CircuitRebootRemoved({amount = 0, spellId = 450980, spellName = GetSpellName(450980), time = GetTime()})
 		return
 	elseif phase == 2.5 then
 		mod:BurrowTransition()
@@ -24085,7 +23900,6 @@ function module:Test_BW(phase)
 	module:TriggerBossPhase("1")
 	module:BigWigsRecallEncounterStartEvents()
 end
---/run GMRT.A.Reminder2:Test_BW()
 
 
 function module:Test_DBM(phase,boss)
@@ -24140,5 +23954,4 @@ function module:Test_DBM(phase,boss)
 	module:TriggerBossPhase("1")
 	module:DBMRecallEncounterStartEvents()
 end
---/run GMRT.A.Reminder2:Test_DBM()
 

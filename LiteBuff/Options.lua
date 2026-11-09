@@ -1,14 +1,3 @@
-------------------------------------------------------------
--- Options.lua
---
--- Abin
--- 2011/11/13
---
--- 插件自带设置页。
--- 默认值在Core.lua的LiteBuff.DEFAULTS, 这里只读; 取值一律走GetSetting/IsButtonEnabled,
--- 存档里没记录时它们会落到默认值。正本在插件存档里, 面板只是入口。
--- 首装落地: 缩放/间距在Core.lua的ApplyDefaults, 按钮开关在ApplyButtonEnabledStates。
-------------------------------------------------------------
 
 local SlashCmdList = SlashCmdList
 

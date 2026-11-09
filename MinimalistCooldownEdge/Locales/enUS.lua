@@ -1,4 +1,3 @@
--- enUS.lua (Default Locale)
 local L = LibStub("AceLocale-3.0"):NewLocale("MinimalistCooldownEdge", "enUS", true)
 if not L then return end
 
@@ -13,13 +12,11 @@ L["MYDRS_SWIPE_ALPHA_DESC"] = "0% = transparent, 100% = full dark. Replaces the 
 L["MINIAURAS_SWIPE_ALPHA_DESC"] = "0% = transparent, 100% = full dark. Applies to every MiniAuras module group; 80% matches the swipe MiniAuras draws itself."
 L["SHACKLED_SWIPE_ALPHA_DESC"] = "0% = transparent, 100% = full dark. Shackled draws a plain Blizzard-default swipe, so this simply re-shades it."
 
--- Core
 L["MiniAuras test command is unavailable."] = true
 L["MyDRs test command is unavailable."] = true
 L["Toggle MyDRs' built-in test icons using /mydrs test."] = true
 L["sArena slash command is unavailable."] = true
 
--- Category Names
 L["Action Bars"] = true
 L["Nameplates"] = true
 L["Unit Frames"] = true
@@ -38,7 +35,6 @@ L["ShinyAuras"] = true
 L["Dominos"] = true
 L["ElvUI"] = true
 
--- Group Headers
 L["General"] = true
 L["Typography (Cooldown Numbers)"] = true
 L["Swipe Animation"] = true
@@ -57,7 +53,6 @@ L["Buff Styling"] = true
 L["Debuff Styling"] = true
 L["External Defensive Buffs Styling"] = true
 
--- Toggles & Settings
 L["Enable %s"] = true
 L["Toggle styling for this category."] = true
 L["Style Buffs"] = true
@@ -159,12 +154,10 @@ L["Applies to MiniAuras Alerts, Healer CC, Kick Timer, Precognition, Trinkets, a
 L["Show sArena test frames using /sarena test."] = true
 L["Hide sArena test frames using /sarena hide."] = true
 
--- Outline Values
 L["None"] = true
 L["Thick"] = true
 L["Mono"] = true
 
--- Anchor Point Values
 L["Bottom Right"] = true
 L["Bottom Left"] = true
 L["Top Right"] = true
@@ -175,7 +168,6 @@ L["Bottom"] = true
 L["Left"] = true
 L["Right"] = true
 
--- General Tab
 L["Factory Reset (All)"] = true
 L["Resets the entire profile to default values and reloads the UI."] = true
 L["Import / Export"] = true
@@ -202,20 +194,16 @@ L["Import string is too large."] = true
 L["Import profile contains invalid data."] = true
 L["Failed to apply imported profile."] = true
 
--- Banner
 L["BANNER_DESC"] = "Minimalist configuration for your cooldowns. Select a category on the left to begin."
 
--- Chat Messages
 L["%s settings reset."] = true
 L["Profile reset. Reloading UI..."] = true
 L["Some changes require a UI reload to be fully applied.\n\nReload the interface now?"] = true
 
--- Status Indicators
 L["ON"] = "ON"
 L["OFF"] = "OFF"
 L["Retired"] = "Retired"
 
--- General Dashboard
 L["Enable categories styling"] = true
 L["Addon Integrations"] = true
 L["LIVE_CONTROLS_DESC"] = "Changes apply instantly. Keep only the categories you actively use enabled for a cleaner setup."
@@ -230,12 +218,10 @@ L["Routes supported Bartender4 action bar cooldowns through the Action Bars cate
 L["Routes supported ElvUI action bar, unit frame, and nameplate cooldowns through MiniCE categories. Disable this if you want ElvUI to keep its native cooldown styling untouched."] = true
 L["CooldownManagerCentered also styles %s. This may add a small performance cost. Disable CMC timer fonts if you want MiniCE to remain the only owner of those viewer timers."] = true
 
--- Links
 L["Copy this link to open the CurseForge project page in your browser."] = true
 L["Copy this link to open Raid Frame Auras on CurseForge."] = true
 L["Copy this link to view other projects from Anahkas on CurseForge."] = true
 
--- Help
 L["Help & Support"] = true
 L["Project"] = true
 L["Useful Addons"] = true
@@ -250,14 +236,11 @@ L["Copy this link to open Smart PvP Tab Targeting on CurseForge."] = true
 L["HELP_ARENADR_DESC"] = "Tracks enemy diminishing returns directly on nameplates in Arena."
 L["Copy this link to open ArenaDR Nameplates on CurseForge."] = true
 
--- Quick Toggles Dashboard
 L["QUICK_TOGGLES_DESC"] = "Toggle your main cooldown categories from one place."
 
--- Danger Zone / Maintenance
 L["DANGER_ZONE_DESC"] = "This action cannot be undone. Your profile will be completely reset and the UI will reload."
 L["MAINTENANCE_DESC"] = "Revert this category to factory defaults. Other categories are not affected."
 
--- Category Descriptions
 L["ACTIONBAR_DESC"] = "Style cooldowns on your action bars."
 L["NAMEPLATE_DESC"] = "Style cooldowns on enemy and friendly nameplates."
 L["UNITFRAME_DESC"] = "Style aura cooldowns on target, focus, and supported unit frames."
@@ -274,7 +257,6 @@ L["TELLMEWHEN_TIMER_OPTIONS_NOTICE"] = "Timer visibility, timer text, shading di
 L["TELLMEWHEN_EDGE_SCALE_DESC"] = "Scales the TellMeWhen swipe edge when MiniCE has enabled it."
 L["SHACKLED_DESC"] = "Style Shackled's enemy CC-tracker icon cooldowns. Shackled draws its own remaining-time text; MiniCE takes over its font, size, color, and swipe."
 
--- Dynamic Text Colors
 L["Dynamic Text Colors"] = true
 L["Color by Remaining Time"] = true
 L["Dynamically colors the countdown text based on how much time is left."] = true
@@ -296,7 +278,6 @@ L["Beyond Thresholds Color"] = true
 L["Default Color"] = true
 L["Color used when the remaining time exceeds all thresholds."] = true
 
--- Abbreviation
 L["Abbreviate Above"] = true
 L["Abbreviate Above (seconds)"] = true
 L["Cooldown numbers above this threshold will be abbreviated (e.g. 5m instead of 300)."] = true
@@ -304,8 +285,6 @@ L["Show Tenths Below (seconds)"] = true
 L["Cooldown numbers below this threshold will show one decimal place (e.g. 8.7). Set 0 to disable."] = true
 L["ABBREV_THRESHOLD_DESC"] = "Controls when cooldown numbers switch to abbreviated format. Timers above this threshold display shortened values like 5m or 1h."
 
--- Performance Warning
 L["PERF_WARNING_DESC"] = "This feature may impact performance and cause FPS drops. Use only on strong setups."
 
--- Font Options
 L["Game Default"] = true

@@ -1,4 +1,3 @@
----@class AbstractFramework
 local AF = select(2, ...)
 local LSM = AF.Libs.LSM
 local L = AF.L
@@ -6,10 +5,6 @@ local L = AF.L
 local strlower = string.lower
 local tinsert, tconcat = table.insert, table.concat
 
----------------------------------------------------------------------
--- register media
----------------------------------------------------------------------
--- fonts
 LSM:Register("font", "Accidental Presidency", AF.GetFont("Accidental_Presidency"), 255)
 LSM:Register("font", "Cal Sans", AF.GetFont("CalSans"), 255)
 LSM:Register("font", "Dolphin", AF.GetFont("Dolphin"), 255)
@@ -18,17 +13,12 @@ LSM:Register("font", "Expressway", AF.GetFont("Expressway"), 255)
 LSM:Register("font", "Visitor", AF.GetFont("Visitor"), 255)
 LSM:Register("font", "Unifont", AF.GetFont("Unifont.otf"), 255)
 
--- statusbar
 LSM:Register("statusbar", "AF Plain", AF.GetPlainTexture())
 LSM:Register("statusbar", "AF", AF.GetTexture("Bar_AF"))
 LSM:Register("statusbar", "AF Underline", AF.GetTexture("Bar_Underline"))
--- https://github.com/mrrosh/pfUI-CustomMedia
 LSM:Register("statusbar", "pfUI-S", AF.GetTexture("Bar_pfUI_S"))
 LSM:Register("statusbar", "pfUI-U", AF.GetTexture("Bar_pfUI_U"))
 
----------------------------------------------------------------------
--- functions
----------------------------------------------------------------------
 local DEFAULT_BAR_TEXTURE = AF.GetPlainTexture()
 local DEFAULT_FONT = GameFontNormal:GetFont()
 
@@ -91,12 +81,6 @@ function AF.LSM_GetFontOutlineDropdownItems()
     }
 end
 
--- if font is a table, non-nil size/outline/shadow values will override those in the table
----@param font string|table fontName/fontFile or fontTable {font, size, outline, shadow}
----@param size number|nil
----@param outline string|nil
----@param shadow boolean|nil
----@param fs FontString|EditBox
 function AF.SetFont(fs, font, size, outline, shadow)
     if type(font) == "table" then
         local _font, _size, _outline, _shadow = unpack(font)
@@ -140,8 +124,6 @@ function AF.SetFont(fs, font, size, outline, shadow)
     end
 end
 
--- Update the font object with new values, nil values will remain unchanged
----@param size number|string if a string, represents the font size delta for fontObj, e.g. "-1", "+2"
 function AF.UpdateFont(fontObj, font, size, outline)
     local _font, _size, _flags = fontObj:GetFont()
 
@@ -156,7 +138,6 @@ function AF.UpdateFont(fontObj, font, size, outline)
 
     AF.SetFont(fontObj, font, size, outline)
 
-    -- restore shadow
     local shadowX, shadowY = fontObj:GetShadowOffset()
     local shadowR, shadowG, shadowB, shadowA = fontObj:GetShadowColor()
 
@@ -164,8 +145,6 @@ function AF.UpdateFont(fontObj, font, size, outline)
     fontObj:SetShadowColor(shadowR or 0, shadowG or 0, shadowB or 0, shadowA or 0)
 end
 
----@param shadowPos table|nil default {1, -1}
----@param shadowColor table|string|nil default "font_shadow"
 function AF.SetFontShadow(fontObj, shadowPos, shadowColor)
     shadowPos = shadowPos or {1, -1}
     shadowColor = shadowColor or "font_shadow"

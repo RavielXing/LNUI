@@ -2,9 +2,6 @@ local ADDON_NAME, ns = ...
 local L = ns.NewLocale('zhTW')
 if not L then return end
 
--------------------------------------------------------------------------------
----------------------------------- KHAZ ALGAR ---------------------------------
--------------------------------------------------------------------------------
 
 L['options_icons_delve_rewards'] = '探究獎勵'
 L['options_icons_delve_rewards_desc'] = '在提示顯示 {location:探究} 的獎勵.'
@@ -25,12 +22,6 @@ L['options_icons_flight_master_desc'] = nil
 L['options_icons_worldsoul_memories'] = nil
 L['options_icons_worldsoul_memories_desc'] = nil
 
-L['last_architect_note'] = nil
-L['neighborhood_riddle'] = '寶藏位置'
-
--------------------------------------------------------------------------------
---------------------------------- ISLE OF DORN --------------------------------
--------------------------------------------------------------------------------
 
 L['alunira_note'] = '收集 10x {item:224025} 並組合成 {item:224026} 來移除她的 {spell:451570}.'
 L['violet_hold_prisoner'] = '紫羅蘭堡囚犯'
@@ -75,9 +66,6 @@ L['aradan_note_step_4'] = nil
 L['aradan_note_step_5'] = nil
 L['aradan_note_end'] = nil
 
--------------------------------------------------------------------------------
--------------------------------- RINGING DEEPS --------------------------------
--------------------------------------------------------------------------------
 
 L['forgotten_treasure_note'] = '開啟附近的 {object:地底藏寶} 來取得 {item:217960}.'
 L['kaja_cola_machine_note'] = '以下列順序購買飲料 {item:223741} > {item:223743} > {item:223744} > {item:223742}.'
@@ -148,9 +136,6 @@ L['for_the_collective_location'] = nil
 L['options_icons_for_the_collective'] = '{achievement:40630}'
 L['options_icons_for_the_collective_desc'] = nil
 
--------------------------------------------------------------------------------
----------------------------------- HALLOWFALL ---------------------------------
--------------------------------------------------------------------------------
 
 L['arathi_loremaster_note'] = '和在 {location:米雷達爾} 的 {npc:221630} 交談, 並正確的回答他幾個問題猴可以取得 {item:225659}.\n\n答案可以在 {location:聖落之地} 裡的書本內找到.'
 L['caesper_note'] = '從 {location:聖落之地} 的 {location:頓內爾的恩典} 內的 ({dot:Blue}) {npc:217645} 購買 {item:225238}.\n\n餵給 {npc:225948} 後跟著他找到寶藏.'
@@ -257,14 +242,11 @@ L['options_icons_fighter_desc'] = nil
 L['suspicious_document_label'] = nil
 L['suspicious_document_note'] = nil
 
--------------------------------------------------------------------------------
----------------------------------- AZJ-KAHET ----------------------------------
--------------------------------------------------------------------------------
 
 L['options_icons_itsy_bitsy_spider'] = '{achievement:40624}'
 L['options_icons_itsy_bitsy_spider_desc'] = '顯示成就 {achievement:40624} 所需的小織蛛位置.'
 
-L['itsy_bitsy_spider_note'] = '向小織蛛揮手 ({emote:/wave}).' -- REVIEW
+L['itsy_bitsy_spider_note'] = '向小織蛛揮手 ({emote:/wave}).'
 
 L['options_icons_bookworm'] = '{achievement:40629}'
 L['options_icons_bookworm_desc'] = '顯示成就 {achievement:40629} 所需的書籍位置.'
@@ -332,9 +314,6 @@ L['options_icons_back_to_the_wall_desc'] = '顯示成就 {achievement:40620} 所
 L['arathi_prisoner_suffix'] = '阿拉希俘虜已拯救'
 L['arathi_prisoner_note'] = '在 {wq:特殊任務: A Pound of Cure} 中釋放被網包住的 {npc:222119}.'
 
--------------------------------------------------------------------------------
------------------------------------- DELVES -----------------------------------
--------------------------------------------------------------------------------
 
 L['sturdy_chest'] = '結實的箱子'
 L['sturdy_chest_suffix'] = '結實的箱子已發現'
@@ -358,9 +337,6 @@ L['tuk_chest_2_note'] = '{note:只能在 "逃跑者進化" 和 "折磨受害者"
 L['tuk_chest_3_note'] = '{note:只能在 "逃跑者進化" 和 "織絲者救援" 故事劇情取得.}'
 L['sss_chest_2_location'] = nil
 
--------------------------------------------------------------------------------
----------------------------------- SIREN ISLE ---------------------------------
--------------------------------------------------------------------------------
 
 L['the_drowned_lair_note'] = '在 {object:海妖島指揮圖} 捐獻 {currency:3090} 給 {location:沉溺巢穴} 來開啟這個洞窟並刷新稀有.'
 L['the_drain_note'] = '在 {object:海妖島指揮圖} 捐獻 {currency:3090} 給 {location:排水之地} 來開啟這個洞窟並刷新稀有.'
@@ -404,10 +380,10 @@ L['turbulent_fragment_c'] = '拾取在 {location:靈痕洞穴} 內的 {npc:庫�
 L['prismatic_snapdragon_note_start'] = '在10天的過程中, 幫助拯救在 {location:漂流物淺灘} 的 {npc:235216} 來取得  {item:233489}.\n\n{note:你可以錯過天數但是沒有追趕機制}.'
 L['prismatic_day'] = '第 %d 天'
 
-L['pris_quest_1'] = '生命線' -- https://www.wowhead.com/quest=86482/a-lifeline
-L['pris_quest_2'] = nil -- https://www.wowhead.com/ptr/quest=86483/snap-to-it
-L['pris_quest_3'] = '暴風壞脾氣' -- https://www.wowhead.com/ptr/quest=86484/temper-like-a-tempest
-L['pris_quest_4'] = '忠誠的朋友' -- https://www.wowhead.com/ptr/quest=86485/a-loyal-friend
+L['pris_quest_1'] = '生命線'
+L['pris_quest_2'] = nil
+L['pris_quest_3'] = '暴風壞脾氣'
+L['pris_quest_4'] = '忠誠的朋友'
 
 L['unsolved_amethyst_runelock'] = '未解的紫晶符文鎖'
 L['bilge_rat_supply_chest'] = '污鼠會補給箱'
@@ -417,16 +393,12 @@ L['stone_carvers_scamseax_note'] = '收集一個 {object:璀璨黃水晶} ({dot:
 
 L['marmaduke_note'] = '1.從 {location:鹽與船歌小屋} 旅館二樓收集 {item:233027} 並帶給 {npc:234365}.\n\n{note:{npc:234365}會在懸崖和 {location:漂流物淺灘} 之間巡邏.}\n\n2.在給他玩具後, 回到 {location:漂流物淺灘} 並完成 {quest:86261} 後取得 {item:233056}.'
 
--------------------------------------------------------------------------------
------------------------------- SECRETS OF AZEROTH -----------------------------
--------------------------------------------------------------------------------
 
 L['options_icons_secrets_of_azeroth'] = '艾澤拉斯祕聞'
 L['options_icons_secrets_of_azeroth_desc'] = '顯示 {location:艾澤拉斯祕聞} 的位置.'
 
 L['alyx_kickoff_note'] = '和 {npc:226683} 說話來啟動新的艾澤拉斯祕聞謎題.'
 
--- L['celebration_crates_label'] = '節慶木箱'
 L['celebration_crates_note'] = '在 {location:艾澤拉斯} 找到並返還所有的 {object:節慶木箱}.'
 
 L['1_soggy_celebration_crate_note'] = nil
@@ -446,39 +418,30 @@ L['mysterious_bones_note'] = nil
 
 L['crates_found'] = nil
 
--------------------------------------------------------------------------------
--------------------------------- RATT'S REVENGE -------------------------------
--------------------------------------------------------------------------------
 
 L['options_icons_ratts_revenge'] = nil
 L['options_icons_ratts_revenge_desc'] = nil
 
--- INERT PECULIAR KEY
 L['inert_peculiar_key_note'] = nil
 
--- PECULIAR GEM
 L['carefully_penned_note'] = nil
 L['unfinished_note'] = nil
 L['hastily_scrawled_note'] = nil
 L['water_resistant_note'] = nil
 L['peculiar_gem_note'] = nil
 
--- KARAZHAN CATACOMBS
 L['karazhan_catacombs_label'] = nil
 L['karazhan_catacombs_entrance_note'] = nil
 
--- ORB 1
 L['orb_1_label'] = nil
 L['orb_1_note'] = nil
 L['orb_1_locations'] = nil
 L['humble_monument'] = nil
 L['olgra_location'] = nil
 
--- ORB 2
 L['orb_2_label'] = nil
 L['orb_2_note'] = nil
 
--- ORB 3
 L['orb_3_label'] = nil
 
 L['astral_soup_label'] = nil
@@ -506,20 +469,17 @@ L['slot_machine_note_d'] = nil
 L['slot_machine_note_e'] = nil
 L['slot_machine_vendor_note'] = nil
 
--- ORB 4
 L['orb_4_label'] = nil
 L['vashti_note'] = nil
 L['uthers_tomb_label'] = nil
 L['uthers_tomb_note'] = nil
 
--- ORB 5
 L['orb_5_label'] = nil
 L['jeremy_feasel_note'] = nil
 L['zarhym_note'] = nil
 L['pointless_treasure_salesman_location'] = nil
 L['pointless_treasure_salesman_note'] = nil
 
--- ORB 6
 L['orb_6_label'] = nil
 L['blood_altar_label'] = nil
 L['corrupt_altar_label'] = nil
@@ -537,7 +497,6 @@ L['void_altar_note'] = nil
 L['chest_of_acquisitions_label'] = nil
 L['chest_of_acquisitions_note'] = nil
 
--- Orb 7
 L['orb_7_label'] = nil
 L['orb_7_summary'] = nil
 
@@ -548,7 +507,6 @@ L['owl_of_the_watchers_note'] = nil
 L['sentry_statue_note'] = nil
 L['sentry_note'] = nil
 
--- Orb 8
 L['orb_8_label'] = nil
 
 L['enigma_machine_label'] = nil
@@ -569,14 +527,10 @@ L['rats_label'] = nil
 L['lock_label'] = nil
 L['code_label'] = nil
 
--- Orb 9
 L['orb_9_label'] = nil
 
 L['ak_decryption_console_note'] = nil
 
--------------------------------------------------------------------------------
----------------------------------- UNDERMINE ----------------------------------
--------------------------------------------------------------------------------
 
 L['requires_ally'] = nil
 L['complete_event'] = nil
@@ -653,9 +607,6 @@ L['blazefeather_peacock_note'] = nil
 L['radioactive_subject_note'] = nil
 L['george_the_big_pinch_note'] = nil
 
--------------------------------------------------------------------------------
------------------------------------ K'ARESH -----------------------------------
--------------------------------------------------------------------------------
 
 L['options_icons_karesh_lore_hunter'] = '{achievement:60890}'
 L['options_icons_karesh_lore_hunter_desc'] = '顯示成就 {achievement:60890} 所需的知識位置.'

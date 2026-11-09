@@ -1,9 +1,5 @@
----@class AbstractFramework
 local AF = select(2, ...)
 
----------------------------------------------------------------------
--- colors
----------------------------------------------------------------------
 local RAID_CLASS_COLORS = RAID_CLASS_COLORS
 local UnitPowerType = UnitPowerType
 local UnitReaction = UnitReaction
@@ -23,19 +19,16 @@ local ACCENT_COLOR = {["hex"] = "ffff6600", ["t"] = {1, 0.4, 0, 1}, ["normal"] =
 local ACCENT_COLOR_ALT = {["hex"] = "ffff0066", ["t"] = {1, 0, 0.4, 1}, ["normal"] = {1, 0, 0.4, 0.3}, ["hover"] = {1, 0, 0.4, 0.6}}
 
 local COLORS = {
-    -- accent
     ["accent"] = AF.Copy(ACCENT_COLOR),
 
-    -- default accent
-    ["blazing_tangerine"] = AF.Copy(ACCENT_COLOR), -- 炽热橘
-    ["vivid_raspberry"] = AF.Copy(ACCENT_COLOR_ALT), -- 炫莓粉
+    ["blazing_tangerine"] = AF.Copy(ACCENT_COLOR), 
+    ["vivid_raspberry"] = AF.Copy(ACCENT_COLOR_ALT), 
 
-    -- for regions
     ["background"] = {["hex"] = "d91a1a1a", ["t"] = {0.1, 0.1, 0.1, 0.85}},
     ["background_lighter"] = {["hex"] = "d9333333", ["t"] = {0.2, 0.2, 0.2, 0.85}},
     ["border"] = {["hex"] = "ff000000", ["t"] = {0, 0, 0, 1}},
-    ["header"] = {["hex"] = "ff202020", ["t"] = {0.127, 0.127, 0.127, 1}}, -- header background
-    ["widget"] = {["hex"] = "ff262626", ["t"] = {0.15, 0.15, 0.15, 1}}, -- widget background
+    ["header"] = {["hex"] = "ff202020", ["t"] = {0.127, 0.127, 0.127, 1}}, 
+    ["widget"] = {["hex"] = "ff262626", ["t"] = {0.15, 0.15, 0.15, 1}}, 
     ["widget_dark"] = {["hex"] = "ff202020", ["t"] = {0.127, 0.127, 0.127, 1}},
     ["widget_highlight"] = {["hex"] = "ff333333", ["t"] = {0.2, 0.2, 0.2, 1}},
     ["mask"] = {["hex"] = "b3333333", ["t"] = {0.2, 0.2, 0.2, 0.7}},
@@ -47,15 +40,13 @@ local COLORS = {
     ["font_shadow"] = {["hex"] = "ff000000", ["t"] = {0, 0, 0, 1}},
     ["tip"] = {["hex"] = "ffb2b2b2", ["t"] = {0.7, 0.7, 0.7, 1}},
     ["highlight"] = {["hex"] = "40ffffff", ["t"] = {1, 1, 1, 0.25}},
-    ["highlight_add"] = {["hex"] = "ff1a1a1a", ["t"] = {0.1, 0.1, 0.1, 1}}, -- for "ADD" blend mode
+    ["highlight_add"] = {["hex"] = "ff1a1a1a", ["t"] = {0.1, 0.1, 0.1, 1}}, 
 
-    -- sheet
-    ["sheet_normal"] = {["t"] = {0.15, 0.15, 0.15, 0.9}}, -- row/column normal
-    ["sheet_normal2"] = {["t"] = {0.17, 0.17, 0.17, 0.9}}, -- row/column normal
-    ["sheet_highlight"] = {["t"] = {0.2, 0.2, 0.2, 0.9}}, -- row/column highlight
+    ["sheet_normal"] = {["t"] = {0.15, 0.15, 0.15, 0.9}}, 
+    ["sheet_normal2"] = {["t"] = {0.17, 0.17, 0.17, 0.9}}, 
+    ["sheet_highlight"] = {["t"] = {0.2, 0.2, 0.2, 0.9}}, 
     ["sheet_cell_highlight"] = {["t"] = {0.3, 0.3, 0.3, 0.9}},
 
-    -- common
     ["red"] = {["hex"] = "ffff0000", ["t"] = {1, 0, 0, 1}},
     ["yellow"] = {["hex"] = "ffffff00", ["t"] = {1, 1, 0, 1}},
     ["green"] = {["hex"] = "ff00ff00", ["t"] = {0, 1, 0, 1}},
@@ -65,12 +56,10 @@ local COLORS = {
     ["white"] = {["hex"] = "ffffffff", ["t"] = {1, 1, 1, 1}},
     ["black"] = {["hex"] = "ff000000", ["t"] = {0, 0, 0, 1}},
 
-    -- coin colors
     ["coin_gold"] = {["hex"] = "ffffd300", ["t"] = {1, 0.827, 0, 1}},
     ["coin_silver"] = {["hex"] = "ffb2b2b2", ["t"] = {0.7, 0.7, 0.7, 1}},
     ["coin_copper"] = {["hex"] = "ffcc7f3f", ["t"] = {0.8, 0.5, 0.25, 1}},
 
-    -- others
     ["darkgray"] = {["hex"] = "ff919191", ["t"] = {0.57, 0.57, 0.57, 1}},
     ["gray"] = {["hex"] = "ffb2b2b2", ["t"] = {0.7, 0.7, 0.7, 1}},
     ["lightgray"] = {["hex"] = "ffd3d3d3", ["t"] = {0.83, 0.83, 0.83, 1}},
@@ -98,7 +87,6 @@ local COLORS = {
     ["brightblue"] = {["hex"] = "ff3742fa", ["t"] = {0.22, 0.26, 0.98, 1}},
     ["guild"] = {["hex"] = "ff40ff40", ["t"] = {0.251, 1, 0.251, 1}},
 
-    -- class (data from RAID_CLASS_COLORS)
     ["DEATHKNIGHT"] = {["hex"] = "ffc41e3a", ["t"] = {0.7686275243759155, 0.1176470667123795, 0.2274509966373444}},
     ["DEMONHUNTER"] = {["hex"] = "ffa330c9", ["t"] = {0.6392157077789307, 0.1882353127002716, 0.7882353663444519}},
     ["DRUID"] = {["hex"] = "ffff7c0a", ["t"] = {1, 0.4862745404243469, 0.03921568766236305}},
@@ -118,16 +106,13 @@ local COLORS = {
     ["VEHICLE"] = {["hex"] = "ff00ff33", ["t"] = {0, 1, 0.2}},
     ["NPC"] = {["hex"] = "ff00ff33", ["t"] = {0, 1, 0.2}},
 
-    -- faction
     ["Horde"] = {["hex"] = "ffc70000", ["t"] = {0.78, 0, 0}},
     ["Alliance"] = {["hex"] = "ff1a80ff", ["t"] = {0.1, 0.5, 1}},
 
-    -- role
     ["TANK"] = {["hex"] = "ff627ee2", ["t"] = {0.38, 0.49, 0.89}},
     ["HEALER"] = {["hex"] = "ff4baa4e", ["t"] = {0.29, 0.67, 0.31}},
     ["DAMAGER"] = {["hex"] = "ffa74c4d", ["t"] = {0.65, 0.3, 0.3}},
 
-    -- reaction
     ["FRIENDLY"] = {["hex"] = "ff4ab04d", ["t"] = {0.29, 0.69, 0.3}},
     ["NEUTRAL"] = {["hex"] = "ffd9c45c", ["t"] = {0.85, 0.77, 0.36}},
     ["HOSTILE"] = {["hex"] = "ffc74040", ["t"] = {0.78, 0.25, 0.25}},
@@ -135,7 +120,6 @@ local COLORS = {
     ["CHARMED"] = {["hex"] = "ff8000ff", ["t"] = {0.5, 0, 1}},
     ["TAP_DENIED"] = {["hex"] = "ff7f7f7f", ["t"] = {0.5, 0.5, 0.5}},
 
-    -- aura
     ["aura_curse"] = {["hex"] = "ff9900ff", ["t"] = {0.6, 0, 1}},
     ["aura_disease"] = {["hex"] = "ff996600", ["t"] = {0.6, 0.4, 0}},
     ["aura_magic"] = {["hex"] = "ff3399ff", ["t"] = {0.2, 0.6, 1}},
@@ -146,7 +130,6 @@ local COLORS = {
     ["aura_castbyme"] = {["hex"] = "ff00cc00", ["t"] = {0, 0.8, 0}},
     ["aura_dispellable"] = {["hex"] = "ffffff00", ["t"] = {1, 1, 0}},
 
-    -- markers
     ["marker1"] = {["hex"] = "ffffff00", ["t"] = {1, 1, 0}},
     ["marker2"] = {["hex"] = "ffff7f3f", ["t"] = {1, 0.5, 0.25}},
     ["marker3"] = {["hex"] = "ffa335ee", ["t"] = {0.6, 0.2, 0.8}},
@@ -156,8 +139,7 @@ local COLORS = {
     ["marker7"] = {["hex"] = "ffff2020", ["t"] = {1, 0.125, 0.125}},
     ["marker8"] = {["hex"] = "ffffffff", ["t"] = {1, 1, 1}},
 
-    -- power color (color from PowerBarColor & ElvUI)
-    ["MANA"] = {["hex"] = "ff007fff", ["t"] = {0, 0.5, 1}}, -- 0, 0, 1
+    ["MANA"] = {["hex"] = "ff007fff", ["t"] = {0, 0.5, 1}}, 
     ["RAGE"] = {["hex"] = "ffff0000", ["t"] = {1, 0, 0}},
     ["FOCUS"] = {["hex"] = "ffff7f3f", ["t"] = {1, 0.50, 0.25}},
     ["ENERGY"] = {["hex"] = "ffffff00", ["t"] = {1, 1, 0}},
@@ -166,38 +148,34 @@ local COLORS = {
     ["RUNE_FROST"] = {["hex"] = "ff5798db", ["t"] = {0.34, 0.6, 0.86}},
     ["RUNE_UNHOLY"] = {["hex"] = "ff99d144", ["t"] = {0.6, 0.82, 0.27}},
     ["RUNIC_POWER"] = {["hex"] = "ff00d1ff", ["t"] = {0, 0.82, 1}},
-    ["SOUL_SHARDS"] = {["hex"] = "ff9482c9", ["t"] = {0.58, 0.51, 0.79}}, --{["hex"]="ff7f518c", ["t"]={0.50, 0.32, 0.55}}
+    ["SOUL_SHARDS"] = {["hex"] = "ff9482c9", ["t"] = {0.58, 0.51, 0.79}}, 
     ["LUNAR_POWER"] = {["hex"] = "ff4c84e5", ["t"] = {0.30, 0.52, 0.90}},
-    ["HOLY_POWER"] = {["hex"] = "fff2e54d", ["t"] = {0.95, 0.9, 0.3}}, -- {["hex"]="fff2e599", ["t"]={0.95, 0.90, 0.60}},
+    ["HOLY_POWER"] = {["hex"] = "fff2e54d", ["t"] = {0.95, 0.9, 0.3}}, 
     ["MAELSTROM"] = {["hex"] = "ff007fff", ["t"] = {0, 0.5, 1}},
-    ["INSANITY"] = {["hex"] = "ff9933ff", ["t"] = {0.6, 0.2, 1}}, -- 0.40, 0, 0.80
+    ["INSANITY"] = {["hex"] = "ff9933ff", ["t"] = {0.6, 0.2, 1}}, 
     ["CHI"] = {["hex"] = "ffb5ffea", ["t"] = {0.71, 1, 0.92}},
     ["ESSENCE"] = {["hex"] = "FF76DFD1", ["t"] = {0.46, 0.87, 0.82}, ["start"] = {0.71, 0.82, 1}, ["end"] = {1, 0.75, 0.75}},
-    ["ARCANE_CHARGES"] = {["hex"] = "ff009eff", ["t"] = {0, 0.62, 1}}, -- {["hex"]="ff1919f9", ["t"]={0.10, 0.10, 0.98}}
+    ["ARCANE_CHARGES"] = {["hex"] = "ff009eff", ["t"] = {0, 0.62, 1}}, 
     ["FURY"] = {["hex"] = "ffc842fc", ["t"] = {0.788, 0.259, 0.992}},
     ["PAIN"] = {["hex"] = "ffff9c00", ["t"] = {1, 0.612, 0}},
-    -- vehicle colors
     ["AMMOSLOT"] = {["hex"] = "ffcc9900", ["t"] = {0.80, 0.60, 0}},
     ["FUEL"] = {["hex"] = "ff008c7f", ["t"] = {0.0, 0.55, 0.5}},
-    -- alternate power bar colors
     ["EBON_MIGHT"] = {["hex"] = "ffe58c4c", ["t"] = {0.9, 0.55, 0.3}},
     ["STAGGER_GREEN"] = {["hex"] = "ff84ff84", ["t"] = {0.52, 1, 0.52,}},
     ["STAGGER_YELLOW"] = {["hex"] = "fffff9b7", ["t"] = {1, 0.98, 0.72}},
     ["STAGGER_RED"] = {["hex"] = "ffff6b6b", ["t"] = {1, 0.42, 0.42}},
 
-    -- default quality colors https://warcraft.wiki.gg/wiki/Quality
-    ["Poor"] = {["hex"] = "ff9d9d9d", ["t"] = {0.615686297416687, 0.615686297416687, 0.615686297416687, 1}}, -- ITEM_QUALITY0_DESC
-    ["Common"] = {["hex"] = "ffffffff", ["t"] = {1, 1, 1, 1}}, -- ITEM_QUALITY1_DESC
-    ["Uncommon"] = {["hex"] = "ff1eff00", ["t"] = {0.1176470667123795, 1, 0, 1}}, -- ITEM_QUALITY2_DESC
-    ["Rare"] = {["hex"] = "ff0070dd", ["t"] = {0, 0.4392157196998596, 0.8666667342185974, 1}}, -- ITEM_QUALITY3_DESC
-    ["Epic"] = {["hex"] = "ffa335ee", ["t"] = {0.6392157077789307, 0.207843154668808, 0.9333333969116211, 1}}, -- ITEM_QUALITY4_DESC
-    ["Legendary"] = {["hex"] = "ffff8000", ["t"] = {1, 0.501960813999176, 0, 1}}, -- ITEM_QUALITY5_DESC
-    ["Artifact"] = {["hex"] = "ffe6cc80", ["t"] = {0.9019608497619629, 0.8000000715255737, 0.501960813999176, 1}}, -- ITEM_QUALITY6_DESC
-    ["Heirloom"] = {["hex"] = "ff00ccff", ["t"] = {0, 0.8000000715255737, 1, 1}}, -- ITEM_QUALITY7_DESC
-    ["WoWToken"] = {["hex"] = "ff00ccff", ["t"] = {0, 0.8000000715255737, 1, 1}}, -- ITEM_QUALITY8_DESC
+    ["Poor"] = {["hex"] = "ff9d9d9d", ["t"] = {0.615686297416687, 0.615686297416687, 0.615686297416687, 1}}, 
+    ["Common"] = {["hex"] = "ffffffff", ["t"] = {1, 1, 1, 1}}, 
+    ["Uncommon"] = {["hex"] = "ff1eff00", ["t"] = {0.1176470667123795, 1, 0, 1}}, 
+    ["Rare"] = {["hex"] = "ff0070dd", ["t"] = {0, 0.4392157196998596, 0.8666667342185974, 1}}, 
+    ["Epic"] = {["hex"] = "ffa335ee", ["t"] = {0.6392157077789307, 0.207843154668808, 0.9333333969116211, 1}}, 
+    ["Legendary"] = {["hex"] = "ffff8000", ["t"] = {1, 0.501960813999176, 0, 1}}, 
+    ["Artifact"] = {["hex"] = "ffe6cc80", ["t"] = {0.9019608497619629, 0.8000000715255737, 0.501960813999176, 1}}, 
+    ["Heirloom"] = {["hex"] = "ff00ccff", ["t"] = {0, 0.8000000715255737, 1, 1}}, 
+    ["WoWToken"] = {["hex"] = "ff00ccff", ["t"] = {0, 0.8000000715255737, 1, 1}}, 
 }
 
--- update accent color
 AF.RegisterCallback("AF_LOADED", function()
     if AFConfig.accentColor.type == "custom" then
         COLORS["accent"] = AFConfig.accentColor.color
@@ -206,19 +184,10 @@ AF.RegisterCallback("AF_LOADED", function()
     end
 end, "high")
 
----@param color string
----@return boolean
 function AF.HasColor(color)
     return COLORS[color] and true or false
 end
 
----@param color string
----@param alpha? number
----@param factor? number
----@return number r
----@return number g
----@return number b
----@return number a
 function AF.GetColorRGB(color, alpha, factor)
     color = color or "white"
 
@@ -229,7 +198,6 @@ function AF.GetColorRGB(color, alpha, factor)
         return AF.ConvertHEXToRGB(color)
     end
 
-    -- assert(COLORS[color], "no such color:", color)
 
     if alpha or factor then
         factor = factor or 1
@@ -240,10 +208,6 @@ function AF.GetColorRGB(color, alpha, factor)
     return COLORS[color]["t"][1], COLORS[color]["t"][2], COLORS[color]["t"][3], COLORS[color]["t"][4] or 1
 end
 
----@param color string
----@param alpha? number
----@param factor? number
----@return table colorTable {r, g, b, a}
 function AF.GetColorTable(color, alpha, factor)
     color = color or "white"
 
@@ -254,7 +218,6 @@ function AF.GetColorTable(color, alpha, factor)
         return {AF.ConvertHEXToRGB(color)}
     end
 
-    -- assert(COLORS[color], "no such color:", color)
 
     factor = factor or 1
     alpha = alpha or COLORS[color]["t"][4] or 1
@@ -262,10 +225,6 @@ function AF.GetColorTable(color, alpha, factor)
     return {COLORS[color]["t"][1] * factor, COLORS[color]["t"][2] * factor, COLORS[color]["t"][3] * factor, alpha}
 end
 
----@param color string
----@param alpha? number
----@param factor? number
----@return string hexColor \"rrggbb\" or \"aarrggbb\"
 function AF.GetColorHex(color, alpha, factor)
     color = color or "white"
 
@@ -277,7 +236,6 @@ function AF.GetColorHex(color, alpha, factor)
         end
     end
 
-    -- assert(COLORS[color], "no such color:", color)
 
     if alpha or factor then
         local r, g, b, a = AF.GetColorRGB(color, alpha, factor)
@@ -290,10 +248,6 @@ function AF.GetColorHex(color, alpha, factor)
     return COLORS[color]["hex"]
 end
 
----@param color string
----@param alpha? number
----@param factor? number
----@return string colorStr |caarrggbb
 function AF.GetColorStr(color, alpha, factor)
     local hex = AF.GetColorHex(color, alpha, factor)
 
@@ -304,11 +258,6 @@ function AF.GetColorStr(color, alpha, factor)
     end
 end
 
----@param auraType string
----@param alpha? number
----@return number r
----@return number g
----@return number b
 function AF.GetAuraTypeColor(auraType, alpha)
     auraType = auraType and "aura_" .. strlower(auraType)
     if COLORS[auraType] then
@@ -321,11 +270,6 @@ end
 local GetItemQualityColor = C_Item.GetItemQualityColor
 local QUALITY_MAP = AF.TransposeTable(Enum.ItemQuality)
 
----@param quality number
----@param useDefault boolean use default color from C_Item.GetItemQualityColor
----@return number r
----@return number g
----@return number b
 function AF.GetItemQualityColor(quality, useDefault)
     if not quality then
         return 0, 0, 0
@@ -363,13 +307,9 @@ local function BuildColorTable(color)
     end
 end
 
----@param color string|table colorName, colorHex, colorTable
----@param buttonNormalColor? string|table
----@param buttonHoverColor? string|table
 function AF.BuildAccentColorTable(color, buttonNormalColor, buttonHoverColor)
     local t = BuildColorTable(color)
 
-    -- normal
     local normal
     if buttonNormalColor then
         normal = BuildColorTable(buttonNormalColor)["t"]
@@ -378,7 +318,6 @@ function AF.BuildAccentColorTable(color, buttonNormalColor, buttonHoverColor)
         normal[4] = 0.3
     end
 
-    -- hover
     local hover
     if buttonHoverColor then
         hover = BuildColorTable(buttonHoverColor)["t"]
@@ -390,9 +329,6 @@ function AF.BuildAccentColorTable(color, buttonNormalColor, buttonHoverColor)
     return {["hex"] = t["hex"], ["t"] = t["t"], ["normal"] = normal, ["hover"] = hover}
 end
 
----@param color string|table colorName, colorHex, colorTable
----@param buttonNormalColor? string|table
----@param buttonHoverColor? string|table
 function AF.SetAccentColor(color, buttonNormalColor, buttonHoverColor)
     assert(AFConfig, "AFConfig not loaded")
     COLORS["accent"] = AF.BuildAccentColorTable(color, buttonNormalColor, buttonHoverColor)
@@ -406,40 +342,24 @@ function AF.ResetAccentColor()
     AFConfig.accentColor.type = "default"
 end
 
----@param alpha? number
----@param factor? number
----@return number r
----@return number g
----@return number b
----@return number a
 function AF.GetAccentColorRGB(alpha, factor)
     return AF.GetColorRGB("accent", alpha, factor)
 end
 
----@param alpha? number
----@param factor? number
----@return table
 function AF.GetAccentColorTable(alpha, factor)
     return AF.GetColorTable("accent", alpha, factor)
 end
 
----@param alpha? number
----@param factor? number
----@return string
 function AF.GetAccentColorHex(alpha, factor)
     return AF.GetColorHex("accent", alpha, factor)
 end
 
----@param color string|table colorName, colorHex, colorTable
----@param buttonNormalColor? string|table
----@param buttonHoverColor? string|table
 function AF.SetAddonAccentColor(addon, color, buttonNormalColor, buttonHoverColor)
     addon = addon or GetAddon()
     assert(type(addon) == "string", "no registered addon found")
 
     local t = BuildColorTable(color)
 
-    -- normal
     local normal
     if buttonNormalColor then
         normal = BuildColorTable(buttonNormalColor)["t"]
@@ -448,7 +368,6 @@ function AF.SetAddonAccentColor(addon, color, buttonNormalColor, buttonHoverColo
         normal[4] = 0.3
     end
 
-    -- hover
     local hover
     if buttonHoverColor then
         hover = BuildColorTable(buttonHoverColor)["t"]
@@ -464,8 +383,6 @@ function AF.SetAddonAccentColor(addon, color, buttonNormalColor, buttonHoverColo
     end
 end
 
----@param addon? string
----@return string accentColorName registered addon folder name or "accent"
 function AF.GetAddonAccentColorName(addon)
     addon = addon or GetAddon()
     if addon and COLORS[addon] then
@@ -474,37 +391,18 @@ function AF.GetAddonAccentColorName(addon)
     return "accent"
 end
 
----@param alpha? number
----@param factor? number
----@return table
 function AF.GetAddonAccentColorTable(addon, alpha, factor)
     return AF.GetColorTable(AF.GetAddonAccentColorName(addon), alpha, factor)
 end
 
----@param alpha? number
----@param factor? number
----@return number r
----@return number g
----@return number b
----@return number a
 function AF.GetAddonAccentColorRGB(addon, alpha, factor)
     return AF.GetColorRGB(AF.GetAddonAccentColorName(addon), alpha, factor)
 end
 
----@param alpha? number
----@param factor? number
----@return string
 function AF.GetAddonAccentColorHex(addon, alpha, factor)
     return AF.GetColorHex(AF.GetAddonAccentColorName(addon), alpha, factor)
 end
 
----@param class string capitalized class name
----@param alpha? number
----@param factor? number
----@return number r
----@return number g
----@return number b
----@return number a
 function AF.GetClassColor(class, alpha, factor)
     factor = factor or 1
 
@@ -520,17 +418,13 @@ function AF.GetClassColor(class, alpha, factor)
     return AF.GetColorRGB("UNKNOWN")
 end
 
----@param unit string
----@return number r
----@return number g
----@return number b
 function AF.GetUnitClassColor(unit)
     local class
-    if UnitIsPlayer(unit) or UnitInPartyIsAI(unit) then -- player
+    if UnitIsPlayer(unit) or UnitInPartyIsAI(unit) then 
         class = UnitClassBase(unit)
-    elseif AF.IsPet(unit) then -- pet
+    elseif AF.IsPet(unit) then 
         class = "PET"
-    elseif AF.IsVehicle(UnitGUID(unit)) then -- vehicle
+    elseif AF.IsVehicle(UnitGUID(unit)) then 
         class = "VEHICLE"
     else
         class = "NPC"
@@ -538,15 +432,7 @@ function AF.GetUnitClassColor(unit)
     return AF.GetClassColor(class)
 end
 
----@param unit string unitId
----@param alpha? number
----@param factor? number
----@return number r
----@return number g
----@return number b
 function AF.GetReactionColor(unit, alpha, factor)
-    --! reaction to player, MUST use UnitReaction(unit, "player")
-    --! NOT UnitReaction("player", unit)
     local reaction = UnitReaction(unit, "player") or 0
     if reaction <= 2 then
         return AF.GetColorRGB("HOSTILE", alpha, factor)
@@ -557,14 +443,8 @@ function AF.GetReactionColor(unit, alpha, factor)
     end
 end
 
--- if unit is player or AI party member, return class color.
--- if unit is non-player, return reaction color.
----@param unit string unitId
----@return number r
----@return number g
----@return number b
 function AF.GetUnitColor(unit)
-    if UnitIsPlayer(unit) or UnitInPartyIsAI(unit) then -- player
+    if UnitIsPlayer(unit) or UnitInPartyIsAI(unit) then 
         local class = UnitClassBase(unit)
         return AF.GetClassColor(class)
     else
@@ -572,16 +452,12 @@ function AF.GetUnitColor(unit)
     end
 end
 
----@param unit string unitId
----@return string name "FRIENDLY", "NEUTRAL", "HOSTILE" or class name
 function AF.GetUnitColorName(unit)
     local name
-    if UnitIsPlayer(unit) or UnitInPartyIsAI(unit) then -- player
+    if UnitIsPlayer(unit) or UnitInPartyIsAI(unit) then 
         local class = UnitClassBase(unit)
         name = class
     else
-        --! reaction to player, MUST use UnitReaction(unit, "player")
-        --! NOT UnitReaction("player", unit)
         local reaction = UnitReaction(unit, "player") or 0
         if reaction <= 2 then
             name = "HOSTILE"
@@ -594,10 +470,6 @@ function AF.GetUnitColorName(unit)
     return name
 end
 
----@param unit string unitId
----@return number r
----@return number g
----@return number b
 function AF.GetLevelColor(unit)
     if (AF.isRetail or AF.isMists) and (UnitIsWildBattlePet(unit) or UnitIsBattlePetCompanion(unit)) then
         local teamLevel = GetPetTeamAverageLevel()
@@ -613,19 +485,11 @@ function AF.GetLevelColor(unit)
     return color.r, color.g, color.b
 end
 
----@param power string capitalized power token
----@param unit string unitId
----@param alpha? number
----@param factor? number
----@return number r
----@return number g
----@return number b
----@return number a
 function AF.GetPowerColor(power, unit, alpha, factor)
     factor = factor or 1
 
     if COLORS[power] then
-        if COLORS[power]["start"] then -- gradient
+        if COLORS[power]["start"] then 
             return COLORS[power]["start"][1] * factor, COLORS[power]["start"][2] * factor, COLORS[power]["start"][3] * factor, alpha,
                 COLORS[power]["end"][1] * factor, COLORS[power]["end"][2] * factor, COLORS[power]["end"][3] * factor, alpha
         else
@@ -643,9 +507,6 @@ function AF.GetPowerColor(power, unit, alpha, factor)
     return AF.GetColorRGB("MANA", alpha, factor)
 end
 
----add new COLORS to the color table with specific name
----@param name any
----@param color table|string \"{r, g, b, a}\" or \"rrggbb\" or \"aarrggbb\"
 function AF.AddColor(name, color)
     if type(color) == "string" then
         color = color:gsub("#", "")
@@ -660,38 +521,20 @@ function AF.AddColor(name, color)
     end
 end
 
----add new COLORS to the color table
----@param t table {["name"] = {r, g, b, a}|"rrggbb"|"aarrggbb", ...}
 function AF.AddColors(t)
     for k, v in pairs(t) do
         AF.AddColor(k, v)
     end
 end
 
----@param t table
----@param alpha? number
----@return number r
----@return number g
----@return number b
----@return number a
 function AF.UnpackColor(t, alpha)
     return t[1], t[2], t[3], alpha or t[4] or 1
 end
 
----@param t table {r = number, g = number, b = number, a = number}
----@return number r
----@return number g
----@return number b
----@return number a
 function AF.ExtractColor(t, alpha)
     return t.r, t.g, t.b, alpha or t.a or 1
 end
 
----------------------------------------------------------------------
--- coloring
----------------------------------------------------------------------
----@param fs FontString
----@param color string|table
 function AF.ColorFontString(fs, color)
     local r, g, b, a
     if type(color) == "string" then
@@ -704,9 +547,6 @@ function AF.ColorFontString(fs, color)
     fs:SetTextColor(r, g, b, a)
 end
 
----@param text string
----@param name string colorName in COLORS
----@return string coloredText \"|caarrggbbtext|r\"
 function AF.WrapTextInColor(text, name)
     if not COLORS[name] then
         return text
@@ -714,28 +554,15 @@ function AF.WrapTextInColor(text, name)
     return AF.WrapTextInColorCode(text, AF.GetColorHex(name))
 end
 
----@param text string
----@param r number
----@param g number
----@param b number
----@param a number|nilDSS
----@return string coloredText \"|cffrrggbbtext|r\"
 function AF.WrapTextInColorRGB(text, r, g, b)
     return AF.WrapTextInColorCode(text, AF.ConvertRGBToHEX(r, g, b, 1))
 end
 
----@param text string
----@param quality number
----@return string coloredText \"|cffaarrggbbtext|r\"
 function AF.WrapTextInQualityColor(text, quality)
     local hex = select(4, GetItemQualityColor(quality))
     return format("|c%s%s|r", hex, text)
 end
 
----comment
----@param text string
----@param colorHexString string \"rrggbb\" or \"aarrggbb\"
----@return string coloredText \"|caarrggbbtext|r\"
 function AF.WrapTextInColorCode(text, colorHexString)
     colorHexString = colorHexString:gsub("#", "")
     colorHexString = colorHexString or "ffffffff"
@@ -745,10 +572,6 @@ function AF.WrapTextInColorCode(text, colorHexString)
     return format("|c%s%s|r", colorHexString, text)
 end
 
----@param text string
----@param startColor string colorName or hexColor
----@param endColor string colorName or hexColor
----@return string gradientText
 function AF.GetGradientText(text, startColor, endColor)
     local gradient = ""
     local length = string.utf8len(text)
@@ -778,35 +601,19 @@ function AF.GetGradientText(text, startColor, endColor)
     return gradient
 end
 
----------------------------------------------------------------------
--- button colors
----------------------------------------------------------------------
 local BUTTON_COLOR_NORMAL = COLORS.widget.t
 local BUTTON_COLOR_HOVER = COLORS.widget_highlight.t
 local BUTTON_COLOR_TRANSPARENT = COLORS.none.t
 local BUTTON_COLORS = {
-    -- ["accent"] = {["normal"] = COLORS["accent"]["normal"], ["hover"] = COLORS["accent"]["hover"]},
-    -- ["accent_hover"] = {["normal"] = BUTTON_COLOR_NORMAL, ["hover"] = COLORS["accent"]["hover"]},
-    -- ["accent_transparent"] = {["normal"] = BUTTON_COLOR_TRANSPARENT, ["hover"] = COLORS["accent"]["hover"]},
     ["static"] = {["normal"] = BUTTON_COLOR_NORMAL, ["hover"] = BUTTON_COLOR_NORMAL},
     ["widget"] = {["normal"] = BUTTON_COLOR_NORMAL, ["hover"] = BUTTON_COLOR_HOVER},
     ["none"] = {["normal"] = BUTTON_COLOR_TRANSPARENT, ["hover"] = BUTTON_COLOR_TRANSPARENT},
     ["gray_hover"] = {["normal"] = BUTTON_COLOR_TRANSPARENT, ["hover"] = {1, 1, 1, 0.1}},
     ["red"] = {["normal"] = {0.6, 0.1, 0.1, 0.6}, ["hover"] = {0.6, 0.1, 0.1, 1}},
-    -- ["red_hover"] = {["normal"] = BUTTON_COLOR_NORMAL, ["hover"] = {0.6, 0.1, 0.1, 1}},
     ["green"] = {["normal"] = {0.1, 0.6, 0.1, 0.6}, ["hover"] = {0.1, 0.6, 0.1, 1}},
-    -- ["green_hover"] = {["normal"] = BUTTON_COLOR_NORMAL, ["hover"] = {0.1, 0.6, 0.1, 1}},
     ["blue"] = {["normal"] = {0, 0.5, 0.8, 0.6}, ["hover"] = {0, 0.5, 0.8, 1}},
-    -- ["blue_hover"] = {["normal"] = BUTTON_COLOR_NORMAL, ["hover"] = {0, 0.5, 0.8, 1}},
-    -- ["yellow"] = {["normal"] = {0.7, 0.7, 0, 0.6}, ["hover"] = {0.7, 0.7, 0, 1}},
-    -- ["yellow_hover"] = {["normal"] = BUTTON_COLOR_NORMAL, ["hover"] = {0.7, 0.7, 0, 1}},
-    -- ["hotpink"] = {["normal"] = {1, 0.27, 0.4, 0.6}, ["hover"] = {1, 0.27, 0.4, 1}},
-    -- ["lime"] = {["normal"] = {0.8, 1, 0, 0.35}, ["hover"] = {0.8, 1, 0, 0.65}},
-    -- ["lavender"] = {["normal"] = {0.96, 0.73, 1, 0.35}, ["hover"] = {0.96, 0.73, 1, 0.65}},
 }
 
----@param name string color name
----@return table normalColor {r, g, b, a}
 function AF.GetButtonNormalColor(name)
     name = name or GetAddon() or "accent"
 
@@ -837,8 +644,6 @@ function AF.GetButtonNormalColor(name)
     error("no such button normal color: " .. name)
 end
 
----@param name string color name
----@return table hoverColor {r, g, b, a}
 function AF.GetButtonHoverColor(name)
     name = name or GetAddon() or "accent"
 
@@ -871,14 +676,10 @@ function AF.GetButtonHoverColor(name)
     error("no such button hover color: " .. name)
 end
 
----@param name string color name
----@param normalColor table {r, g, b, a}
----@param hoverColor table {r, g, b, a}
 function AF.AddButtonColor(name, normalColor, hoverColor)
     BUTTON_COLORS[name] = {["normal"] = normalColor, ["hover"] = hoverColor}
 end
 
----@param t table {["name"] = {normal = {r, g, b, a}, hover = {r, g, b, a}}, ...}
 function AF.AddButtonColors(t)
     for k, v in pairs(t) do
         AF.AddColor(k, v.normalColor, v.hoverColor)

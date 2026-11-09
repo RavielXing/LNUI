@@ -1,57 +1,27 @@
---[[
-
-	This file is part of 'Masque', an add-on for World of Warcraft. For bug reports,
-	suggestions and license information, please visit https://github.com/SFX-WoW/Masque.
-
-	* File...: Core\Regions\Mask.lua
-	* Author.: StormFX
-
-	Button/Region Mask
-
-]]
 
 local _, Core = ...
 
-----------------------------------------
--- Lua API
----
 
 local type = type
 
-----------------------------------------
--- Internal
----
 
--- @ Skins\Defaults
 local SkinRoot = Core.SKIN_BASE
 
--- @ Core\Utility
 local SetSkinPoint = Core.SetSkinPoint
 
-----------------------------------------
--- Locals
----
 
--- @ Skins\Defaults
 local BASE_WRAP = SkinRoot.WrapMode
 
--- Type Strings
 local TYPE_STRING = "string"
 local TYPE_TABLE = "table"
 
-----------------------------------------
--- Helpers
----
 
--- Skins a region mask.
 local function Skin_RegionMask(Region, Button, Skin)
 	local _mcfg = Button._MSQ_CFG
 	local Button_Mask = _mcfg.ButtonMask
 	local Mask_Skin = Skin.Mask
 
-	--[[ Button Mask Fallback ]]
 
-	-- Use the button mask if there's no region mask available.
 	if Skin.UseMask and Button_Mask and (not Mask_Skin) then
 		if not Region._MSQ_ButtonMask then
 			Region:AddMaskTexture(Button_Mask)
@@ -61,17 +31,14 @@ local function Skin_RegionMask(Region, Button, Skin)
 		return
 	end
 
-	-- Button Mask Removal
 	if Button_Mask then
 		Region:RemoveMaskTexture(Button_Mask)
 		Region._MSQ_ButtonMask = nil
 	end
 
-	--[[ Region Mask ]]
 
 	local Region_Mask = Region._MSQ_Mask
 
-	-- Region Mask Removal
 	if not Mask_Skin then
 		if Region._MSQ_RegionMask then
 			Region:RemoveMaskTexture(Region_Mask)
@@ -81,7 +48,6 @@ local function Skin_RegionMask(Region, Button, Skin)
 		return
 	end
 
-	-- Region Mask Creation
 	if not Region_Mask then
 		Region_Mask = Button:CreateMaskTexture()
 		Region._MSQ_Mask = Region_Mask
@@ -89,7 +55,6 @@ local function Skin_RegionMask(Region, Button, Skin)
 
 	local sType = type(Mask_Skin)
 
-	-- Skin Table
 	if sType == TYPE_TABLE then
 		local Atlas, Texture = Mask_Skin.Atlas, Mask_Skin.Texture
 
@@ -114,12 +79,10 @@ local function Skin_RegionMask(Region, Button, Skin)
 			SetSkinPoint(Region_Mask, Region, Mask_Skin, Mask_Skin.SetAllPoints)
 		end
 
-	-- Texture Path
 	elseif sType == TYPE_STRING then
 		Region_Mask:SetTexture(Mask_Skin, BASE_WRAP, BASE_WRAP)
 		Region_Mask:SetAllPoints(Region)
 
-	-- Exit
 	else
 		return
 	end
@@ -130,7 +93,6 @@ local function Skin_RegionMask(Region, Button, Skin)
 	end
 end
 
--- Skins a button mask.
 local function Skin_ButtonMask(Button, Skin)
 	local _mcfg = Button._MSQ_CFG
 	local Button_Mask = _mcfg.ButtonMask or Button:CreateMaskTexture()
@@ -139,7 +101,6 @@ local function Skin_ButtonMask(Button, Skin)
 
 	local sType = type(Skin)
 
-	-- Skin Table
 	if sType == TYPE_TABLE then
 		local Atlas, Texture = Skin.Atlas, Skin.Texture
 
@@ -164,18 +125,13 @@ local function Skin_ButtonMask(Button, Skin)
 			SetSkinPoint(Button_Mask, Button, Skin, Skin.SetAllPoints)
 		end
 
-	-- Texture Path
 	elseif sType == TYPE_STRING then
 		Button_Mask:SetTexture(Skin, BASE_WRAP, BASE_WRAP)
 		Button_Mask:SetAllPoints(Button)
 	end
 end
 
-----------------------------------------
--- Core
----
 
--- Internal skin handler for the `Mask` region.
 function Core.Skin_Mask(Button, Skin, Region)
 	local _mcfg = Button._MSQ_CFG
 	local CircleMask = Button.CircleMask

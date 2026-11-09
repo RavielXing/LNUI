@@ -8,7 +8,7 @@
 ## Category: 物品
 ## Category-zhCN: 物品
 ## Category-zhTW: 物品
-## Version: 341
+## Version: 343
 ## Author: plusmouse, Borjamacare
 ## X-Website: https://www.curseforge.com/wow/addons/auctionator
 ## X-Category: Auction/Economy
@@ -39,4 +39,3 @@ Source_Mainline\Manifest.xml [AllowLoadGameType mainline]
 Source_ModernAH\Manifest.xml [AllowLoadGameType cata, mists, mainline]
 
 Source_LegacyAH\Manifest.xml [AllowLoadGameType vanilla, tbc, wrath]
-

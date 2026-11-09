@@ -1,7 +1,3 @@
-------------------------------------------------------------
--- copy from CrystalOfInsanity.lua by 163ui 2017/10
--- modified for 8.3 by abyui 2020/03
-------------------------------------------------------------
 
 
 
@@ -13,30 +9,24 @@ local CONFLICTS
 
 local itemName, itemLink
 
--- 定义所有符文物品ID
 local RUNE_ITEMS = {
-    TIDAL = 274797,     -- 潮誓强化符文
-    SOUL_EATING = 259085, -- 虚触强化符文
+    TIDAL = 274797,     
+    SOUL_EATING = 259085, 
 }
 
--- 定义符文对应的法术ID
 local RUNE_SPELLS = {
-    [RUNE_ITEMS.TIDAL] = 1295329,     -- 潮誓强化符文buff的id
-    [RUNE_ITEMS.SOUL_EATING] = 1264426, -- 虚触强化符文buff的id
+    [RUNE_ITEMS.TIDAL] = 1295329,     
+    [RUNE_ITEMS.SOUL_EATING] = 1264426, 
 }
 
--- 跟踪当前使用的物品ID
 local currentItemId = RUNE_ITEMS.TIDAL
 
 local GetItemCount = (C_Item and C_Item.GetItemCount) or GetItemCount
 
--- 缓存背包扫描结果, 限制扫描频率
 local lastBagScan = 0
 local cachedPreferredRune = nil
 
--- 选择要使用的符文物品ID（优先级：潮誓 > 虚触）
 local function GetPreferredRuneItem()
-    -- 最多每3秒扫一次
     local now = GetTime()
     if now - lastBagScan < 3 and cachedPreferredRune then
         return cachedPreferredRune
@@ -54,20 +44,18 @@ local function GetPreferredRuneItem()
     return preferred
 end
 
--- 更新AURA_NAME和CONFLICTS基于当前选择的符文
 local function UpdateRuneSpellInfo(itemId)
     local spellId = RUNE_SPELLS[itemId]
     if spellId then
         local spellInfo = C_Spell.GetSpellInfo(spellId)
         AURA_NAME = spellInfo and spellInfo.name
         local conflictsData = addon:BuildSpellList(nil, spellId, 347901)
-        CONFLICTS = conflictsData and conflictsData.conflicts -- 隐晦强化
+        CONFLICTS = conflictsData and conflictsData.conflicts 
     end
 end
 
 local button = addon:CreateActionButton("LightforgedRune", "符文", nil, 3600, "PLAYER_AURA", "ITEM")
 
--- 初始化设置符文物品
 local function SetupRuneItem()
     local preferredItem = GetPreferredRuneItem()
     currentItemId = preferredItem
@@ -80,7 +68,7 @@ end
 SetupRuneItem()
 
 button:SetFlyProtect("type", "item")
-button.icon.text:Hide() -- 旧数量文字不再使用，避免和countText重复
+button.icon.text:Hide() 
 
 function button:OnItemInfoReceived(itemId, name, link, quality, iLevel, reqLevel, class, subclass, maxStack, equipSlot, texture)
     self:SetAttribute("item", name)
@@ -101,7 +89,6 @@ function button:OnTooltipLeftText(tooltip)
     end
 end
 
--- 缓存物品数量, 别每次都查
 local cachedItemCount = 0
 local lastCountUpdate = 0
 
@@ -122,15 +109,12 @@ local function UpdateCountText(frame, count)
 end
 
 function button:OnUpdateTimer(spell)
-    -- 每次更新检查有没有更优先的符文(受3秒缓存限制)
     local preferredItem = GetPreferredRuneItem()
 
     if currentItemId ~= preferredItem then
         SetupRuneItem()
     end
 
-    -- 手动更新物品数量（PLAYER_AURA模式下不会自动更新）
-    -- 数量最多每秒查一次
     local now = GetTime()
     if now - lastCountUpdate >= 1 then
         cachedItemCount = GetItemCount(currentItemId)
@@ -173,7 +157,6 @@ function button:OnUpdateTimer(spell)
 end
 
 
--- 注册到公共消耗品扫描器，统一扫描后再分发
 local scan = addon.ConsumableScan
 if scan then
     local ids = { RUNE_ITEMS.TIDAL, RUNE_ITEMS.SOUL_EATING }

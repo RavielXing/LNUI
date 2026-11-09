@@ -28,8 +28,6 @@ function Controller.AddSubModule(modeHandler)
 end
 
 local function Blizzard_HouseEditor_OnLoaded()
-	--parentKey="SelectInstruction" inherits="HouseEditorInstructionTemplate" parentArray="UnselectedInstructions"
-	--HouseEditorInstructionTemplate, InstructionText
 
 	Controller.blizzardAddOnLoaded = true;
 
@@ -38,9 +36,6 @@ local function Blizzard_HouseEditor_OnLoaded()
 	end
 
 
-	--CustomizeMode
-	--local CustomizeModeFrame = HouseEditorFrame.CustomizeModeFrame;
-	--hooksecurefunc(CustomizeModeFrame, "ShowDecorInstanceTooltip", CustomizeModeModule.ShowDecorInstanceTooltip);
 end
 
 function Controller:InitSubModules()
@@ -130,7 +125,7 @@ function Controller:RequestUpdate()
 end
 
 
-do  --Create Handler
+do  
 	local HanlderSharedMixin = {};
 
 	function HanlderSharedMixin:Activate()

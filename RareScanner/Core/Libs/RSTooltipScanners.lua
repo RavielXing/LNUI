@@ -1,16 +1,9 @@
------------------------------------------------------------------------
--- AddOn namespace.
------------------------------------------------------------------------
 local ADDON_NAME, private = ...
 
 local RSTooltipScanners = private.NewLib("RareScannerTooltipScanners")
 
--- RareScanner general libraries
 local RSUtils = private.ImportLib("RareScannerUtils")
 
----============================================================================
--- Helpers
----============================================================================
 
 local function GetRareNamesDB()
 	if (not private.dbglobal.rare_names) then
@@ -38,9 +31,6 @@ local function GetQuestNamesDB()
 	return private.dbglobal.quest_names[locale]
 end
 
----============================================================================
--- NPCs tooltip scanner
----============================================================================
 	
 function RSTooltipScanners.ScanNpcName(npcID, callback)
 	local id = tonumber(npcID)
@@ -83,13 +73,11 @@ function RSTooltipScanners.GetNpcName(npcID, callback)
 		return nil
 	end
 
-	-- 1. Check database cache
 	local rareNamesDB = GetRareNamesDB()
 	if (rareNamesDB[id]) then
 		return rareNamesDB[id]
 	end
 
-	-- 2. Try tooltip scan
 	local tooltipData = C_TooltipInfo.GetHyperlink('unit:Creature-0-0-0-0-' .. id .. '-0')
 	if (tooltipData and tooltipData.lines and tooltipData.lines[1]) then
 		local name = tooltipData.lines[1].leftText
@@ -104,15 +92,11 @@ function RSTooltipScanners.GetNpcName(npcID, callback)
 		end
 	end
 
-	-- 3. If not cached, trigger background scan
 	RSTooltipScanners.ScanNpcName(id, callback)
 
 	return nil
 end
 
----============================================================================
--- Quest tooltip scanner
----============================================================================
 
 local questNamesCache = {}
 
@@ -132,7 +116,6 @@ function RSTooltipScanners.GetQuestName(questID, callback)
 		return questNamesDB[id]
 	end
 
-	-- 1. Try C_QuestLog title
 	local title = C_QuestLog.GetTitleForQuestID(id)
 	if (title and title ~= "") then
 		questNamesCache[id] = title
@@ -146,7 +129,6 @@ function RSTooltipScanners.GetQuestName(questID, callback)
 		return title
 	end
 
-	-- 2. Try tooltip scan
 	local tooltipData = C_TooltipInfo.GetHyperlink('quest:' .. id)
 	if (tooltipData and tooltipData.lines and tooltipData.lines[1]) then
 		local qName = tooltipData.lines[1].leftText
@@ -162,7 +144,6 @@ function RSTooltipScanners.GetQuestName(questID, callback)
 		end
 	end
 
-	-- 3. Request load from server
 	C_QuestLog.RequestLoadQuestByID(id)
 
 	if (callback) then
@@ -187,9 +168,6 @@ function RSTooltipScanners.GetQuestName(questID, callback)
 	return nil
 end
 
----============================================================================
--- Item tooltip scanner
----============================================================================
 
 local itemNamesCache = {}
 local itemQualityCache = {}
@@ -204,7 +182,6 @@ function RSTooltipScanners.GetItemQuality(itemID)
 		return itemQualityCache[id]
 	end
 
-	-- 1. Try C_Item.GetItemQualityByID (modern WoW API)
 	if (C_Item and C_Item.GetItemQualityByID) then
 		local q = C_Item.GetItemQualityByID(id)
 		if (q) then
@@ -213,7 +190,6 @@ function RSTooltipScanners.GetItemQuality(itemID)
 		end
 	end
 
-	-- 2. Try C_Item.GetItemInfo / GetItemInfo
 	local q
 	if (C_Item and C_Item.GetItemInfo) then
 		q = select(3, C_Item.GetItemInfo(id))
@@ -238,7 +214,6 @@ function RSTooltipScanners.GetItemName(itemID, callback)
 		return itemNamesCache[id]
 	end
 
-	-- 1. Try C_Item API
 	local itemName, itemQuality
 	if (C_Item and C_Item.GetItemInfo) then
 		itemName, _, itemQuality = C_Item.GetItemInfo(id)
@@ -269,7 +244,6 @@ function RSTooltipScanners.GetItemName(itemID, callback)
 		return itemName
 	end
 
-	-- 2. Request load from game libraries
 	local item = Item:CreateFromItemID(id)
 	item:ContinueOnItemLoad(function()
 		local name = item:GetItemName()
@@ -291,9 +265,6 @@ function RSTooltipScanners.GetItemName(itemID, callback)
 	return nil
 end
 
----============================================================================
--- Achievement scanner
----============================================================================
 
 function RSTooltipScanners.GetAchievementName(achievementID)
 	local id = tonumber(achievementID)
@@ -309,9 +280,6 @@ function RSTooltipScanners.GetAchievementName(achievementID)
 	return nil
 end
 
----============================================================================
--- Spell scanner
----============================================================================
 
 function RSTooltipScanners.GetSpellName(spellID)
 	local id = tonumber(spellID)
@@ -331,9 +299,6 @@ function RSTooltipScanners.GetSpellName(spellID)
 	return nil
 end
 
----============================================================================
--- Map & Area scanner
----============================================================================
 
 local mapNamesCache = {}
 
@@ -364,7 +329,6 @@ function RSTooltipScanners.GetMapName(mapID)
 		end
 	end
 
-	-- Fallback to AreaTable if an areaID was passed
 	if (not mapName) then
 		local areaName = RSTooltipScanners.GetAreaName(id)
 		if (areaName and areaName ~= "") then
@@ -401,9 +365,6 @@ function RSTooltipScanners.GetAreaName(areaID)
 	return nil
 end
 
----============================================================================
--- Loot tooltip scanner
----============================================================================
 
 local function ScanItem(tooltipData, value)
 	local foundText = false
@@ -431,17 +392,12 @@ function RSTooltipScanners.ScanLoot(itemLink, value)
 	return ScanItem(C_TooltipInfo.GetHyperlink(itemLink), value)
 end
 
--- Requirements not met are shown in red in the item tooltip
 local MIN_LEVEL_PATTERN = "^" .. ITEM_MIN_LEVEL:gsub("[%(%)%.%+%-%*%?%[%]%^%$]", "%%%0"):gsub("%%d", "%%d+")
 
 local function IsRedLine(color)
 	return color and color.r > 0.9 and color.g < 0.2 and color.b < 0.2
 end
 
--- Returns a table with:
--- isEquipable: the item can be equipped
--- isUsable: the player meets every requirement of the item, except the level (no red lines in its tooltip)
--- isMyLevel: the player meets the level requirement
 function RSTooltipScanners.GetItemRestrictions(itemID)
 	local restrictions = { isEquipable = C_Item.IsEquippableItem(itemID), isUsable = true, isMyLevel = true }
 	local tooltipData = C_TooltipInfo.GetItemByID(itemID)

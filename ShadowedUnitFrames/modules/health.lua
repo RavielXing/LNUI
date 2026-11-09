@@ -28,7 +28,6 @@ local function getGradientColor(unit)
 		end
 	end
 
-	-- UnitHealthPercent evaluates the curve natively, the one route that colors by a possibly secret health fraction
 	if UnitHealthPercent and Health._gradientCurve then
 		local ok, color = pcall(UnitHealthPercent, unit, true, Health._gradientCurve)
 		if ok and type(color) == "table" and color.GetRGB then
@@ -41,8 +40,6 @@ end
 
 Health.getGradientColor = getGradientColor
 
--- A hidden AuraSlot drives a colored overlay stretched over the health bar when a player-dispellable debuff is up
--- Blizzard handle the rest, we never read aura data
 local function containersAvailable()
 	local auras = ShadowUF.modules.auras
 	return auras and auras.hasContainers
@@ -64,8 +61,6 @@ local function queueDispelSlot(frame)
 	end
 end
 
--- Each mode flips between debuffs on units we can assist and purgeable/soothable buffs on the rest.
--- There is no player-scoped token for buffs, harmful+raid for debuffs
 local DISPEL_FILTERS = {
 	PLAYER_DISPELLABLE = { assist = "HARMFUL|RAID", noassist = "HELPFUL|RAID_PLAYER_DISPELLABLE" },
 	DISPELLABLE = { assist = "HARMFUL|DISPELLABLE", noassist = "HELPFUL|DISPELLABLE" },
@@ -76,12 +71,10 @@ local function getDispelFilters(value)
 end
 Health.GetDispelFilters = getDispelFilters
 
--- Neither side applies on units we can neither help nor harm (cross-faction warmode off), mute via never-matching candidates
 local MUTE_CANDIDATES = { includeDispelTypes = {} }
 
 local function createDispelSlot(frame, dispelFilter)
 	if( frame.healthBar.dispelSlot ) then return true end
-	-- AuraContainer creation is a Lua error in combat, retry after regen
 	if( InCombatLockdown() ) then
 		queueDispelSlot(frame)
 		return false
@@ -95,19 +88,15 @@ local function createDispelSlot(frame, dispelFilter)
 
 		local slotButton = container:AddAuraSlot("dispel", dispelFilter, {
 			initializeFrame = function(button)
-				-- Anchoring must happen here, after creation the button is forbidden whenever auras are secret (M+ reload included)
 				button:ClearAllPoints()
 				button:SetAllPoints(frame.healthBar)
 				button:SetFrameLevel(frame.healthBar:GetFrameLevel() + 2)
 
 				local overlay = button:CreateTexture(nil, "OVERLAY")
-				-- Tint only the filled portion, anchoring to the status bar texture keeps the actual health amount readable
 				local fill = frame.healthBar.GetStatusBarTexture and frame.healthBar:GetStatusBarTexture()
 				overlay:SetAllPoints(fill or button)
 				overlay:SetTexture("Interface\\Buttons\\WHITE8X8")
-				-- Keep the health fill readable under the dispel tint
 				overlay:SetAlpha(0.5)
-				-- PreserveAsset tints our overlay texture by dispel type
 				pcall(button.AddDispelTypeTexture, button, overlay, { style = Enum.CustomAuraButtonDispelTypeTextureStyle and Enum.CustomAuraButtonDispelTypeTextureStyle.PreserveAsset or 3, showWhenHarmful = true, showWhenHelpful = true, customDispelColorMap = ShadowUF.modules.auras.GetDispelColorMap and ShadowUF.modules.auras:GetDispelColorMap() or nil })
 				button:SetMouseMotionEnabled(false)
 			end,
@@ -129,7 +118,6 @@ function Health:UpdateDispelSlot(frame)
 		return
 	end
 
-	-- Border colors are frozen at creation, a palette change retires the slot so it gets rebuilt with the new colors (out of restrictions only)
 	local auras = ShadowUF.modules.auras
 	local colorsKey = auras.GetDispelColorsKey and auras:GetDispelColorsKey() or ""
 	if( frame.healthBar.dispelSlot and frame.healthBar.dispelColorsKey ~= colorsKey
@@ -137,7 +125,6 @@ function Health:UpdateDispelSlot(frame)
 		frame.healthBar.dispelSlot:SetEnabled(false)
 		frame.healthBar.dispelSlot:Hide()
 		frame.healthBar.dispelSlot = nil
-		-- The fresh slot starts on the assist filter with no candidates, drop the stale mirrors
 		frame.healthBar.dispelSlotFilter = nil
 		frame.healthBar.dispelSlotMuted = nil
 	end
@@ -146,7 +133,6 @@ function Health:UpdateDispelSlot(frame)
 
 	local container = frame.healthBar.dispelSlot
 
-	-- Pick the side matching the unit's reaction, mute when neither side applies
 	local dispelFilter = frame.healthBar.dispelSlotFilter or filters.assist
 	local muted = frame.healthBar.dispelSlotMuted
 	if( frame.unitSUF and not frame.configMode ) then
@@ -162,7 +148,6 @@ function Health:UpdateDispelSlot(frame)
 		end
 	end
 
-	-- Slot filter strings and candidate filters are runtime-mutable, mode and reaction switches apply live
 	if( frame.healthBar.dispelSlotFilter ~= dispelFilter ) then
 		if( pcall(container.SetAuraSlotFilterString, container, "dispel", dispelFilter) ) then
 			frame.healthBar.dispelSlotFilter = dispelFilter
@@ -173,7 +158,6 @@ function Health:UpdateDispelSlot(frame)
 			frame.healthBar.dispelSlotMuted = muted
 		end
 	end
-	-- The container is protected so Show and Hide are off limits in combat, SetEnabled alone clears and restores the slot
 	if( frame.unitSUF and not frame.configMode ) then
 		local ok = pcall(container.SetUnit, container, frame.unitSUF)
 		container:SetEnabled(ok and true or false)
@@ -188,7 +172,6 @@ function Health:OnEnable(frame)
 		frame.healthBar = ShadowUF.Units:CreateBar(frame)
 	end
 
-    -- ... (Listeners kept same)
 	frame:RegisterUnitEvent("UNIT_HEALTH", self, "Update")
 	frame:RegisterUnitEvent("UNIT_MAXHEALTH", self, "Update")
 	frame:RegisterUnitEvent("UNIT_CONNECTION", self, "Update")
@@ -203,12 +186,9 @@ function Health:OnEnable(frame)
 	local colorDispel = ShadowUF.db.profile.units[frame.unitType].healthBar.colorDispel
 	if( containersAvailable() ) then
 		if( getDispelFilters(colorDispel) ) then
-			-- The slot self-updates, we only track unit identity
-			-- UNIT_FACTION re-runs the friendliness gate (MC, duels)
 			frame:RegisterUpdateFunc(self, "UpdateDispelSlot")
 			frame:RegisterUnitEvent("UNIT_FACTION", self, "UpdateDispelSlot")
 		elseif( frame.healthBar.dispelSlot ) then
-			-- Option turned off, silence the existing slot container
 			frame.healthBar.dispelSlot:SetEnabled(false)
 		end
 	end
@@ -224,8 +204,6 @@ function Health:OnDisable(frame)
 	end
 end
 
--- A secret class token can't index our color tables, but C_ClassColor.GetClassColor takes secrets and SetBlockColor does no arithmetic on r/g/b
--- So the Blizzard palette color applies directly, custom profile class colors stay out-of-combat only
 local function applySecretClassColor(frame, unit)
 	if( not (C_ClassColor and C_ClassColor.GetClassColor and issecretvalue) ) then return false end
 
@@ -298,7 +276,6 @@ function Health:UpdateColor(frame)
 		end
 		if unit2 then
 			local class = select(2, UnitClass(unit2))
-			-- Arena tokens have secret identities in combat
 			if( issecretvalue and issecretvalue(class) ) then
 				if( applySecretClassColor(frame, unit2) ) then return end
 				class = nil
@@ -332,24 +309,19 @@ function Health:Update(frame, event)
 	frame.healthBar.currentHealth = currentHealth
 	frame.healthBar:SetMinMaxValues(0, maxHealth, interpolation)
 
-	-- Safe SetValue
 	local isDead = UnitIsDeadOrGhost(unit)
 	local isConnected = UnitIsConnected(unit)
 	local val = isDead and 0 or not isConnected and 0 or frame.healthBar.currentHealth
 	
-	-- Try to set the value directly (even if secret).
 	pcall(frame.healthBar.SetValue, frame.healthBar, val, interpolation)
 
-	-- Unit is offline, fill bar up + grey it
 	if( isOffline ) then
 		frame.healthBar.wasOffline = true
 		frame.unitIsOnline = nil
 		frame:SetBarColor("healthBar", ShadowUF.db.profile.healthColors.offline.r, ShadowUF.db.profile.healthColors.offline.g, ShadowUF.db.profile.healthColors.offline.b)
-	-- The unit was offline, but they no longer are so we need to do a forced color update
 	elseif( frame.healthBar.wasOffline ) then
 		frame.healthBar.wasOffline = nil
 		self:UpdateColor(frame)
-	-- Color health by percentage
 	elseif( frame.healthBar.hasPercent ) then
 		frame:SetBarColor("healthBar", getGradientColor(frame.unitSUF))
 	end

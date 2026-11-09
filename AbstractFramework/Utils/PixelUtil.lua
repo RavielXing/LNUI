@@ -1,34 +1,20 @@
----@class AbstractFramework
 local AF = select(2, ...)
 
--- Interface\SharedXML\PixelUtil.lua
----------------------------------------------------------------------
--- pixel perfect
----------------------------------------------------------------------
 function AF.GetPixelFactor()
     local physicalWidth, physicalHeight = GetPhysicalScreenSize()
     return 768.0 / physicalHeight
 end
 
 function AF.GetBestScale()
-    -- local physicalWidth, physicalHeight = GetPhysicalScreenSize()
-    -- local pixelFactor = 768.0 / physicalHeight
 
-    -- if physicalHeight >= 2160 then -- 4K
-    --     return 0.6
-    -- elseif physicalHeight >= 1440 then -- 2K/1440p
-    --     return 0.65
-    -- else -- 1080p
-    --     return AF.Clamp(pixelFactor, 0.5, 1.15)
-    -- end
 
     local factor = AF.GetPixelFactor()
     local mult
-    if factor >= 0.71 then -- 1080p
+    if factor >= 0.71 then 
         mult = 1
-    elseif factor >= 0.53 then -- 1440p
+    elseif factor >= 0.53 then 
         mult = 1.15
-    else -- 2160p
+    else 
         mult = 1.7
     end
     return AF.Clamp(AF.RoundToDecimal(factor * mult, 2), 0.5, 1.5)
@@ -56,9 +42,6 @@ function AF.GetNearestPixelSize(uiUnitSize, layoutScale, minPixels)
     return numPixels * uiUnitFactor / layoutScale
 end
 
--- function AF.ConvertPixels(desiredPixels, layoutScale)
---     return AF.GetNearestPixelSize(desiredPixels, layoutScale)
--- end
 
 function AF.ConvertPixels(desiredPixels)
     return AF.GetNearestPixelSize(desiredPixels, AF.UIParent:GetEffectiveScale())
@@ -68,50 +51,32 @@ function AF.ConvertPixelsForRegion(desiredPixels, region)
     return AF.GetNearestPixelSize(desiredPixels, region:GetEffectiveScale())
 end
 
----------------------------------------------------------------------
--- 1 pixel
----------------------------------------------------------------------
 function AF.GetOnePixelForRegion(region)
     return AF.GetNearestPixelSize(1, region:GetEffectiveScale())
 end
 
----------------------------------------------------------------------
--- size
----------------------------------------------------------------------
 function AF.SetWidth(region, width, minPixels)
-    -- clear conflicts
     region._gridWidth = nil
     region._itemWidth = nil
-    -- add new
     region._width = width
     region._minwidth = minPixels
     region:SetWidth(AF.GetNearestPixelSize(width, region:GetEffectiveScale(), minPixels))
 end
 
 function AF.SetHeight(region, height, minPixels)
-    -- clear conflicts
     region._gridHeight = nil
     region._itemHeight = nil
     region._contentHeights = nil
-    -- add new
     region._height = height
     region._minheight = minPixels
     region:SetHeight(AF.GetNearestPixelSize(height, region:GetEffectiveScale(), minPixels))
 end
 
----@param region Frame
----@param itemNum number
----@param itemWidth number
----@param itemSpacing number
----@param leftPadding number|nil
----@param rightPadding number|nil
 function AF.SetListWidth(region, itemNum, itemWidth, itemSpacing, leftPadding, rightPadding)
-    -- clear conflicts
     region._gridWidth = nil
     region._width = nil
     region._minwidth = nil
 
-    -- add new
     region._itemNumH = itemNum
     region._itemWidth = itemWidth
     region._itemSpacingX = itemSpacing
@@ -131,19 +96,11 @@ function AF.SetListWidth(region, itemNum, itemWidth, itemSpacing, leftPadding, r
     end
 end
 
----@param region Frame
----@param itemNum number
----@param itemHeight number
----@param itemSpacing number
----@param topPadding number|nil
----@param bottomPadding number|nil
 function AF.SetListHeight(region, itemNum, itemHeight, itemSpacing, topPadding, bottomPadding)
-    -- clear conflicts
     region._gridHeight = nil
     region._height = nil
     region._minheight = nil
 
-    -- add new
     region._itemNumV = itemNum
     region._itemHeight = itemHeight
     region._itemSpacingY = itemSpacing
@@ -163,15 +120,12 @@ function AF.SetListHeight(region, itemNum, itemHeight, itemSpacing, topPadding, 
     end
 end
 
----@private
 function AF.SetScrollContentHeight(content, heights, spacing)
-    -- clear conflicts
     content._height = nil
     content._minheight = nil
     content._itemHeight = nil
     content._gridHeight = nil
 
-    -- add new
     content._contentHeights = heights or {}
     content._contentSpacing = spacing or 0
 
@@ -193,26 +147,13 @@ function AF.SetScrollContentHeight(content, heights, spacing)
     content:SetHeight(totalHeight)
 end
 
----@param region Frame
----@param gridWidth number
----@param gridHeight number
----@param gridSpacingX number
----@param gridSpacingY number
----@param columns number
----@param rows number
----@param topPadding number|nil
----@param bottomPadding number|nil
----@param leftPadding number|nil
----@param rightPadding number|nil
 function AF.SetGridSize(region, gridWidth, gridHeight, gridSpacingX, gridSpacingY, columns, rows, topPadding, bottomPadding, leftPadding, rightPadding)
-    -- clear conflicts
     region._width = nil
     region._height = nil
     region._itemWidth = nil
     region._itemHeight = nil
     region._contentHeights = nil
 
-    -- add new
     region._gridWidth = gridWidth
     region._gridHeight = gridHeight
     region._gridSpacingX = gridSpacingX
@@ -248,18 +189,11 @@ function AF.SetGridSize(region, gridWidth, gridHeight, gridSpacingX, gridSpacing
     end
 end
 
----@param region Region
----@param width number|nil
----@param height number|nil
 function AF.SetSize(region, width, height)
-    -- height = height or width
     if width then AF.SetWidth(region, width) end
     if height then AF.SetHeight(region, height) end
 end
 
----------------------------------------------------------------------
--- point
----------------------------------------------------------------------
 
 function AF.SetPoint(region, ...)
     if not region._points then region._points = {} end
@@ -269,15 +203,15 @@ function AF.SetPoint(region, ...)
     if n == 1 then
         point = ...
     elseif n == 2 then
-        if type(select(2, ...)) == "number" then -- "TOPLEFT", 0
+        if type(select(2, ...)) == "number" then 
             point, offsetX = ...
-        else -- "TOPLEFT", AF.UIParent
+        else 
             point, relativeTo = ...
         end
     elseif n == 3 then
-        if type(select(2, ...)) == "number" then -- "TOPLEFT", 0, 0
+        if type(select(2, ...)) == "number" then 
             point, offsetX, offsetY = ...
-        else -- "TOPLEFT", AF.UIParent, "TOPRIGHT"
+        else 
             point, relativeTo, relativePoint = ...
         end
     elseif n == 4 then
@@ -299,8 +233,6 @@ function AF.SetPoint(region, ...)
     end
 end
 
----@param region Region
----@param relativeTo Region|nil
 function AF.SetOnePixelInside(region, relativeTo)
     relativeTo = relativeTo or region:GetParent()
     AF.ClearPoints(region)
@@ -308,8 +240,6 @@ function AF.SetOnePixelInside(region, relativeTo)
     AF.SetPoint(region, "BOTTOMRIGHT", relativeTo, "BOTTOMRIGHT", -1, 1)
 end
 
----@param region Region
----@param relativeTo Region|nil
 function AF.SetOnePixelOutside(region, relativeTo)
     relativeTo = relativeTo or region:GetParent()
     AF.ClearPoints(region)
@@ -321,10 +251,6 @@ function AF.SetAllPoints(region, relativeTo)
     AF.SetInside(region, relativeTo, 0)
 end
 
----@param region Frame
----@param relativeTo Frame|nil if not provided, relativeTo = region:GetParent()
----@param offsetX number if not provided, offsetX = 0
----@param offsetY number|nil if not provided, offsetY = offsetX
 function AF.SetInside(region, relativeTo, offsetX, offsetY)
     relativeTo = relativeTo or region:GetParent()
     offsetX = offsetX or 0
@@ -334,10 +260,6 @@ function AF.SetInside(region, relativeTo, offsetX, offsetY)
     AF.SetPoint(region, "BOTTOMRIGHT", relativeTo, "BOTTOMRIGHT", -offsetX, offsetY)
 end
 
----@param region Frame
----@param relativeTo Frame|nil if not provided, relativeTo = region:GetParent()
----@param offsetX number if not provided, offsetX = 0
----@param offsetY number|nil if not provided, offsetY = offsetX
 function AF.SetOutside(region, relativeTo, offsetX, offsetY)
     relativeTo = relativeTo or region:GetParent()
     offsetX = offsetX or 0
@@ -347,14 +269,6 @@ function AF.SetOutside(region, relativeTo, offsetX, offsetY)
     AF.SetPoint(region, "BOTTOMRIGHT", relativeTo, "BOTTOMRIGHT", offsetX, -offsetY)
 end
 
----@param region Frame
----@param relativeTo Frame|nil default is region:GetParent()
----@param left? number
----@param right? number
----@param top? number
----@param bottom? number
--- if left/right/top/bottom is not provided, it will be set to 0
--- positive values expand outward, negative values contract inward
 function AF.SetOutsets(region, relativeTo, left, right, top, bottom)
     left = left or 0
     right = right or 0
@@ -386,9 +300,6 @@ function AF.AdjustPointsOffset(region, offsetX, offsetY)
     end
 end
 
----------------------------------------------------------------------
--- backdrop
----------------------------------------------------------------------
 function AF.SetBackdrop(region, backdropInfo)
     if backdropInfo.edgeSize then
         region._edge_size = backdropInfo.edgeSize
@@ -410,7 +321,6 @@ function AF.SetBackdropBorderSize(region, borderSize)
     local backdropInfo = region:GetBackdrop()
     if not backdropInfo then return end
 
-    -- preserve color
     local r, g, b, a = region:GetBackdropColor()
     local br, bg, bb, ba = region:GetBackdropBorderColor()
 
@@ -427,9 +337,6 @@ function AF.SetBackdropBorderSize(region, borderSize)
     region:SetBackdropBorderColor(br, bg, bb, ba)
 end
 
----------------------------------------------------------------------
--- re-set
----------------------------------------------------------------------
 function AF.ReSize(region)
     if region._gridWidth and region._gridHeight then
         AF.SetGridSize(region, region._gridWidth, region._gridHeight, region._gridSpacingX, region._gridSpacingY, region._columns, region._rows,
@@ -495,9 +402,6 @@ function AF.ReBorder(region)
     region:SetBackdropBorderColor(br, bg, bb, ba)
 end
 
----------------------------------------------------------------------
--- default pixel updater
----------------------------------------------------------------------
 local function DefaultUpdatePixels(f)
     AF.ReSize(f)
     AF.RePoint(f)
@@ -505,7 +409,6 @@ local function DefaultUpdatePixels(f)
 end
 
 local function DefaultUpdatePixels_FontString(fs)
-    -- TODO: ReFont
     AF.RePoint(fs)
 end
 
@@ -524,46 +427,14 @@ local function GetDefaultUpdatePixelsForRegion(region)
     end
 end
 
----@param frame Frame
 function AF.DefaultUpdatePixels(frame)
     DefaultUpdatePixels(frame)
 end
 
----------------------------------------------------------------------
--- pixel updater (addon)
----------------------------------------------------------------------
---! not ideal, as AF.GetAddon() may not always return the correct addon
--- local addonComponents = {}
--- AF.PIXEL_PERFECT_ADDON_COMPONENTS = addonComponents
 
--- local function AddAddonComponent(addon, r)
---     if not addon then return end
---     if not addonComponents[addon] then addonComponents[addon] = {} end
---     addonComponents[addon][r] = r:GetName() or true
--- end
 
--- local function RemoveAddonComponent(addon, r)
---     if not addon then return end
---     if addonComponents[addon] then
---         addonComponents[addon][r] = nil
---     end
---     if AF.IsEmpty(addonComponents[addon]) then
---         addonComponents[addon] = nil
---     end
--- end
 
--- function AF.UpdatePixels_Addon(addon)
---     addon = addon or AF.GetAddon()
---     if addon and addonComponents[addon] then
---         for r in next, addonComponents[addon] do
---             r:UpdatePixels()
---         end
---     end
--- end
 
----------------------------------------------------------------------
--- combat safe pixel updater
----------------------------------------------------------------------
 local InCombatLockdown = InCombatLockdown
 local queue = AF.NewQueue()
 
@@ -580,19 +451,8 @@ local function UpdatePixelsForCombatSafeOnlyRegions()
 end
 AF.CreateBasicEventHandler(UpdatePixelsForCombatSafeOnlyRegions, "PLAYER_REGEN_ENABLED")
 
----------------------------------------------------------------------
--- pixel updater (auto)
----------------------------------------------------------------------
 local components = {}
---[==[@debug@
-AF.PIXEL_PERFECT_AUTO_COMPONENTS = components
---@end-debug@]==]
 
--- Best used for always-visible or key UI widgets. Applying it broadly might overwhelm the client and cause freezes.
--- Only one PixelUpdater can be assigned per region; assigning a new one replaces the old.
----@param r Region
----@param fn function|nil if not provided, will use r.UpdatePixels or DefaultUpdatePixels
----@param combatSafeOnly boolean|nil if true, will update pixels when out of combat
 function AF.AddToPixelUpdater_Auto(r, fn, combatSafeOnly)
     AF.RemoveFromPixelUpdater(r)
 
@@ -601,7 +461,6 @@ function AF.AddToPixelUpdater_Auto(r, fn, combatSafeOnly)
     r._pixelUpdateType = "auto"
 
     local addon = AF.GetAddon()
-    -- AddAddonComponent(addon, r)
 
     components[r] = r:GetName() or addon or true
 end
@@ -611,10 +470,8 @@ local function RemoveFromPixelUpdater_Auto(r)
 end
 
 function AF.UpdatePixels_Auto()
-    -- TODO: if componentsCount > 10000 then popup
     local n = 0
     local start = GetTimePreciseSec()
-    -- AF.Fire("AF_PIXEL_UPDATE_START")
     for r in next, components do
         if r._pixelUpdateCombatSafeOnly and InCombatLockdown() then
             queue:push(r)
@@ -623,28 +480,16 @@ function AF.UpdatePixels_Auto()
             n = n + 1
         end
     end
-    -- AF.Fire("AF_PIXEL_UPDATE_END")
     AF.Debug(AF.WrapTextInColor("Automatically updated pixels for %d regions, took %.3f seconds", "yellow"):format(n, GetTimePreciseSec() - start))
 end
 
----------------------------------------------------------------------
--- pixel updater (onshow)
----------------------------------------------------------------------
 local onShowComponents = {
-    -- [target] = {
-    --     [region] = name/true,
-    -- }, ...
 }
---[==[@debug@
-AF.PIXEL_PERFECT_ONSHOW_COMPONENTS = onShowComponents
---@end-debug@]==]
 
 local onShowHooks = {
-    -- [target] = hookFn,
 }
 
 local lastOnShows = {
-    -- [target] = lastOnShowTime,
 }
 
 local lastPixelUpdateTime
@@ -658,12 +503,6 @@ local function ReHookOnShow(region, scriptType)
     end
 end
 
--- This function hooks target's OnShow/OnHide to track the frame visibility.
--- Only one PixelUpdater can be assigned per region; assigning a new one replaces the old.
----@param r Region
----@param target Frame|nil invoke r:UpdatePixels() when target is shown, if not provided, will use r
----@param fn function|nil if not provided, will use r.UpdatePixels or DefaultUpdatePixels
----@param combatSafeOnly boolean|nil if true, will update pixels when out of combat
 function AF.AddToPixelUpdater_OnShow(r, target, fn, combatSafeOnly)
     AF.RemoveFromPixelUpdater(r)
 
@@ -672,7 +511,6 @@ function AF.AddToPixelUpdater_OnShow(r, target, fn, combatSafeOnly)
     r._pixelUpdateType = "onshow"
 
     local addon = AF.GetAddon()
-    -- AddAddonComponent(addon, r)
 
     if target then
         if not onShowComponents[target] then onShowComponents[target] = {} end
@@ -687,7 +525,7 @@ function AF.AddToPixelUpdater_OnShow(r, target, fn, combatSafeOnly)
     if not onShowHooks[target] then
         onShowHooks[target] = function(self)
             if not lastPixelUpdateTime or (lastOnShows[self] == lastPixelUpdateTime) then
-                return -- prevent repeated updates
+                return 
             end
             lastOnShows[self] = lastPixelUpdateTime
 
@@ -729,19 +567,8 @@ local function RemoveFromPixelUpdater_OnShow(r)
     end
 end
 
----------------------------------------------------------------------
--- pixel updater (customgroup)
----------------------------------------------------------------------
 local customGroupComponents = {}
---[==[@debug@
-AF.PIXEL_PERFECT_CUSTOMGROUP_COMPONENTS = customGroupComponents
---@end-debug@]==]
 
--- Only one PixelUpdater can be assigned per region; assigning a new one replaces the old.
----@param group string
----@param r Region
----@param fn function|nil if not provided, will use r.UpdatePixels or DefaultUpdatePixels
----@param combatSafeOnly boolean|nil if true, will update pixels when out of combat
 function AF.AddToPixelUpdater_CustomGroup(group, r, fn, combatSafeOnly)
     AF.RemoveFromPixelUpdater(r)
 
@@ -755,7 +582,6 @@ function AF.AddToPixelUpdater_CustomGroup(group, r, fn, combatSafeOnly)
     end
 
     local addon = AF.GetAddon()
-    -- AddAddonComponent(addon, r)
     customGroupComponents[group][r] = r:GetName() or addon or true
 end
 
@@ -771,13 +597,10 @@ local function RemoveFromPixelUpdater_CustomGroup(r)
     end
 end
 
----@param group string
----@return table|nil
 function AF.GetPixelUpdater_CustomGroupComponents(group)
     return group and customGroupComponents[group]
 end
 
----@param group string
 function AF.UpdatePixels_CustomGroup(group)
     if group and customGroupComponents[group] then
         for r in next, customGroupComponents[group] do
@@ -790,10 +613,6 @@ function AF.UpdatePixels_CustomGroup(group)
     end
 end
 
----------------------------------------------------------------------
--- remove from pixel updater
----------------------------------------------------------------------
----@param r Region
 function AF.RemoveFromPixelUpdater(r)
     if r._pixelUpdateType == "auto" then
         RemoveFromPixelUpdater_Auto(r)
@@ -808,17 +627,11 @@ function AF.RemoveFromPixelUpdater(r)
     r._pixelUpdateGroup = nil
     r._pixelUpdateOnShowTarget = nil
 
-    -- RemoveAddonComponent(AF.GetAddon(), r)
 end
 
----------------------------------------------------------------------
--- UpdatePixelsForRegionAndChildren (not recommended)
----------------------------------------------------------------------
----@param region Frame
 function AF.UpdatePixelsForRegionAndChildren(region)
     if not region or region:IsForbidden() then return end
 
-    -- FontString or Texture
     for _, subRegion in pairs({region:GetRegions()}) do
         if subRegion.UpdatePixels then
             subRegion:UpdatePixels()
@@ -827,7 +640,6 @@ function AF.UpdatePixelsForRegionAndChildren(region)
         end
     end
 
-    -- Frame
     if region.UpdatePixels then
         region:UpdatePixels()
     else
@@ -839,9 +651,6 @@ function AF.UpdatePixelsForRegionAndChildren(region)
     end
 end
 
----------------------------------------------------------------------
--- snap to pixel
----------------------------------------------------------------------
 function AF.SnapRegionToPixel(region)
     if region:GetNumPoints() ~= 1 then return end
     local point, relativeTo, relativePoint, offsetX, offsetY = region:GetPoint()
@@ -851,11 +660,6 @@ function AF.SnapRegionToPixel(region)
     region:SetPoint(point, relativeTo, relativePoint, offsetX, offsetY)
 end
 
----------------------------------------------------------------------
--- re-anchor
----------------------------------------------------------------------
--- region must have only one point set, relativeTo must be AF.UIParent
----@param anchor "TOPLEFT"|"TOPRIGHT"|"BOTTOMLEFT"|"BOTTOMRIGHT"
 function AF.ReAnchorRegion(region, anchor)
     if region:GetNumPoints() ~= 1 then return end
 
@@ -882,9 +686,6 @@ function AF.ReAnchorRegion(region, anchor)
     end
 end
 
----------------------------------------------------------------------
--- statusbar
----------------------------------------------------------------------
 local ClampedPercentageBetween = ClampedPercentageBetween
 function AF.SetStatusBarValue(statusBar, value)
     local width = statusBar:GetWidth()
@@ -903,20 +704,11 @@ function AF.SetStatusBarValue(statusBar, value)
     end
 end
 
----------------------------------------------------------------------
--- load widget position
----------------------------------------------------------------------
----@param pos table {point, relativePoint, offsetX, offsetY}
 function AF.LoadWidgetPosition(widget, pos, relativeTo)
     AF.ClearPoints(widget)
     AF.SetPoint(widget, pos[1], relativeTo or widget:GetParent(), pos[2], pos[3], pos[4])
 end
 
----------------------------------------------------------------------
--- load text position
----------------------------------------------------------------------
----@param fs FontString
----@param point string
 function AF.AlignTextBasedOnPoint(fs, point)
     if point:find("LEFT$") then
         fs:SetJustifyH("LEFT")
@@ -935,28 +727,16 @@ function AF.AlignTextBasedOnPoint(fs, point)
     end
 end
 
----@param fs FontString
----@param pos table {point, relativePoint, offsetX, offsetY}
----@param relativeTo Region|nil if not provided, relativeTo = fs:GetParent()
 function AF.LoadTextPosition(fs, pos, relativeTo)
     AF.AlignTextBasedOnPoint(fs, pos[1])
 
-    -- NOTE: text positioning is a pain!
     fs._useOriginalPoints = true
     AF.ClearPoints(fs)
     AF.SetPoint(fs, pos[1], relativeTo or fs:GetParent(), pos[2], pos[3], pos[4])
 end
 
----------------------------------------------------------------------
--- arrangements
----------------------------------------------------------------------
----@param arrangement "left_to_right"|"right_to_left"|"top_to_bottom"|"bottom_to_top"
----@param spacingX number
----@param spacingY number|nil if not provided, spacingY = spacingX
----@return string point, string relativePoint, number x, number y
 function AF.GetAnchorPoints_Simple(arrangement, spacingX, spacingY)
     local point, relativePoint, x, y
-    -- headerPoint = point
 
     spacingY = spacingY or spacingX
 
@@ -988,10 +768,6 @@ function AF.GetAnchorPoints_Simple(arrangement, spacingX, spacingY)
     return point, relativePoint, x, y
 end
 
----@param arrangement "left_to_right_then_down"|"left_to_right_then_up"|"right_to_left_then_down"|"right_to_left_then_up"|"bottom_to_top_then_left"|"bottom_to_top_then_right"|"top_to_bottom_then_left"|"top_to_bottom_then_right"
----@param spacingX number
----@param spacingY number|nil if not provided, spacingY = spacingX
----@return string point, string relativePoint, string newLineRelativePoint, number x, number y, number newLineX, number newLineY
 function AF.GetAnchorPoints_Complex(arrangement, spacingX, spacingY)
     local point, relativePoint, newLineRelativePoint
     local x, y, newLineX, newLineY
@@ -1068,8 +844,8 @@ function AF.GetAnchorPoints_Complex(arrangement, spacingX, spacingY)
 end
 
 function AF.GetAnchorPoints_GroupHeader(arrangement, spacingX, spacingY)
-    local point, relativePoint, x, y -- normal
-    local headerPoint, columnAnchorPoint, columnSpacing -- SecureGroupHeader
+    local point, relativePoint, x, y 
+    local headerPoint, columnAnchorPoint, columnSpacing 
 
     if arrangement == "bottom_to_top_then_left" then
         point = "BOTTOMRIGHT"
@@ -1155,11 +931,6 @@ function AF.UpdateContainerSizeForArrangement(container, arrangement, numItems, 
     AF.SetGridSize(container, itemWidth, itemHeight, spacingX, spacingY or spacingX, columns, rows)
 end
 
----------------------------------------------------------------------
--- load position
----------------------------------------------------------------------
----@param region Frame
----@param pos table|string {point, x, y} | {point, relativePoint, x, y} | "point,x,y" | "point,relativePoint,x,y"
 function AF.LoadPosition(region, pos, relativeTo)
     region._useOriginalPoints = true
     relativeTo = relativeTo or region:GetParent()
@@ -1183,15 +954,8 @@ function AF.LoadPosition(region, pos, relativeTo)
     end
 end
 
----------------------------------------------------------------------
--- save position
----------------------------------------------------------------------
 local tconcat = table.concat
 
--- the region must have only one point set, and relativeTo must be AF.UIParent
----@param region Frame
----@param t table|nil if provided, will save the position to the table, otherwise returns a new table
----@return table|nil ret if t is not provided, a table containing {point, x, y}
 function AF.SavePositionAsTable(region, t)
     local point, x, y = AF.CalcPoint(region)
     if t then
@@ -1202,11 +966,6 @@ function AF.SavePositionAsTable(region, t)
     end
 end
 
--- the region must have only one point set, and relativeTo must be AF.UIParent
----@param region Frame
----@param t table|nil if provided, will save the position to the table, otherwise returns a new string
----@param k any|nil key to save the position under, if t is provided
----@return string|nil ret if t is not provided, a string in the format of "point,x,y"
 function AF.SavePositionAsString(region, t, k)
     local pos = tconcat(AF.SavePositionAsTable(region), ",")
     if t and k then
@@ -1216,12 +975,6 @@ function AF.SavePositionAsString(region, t, k)
     end
 end
 
----------------------------------------------------------------------
--- adaptive anchor
----------------------------------------------------------------------
----@param frame Frame
----@param verticalThreshold number between 0 and 1, default is 2/3
----@return string point, string relativePoint, number yMult
 function AF.GetAdaptiveAnchor_Vertical(frame, verticalThreshold)
     verticalThreshold = verticalThreshold or (2 / 3)
 
@@ -1236,9 +989,6 @@ function AF.GetAdaptiveAnchor_Vertical(frame, verticalThreshold)
     end
 end
 
----@param frame Frame
----@param horizontalThreshold number between 0 and 1, default is 2/3
----@return string point, string relativePoint, number xMult
 function AF.GetAdaptiveAnchor_Horizontal(frame, horizontalThreshold)
     horizontalThreshold = horizontalThreshold or (2 / 3)
 
@@ -1253,9 +1003,6 @@ function AF.GetAdaptiveAnchor_Horizontal(frame, horizontalThreshold)
     end
 end
 
----------------------------------------------------------------------
--- pixel perfect (ElvUI)
----------------------------------------------------------------------
 local function CheckPixelSnap(region, snap)
     if region and not region:IsForbidden() and region.PixelSnapDisabled and snap then
         region.PixelSnapDisabled = nil
@@ -1288,29 +1035,13 @@ local function UpdateMetatable(obj)
         if t.SetVertexColor then hooksecurefunc(t, "SetVertexColor", DisablePixelSnap) end
         if t.SetTexCoord then hooksecurefunc(t, "SetTexCoord", DisablePixelSnap) end
         if t.SetTexture then hooksecurefunc(t, "SetTexture", DisablePixelSnap) end
-        -- if t.CreateTexture then hooksecurefunc(t, "CreateTexture", DisablePixelSnap) end
 
         t.DisabledPixelSnap = true
     end
 end
 
 local obj = CreateFrame("Frame")
--- UpdateMetatable(obj)
 UpdateMetatable(CreateFrame("StatusBar"))
 UpdateMetatable(obj:CreateTexture())
 UpdateMetatable(obj:CreateMaskTexture())
 
--- local handled = {
---     Frame = true,
---     Texture = true,
---     MaskTexture = true,
--- }
--- obj = EnumerateFrames()
--- while obj do
---     local objType = obj:GetObjectType()
---     if not obj:IsForbidden() and not handled[objType] then
---         UpdateMetatable(obj)
---         handled[objType] = true
---     end
---     obj = EnumerateFrames(obj)
--- end

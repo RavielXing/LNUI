@@ -11,7 +11,7 @@ MDT.mapInfo[dungeonIndex] = {
 };
 MDT:RegisterDungeonLocation(dungeonIndex, {
   zoneIds = { 2424, 2511, 2515, 2516, 2517, 2518, 2519, 2520 },
-  subzoneAreaIDs = { 16814 }, -- Magisters' Terrace
+  subzoneAreaIDs = { 16814 },
 })
 
 MDT.dungeonMaps[dungeonIndex] = {

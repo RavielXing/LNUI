@@ -5,7 +5,7 @@ local _L = addon.loca;
 local categoryBgColor = CreateColor(1, 1, 1, 0.05);
 
 local function ApplyColorToQuestFrame(skinner, frame)
-	local r, g, b = categoryBgColor:GetRGB();-- skinner.GetAccentColor();
+	local r, g, b = categoryBgColor:GetRGB();
 	frame.Highlight.Left:SetColorTexture(r, g, b);
 	frame.Highlight.Right:SetColorTexture(r, g, b);
 	frame.Highlight.Center:SetColorTexture(r, g, b);
@@ -13,17 +13,15 @@ end
 
 local function ApplyColorToSetting(skinner, frame)
 	if (frame.BgHighlight) then
-		local r, g, b = categoryBgColor:GetRGB();-- skinner.GetAccentColor();
+		local r, g, b = categoryBgColor:GetRGB();
 		frame.BgHighlight:SetColorTexture(r, g, b, 0.4);
 	end
 end
 
 local function ApplySkin(skinner)
-	do -- QuestScrollframe
+	do 
 		
-		do -- Tab
-			-- This is copied and altered from Ellesmere code because there is no API for it
-			-- "Things most likely to blow up in the future" for 1000, Alex
+		do 
 			local tab = WQT_QuestMapTab;
 			local icon = tab.Icon
 			local overlay = tab.IconOverlay
@@ -58,34 +56,27 @@ local function ApplySkin(skinner)
 		end
 	
 	
-		-- Sort
 		local sort = WQT_ListContainer:GetSortDropdown();
 		skinner.Dropdown(sort);
 
-		-- Filter
 		local filter = WQT_ListContainer:GetFilterDropdown();
 		skinner.Button(filter);
 
-		-- Searchbox
 		local searchBox = WQT_ListContainer:GetSearchBox();
 		skinner.EditBox(searchBox);
 
-		-- Scrollbar
 		local scrollBar = WQT_ListContainer:GetScrollBar();
 		skinner.ScrollBar(scrollBar);
 
-		-- Borderframe
 		local borderFrame = WQT_ListContainer:GetBorderFrame();
 		borderFrame:SetAlpha(0);
 
-		-- Background
 		local function BackgroundUpdated()
 			WQT_ListContainer.Background:SetAlpha(0);
 			WQT_SettingsFrame.Background:SetAlpha(0);
 		end
 		WQT_CallbackRegistry:RegisterCallback("WQT.ScrollList.BackgroundUpdated", BackgroundUpdated);
 
-		-- Quest buttons
 		local function OnAcquiredQuestFrame(_, frame, data, isNew)
 				if (not isNew) then return; end
 
@@ -109,25 +100,20 @@ local function ApplySkin(skinner)
 		scrollBox:RegisterCallback(ScrollBoxListMixin.Event.OnAcquiredFrame, OnAcquiredQuestFrame);
 		scrollBox:RegisterCallback(ScrollBoxListMixin.Event.OnInitializedFrame, OnInitializedQuestFrame);
 
-		-- Full screen container
 		skinner.Panel(WQT_WorldMapContainer);
 	end
 
 
-	do -- Settings
-		-- Title
+	do 
 		skinner.Font(WQT_SettingsFrame.TitleText);
 		skinner.White(WQT_SettingsFrame.TitleText);
 
-		-- Background
 		WQT_SettingsFrame.BorderFrame:SetAlpha(0);
 		WQT_SettingsFrame.Background:SetAlpha(0);
 
-		-- Scrollbar
 		local scrollBar = WQT_SettingsFrame.ScrollBar;
 		skinner.ScrollBar(scrollBar);
 	
-		-- Settings list
 		local function UpdateCategoryExpandedTexture(frame)
 			if (not frame.collapseTex) then return; end
 			local expanded = frame.isExpanded;
@@ -206,11 +192,9 @@ local function ApplySkin(skinner)
 		scrollBox:RegisterCallback(ScrollBoxListMixin.Event.OnInitializedFrame, OnInitializedSettingFrame);
 	end
 
-	do -- Flightmap
-		--Button
+	do 
 		skinner.Button(WQT_FlightMapContainerButton, { "Icon", "Arrow" });
 	
-		--Container
 		skinner.Shell(WQT_FlightMapContainer);
 		WQT_FlightMapContainer:HookScript("OnShow", function() 
 				WQT_FlightMapContainer:SetPoint("BOTTOMLEFT", FlightMapFrame, "BOTTOMRIGHT", -2, 0);

@@ -1,20 +1,11 @@
---[[-----------------------------------------------------------------------------
-BlizOptionsGroup Container
-Simple container widget for the integration of AceGUI into the Blizzard Interface Options
--------------------------------------------------------------------------------]]
 local Type, Version = "BlizOptionsGroup", 26
 local AceGUI = LibStub and LibStub("AceGUI-3.0", true)
 if not AceGUI or (AceGUI:GetWidgetVersion(Type) or 0) >= Version then return end
 
--- Lua APIs
 local pairs = pairs
 
--- WoW APIs
 local CreateFrame = CreateFrame
 
---[[-----------------------------------------------------------------------------
-Scripts
--------------------------------------------------------------------------------]]
 
 local function OnShow(frame)
 	frame.obj:Fire("OnShow")
@@ -24,9 +15,6 @@ local function OnHide(frame)
 	frame.obj:Fire("OnHide")
 end
 
---[[-----------------------------------------------------------------------------
-Support functions
--------------------------------------------------------------------------------]]
 
 local function okay(frame)
 	frame.obj:Fire("okay")
@@ -44,9 +32,6 @@ local function refresh(frame)
 	frame.obj:Fire("refresh")
 end
 
---[[-----------------------------------------------------------------------------
-Methods
--------------------------------------------------------------------------------]]
 
 local methods = {
 	["OnAcquire"] = function(self)
@@ -54,7 +39,6 @@ local methods = {
 		self:SetTitle()
 	end,
 
-	-- ["OnRelease"] = nil,
 
 	["OnWidthSet"] = function(self, width)
 		local content = self.content
@@ -95,20 +79,15 @@ local methods = {
 	end
 }
 
---[[-----------------------------------------------------------------------------
-Constructor
--------------------------------------------------------------------------------]]
 local function Constructor()
 	local frame = CreateFrame("Frame", nil, InterfaceOptionsFramePanelContainer)
 	frame:Hide()
 
-	-- support functions for the Blizzard Interface Options
 	frame.okay = okay
 	frame.cancel = cancel
 	frame.default = default
 	frame.refresh = refresh
 
-	-- 10.0 support function aliases (cancel has been removed)
 	frame.OnCommit = okay
 	frame.OnDefault = default
 	frame.OnRefresh = refresh
@@ -122,7 +101,6 @@ local function Constructor()
 	label:SetJustifyH("LEFT")
 	label:SetJustifyV("TOP")
 
-	--Container Support
 	local content = CreateFrame("Frame", nil, frame)
 	content:SetPoint("TOPLEFT", 10, -10)
 	content:SetPoint("BOTTOMRIGHT", -10, 10)

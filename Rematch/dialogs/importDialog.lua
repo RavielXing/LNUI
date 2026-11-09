@@ -25,7 +25,7 @@ rematch.events:Register(rematch.importDialog,"PLAYER_LOGIN",function(self)
             GroupPick = {"GroupPicker"}
         },
         conditions = {
-            CheckButton = function(self,info,subject) -- only show breed checkbutton if there's a breed source
+            CheckButton = function(self,info,subject) 
                 return rematch.breedInfo:GetBreedSource() and true or false
             end,
         },
@@ -66,14 +66,11 @@ rematch.events:Register(rematch.importDialog,"PLAYER_LOGIN",function(self)
 
 end)
 
--- this updates the dialog to the appropriate layout from an analysis of the import
--- note: self is the canvas (rematch.dialog.Canvas) and not rematch.import here
 function rematch.importDialog:UpdateLayout()
     local import = self.MultiLineEditBox:GetText()
     local numGroups,numTeams,numConflicts,numBad = rematch.teamStrings:AnalyzeImport(import)
     local isEmpty = (numGroups+numTeams+numConflicts+numBad)==0
     local isInvalid = (numGroups+numTeams)==0 and numBad>0
-    -- change layout depending on analysis of import string
     local openLayout = rematch.dialog:GetOpenLayout()
     if isEmpty then
         if openLayout~="Default" then

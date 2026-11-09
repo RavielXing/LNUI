@@ -1,4 +1,3 @@
--- PlayerAuraStyler.lua - Styling for Blizzard default player buffs, debuffs, and external defensives
 
 local _, addon = ...
 local C = addon.Constants
@@ -200,8 +199,6 @@ local function RestoreFontStringState(region)
     end
 end
 
--- Comparison bodies are predefined (called through pcall against secret/tainted
--- values) to avoid allocating a closure on every per-frame style pass.
 local function ComparePoint(currentPoint, currentRelativeTo, currentRelativePoint, currentOffsetX, currentOffsetY,
                             point, relativeTo, relativePoint, offsetX, offsetY)
     if IsSecretValue(currentPoint)
@@ -272,7 +269,6 @@ local function ApplyFontStringStyle(region, relativeFrame, fontPath, fontSize, f
         relativePoint = relativePoint or point
         if not IsSamePoint(region, point, relativeFrame, relativePoint, offsetX or 0, offsetY or 0) then
             local previousChangingPoint = region.changingPoint
-            -- BetterBlizzFrames guards its aura Duration:SetPoint hook with this field.
             region.changingPoint = true
             pcall(region.ClearAllPoints, region)
             pcall(region.SetPoint, region, point, relativeFrame, relativePoint, offsetX or 0, offsetY or 0)
@@ -281,8 +277,6 @@ local function ApplyFontStringStyle(region, relativeFrame, fontPath, fontSize, f
     end
 end
 
---- PlayerFrame swaps its unit to "vehicle" while the player is in a vehicle.
---- Returns nil when the token is missing, empty, or secret.
 local function GetPlayerFrameUnit()
     local unit = PlayerFrame and PlayerFrame.unit
     if type(unit) ~= "string" or unit == "" or IsSecretValue(unit) then
@@ -317,10 +311,6 @@ local function GetAuraInstanceID(button)
         return nil
     end
 
-    -- WoW 12.1: every UnitAura API returns a full secret or nil while auras are
-    -- secret, so the returned table may not be indexable. SafeTableGet pcalls
-    -- the field read; the instance ID itself stays usable (secret or not) since
-    -- it is only ever handed straight back to C_UnitAuras, never inspected.
     local ok, auraData = pcall(C_UnitAuras.GetAuraDataByIndex, GetButtonUnit(button), info.index, filter)
     if ok and type(auraData) == "table" then
         return MCE:SafeTableGet(auraData, "auraInstanceID")
@@ -561,7 +551,6 @@ local function GetSwipeSignature(button)
         return nil
     end
 
-    -- buttonInfo fields can be secret values; pcall a predefined builder.
     local ok, signature = pcall(BuildSwipeSignature, info)
 
     return ok and signature or nil
@@ -592,7 +581,6 @@ local function SyncSwipeCooldown(button, config)
     local drawSwipe = config.drawSwipe ~= false
     local edgeEnabled = config.edgeEnabled == true
 
-    -- Field-by-field change detection keeps aura refreshes cheap.
     if cooldown.MCELastDrawSwipe ~= drawSwipe
         or cooldown.MCELastEdgeEnabled ~= edgeEnabled
         or cooldown.MCELastEdgeScale ~= config.edgeScale
@@ -836,8 +824,6 @@ function PlayerAuraStyler:StyleAuraButton(button)
 end
 
 local function HookButton(button)
-    -- hookedButtons first: it is a single table lookup, while IsPlayerAuraButton
-    -- walks up to eight parents. Both still have to be false to proceed.
     if hookedButtons[button] or not IsPlayerAuraButton(button) then
         return
     end
@@ -868,10 +854,6 @@ local function HookButton(button)
 end
 
 local function ForEachKnownAuraButton(callback)
-    -- Blizzard auraFrames tables can reject generic iteration while aura data
-    -- is secret and execution is addon-tainted. Read their known numeric keys
-    -- through SafeTableGet instead; an unreadable entry cleanly ends the same
-    -- contiguous-array walk that ipairs performed.
     local function ScanAuraFrames(auraFrames, auraType)
         if type(auraFrames) ~= "table" then return end
 
@@ -912,22 +894,9 @@ function PlayerAuraStyler:HookKnownButtons()
     ForEachKnownAuraButton(HookButton)
 end
 
--- =========================================================================
--- ELVUI PLAYER AURA SUPPORT
--- =========================================================================
--- When ElvUI's standalone Auras module is active it replaces the Blizzard
--- BuffFrame/DebuffFrame with its own ElvUIPlayerBuffs / ElvUIPlayerDebuffs
--- headers. Those buttons display the timer through the native Blizzard
--- cooldown countdown numbers on button.cooldown (ElvUI's own cooldown text is
--- disabled in this configuration), so the Blizzard-button path above never
--- reaches them. Style only the countdown text here and leave the icon, swipe,
--- bar and overall look to ElvUI.
 
 local ELVUI_AURA_HEADER_NAMES = { "ElvUIPlayerBuffs", "ElvUIPlayerDebuffs" }
 
--- ElvUI's CreateIcon replaces the aura cooldown edge with an invisible texture,
--- so the swipe edge must be restored to the stock Blizzard cooldown edge before
--- it can be shown again.
 local ELVUI_EDGE_TEXTURE = "Interface\\Cooldown\\edge"
 
 local function IsElvUIPlayerAuraActive()
@@ -1035,7 +1004,6 @@ local function ResetElvUISwipe(cooldown)
         return
     end
 
-    -- Restore ElvUI's default aura look: swipe and edge hidden.
     if cooldown.SetDrawSwipe then
         pcall(cooldown.SetDrawSwipe, cooldown, false)
     end
@@ -1110,8 +1078,6 @@ StyleElvUIAuraButton = function(button)
     local styleConfig = GetAuraStyleConfig(config, auraType)
     elvuiManagedButtons[button] = true
 
-    -- Swipe / edge are independent of the timer text, so apply them first (this
-    -- also covers the "Hide Numbers" swipe-only case below).
     ApplyElvUISwipe(cooldown, styleConfig)
 
     if styleConfig.hideCountdownNumbers then
@@ -1131,16 +1097,11 @@ StyleElvUIAuraButton = function(button)
 
     local fontString = GetCooldownCountdownFontString(cooldown)
     if not fontString then
-        -- The native countdown FontString is created lazily once numbers are
-        -- drawn. Report "not ready" so the caller can retry on the next tick.
         return false
     end
 
     fontString:SetAlpha(1)
 
-    -- ElvUI draws the aura timer through the native cooldown countdown text,
-    -- which sits centered over the icon, so anchor to the cooldown frame and
-    -- apply the configured offsets (matches StyleEngine's cooldown text path).
     ApplyFontStringStyle(
         fontString,
         cooldown,
@@ -1160,8 +1121,6 @@ end
 
 local function StyleElvUIAuraButtonSoon(button)
     if not StyleElvUIAuraButton(button) then
-        -- ElvUI sets the cooldown a frame before the native countdown
-        -- FontString exists, so retry once on the next tick.
         RunAfter(0.05, function()
             StyleElvUIAuraButton(button)
         end)
@@ -1169,7 +1128,6 @@ local function StyleElvUIAuraButtonSoon(button)
 end
 
 local function GetElvUIAurasModule()
-    -- _G.ElvUI is the engine array {E, L, V, P, G}; the Auras module hangs off E.
     local engine = _G.ElvUI
     local E = type(engine) == "table" and engine[1] or nil
     if type(E) ~= "table" then
@@ -1189,8 +1147,6 @@ local function InstallElvUIAurasHooks()
         return
     end
 
-    -- ElvUI calls A:UpdateButton(button, ...) right after it sets the aura
-    -- cooldown, which is the authoritative moment to (re)apply the text style.
     hooksecurefunc(A, "UpdateButton", function(_, button)
         if button and button.cooldown then
             StyleElvUIAuraButtonSoon(button)
@@ -1258,8 +1214,6 @@ function PlayerAuraStyler:ScheduleForceUpdate()
     end)
 end
 
--- Hoisted out of ForceUpdateAll so the sweep below does not allocate a closure
--- on every UNIT_AURA-driven refresh.
 local function StyleKnownAuraButton(button)
     PlayerAuraStyler:StyleAuraButton(button)
 end
@@ -1270,10 +1224,6 @@ function PlayerAuraStyler:ForceUpdateAll()
     local config = GetConfig()
     local enabled = IsConfigEnabled(config)
 
-    -- UNIT_AURA drives this several times per second in combat. With the
-    -- category off and nothing left to restore, the button sweep has no
-    -- observable effect: enabling the category runs ForceUpdateAll again, and
-    -- the mixin hook installed above still reaches buttons created meanwhile.
     if enabled or next(managedButtons) then
         self:HookKnownButtons()
 
@@ -1302,12 +1252,6 @@ function PlayerAuraStyler:PLAYER_ENTERING_WORLD()
 end
 
 function PlayerAuraStyler:UNIT_AURA(unit)
-    -- WoW 12.1: UNIT_AURA delivers a fully secret payload while auras are
-    -- secret (combat, encounters, M+, PvP). A secret token matches none of the
-    -- comparisons below, so filtering on it would silently stop the refresh in
-    -- exactly the contexts where it matters. Fall back to refreshing on any
-    -- unreadable token -- throttled, because those payloads also fire for every
-    -- group member and nameplate, not just the player.
     if type(unit) ~= "string" or IsSecretValue(unit) then
         local now = GetTime()
         if now - lastSecretAuraRefresh < SECRET_AURA_REFRESH_INTERVAL then

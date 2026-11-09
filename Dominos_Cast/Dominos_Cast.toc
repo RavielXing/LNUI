@@ -12,7 +12,6 @@
 ## Notes: A movable casting bar, with timer
 ## Notes-zhCN: 一个可移动的带计时器的施法条
 ## Author: Tuller
-## Dependencies: Dominos
 
 localization\default.lua
 localization\enUS.lua

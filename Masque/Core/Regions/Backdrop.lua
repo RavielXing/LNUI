@@ -1,56 +1,28 @@
---[[
-
-	This file is part of 'Masque', an add-on for World of Warcraft. For bug reports,
-	suggestions and license information, please visit https://github.com/SFX-WoW/Masque.
-
-	* File...: Core\Regions\Backdrop.lua
-	* Author.: StormFX
-
-	'Backdrop' Region
-
-]]
 
 local _, Core = ...
 
-----------------------------------------
--- Lua API
----
 
 local error, type = error, type
 
-----------------------------------------
--- Internal
----
 
--- @ Skins\Defaults
 local SkinRoot = Core.SKIN_BASE
 
--- @ Core\Utility
 local GetColor, GetTexCoords, SetSkinPoint = Core.GetColor, Core.GetTexCoords, Core.SetSkinPoint
 
--- @ Core\Regions\Mask
 local Skin_Mask = Core.Skin_Mask
 
-----------------------------------------
--- Locals
----
 
 local SkinBase = SkinRoot.Backdrop
 
--- Skin Defaults
-local BASE_BLEND = SkinRoot.BlendMode -- "BLEND"
-local BASE_COLOR = SkinBase.Color -- {0, 0, 0, 0.5}
-local BASE_LAYER = SkinBase.DrawLayer -- "BACKGROUND"
-local BASE_LEVEL = SkinBase.DrawLevel -- -1
-local BASE_SIZE = SkinRoot.Size -- 36
-local BASE_TEXTURE = SkinBase.Texture -- [[Interface\AddOns\Masque\Textures\Backdrop\Slot-Modern]]
-local BASE_TEXTURES = SkinBase.Textures -- [[Interface\AddOns\Masque\Textures\Backdrop\*]]
+local BASE_BLEND = SkinRoot.BlendMode 
+local BASE_COLOR = SkinBase.Color 
+local BASE_LAYER = SkinBase.DrawLayer 
+local BASE_LEVEL = SkinBase.DrawLevel 
+local BASE_SIZE = SkinRoot.Size 
+local BASE_TEXTURE = SkinBase.Texture 
+local BASE_TEXTURES = SkinBase.Textures 
 
-----------------------------------------
--- Helpers
----
 
--- Skins or creates the 'Backdrop' region of a button.
 local function Add_Backdrop(Button, Skin, Color)
 	local _mcfg = Button._MSQ_CFG
 	local Region = _mcfg.Backdrop
@@ -107,11 +79,9 @@ local function Add_Backdrop(Button, Skin, Color)
 	SetSkinPoint(Region, Button, Skin, SetAllPoints)
 	Region:Show()
 
-	-- Mask
 	Skin_Mask(Button, Skin, Region)
 end
 
--- Removes the 'Backdrop' region from a button.
 local function Remove_Backdrop(Button)
 	local _mcfg = Button._MSQ_CFG
 	local Region = _mcfg.Backdrop
@@ -122,11 +92,7 @@ local function Remove_Backdrop(Button)
 	Region:Hide()
 end
 
-----------------------------------------
--- Core
----
 
--- Internal color handler for the `Backdrop` region.
 function Core.SetColor_Backdrop(Region, Button, Skin, Color)
 	local _mcfg = Button._MSQ_CFG
 	Region = Region or _mcfg.Backdrop
@@ -143,7 +109,6 @@ function Core.SetColor_Backdrop(Region, Button, Skin, Color)
 	end
 end
 
--- Internal skin handler for the `Backdrop` region.
 function Core.Skin_Backdrop(Enabled, Button, Skin, Color)
 	local _mcfg = Button._MSQ_CFG
 
@@ -156,11 +121,7 @@ function Core.Skin_Backdrop(Enabled, Button, Skin, Color)
 	end
 end
 
-----------------------------------------
--- API
----
 
--- Retrieves the 'Backdrop' region of a button.
 function Core.API:GetBackdrop(Button)
 	if type(Button) ~= "table" then
 		if Core.Debug then

@@ -1,4 +1,3 @@
----@class addonTablePlatynator
 local addonTable = select(2, ...)
 
 addonTable.Display.FlashingHighlightMixin = {}
@@ -13,6 +12,7 @@ function addonTable.Display.FlashingHighlightMixin:SetUnit(unit)
 end
 
 function addonTable.Display.FlashingHighlightMixin:Strip()
+  addonTable.Display.UnregisterForColorEvents(self)
   self.Animation:Stop()
 end
 

@@ -49,9 +49,4 @@ end
 
 
 
--- Data.Templates.SelectorButtonTemplate = function(parent)
--- 	local button =  CreateFrame("button", nil, parent)
--- 	button = Data.Templates.ApplyToButton(button)
--- 	return button
--- end
 

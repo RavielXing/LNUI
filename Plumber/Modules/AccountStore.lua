@@ -172,15 +172,11 @@ local function ModifyCard_TransmogSet(self)
 
 			local tooltip = GameTooltip;
 			tooltip:SetOwner(self, "ANCHOR_RIGHT");
-			--tooltip:SetItemByID(itemID);
 			local tooltipInfo = {
 				getterName = "GetItemByID",
 				getterArgs = { itemID },
 
 				linePreCall = function(tooltip, lineData)
-					--if lineData.type ~= 0 then    --debug
-					--    print(lineData.type, lineData.leftText)
-					--end
 					if lineData.type == Enum.TooltipDataLineType.ItemName or lineData.type == Enum.TooltipDataLineType.EquipSlot then
 						return false
 					else
@@ -229,7 +225,6 @@ local function ModifyCard_TransmogSet(self)
 		self:UnlockHighlight();
 	end);
 
-	--Change default facing
 	if itemInfo.transmogSetID then
 		local classID, subClassID = select(6, C_Item.GetItemInfoInstant(itemID));
 		if classID == 2 then
@@ -246,7 +241,6 @@ local function ModifyCard_TransmogSet(self)
 end
 
 local function ModifyLayout()
-	--Increase header height to fit our checkbox
 	local MainFrame = AccountStoreFrame;
 
 
@@ -266,9 +260,8 @@ local function ModifyLayout()
 	MainFrame.StoreDisplay:SetPoint("TOPLEFT", MainFrame.CategoryList, "TOPRIGHT", 28 - 12, 4);
 
 
-	--CategoryList ScrollFrame Behavior
 	local highlightWidth = 170;
-	MainFrame.CategoryList:SetWidth(174);    --162
+	MainFrame.CategoryList:SetWidth(174);    
 	local view = MainFrame.CategoryList.ScrollBox:GetView();
 	view:SetPadding(4, 0, 0, 0, 0, 0);
 	MainFrame.CategoryList.ScrollBar:SetHideIfUnscrollable(true);
@@ -276,8 +269,6 @@ local function ModifyLayout()
 
 	view:SetElementInitializer("AccountStoreCategoryTemplate", function(button, elementData)
 		button:SetCategory(elementData.categoryID);
-		--
-		--button:SetWidth(192);
 		if not button.PlumberItemCount then
 			local hl = button:GetHighlightTexture();
 			hl:SetWidth(highlightWidth);
@@ -301,16 +292,12 @@ local function ModifyLayout()
 	end);
 
 	MainFrame.CategoryList:OnStoreFrontSet(Constants.AccountStoreConsts.PlunderstormStoreFrontID);
-	--Increase frame height so we don't need to scroll the category
-	MainFrame:SetHeight(568);   --537
+	MainFrame:SetHeight(568);   
 
 
-	--Store Display / ItemRack
 	hooksecurefunc(MainFrame.StoreDisplay, "SetPage", function(f, page)
 		local rack = f.currentItemRack;
 		if f.categoryID and rack then
-			--print(rack.maxCards)
-			--AccountStoreBaseCardMixin:OnEnter
 			local categoryType = DataProvider:GetCategoryType(f.categoryID);
 			local modifyFunc;
 
@@ -330,7 +317,6 @@ local function ModifyLayout()
 	end);
 
 
-	--Default to naked
 	Enum.AccountStoreItemFlag.DisplayDefaultArmor = 256;
 
 
@@ -341,7 +327,6 @@ local function ModifyLayout()
 	Notification:SetJustifyH("CENTER");
 
 
-	--Add Checkbox to show uncollected only
 	local Checkbox = CreateFrame("Frame", nil, MainFrame, "ResizeCheckButtonTemplate");
 	Checkbox:SetPoint("TOPRIGHT", MainFrame, "TOPRIGHT", -36, -24);
 	Checkbox.labelFont = "GameFontNormal";
@@ -410,7 +395,6 @@ local function ModifyLayout()
 	EventListener:RegisterEvent("ACCOUNT_STORE_ITEM_INFO_UPDATED");
 
 
-	--Change currency display to show token needed to buy all item
 	MainFrame.StoreDisplay.Footer.CurrencyAvailable:SetScript("OnEnter", function(onEnterSelf)
 		local tooltip = GetAppropriateTooltip();
 		tooltip:SetOwner(onEnterSelf, "ANCHOR_RIGHT");

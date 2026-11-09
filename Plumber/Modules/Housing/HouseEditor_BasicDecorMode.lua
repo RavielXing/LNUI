@@ -1,7 +1,7 @@
 local _, addon = ...
 local L = addon.L;
 local API = addon.API;
-local Housing = addon.Housing;  --Housing.HouseEditorController
+local Housing = addon.Housing;  
 
 
 local C_HousingDecor = C_HousingDecor;
@@ -17,13 +17,11 @@ local DisplayFrame;
 
 
 local DisplayFrameMixin = {};
-do  --UI
+do  
 	function DisplayFrameMixin:UpdateVisuals()
-		--Dummy for HouseEditorInstructionsContainerMixin:CallOnChildrenThenUpdateLayout
 	end
 
 	function DisplayFrameMixin:UpdateControl()
-		--Dummy for HouseEditorInstructionsContainerMixin:CallOnChildrenThenUpdateLayout
 	end
 
 	function DisplayFrameMixin:SetHotkey(instruction, bindingText)
@@ -53,7 +51,7 @@ do  --UI
 		self.Control.Icon:SetAtlas("housing-hotkey-icon-leftclick");
 		self.Control.Icon:Show();
 		self.InstructionText:SetText(HOUSING_DECOR_SELECT_INSTRUCTION);
-		self.InstructionText:SetFontObject("GameFontHighlightMedium");  --GameFontHighlightLarge
+		self.InstructionText:SetFontObject("GameFontHighlightMedium");  
 	end
 
 	local function FadeIn_OnUpdate(self, elapsed)
@@ -110,7 +108,7 @@ do
 		for _, v in ipairs(container.UnselectedInstructions) do
 			v:Hide();
 		end
-		container.UnselectedInstructions = {}; --luacheck: ignore --122
+		container.UnselectedInstructions = {}; 
 
 		if not DisplayFrame then
 			DisplayFrame = CreateFrame("Frame", nil, container, "PlumberHouseEditorInstructionTemplate");
@@ -140,7 +138,7 @@ do
 			SubFrame:SetHotkey(L["Duplicate"], Handler:CurrentGetDupeKeyName());
 		end
 
-		container.UnselectedInstructions = {DisplayFrame}; --luacheck: ignore --122
+		container.UnselectedInstructions = {DisplayFrame}; 
 
 		if IsDecorSelected() then
 			DisplayFrame:Hide();
@@ -149,7 +147,7 @@ do
 
 
 	Handler.dynamicEvents = {
-		"HOUSE_EDITOR_MODE_CHANGED",    --1 Enum.HouseEditorMode.BasicDecor
+		"HOUSE_EDITOR_MODE_CHANGED",    
 		"HOUSING_BASIC_MODE_HOVERED_TARGET_CHANGED",
 	};
 
@@ -191,7 +189,6 @@ do
 	end
 
 	function Handler:OnHoveredTargetChanged(hasHoveredTarget, targetType)
-		--HousingBasicModeTargetType: 0 None, 1 Decor, 2 House
 		if hasHoveredTarget then
 			if not self.isUpdating then
 				self.t = 0;
@@ -230,7 +227,7 @@ do
 	function Handler:ProcessHoveredDecor()
 		self.decorInstanceInfo = nil;
 		if IsHoveringDecor() then
-			local info = GetHoveredDecorInfo(); --HousingDecorInstanceInfo, see Interface/AddOns/Blizzard_APIDocumentationGenerated/HousingDecorSharedDocumentation.lua
+			local info = GetHoveredDecorInfo(); 
 			if info then
 				if self.dupeEnabled then
 					self:RegisterEvent("MODIFIER_STATE_CHANGED");
@@ -270,25 +267,12 @@ do
 		local entryID = self:GetHoveredDecorEntryID();
 		if not entryID then return end;
 
-		--[[
-		if (not C_HousingDecor.IsPreviewState() and self.entryInfo.quantity + self.entryInfo.remainingRedeemable <= 0) then
-			return;
-		end
-
-		if self:IsBundleItem() then
-			local numPlaced = self:GetNumDecorPlaced();
-			if numPlaced >= self.bundleItemInfo.quantity then
-				return;
-			end
-		end
-		--]]
 
 		local decorPlaced = C_HousingDecor.GetSpentPlacementBudget();
 		local maxDecor = C_HousingDecor.GetMaxPlacementBudget();
 		local hasMaxDecor = C_HousingDecor.HasMaxPlacementBudget();
 
 		if hasMaxDecor and decorPlaced >= maxDecor then
-			--StaticPopup_Show("HOUSING_MAX_DECOR_REACHED");
 			return
 		end
 
@@ -342,7 +326,7 @@ end
 
 
 local OptionToggle_OnClick;
-do  --Options
+do  
 	local function InfoGetter_DecorHoverSettings()
 		local tbl = {
 			key = "DecorHoverSettings",

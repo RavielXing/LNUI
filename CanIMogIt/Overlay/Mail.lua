@@ -1,9 +1,5 @@
--- Overlay for mail.
 
 
-----------------------------
--- UpdateIcon functions   --
-----------------------------
 
 
 function MailFrame_CIMIUpdateIcon(self)
@@ -33,9 +29,6 @@ function MailFrame_CIMIUpdateIcon(self)
 end
 
 
-------------------------
--- Function hooks     --
-------------------------
 
 
 function MailFrame_CIMIOnClick()
@@ -48,15 +41,11 @@ function MailFrame_CIMIOnClick()
 end
 
 
-----------------------------
--- Begin adding to frames --
-----------------------------
 
 
 local function HookOverlayMail(event)
     if event ~= "PLAYER_LOGIN" then return end
 
-    -- Add hook for the Mail inbox frames.
     for i=1,ATTACHMENTS_MAX_RECEIVE do
         local frame = _G["OpenMailAttachmentButton"..i]
         if frame then
@@ -64,7 +53,6 @@ local function HookOverlayMail(event)
         end
     end
 
-    -- Add hook for clicking on mail (since there is no event).
     for i=1,CanIMogIt.NUM_MAIL_INBOX_ITEMS do
         local frame = _G["MailItem"..i.."Button"]
         if frame then
@@ -76,8 +64,5 @@ end
 CanIMogIt.eventFrame:AddSmartEvent(HookOverlayMail, {"PLAYER_LOGIN"})
 
 
-------------------------
--- Event functions    --
-------------------------
 
 CanIMogIt:RegisterMessage("OptionUpdate", MailFrame_CIMIOnClick)

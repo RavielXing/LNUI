@@ -1,6 +1,5 @@
 local GlobalAddonName, ExRT = ...
 
--- RELOAD UI short command
 SLASH_RELOADUI1 = "/rl"
 SlashCmdList["RELOADUI"] = ReloadUI
 
@@ -10,7 +9,7 @@ if ExRT.isClassic then
 	end
 end
 
-if C_Spell and C_Spell.GetSpellInfo then	--11.0
+if C_Spell and C_Spell.GetSpellInfo then	
 	ExRT.F.GetSpellInfo = function(spellID)
 		if not spellID then
 			return nil;
@@ -37,7 +36,6 @@ if C_Spell and C_Spell.GetSpellInfo then	--11.0
 end
 
 if C_SpecializationInfo and C_SpecializationInfo.GetTalentInfo then
-	--Interface/AddOns/Blizzard_DeprecatedSpecialization/Deprecated_Specialization_Mists.lua
 	ExRT.F.GetTalentInfoMoP = function(talentTier, talentColumn, specGroupIndex, isInspect, target)
 		local talentInfoQuery = {};
 		talentInfoQuery.tier = talentTier;

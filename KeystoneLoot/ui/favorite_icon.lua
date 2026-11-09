@@ -1,8 +1,3 @@
--- Shows the favorite tier icon on item buttons.
---
--- Blizzard:    bags, bank, character frame, inspect, equipment flyout, loot frame
--- Bag addons:  Bagnon, Bagnonium, Inventorian, ArkInventory, BetterBags,
---              Baggins, LiteBag, EllesmereUI Bags, Baud Bag, Baganator
 
 local AddonName, KeystoneLoot = ...;
 

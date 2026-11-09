@@ -1,14 +1,9 @@
----@class BFC
 local BFC = select(2, ...)
 local L = BFC.L
----@type AbstractFramework
 local AF = _G.AbstractFramework
 
 local listFrame
 
----------------------------------------------------------------------
--- create frame
----------------------------------------------------------------------
 local function CreateListFrame()
     listFrame = AF.CreateHeaderedFrame(ProfessionsCustomerOrdersFrame, "BFCOrderFormListFrame", L["Craftsmen List"], 170)
     AF.SetPoint(listFrame, "TOPLEFT", ProfessionsCustomerOrdersFrame, "TOPRIGHT", 5, -20)
@@ -26,28 +21,21 @@ local function CreateListFrame()
     AF.SetPoint(list, "TOPRIGHT", listFrame)
 end
 
----------------------------------------------------------------------
--- create button
----------------------------------------------------------------------
 local function CreateButton()
     local b = AF.CreateButton(listFrame.list.slotFrame, "", "gray_hover", nil, nil, nil, nil, "")
     b:SetTextJustifyH("LEFT")
 
-    -- favorite icon
     b:SetTexture(AF.GetIcon("Star_Filled"), {15, 15}, {"LEFT", 2, 0})
     b:SetTextureColor("gold")
 
-    -- crafting fee
     b.craftingFeeText = AF.CreateFontString(b, nil, "gold")
     b.craftingFeeText:SetJustifyH("RIGHT")
     AF.SetPoint(b.craftingFeeText, "RIGHT", -5, 0)
 
-    -- click
     b:SetOnClick(function()
         BFC.ShowOrderFormDetailFrame(b.id)
     end)
 
-    -- busy
     b.busyTexture = AF.CreateGradientTexture(b, "HORIZONTAL", AF.GetColorTable("firebrick", 0.3), "none", nil, "BACKGROUND")
     AF.SetOnePixelInside(b.busyTexture)
     b.busyTexture:Hide()
@@ -56,9 +44,6 @@ local function CreateButton()
 end
 local pool = AF.CreateObjectPool(CreateButton)
 
----------------------------------------------------------------------
--- current order
----------------------------------------------------------------------
 local GetProfessionInfoByRecipeID = C_TradeSkillUI.GetProfessionInfoByRecipeID
 
 local currentRecipeID, currentProfessionID
@@ -79,9 +64,6 @@ function BFC.GetOrderProfessionID()
     return currentProfessionID
 end
 
----------------------------------------------------------------------
--- sort
----------------------------------------------------------------------
 local function Comparator(a, b)
     if a.isSelf ~= b.isSelf then
         return a.isSelf
@@ -95,9 +77,6 @@ local function Comparator(a, b)
     return a.id < b.id
 end
 
----------------------------------------------------------------------
--- show
----------------------------------------------------------------------
 function BFC.ShowListFrame()
     if not listFrame then
         CreateListFrame()
@@ -141,9 +120,6 @@ function BFC.ShowListFrame()
     listFrame:Show()
 end
 
----------------------------------------------------------------------
--- hide
----------------------------------------------------------------------
 function BFC.HideListFrame()
     if listFrame then
         listFrame:Hide()

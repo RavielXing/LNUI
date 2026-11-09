@@ -1,12 +1,8 @@
--- =========================================================================
--- 1. SLASH COMMAND SETUP
--- =========================================================================
 local ADDON_NAME = "MidnightRatings"
 local CATEGORY_ID = nil
 local L = MidnightRatingsLocale
 local InitializeDB
 
--- Cached standard Lua libraries and WoW APIs for performance
 local type = type
 local pcall = pcall
 local tonumber = tonumber
@@ -69,9 +65,6 @@ SlashCmdList["MIDNIGHTRATINGS"] = function(msg)
     end
 end
 
--- =========================================================================
--- 2. CONSTANTS & DEFAULTS
--- =========================================================================
 STAT_CONFIG = {
     { ID = CR_CRIT_MELEE,              Name = ITEM_MOD_CRIT_RATING_SHORT, Type="CRIT",     Rel = 1.0 },
     { ID = CR_HASTE_MELEE,             Name = ITEM_MOD_HASTE_RATING_SHORT, Type="HASTE",    Rel = 1.0 },
@@ -130,7 +123,6 @@ local STATE = {}
 local PROCESSED_STATE = {}
 ACTIVE_RATES_LAST_UPDATE = 0
 
--- PRE-COMPILED LOCALE PATTERNS (Eliminates string.lower garbage)
 local CI_COMP_CHANGES, CI_COMP_REPLACE, CI_COMP_EQUIPPED
 local CI_ENCHANT_MATCH, CI_AND
 local CI_ENCHANT_TERMS = {}
@@ -141,9 +133,6 @@ local function MakeCIPattern(str)
     return (str:gsub("%a", function(c) return string_format("[%s%s]", string.upper(c), string.lower(c)) end))
 end
 
--- =========================================================================
--- 3. HELPER FUNCTIONS
--- =========================================================================
 local function RGBToHex(r, g, b)
     return string_format("%02x%02x%02x", math_floor(r*255+0.5), math_floor(g*255+0.5), math_floor(b*255+0.5))
 end
@@ -161,9 +150,6 @@ function InitializeDB()
     end
 end
 
--- =========================================================================
--- 3.5. SAFE COMBAT EVALUATORS (Zero-Garbage Taint Protection)
--- =========================================================================
 local function SafeGetMastery()
     local _, coef = GetMasteryEffect()
     if coef and coef > 0 then return coef end
@@ -256,9 +242,6 @@ local function GetColorHex(statType, db, inComparisonBlock)
     else return "fffc03" end
 end
 
--- =========================================================================
--- 4. TEXT INTERCEPTION LOGIC
--- =========================================================================
 local function ProcessMatch(valStr, sign, prefix, suffix, space)
     local extraPunc = ""
     local lastChar = string_sub(valStr, -1)
@@ -338,7 +321,6 @@ local function ProcessMatchReverse(valStr, sign, cStart, cEnd, statMatched, bySp
     end
 end
 
--- Static Pattern Replacers
 local function repPat1(leadSpace, cStart, sign, valStr, cEnd, space) STATE.changed = true; return leadSpace .. ProcessMatch(valStr, sign, cStart, cEnd, space) end
 local function repPat2(leadSpace, sign, cStart, valStr, cEnd, space) STATE.changed = true; return leadSpace .. ProcessMatch(valStr, sign, cStart, cEnd, space) end
 local function repPat3(leadSpace, sign, valStr, space) STATE.changed = true; return leadSpace .. ProcessMatch(valStr, sign, "", "", space) end
@@ -372,7 +354,6 @@ local function repPat7(leadSpace, cStart, sign, valStr, space1, space2, cEnd)
     end
 end
 
--- Secondary Pass Replacer (For Scaling & Trinket Texts)
 local function repSecondaryPat(term, space1, valStr, space2, trailingChar)
     if trailingChar == "%" or trailingChar == "|" or trailingChar == "(" or trailingChar == ")" then 
         return term .. space1 .. valStr .. space2 .. trailingChar 
@@ -409,7 +390,6 @@ local function repSecondaryPat(term, space1, valStr, space2, trailingChar)
     end
 end
 
--- Static Masks: Non-Numeric Infinite Placeholder Logic
 local function applyTimeMask(res)
     MASK_IDX = MASK_IDX + 1
     local t = "{M" .. string_rep("X", MASK_IDX) .. "}"
@@ -473,23 +453,19 @@ local function ProcessText(text, isGreen, db, inComparisonBlock, isAura)
     MASK_IDX = 0
     wipe(TIME_MASKS)
 
-    -- WEAPON SPEED MASK
     newText = string_gsub(newText, "^([%s\194\160]*)(" .. CI_SPEED .. ")([:%s\194\160]+)(%d+[%.,]%d+)([%s\194\160]*)$", speedRep)
 
-    -- SINGLE LETTER TIME MASK
     newText = string_gsub(newText, "(%d+)([%s\194\160]*)([sSmMhHdD])([%s%p])", tRepSingle)
     newText = string_gsub(newText, "(%d+)([%s\194\160]*)([sSmMhHdD])$", function(n, s, w) 
         return applyTimeMask(n .. s .. w) 
     end)
 
-    -- STANDARD TIME & STACK MASKS
     for _, tWord in ipairs(maskPatterns) do
         newText = string_gsub(newText, "(|c%x%x%x%x%x%x%x%x)(%d+)(|r)([%s\194\160]*)(" .. tWord .. ")", tRep1)
         newText = string_gsub(newText, "(|c%x%x%x%x%x%x%x%x)(%d+)([%s\194\160]*)(" .. tWord .. ")(|r)", tRep2)
         newText = string_gsub(newText, "(%d+)([%s\194\160]*)(" .. tWord .. ")", tRep3)
     end
 
-    -- PRIMARY STAT MASKS (Protects base stats from promiscuous secondary term regexes)
     for _, pStat in ipairs(CI_PRIMARY_STATS) do
         newText = string_gsub(newText, "(" .. pStat .. ")([^%d%.%,|%+%-%%]-)(%d[%d,%.]*)", pStatRep1)
         newText = string_gsub(newText, "(%d[%d,%.]*)([^%d%.%,|%+%-%%]-)(" .. pStat .. ")", pStatRep2)
@@ -530,9 +506,6 @@ local function ProcessText(text, isGreen, db, inComparisonBlock, isAura)
     return newText, STATE.changed
 end
 
--- =========================================================================
--- 5. OPTIONS PANEL (LAZY-LOADED)
--- =========================================================================
 local function BuildOptionsUI(panel)
     local title = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
     title:SetPoint("TOPLEFT", 16, -16)
@@ -705,9 +678,6 @@ local function BuildOptionsUI(panel)
     RefreshColorRadios()
 end
 
--- =========================================================================
--- 6. LOADER & NATIVE PROCESSOR
--- =========================================================================
 local ALLOWED_TOOLTIPS = {
     ["GameTooltip"] = true,
     ["ItemRefTooltip"] = true,
@@ -851,19 +821,16 @@ local function SafeGetText(fs, lineIndex, isRight, tooltipData, cachedText)
     if not fs or not fs.GetText then return nil end
     local text = fs:GetText()
     
-    -- Verify it is a valid, manipulatable string BEFORE any comparisons to avoid taint
     local isRealString = false
     if type(text) == "string" then
         isRealString = pcall(string_len, text)
     end
 
-    -- The 'not isRealString' causes Lua to short-circuit, safely skipping the 'text == ""' comparison if it's a secret string
     if not isRealString or text == "" then
         if tooltipData and tooltipData.lines and tooltipData.lines[lineIndex] then
             local lineData = tooltipData.lines[lineIndex]
             text = isRight and lineData.rightText or lineData.leftText
             
-            -- Re-evaluate the new string retrieved from tooltipData
             isRealString = false
             if type(text) == "string" then
                 isRealString = pcall(string_len, text)
@@ -871,12 +838,10 @@ local function SafeGetText(fs, lineIndex, isRight, tooltipData, cachedText)
         end
     end
     
-    -- Final check utilizing the same short-circuit logic
     if not isRealString or text == "" then
         return nil
     end
     
-    -- If the text is identical to the cached string, return immediately to bypass validation
     if cachedText and text == cachedText then
         return text
     end
@@ -884,9 +849,6 @@ local function SafeGetText(fs, lineIndex, isRight, tooltipData, cachedText)
     return text
 end
 
--- =========================================================================
--- FIREWALL: TALENT UI STRUCTURAL SCANNER
--- =========================================================================
 local function SafeCheckTalentRank(text)
     if type(text) ~= "string" or not pcall(string_len, text) then return false end
     return string_find(text, "^Ran[gk]o? %d+/%d+") ~= nil or string_find(text, "^Grado %d+/%d+") ~= nil
@@ -945,7 +907,6 @@ local function ProcessTooltip(tooltip, tooltipDataType)
 
     local tooltipData = tooltip.GetTooltipData and tooltip:GetTooltipData() or tooltip.tooltipData
 
-    -- STATE LOCK: Calculate the talent firewall only once per tooltip showing
     if tooltip.MR_IsTalent == nil then
         tooltip.MR_IsTalent = IsTalentTooltip(tooltip, tooltipData)
     end
@@ -959,11 +920,9 @@ local function ProcessTooltip(tooltip, tooltipDataType)
 
     UpdateActiveRates()
 
-    -- SAFE NUMBER OF LINES CHECK
     local ok, numLines = pcall(tooltip.NumLines, tooltip)
     if not ok or type(numLines) ~= "number" or numLines == 0 then return end
 
-    -- STATIC CACHE: Build the permanent cache architecture for this specific tooltip frame
     if not tooltip.MR_Cache then
         tooltip.MR_Cache = {
             fsL = {}, fsR = {}, textL = {}, textR = {}
@@ -971,8 +930,6 @@ local function ProcessTooltip(tooltip, tooltipDataType)
     end
     local cache = tooltip.MR_Cache
 
-    -- PRE-POPULATE FONTSTRINGS: Completely eliminates string concatenation garbage
-    -- LAZY POPULATION: Only loop when numLines has grown beyond what was already cached.
     local cachedCount = #cache.fsL
     if numLines > cachedCount then
         for i = cachedCount + 1, numLines do
@@ -983,8 +940,6 @@ local function ProcessTooltip(tooltip, tooltipDataType)
 
     local requiresUpdate = false
     
-    -- ZERO-GARBAGE FAST ABORT: If absolutely no text has mutated on the entire tooltip, 
-    -- instantly abort the execution before doing any heavy processing or compLine checks.
     for i = 1, numLines do
         local tL = SafeGetText(cache.fsL[i], i, false, tooltipData, cache.textL[i])
         if (tL or "") ~= (cache.textL[i] or "") then requiresUpdate = true; break end
@@ -995,7 +950,6 @@ local function ProcessTooltip(tooltip, tooltipDataType)
 
     if not requiresUpdate then return end
 
-    -- Only calculate the comparison block line if text has actively mutated
     local compLine = nil
     for i = 1, numLines do
         local text = SafeGetText(cache.fsL[i], i, false, tooltipData, cache.textL[i])
@@ -1046,9 +1000,6 @@ local function ProcessTooltip(tooltip, tooltipDataType)
     end
 end
 
--- =========================================================================
--- 7. DYNAMIC RENDERING ENGINE
--- =========================================================================
 
 local function ClearTooltipState(self)
     self.MR_IsTalent = nil
@@ -1065,8 +1016,6 @@ if TooltipDataProcessor then
     TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, function(tt) ImmediateProcess(tt, Enum.TooltipDataType.Item) end)
     TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Recipe, function(tt) ImmediateProcess(tt, Enum.TooltipDataType.Recipe) end)
     
-    -- RESTORED: UnitAura hook to globally catch buffs outside of standard GameTooltip frames.
-    -- Guarded by InCombatLockdown() to permanently prevent secure nameplate taint during encounters.
     TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.UnitAura, function(tt) 
         if not InCombatLockdown() then ImmediateProcess(tt, Enum.TooltipDataType.UnitAura) end 
     end)

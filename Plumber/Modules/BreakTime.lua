@@ -65,7 +65,7 @@ local function HideClockUI(resetBreakTime)
 end
 
 
-do  --Dot Button
+do  
 	local TooltipSegmentMixin = {};
 
 	function TooltipSegmentMixin:SetTooltipText(text)
@@ -107,7 +107,6 @@ do  --Dot Button
 	end
 
 	function DotButtonMixin:SetFormattedTooltip(minutes)
-		--override
 	end
 
 	function DotButtonMixin:UpdateTooltip()
@@ -189,7 +188,7 @@ end
 
 
 local InitClockUI;
-do  --Main UI
+do  
 	local ClockUIMixin = {};
 
 	function ClockUIMixin:ShowButtonText(state)
@@ -379,7 +378,7 @@ do  --Main UI
 end
 
 
-do  --OnUpdate Funcs
+do  
 	function OnUpdate.CallAfterDelay(self, elapsed)
 		self.t = self.t + elapsed;
 		if self.t >= 0 then
@@ -393,7 +392,6 @@ do  --OnUpdate Funcs
 	end
 
 	function OnUpdate.Counting(self, elapsed)
-		--elapsed = elapsed * 50;  --Debug Time multiplier
 
 		self.radian = self.radian + 0.1*elapsed * self.pi2;
 		if self.radian > self.pi2 then
@@ -448,7 +446,7 @@ end
 
 
 local OptionToggle_OnClick;
-do  --Options
+do  
 	local function GetValidValue(value, valueDefination)
 		if type(value) == "number" then
 			if value > valueDefination.maxVal or value < valueDefination.minVal then
@@ -611,7 +609,7 @@ do  --Options
 
 			{type = "Divider"},
 			{type = "Header", label = L["BreakTime Option DND"]};
-			{type = "Checkbox", label = L["BreakTime Option DNDCombat"], tooltip = L["BreakTime Option DNDCombat Tooltip"], dbKey = "BreakTime_DNDCombat", stateCheckFunc = function() return false end},   --This option is always enabled
+			{type = "Checkbox", label = L["BreakTime Option DNDCombat"], tooltip = L["BreakTime Option DNDCombat Tooltip"], dbKey = "BreakTime_DNDCombat", stateCheckFunc = function() return false end},   
 			{type = "Checkbox", label = L["BreakTime Option DNDInstances"], tooltip = L["BreakTime Option DNDInstances Tooltip"], dbKey = "BreakTime_DNDInstances"},
 		},
 	};
@@ -625,7 +623,7 @@ do  --Options
 end
 
 
-do  --Controller
+do  
 	Controller.pi2 = 2*math.pi;
 
 
@@ -633,8 +631,6 @@ do  --Controller
 	Controller.Scheduler = Scheduler;
 
 	Scheduler:SetScript("OnEvent", function(self, event, unit)
-		--only PLAYER_FLAGS_CHANGED
-		--Unlike CHAT_MSG_SYSTEM, the AFK state is already updated when this fires
 		if unit == "player" then
 			self:UpdateAFKStatus();
 		end
@@ -646,7 +642,7 @@ do  --Controller
 		if isAFK ~= self.isAFK then
 			if (self.isAFK and not isAFK) and self.afkStartTime then
 				local _, restSeconds = Options.GetValidatedDurationsInSeconds();
-				if time() - self.afkStartTime > 0.98 * restSeconds then     --2% 2s/120s
+				if time() - self.afkStartTime > 0.98 * restSeconds then     
 					Controller:UpdateLastLoginTime();
 					Controller:UpdateSchedule();
 				end
@@ -855,9 +851,6 @@ do  --Controller
 	end
 	addon.CallbackRegistry:Register("NewGameSessionBegin", Controller.OnNewGameSessionBegin);
 
-	---GetNextGoOffTime
-	---@return number nextGoOff The epoch time when the next timer goes off
-	---@return number remainingTime Seconds before next go-off
 	function Controller:GetNextGoOffTime()
 		local cycleSeconds, restSeconds = Options.GetValidatedDurationsInSeconds();
 		local nextGoOff = addon.GetLastLoginTime() + cycleSeconds;
@@ -868,13 +861,6 @@ do  --Controller
 		end
 
 
-		--debug
-		--[[
-		if not self.firstGoOffModified then
-			self.firstGoOffModified = true;
-			nextGoOff = current + 5;
-		end
-		--]]
 
 		return nextGoOff, nextGoOff - current
 	end
@@ -909,7 +895,6 @@ do  --Controller
 				Scheduler.remainingTime = remainingTime;
 
 				Scheduler:SetScript("OnUpdate", function(f, elapsed)
-					--elapsed = elapsed * 50;  --Debug Time multiplier
 
 					if f.isAFK or f.pauseUpdate then
 						return
@@ -1048,8 +1033,3 @@ do
 end
 
 
---do  --Debug
-	--function Plumber_TriggerTimer()
-	--    Controller.Scheduler.remainingTime = 1;
-	--end
---end

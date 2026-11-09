@@ -1,7 +1,6 @@
 local _, Cell = ...
 local F = Cell.funcs
 
--- stolen from elvui
 local hiddenParent = CreateFrame("Frame", nil, _G.UIParent)
 hiddenParent:SetAllPoints()
 hiddenParent:Hide()
@@ -44,11 +43,6 @@ local function HideFrame(frame)
     end
 end
 
--------------------------------------------------
--- ShadowedUnitFrames (SUF) 支持
--- SUF 的框架可能比 Cell 创建得更晚（甚至在 PLAYER_LOGIN 之后），
--- 因此需要在 ADDON_LOADED / PLAYER_ENTERING_WORLD 里重新应用隐藏。
--------------------------------------------------
 local function HideSUFParty()
     if _G.SUFHeaderparty then
         _G.SUFHeaderparty:UnregisterAllEvents()
@@ -63,7 +57,6 @@ local function HideSUFRaid()
     end
 end
 
--- 根据当前设置重新对 SUF 应用隐藏
 local function ApplySUFHide()
     if not CellDB or not CellDB["general"] then return end
     if CellDB["general"]["hideBlizzardParty"] then HideSUFParty() end
@@ -77,7 +70,6 @@ sufFrame:SetScript("OnEvent", function(self, event, addonName)
     if event == "ADDON_LOADED" and addonName == "ShadowedUnitFrames" then
         self:UnregisterEvent("ADDON_LOADED")
         ApplySUFHide()
-        -- SUF 可能在自己的 ADDON_LOADED 之后才真正创建框架，延迟重试
         C_Timer.After(1, ApplySUFHide)
         C_Timer.After(3, ApplySUFHide)
     elseif event == "PLAYER_ENTERING_WORLD" then
@@ -85,26 +77,9 @@ sufFrame:SetScript("OnEvent", function(self, event, addonName)
     end
 end)
 
--------------------------------------------------
--- Blizzard Frames
--------------------------------------------------
--- Stock Cell called _G.UIParent:UnregisterEvent("GROUP_ROSTER_UPDATE") here (and in
--- HideBlizzardRaid), inherited from the ElvUI recipe this file is stolen from. Removed: it is
--- DEAD CODE. UIParent does not register that event -- in current retail the whole
--- Blizzard_UIParent addon is an 11-line stub with no OnEvent handler at all, and nothing in
--- Blizzard's UI source calls UIParent:RegisterEvent (verified by grep over wow-ui-source live:
--- 0 hits across 2551 files, against 2519 :RegisterEvent calls overall). The monolithic
--- UIParent_OnEvent that used to drive UIParent_ManageFramePositions is long gone.
---
--- So this is a no-op either way; it is deleted for being misleading, not for an effect.
--- NeeRgY's fork also drops it and credits it with fixing scenario/delve objective tracking --
--- that cannot be the mechanism, so if their fix is real it came from something else in their
--- HideBlizzard rewrite. Do not re-add this line expecting it to hide anything.
 function F.HideBlizzardParty()
-    -- ShadowedUnitFrames
     HideSUFParty()
 
-    -- Midnight 12.0.0+ may have different party frame structure
     if _G.CompactPartyFrame then
         _G.CompactPartyFrame:UnregisterAllEvents()
         _G.CompactPartyFrame:SetParent(hiddenParent)
@@ -120,7 +95,6 @@ function F.HideBlizzardParty()
         end
         HideFrame(_G.PartyFrame)
     else
-        -- Legacy party frame fallback
         for i = 1, 4 do
             HideFrame(_G["PartyMemberFrame"..i])
             HideFrame(_G["CompactPartyMemberFrame"..i])
@@ -131,9 +105,7 @@ function F.HideBlizzardParty()
     end
 end
 
--- Same dead UIParent:UnregisterEvent call removed here too. See the note above.
 function F.HideBlizzardRaid()
-    -- ShadowedUnitFrames
     HideSUFRaid()
 
     if _G.CompactRaidFrameContainer then

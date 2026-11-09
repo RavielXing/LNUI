@@ -163,7 +163,7 @@ local function BildAbout()
     buildLabel("- The " .. link("https://github.com/BigWigsMods/packager", "packager by BigWigsMods") .. " which makes releasing new versions as simple as possible.")
 
     buildLabel("\n" .. "Last but not least I'd like to thank YOU for using Mount Journal Enhanced. If you like it, you should show it to your friends and guild mates. So they can enjoy it as well. :-)")
-    buildLabel("\n\n\n") -- add some space for copybox
+    buildLabel("\n\n\n") 
 
     return frame
 end

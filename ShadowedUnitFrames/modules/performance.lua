@@ -1,7 +1,6 @@
 local Performance = {}
 ShadowUF.Performance = Performance
 
--- Rate definitions: {default, min, max}
 local RATES = {
 	rangeCheck       = {default = 0.50, min = 0.20, max = 2.00},
 	tagMonitorFast   = {default = 0.25, min = 0.10, max = 1.00},

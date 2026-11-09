@@ -164,7 +164,6 @@ local C_PlayerChoice_GetPlayerChoiceInfo = C_PlayerChoice.GetPlayerChoiceInfo or
 end
 
 local loader = CreateFrame("Frame")
---loader:RegisterEvent("ADDON_LOADED")
 loader:RegisterEvent("PLAYER_CHOICE_UPDATE")
 loader:SetScript("OnEvent",function(self,event,arg)
 	if event == "ADDON_LOADED" then
@@ -196,9 +195,3 @@ SlashCmdList["covhelpSlash"] = function (arg)
 end
 SLASH_covhelpSlash1 = "/covenanthelper"
 
---[[
-local frame = CreateFrame("Frame")
-frame:SetScript("OnEvent", function(_, event, addon, ...) if addon == GlobalAddonName then print(...) print(debugstack(2)) end end)
-frame:RegisterEvent("ADDON_ACTION_BLOCKED")
-frame:RegisterEvent("ADDON_ACTION_FORBIDDEN")
-]]

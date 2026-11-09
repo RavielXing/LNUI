@@ -1,4 +1,3 @@
--- ♡ Contributors: BlueNightSky
 
 
 if GetLocale() ~= "zhTW" then return end
@@ -11,7 +10,6 @@ L["REPLACE"] = "替換"
 L["CANCEL"] = "取消"
 L["WAY_PASTE_PROMPT"] = "輸入 /way 指令"
 
--- Font
 L["TEXT_ALIGNMENT"] = "文字對齊"
 L["LEADING"] = "在前"
 L["JUSTIFIED"] = "兩端對齊"
@@ -22,15 +20,12 @@ L["OUTLINE"] = "描邊"
 L["THICKOUTLINE"] = "粗描邊"
 L["MONOCHROME"] = "單色"
 
--- Path Providers
 L["FARSTRIDERLIB"] = "FarstriderLib"
 L["MAPZEROTH"] = "Mapzeroth"
 
--- Waypoint System
 L["WAYPOINTSYSTEM_PINPOINT_QUEST_COMPLETE"] = "可交付任務"
 L["WAYPOINTSYSTEM_COORDINATE_FORMAT"] = "%0.1f, %0.1f"
 
--- Config
 L["CONFIG_GENERAL"] = "通用"
 L["CONFIG_GENERAL_PREFERENCES"] = "偏好"
 L["CONFIG_GENERAL_PREFERENCES_FONT"] = "字體"
@@ -46,6 +41,11 @@ L["CONFIG_WAYPOINTSYSTEM"] = "一般"
 L["CONFIG_WAYPOINTSYSTEM_TYPE_BOTH"] = "所有"
 L["CONFIG_WAYPOINTSYSTEM_TYPE_WAYPOINT"] = "路徑點"
 L["CONFIG_WAYPOINTSYSTEM_TYPE_PINPOINT"] = "標記點"
+L["CONFIG_WAYPOINTSYSTEM_TRACKING"] = "Tracking"
+L["CONFIG_WAYPOINTSYSTEM_TRACKING_QUESTS"] = "Quests"
+L["CONFIG_WAYPOINTSYSTEM_TRACKING_MAPPINS"] = "Map Pins"
+L["CONFIG_WAYPOINTSYSTEM_TRACKING_POIS"] = "POIs"
+L["CONFIG_WAYPOINTSYSTEM_TRACKING_GUIDEPINS"] = "Guide Pins"
 L["CONFIG_WAYPOINTSYSTEM_GENERAL"] = "一般"
 L["CONFIG_WAYPOINTSYSTEM_GENERAL_ALWAYSSHOW"] = "永遠顯示"
 L["CONFIG_WAYPOINTSYSTEM_GENERAL_ALWAYSSHOW_DESCRIPTION"] = "永遠顯示路徑點、標記點以及導航，即使使用者介面已隱藏。"
@@ -78,12 +78,12 @@ L["CONFIG_MAP"] = "地圖"
 L["CONFIG_MAP_PINS"] = "地圖標記"
 L["CONFIG_MAP_PINS_ENABLE"] = "使用 Waypoint UI 地圖標記"
 L["CONFIG_MAP_PINS_ENABLE_DESCRIPTION"] = "使用Waypoint UI的小地圖與世界地圖標記替換預設的地圖標記並且啟用 /way 貼上。"
+L["CONFIG_MAP_PINS_MINIMAPPLACEMENT"] = "Place Pins on Minimap"
+L["CONFIG_MAP_PINS_MINIMAPPLACEMENT_DESCRIPTION"] = "Ctrl-click the minimap to place a pin at the cursor."
 L["CONFIG_MAP_PINS_AUTOTRACKPLACEDPIN"] = "自動追蹤標記"
-L["CONFIG_MAP_PINS_AUTOTRACKPLACEDPIN_DESCRIPTION"] = "當一個標記放置在世界地圖時自動追蹤。"
+L["CONFIG_MAP_PINS_AUTOTRACKPLACEDPIN_DESCRIPTION"] = "Automatically tracks a pin when placed on the world map or minimap."
 L["CONFIG_MAP_PINS_AUTOTRACKCHATLINKPIN"] = "自動追蹤來自連結的標記"
 L["CONFIG_MAP_PINS_AUTOTRACKCHATLINKPIN_DESCRIPTION"] = "當點擊地圖標記連結時自動追蹤。"
-L["CONFIG_MAP_PINS_GUIDEPINASSISTANT"] = "追蹤導引標記"
-L["CONFIG_MAP_PINS_GUIDEPINASSISTANT_DESCRIPTION"] = "當守衛NPC放置一個城市導引時，啟用Waypoint UI的導航。"
 
 L["CONFIG_NAVIGATION"] = "導航"
 L["CONFIG_NAVIGATION_PATHFINDING"] = "路徑尋找"
@@ -192,7 +192,6 @@ L["CONFIG_ABOUT_LIBRARIES"] = "Libraries"
 L["CONFIG_ABOUT_DEVELOPER"] = "開發人員"
 L["CONFIG_ABOUT_DEVELOPER_ADAPTIVEX"] = "AdaptiveX"
 
--- Contributors
 L["CONTRIBUTORS_ZAMESTOTV"] = "ZamestoTV"
 L["CONTRIBUTORS_ZAMESTOTV_DESCRIPTION"] = "翻譯者 — 俄語"
 L["CONTRIBUTORS_HUCHANG47"] = "huchang47"
@@ -226,14 +225,11 @@ L["CONTRIBUTORS_HECTORZAGA_DESCRIPTION"] = "代碼 — 錯誤修復"
 L["CONTRIBUTORS_SYVERGISWOLD"] = "SyverGiswold"
 L["CONTRIBUTORS_SYVERGISWOLD_DESCRIPTION"] = "代碼 — 功能"
 
--- Libraries
 L["LIBRARIES_HEREBEDRAGONS"] = "HereBeDragons"
 L["LIBRARIES_HEREBEDRAGONS_DESCRIPTION"] = "nevcairiel - https://www.curseforge.com/wow/addons/herebedragons"
 
--- Extensions
 L["GUIDE_PIN_ASSISTANT_REPLACEPROMPT"] = "您確定要替換當前的路徑點為 \"%s\"嗎？"
 
--- Supported Add-ons
 L["TOMTOM_REPLACEPROMPT"] = "您確定要替換當前的路徑點為TomTom路徑點 \"%s\"嗎？"
 L["MAPZEROTH_REPLACEPROMPT"] = "Do you want to replace your current waypoint with the Mapzeroth step \"%s\"?"
 L["RESTEDXP_REPLACEPROMPT"] = "Do you want to replace your current waypoint with the RestedXP waypoint \"%s\"?"

@@ -2,7 +2,6 @@ local Cast = {}
 local L = ShadowUF.L
 local FADE_TIME = 0.30
 
--- ColorMixin cache for SetVertexColorFromBoolean, rebuilt whenever the layout is applied
 local fillUninterruptible, fillCast, fillChannel, fillImportant, fillImportantUninterruptible
 local bgUninterruptible, bgCast, bgChannel, bgImportant, bgImportantUninterruptible
 
@@ -26,8 +25,6 @@ end
 
 ShadowUF:RegisterModule(Cast, "castBar", L["Cast bar"], true)
 
--- Fake units use polling since events don't fire for them
--- 12.0: Use durationObject to avoid secret value errors
 local function monitorFakeCast(self)
 	local unit = self.parent.unitSUF
 	local ok, spell, displayName, icon, startTime, endTime, isTradeSkill, castID, notInterruptible, spellID = pcall(UnitCastingInfo, unit)
@@ -43,21 +40,18 @@ local function monitorFakeCast(self)
 		end
 	end
 
-	-- No active cast detected - stop if we had one tracked
 	if( not spell ) then
 		local cast = self.parent.castBar.bar
 		if( cast and cast.spellName ) then
 			Cast:EventStopCast(self.parent, "UNIT_SPELLCAST_STOP", unit, cast.castID, cast.spellID)
 		end
 		
-		-- Clean up monitor state
 		self.durationObj = nil
 		self.spellName = nil
 		self.spellID = nil
 		return
 	end
 
-	-- Get duration object
 	local durationObj
 	if (isChannelled) then
 		if (UnitEmpoweredChannelDuration) then local dok; dok, durationObj = pcall(UnitEmpoweredChannelDuration, unit); if not dok then durationObj = nil end end
@@ -66,7 +60,6 @@ local function monitorFakeCast(self)
 		if (UnitCastingDuration) then local dok; dok, durationObj = pcall(UnitCastingDuration, unit); if not dok then durationObj = nil end end
 	end
 	
-	-- New cast or cast changed
 	if (durationObj and (not self.durationObj or self.durationObj ~= durationObj)) then
 		self.durationObj = durationObj
 		self.spellName = spell
@@ -131,11 +124,8 @@ function Cast:OnEnable(frame)
 
 	frame:RegisterUnitEvent("UNIT_SPELLCAST_CHANNEL_START", self, "EventUpdateChannel")
 	frame:RegisterUnitEvent("UNIT_SPELLCAST_CHANNEL_STOP", self, "EventStopCast")
-	--frame:RegisterUnitEvent("UNIT_SPELLCAST_CHANNEL_INTERRUPTED", self, "EventInterruptCast")
 	frame:RegisterUnitEvent("UNIT_SPELLCAST_CHANNEL_UPDATE", self, "EventDelayChannel")
 	
-	-- 12.0 Empowered Casts
-	-- Treating them as channels (complex Start/Update/Stop flow)
 	if( UnitEmpoweredChannelDuration ) then
 		frame:RegisterUnitEvent("UNIT_SPELLCAST_EMPOWER_START", self, "EventUpdateChannel")
 		frame:RegisterUnitEvent("UNIT_SPELLCAST_EMPOWER_STOP", self, "EventStopCast")
@@ -153,29 +143,24 @@ function Cast:OnLayoutApplied(frame, config)
 
 	if( not frame.visibility.castBar ) then return end
 
-	-- Set textures
 	frame.castBar.bar:SetStatusBarTexture(ShadowUF.Layout.mediaPath.statusbar)
 	frame.castBar.bar:SetStatusBarColor(0, 0, 0, 0)
 	frame.castBar.bar:GetStatusBarTexture():SetHorizTile(false)
 	frame.castBar.background:SetVertexColor(0, 0, 0, 0)
 	frame.castBar.background:SetHorizTile(false)
 
-	-- Setup fill
 	frame.castBar.bar:SetOrientation(config.castBar.vertical and "VERTICAL" or "HORIZONTAL")
 	frame.castBar.bar:SetReverseFill(config.castBar.reverse and true or false)
 
-	-- Setup the main bar + icon
 	frame.castBar.bar:ClearAllPoints()
 	frame.castBar.bar:SetHeight(frame.castBar:GetHeight())
 	frame.castBar.bar:SetValue(0)
 	frame.castBar.bar:SetMinMaxValues(0, 1)
 
-	-- Use the entire bars width and show the icon
 	if( config.castBar.icon == "HIDE" ) then
 		frame.castBar.bar:SetWidth(frame.castBar:GetWidth())
 		frame.castBar.bar:SetAllPoints(frame.castBar)
 		frame.castBar.icon:Hide()
-	-- Shift the bar to the side and show an icon
 	else
 		frame.castBar.bar:SetWidth(frame.castBar:GetWidth() - frame.castBar:GetHeight())
 		frame.castBar.icon:ClearAllPoints()
@@ -192,7 +177,6 @@ function Cast:OnLayoutApplied(frame, config)
 		end
 	end
 
-	-- Set the font at the very least, so it doesn't error when we set text on it even if it isn't being shown
 	ShadowUF.Layout:ToggleVisibility(frame.castBar.bar.name, config.castBar.name.enabled)
 	if( config.castBar.name.enabled ) then
 		frame.castBar.bar.name:SetParent(frame.highFrame)
@@ -215,7 +199,6 @@ function Cast:OnLayoutApplied(frame, config)
 		ShadowUF.Layout:SetupFontString(frame.castBar.bar.time, config.castBar.time.size)
 	end
 
-	-- So we don't have to check the entire thing in an OnUpdate
 	frame.castBar.bar.time.enabled = config.castBar.time.enabled
 
 	local okC, casting = pcall(UnitCastingInfo, frame.unitSUF)
@@ -237,12 +220,10 @@ function Cast:OnDisable(frame, unit)
 	end
 end
 
--- Easy coloring
 local function setBarColor(self, r, g, b)
 	self.parent:SetBlockColor(self, "castBar", r, g, b)
 end
 
--- Important and interruptible states combine, both flags may be secret so each side is resolved natively before the final pick
 local function setCastStateColor(frame, cast, notInterruptible)
 	local fillBase, bgBase = fillCast, bgCast
 	if( cast.isChannelled ) then
@@ -255,7 +236,6 @@ local function setCastStateColor(frame, cast, notInterruptible)
 		return
 	end
 
-	-- notInterruptible is nilable and C_CurveUtil wants a real boolean
 	if( not issecretvalue(notInterruptible) ) then
 		notInterruptible = notInterruptible and true or false
 	end
@@ -266,7 +246,6 @@ local function setCastStateColor(frame, cast, notInterruptible)
 	frame:SetBlockColorFromBoolean(cast, "castBar", important, importantFill, fill, importantBg, bg)
 end
 
--- Cast OnUpdates
 local function fadeOnUpdate(self, elapsed)
 	self.fadeElapsed = self.fadeElapsed - elapsed
 
@@ -317,7 +296,6 @@ local function castOnUpdate(self, elapsed)
 		end
 	end
 
-	-- Cast finished, do a quick fade
 	if( self.elapsed >= self.endSeconds ) then
 		setBarColor(self, ShadowUF.db.profile.castColors.finished.r, ShadowUF.db.profile.castColors.finished.g, ShadowUF.db.profile.castColors.finished.b)
 
@@ -356,7 +334,6 @@ local function channelOnUpdate(self, elapsed)
 		end
 	end
 
-	-- Channel finished, do a quick fade
 	if( self.elapsed <= 0 ) then
 		setBarColor(self, ShadowUF.db.profile.castColors.finished.r, ShadowUF.db.profile.castColors.finished.g, ShadowUF.db.profile.castColors.finished.b)
 
@@ -367,7 +344,6 @@ local function channelOnUpdate(self, elapsed)
 	end
 end
 
--- Helper to sanitize secret values
 local function safeCastID(id)
 	if (_G.issecretvalue and _G.issecretvalue(id)) then
 		return "secret_cast"
@@ -398,7 +374,6 @@ function Cast:UpdateCurrentCast(frame)
 	end
 end
 
--- Cast updated/changed
 function Cast:EventUpdateCast(frame)
 	local name, text, texture, startTime, endTime, isTradeSkill, castID, notInterruptible, spellID = UnitCastingInfo(frame.unitSUF)
 	self:UpdateCast(frame, frame.unitSUF, false, name, text, texture, startTime, endTime, isTradeSkill, notInterruptible, spellID, castID)
@@ -409,7 +384,6 @@ function Cast:EventDelayCast(frame)
 	self:UpdateDelay(frame, name, text, texture, startTime, endTime)
 end
 
--- Channel updated/changed
 function Cast:EventUpdateChannel(frame)
 	local name, text, texture, startTime, endTime, isTradeSkill, notInterruptible, spellID = UnitChannelInfo(frame.unitSUF)
 	self:UpdateCast(frame, frame.unitSUF, true, name, text, texture, startTime, endTime, isTradeSkill, notInterruptible, spellID)
@@ -420,7 +394,6 @@ function Cast:EventDelayChannel(frame)
 	self:UpdateDelay(frame, name, text, texture, startTime, endTime)
 end
 
--- Helper to check if any event arg matches our stored castID
 function Cast:DoCastsMatch(storedID, ...)
 	if (not storedID) then return false end
 	local numArgs = select("#", ...)
@@ -428,24 +401,19 @@ function Cast:DoCastsMatch(storedID, ...)
 		local arg = select(i, ...)
 		
 		if (_G.issecretvalue and _G.issecretvalue(arg)) then
-			-- Arg is secret. Match only if storedID is the sanitized "secret_cast"
 			if (storedID == "secret_cast") then return true end
 		else
-			-- Arg is safe. Compare directly.
 			if (arg == storedID) then return true end
 		end
 	end
 	return false
 end
 
--- Cast finished
 function Cast:EventStopCast(frame, event, unit, castID, spellID, ...)
 	local cast = frame.castBar.bar
-	-- Check for match in legacy args or extra args (castBarID)
 	local match = self:DoCastsMatch(cast.castID, castID, spellID, ...)
 	
 	if( event == "UNIT_SPELLCAST_CHANNEL_STOP" and not castID ) then 
-		-- Channel Stop sometimes lacks ID, verify spellID (Sanitize secrets)
 		if (safeCastID(cast.spellID) == safeCastID(spellID)) then match = true end
 	end
 	
@@ -455,7 +423,6 @@ function Cast:EventStopCast(frame, event, unit, castID, spellID, ...)
 		cast.time:SetText("0.0")
 	end
 
-	--setBarColor(cast, ShadowUF.db.profile.castColors.interrupted.r, ShadowUF.db.profile.castColors.interrupted.g, ShadowUF.db.profile.castColors.interrupted.b)
 	if( ShadowUF.db.profile.units[frame.unitType].castBar.autoHide ) then
 		ShadowUF.Layout:SetBarVisibility(frame, "castBar", true)
 	end
@@ -476,7 +443,6 @@ function Cast:EventStopCast(frame, event, unit, castID, spellID, ...)
 	cast:Show()
 end
 
--- Cast interrupted
 function Cast:EventInterruptCast(frame, event, unit, castID, spellID, ...)
 	local cast = frame.castBar.bar
 	local match = self:DoCastsMatch(cast.castID, castID, spellID, ...)
@@ -506,7 +472,6 @@ function Cast:EventInterruptCast(frame, event, unit, castID, spellID, ...)
 	cast:Show()
 end
 
--- Cast succeeded
 function Cast:EventCastSucceeded(frame, event, unit, castID, spellID, ...)
 	local cast = frame.castBar.bar
 	local match = self:DoCastsMatch(cast.castID, castID, spellID, ...)
@@ -516,7 +481,6 @@ function Cast:EventCastSucceeded(frame, event, unit, castID, spellID, ...)
 	end
 end
 
--- Interruptible status changed
 function Cast:EventInterruptible(frame)
 	setCastStateColor(frame, frame.castBar.bar, false)
 end
@@ -534,7 +498,6 @@ function Cast:UpdateDelay(frame, spell, displayName, icon, startTime, endTime)
 	startTime = startTime / 1000
 	endTime = endTime / 1000
 
-	-- For a channel, delay is a negative value so using plus is fine here
 	local delay = startTime - cast.startTime
 	if( not cast.isChannelled ) then
 		cast.endSeconds = cast.endSeconds + delay
@@ -549,7 +512,6 @@ function Cast:UpdateDelay(frame, spell, displayName, icon, startTime, endTime)
 	cast.endTime = endTime
 end
 
--- Update the actual bar
 function Cast:UpdateCast(frame, unit, channelled, spell, displayName, icon, startTime, endTime, isTradeSkill, notInterruptible, spellID, castID)
 	if( not spell ) then return end
 	local cast = frame.castBar.bar
@@ -557,37 +519,31 @@ function Cast:UpdateCast(frame, unit, channelled, spell, displayName, icon, star
 		ShadowUF.Layout:SetBarVisibility(frame, "castBar", true)
 	end
 
-	-- Set casted spell
 	if( ShadowUF.db.profile.units[frame.unitType].castBar.name.enabled ) then
 		cast.name:SetText(spell)
 		cast.name:SetAlpha(ShadowUF.db.profile.bars.alpha)
 		cast.name:Show()
 	end
 
-	-- Show cast time
 	if( cast.time.enabled ) then
 		cast.time:SetAlpha(1)
 		cast.time:Show()
 	end
 
-	-- Set spell icon
 	if( ShadowUF.db.profile.units[frame.unitType].castBar.icon ~= "HIDE" ) then
 		frame.castBar.icon:SetTexture(icon)
 		frame.castBar.icon:Show()
 	end
 
-	-- BigWigs Spell Name Override
 	local isSecretID = _G.issecretvalue and _G.issecretvalue(spellID)
 	if (not isSecretID and BigWigsAPI and BigWigsAPI.GetSpellRename and ShadowUF.db.profile.bossmodSpellRename and spellID) then
 		spell = BigWigsAPI.GetSpellRename(spellID) or spell
 	end
 
-	-- Setup cast info
 	cast.isChannelled = channelled
 	cast.usingDurationObject = nil
 	
 	
-	-- Check if time values are secret
 	local hasSecretTimes = _G.issecretvalue and (_G.issecretvalue(startTime) or _G.issecretvalue(endTime))
 	
 	if (hasSecretTimes) then
@@ -609,14 +565,12 @@ function Cast:UpdateCast(frame, unit, channelled, spell, displayName, icon, star
 				cast:SetTimerDuration(durationObj, Enum.StatusBarInterpolation.Immediate, direction)
 			end
 			
-			-- For fake values
 			cast.startTime = GetTime()
 			cast.endTime = cast.startTime + 1
 			cast.endSeconds = 1
 			cast.elapsed = 0
 		end
 	else
-		-- Non-secret values
 		local startSeconds = startTime / 1000
 		local endSeconds = endTime / 1000
 	
@@ -652,7 +606,6 @@ function Cast:UpdateCast(frame, unit, channelled, spell, displayName, icon, star
 	setCastStateColor(frame, cast, notInterruptible)
 end
 
--- Trigger checks on fake cast
 function Cast:UpdateFakeCast(f)
 	local monitor = f.castBar.monitor
 	monitor.durationObj = nil

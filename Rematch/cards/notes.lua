@@ -6,7 +6,6 @@ rematch.notes = RematchNotesCard
 
 rematch.events:Register(rematch.notes,"PLAYER_LOGIN",function(self)
 
-    -- register cardManager behavior
     rematch.cardManager:Register("Notes",self,{
         update = self.Update,
         lockUpdate = self.UpdateLock,
@@ -15,9 +14,8 @@ rematch.events:Register(rematch.notes,"PLAYER_LOGIN",function(self)
         noEscape = function() return settings.KeepNotesOnScreen and settings.NotesNoEsc end,
     })
 
-    -- this scrollbar adjustment may happen in update or configure (makes room for resize grip which isn't shown when position-locked)
     self.Content.ScrollFrame.ScrollBar:SetPoint("TOPLEFT",self.Content.ScrollFrame,"TOPRIGHT",0,-13)
-    self.Content.ScrollFrame.ScrollBar:SetPoint("BOTTOMLEFT",self.Content.ScrollFrame,"BOTTOMRIGHT",0,28) -- 13 (align to bottom) + 15 (space for resize grip)
+    self.Content.ScrollFrame.ScrollBar:SetPoint("BOTTOMLEFT",self.Content.ScrollFrame,"BOTTOMRIGHT",0,28) 
     self.Content.ScrollFrame.ScrollBar.trackBG:SetAlpha(0.25)
     self.Content.Bottom.DeleteButton:SetText(DELETE)
     self.Content.Bottom.UndoButton:SetText(L["Undo"])
@@ -55,12 +53,10 @@ rematch.events:Register(rematch.notes,"PLAYER_LOGIN",function(self)
 
 end)
 
--- called on login and in options too
 function rematch.notes:UpdateFont()
     self.Content.ScrollFrame.EditBox:SetFontObject(settings.NotesFont or "GameFontHighlight")
 end
 
--- for lock button in topleft corner, update icon and hide resize grip while locked
 function rematch.notes.LockButton:Configure()
     self:SetIcon(settings.LockNotesPosition and "lock" or "unlock")
     if settings.LockNotesPosition then
@@ -75,7 +71,7 @@ end
 function rematch.notes:Update(subject)
     self.teamID = nil
     self.petID = nil
-    if type(subject)=="string" and rematch.savedTeams[subject] then -- this is a teamID
+    if type(subject)=="string" and rematch.savedTeams[subject] then 
         local team = rematch.savedTeams[subject]
         if team then
             self.teamID = subject
@@ -83,9 +79,9 @@ function rematch.notes:Update(subject)
             self.Content.Top.RightIcon:SetTexture(rematch.savedGroups[team.groupID or "group:none"].icon)
             self.Content.ScrollFrame.EditBox:SetText(team.notes or "")
             self.Content.ScrollFrame.EditBox:SetCursorPosition(0)
-            self.originalNotes = team.notes -- note this can be nil
+            self.originalNotes = team.notes 
         end
-    elseif subject then -- this is likely a petID
+    elseif subject then 
         local petInfo = rematch.petInfo:Fetch(subject)
         if petInfo.isValid then
             self.petID = subject
@@ -94,10 +90,9 @@ function rematch.notes:Update(subject)
             self.Content.Top.RightIcon:SetTexture(petInfo.icon)
             self.Content.ScrollFrame.EditBox:SetText(petInfo.notes or "")
             self.Content.ScrollFrame.EditBox:SetCursorPosition(0)
-            self.originalNotes = petInfo.notes -- note this can be nil
+            self.originalNotes = petInfo.notes 
         end
     end
-    -- anchor notes if there is an anchor defined (otherwise use anchor in XML)
 	if settings.NotesLeft then
 		self:SetSize(settings.NotesWidth,settings.NotesHeight)
 		self:ClearAllPoints()
@@ -106,13 +101,11 @@ function rematch.notes:Update(subject)
 end
 
 function rematch.notes:UpdateLock()
-    -- while card unlocked, hide scrollbar and resize grip by setting their alpha to 0
     local isLocked = rematch.cardManager:IsCardLocked(self)
     self.Content.ScrollFrame.ScrollBar:SetAlpha(isLocked and 1 or 0)
     self.Content.ScrollFrame.ResizeGrip:SetAlpha(isLocked and 1 or 0)
 end
 
--- sets focus to editbox
 function rematch.notes:SetFocus()
     self.Content.ScrollFrame.EditBox:SetFocus(true)
 end
@@ -122,20 +115,16 @@ function rematch.notes:ClearFocus()
     self.Content.ScrollFrame.EditBox:ClearFocus()
 end
 
---[[ editbox script handlers ]]
 
--- make sure editbox is a higher framelevel so it's not beneath focus grabber
 function rematch.notes.Content.ScrollFrame.EditBox:OnShow()
     self:SetFrameLevel(self:GetParent():GetFrameLevel()+4)
 end
 
--- when focus gained, show controls at bottom
 function rematch.notes.Content.ScrollFrame.EditBox:OnEditFocusGained()
     rematch.notes.Content.ScrollFrame:SetPoint("BOTTOMRIGHT",-26,8+C.NOTES_CONTROLS_HEIGHT)
     rematch.notes.Content.Bottom:Show()
 end
 
--- when focus lost, hide controls at bottom unless mouse is over bottom controls or resize button
 function rematch.notes.Content.ScrollFrame.EditBox:OnEditFocusLost()
     if (MouseIsOver(rematch.notes.Content.Bottom) or MouseIsOver(rematch.notes.Content.ScrollFrame.ResizeGrip)) and not self.loseFocus then
         self:SetFocus(true)
@@ -147,20 +136,17 @@ function rematch.notes.Content.ScrollFrame.EditBox:OnEditFocusLost()
 end
 
 function rematch.notes.Content.ScrollFrame.EditBox:OnEscapePressed()
-    self.loseFocus = true -- if mouse is over bottom when hitting esc, don't grab focus back
+    self.loseFocus = true 
     self:ClearFocus()
 end
 
--- if focus grabber is clicked at all, it's because notes don't take up whole editBox; set cursor to end
 function rematch.notes.Content.ScrollFrame.FocusGrabber:OnClick()
     local editBox = self:GetParent().EditBox
     editBox:SetCursorPosition(editBox:GetText():len())
     editBox:SetFocus(true)
 end
 
---[[ resizing script handlers ]]
 
--- when parent notes frame changes size, adjust editbox width and bottom button widths
 function rematch.notes:OnSizeChanged(width,height)
     rematch.notes.Content.ScrollFrame.EditBox:SetWidth(width-45)
     local buttonWidth = (width-10)/3
@@ -169,7 +155,6 @@ function rematch.notes:OnSizeChanged(width,height)
     rematch.notes.Content.Bottom.SaveButton:SetWidth(buttonWidth)
 end
 
--- resizing notes window from resize grip in lower right
 function rematch.notes.Content.ScrollFrame.ResizeGrip:OnMouseDown()
     if not settings.LockNotesPosition then
         rematch.notes:StartSizing()
@@ -184,7 +169,6 @@ function rematch.notes.Content.ScrollFrame.ResizeGrip:OnMouseUp()
     end
 end
 
---[[ window movement script handlers ]]
 
 function rematch.notes:OnMouseDown()
     if not settings.LockNotesPosition then
@@ -212,7 +196,6 @@ function rematch.notes:SavePosition()
     settings.NotesHeight = self:GetHeight()
 end
 
---[[ control buttons in bottom panel ]]
 
 function rematch.notes.Content.Bottom.SaveButton:OnClick()
     local text = rematch.notes.Content.ScrollFrame.EditBox:GetText():trim()
@@ -278,7 +261,6 @@ function rematch.notes:DeleteNotes(subject)
     rematch.frame:Update()
 end
 
--- primarily for the keybind, shows/hides notes for the currently loaded team, if one loaded (it's ok if team has no notes)
 function rematch.notes:Toggle()
     local teamID = rematch.settings.currentTeamID
     if rematch.savedTeams:IsUserTeam(teamID) then

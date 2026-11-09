@@ -2,7 +2,6 @@ local _, Addon = ...
 local Dominos = LibStub('AceAddon-3.0'):GetAddon('Dominos')
 local ProgressBar = Dominos:CreateClass('Frame', Dominos.ButtonBar)
 
--- remove any modes from a list that are not currently loaded
 local function cleanupModes(modes)
 	for i = #modes, 1, -1 do
 		local mode = modes[i]
@@ -84,8 +83,6 @@ function ProgressBar:OnCreate(...)
 	click:RegisterForClicks('anyUp')
 	click:SetAllPoints(self)
 
-	-- push the click frame higher so that it shows up over the
-	-- status bar segments
 	click:SetFrameLevel(7)
 
 	local text = click:CreateFontString(nil, 'OVERLAY', 'GameFontHighlightSmall')
@@ -101,7 +98,7 @@ function ProgressBar:OnRelease(...)
 	self.bonus = nil
 end
 
---[[ events ]]--
+
 
 function ProgressBar:OnEnter()
 	self.text:Show()
@@ -117,7 +114,7 @@ function ProgressBar:OnClick()
 	self:NextMode()
 end
 
---[[ mode ]]--
+
 
 function ProgressBar:SetMode(mode)
 	Addon.Config:SetBarMode(self.id, mode)
@@ -127,7 +124,6 @@ end
 function ProgressBar:GetMode()
 	local mode = Addon.Config:GetBarMode(self.id)
 
-	-- ensure the selected mode has a data provider
 	if mode and Addon.dataProviders[mode] then
 		return mode
 	end
@@ -173,9 +169,6 @@ function ProgressBar:IsModeActive()
 	return false
 end
 
--- iterates through all modes in reverse order
--- and finds the first one that's active
--- if no active modes are found, retrieves the first mode from the list
 function ProgressBar:GetLastActiveMode()
 	local modes = self.modes
 
@@ -239,7 +232,7 @@ function ProgressBar:UpdateLockMode()
 	self:UpdateMode()
 end
 
---[[ display conditions ]]--
+
 
 function ProgressBar:SetHideAtMaxLevel(hide)
 	if self:HideAtMaxLevel() ~= hide then
@@ -260,7 +253,7 @@ function ProgressBar:GetDisplayConditions()
 	end
 end
 
---[[ value display ]]--
+
 
 function ProgressBar:Update()
 	if not self.provider then return end
@@ -278,7 +271,6 @@ function ProgressBar:Update()
 		self:SetBonusColor(self.provider:GetBonusColor())
 	end
 
-	-- Handle special cases for text formatting
 	local bonusText = self.provider.GetBonusText and self.provider:GetBonusText()
 	local capped = self.provider.IsCapped and self.provider:IsCapped()
 
@@ -366,7 +358,7 @@ function ProgressBar:UpdateBonusValue()
 	end
 end
 
---[[ text display ]]--
+
 
 do
 	local buffer = nil
@@ -443,7 +435,6 @@ function ProgressBar:Displaying(part)
 	return self.sets.display[part]
 end
 
--- compress values
 function ProgressBar:SetCompressValues(enable)
 	if self.sets.compressValues ~= enable then
 		self.sets.compressValues = enable
@@ -455,7 +446,6 @@ function ProgressBar:CompressValues()
 	return self.sets.compressValues
 end
 
--- always show text
 function ProgressBar:SetAlwaysShowText(enable)
 	if self.sets.alwaysShowText ~= enable then
 		self.sets.alwaysShowText = enable
@@ -475,7 +465,7 @@ function ProgressBar:UpdateAlwaysShowText()
 	end
 end
 
---[[ coloring ]]--
+
 
 function ProgressBar:SetColor(r, g, b, a)
 	local colors = self.colors.base
@@ -549,7 +539,7 @@ function ProgressBar:GetBackgroundColor()
 	return r or 0, g or 0, b or 0, a or 1
 end
 
---[[ status bar texture ]]--
+
 
 function ProgressBar:SetTextureID(textureID)
 	if self.sets.texture ~= textureID then
@@ -578,7 +568,7 @@ function ProgressBar:UpdateTexture()
 	end
 end
 
---[[ text font ]]--
+
 
 function ProgressBar:SetFontID(fontID)
 	if self.sets.font ~= fontID then
@@ -602,7 +592,7 @@ function ProgressBar:UpdateFont()
 	end
 end
 
---[[ sizing ]]--
+
 
 function ProgressBar:SetDesiredWidth(width)
 	self.sets.width = width
@@ -622,7 +612,7 @@ function ProgressBar:GetDesiredHeight()
 	return self.sets.height or 12
 end
 
---[[ segments ]]--
+
 
 function ProgressBar:SetSegmentCount(count)
 	count = tonumber(count) or 1
@@ -650,22 +640,18 @@ function ProgressBar:GetSegmentSize()
 	local rows = math.ceil(numButtons / columns)
 	local spacing = self:GetSpacing()
 
-	-- subtract spacing between segments
 	width = width - (spacing * (columns - 1))
 
-	-- divide by the number of columns
 	width = (width / columns)
 
-	-- subtract the spacing between segments
 	height = height - (spacing * (rows - 1))
 
-	-- divide height by the number of rows
 	height = (height / rows)
 
 	return width, height
 end
 
---[[ rendering ]]--
+
 
 function ProgressBar:Layout()
 	local width, height = self:GetSegmentSize()
@@ -724,7 +710,7 @@ do
 	end
 end
 
---[[ menu ]]--
+
 
 ProgressBar.contextMenu = Dominos.Frame.contextMenu:Extend {
 	{
@@ -773,7 +759,6 @@ ProgressBar.contextMenu = Dominos.Frame.contextMenu:Extend {
 			{
 				type = 'check',
 				name = 'AutoSwitchModes',
-				-- only bars with more than one mode have anything to switch
 				available = function(bar)
 					return #bar.modes > 1
 				end,

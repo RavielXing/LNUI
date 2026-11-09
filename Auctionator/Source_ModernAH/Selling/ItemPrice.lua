@@ -31,7 +31,6 @@ function Auctionator.Selling.CalculateItemPriceFromPrice(basePrice)
     if value < 1 then 
       value = 1
     end
-  --Ensure the value is at least 1s
   elseif value < 100 and Auctionator.Constants.IsRetail then
     value = 100
   end

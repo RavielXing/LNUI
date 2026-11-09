@@ -1,7 +1,3 @@
---------------------------------------------------------------------------------
--- Action Bar
--- A pool of action bars
---------------------------------------------------------------------------------
 local AddonName, Addon = ...
 
 local L = LibStub('AceLocale-3.0'):GetLocale(AddonName)
@@ -20,7 +16,6 @@ ActionBar.ButtonProps = {
 
 ActionBar.class = UnitClassBase('player')
 
--- the order in which bar state groups are evaluated
 ActionBar.statePrecedence = {
     'modifier',
     'page',
@@ -29,9 +24,6 @@ ActionBar.statePrecedence = {
     'target'
 }
 
--- Metatable magic. Basically this says, "create a new table for this index"
--- I do this so that I only create page tables for classes the user is actually
--- playing
 ActionBar.defaultOffsets = {
     __index = function(t, i)
         t[i] = {}
@@ -39,9 +31,6 @@ ActionBar.defaultOffsets = {
     end
 }
 
--- Metatable magic.  Basically this says, 'create a new table for this index,
--- with these defaults. I do this so that I only create page tables for classes
--- the user is actually playing
 ActionBar.mainbarOffsets = {
     __index = function(t, i)
         local pages = {
@@ -108,7 +97,6 @@ ActionBar:Extend('OnAcquire', function(self)
     self:UpdateFlyoutDirection()
 end)
 
--- TODO: change the position code to be based more on the number of action bars
 function ActionBar:GetDefaults()
     return {
         point = 'BOTTOM',
@@ -130,7 +118,6 @@ function ActionBar:GetDisplayName()
     return L.ActionBarDisplayName:format(self.id)
 end
 
--- returns the maximum possible size for a given bar
 function ActionBar:MaxLength()
     return floor(ACTION_BUTTON_COUNT / Addon:NumBars())
 end
@@ -172,7 +159,6 @@ function ActionBar:OnDetachButton(button)
     Addon:GetModule('Tooltips'):Unregister(button)
 end
 
--- sizing
 function ActionBar:ReloadButtons()
     local oldNumButtons = #self.buttons
     for i = 1, oldNumButtons do
@@ -205,7 +191,6 @@ function ActionBar:UpdateNumButtons()
     self:Layout()
 end
 
--- paging
 function ActionBar:SetOffset(stateId, page)
     self.pages[stateId] = page
     self:UpdateStateDriver()
@@ -286,12 +271,9 @@ function ActionBar:UpdateOverrideBar()
 end
 
 function ActionBar:IsOverrideBar()
-    -- TODO: make overrideBar a property of the bar itself instead of a global
-    -- setting
     return Addon.db.profile.possessBar == self.id
 end
 
--- unit
 function ActionBar:SetUnit(unit)
     unit = unit or 'none'
 
@@ -308,7 +290,6 @@ function ActionBar:GetUnit()
     return self.sets.unit or 'none'
 end
 
--- right click unit
 function ActionBar:SetRightClickUnit(unit)
     unit = unit or 'none'
 
@@ -331,7 +312,6 @@ function ActionBar:GetRightClickUnit()
     return Addon:GetRightClickUnit() or "none"
 end
 
--- opacity
 function ActionBar:OnSetAlpha(_alpha)
     self:UpdateTransparent()
 end
@@ -345,7 +325,6 @@ function ActionBar:UpdateTransparent(force)
     end
 end
 
--- flyout direction calculations
 function ActionBar:SetFlyoutDirection(direction)
     local oldDirection = self.sets.flyoutDirection or 'auto'
     local newDirection = direction or 'auto'
@@ -391,7 +370,6 @@ end
 ActionBar:Extend("Layout", ActionBar.UpdateFlyoutDirection)
 ActionBar:Extend("Stick", ActionBar.UpdateFlyoutDirection)
 
--- button property visibility toggles
 for _, prop in pairs(ActionBar.ButtonProps) do
     local setterName = 'SetShow' .. prop
     local getterName = 'Showing' .. prop
@@ -418,5 +396,4 @@ for _, prop in pairs(ActionBar.ButtonProps) do
     end
 end
 
--- exports
 Addon.ActionBar = ActionBar

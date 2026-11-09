@@ -1,10 +1,6 @@
--- Generated from listfile.csv at https://wow.tools/casc/listfile/download/csv/unverified
--- all icons in interface\icons since the listfile.csv generated
 local rematch = Rematch
 rematch.allIcons = {}
 
--- string is fileID;filename
--- fileIDs are still needed because many icons (like inv_camelmount2) work with a fileID but not their name
 local allIcons = {
     "132089;ability_ambush.blp",
     "132090;ability_backstab.blp",
@@ -12078,11 +12074,9 @@ local allIcons = {
     "940654;inv_belt_leather_draenorquest90_b_01.blp",
     "940655;inv_boot_leather_draenorquest90_b_01.blp",
     "940656;inv_bracer_leather_draenorquest90_b_01.blp",
-    -- "940657;inv_chest_leatherth_draenorquest90_b_01.blp",
     "940658;inv_glove_leather_draenorquest90_b_01.blp",
     "940659;inv_helm_leather_draenorquest90_b_01.blp",
     "940660;inv_pant_leather_draenorquest90_b_01.blp",
-    -- "940661;inv_shoulder_leather_draenorquest90_c_01.blp",
     "940808;inv_firearm_2h_rifle_draenorquest95_b_01.blp",
     "940809;inv_hand_1h_draenordungeon_c_01.blp",
     "940810;inv_knife_1h_draenordungeon_c_02.blp",
@@ -12465,23 +12459,11 @@ local allIcons = {
     "967559;trade_alchemy_dpotion_e2.blp",
     "967886;inv_misc_herb_gravemoss.blp",
     "967887;inv_shield_pvpdraenors1_d_02.blp",
-    -- "968110;inv_6.0raid_necklace_1a.blp",
-    -- "968111;inv_6.0raid_necklace_1b.blp",
-    -- "968112;inv_6.0raid_necklace_1c.blp",
-    -- "968113;inv_6.0raid_necklace_1d.blp",
     "968114;inv_sword_1h_pvpdraenors1_d_01.blp",
-    -- "968218;inv_6.0raid_necklace_2a.blp",
-    -- "968219;inv_6.0raid_necklace_2b.blp",
-    -- "968220;inv_6.0raid_necklace_2c.blp",
-    -- "968221;inv_6.0raid_necklace_2d.blp",
     "968261;inv_trade_alchemy_dpotion_c1a.blp",
     "968262;inv_trade_alchemy_dpotion_c2a.blp",
     "968278;inv_sword_1h_pvpdraenors1_d_02.blp",
     "968649;inv_knife_1h_pvpdraenors1_d_02.blp",
-    -- "968984;inv_6.0raid_necklace_3a.blp",
-    -- "968985;inv_6.0raid_necklace_3b.blp",
-    -- "968986;inv_6.0raid_necklace_3c.blp",
-    -- "968987;inv_6.0raid_necklace_3d.blp",
     "968988;inv_belt_cloth_draenorlfr_c_01.blp",
     "968989;inv_boot_cloth_draenorlfr_c_01.blp",
     "968990;inv_chest_cloth_draenorlfr_c_01.blp",
@@ -12506,10 +12488,6 @@ local allIcons = {
     "969323;inv_helm_leather_draenorlfr_c_01.blp",
     "969324;inv_pants_leather_draenorlfr_c_01.blp",
     "969325;inv_shoulder_leather_draenorlfr_c_01.blp",
-    -- "969688;inv_6.0raid_necklace_4a.blp",
-    -- "969689;inv_6.0raid_necklace_4b.blp",
-    -- "969690;inv_6.0raid_necklace_4c.blp",
-    -- "969691;inv_6.0raid_necklace_4d.blp",
     "969692;inv_firearm_2h_rifle_pvpdraenors1_d_01.blp",
     "969780;inv_polearm_2h_pvpdraenors1_d_01.blp",
     "969781;inv_sword_1h_draenorguard_b_02_a_alliance.blp",
@@ -13844,7 +13822,6 @@ local allIcons = {
     "1041266;inv_helm_goggles_draenortradeskill_d_01.blp",
     "1041267;inv_banner_stormshield.blp",
     "1041268;inv_banner_warspear.blp",
-    --"1041429;achievement_icon_talador.blp",
     "1041430;battleground_strongbox_skirmish_horde.blp",
     "1041431;battleground_strongbox_skirmish_alliance.blp",
     "1041432;battleground_strongbox_silver_horde.blp",
@@ -14378,7 +14355,6 @@ local allIcons = {
     "1087373;inv_plate_raidwarriormythic_p_01shoulders.blp",
     "1087504;inv_shield_1h_draenorhonors2_c_01.blp",
     "1087637;inv_sword_2h_draenorhonors2_c_01.blp",
-    -- "1088402;inv_offhand_1h_draenorhonors2_c_01.blp",
     "1088725;inv_plate_raidpaladin_p_01boot.blp",
     "1088726;inv_plate_raidpaladin_p_01bracer.blp",
     "1088727;inv_plate_raidpaladin_p_01buckle.blp",
@@ -15430,8 +15406,6 @@ local allIcons = {
     "1323039;boss_odunrunes_orange.blp",
     "1323457;inv_staff_2h_artifacttome_d_06.blp",
     "1324431;inv_sword_1h_artifactruneblade_d_06.blp",
-    -- "1324434;inv_sword_1h_artifactthunderfury_d_01.blp",
-    -- "1324450;inv_axe_2h_artifactreaper_d_01.blp",
     "1324976;inv_mace_1h_artifactazshara_d_06.blp",
     "1325253;inv_cape_legiondungeon_c_01.blp",
     "1325254;inv_cape_legiondungeon_c_02.blp",
@@ -16374,22 +16348,6 @@ local allIcons = {
     "1398088;ability_rogue_shadowyduel.blp",
     "1398089;ability_rogue_systemshock.blp",
     "1398090;ability_rogue_thiefsbargain.blp",
-    -- "1398121;inv_leather_demonhunter_q_02mythicbelt.blp",
-    -- "1398122;inv_leather_demonhunter_q_02mythicboots.blp",
-    -- "1398123;inv_leather_demonhunter_q_02mythicbracer.blp",
-    -- "1398124;inv_leather_demonhunter_q_02mythicchest.blp",
-    -- "1398125;inv_leather_demonhunter_q_02mythicglove.blp",
-    -- "1398126;inv_leather_demonhunter_q_02mythichelm.blp",
-    -- "1398127;inv_leather_demonhunter_q_02mythicpants.blp",
-    -- "1398128;inv_leather_demonhunter_q_02mythicshoulders.blp",
-    -- "1401426;inv_leather_demonhunter_q_02belt.blp",
-    -- "1401427;inv_leather_demonhunter_q_02boots.blp",
-    -- "1401428;inv_leather_demonhunter_q_02bracer.blp",
-    -- "1401429;inv_leather_demonhunter_q_02chest.blp",
-    -- "1401430;inv_leather_demonhunter_q_02glove.blp",
-    -- "1401431;inv_leather_demonhunter_q_02helm.blp",
-    -- "1401432;inv_leather_demonhunter_q_02pants.blp",
-    -- "1401433;inv_leather_demonhunter_q_02shoulders.blp",
     "1402193;inv_axe_1h_artifactvigfus_d_06.blp",
     "1402194;inv_axe_1h_artifactvigfus_d_06dual.blp",
     "1405803;inv_engineering_autohammer.blp",
@@ -18908,7 +18866,6 @@ local allIcons = {
     "1911978;inv_shoulder_leather_warfrontshorde_c_01.blp",
     "1911979;inv_shoulder_leather_warfrontshorde_d_01.blp",
     "1914118;inv_misc_herb_anchorweed.blp",
-    --"1915407;inv_staff_1h_battledungeon_c_03.blp",
     "1915642;inv_polearm_2h_battledungeon_c_01.blp",
     "1918063;inv_shield_1h_nazmirraid_d_01.blp",
     "1924157;inv_offhand_1h_battledungeon_c_02.blp",
@@ -18939,7 +18896,6 @@ local allIcons = {
     "1941313;inv_pant_leather_kultirasdungeon_c_01.blp",
     "1941314;inv_shoulder_leather_kultirasdungeon_c_01.blp",
     "1952883;inv_staff_2h_nazmirraid_d_02.blp",
-    --"1954028;inv_sword_1h_raidnazmir_d_01.blp",
     "1955861;inv_mace_1h_raidnazmir_d_01.blp",
     "1956510;inv_misc_herb_pollen.blp",
     "1956511;inv_misc_herb_seastalk.blp",
@@ -19161,7 +19117,6 @@ local allIcons = {
     "2004911;inv_jewelcrafting_80_maxlvlring_purple.blp",
     "2004912;inv_jewelcrafting_80_maxlvlring_yellow.blp",
     "2005327;inv_felbatmountforsaken.blp",
-    --"2010291;inv_viciousdarkhound.blp",
     "2010759;inv_blacksmithing_chassis.blp",
     "2010760;inv_blacksmithing_hoofplate.blp",
     "2010761;inv_blacksmithing_skeletonkey.blp",
@@ -20159,9 +20114,6 @@ local allIcons = {
     "2238388;inv_misc_dragoncostume_mid_green.blp",
     "2238389;inv_misc_dragoncostume_tail_blue.blp",
     "2238390;inv_misc_dragoncostume_tail_green.blp",
-    --"2241756;inv_scarab_ivory.blp",
-    --"2245030;inv_mace23.blp",
-    --"2245099;inv_mace_22.blp",
     "2261243;inv_tabard_kultiran.blp",
     "2263236;inv_bow_1h_warfrontsnightelf_d_01.blp",
     "2264901;inv_misc_2h_babynagafork_a_01.blp",
@@ -21137,7 +21089,6 @@ local allIcons = {
     "3005318;inv_nzothserpentmount_pale.blp",
     "3005319;inv_nzothserpentmount_purple.blp",
     "3005321;inv_nzothserpentmount_red.blp",
-    --"3007331;.amsfolder",
     "3007435;inv_misc_wow15year_balloons_blue.blp",
     "3007436;inv_misc_wow15year_balloons_red.blp",
     "3007437;inv_misc_wow15year_popper.blp",
@@ -21171,7 +21122,6 @@ local allIcons = {
     "3016076;inv_paragoncache_rustboltresistance.blp",
     "3016178;inv_armor_tauren_d_01cape.blp",
     "3016707;inv_ratmount2.blp",
-    --"3016954;inv_cape_armor_highmountaintauren_d_01.blp",
     "3022736;inv_explorergyrocopter.blp",
     "3023319;inv_sword_2h_nzothraid_d_01.blp",
     "3024540;achievement_boss_mechagon.blp",
@@ -22337,13 +22287,9 @@ local allIcons = {
     "3597390;inv_tabard_90pvp_d_05.blp",
     "3598034;inv_glaive_1h_mawraid_d_01.blp",
     "3598081;inv_mace_1h_mawraid_d_01.blp",
-    --"3598764;newplayerhelp_newcomer.m2",
-    --"3598765;newplayerhelp_guide.m2",
     "3598778;newplayerhelp_newcomer.blp",
     "3598781;7fx_alphamask_glow_teal_blend.blp",
-    --"3598784;newplayerhelp_newcomer00.skin",
     "3598787;newplayerhelp_guide.blp",
-    --"3598789;newplayerhelp_guide00.skin",
     "3601526;achievement_dungeon_hallsofattonement.blp",
     "3601527;achievement_dungeon_hallsofattonement_aleez.blp",
     "3601528;achievement_dungeon_hallsofattonement_echelon.blp",
@@ -23060,9 +23006,7 @@ local allIcons = {
     "3865427;inv_helm_leather_raidrogueprogenitor_d_01.blp",
     "3865428;inv_pant_leather_raidrogueprogenitor_d_01.blp",
     "3865430;inv_shoulder_leather_raidrogueprogenitor_d_01.blp",
-    --"3867503;spell_nature_wrathofair _totem.blp",
     "3867785;inv_shield_1h_progenitorraid_d_02.blp",
-    --"3873028;inv_axe_31.blp",
     "3880768;inv_sword_1h_broker2boss_d_01.blp",
     "3883761;inv_warpstalkermount.blp",
     "3883810;inv_cape_cloth_raidwarlockprogenitor_d_01.blp",
@@ -23339,7 +23283,6 @@ local allIcons = {
     "4005160;ability_domination_rune11.blp",
     "4005161;ability_domination_rune12.blp",
     "4005162;ability_domination_rune13.blp",
-    --"4006481;pvp-arenapoints-icon.blp",
     "4007138;inv_phoenix2pet.blp",
     "4007139;inv_phoenix2pet_orange.blp",
     "4007140;inv_phoenix2pet_red.blp",
@@ -23569,7 +23512,6 @@ local allIcons = {
     "4080344;inv_misc_herb_progherb_01.blp",
     "4080512;inv_babyfaeriedragon.blp",
     "4080564;inv_eagle2wind.blp",
-    --"4082200;ui_shop_gameupgrades.blp",
     "4083292;inv_tabard_deathsadvance_b_01.blp",
     "4093699;inv_polearm_2h_dragonquest_b_02.blp",
     "4093739;inv_quiver_1h_mawraid_d_01.blp",
@@ -23921,8 +23863,6 @@ local allIcons = {
     "4335643;inv_progenitor_anima_green.blp",
     "4335644;inv_progenitor_anima_purple.blp",
     "4335739;inv_glaive_1h_dragondungeon_c_01.blp",
-    --"4344094;ability_vehicle_liquidpyrite _blue.blp",
-    --"4345183;inv_helmet_100.tga.blp",
     "4352492;ability_warlock_incubus.blp",
     "4352493;ability_warlock_randomizesuccubusincubus.blp",
     "4352494;inv_relics_hourglass_02.blp",
@@ -25906,21 +25846,19 @@ local allIcons = {
     "4871338;inv_professions_tailoringneedleset02.blp",
     "4876560;inv_mace_1h_blackdragonoutdoor_d_01.blp",
     "4887539;inv_mace_1h_khazgorianhammer_b_01.blp",
-    --"4891426;inv_cape_special_furbolg_d_01.blp",
 }
 
-local displayedIcons = {} -- reused ordered list of fileIDs (filtered down to search results if search used)
-local lastSearch = "" -- the last search used (empty strings become nil so this is safe to use; can use -1 or something unlikely also)
+local displayedIcons = {} 
+local lastSearch = "" 
 
--- returns an ordered list of fileIDs for icons; if search is nil or an empty string it returns all fileIDs; otherwise it returns only those that meet search criteria
 function rematch.allIcons:GetIcons(search)
     if search then
         search = search:trim():lower()
         if search=="" then
-            search = nil -- if search is an empty string, no search
+            search = nil 
         end
     end
-    if search~=lastSearch then -- only repopulate the list if the search is different
+    if search~=lastSearch then 
         wipe(displayedIcons)
         for fileID in self:SearchIcons(search) do
             tinsert(displayedIcons,fileID)
@@ -25930,7 +25868,6 @@ function rematch.allIcons:GetIcons(search)
     return displayedIcons
 end
 
--- iterator function to return the fileID of all icons that meet the search text if one given; or all icons if no search text given
 function rematch.allIcons:SearchIcons(search)
 	local i=0
     local mask

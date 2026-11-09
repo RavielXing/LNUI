@@ -1,14 +1,5 @@
-------------------------------------------------------------
--- Main.lua
---
--- Abin
--- 2011/11/13
---
--- 主体: 按钮模板(创建/属性/事件/状态更新), 通用渲染与提示
-------------------------------------------------------------
 
 local _, addon = ...
--- 数值在Core.lua的addon.TUNING
 local ICON_SIZE = addon.TUNING.iconSize
 local TEXT_REFRESH = addon.TUNING.textRefresh
 local AURA_SCAN_MAX = addon.TUNING.auraScanMax
@@ -135,7 +126,6 @@ end
 local function Button_OnDragStop(self)
 	local frame = addon.frame
 	frame:StopMovingOrSizing()
-	-- 显式存档(暴雪自带的SetUserPlaced是账号级, 控制不了作用域)
 	local point, _, relativePoint, x, y = frame:GetPoint(1)
 	addon:SavePosition("framePos", point, relativePoint, x, y)
 end
@@ -229,7 +219,6 @@ local function Button_CompareAura(self, aura)
 	return aura and (aura == self.auraName or aura == self.spell or Button_IsConflict(self, aura))
 end
 
--- 玩家单查GetPlayerAuraBySpellID, 其他单位一次循环; 同时匹配主buff和冲突buff, 不扫两遍
 local function SafeNum(v, default)
 	if issecretvalue and issecretvalue(v) then
 		return default
@@ -252,7 +241,6 @@ local function Button_FindAura(self, unit, mine)
 			end
 		end
 		if not conflictsById then return end
-		-- 主buff没查到, 只扫冲突buff
 		for i = 1, AURA_SCAN_MAX do
 			local auraData = C_UnitAuras.GetAuraDataByIndex("player", i, "HELPFUL")
 			if not auraData then break end
@@ -298,8 +286,6 @@ local function Button_FindAura(self, unit, mine)
 end
 
 local function Button_OnEnable(self)
-	-- 禁用期间NotifyButtons会整条跳过这个按钮, 那段刷新得在这里补:
-	-- 不补的话图标、滚轮序号和左键绑的技能要重载才回来
 	local wasDisabled = self:GetAttribute("disabled")
 	self:SetAttribute("disabled", nil)
 	if type(self.OnValidate) ~= "function" or self:OnValidate() then
@@ -307,7 +293,6 @@ local function Button_OnEnable(self)
 	end
 	Button_InvokeMethod(self, "OnEnable", InCombatLockdown())
 	if wasDisabled and not InCombatLockdown() then
-		-- 先重建可滚轮列表(会把序号拨回1), 再把存档里的序号装回去
 		Button_InvokeMethod(self, "OnSpellUpdate", false)
 		Button_InvokeMethod(self, "OnTalentSwitch")
 	end
@@ -341,7 +326,6 @@ end
 local function Button_UpdateButton_163(self)
 	local growth = addon:GetSetting("growh") and 'RIGHT' or 'DOWN'
 	local gap = addon:GetSetting("gap")
-	-- 按钮尺寸: 10.0之后固定, 不再跟设置走
 	local iconsize = ICON_SIZE
 
 	self:SetAttribute('x-growth', growth)
@@ -356,7 +340,6 @@ local function Button_UpdateButton_163(self)
 end
 
 local noop = function() end
--- FIXED: __index no longer writes keys into the table, preventing infinite growth
 local fake_icon2 = setmetatable({}, {
 	__index = function(t, i)
 		return noop
@@ -539,9 +522,6 @@ function addon:RefreshLiteBuffs()
 	end
 end
 
-----------------------------------------------
--- Flag handlers
-----------------------------------------------
 
 local function NormalizeFlag(flag)
 	if type(flag) == "string" then
@@ -590,9 +570,6 @@ function templates.GetRegisteredTemplate(flag)
 	return regTemplates[NormalizeFlag(flag)]
 end
 
-----------------------------------------------
--- Embeds simple templates
-----------------------------------------------
 
 local function Button_OnTooltipRightText(self, tooltip, _, spell)
 	if spell then

@@ -1,32 +1,20 @@
-﻿-- VgerCore  by Vger-Azjol-Nerub
--- www.vgermods.com
--- © 2006-2026 Travis Spomer.  This mod is released under the Creative Commons Attribution-NonCommercial-NoDerivs 3.0 license.
--- 
--- Version 1.0.23 -- IsForever
-local VgerCoreThisVersion = 1.23
--- 
--- VgerCore contains functionality that is shared by Vger's mods.
--- It can be used as a standalone add-on, or embedded within other mods.
---
-------------------------------------------------------------
+﻿local VgerCoreThisVersion = 1.23
 
 local InitializeOrUpgrade = (not VgerCore) or (not VgerCore.Version) or (VgerCore.Version < VgerCoreThisVersion)
 
--- If the currently loaded version of VgerCore isn't as good as this one, load the new one.
 if InitializeOrUpgrade then
 
 VgerCore = {}
 VgerCore.Version = VgerCoreThisVersion
 
--- What version is this?
 local BuildNumber = select(4, GetBuildInfo())
-VgerCore.IsMainline = BuildNumber >= 90000 -- deprecated; use IsShadowlandsOrLater or similar
-VgerCore.IsClassic = (WOW_PROJECT_ID == WOW_PROJECT_CLASSIC) -- Classic Era; does not include Forever or later Classic versions
+VgerCore.IsMainline = BuildNumber >= 90000 
+VgerCore.IsClassic = (WOW_PROJECT_ID == WOW_PROJECT_CLASSIC) 
 VgerCore.IsForever = BuildNumber > 16000 and BuildNumber < 20000
-VgerCore.IsBurningCrusade = (WOW_PROJECT_ID == WOW_PROJECT_BURNING_CRUSADE_CLASSIC and LE_EXPANSION_LEVEL_CURRENT == LE_EXPANSION_BURNING_CRUSADE) -- includes pre-patch
-VgerCore.IsWrath = (WOW_PROJECT_ID == WOW_PROJECT_BURNING_CRUSADE_CLASSIC and LE_EXPANSION_WRATH_OF_THE_LICH_KING and LE_EXPANSION_LEVEL_CURRENT >= LE_EXPANSION_WRATH_OF_THE_LICH_KING) or (WOW_PROJECT_WRATH_CLASSIC and WOW_PROJECT_ID == WOW_PROJECT_WRATH_CLASSIC) -- includes pre-patch
-VgerCore.IsCataclysm = (WOW_PROJECT_CATACLYSM_CLASSIC and WOW_PROJECT_ID == WOW_PROJECT_CATACLYSM_CLASSIC) -- includes pre-patch
-VgerCore.IsMists = (WOW_PROJECT_MISTS_CLASSIC and WOW_PROJECT_ID == WOW_PROJECT_MISTS_CLASSIC) -- includes pre-patch
+VgerCore.IsBurningCrusade = (WOW_PROJECT_ID == WOW_PROJECT_BURNING_CRUSADE_CLASSIC and LE_EXPANSION_LEVEL_CURRENT == LE_EXPANSION_BURNING_CRUSADE) 
+VgerCore.IsWrath = (WOW_PROJECT_ID == WOW_PROJECT_BURNING_CRUSADE_CLASSIC and LE_EXPANSION_WRATH_OF_THE_LICH_KING and LE_EXPANSION_LEVEL_CURRENT >= LE_EXPANSION_WRATH_OF_THE_LICH_KING) or (WOW_PROJECT_WRATH_CLASSIC and WOW_PROJECT_ID == WOW_PROJECT_WRATH_CLASSIC) 
+VgerCore.IsCataclysm = (WOW_PROJECT_CATACLYSM_CLASSIC and WOW_PROJECT_ID == WOW_PROJECT_CATACLYSM_CLASSIC) 
+VgerCore.IsMists = (WOW_PROJECT_MISTS_CLASSIC and WOW_PROJECT_ID == WOW_PROJECT_MISTS_CLASSIC) 
 VgerCore.IsDraenor = BuildNumber >= 60000 and BuildNumber < 70000
 VgerCore.IsDraenorOrLater = BuildNumber >= 60000
 VgerCore.IsLegion = BuildNumber >= 70000 and BuildNumber < 80000
@@ -52,7 +40,6 @@ VgerCore.ArtifactsExist = VgerCore.IsLegionOrLater
 VgerCore.EquipmentSetsExist = VgerCore.IsWrath or VgerCore.IsCataclysm or VgerCore.IsMists or VgerCore.IsDraenorOrLater
 VgerCore.ReforgingExists = VgerCore.IsCataclysm or VgerCore.IsMists
 
--- Common colors
 VgerCore.Color = {}
 
 VgerCore.Color.Reset = "|r"
@@ -118,7 +105,6 @@ VgerCore.MoneyColor.Silver = "|cffd7d5d8"
 VgerCore.MoneyColor.Copper = "|cffe2ad8e"
 
 
--- Displays a standard VgerCore message.
 function VgerCore.Message(Text)
 	if DEFAULT_CHAT_FRAME then
 		DEFAULT_CHAT_FRAME:AddMessage(VgerCore.Color.Orange .. tostring(Text))
@@ -127,11 +113,6 @@ function VgerCore.Message(Text)
 	end
 end
 
--- Displays a bunch of messages from one string, separated by newlines.
--- Notes:
--- 	* Colors specified at the beginning of Text will not propagate to subsequent lines of Text.
--- 	Use the optional Color parameter instead.
--- 	* Empty lines will be skipped.  Add a space to the line if you want it to be printed.
 function VgerCore.MultilineMessage(Text, Color)
 	local Line
 	local ColorString = Color
@@ -141,7 +122,6 @@ function VgerCore.MultilineMessage(Text, Color)
 	end
 end
 
--- Displays a large VgerCore message.
 function VgerCore.BigMessage(Text)
 	if UIErrorsFrame then
 		UIErrorsFrame:AddMessage(tostring(Text), VgerCore.Color.GreenR, VgerCore.Color.GreenG, VgerCore.Color.GreenB, 1.0, 4.0)
@@ -151,33 +131,25 @@ function VgerCore.BigMessage(Text)
 	end
 end
 
--- Displays a VgerCore error message if the condition is false.
 function VgerCore.Assert(Condition, Message)
-	-- Possibility: call the assert() function to get a callstack and integrate with mods such as Swatter.
 	if not Condition then VgerCore.Fail(Message) end
 end
 
--- Displays a VgerCore error message.
 function VgerCore.Fail(Message)
 	VgerCore.Message(VgerCore.Color.Salmon .. "ERROR:  " .. VgerCore.Color.White .. tostring(Message))
 end
 
--- Hooks an insecure function.  Similar to the base WoW API's hooksecurefunc.  The hook function will be run
--- after the original function to be hooked, unless Pre is true, in which case the hook will be run first.
--- Valid usage:
--- VgerCore.HookInsecureFunction(Object, FunctionName, Hook, Pre)
--- VgerCore.HookInsecureFunction(FunctionName, Hook, Pre)
 function VgerCore.HookInsecureFunction(arg1, arg2, arg3, arg4)
 	local TypeOfObject = type(arg1)
 	local OldFunction
-	if TypeOfObject == "table" then -- Object, FunctionName, Hook, Pre
+	if TypeOfObject == "table" then 
 		OldFunction = arg1[arg2]
 		if OldFunction then
 			arg1[arg2] = VgerCore.CreateHookFunction(OldFunction, arg3, arg4)
 		else
 			VgerCore.Fail("VgerCore.HookInsecureFunction: could not find member function '" .. arg2 .. "'.")
 		end
-	elseif TypeOfObject == "string" then -- FunctionName, Hook, Pre
+	elseif TypeOfObject == "string" then 
 		OldFunction = getglobal(arg1)
 		if OldFunction then
 			local Environment = getfenv()
@@ -190,8 +162,6 @@ function VgerCore.HookInsecureFunction(arg1, arg2, arg3, arg4)
 	end
 end
 
--- Hooks an insecure script handler.  Works just like HookInsecureFunction(Object, FunctionName, Hook, Pre), except that
--- instead of a function name, a script name is passed.
 function VgerCore.HookInsecureScript(Object, ScriptName, Hook, Pre)
 	local OldFunction = Object:GetScript(ScriptName)
 	if OldFunction then
@@ -201,7 +171,6 @@ function VgerCore.HookInsecureScript(Object, ScriptName, Hook, Pre)
 	end
 end
 
--- Internal function used by HookInsecureFunction.
 function VgerCore.CreateHookFunction(OldFunction, Hook, Pre)
 	if Pre then
 		return function(...)
@@ -217,13 +186,10 @@ function VgerCore.CreateHookFunction(OldFunction, Hook, Pre)
 	end
 end
 
--- Executes a chat command just as if it were typed in the chat window.
--- Returns true if successful, or false if not (primarily if the command is a secure function, such as /cast).
 function VgerCore.ExecuteChatCommand(Command)
 	local EditBox = DEFAULT_CHAT_FRAME.editBox
 	if not EditBox then return false end
 	
-	-- First, make sure that this command is okay.
 	local _, _, SlashCommand = strfind(Command, "^(/%w+) ")
 	if SlashCommand then
 		if IsSecureCmd(SlashCommand) then
@@ -232,7 +198,6 @@ function VgerCore.ExecuteChatCommand(Command)
 		end
 	end
 
-	-- Now, execute the chat command.
 	local PreviousText = EditBox:GetText()
 	EditBox:SetText(Command)
 	ChatEdit_SendText(EditBox)
@@ -240,14 +205,10 @@ function VgerCore.ExecuteChatCommand(Command)
 	return true
 end
 
--- Runs a macro.
--- Returns true if successful, or false if not.
 function VgerCore.RunMacro(MacroName)
-	-- First, get the text of the macro.
 	local _, _, Script, _ = GetMacroInfo(MacroName)
 	if not Script then return false end
 
-	-- Then, execute each line individually.  Ignore comments marked with # or -.
 	local Line
 	for Line in string.gmatch(Script, "[^\n]+") do
 		local FirstChar = strsub(Line, 1, 1)
@@ -258,7 +219,6 @@ function VgerCore.RunMacro(MacroName)
 	return true
 end
 
--- Returns true if the user is in a Battleground, or false if not.
 function VgerCore.IsInBattleground()
 	local Battleground
 	for Battleground = 1, GetMaxBattlefieldID() do
@@ -267,12 +227,10 @@ function VgerCore.IsInBattleground()
 	return false
 end
 
--- Comparer function for use in table.sort that sorts strings alphabetically, ignoring case.
 function VgerCore.CaseInsensitiveComparer(a, b)
 	return strlower(a) < strlower(b)
 end
 
--- Returns a six-digit hex string for three RGB values 0-1.
 function VgerCore.RGBToHex(r, g, b)
 	r = r <= 1 and r >= 0 and r or 0
 	g = g <= 1 and g >= 0 and g or 0
@@ -280,7 +238,6 @@ function VgerCore.RGBToHex(r, g, b)
 	return format("%02x%02x%02x", r * 255, g * 255, b * 255)
 end
 
--- Returns RGB values 0-1 for a six-digit hex string, or nil if unsuccessful.
 function VgerCore.HexToRGB(hex)
 	if not hex or strlen(hex) ~= 6 then return end
 	local r, g, b = strsub(hex, 1, 2), strsub(hex, 3, 4), strsub(hex, 5, 6)
@@ -288,8 +245,6 @@ function VgerCore.HexToRGB(hex)
 	return tonumber(r, 16) / 255, tonumber(g, 16) / 255, tonumber(b, 16) / 255
 end
 
--- Same as strfind, but finds the last occurrence of a substring.  The substring to find must be
--- no more than two characters.
 function VgerCore.StringFindReverse(str, find)
 	local FindLen = strlen(find)
 	VgerCore.Assert(FindLen == 1 or FindLen == 2, "The substring to find must be one or two characters in length.")
@@ -302,7 +257,6 @@ function VgerCore.StringFindReverse(str, find)
 	return nil
 end
 
--- Returns a string representation of a number to a maximum of one decimal place.  If the number passed is nil, nil is returned.
 function VgerCore.FormatShortDecimal(Number)
 	if Number == nil then
 		return nil
@@ -315,8 +269,6 @@ function VgerCore.FormatShortDecimal(Number)
 	end
 end
 
--- Returns a string representation of a number to a maximum of one decimal place.  If the number is long, it is shortened using
--- an abbreviation like "12.3k" so that it fits in a small space.   If the number passed is nil, nil is returned.
 function VgerCore.FormatCompactDecimal(Number)
 	if Number == nil then
 		return nil
@@ -335,7 +287,6 @@ function VgerCore.FormatCompactDecimal(Number)
 	end
 end
 
--- Returns a string representation of a number with no decimal places.  If the number passed is nil, nil is returned.
 function VgerCore.FormatInteger(Number)
 	if Number == nil then
 		return nil
@@ -356,15 +307,12 @@ function VgerCore.ThrottleDelayCore(Duration, Immediate, Func, arg1)
 	end
 	local Throttled = function()
 		if (not Immediate) or (ThrottleUntil ~= nil and GetTime() < ThrottleUntil) then
-			-- We were called too soon.
-			-- Or, if Immediate is true, then delay the first call too.
 			if not WasThrottled then
 				if ThrottleUntil == nil then ThrottleUntil = GetTime() + Duration end
 				C_Timer.After(Duration, TimerCallback)
 				WasThrottled = true
 			end
 		else
-			-- It's been long enough, or this is the first call of the sequence.
 			ThrottleUntil = GetTime() + Duration
 			Func()
 		end
@@ -372,19 +320,14 @@ function VgerCore.ThrottleDelayCore(Duration, Immediate, Func, arg1)
 	return Throttled
 end
 
--- Returns a version of Function that is called no more often than Duration (in sec).
 function VgerCore.Throttle(Duration, Func, arg1)
 	return VgerCore.ThrottleDelayCore(Duration, true, Func, arg1)
 end
 
--- Returns a version of Function that delays its own execution by Duration (in sec), and also
--- prevents execution more than once in the same duration.
 function VgerCore.Delay(Duration, Func, arg1)
 	return VgerCore.ThrottleDelayCore(Duration, false, Func, arg1)
 end
 
--- Returns the index of an item in a table, or nil if it's not in the table.
--- (Keep in mind that this requires iteration!)
 function VgerCore.IndexOf(Table, Item)
 	if not Item then
 		VgerCore.Fail("Can't find the index of nothing.")
@@ -395,5 +338,4 @@ function VgerCore.IndexOf(Table, Item)
 	end
 end
 
-------------------------------------------------------------
-end -- if InitializeOrUpgrade
+end 

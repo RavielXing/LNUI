@@ -16,7 +16,7 @@ local Mixin = Mixin
 local CreateFromMixins = CreateFromMixins
 local CreateColor = CreateColor
 
-do -- Tab
+do 
     local CONTENT_Y = -22
     local CONTENT_WIDTH = UIKit.Define.Percentage{ value = 100, operator = "-", delta = 17 + 5 }
     local CONTENT_HEIGHT = UIKit.UI.P_FILL
@@ -86,7 +86,7 @@ do -- Tab
     end)
 end
 
-do -- Tab Button
+do 
     local BACKGROUND_SIZE = UIKit.Define.Fill{ delta = -7 }
     local TEXT_SIZE = UIKit.Define.Percentage{ value = 100, operator = "-", delta = 23 }
     local TEXT_COLOR = UIKit.Define.Color_RGBA{ r = 255, g = 255, b = 255, a = 1 }
@@ -196,7 +196,7 @@ do -- Tab Button
     end)
 end
 
-do -- Widgets
+do 
     local ACTION_SIZE_NUM = 25
     local ACTION_SIZE_75 = math.ceil(ACTION_SIZE_NUM * 0.75)
     local ACTION_SIZE_100 = math.ceil(ACTION_SIZE_NUM)
@@ -205,7 +205,7 @@ do -- Widgets
     local ACTION_SIZE_750 = math.ceil(ACTION_SIZE_NUM * 7.5)
     local ACTION_SIZE_1000 = math.ceil(ACTION_SIZE_NUM * 10)
 
-    do -- Title
+    do 
         local MAX_WIDTH = 255
         local VERTICAL_SPACING = 11
         local ICON_GRADIENT_BOTTOM = CreateColor(1, 1, 1, 0)
@@ -275,7 +275,7 @@ do -- Widgets
         end)
     end
 
-    do -- Container
+    do 
         local BACKGROUND_SIZE = UIKit.Define.Fill{ delta = -7 }
         local WIDTH = UIKit.Define.Percentage{ value = 100 }
         local HEIGHT = UIKit.Define.Fit{ delta = 25 }
@@ -394,7 +394,7 @@ do -- Widgets
         end)
     end
 
-    do -- Element Base
+    do 
         local MARGIN = 20
         local MIN_HEIGHT = 17
         local INDENT = 15
@@ -559,7 +559,7 @@ do -- Widgets
         end)
     end
 
-    do -- Element (Text)
+    do 
         Settings_Widgets.ElementText = UIKit.Template(function(id, name, children, ...)
             local frame =
                 Settings_Widgets.ElementBase(name)
@@ -568,7 +568,7 @@ do -- Widgets
         end)
     end
 
-    do -- Element (Check Button)
+    do 
         local ElementCheckButtonMixin = {}
 
         function ElementCheckButtonMixin:GetCheckButton()
@@ -592,7 +592,7 @@ do -- Widgets
         end)
     end
 
-    do -- Element (Button)
+    do 
         local ElementButtonMixin = {}
 
         function ElementButtonMixin:GetButton()
@@ -616,7 +616,7 @@ do -- Widgets
         end)
     end
 
-    do -- Element (Binding Button)
+    do 
         local ElementBindingButtonMixin = {}
 
         function ElementBindingButtonMixin:GetBindingButton()
@@ -640,7 +640,7 @@ do -- Widgets
         end)
     end
 
-    do -- Element (Range)
+    do 
         local ElementRangeMixin = {}
 
         function ElementRangeMixin:GetRange()
@@ -664,7 +664,7 @@ do -- Widgets
         end)
     end
 
-    do -- Element (Option Button)
+    do 
         local ElementSelectionMenuMixin = {}
 
         function ElementSelectionMenuMixin:GetSelectionMenuButton()
@@ -688,7 +688,7 @@ do -- Widgets
         end)
     end
 
-    do -- Element (Color Input)
+    do 
         local ElementColorInputMixin = {}
 
         function ElementColorInputMixin:GetColorInput()
@@ -712,7 +712,7 @@ do -- Widgets
         end)
     end
 
-    do -- Element (Input)
+    do 
         local ElementInputMixin = {}
 
         function ElementInputMixin:GetInput()

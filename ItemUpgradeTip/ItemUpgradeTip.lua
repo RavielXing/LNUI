@@ -1,19 +1,12 @@
--- ----------------------------------------------------------------------------
--- AddOn Namespace
--- ----------------------------------------------------------------------------
-local AddOnFolderName = ... ---@type string
+local AddOnFolderName = ... 
 local private = select(2, ...)
 
----@type Localizations
 local L = LibStub("AceLocale-3.0"):GetLocale(AddOnFolderName)
 
----@class ItemUpgradeTip: AceAddon, AceConsole-3.0, AceEvent-3.0
 ItemUpgradeTip = LibStub("AceAddon-3.0"):NewAddon(AddOnFolderName, "AceConsole-3.0", "AceEvent-3.0")
 
----@class IUTView
 IUTView = nil
 
----@class IUTViewLeftPanel: Frame
 IUTViewLeftPanel = nil
 
 ItemUpgradeTip.Version = C_AddOns.GetAddOnMetadata(AddOnFolderName, "Version");
@@ -46,56 +39,38 @@ function ItemUpgradeTip:AddSkinnableFrame(frameType, frame, extraInfo)
     end
   end
 
--- Toggle the upgrade pane
 function ItemUpgradeTip:ToggleView()
-    ---@diagnostic disable-next-line: need-check-nil
     IUTView:SetShown(not IUTView:IsShown())
 end
 
--- Return the Mythic+ info
----@return table<MythicPlusInfo>
 function ItemUpgradeTip:GetMythicPlusInfo()
     return private.mythicPlusInfo
 end
 
--- Return the Bountiful Delve info
----@return table<BountifulDelveInfo>
 function ItemUpgradeTip:GetBountifulDelvesInfo()
     return private.bountifulDelveInfo
 end
 
--- Return the Raid info
----@return table<RaidInfo>
 function ItemUpgradeTip:GetRaidInfo()
     return private.raidInfo
 end
 
--- Return the Raid currency info
----@return RaidCurrencyInfo
 function ItemUpgradeTip:GetRaidCurrencyInfo()
     return private.raidCurrencyInfo
 end
 
--- Return the Upgrade info
----@return table<UpgradeTrackInfo>
 function ItemUpgradeTip:GetUpgradeTrackInfo()
     return private.upgradeTrackInfo
 end
 
--- Return the Crafting info
----@return table<CraftingInfo>
 function ItemUpgradeTip:GetCraftingInfo()
     return private.craftingInfo
 end
 
--- Return the Currency info from cache
----@param currencyId integer
----@return CurrencyInfo
 function ItemUpgradeTip:GetCurrencyInfo(currencyId)
     return private.currencyInfo[currencyId]
 end
 
--- Core initialisation
 function ItemUpgradeTip:OnInitialize()
     local DB = private.Preferences:InitializeDatabase()
 
@@ -107,7 +82,6 @@ function ItemUpgradeTip:OnInitialize()
     self:RegisterChatCommand("iut", "ChatCommand")
 end
 
--- Ran during PLAYER_LOGIN
 function ItemUpgradeTip:OnEnable()
     for currencyId, _ in pairs(private.currencyIndexes) do
         private.currencyInfo[currencyId] = C_CurrencyInfo.GetCurrencyInfo(currencyId)
@@ -120,26 +94,16 @@ function ItemUpgradeTip:OnEnable()
     ItemUpgradeTip:AddSkinnableFrame("ContainerFrame", IUTView)
 end
 
--- Not super useful just now, but might be in the future
 function ItemUpgradeTip:OnDisable()
     self:UnregisterEvent("CURRENCY_DISPLAY_UPDATE")
     self:UnregisterChatCommand("itemupgradetip")
     self:UnregisterChatCommand("iut")
 end
 
----Currency updated
----@diagnostic disable: unused-local
----@param event string
----@param currencyType number?
----@param quantity number?
----@param quantityChange number?
----@param quantityGainSource number?
----@param quantityLostSource number?
 function ItemUpgradeTip:CURRENCY_DISPLAY_UPDATE(event, currencyType, quantity, quantityChange, quantityGainSource, quantityLostSource)
 
     if currencyType and quantity then
         if private.currencyIndexes[currencyType] then
-            -- Refresh the entire currency info in case there's info other than quantity that also updated
             private.currencyInfo[currencyType] = C_CurrencyInfo.GetCurrencyInfo(currencyType)
         end
     end
@@ -152,12 +116,11 @@ local SUBCOMMAND_FUNCS = {
         if settingsPanel:IsVisible() then
             settingsPanel:Hide()
         else
-            Settings.OpenToCategory(private.Preferences.OptionsFrame.ID) ---@diagnostic disable-line: need-check-nil
+            Settings.OpenToCategory(private.Preferences.OptionsFrame.ID) 
         end
     end
 }
 
----@param input string
 function ItemUpgradeTip:ChatCommand(input)
     local subcommand, arguments = self:GetArgs(input, 2)
 
@@ -165,7 +128,6 @@ function ItemUpgradeTip:ChatCommand(input)
         local func = SUBCOMMAND_FUNCS[subcommand:upper()]
 
         if func then
-            ---@diagnostic disable-next-line: redundant-parameter
             func(arguments or "")
         end
     else
@@ -192,6 +154,6 @@ function ItemUpgradeTip_OnAddonCompartmentClick(addonName, button)
     if (button == "LeftButton") then
 		ItemUpgradeTip:ToggleView()
 	elseif (button == "RightButton") then
-        Settings.OpenToCategory(private.Preferences.OptionsFrame.ID) ---@diagnostic disable-line: need-check-nil
+        Settings.OpenToCategory(private.Preferences.OptionsFrame.ID) 
 	end
 end

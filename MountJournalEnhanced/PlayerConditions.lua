@@ -5,7 +5,6 @@ local function IsSpellKnown(spellId)
 end
 
 local playerProfessions
---see https://warcraft.wiki.gg/wiki/TradeSkillLineID for all skillIds
 local function playerHasProfession(skillId)
 
     if nil == playerProfessions then
@@ -26,13 +25,13 @@ local function playerHasProfession(skillId)
             end
         else
             if IsSpellKnown(2108) or IsSpellKnown(3104) or IsSpellKnown(3811) or IsSpellKnown(10662) or IsSpellKnown(32549) or IsSpellKnown(51302) then
-                playerProfessions[165] = true -- Leatherworking
+                playerProfessions[165] = true 
             end
             if IsSpellKnown(3908) or IsSpellKnown(3909) or IsSpellKnown(3910) or IsSpellKnown(12180) or IsSpellKnown(26790) or IsSpellKnown(51309) then
-                playerProfessions[197] = true -- Tailoring
+                playerProfessions[197] = true 
             end
             if IsSpellKnown(4036) or IsSpellKnown(4037) or IsSpellKnown(4038) or IsSpellKnown(12656) or IsSpellKnown(30350) or IsSpellKnown(51306) then
-                playerProfessions[202] = true -- Engineering
+                playerProfessions[202] = true 
             end
         end
     end
@@ -50,7 +49,6 @@ local function playerIsClass(class)
 end
 
 local playerRace
--- see https://warcraft.wiki.gg/wiki/API_UnitRace for all race names
 local function playerIsRace(race)
     if playerRace == nil then
         playerRace = select(2, UnitRace("player"))
@@ -69,8 +67,6 @@ local function playerIsCovenant(covenantId)
 end
 
 local playerFaction
--- factionID=0 for Horde
--- factionID=1 for Alliance
 local function playerIsFaction(factionID)
     if playerFaction == nil then
         playerFaction = UnitFactionGroup("player")
@@ -89,14 +85,13 @@ end
 local playerHasRiding
 local function playerCanRide(mountId)
     if playerHasRiding == nil then
-        playerHasRiding = IsSpellKnown(33388) or IsSpellKnown(33391) or IsSpellKnown(34090) or IsSpellKnown(34091) or IsSpellKnown(90265)  -- Riding skills
+        playerHasRiding = IsSpellKnown(33388) or IsSpellKnown(33391) or IsSpellKnown(34090) or IsSpellKnown(34091) or IsSpellKnown(90265)  
     end
 
     if playerHasRiding then
         return true
     end
 
-    -- without riding skill you can only ride heirloom chopper and sea or riding turtle
     if mountId == 678 or mountId == 679 or mountId == 125 or mountId ~= 312 then
         return true
     end

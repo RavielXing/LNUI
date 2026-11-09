@@ -5,12 +5,10 @@ local Currency = SI:GetModule("Currency")
 local Progress = SI:GetModule("Progress")
 local Warfront = SI:GetModule("Warfront")
 
--- Lua functions
 local pairs, ipairs, tonumber, tostring, wipe = pairs, ipairs, tonumber, tostring, wipe
 local unpack, date, tinsert, sort = unpack, date, tinsert, sort
 local _G = _G
 
--- WoW API / Variables
 local C_CurrencyInfo_GetCurrencyInfo = C_CurrencyInfo.GetCurrencyInfo
 local GetBindingKey = GetBindingKey
 local GetCurrentBindingSet = GetCurrentBindingSet
@@ -33,24 +31,23 @@ local LEVEL = LEVEL
 local RED_FONT_COLOR_CODE = RED_FONT_COLOR_CODE
 
 SI.diff_strings = {
-  D1 = DUNGEON_DIFFICULTY1, -- 5 man
-  D2 = DUNGEON_DIFFICULTY2, -- 5 man (Heroic)
-  D3 = DUNGEON_DIFFICULTY1 .. " (" .. GetDifficultyInfo(23) .. ")", -- 5 man (Mythic)
+  D1 = DUNGEON_DIFFICULTY1, 
+  D2 = DUNGEON_DIFFICULTY2, 
+  D3 = DUNGEON_DIFFICULTY1 .. " (" .. GetDifficultyInfo(23) .. ")", 
   R0 = EXPANSION_NAME0 .. " " .. LFG_TYPE_RAID,
-  R1 = RAID_DIFFICULTY1, -- "10 man"
-  R2 = RAID_DIFFICULTY2, -- "25 man"
-  R3 = RAID_DIFFICULTY3, -- "10 man (Heroic)"
-  R4 = RAID_DIFFICULTY4, -- "25 man (Heroic)"
-  R5 = GetDifficultyInfo(7), -- "Looking for Raid"
-  R6 = GetDifficultyInfo(14), -- "Normal raid"
-  R7 = GetDifficultyInfo(15), -- "Heroic raid"
-  R8 = GetDifficultyInfo(16), -- "Mythic raid"
+  R1 = RAID_DIFFICULTY1, 
+  R2 = RAID_DIFFICULTY2, 
+  R3 = RAID_DIFFICULTY3, 
+  R4 = RAID_DIFFICULTY4, 
+  R5 = GetDifficultyInfo(7), 
+  R6 = GetDifficultyInfo(14), 
+  R7 = GetDifficultyInfo(15), 
+  R8 = GetDifficultyInfo(16), 
 }
 
 local FONTEND = FONT_COLOR_CODE_CLOSE
 local GOLDFONT = NORMAL_FONT_COLOR_CODE
 
--- config global functions
 
 function Config:OnInitialize()
   Config:SetupOptions()
@@ -59,26 +56,25 @@ end
 BINDING_NAME_SAVEDINSTANCES = L["Show/Hide the SavedInstances tooltip"]
 BINDING_HEADER_SAVEDINSTANCES = "SavedInstances"
 
--- general helper functions
 
 function SI:idtext(instance, diff, info)
   if instance.WorldBoss then
     return L["World Boss"]
   elseif info.ID < 0 then
-    return "" -- ticket 144: could be RAID_FINDER or FLEX_RAID, but this is already shown in the instance name so it's redundant anyhow
+    return "" 
   elseif not instance.Raid then
     if diff == 23 then
       return SI.diff_strings["D3"]
     else
       return SI.diff_strings["D" .. diff]
     end
-  elseif instance.Expansion == 0 then -- classic Raid
+  elseif instance.Expansion == 0 then 
     return SI.diff_strings.R0
-  elseif instance.Raid and diff >= 3 and diff <= 7 then -- pre-WoD raids
+  elseif instance.Raid and diff >= 3 and diff <= 7 then 
     return SI.diff_strings["R" .. (diff - 2)]
-  elseif diff >= 14 and diff <= 16 then -- WoD raids
+  elseif diff >= 14 and diff <= 16 then 
     return SI.diff_strings["R" .. (diff - 8)]
-  elseif diff == 17 then -- Looking For Raid
+  elseif diff == 17 then 
     return SI.diff_strings.R5
   else
     return ""
@@ -159,7 +155,6 @@ local function IndicatorOptions()
   return args
 end
 
--- options table below
 function Config:BuildOptions()
   local valueslist =
     { ["always"] = GREEN_FONT_COLOR_CODE .. L["Always show"] .. FONTEND, ["saved"] = L["Show when saved"], ["never"] = RED_FONT_COLOR_CODE .. L["Never show"] .. FONTEND }
@@ -593,7 +588,7 @@ function Config:BuildOptions()
         type = "group",
         name = L["Indicators"],
         get = function(info)
-          if SI.db.Indicators[info[#info]] ~= nil then -- tri-state boolean logic
+          if SI.db.Indicators[info[#info]] ~= nil then 
             return SI.db.Indicators[info[#info]]
           else
             return SI.defaultDB.Indicators[info[#info]]
@@ -627,7 +622,6 @@ function Config:BuildOptions()
                     order = j,
                     name = inst,
                     type = "select",
-                    -- style = "radio",
                     values = valueslist,
                     get = function(info)
                       local val = SI.db.Instances[inst].Show
@@ -786,7 +780,6 @@ function Config:BuildOptions()
                   return err
                 end
               end
-              -- label line
               ret.newline1 = {
                 order = 0.40,
                 cmdHidden = true,
@@ -824,7 +817,6 @@ function Config:BuildOptions()
                   type = "group",
                   name = server,
                   guiInline = false,
-                  --childGroups = "tree",
                   args = (function()
                     local tret = {}
                     sort(stoons)
@@ -843,7 +835,7 @@ function Config:BuildOptions()
                           return t.Order * 1000 + ord * 10 + 0
                         end,
                         name = SI:ClassColorToon(toon),
-                        desc = tn, -- unfortunately does nothing in dialog
+                        desc = tn, 
                         descStyle = "tooltip",
                         type = "description",
                         width = "half",
@@ -869,13 +861,10 @@ function Config:BuildOptions()
                         type = "input",
                         width = "half",
                         desc = L["Sort Order"],
-                        --descStyle = "tooltip",
                         arg = t,
                         get = toonget("Order", 50),
                         set = toonset("Order", true),
                         validate = orderval,
-                        --pattern = "^%s*[0-9]?[0-9]?[0-9]%s*$",
-                        --usage = L["Order must be a number in [0 - 999]"],
                       }
                       tret[tn .. "_sp1"] = {
                         order = function(info)
@@ -918,7 +907,7 @@ function Config:BuildOptions()
       },
     },
   }
-  SI.Options = SI.Options or {} -- allow option table rebuild
+  SI.Options = SI.Options or {} 
   for k, v in pairs(opts) do
     SI.Options[k] = v
   end
@@ -948,15 +937,12 @@ function Config:BuildOptions()
   end
 end
 
--- global functions
 
 local configFrameName, configCharactersFrameName
 function Config:ReopenConfigDisplay(frame)
   if SettingsPanel:IsShown() then
     HideUIPanel(SettingsPanel)
     Settings_OpenToCategory(configFrameName)
-    -- Settings.OpenToCategory(frame)
-    -- Not possible due to lack of WoW feature
   end
 end
 
@@ -989,17 +975,16 @@ end
 local function ResetConfirmed()
   SI:Debug("Resetting characters")
   Tooltip:HideDetached()
-  -- clear saves
   for instance, i in pairs(SI.db.Instances) do
     for toon, t in pairs(SI.db.Toons) do
       i[toon] = nil
     end
   end
-  wipe(SI.db.Toons) -- clear toon db
-  SI.PlayedTime = nil -- reset played cache
-  SI:toonInit() -- rebuild SI.thisToon
+  wipe(SI.db.Toons) 
+  SI.PlayedTime = nil 
+  SI:toonInit() 
   SI:Refresh()
-  Config:BuildOptions() -- refresh config table
+  Config:BuildOptions() 
   Config:ReopenConfigDisplay(configCharactersFrameName)
 end
 
@@ -1010,12 +995,11 @@ local function DeleteCharacter(toon)
   end
   SI:Debug("Deleting character: " .. toon)
   Tooltip:HideDetached()
-  -- clear saves
   for instance, i in pairs(SI.db.Instances) do
     i[toon] = nil
   end
   SI.db.Toons[toon] = nil
-  Config:BuildOptions() -- refresh config table
+  Config:BuildOptions() 
   Config:ReopenConfigDisplay(configCharactersFrameName)
 end
 

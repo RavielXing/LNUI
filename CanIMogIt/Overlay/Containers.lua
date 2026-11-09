@@ -1,4 +1,3 @@
--- Overlay for player bags, bank, and guild banks.
 
 
 local containerFrameContainer = nil
@@ -8,18 +7,13 @@ local bankFramePanel = nil
 local useCombinedBags = false
 
 
-----------------------------
--- UpdateIcon functions   --
-----------------------------
 
 
 function DebugPrintFullName(frame)
-    -- If the frame has a parent, call DebugPrintFullName on the parent.
     local name = ""
     if frame:GetParent() then
         name = DebugPrintFullName(frame:GetParent())
     end
-    -- If the frame has a name or ID, print it.
     name = name .. "."
     if frame.GetName and frame:GetName() then
         name = name .. frame:GetName()
@@ -57,7 +51,6 @@ end
 
 
 function BankFrame_CIMIUpdateIcon(self)
-    -- Works for both Bank and Warbank frames.
     if not self then return end
     if not CIMI_CheckOverlayIconEnabled() then
         self.CIMIIconTexture:SetShown(false)
@@ -86,14 +79,8 @@ function GuildBankFrame_CIMIUpdateIcon(self)
 end
 
 
-------------------------
--- Function hooks     --
-------------------------
 
 
-----------------------------
--- Begin adding to frames --
-----------------------------
 
 local function GetNameOrID(frame)
     if frame.GetName and frame:GetName() then
@@ -151,16 +138,13 @@ end
 
 local function UpdateContainerFrames(event, elapsed)
     if useCombinedBags then
-        -- Combined bags frame
         if combinedBagsContainerFrame == nil then combinedBagsContainerFrame = _G["ContainerFrameCombinedBags"] end
         if combinedBagsContainerFrame:IsVisible() then UpdateCombinedBags() end
     else
-        -- Separate bags frame
         if containerFrameContainer == nil then containerFrameContainer = _G["ContainerFrameContainer"] end
         if containerFrameContainer:IsVisible() then UpdateBags() end
     end
 
-    -- Bank and Warbank frames (they are the same frames)
     if bankFramePanel == nil then bankFramePanel = _G["BankFrame"].BankPanel end
     if bankFramePanel:IsVisible() then UpdateBank() end
 end
@@ -169,7 +153,6 @@ hooksecurefunc("ToggleBag", UpdateContainerFrames)
 hooksecurefunc("OpenAllBags", UpdateContainerFrames)
 hooksecurefunc("CloseAllBags", UpdateContainerFrames)
 hooksecurefunc("ToggleAllBags", UpdateContainerFrames)
--- Works for both Bank and Warbank tabs.
 hooksecurefunc(_G["BankFrame"].BankPanel, "SelectTab", UpdateContainerFrames)
 
 
@@ -192,14 +175,12 @@ CanIMogIt.eventFrame:AddSmartEvent(OnContainerFramesEvent, containerFrameEvents)
 CanIMogIt:RegisterMessage("OptionUpdate", UpdateContainerFrames)
 
 
--- Register change of combined bags setting
 local function UseCombinedBagsChanged(event, value)
     useCombinedBags = value
 end
 EventRegistry:RegisterFrameEventAndCallback("USE_COMBINED_BAGS_CHANGED", UseCombinedBagsChanged)
 
 
--- Get initial combinedBags CVar value
 local function InitCombinedBagsValue(event, addonName)
     if event == "ADDON_LOADED" and addonName == "CanIMogIt" then
         local cvar = GetCVar("combinedBags")
@@ -209,7 +190,6 @@ end
 CanIMogIt.eventFrame:AddSmartEvent(InitCombinedBagsValue, {"ADDON_LOADED"})
 
 
--- Guild bank
 local function UpdateGuildBank()
     local guildBankFrame = _G["GuildBankFrame"]
     if guildBankFrame then

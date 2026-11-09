@@ -1,15 +1,10 @@
 local L = Auctionator.Locales.Apply
 
 local waitingForPricing = false
--- Auctionator.Config.Options.VENDOR_TOOLTIPS: true if should show vendor tips
--- Auctionator.Config.Options.SHIFT_STACK_TOOLTIPS: true to show stack price when [shift] is down
--- Auctionator.Config.Options.AUCTION_TOOLTIPS: true if should show auction tips
 function Auctionator.Tooltip.ShowTipWithPricing(tooltipFrame, itemLink, itemCount)
   if waitingForPricing or Auctionator.Database == nil then
     return
   end
-  -- Keep this commented out unless testing please.
-  -- Auctionator.Debug.Message("Auctionator.Tooltip.ShowTipWithPricing", itemLink, itemCount)
 
   waitingForPricing = true
   Auctionator.Utilities.DBKeyFromLink(itemLink, function(dbKeys)
@@ -124,9 +119,6 @@ function Auctionator.Tooltip.ShowTipWithPricingDBKey(tooltipFrame, dbKeys, itemL
   end
 end
 
--- Each itemEntry in itemEntries should contain
--- link
--- count
 local isMultiplePricesPending = false
 function Auctionator.Tooltip.ShowTipWithMultiplePricing(tooltipFrame, itemEntries)
   if isMultiplePricesPending or Auctionator.Database == nil then
@@ -171,7 +163,7 @@ end
 function Auctionator.Tooltip.AddVendorTip(tooltipFrame, vendorPrice, countString)
   if Auctionator.Config.Get(Auctionator.Config.Options.VENDOR_TOOLTIPS) and vendorPrice > 0 then
     if not Auctionator.Constants.IsRetail then
-      GameTooltip_ClearMoney(tooltipFrame) -- Remove default price
+      GameTooltip_ClearMoney(tooltipFrame)
     end
 
     tooltipFrame:AddDoubleLine(

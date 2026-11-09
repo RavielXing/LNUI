@@ -1,30 +1,7 @@
--- LibFlyPaper-2.0
--- Functionality for sticking frames to different points on the screen
---
--- Copyright 2020 Jason Greer
---
--- Permission is hereby granted, free of charge, to any person obtaining a copy
--- of this software and associated documentation files (the "Software"), to deal
--- in the Software without restriction, including without limitation the rights
--- to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
--- copies of the Software, and to permit persons to whom the Software is
--- furnished to do so, subject to the following conditions:
---
--- The above copyright notice and this permission notice shall be included in
--- all copies or substantial portions of the Software.
---
--- THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
--- IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
--- FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
--- AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
--- LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
--- OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
--- THE SOFTWARE.
 
 local FlyPaper = LibStub:NewLibrary('LibFlyPaper-2.0', 2)
 if not FlyPaper then return end
 
--- sorted in evaluation order
 local POINTS = {
 	'TOPLEFT',
 	'TOP',
@@ -37,7 +14,6 @@ local POINTS = {
 	'CENTER'
 }
 
--- translates anchor points into x/y coordinates (bottom left, relative to screen)
 local COORDS = {
 	BOTTOM = function(l, b, w, h) return l + w/2, b end,
 	BOTTOMLEFT = function(l, b, w, h) return l, b end,
@@ -50,7 +26,6 @@ local COORDS = {
 	TOPRIGHT = function(l, b, w, h) return l + w, b + h end,
 }
 
--- what points we'll anchor to on other frames
 local ANCHOR_POINTS = {
 	BOTTOM = { 'TOP' },
 	BOTTOMLEFT = { 'BOTTOMRIGHT', 'RIGHT', 'TOPLEFT', 'TOP' },
@@ -63,7 +38,6 @@ local ANCHOR_POINTS = {
 	TOPRIGHT = { 'TOPLEFT', 'LEFT', 'BOTTOMRIGHT', 'BOTTOM' },
 }
 
--- what points we'll anchor to on the frame's parent
 local PARENT_ANCHOR_POINTS = {
 	BOTTOM = { 'BOTTOM', 'CENTER' },
 	BOTTOMLEFT = { 'BOTTOMLEFT', 'BOTTOM', 'LEFT', 'CENTER' },
@@ -76,7 +50,6 @@ local PARENT_ANCHOR_POINTS = {
 	TOPRIGHT = { 'TOPRIGHT', 'TOP', 'RIGHT', 'CENTER' },
 }
 
--- old anchor ids
 local LEGACY_ANCHOR_IDS = {
 	BC = {'TOP', 'BOTTOM'},
 	BL = {'TOPLEFT', 'BOTTOMLEFT'},
@@ -92,8 +65,6 @@ local LEGACY_ANCHOR_IDS = {
 	TR = {'BOTTOMRIGHT', 'TOPRIGHT'},
 }
 
--- gets the scaled rect values for frame
--- basically here to work around classic maybe not having GetScaledRect
 local function GetScaledRect(frame, xOff, yOff)
 	xOff = tonumber(xOff) or 0
 	yOff = tonumber(yOff) or 0
@@ -117,7 +88,6 @@ local function GetRelativeRect(frame, relFrame, xOff, yOff)
 	return l / s, b / s, w / s, h /s
 end
 
--- two dimensional distance
 local function GetDistance(x1, y1, x2, y2)
 	return math.sqrt((x1 - x2) ^ 2 + (y1 - y2) ^ 2)
 end
@@ -126,8 +96,6 @@ local function GetNearestMultiple(value, factor)
 	return _G.Round(value / factor) * factor
 end
 
--- returns true if <frame> or one of the frames that <frame> is dependent on
--- is anchored to <otherFrame> and nil otherwise
 local function IsFrameDependentOnFrame(frame, otherFrame)
 	if frame == nil then
 		return false
@@ -150,8 +118,6 @@ local function IsFrameDependentOnFrame(frame, otherFrame)
 	end
 end
 
--- iterate through all anchor points
--- return the one with the shortest distance
 local function GetBestAnchorToPointForFrame(frame, point, relFrame, anchors, xOff, yOff)
 	if IsFrameDependentOnFrame(relFrame, frame) then
 		return
@@ -255,25 +221,12 @@ local function GetBestAnchorForFrames(frame, relFrames, anchors, xOff, yOff)
 	return bestPoint, bestRelFrame, bestRelPoint, bestX, bestY, bestDistance
 end
 
---------------------------------------------------------------------------------
--- Public API
---------------------------------------------------------------------------------
 
 if not FlyPaper._callbacks then
 	FlyPaper._callbacks = _G.LibStub("CallbackHandler-1.0"):New(FlyPaper)
 end
 
---------------------------------------------------------------------------------
--- best anchor - any registered frame
---------------------------------------------------------------------------------
 
--- iterates through all registered frames and returns the closest anchor point
--- parameters:
--- @frame: what frame to attempt to anchor (required)
--- @olerance: how far away another frame can be
--- @xOff: any additional horizontal spacing to apply
--- @yOff: any additional vertical spacing to apply
--- returns: point, relFrame, relPoint, x, y
 function FlyPaper.GetBestAnchor(frame, tolerance, xOff, yOff)
 	if not frame then
 		return
@@ -350,18 +303,7 @@ function FlyPaper.GetBestAnchorToPoint(frame, point, tolerance, xOff, yOff)
 	end
 end
 
---------------------------------------------------------------------------------
--- best anchor - any registered frame within <groupName>
---------------------------------------------------------------------------------
 
--- iterates through all registered frames and returns the closest anchor point
--- parameters:
--- @frame: what frame to attempt to anchor (required)
--- @groupName: what group of frames to check
--- @tolerance: how far away another frame can be
--- @xOff: any additional horizontal spacing to apply
--- @yOff: any additional vertical spacing to apply
--- returns: point, relFrame, relPoint, x, y
 function FlyPaper.GetBestAnchorForGroup(frame, groupName, tolerance, xOff, yOff)
 	if not frame then
 		return
@@ -413,9 +355,6 @@ function FlyPaper.GetBestAnchorToPointForGroup(frame, point, groupName, toleranc
 	end
 end
 
---------------------------------------------------------------------------------
--- best anchor - specific frame
---------------------------------------------------------------------------------
 
 function FlyPaper.GetBestAnchorForFrame(frame, relFrame, tolerance, xOff, yOff)
 	if not (frame and relFrame) then
@@ -447,9 +386,6 @@ function FlyPaper.GetBestAnchorToPointForFrame(frame, point, relFrame, tolerance
 	end
 end
 
---------------------------------------------------------------------------------
--- best anchor - within parent
---------------------------------------------------------------------------------
 
 function FlyPaper.GetBestAnchorForParent(frame, tolerance, xOff, yOff)
 	if not frame then
@@ -493,9 +429,6 @@ function FlyPaper.GetBestAnchorToPointForParent(frame, point, tolerance, xOff, y
 	end
 end
 
---------------------------------------------------------------------------------
--- best anchor - within parent grid
---------------------------------------------------------------------------------
 
 function FlyPaper.GetBestAnchorForParentGrid(frame, xScale, yScale, tolerance, xOff, yOff)
 	if not frame then
@@ -507,15 +440,12 @@ function FlyPaper.GetBestAnchorForParentGrid(frame, xScale, yScale, tolerance, x
 		return
 	end
 
-    -- get the grid size
     local bestDistance = math.huge
     local bestPoint, bestRelPoint, bestX, bestY
 
-    -- iterate through all frame points
 	for _, point in ipairs(POINTS) do
 		local relPoint, x, y, distance = FlyPaper.GetBestAnchorToPointForParentGrid(frame, point, xScale, yScale, tolerance, xOff, yOff)
 
-        -- keep it if its better
         if distance and distance < bestDistance then
             bestDistance = distance
 			bestPoint = point
@@ -531,8 +461,6 @@ function FlyPaper.GetBestAnchorForParentGrid(frame, xScale, yScale, tolerance, x
 end
 
 function FlyPaper.GetBestAnchorToPointForParentGrid(frame, point, xScale, yScale, tolerance, xOff, yOff)
-	--due to changes in Dominos_Config\overlay\ui.lua to
-	--function "DrawGrid", grid snapping must now be based off screen center.
 	if not frame then
 		return
 	end
@@ -548,14 +476,12 @@ function FlyPaper.GetBestAnchorToPointForParentGrid(frame, point, xScale, yScale
 	xOff = tonumber(xOff) or 0
 	yOff = tonumber(yOff) or 0
 
-	-- get the coordinates for the frame point
 	local fx, fy = COORDS[point](GetRelativeRect(frame, parent, xOff, yOff))
 	local cX, cY = parent:GetWidth()/2, parent:GetHeight()/2
 
-	local x = (GetNearestMultiple(fx - cX, xScale)) + cX --nearest vertex, based off screen center.
+	local x = (GetNearestMultiple(fx - cX, xScale)) + cX
 	local y = (GetNearestMultiple(fy - cY, yScale)) + cY
 
-	-- return it if its within the limit
 	local distance = GetDistance(fx, fy, x, y)
 	if distance <= tolerance then
 		local scale = frame:GetScale()
@@ -564,9 +490,6 @@ function FlyPaper.GetBestAnchorToPointForParentGrid(frame, point, xScale, yScale
 	end
 end
 
---------------------------------------------------------------------------------
--- frame registry
---------------------------------------------------------------------------------
 
 function FlyPaper.AddFrame(groupName, id, frame)
 	local registry = FlyPaper._registry
@@ -636,11 +559,7 @@ function FlyPaper.GetFrameInfo(frame)
 	end
 end
 
---------------------------------------------------------------------------------
--- Frame Utilities
---------------------------------------------------------------------------------
 
--- scales the frame, preserving its current position
 function FlyPaper.SetScale(frame, scale)
 	local oldScale = frame:GetScale() or 1
 	local newScale = tonumber(scale) or 1
@@ -665,7 +584,6 @@ function FlyPaper.SetScale(frame, scale)
 	return true
 end
 
--- returns true if the given frame is currently anchored to another frame
 function FlyPaper.IsAnchored(frame)
 	local parent = frame:GetParent() or nil
 

@@ -4,9 +4,6 @@ if not L then return end
 
 local Gold = ns.color.Gold
 
--------------------------------------------------------------------------------
--------------------------------- ANTORAN WASTES -------------------------------
--------------------------------------------------------------------------------
 
 L['commander_texlaz_note'] = 'No longer requires {quest:48831} world quest to be active. Take the green portal.'
 L['doomcaster_suprax_note'] = 'No longer requires three players. Simply step on a rune to summon {npc:127703}.'
@@ -26,9 +23,6 @@ L['legion_war_supplies_note'] = 'There are 9 unique {object:Legion War Supplies}
 L['options_icons_legion_war_supplies'] = 'Legion War Supplies'
 L['options_icons_legion_war_supplies_desc'] = 'Display possible locations for {object:Legion War Supplies} (daily chests).'
 
--------------------------------------------------------------------------------
------------------------------------- ARGUS ------------------------------------
--------------------------------------------------------------------------------
 
 L['drops_fel_spotted_egg'] = 'Drops {item:153190}'
 L['fel_spotted_egg_contains'] = '{item:153190} can contain'
@@ -38,9 +32,6 @@ L['lightforged_warframe_treasure_note'] = 'Activate {item:152098} at the {npc:12
 L['lights_judgement_treasure_note'] = 'Activate {item:151830} at the {npc:121365} aboard the {npc:126426}.\n\nUse {item:151830} to explode the rocks and find the treasure.'
 L['shroud_of_arcane_echoes_treasures_note'] = 'Activate {item:151912} at the {npc:121365} aboard the {npc:126426}.\n\nUse {item:151912} unlock the treasure.\n\n{note:"Will only open to one wielding the power that echoes that of the Augari."}'
 
--------------------------------------------------------------------------------
------------------------------------- AZSUNA -----------------------------------
--------------------------------------------------------------------------------
 
 L['arcavellus_note'] = 'Kill {npc:90242s} and {npc:90243s} until the rare appears.'
 L['beacher_note'] = 'Not available when the {wq:Helarjar Landing: Grey Shoals} world quest is active.'
@@ -84,9 +75,6 @@ L['higher_dimensional_learning_disclaimer'] = '{note:Teleporting to a book locat
 L['options_icons_higher_dimensional_learning'] = '{achievement:11175}'
 L['options_icons_higher_dimensional_learning_desc'] = 'Display book locations for {achievement:11175} achievement.'
 
--------------------------------------------------------------------------------
---------------------------------- BROKEN SHORE --------------------------------
--------------------------------------------------------------------------------
 
 L['bringing_home_the_beacon_note'] = 'While under {npc:127264}, you will be buffed with {spell:240640}.\n\nKill demons to loot various |cFFFFFD00Sentinax Beacons|r.'
 
@@ -110,11 +98,7 @@ When the {location:The Nether Disruptor} is up, {npc:120898} will sell {item:147
 The Portals will then spawn Elite Mobs that have a higher chance of dropping {item:%d}.
 ]]
 
--------------------------------------------------------------------------------
------------------------------------ DALARAN -----------------------------------
--------------------------------------------------------------------------------
 
--- Midnight tz per region: US=>PST, KR=>KST, EU=>CET, TW=>CST, CN=>CST
 local tz = ({'PST', 'KST', 'CET', 'CST', 'CST'})[GetCurrentRegion()] or UNKNOWN
 
 L['sheddles_chest'] = 'Sheddle\'s Chest'
@@ -126,9 +110,6 @@ L['amalia_note'] = 'You\'re all bark and no bite.'
 L['tiffany_nelson_note'] = 'Bring it on!'
 L['bohdi_sunwayver_note'] = 'Sun\'s out! Pets out!'
 
--------------------------------------------------------------------------------
------------------------------------ EREDATH -----------------------------------
--------------------------------------------------------------------------------
 
 L['kaara_the_pale_note'] = '{npc:126860} no longer drops {item:153190}'
 L['turek_the_lucid_note'] = 'In the {location:Oronaar Collapse}'
@@ -143,9 +124,6 @@ L['options_icons_ancient_eredar_cache_desc'] = 'Display possible locations for {
 L['options_icons_void_seeped_cache'] = 'Void-Seeped Cache'
 L['options_icons_void_seeped_cache_desc'] = 'Display possible locations for {object:Void-Seeped Caches} (daily chests).'
 
--------------------------------------------------------------------------------
---------------------------------- HIGHMOUNTAIN --------------------------------
--------------------------------------------------------------------------------
 
 L['odrogg_note'] = 'You think you can best my snails?'
 L['grixis_tinypop_note'] = 'This\'ll be easy!'
@@ -165,9 +143,6 @@ L['devouring_darkness_note'] = 'Extinguish all {npc:97543s} to summon {npc:10049
 L['totally_safe_treasure_chest'] = 'Totally Safe Treasure Chest'
 L['rocfeather_kite_note'] = 'Combine {item:131809}, {item:131926} and {item:131927} with {item:131810}, to get the {item:131811}.'
 
--------------------------------------------------------------------------------
------------------------------------ KROKUUN -----------------------------------
--------------------------------------------------------------------------------
 
 L['eredar_war_supplies'] = 'Eredar War Supplies'
 L['eredar_war_supplies_note'] = 'There are 7 unique {object:Eredar War Supplies} that can each appear at set locations.'
@@ -175,16 +150,13 @@ L['eredar_war_supplies_note'] = 'There are 7 unique {object:Eredar War Supplies}
 L['options_icons_eredar_war_supplies'] = 'Eredar War Supplies'
 L['options_icons_eredar_war_supplies_desc'] = 'Display possible locations for {object:Eredar War Supplies} (daily chests).'
 
--------------------------------------------------------------------------------
----------------------------------- STORMHEIM ----------------------------------
--------------------------------------------------------------------------------
 L['to_stormheim'] = 'Portal to Stormheim'
 L['to_helheim'] = 'Portal to Helheim'
 
 L['trapper_jarrun_note'] = 'Muster your defenses mortal.'
 L['robert_craig_note'] = 'Sic \'em!'
 L['stormtalon_note'] = 'Try not to One-Shot him or you won\'t be able to mount him.'
-L['going_up_note'] = 'Ascend to the top of {location:Nashal\'s Watch} in {location:Stormheim}.' -- wowhead.com/achievement=10627
+L['going_up_note'] = 'Ascend to the top of {location:Nashal\'s Watch} in {location:Stormheim}.' 
 L['nameless_king_note'] = 'Use the {object:Offering Shrine} to summon {npc:92763}.'
 L['captain_brvet_note'] = 'Use the {object:Horn of the Helmouth} to summon {npc:92685}.'
 L['mother_clacker_note'] = 'Speak to {npc:92343} and kill the {npc:92349s} to summon {npc:91780}.'
@@ -194,9 +166,6 @@ L['hook_and_sinker'] = '{npc:92590} & {npc:92591}'
 L['forsaken_deathsquad'] = 'Forsaken Deathsquad'
 L['worgen_stalkers'] = 'Worgen Stalkers'
 
--------------------------------------------------------------------------------
------------------------------------ SURAMAR -----------------------------------
--------------------------------------------------------------------------------
 
 L['varenne_note'] = 'I must get back to my cooking!'
 L['master_tamer_flummox_note'] = 'Flummox no need pets! Flummox eats them NOW!'
@@ -210,9 +179,6 @@ L['ancient_mana_chunk'] = 'Ancient Mana Chunk'
 L['dusty_coffer'] = 'Dusty Coffer'
 L['protected_treasure_chest'] = 'Protected Treasure Chest'
 
--------------------------------------------------------------------------------
----------------------------------- VAL'SHARA ----------------------------------
--------------------------------------------------------------------------------
 
 L['anthydas_note'] = 'Loot the treasure chest on the second floor of the building next to the sink.'
 L['elandris_note'] = 'Not available when the legion invasion world quest {wq:The Vale of Dread} is active.'
@@ -243,9 +209,6 @@ L['grumpy_note'] = 'Upstairs in the burning building.'
 L['xorvasc_note'] = 'I\'m your worst nightmare.'
 L['durian_strongfruit_note'] = 'If we must...'
 
--------------------------------------------------------------------------------
---------------------------------- ACROSS ZONES --------------------------------
--------------------------------------------------------------------------------
 
 L['in_house'] = 'Inside the house.'
 L['in_small_cottage'] = 'In a small cottage.'

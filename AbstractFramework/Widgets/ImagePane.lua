@@ -1,7 +1,5 @@
----@class AbstractFramework
 local AF = select(2, ...)
 
----@class AF_ImagePane:AF_BorderedFrame
 local AF_ImagePaneMixin = {}
 
 local function ImagePane_SequenceOnTick(timer)
@@ -66,11 +64,10 @@ local function ImagePane_Load(loader)
     if success and pane.mode == "flipbook" then
         rawW = AF.Round(rawW / pane.columns)
         rawH = AF.Round(rawH / pane.rows)
-        pane.animation.flipbook:SetFlipBookFrameWidth(rawW) -- SetFlipBookFrameWidth(0)
-        pane.animation.flipbook:SetFlipBookFrameHeight(rawH) -- SetFlipBookFrameHeight(0)
+        pane.animation.flipbook:SetFlipBookFrameWidth(rawW) 
+        pane.animation.flipbook:SetFlipBookFrameHeight(rawH) 
     end
 
-    -- resize
     local convertedW, convertedH = AF.ConvertPixelsForRegion(rawW, pane), AF.ConvertPixelsForRegion(rawH, pane)
     local padding = AF.ConvertPixelsForRegion(pane.padding, pane)
     local maxW, maxH = pane:GetSize()
@@ -85,30 +82,24 @@ local function ImagePane_Load(loader)
     maxH = maxH - padding * 2
 
     if success and pane.displayMode == "fit" then
-        -- fit: scale (up or down) to fill the constrained direction
         if pane.expandable == "horizontal" then
-            -- force height to fill, scale width accordingly
             local scale = maxH / convertedH
             convertedH = maxH
             convertedW = convertedW * scale
             ImagePane_ApplySize(pane, convertedW, convertedH, padding)
 
         elseif pane.expandable == "vertical" then
-            -- force width to fill, scale height accordingly
             local scale = maxW / convertedW
             convertedW = maxW
             convertedH = convertedH * scale
             ImagePane_ApplySize(pane, convertedW, convertedH, padding)
 
-        else -- "none"
-            -- scale to best-fit the available area (can scale up)
+        else 
             local scale = math.min(maxW / convertedW, maxH / convertedH)
             ImagePane_ApplySize(pane, convertedW * scale, convertedH * scale, padding)
         end
-    else -- "center"
-        -- center: keep native size unless it exceeds available area
+    else 
         if pane.expandable == "horizontal" then
-            -- fixed height, shrink height if necessary and scale width
             if convertedH > maxH then
                 local scale = maxH / convertedH
                 convertedH = maxH
@@ -117,7 +108,6 @@ local function ImagePane_Load(loader)
             ImagePane_ApplySize(pane, convertedW, convertedH, padding)
 
         elseif pane.expandable == "vertical" then
-            -- fixed width, shrink width if necessary and scale height
             if convertedW > maxW then
                 local scale = maxW / convertedW
                 convertedW = maxW
@@ -125,8 +115,7 @@ local function ImagePane_Load(loader)
             end
             ImagePane_ApplySize(pane, convertedW, convertedH, padding)
 
-        else -- "none"
-            -- fixed area, only shrink to fit
+        else 
             if convertedW > maxW or convertedH > maxH then
                 local scale = math.min(maxW / convertedW, maxH / convertedH)
                 ImagePane_ApplySize(pane, convertedW * scale, convertedH * scale, padding)
@@ -149,7 +138,6 @@ local function ImagePane_Load(loader)
     if not success then return end
 
     if pane.mode == "sequence" then
-        -- give a bit more time for preloading
         pane.timer = C_Timer.NewTimer(0.1, function()
             ImagePane_PlaySequence(pane)
         end)
@@ -158,7 +146,6 @@ local function ImagePane_Load(loader)
     end
 end
 
----@param path string
 function AF_ImagePaneMixin:LoadImage(path)
     assert(type(path) == "string", "path must be a string")
 
@@ -174,17 +161,10 @@ function AF_ImagePaneMixin:LoadImage(path)
     self.loader.owner = self
 end
 
----@param path string
----@param nameFormat string|nil e.g. "image_%02d.png", if nil, path is used directly with index formatting
----@param startIndex number
----@param endIndex number
----@param interval number seconds for each image
 function AF_ImagePaneMixin:LoadImageSequence(path, nameFormat, startIndex, endIndex, interval)
     assert(type(path) == "string", "path must be a string")
-    -- assert(type(nameFormat) == "string", "nameFormat must be a string")
     assert(type(startIndex) == "number", "startIndex must be a number")
     assert(type(endIndex) == "number", "endIndex must be a number")
-    -- assert(endIndex > startIndex, "endIndex must be greater than startIndex")
     assert(type(interval) == "number", "interval must be a number")
 
     if nameFormat then
@@ -194,7 +174,6 @@ function AF_ImagePaneMixin:LoadImageSequence(path, nameFormat, startIndex, endIn
         path = path .. nameFormat
     end
 
-    -- try preloading images
     for i = startIndex, endIndex do
         AF.PreloadTexture(path:format(i))
     end
@@ -215,11 +194,6 @@ function AF_ImagePaneMixin:LoadImageSequence(path, nameFormat, startIndex, endIn
     self.loader.owner = self
 end
 
----@param path string
----@param rows number
----@param columns number
----@param frames number
----@param duration number total seconds to play all frames once
 function AF_ImagePaneMixin:LoadFlipBook(path, rows, columns, frames, duration)
     assert(type(path) == "string", "path must be a string")
     assert(type(rows) == "number", "rows must be a number")
@@ -292,19 +266,16 @@ function AF_ImagePaneMixin:Clear()
     self.image:SetAlpha(0)
 end
 
----@param displayMode "center"|"fit"
 function AF_ImagePaneMixin:SetDisplayMode(displayMode)
     assert(displayMode == "center" or displayMode == "fit", "displayMode must be 'center' or 'fit'")
     self.displayMode = displayMode
 end
 
----@param expandable "horizontal"|"vertical"|"none"
 function AF_ImagePaneMixin:SetExpandable(expandable)
     assert(expandable == "horizontal" or expandable == "vertical" or expandable == "none", "expandable must be 'horizontal', 'vertical', or 'none'")
     self.expandable = expandable
 end
 
----@param callback fun(paneWidth: number, paneHeight: number, rawImageWidth: number, rawImageHeight: number)|nil
 function AF_ImagePaneMixin:SetLoadedCallback(callback)
     self.loadedCallback = callback
 end
@@ -315,11 +286,9 @@ local function ImagePane_OnMouseUp(self, button, upInside)
 
     local currentTime = GetTime()
     if self._lastMouseUpTime and currentTime - self._lastMouseUpTime > 0.4 then
-        -- print("click interval too long, resetting")
         self._lastMouseUpTime = nil
     end
     if not self._lastMouseUpTime then
-        -- print("first click, waiting for second click")
         self._lastMouseUpTime = GetTime()
         return
     end
@@ -332,7 +301,6 @@ local function ImagePane_OnMouseUp(self, button, upInside)
         AF.ImageViewer_LoadFlipBook(self.path, self.rows, self.columns, self.frames, self.duration)
     end
 
-    -- print("double click detected, opening image viewer")
     self._lastMouseUpTime = nil
 end
 
@@ -347,11 +315,6 @@ function AF_ImagePaneMixin:EnableImageViewer(enabled)
     end
 end
 
----@param parent Frame
----@param padding number|nil default is 0
----@param displayMode "center"|"fit" default is "center"
----@param expandable "horizontal"|"vertical"|"none" default is "none"
----@return AF_ImagePane
 function AF.CreateImagePane(parent, padding, displayMode, expandable)
     local pane = AF.CreateBorderedFrame(parent)
     Mixin(pane, AF_ImagePaneMixin)

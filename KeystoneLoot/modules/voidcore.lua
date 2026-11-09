@@ -8,21 +8,21 @@ local DB = KeystoneLoot.DB;
 local Query = KeystoneLoot.Query;
 local Character = KeystoneLoot.Character;
 
-local itemChest; -- Cache
+local itemChest; 
 
 local OTHER_SLOT = 14;
 
 local MIRROR_ITEMS = {
-    [249806] = 260235 -- Strahlende Feder - Umbralfeder
+    [249806] = 260235 
 };
 
 local EXCLUDED_ITEMS = {
-    [151299] = true, -- Not in the bonus roll chest - Blizzard bug?
-    [260235] = true, -- Umbralfeder
-    [258045] = true, -- Dämmerklinges Gleven
-    [281227] = true, -- Rush'kah des Seelenwinders
-    [275937] = true, -- Antlitz des Hexlords
-    [275938] = true, -- Blick des Hexfürsten
+    [151299] = true, 
+    [260235] = true, 
+    [258045] = true, 
+    [281227] = true, 
+    [275937] = true, 
+    [275938] = true, 
 };
 
 local function MatchesSpec(item, classId, specId)
@@ -163,7 +163,6 @@ function Voidcore:OnBonusRoll(itemId)
         return;
     end
 
-    -- If this completed the source's pool, Blizzard resets it -> clear that source
     local candidates = self:GetSourceItems(chestItemId, Character:GetLootSpecId());
 
     for _, candidateId in ipairs(candidates) do

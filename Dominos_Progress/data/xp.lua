@@ -28,5 +28,4 @@ function Experience:IsActive()
 	return not IsXPUserDisabled()
 end
 
--- register this as a possible progress bar mode
 Addon.dataProviders["xp"] = Experience

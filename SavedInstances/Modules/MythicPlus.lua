@@ -1,10 +1,8 @@
 local SI, L = unpack((select(2, ...)))
 local Module = SI:NewModule("MythicPlus", "AceEvent-3.0", "AceBucket-3.0")
 
--- Lua functions
 local ipairs, sort, strsplit, tonumber, wipe = ipairs, sort, strsplit, tonumber, wipe
 
--- WoW API / Variables
 local C_ChallengeMode_GetMapUIInfo = C_ChallengeMode.GetMapUIInfo
 local C_ChatInfo_SendChatMessage = C_ChatInfo.SendChatMessage
 local C_Container_GetContainerItemID = C_Container.GetContainerItemID
@@ -26,25 +24,15 @@ local Enum_WeeklyRewardChestThresholdType_Activities = Enum.WeeklyRewardChestThr
 local WEEKLY_REWARDS_HEROIC, WEEKLY_REWARDS_MYTHIC = WEEKLY_REWARDS_HEROIC, WEEKLY_REWARDS_MYTHIC
 local WeeklyRewardsUtil_MythicLevel = WeeklyRewardsUtil.MythicLevel
 
--- Step 1. https://wago.tools/db2/WeeklyRewardChestActivityTier
---         Find latest ActivityTierIDs with field 1 and 2 has value of 0, 2 and 1, 23, which are for heroic and mythic dungeons respectively.
---         For Midnight Season 1, these are 101 and 102.
--- Step 2. https://wago.tools/db2/MythicPlusSeasonRewardLevels
---         Find the records with ActivityTierID from step 1. These records should have same MythicPlusSeasonID matched with each other.
---         For Midnight Season 1, the MythicPlusSeasonID is 117.
--- Note: Sometimes there are placeholder records with bigger IDs. Cross check should be done to make sure the correct records are used.
 local ItemLevelsBySeason = {
-  -- TWW Season 3
   [108] = {
     ["HEROIC"] = 118,
     ["MYTHIC"] = 131,
   },
-  -- MID Season 1
   [117] = {
     ["HEROIC"] = 243,
     ["MYTHIC"] = 256,
   },
-  -- MID Season 2
   [120] = {
     ["HEROIC"] = 289,
     ["MYTHIC"] = 302,
@@ -52,99 +40,89 @@ local ItemLevelsBySeason = {
 }
 
 local KeystoneAbbrev = {
-  -- Wrath of the Lich King
-  [556] = L["POS"], -- Pit of Saron
+  [556] = L["POS"], 
 
-  -- Cataclysm
-  [438] = L["VP"], -- The Vortex Pinnacle
-  [456] = L["TOTT"], -- Throne of the Tides
-  [507] = L["GB"], -- Grim Batol
+  [438] = L["VP"], 
+  [456] = L["TOTT"], 
+  [507] = L["GB"], 
 
-  -- Mists of Pandaria
-  [2] = L["TJS"], -- Temple of the Jade Serpent
+  [2] = L["TJS"], 
 
-  -- Warlords of Draenor
-  [161] = L["SR"], -- Skyreach
-  [165] = L["SBG"], -- Shadowmoon Burial Grounds
-  [166] = L["GD"], -- Grimrail Depot
-  [168] = L["EB"], -- Everbloom
-  [169] = L["ID"], -- Iron Docks
+  [161] = L["SR"], 
+  [165] = L["SBG"], 
+  [166] = L["GD"], 
+  [168] = L["EB"], 
+  [169] = L["ID"], 
 
-  -- Legion
-  [197] = L["EOA"], -- Eye of Azshara
-  [198] = L["DHT"], -- Darkheart Thicket
-  [199] = L["BRH"], -- Black Rook Hold
-  [200] = L["HOV"], -- Halls of Valor
-  [206] = L["NL"], -- Neltharion's Lair
-  [207] = L["VOTW"], -- Vault of the Wardens
-  [208] = L["MOS"], -- Maw of Souls
-  [209] = L["ARC"], -- The Arcway
-  [210] = L["COS"], -- Court of Stars
-  [227] = L["LOWR"], -- Return to Karazhan: Lower
-  [233] = L["COEN"], -- Cathedral of Eternal Night
-  [234] = L["UPPR"], -- Return to Karazhan: Upper
-  [239] = L["SEAT"], -- Seat of the Triumvirate
+  [197] = L["EOA"], 
+  [198] = L["DHT"], 
+  [199] = L["BRH"], 
+  [200] = L["HOV"], 
+  [206] = L["NL"], 
+  [207] = L["VOTW"], 
+  [208] = L["MOS"], 
+  [209] = L["ARC"], 
+  [210] = L["COS"], 
+  [227] = L["LOWR"], 
+  [233] = L["COEN"], 
+  [234] = L["UPPR"], 
+  [239] = L["SEAT"], 
 
-  -- Battle for Azeroth
-  [244] = L["AD"], -- Atal'Dazar
-  [245] = L["FH"], -- Freehold
-  [246] = L["TD"], -- Tol Dagor
-  [247] = L["ML"], -- The MOTHERLODE!!
-  [248] = L["WM"], -- Waycrest Manor
-  [249] = L["KR"], -- Kings' Rest
-  [250] = L["TOS"], -- Temple of Sethraliss
-  [251] = L["UNDR"], -- The Underrot
-  [252] = L["SOTS"], -- Shrine of the Storm
-  [353] = L["SIEGE"], -- Siege of Boralus
-  [369] = L["YARD"], -- Operation: Mechagon - Junkyard
-  [370] = L["WORK"], -- Operation: Mechagon - Workshop
+  [244] = L["AD"], 
+  [245] = L["FH"], 
+  [246] = L["TD"], 
+  [247] = L["ML"], 
+  [248] = L["WM"], 
+  [249] = L["KR"], 
+  [250] = L["TOS"], 
+  [251] = L["UNDR"], 
+  [252] = L["SOTS"], 
+  [353] = L["SIEGE"], 
+  [369] = L["YARD"], 
+  [370] = L["WORK"], 
 
-  -- Shadowlands
-  [375] = L["MISTS"], -- Mists of Tirna Scithe
-  [376] = L["NW"], -- The Necrotic Wake
-  [377] = L["DOS"], -- De Other Side
-  [378] = L["HOA"], -- Halls of Atonement
-  [379] = L["PF"], -- Plaguefall
-  [380] = L["SD"], -- Sanguine Depths
-  [381] = L["SOA"], -- Spires of Ascension
-  [382] = L["TOP"], -- Theater of Pain
-  [391] = L["STRT"], -- Tazavesh: Streets of Wonder
-  [392] = L["GMBT"], -- Tazavesh: So'leah's Gambit
+  [375] = L["MISTS"], 
+  [376] = L["NW"], 
+  [377] = L["DOS"], 
+  [378] = L["HOA"], 
+  [379] = L["PF"], 
+  [380] = L["SD"], 
+  [381] = L["SOA"], 
+  [382] = L["TOP"], 
+  [391] = L["STRT"], 
+  [392] = L["GMBT"], 
 
-  -- Dragonflight
-  [399] = L["RLP"], -- Ruby Life Pools
-  [400] = L["TNO"], -- The Nokhud Offensive
-  [401] = L["TAV"], -- The Azure Vault
-  [402] = L["AA"], -- Algeth'ar Academy
-  [403] = L["ULD"], -- Uldaman: Legacy of Tyr
-  [404] = L["NELT"], -- Neltharus
-  [405] = L["BH"], -- Brackenhide Hollow
-  [406] = L["HOI"], -- Halls of Infusion
-  [463] = L["FALL"], -- Dawn of the Infinite: Galakrond's Fall
-  [464] = L["RISE"], -- Dawn of the Infinite: Murozond's Rise
+  [399] = L["RLP"], 
+  [400] = L["TNO"], 
+  [401] = L["TAV"], 
+  [402] = L["AA"], 
+  [403] = L["ULD"], 
+  [404] = L["NELT"], 
+  [405] = L["BH"], 
+  [406] = L["HOI"], 
+  [463] = L["FALL"], 
+  [464] = L["RISE"], 
 
-  -- The War Within
-  [499] = L["PSF"], -- Priory of the Sacred Flame
-  [500] = L["ROOK"], -- The Rookery
-  [501] = L["SV"], -- The Stonevault
-  [502] = L["COT"], -- City of Threads
-  [503] = L["ARAK"], -- Ara-Kara, City of Echoes
-  [504] = L["DFC"], -- Darkflame Cleft
-  [505] = L["DAWN"], -- The Dawnbreaker
-  [506] = L["BREW"], -- Cinderbrew Meadery
-  [525] = L["FLOOD"], -- Operation: Floodgate
-  [542] = L["EDA"], -- Eco-Dome Al'dani
+  [499] = L["PSF"], 
+  [500] = L["ROOK"], 
+  [501] = L["SV"], 
+  [502] = L["COT"], 
+  [503] = L["ARAK"], 
+  [504] = L["DFC"], 
+  [505] = L["DAWN"], 
+  [506] = L["BREW"], 
+  [525] = L["FLOOD"], 
+  [542] = L["EDA"], 
 
-    -- Midnight
-  [557] = L["WS"], -- Windrunner Spire
-  [558] = L["MT"], -- Magisters' Terrace
-  [559] = L["NPX"], -- Nexus-Point Xenas
-  [560] = L["MC"], -- Maisara Caverns
-  [584] = L["BV"], -- The Blinding Vale
-  [585] = L["VSA"], -- Voidscar Arena
-  [586] = L["DON"], -- Den of Nalorakk
-  [587] = L["MR"], -- Murder Row
-  [588] = L["AOF"], -- Altar of Fangs
+  [557] = L["WS"], 
+  [558] = L["MT"], 
+  [559] = L["NPX"], 
+  [560] = L["MC"], 
+  [584] = L["BV"], 
+  [585] = L["VSA"], 
+  [586] = L["DON"], 
+  [587] = L["MR"], 
+  [588] = L["AOF"], 
 }
 SI.KeystoneAbbrev = KeystoneAbbrev
 
@@ -182,9 +160,9 @@ function Module:RefreshMythicKeyInfo()
   for bagID = 0, 4 do
     for invID = 1, C_Container_GetContainerNumSlots(bagID) do
       local itemID = C_Container_GetContainerItemID(bagID, invID)
-      if itemID and (itemID == 180653 or itemID == 186159) then -- Dragonflight or Beta
+      if itemID and (itemID == 180653 or itemID == 186159) then 
         self:ProcessKey(C_Container_GetContainerItemLink(bagID, invID), t.MythicKey)
-      elseif itemID and itemID == 187786 then -- Timewalking
+      elseif itemID and itemID == 187786 then 
         self:ProcessKey(C_Container_GetContainerItemLink(bagID, invID), t.TimewornMythicKey)
       end
     end
@@ -223,13 +201,11 @@ do
       end
     end
 
-    -- done nothing
     if lastCompletedIndex == 0 then
       return
     end
     t.MythicKeyBest.lastCompletedIndex = lastCompletedIndex
 
-    -- add Mythic+ runs
     local runHistory = C_MythicPlus_GetRunHistory(false, true)
     sort(runHistory, runCompare)
     for i = 1, #runHistory do
@@ -237,7 +213,6 @@ do
       runHistory[i].rewardLevel = C_MythicPlus_GetRewardLevelFromKeystoneLevel(runHistory[i].level)
     end
 
-    -- add Mythic 0 and Heroic runs
     local numHeroic, numMythic = C_WeeklyRewards_GetNumCompletedDungeonRuns()
     local _, _, rewardSeasonID = C_MythicPlus_GetCurrentSeasonValues()
     for i = 1, numMythic do

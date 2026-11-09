@@ -1,18 +1,13 @@
--- create addon
 local MOD_NAME = ...;
 local PARENT_MOD_NAME = "TipTac";
-local f = CreateFrame("Frame",MOD_NAME,UIParent,BackdropTemplateMixin and "BackdropTemplate");	-- 9.0.1: Using BackdropTemplate
+local f = CreateFrame("Frame",MOD_NAME,UIParent,BackdropTemplateMixin and "BackdropTemplate");	
 
--- get libs
 local LibFroznFunctions = LibStub:GetLibrary("LibFroznFunctions-1.0");
 
--- set config
 local configDb, cfg = LibFroznFunctions:CreateDbWithLibAceDB("TipTac_Config");
 
--- constants
 local TT_OPTIONS_CATEGORY_LIST_WIDTH = 117;
 
--- DropDown Lists
 local DROPDOWN_FONTFLAGS = {
 	["|cffffa0a0无"] = "",
 	["轮廓"] = "OUTLINE",
@@ -64,24 +59,17 @@ local DROPDOWN_BARTEXTFORMAT = {
 	["缺失数值"] = "deficit",
 };
 
--- colors
 local TTO_COLOR = {
 	text = {
-		default = HIGHLIGHT_FONT_COLOR, -- white
+		default = HIGHLIGHT_FONT_COLOR, 
 		currentProfile = LIGHTYELLOW_FONT_COLOR
 	}
 };
 
--- Options -- The "y" value of a category subtable, will further increase the vertical offset position of the item
---
--- hint for layouting options:
--- to set pixel perfect scale for options to adjust option elements:
--- /run local psw, psh = GetPhysicalScreenSize(); local uf = 768 / psh; local uis = UIParent:GetEffectiveScale(); local ttos = uf / uis; _G["TipTacOptions"]:SetScale(ttos);
 local activePage = 1;
 local options = {};
 local option;
 
--- General
 local ttOptionsGeneral = {
 	{ type = "Check", var = "showMinimapIcon", label = "启用小地图图示", tip = "Will show a minimap icon for " .. PARENT_MOD_NAME },
 	{ type = "Slider", var = "gttScale", label = "提示缩放大小", min = 0.2, max = 4, step = 0.05, y = 10 },
@@ -148,7 +136,6 @@ if (LibFroznFunctions.hasWoWFlavor.rightClickForFrameSettingsTextInPlayerUnitTip
 	tinsert(ttOptionsGeneral, { type = "Check", var = "hideRightClickForFrameSettingsText", label = "在单位提示上隐藏右键点击框架设定文字", tip = "Strips the right click for frame settings text from the unit tooltip", enabled = function(factory) return factory:GetConfigValue("showUnitTip") end });
 end
 
--- Colors
 local ttOptionsColors = {
 	{ type = "Check", var = "enableColorName", label = "启用名字着色", tip = "Turns on or off coloring names", enabled = function(factory) return factory:GetConfigValue("showUnitTip") end },
 	{ type = "Color", var = "colorName", label = "名字顏色", tip = "启动上方选项后在此自定义名称顏色。|cffff0b0b\n注意:该选项仅在你未启用下方两个顏色选项时生效。", enabled = function(factory) return factory:GetConfigValue("showUnitTip") and factory:GetConfigValue("enableColorName") end },
@@ -190,7 +177,6 @@ for i = 1, numClasses do
 	end
 end
 
--- Auras
 local ttOptionsAuras = {
     { type = "Header", label = "提示上显示增益/减益", enabled = function(factory) return factory:GetConfigValue("enableAuras") end },
 	
@@ -220,7 +206,6 @@ tinsert(ttOptionsAuras, { type = "Slider", var = "auraMaxRows", label = "最大�
 tinsert(ttOptionsAuras, { type = "Check", var = "aurasAtBottom", label = "将光环图示放在底部而不是顶部", tip = "Puts the aura icons at the bottom of the tip instead of the default top", enabled = function(factory) return factory:GetConfigValue("enableAuras") and (factory:GetConfigValue("showBuffs") or factory:GetConfigValue("showDebuffs")) end, y = 10 });
 tinsert(ttOptionsAuras, { type = "Slider", var = "auraOffset", label = "光环位置偏移", min = 0, max = 200, step = 0.5, enabled = function(factory) return factory:GetConfigValue("enableAuras") and (factory:GetConfigValue("showBuffs") or factory:GetConfigValue("showDebuffs")) end });
 
--- Anchors
 local ttOptionsAnchors = {
 	{ type = "DropDown", var = "anchorWorldUnitType", label = "世界单位类型", list = DROPDOWN_ANCHORTYPE, enabled = function(factory) return factory:GetConfigValue("enableAnchor") end },
 	{ type = "DropDown", var = "anchorWorldUnitPoint", label = "世界单位位置", list = DROPDOWN_ANCHORPOS, enabled = function(factory) return factory:GetConfigValue("enableAnchor") end },
@@ -368,7 +353,6 @@ tinsert(ttOptionsAnchors, { type = "Header", label = "滑鼠设定", enabled = f
 tinsert(ttOptionsAnchors, { type = "Slider", var = "mouseOffsetX", label = "Mouse Anchor X Offset", min = -200, max = 200, step = 1, enabled = function(factory) return factory:GetConfigValue("enableAnchor") end });
 tinsert(ttOptionsAnchors, { type = "Slider", var = "mouseOffsetY", label = "Mouse Anchor Y Offset", min = -200, max = 200, step = 1, enabled = function(factory) return factory:GetConfigValue("enableAnchor") end });
 
--- Icons
 local ttOptionsIcons = {
 	{ type = "Header", label = "单位提示图示", enabled = function(factory) return factory:GetConfigValue("enableIcons") end },
 };
@@ -391,7 +375,6 @@ tinsert(ttOptionsIcons, { type = "DropDown", var = "iconAnchorGrowDirection", la
 tinsert(ttOptionsIcons, { type = "Slider", var = "iconOffsetX", label = "图示水平偏移", min = -200, max = 200, step = 0.5, enabled = function(factory) return factory:GetConfigValue("enableIcons") and (factory:GetConfigValue("iconRaid") or factory:GetConfigValue("iconFaction") or factory:GetConfigValue("iconCombat") or factory:GetConfigValue("iconClass")) end });
 tinsert(ttOptionsIcons, { type = "Slider", var = "iconOffsetY", label = "图示垂直偏移", min = -200, max = 200, step = 0.5, enabled = function(factory) return factory:GetConfigValue("enableIcons") and (factory:GetConfigValue("iconRaid") or factory:GetConfigValue("iconFaction") or factory:GetConfigValue("iconCombat") or factory:GetConfigValue("iconClass")) end });
 
--- Hiding
 local ttOptionsHiding = {};
 priority = 0;
 
@@ -507,21 +490,17 @@ end
 tinsert(ttOptionsHiding, { type = "Header", label = "其他" });
 
 tinsert(ttOptionsHiding, { type = "DropDown", var = "showHiddenModifierKey", label = "当按下\n快捷按键时\n仍然显示隐藏的提示", list = { ["Shift"] = "shift", ["Ctrl"] = "ctrl", ["Alt"] = "alt", ["|cffffa0a0None"] = "无" } });
-tinsert(ttOptionsHiding, { type = "TextOnly", label = "", y = -12 }); -- spacer for multi-line label above
+tinsert(ttOptionsHiding, { type = "TextOnly", label = "", y = -12 }); 
 
--- build options
 local options = {
-	-- General
 	{
 		category = "通用",
 		options = ttOptionsGeneral
 	},
-	-- Colors
 	{
 		category = "颜色",
 		options = ttOptionsColors
 	},
-	-- Reactions
 	{
 		category = "互动",
 		options = {
@@ -545,7 +524,6 @@ local options = {
 			{ type = "Color", var = "colorReactText" .. LFF_UNIT_REACTION_INDEX.dead, label = "死亡颜色", enabled = function(factory) return factory:GetConfigValue("showUnitTip") end },
 		}
 	},
-	-- BG Color
 	{
 		category = "背景顏色",
 		options = {
@@ -564,7 +542,6 @@ local options = {
 			{ type = "Color", var = "colorReactBack" .. LFF_UNIT_REACTION_INDEX.dead, label = "死亡颜色", enabled = function(factory) return factory:GetConfigValue("enableBackdrop") and factory:GetConfigValue("reactColoredBackdrop") end },
 		}
 	},
-	-- Backdrop
 	{
 		category = "背景",
 		enabled = { type = "Check", var = "enableBackdrop", tip = "启用背景修改\n注意: 重载UI (/reload) 是必须的以让设定套用效果" },
@@ -584,7 +561,6 @@ local options = {
 			{ type = "Slider", var = "gradientHeight", label = "渐变高度", min = 0, max = 64, step = 0.5, enabled = function(factory) return factory:GetConfigValue("enableBackdrop") and factory:GetConfigValue("gradientTip") end },
 		}
 	},
-	-- Font
 	{
 		category = "字型",
 		enabled = { type = "Check", var = "modifyFonts", tip = "为让 " .. PARENT_MOD_NAME .. " 更改游戏提示字体模板，从而更改用户界面中的所有工具提示，您必须启用此选项。\n注意: 如果您有插件，例如clearfont，则可能与此选项相抵触。" },
@@ -597,7 +573,6 @@ local options = {
 			{ type = "Slider", var = "fontSizeDeltaSmall", label = "内文字型大小差异", min = -10, max = 10, step = 1, enabled = function(factory) return factory:GetConfigValue("modifyFonts") end },
 		}
 	},
-	-- Classify
 	{
 		category = "单位分类",
 		options = {
@@ -610,7 +585,6 @@ local options = {
 			{ type = "Text", var = "classification_rareelite", label = "稀有精英" },
 		}
 	},
-	-- Fading
 	{
 		category = "渐隐",
 		options = {
@@ -626,7 +600,6 @@ local options = {
 			{ type = "Check", var = "hideWorldTips", label = "立即隐藏世界框架提示", tip = "This option will make most tips which appear from objects in the world disappear instantly when you take the mouse off the object. Examples such as mailboxes, herbs or chests.\nNOTE: Does not work for all world objects." },
 		}
 	},
-	-- Bars
 	{
 		category = "条列",
 		enabled = { type = "Check", var = "enableBars", tip = "启用单位提示的条列" },
@@ -676,37 +649,31 @@ local options = {
 			{ type = "Slider", var = "barTipMinimumWidth", label = "提示最小宽度", min = 10, max = 500, step = 5, enabled = function(factory) return factory:GetConfigValue("enableBars") and (factory:GetConfigValue("healthBar") or factory:GetConfigValue("manaBar") or factory:GetConfigValue("powerBar") or factory:GetConfigValue("castBar")) and factory:GetConfigValue("barEnableTipMinimumWidth") end },
 		}
 	},
-	-- Auras
 	{
 		category = "光环",
 		enabled = { type = "Check", var = "enableAuras", tip = "启用单位的光环提示" },
 		options = ttOptionsAuras
 	},
-	-- Icons
 	{
 		category = "图示",
 		enabled = { type = "Check", var = "enableIcons", tip = "切换所有提示旁的额外图示" },
 		options = ttOptionsIcons
 	},
-	-- Anchors
 	{
 		category = "定位",
 		enabled = { type = "Check", var = "enableAnchor", tip = "切换所有定位的修改" },
 		options = ttOptionsAnchors
 	},
-	-- Hiding
 	{
 		category = "隐藏提示",
 		options = ttOptionsHiding
 	},
-	-- Hyperlink
 	{
 		category = "超链接",
 		enabled = { type = "Check", var = "enableChatHoverTips", label = "启用 (公会 & 社群) 聊天框悬停超链接", tip = "When hovering the mouse over a link in the (Guild & Community) Chatframe, show the tooltip without having to click on it" }
 	},
 };
 
--- TipTacTalents Support
 local TipTacTalents = _G[PARENT_MOD_NAME .. "Talents"];
 
 if (TipTacTalents) then
@@ -732,9 +699,9 @@ if (TipTacTalents) then
 	
 	if (LibFroznFunctions.hasWoWFlavor.numTalentTrees > 0) then
 		if (LibFroznFunctions.hasWoWFlavor.numTalentTrees == 2) then
-			tinsert(tttOptions, { type = "DropDown", var = "t_talentFormat", label = "天赋文字格式", list = { ["Elemental (31/30)"] = 1, ["Elemental"] = 2, ["31/30"] = 3,}, enabled = function(factory) return factory:GetConfigValue("t_enable") and factory:GetConfigValue("t_showTalents") and factory:GetConfigValue("t_showTalentText") end }); -- not supported with MoP changes
+			tinsert(tttOptions, { type = "DropDown", var = "t_talentFormat", label = "天赋文字格式", list = { ["Elemental (31/30)"] = 1, ["Elemental"] = 2, ["31/30"] = 3,}, enabled = function(factory) return factory:GetConfigValue("t_enable") and factory:GetConfigValue("t_showTalents") and factory:GetConfigValue("t_showTalentText") end }); 
 		else
-			tinsert(tttOptions, { type = "DropDown", var = "t_talentFormat", label = "天赋文字格式", list = { ["Elemental (57/14/0)"] = 1, ["Elemental"] = 2, ["57/14/0"] = 3,}, enabled = function(factory) return factory:GetConfigValue("t_enable") and factory:GetConfigValue("t_showTalents") and factory:GetConfigValue("t_showTalentText") end }); -- not supported with MoP changes
+			tinsert(tttOptions, { type = "DropDown", var = "t_talentFormat", label = "天赋文字格式", list = { ["Elemental (57/14/0)"] = 1, ["Elemental"] = 2, ["57/14/0"] = 3,}, enabled = function(factory) return factory:GetConfigValue("t_enable") and factory:GetConfigValue("t_showTalents") and factory:GetConfigValue("t_showTalentText") end }); 
 		end
 	end
 	
@@ -759,7 +726,6 @@ if (TipTacTalents) then
 	});
 end
 
--- TipTacItemRef Support -- Az: this category page is full -- Frozn45: added scroll frame to config options. the scroll bar appears automatically, if content doesn't fit completely on the page.
 local TipTacItemRef = _G[PARENT_MOD_NAME .. "ItemRef"];
 
 if (TipTacItemRef) then
@@ -882,7 +848,6 @@ if (TipTacItemRef) then
 	});
 end
 
--- Layouts
 tinsert(options, {
 	category = "布局",
 	btnResetDisabled = true,
@@ -898,8 +863,6 @@ tinsert(options, {
 		{ type = "DropDown", label = "复制设定从\n其他设定档", init = TipTacLayouts.CopyProfile_Init, enabled = function(factory) return #LibFroznFunctions:GetProfilesFromDbFromLibAceDB(configDb, true) >= 1 end },
 		
 		{ type = "DropDown", label = "载入预定义\n布局范本", init = TipTacLayouts.LoadLayout_Init },
---		{ type = "Text", label = "Save Layout", func = nil },
---		{ type = "DropDown", label = "Delete Layout", init = TipTacLayouts.DeleteLayout_Init },
 		
 		{ type = "Button", label = "导出设定", width = 140, click = TipTacLayouts.ExportSettings_SelectValue, y = 10 },
 		{ type = "Button", label = "导入设定", width = 140, click = TipTacLayouts.ImportSettings_SelectValue, x = 163 },
@@ -913,11 +876,8 @@ tinsert(options, {
 	}
 });
 
---------------------------------------------------------------------------------------------------------
---                                          Initialize Frame                                          --
---------------------------------------------------------------------------------------------------------
 
-tinsert(UISpecialFrames, f:GetName()); -- hopefully no taint
+tinsert(UISpecialFrames, f:GetName()); 
 
 f.options = options;
 
@@ -939,7 +899,7 @@ f:SetScript("OnShow", function(self)
 end);
 f:Hide();
 
-f.outline = CreateFrame("Frame",nil,f,BackdropTemplateMixin and "BackdropTemplate");	-- 9.0.1: Using BackdropTemplate
+f.outline = CreateFrame("Frame",nil,f,BackdropTemplateMixin and "BackdropTemplate");	
 f.outline:SetBackdrop({ bgFile = "Interface\\Tooltips\\UI-Tooltip-Background", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", tile = 1, tileSize = 16, edgeSize = 16, insets = { left = 4, right = 4, top = 4, bottom = 4 } });
 f.outline:SetBackdropColor(0.1,0.1,0.2,1);
 f.outline:SetBackdropBorderColor(0.8,0.8,0.9,0.4);
@@ -1028,7 +988,7 @@ f.btnAnchor:SetText("定位点");
 local function Reset_OnClick(self)
 	for index, option in ipairs(f.options[activePage].options or {}) do
 		if (option.var) then
-			cfg[option.var] = nil;	-- when cleared, they will read the default value from the metatable
+			cfg[option.var] = nil;	
 		end
 	end
 	configDb:RegisterDefaults(configDb.defaults);
@@ -1062,12 +1022,10 @@ local function Misc_OnClick(self)
 end
 
 local function Misc_SettingsDropDownOnClick(dropDownMenuButton, arg1, arg2)
-	-- close dropdown
 	CloseDropDownMenus();
 end
 
 local function Misc_ReportDropDownOnClick(dropDownMenuButton, arg1, arg2)
-	-- build url
 	local url;
 	
 	if (arg1 == "reportBug") then
@@ -1087,7 +1045,6 @@ local function Misc_ReportDropDownOnClick(dropDownMenuButton, arg1, arg2)
 		end
 	end
 	
-	-- set icon
 	local iconFile;
 	
 	if (arg2 == "onGitHub") then
@@ -1096,7 +1053,6 @@ local function Misc_ReportDropDownOnClick(dropDownMenuButton, arg1, arg2)
 		iconFile = "Interface\\AddOns\\" .. PARENT_MOD_NAME .. "\\media\\curseforge";
 	end
 	
-	-- open popup with url
 	if (url) then
 		LibFroznFunctions:ShowPopupWithTextAndEditBox({
 			prompt = "Open this link in your web browser:",
@@ -1104,7 +1060,6 @@ local function Misc_ReportDropDownOnClick(dropDownMenuButton, arg1, arg2)
 			iconFile = iconFile,
 			acceptButtonText = "Close",
 			onShowHandler = function(self, data)
-				-- fix icon position
 				local alertIcon = (self.AlertIcon or _G[self:GetName() .. "AlertIcon"]);
 				
 				if (not alertIcon) then
@@ -1113,7 +1068,7 @@ local function Misc_ReportDropDownOnClick(dropDownMenuButton, arg1, arg2)
 				
 				alertIcon:ClearAllPoints();
 				
-				if (self.Resize) then -- GameDialogMixin:Resize() available since tww 11.2.0
+				if (self.Resize) then 
 					alertIcon:SetPoint("LEFT", 24, 7);
 				else
 				alertIcon:SetPoint("LEFT", 24, 5);
@@ -1122,7 +1077,6 @@ local function Misc_ReportDropDownOnClick(dropDownMenuButton, arg1, arg2)
 		});
 	end
 	
-	-- close dropdown
 	CloseDropDownMenus();
 end
 
@@ -1267,8 +1221,6 @@ local function FixScroll(self)
 	local status = f.scrollFrame.status or f.scrollFrame.localstatus;
 	local height, viewheight = f.scrollFrame:GetHeight(), f.content:GetHeight();
 	local offset = status.offset or 0;
-	-- Give us a margin of error of 2 pixels to stop some conditions that i would blame on floating point inaccuracys
-	-- No-one is going to miss 2 pixels at the bottom of the frame, anyhow!
 	if viewheight < height + 2 then
 		if self.scrollBarShown then
 			self.scrollBarShown = nil;
@@ -1341,14 +1293,12 @@ f.scrollBar:SetValueStep(1);
 f.scrollBar:SetValue(0);
 f.scrollBar:SetWidth(16);
 f.scrollBar:Hide();
--- set the script as the last step, so it doesn't fire yet
 f.scrollBar:SetScript("OnValueChanged", ScrollBar_OnScrollValueChanged);
 
 f.scrollBg = f.scrollBar:CreateTexture(nil, "BACKGROUND");
 f.scrollBg:SetAllPoints(f.scrollBar);
 f.scrollBg:SetColorTexture(0, 0, 0, 0.4);
 
---Container Support
 f.content = CreateFrame("Frame", nil, f.scrollFrame)
 f.content:SetHeight(400);
 f.content:SetScript("OnSizeChanged", function(self, ...)
@@ -1358,16 +1308,11 @@ f.scrollFrame:SetScrollChild(f.content);
 f.content:SetPoint("TOPLEFT");
 f.content:SetPoint("TOPRIGHT");
 
---------------------------------------------------------------------------------------------------------
---                                        Build Option Category                                       --
---------------------------------------------------------------------------------------------------------
 
--- Get Setting
 local function GetConfigValue(self,var)
 	return cfg[var];
 end
 
--- called when a setting is changed, do not allow
 local function SetConfigValue(self,var,value,noBuildCategoryPage)
 	if (not self.isBuildingOptions) then
 		cfg[var] = value;
@@ -1380,16 +1325,13 @@ local function SetConfigValue(self,var,value,noBuildCategoryPage)
 	end
 end
 
--- determine options to display (search box or current category)
 local function addOptionToCategoryOptionMatchesFn(category, categoryOptionMatches, option)
-	-- check if option has already been added
 	for _, categoryOptionMatch in ipairs(categoryOptionMatches) do
 		if (categoryOptionMatch == option) then
 			return;
 		end
 	end
 	
-	-- add belongsTo option before if available
 	local belongsTo = option.belongsTo;
 	
 	if (belongsTo) then
@@ -1401,7 +1343,6 @@ local function addOptionToCategoryOptionMatchesFn(category, categoryOptionMatche
 		end
 	end
 	
-	-- add option
 	tinsert(categoryOptionMatches, option);
 end
 
@@ -1424,7 +1365,6 @@ local function GetOptionsToShow()
 			
 			for _, option in ipairs(category.options or {}) do
 				if (option.type) and (option.type ~= "Header") and (option.type ~= "TextOnly") then
-					-- use label if present. otherwise call get() for dynamic label.
 					local labelText = (option.label) or (option.get and LibFroznFunctions:RemoveColorsFromText(option.get(f.factory, option.var)));
 					
 					if (labelText) and (labelText ~= "") then
@@ -1464,24 +1404,18 @@ local function GetOptionsToShow()
 	return optionsToShow, searchActive;
 end
 
--- create new factory instance
 local factory = AzOptionsFactory:New(f.content,GetConfigValue,SetConfigValue);
 f.factory = factory; 
 
--- Build Page
 function f:BuildCategoryPage(noUpdateScrollFrame)
-	-- update scroll frame
 	if (not noUpdateScrollFrame) then
 		f.scrollBar:SetValue(0);
 	end
 
-	-- determine options to display (search box or current category)
 	local optionsToShow, searchActive = GetOptionsToShow();
 	
-	-- build page
 	factory:BuildOptionsPage(optionsToShow, f.content, 0, 0);
 	
-	-- set new content height
 	local contentChildren = { f.content:GetChildren() };
 	local newContentHeight = nil;
 	local contentChildMostBottom = nil;
@@ -1498,13 +1432,9 @@ function f:BuildCategoryPage(noUpdateScrollFrame)
 	
 	f.content:SetHeight(finalContentHeight > 0 and finalContentHeight or 1);
 	
-	-- disable btnReset if search active or page has it disabled
 	f.btnReset:SetEnabled((not searchActive) and (not f.options[activePage].btnResetDisabled));
 end
 
---------------------------------------------------------------------------------------------------------
---                                        Options Category List                                       --
---------------------------------------------------------------------------------------------------------
 
 local listButtons = {};
 
@@ -1528,12 +1458,12 @@ local function CategoryButton_OnClick(self,button)
 	self:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight");
 	self:GetHighlightTexture():SetAlpha(0.7);
 	self:LockHighlight();
-	PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON);	-- "igMainMenuOptionCheckBoxOn"
+	PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON);	
 	f:BuildCategoryPage();
 end
 
 local function CheckButton_OnClick(self, button)
-	local checked = (self:GetChecked() and true or false); -- WoD patch made GetChecked() return bool instead of 1/nil
+	local checked = (self:GetChecked() and true or false); 
 	local b = self:GetParent();
 	
 	SetConfigValue(f.factory, self.option.var, checked);
@@ -1585,7 +1515,6 @@ local function CreateCategoryButtonEntry(parent)
 	return b;
 end
 
--- Build Category List
 function f:BuildCategoryList()
 	for index, table in ipairs(f.options) do
 		local button = listButtons[index] or CreateCategoryButtonEntry(f.outline);

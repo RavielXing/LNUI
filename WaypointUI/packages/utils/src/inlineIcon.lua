@@ -33,7 +33,6 @@ function Utils_InlineIcon.New(texturePath, height, width, offsetX, offsetY, colo
         assert(file, "`InlineIcon`: expected table.file for texture coord usage")
         assert(tw and th and texLeft and texRight and texTop and texBottom, "`InlineIcon`: expected width, height, left, right, top, bottom for texture coord usage")
 
-        -- |Ttexture:dispWidth:dispHeight:offX:offY:texWidth:texHeight:texCoordLeft:texCoordRight:texCoordTop:texCoordBottom|r:g:b:a|t
         if r then
             return format("|T%s:%d:%d:%d:%d:%d:%d:%d:%d:%d:%d:%d:%d:%d|t", file, width, height, offsetX, offsetY, tw, th, texLeft, texRight, texTop, texBottom, r, g, b, a)
         end

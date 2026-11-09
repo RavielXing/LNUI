@@ -1,9 +1,3 @@
----所有函数返回的是wrapper对象, 接受parent和name两个参数
---************************************************************************************
--- 普通按钮
--- 对象属性：tooltipText, tooltipTitle, tooltipAnchorPoint
--- 结果属性：text,left,right,mid
---************************************************************************************
 function TplPanelButton(parent, name, height)
     local btn = WW:Button(name, parent);
     btn:SetSize(40,height or 22);
@@ -47,7 +41,6 @@ function TplPanelButton_OnMouseUp(self)
 end
 function TplPanelButton_OnShow(self)
     if ( self:IsEnabled() ) then
-        -- we need to reset our textures just in case we were hidden before a mouse up fired
         self.left:SetTexture("Interface\\Buttons\\UI-Panel-Button-Up");
         self.mid:SetTexture("Interface\\Buttons\\UI-Panel-Button-Up");
         self.right:SetTexture("Interface\\Buttons\\UI-Panel-Button-Up");
@@ -70,12 +63,6 @@ function TplPanelButton_OnLeave(self)
     GameTooltip:Hide();
 end
 
---************************************************************************************
--- 复选框, 带文字
--- 默认大小32, font="ChatFontSmall"
--- 对象可以具有tooltipText, tooltipOwnerPoint(默认为ANCHOR_RIGHT), func(OnClick脚本)属性
--- 增加EnableOrDisable方法, 可以设置文字和图标的
---************************************************************************************
 local TplCheckButtonScripts = {};
 function TplCheckButton(parent, name)
     local cb = WW:CheckButton(name, parent);
@@ -84,13 +71,11 @@ function TplCheckButton(parent, name)
     cb:SetFontString(cb.text);
     cb.EnableOrDisable = TplCheckButtonEnableOrDisable
     cb:SetSize(26, 26);
-    --cb:SetHitRectInsets(0,0-cb.text:GetWidth(),0,0);
     cb:SetHighlightTexture("Interface\\Buttons\\UI-CheckBox-Highlight", "ADD");
     cb:SetNormalTexture("Interface\\Buttons\\UI-CheckBox-Up");
     cb:SetPushedTexture("Interface\\Buttons\\UI-CheckBox-Down");
     cb:SetCheckedTexture("Interface\\Buttons\\UI-CheckBox-Check");
     cb:SetDisabledCheckedTexture("Interface\\Buttons\\UI-CheckBox-Check-Disabled");
-    --设置文本后自动调整点击区域
     hooksecurefunc(cb.text, "SetText", TplCheckButton_OnTextSet);
     hooksecurefunc(cb.text, "SetWidth", TplCheckButton_OnTextSet)
     hooksecurefunc(cb(), "SetText", TplCheckButton_OnTextSet2)
@@ -146,19 +131,12 @@ function TplCheckButtonScripts.OnSizeChanged(self)
 end
 
 function TplCheckButton_OnTextSet(self)
-    --只要不设置FontString的宽度, 则GetStringWidth会自动调整
     self:GetParent():SetHitRectInsets(0, 0-self:GetWidth(),0,0);
 end
 function TplCheckButton_OnTextSet2(self)
-    --CheckButton自身的SetText被调用时
     self:SetHitRectInsets(0, 0-self.text:GetWidth(),0,0);
 end
 
---************************************************************************************
--- 单选框, 带文字
--- 默认大小16, font="ChatFontSmall"
--- 对象可以具有tooltipText, tooltipOwnerPoint(默认为ANCHOR_RIGHT), func(OnClick脚本)属性
---************************************************************************************
 local TplRadioButtonScripts = {};
 function TplRadioButton(parent, name)
     local rb = WW:CheckButton(name, parent);
@@ -169,8 +147,6 @@ function TplRadioButton(parent, name)
     rb:Texture(nil, nil, "Interface\\Buttons\\UI-RadioButton",.25,.5,0,1):ToTexture("Checked"):ALL();
     rb:Texture(nil, nil, "Interface\\Buttons\\UI-RadioButton",.5,.75,0,1):ToTexture("Highlight", "ADD"):ALL();
     rb:Texture(nil, nil, "Interface\\Buttons\\UI-RadioButton",.75,1,0,1):ToTexture("DisabledChecked"):ALL();
-    --设置文本后自动调整点击区域
-    --cb:SetHitRectInsets(0,0-cb.text:GetWidth(),0,0);
     hooksecurefunc(rb.text, "SetText", TplRadioButton_OnTextSet);
     for k,v in pairs(TplRadioButtonScripts) do rb:SetScript(k, v); end
     return rb;
@@ -202,13 +178,9 @@ function TplRadioButtonScripts.OnEnable(self)
     self.text:SetTextColor(self.text:GetFontObject():GetTextColor());
 end
 function TplRadioButton_OnTextSet(self)
-    --只要不设置FontString的宽度, 则GetStringWidth会自动调整
     self:GetParent():SetHitRectInsets(0, 0-self:GetWidth(),0,0);
 end
 
---*****************************************************************
--- 普通的ScrollFrame, 提供scrollBarHideable,smoothSize 设置scrollBar
---*****************************************************************
 local TplScrollFrameScripts = {};
 function TplScrollFrame(parent, name)
     local scroll = WW:ScrollFrame(name, parent);
@@ -216,7 +188,6 @@ function TplScrollFrame(parent, name)
     local scrollBar = CoreUICreateModernScrollBar(scroll, -1, 0, false, 6, 30, 1)
     scroll.scrollBar = scrollBar;
     scrollBar:SetFrameLevel(scrollBar:GetFrameLevel()+1);
-    --scrollBar:SetScript("OnValueChanged", TplScrollFrameScrollBar_OnValueChanged);
     scrollBar:SetMinMaxValues(0, 0);
     scrollBar:SetValue(0);
     scroll.offset = 0;
@@ -262,10 +233,6 @@ function TplScrollFrameScripts.OnMouseWheel(self, value, scrollBar)
     scrollBar:SetValue(scrollBar:GetValue() + value);
 end
 
---[[------------------------------------------------------------
-高亮提示 /run TalentMicroButton_OnEvent(self, "PLAYER_LEVEL_UP", 10)
-返回对象具有 text, arrow close
----------------------------------------------------------------]]
 local TplGlowHintHookSetText
 function TplGlowHint(parent, name, width)
     local f = WW:Frame(name, parent, "GlowBoxTemplate"):SetFrameStrata("TOOLTIP"):SetToplevel(1):Size(width, 1):EnableMouse(true)
@@ -290,14 +257,12 @@ function TplColumnButton(parent, name, height, width)
     return btn;
 end
 
----还很不完善，只是给音量调整按钮用的
 function TplSlider(parent, name, title, vertical, valueFormat, min, max, step)
-    --local btnClose = WW:Button(n.."CloseButton", UIParent):Hide():ALL():AddFrameLevel(-1):RegisterForClicks("LeftButtonDown", "RightButtonDown")
     valueFormat = valueFormat or "%d"
     local slider = WW:Slider(name, parent, "BackdropTemplate"):SetOrientation(vertical and "VERTICAL" or "HORIZONTAL")
     slider.format = valueFormat;
     min, max, step = min or 0, max or 100, step or 10
-    return slider:SetMinMaxValues(min, max):SetValueStep(step):SetValue(min) --:Size(16,128):TOP(-10, -35)
+    return slider:SetMinMaxValues(min, max):SetValueStep(step):SetValue(min)
     :Backdrop([[Interface\Buttons\UI-SliderBar-Background]],[[Interface\Buttons\UI-SliderBar-Border]],8,{3,3,6,6},8)
     :Texture():Size(32):SetTexture("Interface\\Buttons\\UI-SliderBar-Button-"..(vertical and "VERTICAL" or "HORIZONTAL")):ToTexture("Thumb"):up()
     :CreateFontString(nil, nil, "GameFontNormalSmall"):Key("title"):SetText(title):BOTTOM("$parent", "TOP", 10, 2):up()

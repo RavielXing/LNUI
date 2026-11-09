@@ -1,11 +1,8 @@
--- Fit against literal timer samples, never the contents of a live countdown.
 local _, addon = ...
 local metrics = {}
 local watched = setmetatable({}, addon.weakMeta)
 local pending = setmetatable({}, addon.weakMeta)
 local measure
--- Reserve a readable short timer rather than a worst-case clock on every aura.
--- Long formats may extend beyond small icons; fitting never reads live text.
 local samples = { "88", "8.8", "8m", "8h", "8d" }
 
 local function ReadDimension(frame, method)
@@ -44,8 +41,6 @@ function addon.GetFittedFontSize(frame, font, size, flags, enabled)
         metric = { width = sampleWidth, height = sampleHeight }
         metrics[key] = metric
     end
-    -- A fixed two-pixel inset on each side consumed a quarter of a 16px
-    -- aura. Reserve 5% per side, capped at the original inset on large icons.
     local insetX = math.min(2, width * 0.05)
     local insetY = math.min(2, height * 0.05)
     return math.max(1, math.min(size, size * (width - 2 * insetX) / metric.width,

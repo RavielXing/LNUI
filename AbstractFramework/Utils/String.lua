@@ -1,4 +1,3 @@
----@class AbstractFramework
 local AF = select(2, ...)
 
 local tonumber = tonumber
@@ -7,9 +6,6 @@ local utf8len, len, utf8sub = string.utf8len, string.len, string.utf8sub
 local strfind = string.find
 local tinsert, tconcat = table.insert, table.concat
 
----------------------------------------------------------------------
--- string
----------------------------------------------------------------------
 function AF.UpperFirst(str, lowerOthers)
     if AF.IsBlank(str) then return str end
 
@@ -41,9 +37,6 @@ function AF.UpperEachWord(str, lowerOthers)
         str = strlower(str)
     end
 
-    -- %s matches whitespace
-    -- %w matches alphanumeric chars
-    -- %w* matches zero or more alphanumeric chars
     return (str:gsub("(%s?)(%w)(%w*)", CapitalizeWord))
 end
 
@@ -52,7 +45,7 @@ function AF.SplitString(sep, str)
 
     local ret = {strsplit(sep, str)}
     for i, v in ipairs(ret) do
-        ret[i] = tonumber(v) or ret[i] -- keep non number
+        ret[i] = tonumber(v) or ret[i] 
     end
     return unpack(ret)
 end
@@ -75,10 +68,6 @@ function AF.StringToTable(str, sep, convertToNum)
     return t
 end
 
----@param t table
----@param sep string
----@param useKey boolean
----@param useValue boolean
 function AF.TableToString(t, sep, useKey, useValue)
     if useKey or useValue then
         local str = ""
@@ -110,7 +99,7 @@ function AF.GetNumStringLines(str)
     local count = 0
     local i = 1
     while true do
-        local start = strfind(str, "\n", i, true) -- plain search
+        local start = strfind(str, "\n", i, true) 
         if not start then break end
         count = count + 1
         i = start + 1
@@ -118,9 +107,6 @@ function AF.GetNumStringLines(str)
     return count + 1
 end
 
----------------------------------------------------------------------
--- number format
----------------------------------------------------------------------
 local abbr_1K, abbr_10K, abbr_100000K = "千", "万", "亿"
 if LOCALE_zhTW then
     abbr_1K, abbr_10K, abbr_100000K = "千", "萬", "億"
@@ -150,37 +136,22 @@ function AF.FormatNumber(n)
     end
 end
 
----------------------------------------------------------------------
--- secret
----------------------------------------------------------------------
 if AF.isRetail then
-    --------------------------------------------------
-    -- number format (secret)
-    --------------------------------------------------
     local AbbreviateNumbers = AbbreviateNumbers
     local CreateAbbreviateConfig = CreateAbbreviateConfig
 
     local asianNumberAbbrevOptions = {
-        -- breakpointData = {
-        --     {breakpoint = 100000000, abbreviation = abbr_100000K, significandDivisor = 1000000, fractionDivisor = 100, abbreviationIsGlobal = false}, -- 1.23亿
-        --     {breakpoint = 10000, abbreviation = abbr_10K, significandDivisor = 1000, fractionDivisor = 10, abbreviationIsGlobal = false}, -- 1.2万
-        -- },
-        config = CreateAbbreviateConfig({ -- use a cached config for optimal performance
-            {breakpoint = 100000000, abbreviation = abbr_100000K, significandDivisor = 1000000, fractionDivisor = 100, abbreviationIsGlobal = false}, -- 1.23亿
-            {breakpoint = 10000, abbreviation = abbr_10K, significandDivisor = 1000, fractionDivisor = 10, abbreviationIsGlobal = false}, -- 1.2万
+        config = CreateAbbreviateConfig({ 
+            {breakpoint = 100000000, abbreviation = abbr_100000K, significandDivisor = 1000000, fractionDivisor = 100, abbreviationIsGlobal = false}, 
+            {breakpoint = 10000, abbreviation = abbr_10K, significandDivisor = 1000, fractionDivisor = 10, abbreviationIsGlobal = false}, 
         })
     }
 
     local westernNumberAbbrevOptions = {
-        -- breakpointData = {
-        --     {breakpoint = 1000000000, abbreviation = "B", significandDivisor = 10000000, fractionDivisor = 100, abbreviationIsGlobal = false}, -- 1.23B
-        --     {breakpoint = 1000000, abbreviation = "M", significandDivisor = 10000, fractionDivisor = 100, abbreviationIsGlobal = false}, -- 1.23M
-        --     {breakpoint = 1000, abbreviation = "K", significandDivisor = 100, fractionDivisor = 10, abbreviationIsGlobal = false}, -- 1.2K
-        -- },
-        config = CreateAbbreviateConfig({ -- use a cached config for optimal performance
-            {breakpoint = 1000000000, abbreviation = "B", significandDivisor = 10000000, fractionDivisor = 100, abbreviationIsGlobal = false}, -- 1.23B
-            {breakpoint = 1000000, abbreviation = "M", significandDivisor = 10000, fractionDivisor = 100, abbreviationIsGlobal = false}, -- 1.23M
-            {breakpoint = 1000, abbreviation = "K", significandDivisor = 100, fractionDivisor = 10, abbreviationIsGlobal = false}, -- 1.2K
+        config = CreateAbbreviateConfig({ 
+            {breakpoint = 1000000000, abbreviation = "B", significandDivisor = 10000000, fractionDivisor = 100, abbreviationIsGlobal = false}, 
+            {breakpoint = 1000000, abbreviation = "M", significandDivisor = 10000, fractionDivisor = 100, abbreviationIsGlobal = false}, 
+            {breakpoint = 1000, abbreviation = "K", significandDivisor = 100, fractionDivisor = 10, abbreviationIsGlobal = false}, 
         })
     }
 
@@ -192,53 +163,23 @@ if AF.isRetail then
         return AbbreviateNumbers(n, westernNumberAbbrevOptions)
     end
 
-    --------------------------------------------------
-    -- percentage format (secret)
-    --------------------------------------------------
     local percentageAbbrevOptions = {
-        config = CreateAbbreviateConfig({ -- use a cached config for optimal performance
-            {breakpoint = 0.0000000000001, abbreviation = "", significandDivisor = 0.1, fractionDivisor = 10, abbreviationIsGlobal = false}, -- 1.2%
+        config = CreateAbbreviateConfig({ 
+            {breakpoint = 0.0000000000001, abbreviation = "", significandDivisor = 0.1, fractionDivisor = 10, abbreviationIsGlobal = false}, 
         })
     }
 
-    -- this function produces percentages with one decimal place.
-    -- format("%.1f%%", n) would produce "1.0%" for 1.0, but AbbreviateNumbers would produce "1%".
     function AF.FormatSecretPercentage(n)
         return AbbreviateNumbers(n, percentageAbbrevOptions)
     end
 
-    --------------------------------------------------
-    -- duration format (secret)
-    --------------------------------------------------
-    -- local durationAbbrevOptions_WithSeconds = {
-    --     config = CreateAbbreviateConfig({
-    --         {breakpoint = 86400, abbreviation = "d", significandDivisor = 86400, fractionDivisor = 1, abbreviationIsGlobal = false},
-    --         {breakpoint = 3600, abbreviation = "h", significandDivisor = 3600, fractionDivisor = 1, abbreviationIsGlobal = false},
-    --         {breakpoint = 60, abbreviation = "m", significandDivisor = 60, fractionDivisor = 1, abbreviationIsGlobal = false},
-    --         {breakpoint = 6, abbreviation = "s", significandDivisor = 1, fractionDivisor = 1, abbreviationIsGlobal = false},
-    --         {breakpoint = 0, abbreviation = "s", significandDivisor = 0.1, fractionDivisor = 10, abbreviationIsGlobal = false},
-    --     })
-    -- }
 
-    -- local durationAbbrevOptions_WithoutSeconds = {
-    --     config = CreateAbbreviateConfig({
-    --         {breakpoint = 86400, abbreviation = "d", significandDivisor = 86400, fractionDivisor = 1, abbreviationIsGlobal = false},
-    --         {breakpoint = 3600, abbreviation = "h", significandDivisor = 3600, fractionDivisor = 1, abbreviationIsGlobal = false},
-    --         {breakpoint = 60, abbreviation = "m", significandDivisor = 60, fractionDivisor = 1, abbreviationIsGlobal = false},
-    --         -- {breakpoint = 0, abbreviation = "", significandDivisor = 0.1, fractionDivisor = 10, abbreviationIsGlobal = false},
-    --     })
-    -- }
 end
 
----------------------------------------------------------------------
--- money format
----------------------------------------------------------------------
 local BreakUpLargeNumbers = BreakUpLargeNumbers
 local GOLD_SYMBOL, SILVER_SYMBOL, COPPER_SYMBOL
 local GOLD_ICON, SILVER_ICON, COPPER_ICON
 
----@param style "icon"|"symbol"|"nosuffix" default is "icon".
----@param goldOnly boolean?
 function AF.FormatMoney(copper, style, useCommas, goldOnly)
     local gold = floor(copper / 10000)
     local silver = floor(copper / 100 - gold * 100)
@@ -283,14 +224,7 @@ function AF.FormatMoney(copper, style, useCommas, goldOnly)
     end
 end
 
----------------------------------------------------------------------
--- truncation
----------------------------------------------------------------------
 
----@param s string if s contains only English characters, it will be truncated by enChars, otherwise by nonEnChars.
----@param enChars number number of English characters
----@param nonEnChars number number of non-English characters
----@return string
 function AF.TruncateStringByLength(s, enChars, nonEnChars)
     if AF.IsBlank(s) then return s end
 

@@ -94,7 +94,7 @@ f:SetScript("OnEvent", function(self, event)
     end
 end)
 
-do -- Settings
+do 
     local function UpdateToMatchSetting()
         if IsModuleEnabled() then
             f:RegisterEvent("DYNAMIC_GOSSIP_POI_UPDATED")

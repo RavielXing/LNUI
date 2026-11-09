@@ -74,15 +74,11 @@ do
 			local anyNewLine;
 			local numSlots = decorInstanceInfo.dyeSlots and #decorInstanceInfo.dyeSlots or 0;
 			if numSlots > 0 then
-				--HousingDecorDyeSlot
 				if Handler:IsDecorDyeCopied(decorInstanceInfo) then
-					--tooltip:AddLine(CreateTooltipLineWithSwatch("Dyes Copied", decorInstanceInfo.dyeSlots), 0.5, 0.5, 0.5);
 					tooltip:AddDoubleLine(L["Dyes Copied"], CreateTooltipLineWithSwatch("", decorInstanceInfo.dyeSlots), 0.5, 0.5, 0.5, 1, 1, 1);
 				else
-					--tooltip:AddLine(CreateTooltipLineWithSwatch("Right Click to Copy Dyes", decorInstanceInfo.dyeSlots), 1, 0.82, 0);
 					tooltip:AddDoubleLine(Instructions.CopyDye, CreateTooltipLineWithSwatch("", decorInstanceInfo.dyeSlots), 1, 0.82, 0, 1, 1, 1);
 					if Handler.lastDyeSlots then
-						--tooltip:AddLine(CreateTooltipLineWithSwatch("Ctrl Click to Apply Dyes", Handler.lastDyeSlots), 1, 0.82, 0);
 						tooltip:AddDoubleLine(Instructions.ApplyDye, CreateTooltipLineWithSwatch("", Handler.lastDyeSlots, numSlots), 1, 0.82, 0, 1, 1, 1);
 					end
 				end
@@ -99,16 +95,14 @@ do
 	function CustomizeModeCallbacks.ShowSelectedDecorInfo()
 		local info = C_HousingCustomizeMode.GetSelectedDecorInfo();
 		if info and info.canBeCustomized then
-			--print(GetTimePreciseSec())
 		end
 	end
 
 
 	local function DyeSlotFrameSwatch_OnEnter(self)
-		--!! Monitor Interface/AddOns/Blizzard_HouseEditor/Blizzard_HouseEditorCustomizationDyeTemplates.lua
 
 		local tooltip = GameTooltip;
-		local offsetY = 18;     --Try avoiding tooltip/swatch overlap
+		local offsetY = 18;     
 
 		if self.dyeColorInfo then
 			tooltip:SetOwner(self, "ANCHOR_CURSOR_RIGHT", 0, offsetY);
@@ -144,7 +138,7 @@ do
 		tooltip:Show();
 	end
 
-	local function DyeSlotFrameSwatch_OnClick(self, button) --Override
+	local function DyeSlotFrameSwatch_OnClick(self, button) 
 		if Handler:IsEnabled() then
 			local itemID = self.dyeColorInfo and self.dyeColorInfo.itemID;
 			if itemID then
@@ -173,7 +167,6 @@ do
 			end
 
 
-			--Click the same button to close popup
 			local pane = Handler.DyePane;
 			if pane and Handler.DyePopout and Handler.DyePopout:IsShown() and pane.dyeSlotFramesByChannel and pane.currentChannel and pane.dyeSlotFramesByChannel[pane.currentChannel] == self:GetParent() then
 				Handler.DyePopout:Hide();
@@ -236,7 +229,6 @@ end
 
 do
 	function Handler:Init()
-		--CustomizeMode
 		self.Init = nil;
 
 		local CustomizeModeFrame = HouseEditorFrame.CustomizeModeFrame;
@@ -246,12 +238,10 @@ do
 
 
 		hooksecurefunc(CustomizeModeFrame, "ShowDecorInstanceTooltip", CustomizeModeCallbacks.ShowDecorInstanceTooltip);
-		--hooksecurefunc(CustomizeModeFrame, "ShowSelectedDecorInfo", CustomizeModeCallbacks.ShowSelectedDecorInfo);
 		hooksecurefunc(self.DyePane, "SetDecorInfo", CustomizeModeCallbacks.DyePaneSetDecorInfo);
 		hooksecurefunc(self.DyePopout, "SetDyeSlotInfo", CustomizeModeCallbacks.DyePopoutSetDyeSlotInfo);
 
 
-		--Fixed an issue where tooltip doesn't update when closing DyePane while the cursor hovers on the same decor
 		self.DyePane:HookScript("OnHide", function()
 			Handler:TriggerCursorBlocker();
 		end);
@@ -265,7 +255,6 @@ do
 		self.CursorBlocker:Hide();
 
 
-		--Save Hide Unavailable State
 		self.DyePopout.ShowOnlyOwned:SetChecked(addon.GetDBBool("Housing_DyePopout_ShowOnlyOwned") or false);
 		self.DyePopout.ShowOnlyOwned:HookScript("OnClick", function(_self)
 			addon.SetDBValue("Housing_DyePopout_ShowOnlyOwned", _self:GetChecked());
@@ -289,7 +278,7 @@ do
 
 	function Handler:LoadSettings()
 		Instructions.CopyDye = L["InstructionFormat Right Click"]:format(L["Copy Dyes"]);
-		Instructions.ApplyDye = L["InstructionFormat Ctrl Left Click"]:format(L["Preview Dyes"]);   --L["Apply Dyes"]
+		Instructions.ApplyDye = L["InstructionFormat Ctrl Left Click"]:format(L["Preview Dyes"]);   
 		Instructions.IsModifierPressed = IsControlKeyDown;
 	end
 
@@ -370,7 +359,6 @@ do
 	end
 
 	function Handler:TryPasteCustomization()
-		--print(GetTimePreciseSec(), "Paste")
 
 
 		if not self.lastDyeInfo then return end;

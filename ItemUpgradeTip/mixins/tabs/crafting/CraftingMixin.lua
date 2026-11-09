@@ -24,7 +24,6 @@ local CRAFTING_DATA_PROVIDER_LAYOUT = {
     }
 }
 
----@class ItemUpgradeTipCraftingDataProviderMixin: ItemUpgradeTipDisplayDataProviderMixin
 ItemUpgradeTipCraftingDataProviderMixin = CreateFromMixins(ItemUpgradeTipDisplayDataProviderMixin)
 
 local sparkItemNameCache = {}
@@ -50,7 +49,6 @@ function ItemUpgradeTipCraftingDataProviderMixin:Refresh()
                     currencyIcon .. " " .. craftingInfo.currency.colorData.color:WrapTextInColorCode(currencyInfo.name)
                 )
             else
-                -- This is sparks only so we can make some assumptions
                 local currencyIcon = craftingInfo.currency.icon and CreateTextureMarkup(craftingInfo.currency.icon, 64, 64, 0, 0, 0.1, 0.9, 0.1, 0.9) or ""
                 local itemId = craftingInfo.currency.itemId
                 local itemName = sparkItemNameCache[itemId] or C_Item.GetItemInfo(itemId)

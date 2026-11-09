@@ -116,7 +116,7 @@ local function PrepareDefaults()
         },
 
         sort = {
-            by = 'name', -- name|type|family|expansion|rarity|tracking
+            by = 'name', 
             descending = false,
             favoritesOnTop = true,
             unusableToBottom = false,
@@ -189,7 +189,6 @@ local function CombineSettings(settings, defaultSettings)
     end
 
     if type(next(settings)) ~= "number" then
-        -- cleanup old still existing settings
         for key, _ in pairs(settings) do
             if (defaultSettings[key] == nil) then
                 settings[key] = nil;
@@ -198,7 +197,6 @@ local function CombineSettings(settings, defaultSettings)
     end
 end
 
--- Later: maybe remove after 2025-10. or probably way later
 local function MigrateToFavoriteProfiles(personalSettings, globalSettings)
     if personalSettings.favoritePerChar and personalSettings.favoredMounts then
         local playerGuid = UnitGUID("player")
@@ -220,9 +218,6 @@ local function MigrateToFavoriteProfiles(personalSettings, globalSettings)
     end
 end
 
--- https://github.com/exochron/MountJournalEnhanced/issues/165#issuecomment-3289402892
--- Intially Favoring displayed did directly use the filter dataprovider, which contained a complex element data structure.
--- So that could get mixed into the favorite profile settings. That data never worked anyway, so we just remove them here.
 local function CleanupFavoriteProfiles(favorites)
     if not favorites.migratedBug138 then
         for profileId, profile in pairs(favorites.profiles) do
@@ -239,7 +234,6 @@ local function CleanupFavoriteProfiles(favorites)
     end
 end
 
--- Settings have to be loaded during PLAYER_LOGIN
 ADDON.Events:RegisterCallback("OnInit", function()
     local defaultSettings = PrepareDefaults()
     defaultFilterStates = CopyTable(defaultSettings.filter)

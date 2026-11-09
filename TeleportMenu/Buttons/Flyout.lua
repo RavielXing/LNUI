@@ -2,17 +2,11 @@ local _, tpm = ...
 local Flyout = {}
 tpm.Flyout = Flyout
 
---------------------------------------
--- Libraries
---------------------------------------
 
 local L = LibStub("AceLocale-3.0"):GetLocale("TeleportMenu")
 local MSQ = LibStub("Masque", true)
 local MasqueGroup = MSQ and MSQ:Group(L["ADDON_NAME"])
 
---------------------------------------
--- Locales
---------------------------------------
 
 local IsSpellKnown = C_SpellBook.IsSpellKnown
 
@@ -21,9 +15,6 @@ local flyOutButtonsPool = {}
 local flyOutFrames = {}
 local flyOutFramesPool = {}
 
---------------------------------------
--- Frames
---------------------------------------
 
 local function CloseAllFlyouts()
 	for _, frame in ipairs(flyOutFrames) do
@@ -31,7 +22,7 @@ local function CloseAllFlyouts()
 	end
 end
 
-local function createFlyOutButton(flyOutFrame, flyoutData, tooltipData, side) -- Flyout Data needs: id, name, iconId
+local function createFlyOutButton(flyOutFrame, flyoutData, tooltipData, side) 
 	local db = tpm:GetOptions()
 	local globalWidth, globalHeight = tpm:GetButtonSize()
 	local flyOutButton
@@ -56,21 +47,17 @@ local function createFlyOutButton(flyOutFrame, flyoutData, tooltipData, side) --
 			end
 		end
 
-		-- Text
 		flyOutButton.text = flyOutButton:CreateFontString(nil, "OVERLAY")
 		flyOutButton.text:SetPoint("BOTTOM", flyOutButton, "BOTTOM", 0, 5)
 		flyOutButton.text:SetTextColor(1, 1, 1, 1)
 
-		-- Icon
 		flyOutButton.icon = flyOutButton:CreateTexture(nil, "BACKGROUND")
 		flyOutButton.icon:SetAllPoints()
-		flyOutButton:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD") -- Hover highlight
+		flyOutButton:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD") 
 
-		-- Frame Levels
 		flyOutButton:SetFrameStrata("HIGH")
 		flyOutButton:SetFrameLevel(101)
 
-		-- Mouse Interaction
 		flyOutButton:EnableMouse(true)
 		flyOutButton:RegisterForClicks("AnyDown", "AnyUp")
 		flyOutButton:SetAttribute("useOnKeyDown", true)
@@ -80,7 +67,6 @@ local function createFlyOutButton(flyOutFrame, flyoutData, tooltipData, side) --
 
 	flyOutButton:SetFlyOutFrame(flyOutFrame)
 
-	-- Tooltips
 	local tooltipType = "flyout"
 	local tooltipId = flyoutData.id
 	if tooltipData then
@@ -100,7 +86,6 @@ local function createFlyOutButton(flyOutFrame, flyoutData, tooltipData, side) --
 		GameTooltip:Hide()
 	end)
 
-	-- Text
 	flyOutButton.text:Hide()
 	if db["Button:Text:Show"] == true and flyoutData.name then
 		flyOutButton.text:SetFont(STANDARD_TEXT_FONT, db["Button:Text:Size"], "OUTLINE")
@@ -108,13 +93,11 @@ local function createFlyOutButton(flyOutFrame, flyoutData, tooltipData, side) --
 		flyOutButton.text:Show()
 	end
 
-	-- Texture
 	flyOutButton.icon:SetTexture(flyoutData.iconId)
 	local zoomFactor = tpm.TEXTURE_SCALE
 	local offset = zoomFactor / 2
 	flyOutButton.icon:SetTexCoord(offset, 1-offset, offset, 1-offset)
 
-	-- Size
 	flyOutButton:SetSize(globalWidth, globalHeight)
 	flyOutButton:Show()
 
@@ -125,7 +108,6 @@ local function createFlyOutButton(flyOutFrame, flyoutData, tooltipData, side) --
 	return flyOutButton
 end
 
--- key identifies the flyout (e.g. "wormholes") so it can be reopened after a rebuild
 local function createFlyOutFrame(side, key)
 	local flyOutFrame
 	if next(flyOutFramesPool) then
@@ -135,7 +117,6 @@ local function createFlyOutFrame(side, key)
 
 		function flyOutFrame:Recycle()
 			self.key = nil
-			-- 懒构建字段随帧一起回收，下次复用时重新构建
 			self.childrenBuilt = nil
 			self.buildChildren = nil
 			self:ClearAllPoints()
@@ -149,7 +130,7 @@ local function createFlyOutFrame(side, key)
 		flyOutFrame:SetPropagateMouseMotion(true)
 		flyOutFrame:SetScript("OnLeave", function(self)
 			GameTooltip:Hide()
-			if not InCombatLockdown() then -- XXX Needed?
+			if not InCombatLockdown() then 
 				self:Hide()
 			end
 		end)
@@ -164,11 +145,7 @@ local function createFlyOutFrame(side, key)
 	return flyOutFrame
 end
 
---------------------------------------
--- Functions
---------------------------------------
 
--- Spell flyouts from the game (mage teleports/portals, Hero's Path)
 function Flyout:Create(flyoutData, side)
 	local db = tpm:GetOptions()
 	local globalWidth, globalHeight = tpm:GetButtonSize()
@@ -185,20 +162,16 @@ function Flyout:Create(flyoutData, side)
 	local flyOutFrame = createFlyOutFrame(side, "flyout:" .. flyoutData.id)
 	flyOutFrame:SetPoint(side == "LEFT" and "RIGHT" or "LEFT", ButtonFrame, side == "LEFT" and "TOPLEFT" or "TOPRIGHT", side == "LEFT" and globalWidth or 0, yOffset)
 
-	-- Flyout Main Button
 	local button = createFlyOutButton(flyOutFrame, flyoutData, nil, side)
 	button:SetPoint("LEFT", ButtonFrame, "TOPRIGHT", 0, yOffset)
 
-	-- 懒构建：子按钮改为"首次展开 flyout"（悬停主按钮触发 Show）时才创建，
-	-- 菜单打开时只创建主按钮。法师全学 + 全版本英雄之路可达 100+ 个子按钮，
-	-- 每个都要图标纹理/冷却框架/字体串，全量提前创建是首次开菜单内存与 CPU 峰值的一大来源。
 	local childButtons = {}
 	flyOutFrame.buildChildren = function()
 		local flyoutsCreated = 0
 		local rowNr = 1
 		local inverse = db["Teleports:Mage:Reverse"] and flyoutData.subtype == "mage"
 		local start, endLoop, step = 1, spells, 1
-		if inverse then -- Inverse loop params
+		if inverse then 
 			start, endLoop, step = spells, 1, -1
 		end
 		for i = start, endLoop, step do
@@ -252,7 +225,6 @@ function Flyout:CreateSeasonal()
 	local button = createFlyOutButton(flyOutFrame, seasonalFlyOutData, tooltipData, "RIGHT")
 	button:SetPoint("LEFT", TeleportMeButtonsFrameRight, "TOPRIGHT", 0, yOffset)
 
-	-- 懒构建：赛季副本子按钮首次展开时才创建（见 Flyout:Create 的说明）
 	local childButtons = {}
 	flyOutFrame.buildChildren = function()
 		local flyoutsCreated = 0
@@ -300,7 +272,6 @@ function Flyout:CreateWormholes(flyoutData)
 	local button = createFlyOutButton(flyOutFrame, flyoutData, { type = "profession", id = 202 }, "LEFT")
 	button:SetPoint("LEFT", TeleportMeButtonsFrameLeft, "TOPRIGHT", 0, yOffset)
 
-	-- 懒构建：虫洞子按钮首次展开时才创建（见 Flyout:Create 的说明）
 	local childButtons = {}
 	flyOutFrame.buildChildren = function()
 		local flyoutsCreated = 0
@@ -344,7 +315,6 @@ function Flyout:CreateItemTeleports(flyoutData)
 	local button = createFlyOutButton(flyOutFrame, flyoutData, { type = "item_teleports" }, "LEFT")
 	button:SetPoint("LEFT", TeleportMeButtonsFrameLeft, "TOPRIGHT", 0, yOffset)
 
-	-- 懒构建：物品传送子按钮首次展开时才创建（见 Flyout:Create 的说明）
 	local childButtons = {}
 	flyOutFrame.buildChildren = function()
 		local flyoutsCreated = 0
@@ -375,7 +345,6 @@ function Flyout:CreateItemTeleports(flyoutData)
 	return button
 end
 
--- The key of the flyout that's currently open, if any
 function Flyout:GetOpenFlyoutKey()
 	for _, frame in ipairs(flyOutFrames) do
 		if frame:IsShown() and frame.key then

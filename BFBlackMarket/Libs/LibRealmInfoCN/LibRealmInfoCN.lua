@@ -1,8 +1,3 @@
----------------------------------------------------------------------
--- LibRealmInfoCN
--- https://github.com/enderneko/LibRealmInfoCN
--- based on LibGetRealmInfo by Phanx
----------------------------------------------------------------------
 local MAJOR, MINOR = "LibRealmInfoCN", 2
 assert(LibStub, MAJOR .. " requires LibStub.")
 local lib, oldminor = LibStub:NewLibrary(MAJOR, MINOR)
@@ -12,31 +7,9 @@ local realmData
 local realmNameToID = {}
 local Unpack
 
----------------------------------------------------------------------
--- current region
----------------------------------------------------------------------
--- local currentRegion
--- function lib.GetCurrentRegion()
---     if currentRegion then
---         return currentRegion
---     end
 
---     local guid = UnitGUID("player")
---     if guid then
---         local server = tonumber(strmatch(guid, "^Player%-(%d+)"))
---         local realm = realmData[server]
---         if realm then
---             currentRegion = realm.region
---             return currentRegion
---         end
---     end
 
---     print("|cffff7777[LibRealmInfoCN]|r.GetCurrentRegion: could not identify region based on player GUID", guid)
--- end
 
----------------------------------------------------------------------
--- current
----------------------------------------------------------------------
 local currentRealmID, currentRealmName
 local function UpdateCurrentRealm()
     if not (currentRealmID and currentRealmName) then
@@ -45,9 +18,6 @@ local function UpdateCurrentRealm()
     end
 end
 
----------------------------------------------------------------------
--- unpack data
----------------------------------------------------------------------
 local VERSION
 if WOW_PROJECT_ID == WOW_PROJECT_MAINLINE then
     VERSION = "RETAIL"
@@ -89,9 +59,6 @@ function Unpack()
     collectgarbage()
 end
 
----------------------------------------------------------------------
--- IsConnectedRealm
----------------------------------------------------------------------
 function lib.IsConnectedRealm(realmNameOrID)
     if Unpack then Unpack() end
 
@@ -108,9 +75,6 @@ function lib.IsConnectedRealm(realmNameOrID)
     end
 end
 
----------------------------------------------------------------------
--- GetConnectedRealmID
----------------------------------------------------------------------
 function lib.GetConnectedRealmID(realmNameOrID, unpackResult, currentRealmFirst)
     if Unpack then Unpack() end
 
@@ -138,9 +102,6 @@ function lib.GetConnectedRealmID(realmNameOrID, unpackResult, currentRealmFirst)
     end
 end
 
----------------------------------------------------------------------
--- GetConnectedRealmName
----------------------------------------------------------------------
 function lib.GetConnectedRealmName(realmNameOrID, unpackResult, currentRealmFirst)
     if Unpack then Unpack() end
 
@@ -168,9 +129,6 @@ function lib.GetConnectedRealmName(realmNameOrID, unpackResult, currentRealmFirs
     end
 end
 
----------------------------------------------------------------------
--- HasConnectedRealm
----------------------------------------------------------------------
 function lib.HasConnectedRealm(realmNameOrID)
     if Unpack then Unpack() end
 
@@ -187,25 +145,16 @@ function lib.HasConnectedRealm(realmNameOrID)
     end
 end
 
----------------------------------------------------------------------
--- GetRealmID
----------------------------------------------------------------------
 function lib.GetRealmID(realmName)
     if Unpack then Unpack() end
     return realmName and realmNameToID[realmName]
 end
 
----------------------------------------------------------------------
--- GetRealmName
----------------------------------------------------------------------
 function lib.GetRealmName(realmID)
     if Unpack then Unpack() end
     return realmID and realmData[realmID] and realmData[realmID]["name"]
 end
 
----------------------------------------------------------------------
--- realm data
----------------------------------------------------------------------
 realmData = {
     [700] = "阿格拉玛,CN,RETAIL,700,788,1214,1223,1507,1517,1659,1793,2123",
     [703] = "艾苏恩,CN,RETAIL,703,891",

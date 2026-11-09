@@ -9,7 +9,6 @@ local function ScheduledQuest(questID)
 end
 
 local function OnQuestWatchChanged(source, questInfo)
-	-- Seems this is how you solve shift clicking not marking the actual quest location
 	ZGV:ScheduleTimer(ScheduledQuest, 0, questInfo.questID);
 end
 
@@ -57,7 +56,6 @@ local _defaultSettings = {
 local ZygorExternal = CreateAndInitFromMixin(WQT_ExternalMixin, name, _defaultSettings);
 
 function ZygorExternal:OnLoad()
-	-- Add options to settings menu
 	self:GenerateBasicSettings("Zygore Guides");
 
 	poiDisabled = WQT_Utils:GetSetting("pin", "disablePoI");

@@ -1,9 +1,6 @@
 local addonName, ns = ...
 local L = ns.L
 
--- ========================================================================
--- UI 控件函数
--- ========================================================================
 local function CreateHeader(layout, opt)
     layout:AddInitializer(CreateSettingsListSectionHeaderInitializer(opt.name, opt.tooltip))
 end
@@ -176,34 +173,27 @@ local function CreateControl(category, layout, opt)
     return nil
 end
 
--- ========================================================================
--- 主界面
--- ========================================================================
 local function CreateMainFrame()
     local frame = CreateFrame("Frame")
 
-    -- 标题
     local title = frame:CreateFontString(nil, "ARTWORK")
     title:SetFont(STANDARD_TEXT_FONT, 30, "OUTLINE")
     title:SetPoint("TOP", 0, -20)
     title:SetText("RoyMapGuide")
     title:SetTextColor(1, 0.8, 0)
 
-    -- 副标题
     local subtitle = frame:CreateFontString(nil, "ARTWORK")
     subtitle:SetFont(STANDARD_TEXT_FONT, 20, "OUTLINE")
     subtitle:SetPoint("TOP", title, "BOTTOM", 0, -10)
     subtitle:SetText(L["全地图NPC标记"])
     subtitle:SetTextColor(0.6, 0.8, 1)
 
-    -- 装饰线
     local line = frame:CreateLine()
     line:SetColorTexture(0.8, 0.6, 0, 0.6)
     line:SetThickness(1.5)
     line:SetStartPoint("TOPLEFT", 20, -90)
     line:SetEndPoint("TOPRIGHT", -20, -90)
 
-    -- 更新记录标题
     local changelogTitle = frame:CreateFontString(nil, "ARTWORK", "GameFontNormal")
     changelogTitle:SetPoint("TOP", line, "BOTTOM", 0, -15)
     changelogTitle:SetWidth(600)
@@ -211,26 +201,22 @@ local function CreateMainFrame()
     changelogTitle:SetText(L["更新记录"])
     changelogTitle:SetTextColor(1, 0.8, 0)
 
-    -- 滚动框架
     local scrollFrame = CreateFrame("ScrollFrame", nil, frame, "ScrollFrameTemplate")
     scrollFrame:SetPoint("TOP", changelogTitle, "BOTTOM", 0, -10)
     scrollFrame:SetPoint("LEFT", frame, "LEFT", 30, 0)
     scrollFrame:SetPoint("RIGHT", frame, "RIGHT", -50, 0)
     scrollFrame:SetHeight(400)
 
-    -- 滚动框架背景
     local bg = CreateFrame("Frame", nil, scrollFrame, "BackdropTemplate")
     bg:SetAllPoints(scrollFrame)
     bg:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8" })
     bg:SetBackdropColor(0, 0, 0, 0.8)
     bg:SetFrameLevel(scrollFrame:GetFrameLevel() - 1)
 
-    -- 滚动内容子框架
     local scrollChild = CreateFrame("Frame")
     scrollFrame:SetScrollChild(scrollChild)
     scrollChild:SetWidth(570)
 
-    -- 更新记录文本
     local changelog = scrollChild:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
     changelog:SetPoint("TOPLEFT", scrollChild, "TOPLEFT", 10, -10)
     changelog:SetWidth(570)
@@ -349,18 +335,12 @@ local function CreateMainFrame()
     return frame
 end
 
--- ========================================================================
--- 面板初始化
--- ========================================================================
 local function InitializeSettings()
-    -- 主界面使用 Canvas 布局，支持自定义 Frame
     local mainFrame = CreateMainFrame()
     local mainCategory = Settings.RegisterCanvasLayoutCategory(mainFrame, "RoyMapGuide")
 
-    -- 子分类使用垂直布局，标准控件列表
     local mapCategory, mapLayout = Settings.RegisterVerticalLayoutSubcategory(mainCategory, L["地图设置"])
 
-    -- 注册主分类
     Settings.RegisterAddOnCategory(mainCategory)
     ns.categoryID = mainCategory:GetID()
 
@@ -376,7 +356,6 @@ local function InitializeSettings()
 
     BuildControls(ns.MapOptions, mapCategory, mapLayout)
 
-    -- 绑定父子联动关系
     for parentKey, groups in pairs(ns.OptionDependencies) do
         local parentInit = initializers[parentKey]
         if parentInit then

@@ -68,7 +68,6 @@ function ADDON.UI.FDD:CreateFilter(root, text, filterKey, filterSettings, withOn
 
         local onlyButton
         button:AddInitializer(function(parentButton, elementDescription, menu)
-            -- actually just a Texture gets returned here
             onlyButton = MenuTemplates.AttachAutoHideButton(parentButton, "")
 
             onlyButton:SetNormalFontObject("GameFontHighlight")
@@ -85,9 +84,6 @@ function ADDON.UI.FDD:CreateFilter(root, text, filterKey, filterSettings, withOn
                 menu:SendResponse(elementDescription, MenuResponse.Refresh)
             end)
 
-            -- after click menu gets rerendered. by default the auto button is hidden.
-            -- since the button itself isn't properly rendered yet, the mouse is also not yet over it.
-            -- and so we wait...
             C_Timer.After(0, function()
                 if parentButton:IsMouseOver() then
                     onlyButton:Show()
@@ -120,11 +116,9 @@ function ADDON.UI.FDD:CreateFilterSubmenu(root, text, icon, settings)
         if settingHasTrue and settingHasFalse then
             local dash
             if button.leftTexture2 then
-                -- mainline style
                 dash = button.leftTexture2
                 dash:SetPoint("CENTER", button.leftTexture1, "CENTER", 0, 1)
             else
-                -- classic style
                 dash = button:AttachTexture()
                 dash:SetPoint("CENTER", button.leftTexture1)
                 button.dash = dash
@@ -187,7 +181,7 @@ local function AddAllAndNone(root, settings)
             description:SetData(false)
             highlight:Hide()
         end)
-        fontString:SetMouseClickEnabled(false) -- using onEnter also enables mouse clicks. we don't actually want that.
+        fontString:SetMouseClickEnabled(false) 
 
         local fontString2 = MenuVariants.CreateFontString(button);
         button.fontString2 = fontString2
@@ -320,7 +314,6 @@ local function setupExpansionMenu(root)
     local settings = ADDON.settings.filter[SETTING_EXPANSION]
     AddAllAndNone(root, settings)
 
-    -- icons from: https://warcraft.wiki.gg/wiki/Expansion
     local icons = {
         [0] = "Interface\\Addons\\MountJournalEnhanced\\UI\\icons\\expansion\\00_wow.png",
         [1] = "Interface\\Addons\\MountJournalEnhanced\\UI\\icons\\expansion\\01_bc.png",

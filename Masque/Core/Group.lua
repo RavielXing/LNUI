@@ -1,59 +1,29 @@
---[[
-
-	This file is part of 'Masque', an add-on for World of Warcraft. For bug reports,
-	suggestions and license information, please visit https://github.com/SFX-WoW/Masque.
-
-	* File...: Core\Group.lua
-	* Author.: StormFX, JJSheets
-
-	Group API
-
-]]
 
 local MASQUE, Core = ...
 
-----------------------------------------
--- Lua API
----
 
 local error, pairs, select, type = error, pairs, select, type
 
-----------------------------------------
--- Internal
----
 
--- @ Masque
 local HasSecrets = Core.HasSecrets
 
--- @ Skins\Skins
 local Skins = Core.Skins
 
--- @ Skins\Blizzard_*
 local DEFAULT_SKIN = Core.DEFAULT_SKIN
 
--- @ Skins\Regions
 local TypeConfig = Core.TypeConfig
 
--- @ Core\Utility
 local GetColor, GetFrameType = Core.GetColor, Core.GetFrameType
 
--- @ Core\Core
 local GetMasqueConfig, GetRegion = Core.GetMasqueConfig, Core.GetRegion
 
--- @ Core\Button
 local SkinButton = Core.SkinButton
 
--- @ Core\Regions\*
 local SetColor_Texture, SetPulse = Core.SetColor_Texture, Core.SetPulse
 
-----------------------------------------
--- Locals
----
 
--- Group Tables
 local Group, GMT = {}, {}
 
--- layers with Color Options
 local C_Layers = {
 	Backdrop = true,
 	Checked = true,
@@ -66,14 +36,9 @@ local C_Layers = {
 	Shadow = true,
 }
 
-----------------------------------------
--- Group Metatable
----
 
--- Adds or reassigns a button to the group.
 function GMT:AddButton(Button, Regions, Type, Strict)
 
-	-- [ Validation ]
 	local frameType = GetFrameType(Button)
 
 	if not frameType then
@@ -87,13 +52,11 @@ function GMT:AddButton(Button, Regions, Type, Strict)
 
 	if parent == self then return end
 
-	-- [ Reassignment ]
 	if parent then
 		Regions = Regions or parent.Buttons[Button]
 		parent.Buttons[Button] = nil
 	end
 
-	-- [ Configuration ]
 	local _mcfg = GetMasqueConfig(Button)
 
 	_mcfg.FrameType = frameType
@@ -104,12 +67,10 @@ function GMT:AddButton(Button, Regions, Type, Strict)
 
 	Group[Button] = self
 
-	-- [ Regions ]
 	if type(Regions) ~= "table" then
 		Regions = {}
 	end
 
-	-- Don't iterate layers for generic frames.
 	if not Strict and frameType ~= "Frame" then
 		local layers = TypeConfig[subType]
 
@@ -139,7 +100,6 @@ function GMT:AddButton(Button, Regions, Type, Strict)
 	end
 end
 
--- Deletes the group and applies the default skin to its buttons.
 function GMT:Delete()
 	local Subs = self.SubList
 
@@ -163,7 +123,6 @@ function GMT:Delete()
 	Core.Groups[self.ID] = nil
 end
 
--- Returns a layer's current color.
 function GMT:GetColor(Layer)
 	if Layer then
 		local Skin = Skins[self.db.SkinID] or DEFAULT_SKIN
@@ -171,7 +130,6 @@ function GMT:GetColor(Layer)
 	end
 end
 
--- Returns a button region.
 function GMT:GetLayer(Button, Layer)
 	if Button and Layer then
 		local Regions = self.Buttons[Button]
@@ -182,12 +140,10 @@ function GMT:GetLayer(Button, Layer)
 	end
 end
 
--- Creates and returns an AceConfig-3.0 options table for the group.
 function GMT:GetOptions(Order)
 	return Core.GetOptions(self, Order)
 end
 
--- Registers a group-specific callback.
 function GMT:RegisterCallback(func, ...)
 	if self.ID == MASQUE then return end
 
@@ -221,7 +177,6 @@ function GMT:RegisterCallback(func, ...)
 	end
 end
 
--- Removes a button from the group and applies the default skin.
 function GMT:RemoveButton(Button)
 	if Button then
 		local Regions = self.Buttons[Button]
@@ -235,7 +190,6 @@ function GMT:RemoveButton(Button)
 	end
 end
 
--- Reskins the group with its current settings.
 function GMT:ReSkin(Button)
 	local db = self.db
 	if db.Disabled then return end
@@ -255,8 +209,6 @@ function GMT:ReSkin(Button)
 	end
 end
 
--- Sets the frame's size values so Masque can use them.
--- Note: This only needs to be called if the values from Frame:GetSize() are secret.
 function GMT:SetFrameSize(Width, Height, Button, Mutable, SetOnly)
 	if type(Width) ~= "number" or type(Height) ~= "number" then
 		if Core.Debug then
@@ -287,7 +239,6 @@ function GMT:SetFrameSize(Width, Height, Button, Mutable, SetOnly)
 	if not SetOnly then self:ReSkin(Button) end
 end
 
--- Renames the group.
 function GMT:SetName(Name)
 	if not self.StaticID then
 		return
@@ -302,12 +253,7 @@ function GMT:SetName(Name)
 	Core:UpdateSkinOptions(self)
 end
 
-----------------------------------------
--- Internal Methods
----
 
--- Disables the group.
--- * This methods is intended for internal use only.
 function GMT:__Disable(Silent)
 	self.db.Disabled = true
 	self.db.Scale = 1
@@ -330,8 +276,6 @@ function GMT:__Disable(Silent)
 	end
 end
 
--- Enables the group.
--- * This methods is intended for internal use only.
 function GMT:__Enable()
 	self.db.Disabled = false
 	self:ReSkin()
@@ -346,8 +290,6 @@ function GMT:__Enable()
 	end
 end
 
--- Fires the callback.
--- * This methods is intended for internal use only.
 function GMT:__FireCB(Option, Value)
 	local arg = self.__arg
 	local func = self.Callbacks[Option] or self.__func
@@ -361,8 +303,6 @@ function GMT:__FireCB(Option, Value)
 	end
 end
 
--- Resets the group's skin settings.
--- * This methods is intended for internal use only.
 function GMT:__Reset()
 	self.db.Backdrop = false
 	self.db.Shadow = false
@@ -387,8 +327,6 @@ function GMT:__Reset()
 	end
 end
 
--- Validates and sets a skin option.
--- * This methods is intended for internal use only.
 function GMT:__Set(Option, Value)
 	if not Option then return end
 
@@ -440,8 +378,6 @@ function GMT:__Set(Option, Value)
 	end
 end
 
--- Sets the specified layer color.
--- * This methods is intended for internal use only.
 function GMT:__SetColor(Layer, r, g, b, a)
 	if not Layer then return end
 
@@ -449,7 +385,6 @@ function GMT:__SetColor(Layer, r, g, b, a)
 	local Skin = Skins[db.SkinID] or DEFAULT_SKIN
 	local sr, sg, sb, sa = GetColor(Skin[Layer].Color)
 
-	-- Prevent saving the skin's default color.
 	if r and ((r ~= sr) or (g ~= sg) or (b ~= sb) or (a ~= sa)) then
 		db.Colors[Layer] = {r, g, b, a}
 	else
@@ -477,15 +412,12 @@ function GMT:__SetColor(Layer, r, g, b, a)
 	end
 end
 
--- Updates the group on creation or profile activity.
--- * This methods is intended for internal use only.
 function GMT:__Update(IsNew)
 	local db_Groups = Core.db.profile.Groups
 	local db = db_Groups[self.ID]
 
 	if db == self.db then return end
 
-	-- Update the DB the first time a StaticID is used.
 	if self.StaticID and not db.Upgraded then
 		local o_id = Core.GetID(self.Addon, self.Group)
 		local o_db = db_Groups[o_id]
@@ -501,7 +433,6 @@ function GMT:__Update(IsNew)
 
 	self.db = db
 
-	-- Inheritance
 	if self.Parent then
 		local p_db = self.Parent.db
 
@@ -542,7 +473,6 @@ function GMT:__Update(IsNew)
 	end
 
 	if IsNew then
-		-- Queue the group if PLAYER_LOGIN hasn't fired and the skin hasn't loaded.
 		if Core.Queue and not self.Queued and not Skins[db.SkinID] then
 			Core.Queue(self)
 		end
@@ -567,11 +497,7 @@ function GMT:__Update(IsNew)
 	end
 end
 
-----------------------------------------
--- Deprecated
----
 
--- Temporary function to catch add-ons using deprecated API.
 function GMT:SetCallback()
 	if self.ID == MASQUE then return end
 
@@ -583,8 +509,5 @@ function GMT:SetCallback()
 	end
 end
 
-----------------------------------------
--- Core
----
 
 Core.Group_MT = {__index = GMT}

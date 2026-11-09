@@ -9,7 +9,6 @@ Postal_Select.description2 = L[ [[|cFFFFCC00*|r Selected mail will be batch open
 |cFFFFCC00*|r Select will skip CoD mails and mails from Blizzard.
 |cFFFFCC00*|r Disable the Verbose option to stop the chat spam while opening mail.]] ]
 
--- luacheck: globals InboxFrame
 
 local _G = getfenv(0)
 local currentMode = nil
@@ -31,8 +30,6 @@ updateFrame:Hide()
 updateFrame:SetScript("OnShow", function(self)
 	self.time = Postal.db.profile.OpenSpeed
 	if invAlmostFull and self.time < 1.0 and not self.lootingMoney then
-		-- Delay opening to 1 second to account for a nearly full
-		-- inventory to respect the KeepFreeSpace setting
 		self.time = 1.0
 	end
 	self.lootingMoney = nil
@@ -57,14 +54,14 @@ local function updateMailCounts()
 end
 
 local function printTooMuchMail()
-	InboxTooMuchMail.Show = updateMailCounts	-- only print once, rest of the time: update
+	InboxTooMuchMail.Show = updateMailCounts	
 	updateMailCounts()
 
 	local cur,tot = GetInboxNumItems()
 
 	local timeLeft = lastRefill+60-GetTime()
-	if cur>=100 or -- if inbox is full, no more will arrive
-	   timeLeft<0 then	-- if someone waited more than 60 seconds to take a mail out....
+	if cur>=100 or 
+	   timeLeft<0 then	
 		Postal:Print(format(L["There are %i more messages not currently shown."], tot-cur))
 	else
 		Postal:Print(format(L["There are %i more messages not currently shown. More should become available in %i seconds."], tot-cur, timeLeft))
@@ -72,7 +69,6 @@ local function printTooMuchMail()
 
 end
 
--- WoW 10.0 Release Show/Hide Frame Handlers
 function Postal_Select:PLAYER_INTERACTION_MANAGER_FRAME_SHOW(eventName, ...)
 	local paneType = ...
 	if paneType ==  Enum.PlayerInteractionType.MailInfo then Postal_Select:MAIL_SHOW() end
@@ -84,7 +80,6 @@ function Postal_Select:PLAYER_INTERACTION_MANAGER_FRAME_HIDE(eventName, ...)
 end
 
 function Postal_Select:OnEnable()
-	--create the open button
 	if not openButton then
 		openButton = CreateFrame("Button", "PostalSelectOpenButton", InboxFrame, "UIPanelButtonTemplate")
 		openButton:SetWidth(120)
@@ -95,7 +90,6 @@ function Postal_Select:OnEnable()
 		openButton:SetFrameLevel(openButton:GetFrameLevel() + 1)
 	end
 
-	--create the return button
 	if not returnButton then
 		returnButton = CreateFrame("Button", "PostalSelectReturnButton", InboxFrame, "UIPanelButtonTemplate")
 		returnButton:SetWidth(120)
@@ -106,14 +100,12 @@ function Postal_Select:OnEnable()
 		returnButton:SetFrameLevel(returnButton:GetFrameLevel() + 1)
 	end
 
-	--indent to make room for the checkboxes
 	MailItem1:SetPoint("TOPLEFT", "InboxFrame", "TOPLEFT", 29, -68)
 	for i = 1, 7 do
 		_G["MailItem"..i.."ExpireTime"]:SetPoint("TOPRIGHT", "MailItem"..i, "TOPRIGHT", 10, -4)
 		_G["MailItem"..i]:SetWidth(280)
 	end
 
-	--now create the checkboxes
 	for i = 1, 7 do
 		if not _G["PostalInboxCB"..i] then
 			local CB = CreateFrame("CheckButton", "PostalInboxCB"..i, _G["MailItem"..i], "InterfaceOptionsCheckButtonTemplate")
@@ -137,12 +129,9 @@ function Postal_Select:OnEnable()
 		Postal_Select:RegisterEvent("PLAYER_INTERACTION_MANAGER_FRAME_SHOW")
 	end
 
-	-- Don't show that silly "Not all of your mail could be delivered. Please delete some
-	-- mail to make room." message under our Open and Return buttons. Print it to chat instead.
 	InboxTooMuchMail.Show = printTooMuchMail
 	InboxTooMuchMail:Hide()
 
-	-- For enabling after a disable
 	openButton:Show()
 	returnButton:Show()
 	for i = 1, 7 do
@@ -183,8 +172,6 @@ end
 function Postal_Select:ToggleMail(frame)
 	local index = frame:GetID() + (InboxFrame.pageNum - 1) * 7
 	if lastCheck and IsShiftKeyDown() then
-		-- Sneaky feature to shift-click a checkbox to select every
-		-- mail between the clicked one and the previous click
 		for i = lastCheck, index, lastCheck <= index and 1 or -1 do
 			selectedMail[i] = true
 		end
@@ -192,8 +179,6 @@ function Postal_Select:ToggleMail(frame)
 		return
 	end
 	if IsControlKeyDown() then
-		-- Sneaky feature to ctrl-click a checkbox to select/unselect every
-		-- mail where the sender is the same
 		local status = frame:GetChecked()
 		local indexSender = select(3, GetInboxHeaderInfo(index))
 		for i = 1, GetInboxNumItems() do
@@ -228,7 +213,6 @@ function Postal_Select:GetUniqueID(index)
 end
 
 function Postal_Select:BuildUniqueIDs()
-	-- Build a unique ID for every mail
 	local numMails = GetInboxNumItems()
 	wipe(mailID)
 	for i = 1, numMails do
@@ -259,7 +243,6 @@ function Postal_Select:HandleSelect(mode)
 		openButton:Hide()
 	end
 
-	--protect the user from changing anything while were in process
 	Postal:DisableInbox(1)
 	if self:IsHooked("InboxFrame_Update") then
 		self:Unhook("InboxFrame_Update")
@@ -276,7 +259,6 @@ function Postal_Select:HandleSelect(mode)
 end
 
 function Postal_Select:ProcessNext()
-	-- Skip mails not selected to be processed
 	while not selectedMail[mailIndex] and mailIndex > 0 do
 		mailIndex = mailIndex - 1
 		attachIndex = ATTACHMENTS_MAX_RECEIVE
@@ -286,38 +268,31 @@ function Postal_Select:ProcessNext()
 		local msgSubject, msgMoney, msgCOD, _, msgItem, _, wasReturned, msgText, canReply, isGM = select(4, GetInboxHeaderInfo(mailIndex))
 
 		if currentMode == 1 then
-			-- Open mode
 
-			-- Check if we need to wait for the mailbox to change
 			if wait then
 				local attachCount, goldCount = Postal:CountItemsAndMoney()
 				if lastNumGold ~= goldCount then
-					-- Process next mail, gold has been taken
 					wait = false
 					selectedMail[mailIndex] = nil
 					mailIndex = mailIndex - 1
 					attachIndex = ATTACHMENTS_MAX_RECEIVE
-					return self:ProcessNext() -- tail call
+					return self:ProcessNext() 
 				elseif lastNumAttach ~= attachCount then
-					-- Process next item, an attachment has been taken
 					wait = false
 					attachIndex = attachIndex - 1
 					if lastItem then
-						-- The item taken was the last item, process next mail
 						lastItem = false
 						selectedMail[mailIndex] = nil
 						mailIndex = mailIndex - 1
 						attachIndex = ATTACHMENTS_MAX_RECEIVE
-						return self:ProcessNext() -- tail call
+						return self:ProcessNext() 
 					end
 				else
-					-- Wait longer until something in the mailbox changes
 					updateFrame:Show()
 					return
 				end
 			end
 
-			-- Print message on next mail
 			if Postal.db.profile.Select.SpamChat and attachIndex == ATTACHMENTS_MAX_RECEIVE then
 				if not invFull or msgMoney > 0 then
 					local moneyString = msgMoney > 0 and " ["..Postal:GetMoneyString(msgMoney).."]" or ""
@@ -331,30 +306,23 @@ function Postal_Select:ProcessNext()
 				end
 			end
 
-			-- Skip mail if it contains a CoD or if its from a GM
 			if (msgCOD and msgCOD > 0) or (isGM) then
 				skipFlag = true
 				selectedMail[mailIndex] = nil
 				mailIndex = mailIndex - 1
 				attachIndex = ATTACHMENTS_MAX_RECEIVE
-				return self:ProcessNext() -- tail call
+				return self:ProcessNext() 
 			end
 
-			-- Find next attachment index backwards
 			while not GetInboxItemLink(mailIndex, attachIndex) and attachIndex > 0 do
 				attachIndex = attachIndex - 1
 			end
 
-			-- Check for free bag space
 			if attachIndex > 0 and not invFull and Postal.db.profile.Select.KeepFreeSpace > 0 then
 				local free = 0
 				for bag = 0, NUM_BAG_SLOTS do
 					local bagFree, bagFam
---					if Postal.WOWBCClassic then
---						bagFree, bagFam = GetContainerNumFreeSlots(bag)
---					else
 						bagFree, bagFam = C_Container.GetContainerNumFreeSlots(bag)
---					end
 					if bagFam == 0 then
 						free = free + bagFree
 					end
@@ -368,7 +336,6 @@ function Postal_Select:ProcessNext()
 				end
 			end
 
-			-- If inventory is full, check if the item to be looted can stack with an existing stack
 			local lootFlag = false
 			if attachIndex > 0 and invFull then
 				local name, itemID, itemTexture, count, quality, canUse = GetInboxItem(mailIndex, attachIndex)
@@ -412,13 +379,10 @@ function Postal_Select:ProcessNext()
 			end
 
 			if attachIndex > 0 and (lootFlag or not invFull) then
-				-- If there's attachments, take the item
-				--Postal:Print("Getting Item from Message "..mailIndex..", "..attachIndex)
 				TakeInboxItem(mailIndex, attachIndex)
 
 				lastNumAttach, lastNumGold = Postal:CountItemsAndMoney()
 				wait = true
-				-- Find next attachment index backwards
 				local attachIndex2 = attachIndex - 1
 				while not GetInboxItemLink(mailIndex, attachIndex2) and attachIndex2 > 0 do
 					attachIndex2 = attachIndex2 - 1
@@ -427,8 +391,6 @@ function Postal_Select:ProcessNext()
 
 				updateFrame:Show()
 			elseif msgMoney > 0 then
-				-- No attachments, but there is money
-				--Postal:Print("Getting Gold from Message "..mailIndex)
 				TakeInboxMoney(mailIndex)
 
 				lastNumAttach, lastNumGold = Postal:CountItemsAndMoney()
@@ -437,15 +399,13 @@ function Postal_Select:ProcessNext()
 				updateFrame.lootingMoney = true
 				updateFrame:Show()
 			else
-				-- Mail has no item or money, go to next mail
 				selectedMail[mailIndex] = nil
 				mailIndex = mailIndex - 1
 				attachIndex = ATTACHMENTS_MAX_RECEIVE
-				return self:ProcessNext() -- tail call
+				return self:ProcessNext() 
 			end
 
 		else
-			-- Return mode
 			if Postal.db.profile.Select.SpamChat and attachIndex == ATTACHMENTS_MAX_RECEIVE then
 				Postal:Print(L["Return"].." "..mailIndex..": "..msgSubject)
 			end
@@ -459,12 +419,11 @@ function Postal_Select:ProcessNext()
 				Postal:Print(L["Skipping"].." "..mailIndex..": "..msgSubject)
 				mailIndex = mailIndex - 1
 				attachIndex = ATTACHMENTS_MAX_RECEIVE
-				return self:ProcessNext() -- tail call
+				return self:ProcessNext() 
 			end
 		end
 
 	else
-		-- Reached the end of opening all selected mail
 		if skipFlag then Postal:Print(L["Some Messages May Have Been Skipped."]) end
 		self:Reset()
 	end
@@ -486,16 +445,8 @@ function Postal_Select:InboxFrame_Update()
 end
 
 function Postal_Select:MAIL_INBOX_UPDATE()
-	--Postal:Print("update")
-	-- We need this because MAIL_INBOX_UPDATEs can now potentially
-	-- include mailbox refreshes since patch 4.0.3 (that is mail can
-	-- get inserted both at the back (old mail past 100) and at the front
-	-- (new mail received in the last 60 seconds))
 	local currentFirstMailDaysLeft = select(7, GetInboxHeaderInfo(1))
 	if currentFirstMailDaysLeft ~= firstMailDaysLeft then
-		-- First mail's daysLeft changed, indicating we have a
-		-- fresh MAIL_INBOX_UPDATE that has new data from CheckInbox()
-		-- Try to determine how many new mails were added in front
 		local numMails = GetInboxNumItems()
 		local checkUntilMailIndex
 		if currentMode then
@@ -517,7 +468,6 @@ function Postal_Select:MAIL_INBOX_UPDATE()
 				end
 			end
 		end
-		--Postal:Print(numNewMailsAtFront.. " new mails detected at front")
 		if numNewMailsAtFront > 0 then
 			if mailIndex then
 				mailIndex = mailIndex + numNewMailsAtFront

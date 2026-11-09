@@ -1,53 +1,24 @@
---[[
-
-	This file is part of 'Masque', an add-on for World of Warcraft. For bug reports,
-	documentation and license information, please visit https://github.com/SFX-WoW/Masque.
-
-	* File...: Core\Options.lua
-	* Author.: StormFX
-
-	'Skin Settings' Group/Panel
-
-]]
 
 local MASQUE, Core = ...
 
-----------------------------------------
--- Lua API
----
 
 local pairs = pairs
 
-----------------------------------------
--- Libraries
----
 
 local LIB_ACR = Core.LIB_ACR
 
-----------------------------------------
--- Internal
----
 
--- @ Masque
 local CRLF = Core.CRLF
 
--- @ Locales\enUS
 local L = Core.Locale
 
--- @ Skins\Skins
 local Skins, SkinList, SkinOrder = Core.Skins, Core.SkinList, Core.SkinOrder
 
--- @ Skins\Blizzard(_Classic)
 local DEFAULT_SKIN_ID = Core.DEFAULT_SKIN_ID
 
--- @ Options\Core
 local Setup = Core.Setup
 
-----------------------------------------
--- Utility
----
 
--- Gets an option value.
 local function GetOption(Info)
 	local Option = Info[#Info]
 
@@ -64,12 +35,10 @@ local function GetOption(Info)
 	end
 end
 
--- Sets an option value.
 local function SetOption(Info, Value)
 	Info.arg:__Set(Info[#Info], Value)
 end
 
--- Gets a layer color.
 local function GetColor(Info)
 	local Layer = Info[#Info]
 
@@ -80,7 +49,6 @@ local function GetColor(Info)
 	return Info.arg:GetColor(Layer)
 end
 
--- Sets a layer color.
 local function SetColor(Info, r, g, b, a)
 	local Layer = Info[#Info]
 
@@ -91,17 +59,14 @@ local function SetColor(Info, r, g, b, a)
 	Info.arg:__SetColor(Layer, r, g, b, a)
 end
 
--- Resets the skin.
 local function Reset(Info)
 	Info.arg:__Reset()
 end
 
--- Gets the disabled state of a group or option.
 local function GetDisabled(Info)
 	return Info.arg.db.Disabled
 end
 
--- Sets the disabled state of a group.
 local function SetDisabled(Info, Value)
 	if Value then
 		Info.arg:__Disable()
@@ -110,8 +75,6 @@ local function SetDisabled(Info, Value)
 	end
 end
 
--- Gets the disabled state of a color option.
--- @ Backdrop, Shadow, Gloss
 local function GetDisabledColor(Info)
 	local Layer = Info[#Info-1]
 	local db = Info.arg.db
@@ -119,18 +82,15 @@ local function GetDisabledColor(Info)
 	return (not db[Layer]) or db.Disabled
 end
 
--- Gets the disabled state of a group's parent.
 local function GetDisabledParent(Info)
 	local Parent = Info.arg.Parent
 	return Parent and Parent.db.Disabled
 end
 
--- Gets the disabled state of the Scale option.
 local function GetDisabledScale(Info)
 	return not Info.arg.db.UseScale
 end
 
--- Gets the hidden state of a group or option.
 local function GetHidden(Info)
 	local Layer = Info[#Info]
 
@@ -142,7 +102,6 @@ local function GetHidden(Info)
 	return Skin[Layer].Hide
 end
 
--- Updates the sorting order.
 local function GetSorting(Info)
 	local Order
 
@@ -153,11 +112,7 @@ local function GetSorting(Info)
 	return Order
 end
 
-----------------------------------------
--- Options Builder
----
 
--- Creates a skin options group for an add-on or add-on group.
 local function GetOptions(obj, Order)
 	local Addon, Group, Notes = obj.Addon, obj.Group, obj.Notes or nil
 	local Name, Title, Desc
@@ -421,7 +376,6 @@ local function GetOptions(obj, Order)
 			Scale = {
 				type = "group",
 				name = L["Scale"],
-				--arg = obj,
 				inline = true,
 				order = 12,
 				args = {
@@ -454,11 +408,7 @@ local function GetOptions(obj, Order)
 	}
 end
 
-----------------------------------------
--- Setup
----
 
--- Creates the 'Skin Settings' options group/panel.
 function Setup.Skins(self)
 	local Options = {
 		type = "group",
@@ -505,17 +455,12 @@ function Setup.Skins(self)
 	local Path = "Skins"
 	self:AddOptionsPanel(Path, self.LIB_ACD:AddToBlizOptions(MASQUE, L["Skin Settings"], MASQUE, Path))
 
-	-- GC
 	Setup.Skins = nil
 end
 
-----------------------------------------
--- Core
----
 
 Core.GetOptions = GetOptions
 
--- Updates the skin options for the group.
 function Core:UpdateSkinOptions(obj, Delete)
 	if Setup.Skins then return end
 

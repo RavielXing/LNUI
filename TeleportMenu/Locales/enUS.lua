@@ -1,6 +1,6 @@
 local L = LibStub("AceLocale-3.0"):NewLocale("TeleportMenu", "enUS", true)
 
-L["AddonNamePrint"] = "\124cFFFF0000TeleportMenu:\124r " -- 1 space after the :
+L["AddonNamePrint"] = "\124cFFFF0000TeleportMenu:\124r " 
 L["Common:Loading"] = "LOADING"
 L["Not In Combat Tooltip"] = "\124cFFFF0000<Not available in combat>\124r"
 L["Random Hearthstone"] = "Random Hearthstone"
@@ -9,7 +9,6 @@ L["Random Hearthstone Location"] = "\n\124cFF34B7EBHearthstone Location:\124r \1
 L["No Hearthtone In Bags"] = "You don't have a hearthstone in your bags or set a custom one. Please use /tpm for the commands to set one."
 L["Hearthone Reset Error"] = "We reset your heartstone to default because the toy with itemID: %s is not in your collection."
 
--- dungeons abreviated Text
 L["The Vortex Pinnacle"] = "VP"
 L["Throne of the Tides"] = "ToTT"
 L["Grim Batol"] = "GB"
@@ -93,7 +92,6 @@ L["Den of Nalorakk"] = "DEN"
 L["Murder Row"] = "MURDER"
 L["Altar of Fangs"] = "ALTAR"
 
--- expansion abreviated Text
 L["Cataclysm"] = "CATA"
 L["Mists of Pandaria"] = "MoP"
 L["Warlords of Draenor"] = "WoD"
@@ -112,8 +110,6 @@ L["Season 4"] = "S4"
 L["Midnight"] = "MN"
 L["Midnight Raids"] = "MN R"
 
--- Mage teleport/portal abreviated text
--- Alliance
 L["Stormwind"] = "SW"
 L["Ironforge"] = "IF"
 L["Darnassus"] = "DS"
@@ -122,7 +118,6 @@ L["Theramore"] = "TH"
 L["Stormshield"] = "SS"
 L["Boralus"] = "BO"
 
--- Horde
 L["Orgrimmar"] = "ORG"
 L["Undercity"] = "UC"
 L["Thunder Bluff"] = "TB"
@@ -131,7 +126,6 @@ L["Stonard"] = "STO"
 L["Warspear"] = "WS"
 L["Dazar'alor"] = "DAZ"
 
--- Shared
 L["Shattrath"] = "SH"
 L["Dalaran - Northrend"] = "D-N"
 L["Tol Barad"] = "TOL"
@@ -144,7 +138,6 @@ L["Hall of the Guardian"] = "HotG"
 L["Dornogal"] = "DG"
 L["Silvermoon City"] = "SM"
 
--- Options
 L["Enabled"] = "Enabled"
 L["Enable Tooltip"] = "Enable/Disable the Teleport Menu."
 L["Character Settings"] = "Character-specific settings"
@@ -178,7 +171,6 @@ L["Teleports:Items:Filters:Items_To_Be_Obtained"] = "Unavailable items"
 L["Teleports:Hearthstone:Random:Pool"] = "Random hearthstones"
 L["Reset Page Confirm"] = "Reset all options on the %s page to their defaults?"
 
--- Settings
 L["ADDON_NAME"] = "Teleport Menu"
 L["GENERAL"] = "General Settings"
 L["BUTTON_SETTINGS"] = "Button Settings"

@@ -7,9 +7,7 @@ local lm = rematch.loadoutMenu
 
 rematch.events:Register(rematch.loadoutMenu,"PLAYER_LOGIN",function(self)
 
-    -- for loadout menus, subect is info={slot=1-3, petID=petID in slot}
 
-    -- menu for the SpecialButton to change the special slot type
     local specialMenu = {
         {title=lm.GetSlotName},
         {text=L["Put Leveling Pet Here"], specialType="leveling", petID=0, hidden=lm.IsSpecialEnabled, highlight=lm.IsSpecialEnabled, func=lm.SetSpecialSlot },
@@ -22,7 +20,6 @@ rematch.events:Register(rematch.loadoutMenu,"PLAYER_LOGIN",function(self)
     }
     rematch.menus:Register("SpecialMenu",specialMenu)
 
-    -- submenu for SpecialMenu is a list of random types
     local specialSubMenu = {
         {text=L["Any Type"], var=0, icon="Interface\\Icons\\INV_Misc_Dice_02", iconCoords={0.075,0.925,0.075,0.925}, petID="random:0", func=lm.SetSpecialSlot },
         {text=BATTLE_PET_NAME_1, var=1, icon=lm.GetIcon, petID="random:1", func=lm.SetSpecialSlot },
@@ -61,34 +58,28 @@ rematch.events:Register(rematch.loadoutMenu,"PLAYER_LOGIN",function(self)
 
 end)
 
--- returns slot number as a name "Battle Pet Slot 1/2/3"
 function rematch.loadoutMenu:GetSlotName(info)
     return format(L["Battle Pet Slot %d"],info.slot)
 end
 
--- returns name of the pet instead of the slot
 function rematch.loadoutMenu:GetPetName(info)
     return rematch.petInfo:Fetch(info.petID).name
 end
 
--- self.specialType is either "leveling", "random" or "ignored"
 function rematch.loadoutMenu:IsSpecialEnabled(info)
     return rematch.loadouts:GetSpecialSlotType(info.slot)==self.specialType
 end
 
--- self.specialType is either "leveling", "random" or "ignored"
 function rematch.loadoutMenu:IsSpecialDisabled(info)
     return rematch.loadouts:GetSpecialSlotType(info.slot)~=self.specialType
 end
 
--- gets the icon for the pet type where self.var is the pet type
 function rematch.loadoutMenu:GetIcon()
     if self.var then
         return "Interface\\Icons\\Icon_PetFamily_"..PET_TYPE_SUFFIX[self.var]
     end
 end
 
--- info.slot is the slot to slot the pet, self.petID is either a special petID (0 or "random:8") or nil for a normal pet
 local excludePetIDs = {}
 function rematch.loadoutMenu:SetSpecialSlot(info)
     if self.petID then
@@ -106,7 +97,7 @@ function rematch.loadoutMenu:SetSpecialSlot(info)
         elseif specialType=="ignored" then
             rematch.loadouts:SlotPet(info.slot,self.petID)
         end
-    else -- no petID given in menu, this is reverting to a normal slot, get the petID for whatever is slotted
+    else 
         local petID = C_PetJournal.GetPetLoadOutInfo(info.slot)
         rematch.loadouts:SetSlotPetID(info.slot,petID)
     end
@@ -117,7 +108,7 @@ end
 function rematch.loadoutMenu:FindSimilar(info)
     local speciesID = rematch.petInfo:Fetch(info.petID).speciesID
     if speciesID then
-        rematch.layout:SummonView("pets") -- open pets panel if not already there (maximizes too if needed)
+        rematch.layout:SummonView("pets") 
         rematch.filters:SetSimilarFilter(speciesID)
         rematch.filters:ForceUpdate()
         rematch.petsPanel:Update()

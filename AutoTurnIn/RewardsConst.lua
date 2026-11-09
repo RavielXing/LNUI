@@ -2,8 +2,6 @@ local addonName, ptable = ...
 ptable.CONST = {}
 local C = ptable.CONST
 
--- Updated for 7.0.3
--- Enum.ItemClass / Enum.ItemWeaponSubclass / Enum.ItemArmorSubclass / Enum.ItemGemSubclass
 C.armor, C.weapon = {}, {}
 for k = 0, 20 do
 	C.weapon[k] = C_Item.GetItemSubClassInfo(Enum.ItemClass.Weapon,k)
@@ -16,7 +14,6 @@ C.WEAPONLABEL = C_Item.GetItemClassInfo(Enum.ItemClass.Weapon)
 C.ARMORLABEL = C_Item.GetItemClassInfo(Enum.ItemClass.Armor)
 C.JEWELRY = {['INVTYPE_FINGER']='', ['INVTYPE_NECK']=''}
 
--- Most of the constants are never used but it's convinient to have them here as a reminder and shortcut
 C.ITEMS = {
 	['One-Handed Axes']   = C.weapon[0],
 	['Two-Handed Axes']   = C.weapon[1],
@@ -32,18 +29,13 @@ C.ITEMS = {
 	['Daggers'] 		  = C.weapon[15],
 	['Crossbows'] 		  = C.weapon[18],
 	
-	--[[ armor  ]]
 
 	['Cloth'] = C.armor[1],
 	['Leather'] = C.armor[2],
 	['Mail'] = C.armor[3],
 	['Plate'] = C.armor[4],
-	['Shields'] = C.armor[6], -- from 5.4 '6' is a cosmetic
-	--[[3rd slot
-	['Librams'] = C.armor[7],
-	['Idols'] = C.armor[8],
-	['Totems'] = C.armor[9],
-	]]--
+	['Shields'] = C.armor[6],
+
 }
 
 C.SLOTS = {
@@ -72,17 +64,4 @@ C.SLOTS = {
 }
 
 
---[[ 
-from GlobalStrings.lua
-ITEM_MOD_CRIT_RATING_SHORT = "Critical Strike";
-ITEM_MOD_DODGE_RATING_SHORT = "Dodge";
-ITEM_MOD_PARRY_RATING_SHORT = "Parry";
 
-ITEM_MOD_EXPERTISE_RATING_SHORT = "Expertise";
-ITEM_MOD_HASTE_RATING_SHORT = "Haste";
-ITEM_MOD_HIT_RATING_SHORT = "Hit";
-
-ITEM_MOD_MASTERY_RATING_SHORT = "Mastery";
-ITEM_MOD_SPELL_PENETRATION_SHORT = "Spell Penetration";
-ITEM_MOD_SPELL_POWER_SHORT = "Spell Power";
-]]--

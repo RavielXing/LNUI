@@ -5,9 +5,6 @@ local _V = addon.variables;
 local _M = addon.mixins;
 local WQT_Profiles = addon.WQT_Profiles;
 
---------------------------------
--- WQT_TooltipMixin
---------------------------------
 
 _M.WQT_TooltipMixin = {};
 
@@ -27,9 +24,6 @@ function _M.WQT_TooltipMixin:OnLeave()
 	WQT_ActiveGameTooltip:Hide();
 end
 
---------------------------------
--- WQT_MiniIconMixin
---------------------------------
 
 _M.WQT_MiniIconMixin = {};
 
@@ -171,9 +165,6 @@ function _M.WQT_MiniIconMixin:Update()
 	self.Icon:SetVertexColor(r, g, b);
 end
 
-----------------------------
--- Containers
-----------------------------
 
 _M.WQT_ContainerButtonMixin = {};
 
@@ -226,9 +217,6 @@ _M.WQT_WorldMapContainerButtonMixin = CreateFromMixins(_M.WQT_ContainerButtonMix
 
 function _M.WQT_WorldMapContainerButtonMixin:Refresh() end
 
-----------------------------
--- WQT_MiniIconOverlayMixin
-----------------------------
 
 _M.WQT_MiniIconOverlayMixin = {};
 
@@ -256,11 +244,9 @@ end
 
 function _M.WQT_MiniIconOverlayMixin:UpdatePlacement()
 	local numIcons = self.miniIconPool:GetNumActive();
-	-- Counters
 	local offsetAngle = self.spacingAngle;
 	local startAngle = self.startAngle;
 	
-	-- position of first counter
 	startAngle = startAngle - offsetAngle * (numIcons -1) /2
 	
 	for k, icon in ipairs(self.activeIcons) do
@@ -269,14 +255,10 @@ function _M.WQT_MiniIconOverlayMixin:UpdatePlacement()
 		icon:SetPoint("CENTER", self.anchor, "CENTER", x, y);
 		icon:SetParent(self.anchor);
 		icon:Show();
-		-- Offset next counter
 		startAngle = startAngle + offsetAngle;
 	end
 end
 
-----------------------------
--- Layout Frames
-----------------------------
 
 local function IsLayoutFrame(frame)
 	return frame.IsLayoutFrame and frame:IsLayoutFrame();
@@ -285,7 +267,6 @@ end
 
 local noTableGetLayoutChildrenMixin = {}
 
--- Replace GetLayout to not create a table every time
 function noTableGetLayoutChildrenMixin:GetLayoutChildren()
 	if (not self.children) then
 		self.children = {};
@@ -305,9 +286,6 @@ end
 _M.WQT_HorizontalLayoutMixin = CreateFromMixins(HorizontalLayoutMixin, noTableGetLayoutChildrenMixin);
 
 
--- Arranges children right to left bottom to top with 'stride' children per column
--- A child's strideSize determines how many spaces it will take up per column
--- This is bare minimum for a specific use case
 _M.WQT_GridLayoutMixin = CreateFromMixins(LayoutMixin, noTableGetLayoutChildrenMixin);
 
 function _M.WQT_GridLayoutMixin:GetChildStrideSize(child)
@@ -365,9 +343,6 @@ function _M.WQT_GridLayoutMixin:LayoutChildren(children, expandToWidth, expandTo
 	return childrenWidth, childrenHeight, hasExpandableChild;
 end
 
--- Allow children to spread across the space left over in the parent's size
--- If a parent has size 150, a child with size 30, a child with flexSize 2, and a child with flexSize 3
--- The children would end up with sizes 30, 48 (2/5*120), 72 (3/5*120)
 local flexLayoutFrame = CreateFromMixins(LayoutMixin, noTableGetLayoutChildrenMixin);
 
 function flexLayoutFrame:GetChildFlexSize(child)
@@ -529,7 +504,6 @@ function _M.WQT_VerticalFlexLayoutMixin:LayoutChildren(children, expandToWidth, 
 			child:SetPoint("TOPLEFT", leftOffset, -frameTopPadding);
 		end
 
-		-- Determine topOffset for next frame
 		frameTopPadding = frameTopPadding + childHeight + bottomPadding + spacing;
 	end
 
@@ -537,9 +511,6 @@ function _M.WQT_VerticalFlexLayoutMixin:LayoutChildren(children, expandToWidth, 
 end
 
 
-----------------------------
--- Utilities
-----------------------------
 
 local cachedTypeData = {};
 
@@ -588,7 +559,6 @@ end
 
 function WQT_Utils:GetCachedTypeIconData(questInfo)
 	local tagInfo = questInfo:GetTagInfo();
-	-- If there is no tag info, it's a bonus objective
 	if (questInfo.isBonusQuest or not tagInfo) then
 		return "Bonus-Objective-Star", 16, 16, false;
 	end
@@ -596,7 +566,6 @@ function WQT_Utils:GetCachedTypeIconData(questInfo)
 	local tagID = tagInfo.tagID or 0;
 	local cachedData = cachedTypeData[tagID];
 	if (not cachedData) then 
-		-- creating basetype
 		cachedData = {};
 		local atlasTexture, sizeX, sizeY = QuestUtil.GetWorldQuestAtlasInfo(questInfo.questID, tagInfo);
 		cachedData.texture = atlasTexture;
@@ -620,7 +589,6 @@ function WQT_Utils:GetQuestTimeString(questInfo, fullString, unabreviated)
 	
 	if (not questInfo or not questInfo.questID) then return timeLeftSeconds, timeString, color ,timeStringShort, timeLeftMinutes, category end
 	
-	-- Time ran out, waiting for an update
 	if (questInfo:IsExpired()) then
 		timeString = RAID_INSTANCE_EXPIRES_EXPIRED;
 		timeStringShort = "Exp."
@@ -669,7 +637,6 @@ function WQT_Utils:GetQuestTimeString(questInfo, fullString, unabreviated)
 			end
 		end
 	end
-	-- start with default, for CN and KR
 	timeStringShort = timeString;
 	local t, str = string.match(timeString:gsub(" |4", ""), '(%d+)(%a)');
 	if t and str then
@@ -705,7 +672,7 @@ do
 					offset = 0;
 				end
 				
-			elseif timeLeft >= SECONDS_PER_59_MINS then --Minute display doesn't start until 59min left
+			elseif timeLeft >= SECONDS_PER_59_MINS then 
 				maxTime = SECONDS_PER_DAY;
 				offset = SECONDS_PER_HOUR;
 			elseif timeLeft >= SECONDS_PER_15_MINS then
@@ -738,7 +705,6 @@ function WQT_Utils:ShowQuestTooltip(button, questInfo, style, xOffset, yOffset)
 	end
 	
 	WQT_ActiveGameTooltip:SetOwner(button, "ANCHOR_RIGHT", xOffset or 0, yOffset or 0);
-	-- In case we somehow don't have data on this quest, even through that makes no sense at this point
 	if (not questInfo.questID or not HaveQuestData(questInfo.questID)) then
 		GameTooltip_SetTitle(WQT_ActiveGameTooltip, RETRIEVING_DATA, RED_FONT_COLOR);
 		GameTooltip_SetTooltipWaitingForData(WQT_ActiveGameTooltip, true);
@@ -750,17 +716,14 @@ function WQT_Utils:ShowQuestTooltip(button, questInfo, style, xOffset, yOffset)
 	local tagInfo = questInfo:GetTagInfo();
 	local qualityColor = WORLD_QUEST_QUALITY_COLORS[tagInfo and tagInfo.quality or Enum.WorldQuestQuality.Common];
 
-	-- title
 	GameTooltip_SetTitle(WQT_ActiveGameTooltip, title, qualityColor.color, true);
 	
-	-- type
 	if (not style.hideType) then
 		if (tagInfo and tagInfo.worldQuestType) then
 			QuestUtils_AddQuestTypeToTooltip(WQT_ActiveGameTooltip, questInfo.questID, NORMAL_FONT_COLOR);
 		end
 	end
 	
-	-- faction
 	if ( factionID ) then
 		local factionData = C_Reputation.GetFactionDataByID(factionID)
 		local factionName = factionData and factionData.name;
@@ -773,7 +736,6 @@ function WQT_Utils:ShowQuestTooltip(button, questInfo, style, xOffset, yOffset)
 		end
 	end
 	
-	-- Add time
 	local seconds, timeString, timeColor, _, _, category = WQT_Utils:GetQuestTimeString(questInfo, true, true);
 	local enumTimeRemaining = _V:GetTimeRemainingEnum();
 	if (seconds > 0 or category == enumTimeRemaining.expired) then
@@ -791,7 +753,6 @@ function WQT_Utils:ShowQuestTooltip(button, questInfo, style, xOffset, yOffset)
 				local objectiveColor = finished and GRAY_FONT_COLOR or HIGHLIGHT_FONT_COLOR;
 				WQT_ActiveGameTooltip:AddLine(QUEST_DASH .. objectiveText, objectiveColor.r, objectiveColor.g, objectiveColor.b, true);
 			end
-			-- Add a progress bar if that's the type
 			if(objectiveType == "progressbar") then
 				local percent = GetQuestProgressBarPercent(questInfo.questID);
 				GameTooltip_ShowProgressBar(WQT_ActiveGameTooltip, 0, 100, percent, PERCENTAGE_STRING:format(percent));
@@ -820,7 +781,6 @@ function WQT_Utils:HideQuestTooltip(button)
 	WQT:HideDebugTooltip();
 end
 
--- Climb map parents until the first continent type map it can find.
 function WQT_Utils:GetContinentForMap(mapId) 
 	local info = _V:GetCachedMapInfo(mapId);
 	if not info then return mapId; end
@@ -892,13 +852,10 @@ function WQT_Utils:GetQuestMapLocation(questInfo, mapID)
 	local clusterData = childData and childData.pinClusterData;
 	if (clusterData) then
 		if (clusterData.NudgeFunction) then
-			-- Cluster data with its own function gets handled in pin placement
 			return childData.x, childData.y, clusterData;
 		else
 			local selfx, selfy = C_TaskQuest.GetQuestLocation(questInfo.questID, boundryZoneID);
 			if (not selfx) then
-				-- We know there is a map link, but don't have coordinates on this map
-				-- Just put it in the center as any more precice checking is a waste here
 				selfx = 0.5;
 				selfy = 0.5;
 			end
@@ -908,7 +865,6 @@ function WQT_Utils:GetQuestMapLocation(questInfo, mapID)
 		end
 	end
 
-	-- Could not get a position
 	return 0, 0;
 end
 
@@ -978,14 +934,11 @@ do
 	local function QuestContextSetup(frame, rootDescription, questInfo)
 		rootDescription:SetTag("WQT_QUEST_CONTEXTMENU", questInfo);
 
-		-- Title
 		rootDescription:CreateTitle(questInfo.title);
-		-- Tracking here
 		local title = QuestUtils_IsQuestWatched(questInfo.questID) and UNTRACK_QUEST or TRACK_QUEST;
 		local trackBtn = rootDescription:CreateButton(title, ChangeQuestTracking, questInfo);
 		AddInstructionTooltipToDropdownItem(trackBtn, _L:Get("SHORTCUT_TRACK"));
 
-		-- 9.0 waypoint
 		local waypointBtn = rootDescription:CreateButton(
 			_L:Get("PLACE_MAP_PIN"),
 			function()
@@ -994,7 +947,7 @@ do
 			end);
 		AddInstructionTooltipToDropdownItem(waypointBtn, _L:Get("SHORTCUT_WAYPOINT"));
 
-		do -- Favorite
+		do 
 			local checkbox = rootDescription:CreateCheckbox(
 				PROFESSIONS_FAVORITE,
 				function()
@@ -1007,7 +960,7 @@ do
 			AddInstructionTooltipToDropdownItem(checkbox, _L:Get("SHORTCUT_FAVORITE"));
 		end
 
-		do -- Uninterested
+		do 
 			local checkbox = rootDescription:CreateCheckbox(
 				_L:Get("UNINTERESTED"),
 				function()
@@ -1021,17 +974,15 @@ do
 			AddInstructionTooltipToDropdownItem(checkbox, _L:Get("SHORTCUT_DISLIKE"));
 		end
 
-		-- Cancel. apparently a function is required for it to close the menu on click
 		rootDescription:CreateButton(CANCEL, function() end);
 	end
 
-	-- Copy paste from QuestUtil to with ObjectiveTrackerManager:UpdateAll() removed to avoid errors during combat
 	local lastTrackedQuestID = nil;
 	function TrackWorldQuest(questID, watchType)
 		if C_QuestLog.AddWorldQuestWatch(questID, watchType) then
 			if lastTrackedQuestID and lastTrackedQuestID ~= questID then
 				if C_QuestLog.GetQuestWatchType(lastTrackedQuestID) ~= Enum.QuestWatchType.Manual and watchType == Enum.QuestWatchType.Manual then
-					C_QuestLog.AddWorldQuestWatch(lastTrackedQuestID, Enum.QuestWatchType.Manual); -- Promote to manual watch
+					C_QuestLog.AddWorldQuestWatch(lastTrackedQuestID, Enum.QuestWatchType.Manual); 
 				end
 			end
 			lastTrackedQuestID = questID;
@@ -1051,14 +1002,6 @@ do
 		end
 	end
 
-	-- Left click		Select / jump to zone
-	-- Shift left		Track
-	-- Ctrl left		Dressup
-	-- Alt left			Favorite
-	-- Right click		Context menu
-	-- Shift right		-
-	-- Ctrl right		Map marker
-	-- Alt right		Dislike
 	function WQT_Utils:HandleQuestClick(frame, questInfo, button)
 		if (not questInfo or not questInfo.questID) then return end
 
@@ -1067,19 +1010,14 @@ do
 
 		if (button == "LeftButton") then
 			if (IsModifiedClick("DRESSUP")) then
-				-- Trying gear with Ctrl
 				questInfo:TryDressUpReward();
 				soundID = nil;
 			elseif (IsAltKeyDown()) then
-				-- Favorite
 				WQT_Utils:SetQuestFavorite(questID, not questInfo:IsFavorite());
 				soundID = nil;
 			else
 				if (ChatEdit_TryInsertQuestLinkForQuestID(questID)) then
-					-- Link into chat
 				else
-					-- Tracking
-					-- Logic from WorldQuestPinMixin:OnMouseClickAction
 					local watchType = C_QuestLog.GetQuestWatchType(questID);
 					local isSuperTracked = C_SuperTrack.GetSuperTrackedQuestID() == questID;
 					if (IsModifiedClick("QUESTWATCHTOGGLE")) then
@@ -1101,7 +1039,6 @@ do
 							C_SuperTrack.SetSuperTrackedQuestID(questID);
 						end
 
-						-- Jump to zone
 						if (WorldMapFrame:IsShown()) then
 							local zoneID = C_TaskQuest.GetQuestZoneID(questID);
 							WQT_Utils:OpenMap(zoneID);
@@ -1113,7 +1050,6 @@ do
 			end
 		elseif (button == "RightButton") then
 			if (IsModifiedClick("STICKYCAMERA")) then
-				-- Set waypoint at location
 				questInfo:SetAsWaypoint();
 				C_SuperTrack.SetSuperTrackedUserWaypoint(true);
 				soundID = SOUNDKIT.UI_MAP_WAYPOINT_CLICK_TO_PLACE;
@@ -1123,7 +1059,6 @@ do
 
 				soundID = nil;
 			else
-				-- Context menu
 				MenuUtil.CreateContextMenu(frame, QuestContextSetup, questInfo);
 			end
 		end
@@ -1296,9 +1231,6 @@ function WQT_Utils:GetDisplayRewardAmount(rewardInfo, warmode)
 	return display, amount;
 end
 
---------------------------
--- Colors
---------------------------
 
 local _Colors = {}
 

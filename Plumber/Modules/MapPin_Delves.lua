@@ -1,4 +1,3 @@
--- 1. Show Bountiful Delve Entrance on Khaz Algar (Continent) Map
 
 
 
@@ -16,51 +15,41 @@ local MAPID_KHAZALGAR = 2274;
 
 
 local DelvePOI = {
-	--{uiMapID, normalPoi, bountifulPoi}
 
-	--Isle of Dorn
-	{2248, 7863, 7787},   --Earthcrawl Mines
-	{2248, 7864, 7779},   --Fungal Folly
-	{2248, 7865, 7781},   --Kriegval's Rest
+	{2248, 7863, 7787},   
+	{2248, 7864, 7779},   
+	{2248, 7865, 7781},   
 
-	--Ringing Deeps
-	{2214, 7867, 7788},   --The Dread Pit
-	{2214, 7866, 7782},   --The Waterworks
-	{2214, 8143, 8181},   --Excavation Site 9
+	{2214, 7867, 7788},   
+	{2214, 7866, 7782},   
+	{2214, 8143, 8181},   
 
-	--Hallowfall
-	{2215, 7869, 7780},   --Mycomancer Cavern
-	{2215, 7868, 7785},   --Nightfall Sanctum
-	{2215, 7871, 7789},   --Skittering Breach
-	{2215, 7870, 7783},   --The Sinkhole
+	{2215, 7869, 7780},   
+	{2215, 7868, 7785},   
+	{2215, 7871, 7789},   
+	{2215, 7870, 7783},   
 
-	--Azj-Kahet
-	{2255, 7873, 7784},   --Tak-Rethan Abyss
-	{2255, 7874, 7790},   --The Spiral Weave
-	{2255, 7872, 7786},   --The Underkeep
+	{2255, 7873, 7784},   
+	{2255, 7874, 7790},   
+	{2255, 7872, 7786},   
 
-	--Undermine
-	{2346, 8140, 8246},   --Sidestreet Sluice
+	{2346, 8140, 8246},   
 
-	--K'aresh
-	{2371, 8274, 8273},   --Archival Assault
+	{2371, 8274, 8273},   
 
 
-	--{0, 7875, nil},    --Zekvir's Lair (Mystery 13th Delve)
-	--8142 Demolition Dome  --Undermine Challenge
 };
 
-local POILocation = {}; --See the bottom of this file
+local POILocation = {}; 
 
 
 local function IsOverchargedDelve(poiInfo)
-	--11.1.7 Overcharge Delve
 	if poiInfo.iconWidgetSet then
 		local widgets = C_UIWidgetManager.GetAllWidgetsBySetID(poiInfo.iconWidgetSet);
 		if widgets then
 			local widgetInfo;
 			for _, widget in ipairs(widgets) do
-				if widget.widgetType == 22 then     --Enum.UIWidgetVisualizationType.Spacer
+				if widget.widgetType == 22 then     
 					widgetInfo = C_UIWidgetManager.GetSpacerVisualizationInfo(widget.widgetID);
 					if widgetInfo.shownState == 1 and widgetInfo.scriptedAnimationEffectID == 183 then
 						return true
@@ -141,8 +130,6 @@ do
 	local POIxDelveIndex;
 
 	function DelvesPinDataProvider:GetPinDataForMap(_uiMapID)
-		--Bountiful Delves won't appear in GetDelvesForMap() table, that's how we identify them
-		--The method above no longer works
 
 		if _uiMapID ~= MAPID_KHAZALGAR then return end;
 
@@ -172,7 +159,7 @@ do
 
 		for delveIndex, info in ipairs(DelvePOI) do
 			uiMapID = info[1];
-			poiID = info[3];    --bountifulPoi
+			poiID = info[3];    
 			poiInfo = GetAreaPOIInfo(uiMapID, poiID);
 			overcharged = false;
 
@@ -185,11 +172,9 @@ do
 			end
 
 			if poiInfo then
-				--overcharged = IsOverchargedDelve(poiInfo);
 			end
 
 			if poiInfo and (bountiful or overcharged) then
-				--overcharged = IsOverchargedDelve(poiInfo);
 
 				if POILocation[poiID] then
 					n = n + 1;
@@ -231,9 +216,6 @@ do
 			end
 		end
 
-		--if positionToCache then
-		--    API.ConvertAndCacheMapPositions(positionToCache, onCoordReceivedFunc, onConvertFinishedFunc);
-		--end
 
 		return data
 	end
@@ -254,7 +236,7 @@ do
 end
 
 
-do  --Dev Tool
+do  
 	local function Yeet()
 		local tbl = {};
 		local index = 0;
@@ -363,15 +345,15 @@ POILocation = {
 		["poiID"] = 8181,
 		["continent"] = 2274,
 	},
-	[8246] = {  --Slightly shift its position to it doesn't cover Gallywix's face
+	[8246] = {  
 		["uiMapID"] = 2346,
-		["y"] = 0.687,  --0.753
-		["x"] = 0.744,  --0.794
+		["y"] = 0.687,  
+		["x"] = 0.744,  
 		["poiID"] = 8246,
 		["continent"] = 2274,
 	},
 
-	[8273] = {  --K'aresh
+	[8273] = {  
 		["uiMapID"] = 2371,
 		["y"] = 0.290,
 		["x"] = 0.178,

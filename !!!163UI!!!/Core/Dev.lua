@@ -5,18 +5,18 @@ hsf = hooksecurefunc
 function noop() end
 
 local function colorStack(ret)
-    ret = tostring(ret) or "" -- Yes, it gets called with nonstring from somewhere /mikk
-    ret = ret:gsub('%[string "@Interface/AddOns/', '["A/') --前缀都去掉 [string "@Interface/FrameXML/
-    ret = ret:gsub('%[string "@Interface/', '["') --前缀都去掉 [string "@Interface/FrameXML/
-    ret = ret:gsub('%[string "', '["') --前缀都去掉 [string "=[C]"]: ?
-    ret = ret:gsub('"%]:(%d+):', ':%1"]:') --abyui 方便复制代码位置 UIParent.lua:2552"]: in function
-    ret = ret:gsub('<[^>]+:(%d+)>', '<@%1>') --abyui 方便复制代码位置 <...ace/AddOns/Blizzard_MapCanvas/Blizzard_MapCanvas.lua:28>
+    ret = tostring(ret) or ""
+    ret = ret:gsub('%[string "@Interface/AddOns/', '["A/')
+    ret = ret:gsub('%[string "@Interface/', '["')
+    ret = ret:gsub('%[string "', '["')
+    ret = ret:gsub('"%]:(%d+):', ':%1"]:')
+    ret = ret:gsub('<[^>]+:(%d+)>', '<@%1>')
 
     ret = ret:gsub("[%.I][%.n][%.t][%.e][%.r]face\\", "")
-    ret = ret:gsub("|([^chHr])", "||%1"):gsub("|$", "||") -- Pipes
-    ret = ret:gsub("<(.-)>", "|cffffd200<%1>|r") -- Things wrapped in <>
-    ret = ret:gsub("([`])(.-)(['])", "|cff82c5ff%1%2%3|r") -- Quotes
-    ret = ret:gsub("(\"[^\n]-):(%d+)([%S\n])", "|cff7fff7f%1:%2|r%3") -- Line numbers
+    ret = ret:gsub("|([^chHr])", "||%1"):gsub("|$", "||")
+    ret = ret:gsub("<(.-)>", "|cffffd200<%1>|r")
+    ret = ret:gsub("([`])(.-)(['])", "|cff82c5ff%1%2%3|r")
+    ret = ret:gsub("(\"[^\n]-):(%d+)([%S\n])", "|cff7fff7f%1:%2|r%3")
     return ret
 end
 
@@ -101,42 +101,6 @@ function FindObjectPath(frame, justReturn)
     end
 end
 
---[[
-function FindParentKey(frame)
-    if frame then
-        local name
-        if frame.GetName and frame:GetName() then
-            name = frame:GetName()
-        else
-            local parent = frame:GetParent();
-            local path, found
-            while parent do
-                found = false
-                for k, v in pairs(parent) do
-                    if v==frame then
-                        found = true
-                        path = k..(path and "."..path or "")
-                        break
-                    end
-                end
-                if not found or parent:GetName() then
-                    path = (parent:GetName() or "[UNKNOWN]").."."..(path or "nil")
-                    break;
-                else
-                    frame = parent
-                    parent = frame:GetParent()
-                end
-            end
-            name = path
-        end
-        if CoreUIChatEdit_Insert then
-            RunOnNextFrame(CoreUIChatEdit_Insert, "/dumppn " .. name)
-        else
-            print(name)
-        end
-    end
-end
---]]
 
 function GetMouseFocusGlobalName()
     local mf = GetMouseFocus()
@@ -151,7 +115,6 @@ SLASH_MOUSEFOCUSNAME2 = "/getmousefocusname"
 SLASH_MOUSEFOCUSNAME3 = "/gmn"
 SlashCmdList["MOUSEFOCUSNAME"] = GetMouseFocusGlobalName
 
----直接调用Blizzard的dump
 function dump(...)
     if not C_AddOns.IsAddOnLoaded("Blizzard_DebugTools") then C_AddOns.LoadAddOn("Blizzard_DebugTools") end
     DevTools_Dump(...);
@@ -185,7 +148,7 @@ local function dumpt_tostring(v)
         return tostring(v)
     end
 end
-U1_DUMPP_FUNCTION = nil --只显示func或不显示func
+U1_DUMPP_FUNCTION = nil
 function dumpp(tbl, curr_depth, expect_depth)
     if(type(tbl)~="table") then return print(dumpt_tostring(tbl)) end
     curr_depth = curr_depth or 1
@@ -199,7 +162,6 @@ function dumpp(tbl, curr_depth, expect_depth)
     for _, k in ipairs(keys) do
         local v = tbl[k]
         if k == 0 and tostring(v):sub(1,9) == "userdata:" then
-            --continue
         else
             if U1_DUMPP_FUNCTION == nil or U1_DUMPP_FUNCTION == (type(v) == "function") then
                 print(strrep(" │", expect_depth - curr_depth) .. " ├|cff88ccff" .. tostring(k) .. "|r = " .. dumpt_tostring(v))
@@ -253,14 +215,11 @@ SlashCmdList["DUMPPOINT"] = function(cmd)
 end
 SLASH_DUMPPOINT1 = "/dumppt"
 
----可以输出代码位置的调试方法
 function CoreDebug(...)
     local stack = debugstack(2, 1, 0);
     local pos = stack:find("\n")
     stack = pos and stack:sub(1, pos-1) or stack;
-    --Interface\AddOns\163SettingPack\Main.lua:37: in function <Interface\AddOns\163SettingPack\Main.lua:30>
     --[string "@Interface\AddOns\LNui\8.0\ChallengesGuildBest.lua"]:143: in function <...ace\AddOns\LNui\8.0\ChallengesGuildBest.lua:123>
-    --[string "CoreDebug("aaa")"]:1: in main chunk
     local parts = {strsplit(":", stack)};
     local params = {...}
     for i=1,#params do params[i] = tostring(params[i]) end
@@ -270,9 +229,6 @@ function CoreDebug(...)
         local _,_,file = strfind(parts[1], ".*\\(.-%.[%a]-)$");
         local line = tonumber(parts[2]);
         print(format("%s |cff7f7f7f%s/%s:%d|r", table.concat(params, ", "), addon or "macro", file or "string", line));
-        --local _,_,func = strfind(parts[3], " in function `(.-)'");
-        --if not func then func = "?" end
-        --print(format("|cff3f3f3f[%s]|r %s |cff3f3f3f@%s:%s():%d|r", addon or "macro", table.concat(params, ", "), file or "string", func, line));
     else
         print(stack);
         print(format("|cff7f7f7f[%s]|r %s", core:GetName(), table.concat(params, ", ")));

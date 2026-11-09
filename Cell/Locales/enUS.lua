@@ -1,9 +1,3 @@
--- self == L
--- rawset(t, key, value)
--- Sets the value associated with a key in a table without invoking any metamethods
--- t - A table (table)
--- key - A key in the table (cannot be nil) (value)
--- value - New value to set for the key (value)
 select(2, ...).L = setmetatable({
     ["target"] = "Target",
     ["focus"] = "Focus",
@@ -29,7 +23,6 @@ select(2, ...).L = setmetatable({
     ["bossBadgeTips"] = "A small yellow \"!\" with a black outline in the top-left corner|of every Boss/Role Debuffs icon.",
     ["dispelBadge"] = "Mark dispellable debuffs with \"+\"",
     ["dispelBadgeTips"] = "Debuffs your current spec can dispel get a small white \"+\"|with a black outline in the top-right corner.|Applies to every category shown here.",
-    -- fix from MiliUI: Important Debuffs duration options
     ["shortDebuffsTips"] = "NPC debuffs Blizzard left out of every category above\nthat last no longer than the set seconds (bomb markers and the like).\nShown first, one icon at most.\nThe Debuffs indicator keeps showing them too.",
     ["durationLimitTips"] = "Boss/Role and Priority debuffs lasting longer than the set seconds,\nor with no duration, are left out of this indicator.\nCrowd controls and dispellable debuffs are never limited.\nWhile on, the Debuffs indicator shows every Boss/Role and Priority debuff.",
     ["showDispelTypeIcons"] = "Show dispel type icons",
@@ -38,12 +31,10 @@ select(2, ...).L = setmetatable({
     ["trackByName"] = "Track by name",
     ["showDuration"] = "Show duration text",
     ["showAnimation"] = "Show animation",
-    -- fix from MiliUI: per-indicator cooldown animation style
     ["Cooldown Animation"] = "Cooldown Animation",
     ["Border Countdown"] = "Border countdown",
     ["Clock Sweep"] = "Clock sweep",
     ["Falling Shadow"] = "Falling shadow",
-    -- fix from MiliUI: per-indicator icon ring colour
     ["By Aura Type"] = "By aura type",
     ["showStack"] = "Show stack text",
     ["showTooltip"] = "Show aura tooltip",
@@ -55,7 +46,6 @@ select(2, ...).L = setmetatable({
     ["hideInCombat"] = "Hide in combat",
     ["stackFont"] = "Stack Font",
     ["durationFont"] = "Duration Font",
-    -- fix from MiliUI: section titles for the paired "text / font" settings
     ["stackText"] = "Stack Text",
     ["durationText"] = "Duration Text",
     ["fadeOut"] = "Fade out over time",
@@ -99,7 +89,6 @@ select(2, ...).L = setmetatable({
     ["cleuAurasTips"] = "Check CLEU events for invisible auras",
     ["raidRosterTips"] = "[Right-Click] promote/demote (assistant). [Alt+Right-Click] uninvite.",
 
-    -- fix from MiliUI: click-casting hints
     ["Click-Casting Hints"] = "Click-Casting Hints",
     ["CLICK_CASTING_HINTS_TIPS"] = "Shows the spells bound in Click-Castings as an on-screen bar with their keys and cooldowns. It attaches beside the unit frames by default; untick the attach box to place it freely.",
     ["CLICK_CASTING_HINTS_JUMP_TIPS"] = "Click to open Utilities > Click-Casting Hints, where the bindings below can be shown on screen as a bar.",
@@ -150,9 +139,7 @@ select(2, ...).L = setmetatable({
     ["SNIPPETS_TIPS"] = "[Double-Click] to rename. [Shift-Click] to delete. All checked snippets will be automatically invoked at the end of Cell initialization process (in ADDON_LOADED event).",
     ["BACKUP_TIPS"] = "Backups are not always reliable, especially when they are too old. It is recommended to backup often. When sharing profiles, backups are not included.",
     ["BACKUP_TIPS2"] = "Note for Classic players: Backups do not include Click-Castings and Layout Auto Switch of other characters",
-    -- fix from MiliUI: 分享按鈕不再自己開聊天輸入框
     ["Open the chat edit box first (press Enter), then click Share."] = "Open the chat edit box first (press Enter), then click Share.",
-    -- fix from MiliUI: 除錯主控台裡「戰鬥中」的行首標記
     ["DEBUG_COMBAT_MARK"] = "C",
 
 

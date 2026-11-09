@@ -1,9 +1,6 @@
 local IsAddOnLoaded = IsAddOnLoaded or C_AddOns.IsAddOnLoaded
 local LoadAddOn = LoadAddOn or C_AddOns.LoadAddOn
---@curseforge-project-slug: libsink-2-0@
 
------------------------------------------------------------------------
--- Sink-2.0
 
 local SINK20 = "LibSink-2.0"
 local SINK20_MINOR = 120001
@@ -11,7 +8,6 @@ local SINK20_MINOR = 120001
 local sink = LibStub:NewLibrary(SINK20, SINK20_MINOR)
 if not sink then return end
 
--- Start upgrade
 sink.storageForAddon = sink.storageForAddon or {}
 sink.override = sink.override or {}
 sink.msbt_registered_fonts = sink.msbt_registered_fonts or {}
@@ -24,13 +20,11 @@ sink.stickyAddons = sink.stickyAddons or {
 	SCT = true,
 }
 
--- Upgrade complete
 
 local _G = _G
 local format, gsub, wipe, next, select = string.format, string.gsub, table.wipe, next, select
 local IsInRaid, IsInGroup, SendChatMessage = IsInRaid, IsInGroup, C_ChatInfo.SendChatMessage
 
--- Make sure FCT is loaded
 local EnableAddOn = C_AddOns.EnableAddOn
 local IsAddOnLoaded = C_AddOns.IsAddOnLoaded
 local LoadAddOn = C_AddOns.LoadAddOn
@@ -91,17 +85,17 @@ do
 		L.RAID = "공격대"
 		L.RAID_WARNING = "공격대 경보"
 		L.GROUP = "파티"
-		L["DEFAULT_DESC"] = "처음으로 사용 가능한 트레이너를 통해 이 애드온으로부터 출력을 보냅니다." -- Needs review
-		L["NONE_DESC"] = "이 애드온의 모든 메시지를 숨김니다." -- Needs review
-		L["NOTINCHANNEL"] = "LibSink: %s (%s 채널로 전송 실패)" -- Needs review
-		L["OUTPUT"] = "출력" -- Needs review
-		L["OUTPUT_DESC"] = "어디에 이 애드온의 메시지를 출력할지 선택합니다." -- Needs review
-		L["ROUTE"] = "%s|1을;를; 통해 이 애드온의 메시지를 출력합니다." -- Needs review
-		L["SCROLL"] = "스크롤 영역" -- Needs review
-		L["SCROLL_DESC"] = "메시지를 출력할 스크룰 영역을 설정합니다." -- Needs review
-		L["STICKY"] = "점착" -- Needs review
-		L["STICKY_DESC"] = "달라붙는 것처럼 보일 이 애드온의 메시지를 설정합니다." -- Needs review
-		L["UIERROR"] = "블리자드 오류 창" -- Needs review
+		L["DEFAULT_DESC"] = "처음으로 사용 가능한 트레이너를 통해 이 애드온으로부터 출력을 보냅니다." 
+		L["NONE_DESC"] = "이 애드온의 모든 메시지를 숨김니다." 
+		L["NOTINCHANNEL"] = "LibSink: %s (%s 채널로 전송 실패)" 
+		L["OUTPUT"] = "출력" 
+		L["OUTPUT_DESC"] = "어디에 이 애드온의 메시지를 출력할지 선택합니다." 
+		L["ROUTE"] = "%s|1을;를; 통해 이 애드온의 메시지를 출력합니다." 
+		L["SCROLL"] = "스크롤 영역" 
+		L["SCROLL_DESC"] = "메시지를 출력할 스크룰 영역을 설정합니다." 
+		L["STICKY"] = "점착" 
+		L["STICKY_DESC"] = "달라붙는 것처럼 보일 이 애드온의 메시지를 설정합니다." 
+		L["UIERROR"] = "블리자드 오류 창" 
 	elseif l == "frFR" then
 		L.DEFAULT = "Défaut"
 		L.CHAT = "Discussion"
@@ -118,21 +112,21 @@ do
 		L.RAID = "Raid"
 		L.RAID_WARNING = "Avertissement Raid"
 		L.GROUP = "Groupe"
-		L["DEFAULT_DESC"] = "Dirige la sortie de cet addon vers le premier gestionnaire disponible, de préférence les addons de texte de combat flottant si disponibles." -- Needs review
-		L["NONE_DESC"] = "Cache tous les messages de cet addon." -- Needs review
-		L["NOTINCHANNEL"] = "LibSink : %s (l'envoi vers le canal '%s' a échoué, car vous n'êtes pas dessus)" -- Needs review
-		L["OUTPUT"] = "Sortie" -- Needs review
-		L["OUTPUT_DESC"] = "Vers où diriger la sortie de cet addon." -- Needs review
-		L["ROUTE"] = "Dirige la sortie de cet addon vers %s" -- Needs review
-		L["SCROLL"] = "Sous-section" -- Needs review
+		L["DEFAULT_DESC"] = "Dirige la sortie de cet addon vers le premier gestionnaire disponible, de préférence les addons de texte de combat flottant si disponibles." 
+		L["NONE_DESC"] = "Cache tous les messages de cet addon." 
+		L["NOTINCHANNEL"] = "LibSink : %s (l'envoi vers le canal '%s' a échoué, car vous n'êtes pas dessus)" 
+		L["OUTPUT"] = "Sortie" 
+		L["OUTPUT_DESC"] = "Vers où diriger la sortie de cet addon." 
+		L["ROUTE"] = "Dirige la sortie de cet addon vers %s" 
+		L["SCROLL"] = "Sous-section" 
 		L["SCROLL_DESC"] = [=[Définit la sous-section dans laquelle les messages doivent apparaître.
 
-		Disponible uniquement pour certaines sorties.]=] -- Needs review
-		L["STICKY"] = "Épinglé" -- Needs review
+		Disponible uniquement pour certaines sorties.]=] 
+		L["STICKY"] = "Épinglé" 
 		L["STICKY_DESC"] = [=[Fait apparaître les messages de cet addon comme épinglés.
 
-		Disponible uniquement pour certaines sorties.]=] -- Needs review
-		L["UIERROR"] = "Cadre des erreurs de Blizzard" -- Needs review
+		Disponible uniquement pour certaines sorties.]=] 
+		L["UIERROR"] = "Cadre des erreurs de Blizzard" 
 	elseif l == "deDE" then
 		L.DEFAULT = "Standard"
 		L.CHAT = "Chat"
@@ -273,21 +267,21 @@ do
 		L.RAID = "Banda"
 		L.RAID_WARNING = "Aviso de la banda"
 		L.GROUP = "Grupo"
-		L["DEFAULT_DESC"] = "Ruta de salida de este addon mediante el primer controlador disponible, prefiriendo el desplazamiento de texto de combate si está disponible." -- Needs review
-		L["NONE_DESC"] = "Oculta todos los mensajes de este addon." -- Needs review
-		L["NOTINCHANNEL"] = "LibSink: %s (Falló al enviar al canal '%s', no estás en el)" -- Needs review
-		L["OUTPUT"] = "Salida" -- Needs review
-		L["OUTPUT_DESC"] = "Donde se ajustará la ruta de salida de este addon." -- Needs review
-		L["ROUTE"] = "Ruta de salida de este addon mediante %s." -- Needs review
-		L["SCROLL"] = "Sub sección." -- Needs review
+		L["DEFAULT_DESC"] = "Ruta de salida de este addon mediante el primer controlador disponible, prefiriendo el desplazamiento de texto de combate si está disponible." 
+		L["NONE_DESC"] = "Oculta todos los mensajes de este addon." 
+		L["NOTINCHANNEL"] = "LibSink: %s (Falló al enviar al canal '%s', no estás en el)" 
+		L["OUTPUT"] = "Salida" 
+		L["OUTPUT_DESC"] = "Donde se ajustará la ruta de salida de este addon." 
+		L["ROUTE"] = "Ruta de salida de este addon mediante %s." 
+		L["SCROLL"] = "Sub sección." 
 		L["SCROLL_DESC"] = [=[Ajusta la sub sección donde los mensajes deben aparecer.
 
-		Disponible sólo para algunas salidas.]=] -- Needs review
-		L["STICKY"] = "Chincheta" -- Needs review
+		Disponible sólo para algunas salidas.]=] 
+		L["STICKY"] = "Chincheta" 
 		L["STICKY_DESC"] = [=[Ajusta los mensajes de este addon para que aparezcan como chincheta.
 
-		Disponible sólo para algunas salidas.]=] -- Needs review
-		L["UIERROR"] = "Marco de Errores de Blizzard" -- Needs review
+		Disponible sólo para algunas salidas.]=] 
+		L["UIERROR"] = "Marco de Errores de Blizzard" 
 	elseif l == "ptBR" then
 		L.DEFAULT = "Padrão"
 		L.CHAT = "Bate-papo"
@@ -304,17 +298,6 @@ do
 		L.RAID = "Raide"
 		L.RAID_WARNING = "Aviso do raide"
 		L.GROUP = "Grupo"
-		--L.DEFAULT_DESC = "Route output from this addon through the first available handler, preferring scrolling combat text addons if available."
-		--L.ROUTE = "Route output from this addon through %s."
-		--L.UIERROR = "Blizzard Error Frame"
-		--L.OUTPUT = "Output"
-		--L.OUTPUT_DESC = "Where to route the output from this addon."
-		--L.SCROLL = "Sub section"
-		--L.SCROLL_DESC = "Set the sub section where messages should appear.\n\nOnly available for some outputs."
-		--L.STICKY = "Sticky"
-		--L.STICKY_DESC = "Set messages from this addon to appear as sticky.\n\nOnly available for some outputs."
-		--L.NONE_DESC = "Hide all messages from this addon."
-		--L.NOTINCHANNEL = "LibSink: %s (Sending to channel '%s' failed, you're not in it)"
 	elseif l == "itIT" then
 		L.DEFAULT = "Predefinito"
 		L.CHAT = "Chat"
@@ -426,7 +409,6 @@ local function color_strip(a, b, c)
 end
 
 local function channel(addon, text)
-	-- Sanitize the text, remove all color codes & icons
 	text = gsub(text, "(|c%x%x%x%x%x%x%x%x)(.-)(|r)", color_strip)
 	text = gsub(text, "|T.-|t", "")
 	local loc = sink.storageForAddon[addon] and sink.storageForAddon[addon].sink20ScrollArea
@@ -445,7 +427,6 @@ local function channel(addon, text)
 	SendChatMessage(text, chan or "SAY")
 end
 
--- |TTexturePath:size1:size2:xoffset:yoffset:dimx:dimy:coordx1:coordx2:coordy1:coordy2:red:green:blue|t
 local function chat(_, text, r, g, b, _, _, _, _, _, icon)
 	if icon then text = "\124T"..icon..":15:15:0:0:64:64:4:60:4:60\124t"..text end
 	DEFAULT_CHAT_FRAME:AddMessage(text, r, g, b)
@@ -472,7 +453,7 @@ do
 	end
 end
 
-local function noop() --[[ noop! ]] end
+local function noop()  end
 
 local handlerPriority = { "SCT", "MikSBT" }
 local customHandlersEnabled = {
@@ -508,7 +489,6 @@ local function pour(addon, text, r, g, b, ...)
 	if not func and sink.storageForAddon[addon] and sink.storageForAddon[addon].sink20OutputSink then
 		local h = sink.storageForAddon[addon].sink20OutputSink
 		func = sink.handlers[h]
-		-- If this sink is not available now, find one manually.
 		if customHandlersEnabled[h] and not customHandlersEnabled[h]() then
 			func = nil
 		end
@@ -535,7 +515,6 @@ end
 
 local sinks
 do
-	-- Maybe we want to hide them instead of disable
 	local function shouldDisableSCT()
 		return not _G.SCT
 	end
@@ -605,8 +584,6 @@ do
 						return "Default"
 					end
 					if tostring(key) == "nil" then
-						-- Means AceConsole wants to list the output option,
-						-- so we should show which sink is currently used.
 						return sink.storageForAddon[addon].sink20OutputSink or L.DEFAULT
 					end
 					if key == "ScrollArea" then
@@ -646,7 +623,6 @@ do
 		return options["Ace2"][addon]
 	end
 
-	-- Ace3 options data table format
 	local function getAce3SinkOptions(key, opts)
 		local name, desc, hidden = unpack(opts)
 		args["Ace3"][key] = {
@@ -670,8 +646,6 @@ do
 						return "Default"
 					end
 					if tostring(key) == "nil" then
-						-- Means AceConsole wants to list the output option,
-						-- so we should show which sink is currently used.
 						return sink.storageForAddon[addon].sink20OutputSink or L.DEFAULT
 					end
 					if key == "ScrollArea" then
@@ -788,7 +762,6 @@ do
 			error(format("There's already a sink by the short name %q.", shortName))
 		end
 		sinks[shortName] = {name, desc}
-		-- Save it for library upgrades.
 		if not sink.registeredSinks then sink.registeredSinks = {} end
 		sink.registeredSinks[shortName] = sinks[shortName]
 
@@ -820,7 +793,6 @@ function sink.SetSinkStorage(addon, storage)
 	sink.storageForAddon[addon] = storage
 end
 
--- Sets a sink override for -all- addons, librarywide.
 function sink:SetSinkOverride(override)
 	assert(type(override) == "string" or override == nil)
 	if override and not sink.handlers[override] then
@@ -829,7 +801,6 @@ function sink:SetSinkOverride(override)
 	sink.override = override
 end
 
--- Put this at the bottom, because we need the local functions to exist first.
 local handlers = {
 	SCT = sct,
 	MikSBT = msbt,
@@ -840,13 +811,10 @@ local handlers = {
 	RaidWarning = rw,
 	None = noop,
 }
--- Overwrite any handler functions from the old library
 for k, v in next, handlers do
 	sink.handlers[k] = v
 end
 
------------------------------------------------------------------------
--- Embed handling
 
 sink.embeds = sink.embeds or {}
 

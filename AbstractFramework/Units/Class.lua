@@ -1,4 +1,3 @@
----@class AbstractFramework
 local AF = select(2, ...)
 
 local classFileToLocalized
@@ -16,20 +15,6 @@ local classFileToID = {}
 local classIDToFile = {}
 
 do
-    -- WARRIOR = 1,
-    -- PALADIN = 2,
-    -- HUNTER = 3,
-    -- ROGUE = 4,
-    -- PRIEST = 5,
-    -- DEATHKNIGHT = 6,
-    -- SHAMAN = 7,
-    -- MAGE = 8,
-    -- WARLOCK = 9,
-    -- MONK = 10,
-    -- DRUID = 11,
-    -- DEMONHUNTER = 12,
-    -- EVOKER = 13,
-    --! GetNumClasses returns the highest class ID (NOT IN CLASSIC)
     local highestClassID = GetNumClasses()
     if highestClassID < 11 then highestClassID = 11 end
     for i = 1, highestClassID do
@@ -69,7 +54,6 @@ function AF.GetLocalizedClassName(classFileOrID)
     return ""
 end
 
----@return string|nil icon class icon atlas
 function AF.GetClassIcon(classFileOrID)
     local class = AF.GetClassFile(classFileOrID)
     if class then
@@ -97,7 +81,6 @@ function AF.GetSpecIconForClassID(classID, index)
     return icon
 end
 
----@return function iterator classFile, classID, index
 function AF.IterateClasses()
     local i = 0
     return function()
@@ -108,7 +91,6 @@ function AF.IterateClasses()
     end
 end
 
----@return function iterator classFile, classID, index
 function AF.IterateSortedClasses()
     local i = 0
     return function()

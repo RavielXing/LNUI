@@ -1,7 +1,5 @@
----@class BFBM
 local BFBM = select(2, ...)
 local L = BFBM.L
----@type AbstractFramework
 local AF = _G.AbstractFramework
 
 local GetItemInfo = C_Item.GetItemInfo
@@ -12,9 +10,6 @@ local searchBox, itemList, noDataText, itemCount
 local LoadItems
 local updateRequired
 
----------------------------------------------------------------------
--- create
----------------------------------------------------------------------
 local function CreateHistoryFrame()
     historyFrame = AF.CreateFrame(BFBMMainFrame, "BFBMHistoryFrame")
     AF.SetPoint(historyFrame, "TOPLEFT", BFBMMainFrame, 10, -40)
@@ -26,17 +21,15 @@ local function CreateHistoryFrame()
         end
     end)
 
-    -- search
     searchBox = AF.CreateEditBox(historyFrame, _G.SEARCH, nil, 20)
     AF.SetPoint(searchBox, "TOPLEFT")
-    searchBox:SetOnHide(nil) -- disable auto reset
+    searchBox:SetOnHide(nil) 
     searchBox:SetOnTextChanged(function(_, userChanged)
         if userChanged then
             LoadItems()
         end
     end)
 
-    -- add
     local addButton = AF.CreateButton(historyFrame, nil, "accent_hover", 20, 20)
     addButton:SetPoint("TOPRIGHT")
     AF.SetPoint(searchBox, "TOPRIGHT", addButton, "TOPLEFT", -5, 0)
@@ -83,17 +76,14 @@ local function CreateHistoryFrame()
         AF.SetPoint(dialog, "TOP", 0, -30)
     end)
 
-    -- item list
     itemList = AF.CreateScrollList(historyFrame, nil, 5, 5, 6, 40, 5)
     AF.SetPoint(itemList, "TOPLEFT", searchBox, "BOTTOMLEFT", 0, -10)
     AF.SetPoint(itemList, "TOPRIGHT", addButton, "BOTTOMRIGHT", 0, -10)
 
-    -- no data text
     noDataText = AF.CreateFontString(itemList, AF.UpperEachWord(L["No data"]), "firebrick", "AF_FONT_TITLE")
     noDataText:SetPoint("CENTER")
     noDataText:Hide()
 
-    -- item count
     local tips = AF.CreateTipsButton(historyFrame)
     tips:SetPoint("BOTTOMRIGHT")
     tips:SetTips(AF.L["Tips"], L["Alt + Left Click to delete item"])
@@ -102,9 +92,6 @@ local function CreateHistoryFrame()
     itemCount:SetPoint("RIGHT", tips, "LEFT")
 end
 
----------------------------------------------------------------------
--- item pane
----------------------------------------------------------------------
 local function Pane_OnEnter(self)
     self:SetBackdropColor(AF.GetColorRGB("sheet_highlight"))
 
@@ -156,9 +143,8 @@ local function CalcAvgBid(t)
     local totalBid = 0
     local totalCount = 0
 
-    for _, history in pairs(t.history) do -- servers
-        for _, day in pairs(history) do -- days
-            -- "final" bid
+    for _, history in pairs(t.history) do 
+        for _, day in pairs(history) do 
             local bid
             if day.finalBid then
                 bid = day.finalBid
@@ -183,7 +169,6 @@ local function CalcAvgBid(t)
 end
 
 local function Pane_Load(self, id, t)
-    -- texplore(t)
     self.itemID = id
     self.t = t
 
@@ -231,17 +216,14 @@ local itemPanePool = AF.CreateObjectPool(function()
     pane:SetOnLeave(Pane_OnLeave)
     pane:SetOnMouseUp(Pane_OnMouseUp)
 
-    -- iconBG
     pane.iconBG = AF.CreateTexture(pane, AF.GetPlainTexture(), "black", "BORDER")
     AF.SetPoint(pane.iconBG, "TOPLEFT", 5, -5)
     AF.SetPoint(pane.iconBG, "BOTTOMRIGHT", pane, "BOTTOMLEFT", 35, 5)
 
-    -- icon
     pane.icon = AF.CreateTexture(pane)
     AF.SetOnePixelInside(pane.icon, pane.iconBG)
     AF.ApplyDefaultTexCoord(pane.icon)
 
-    -- favorite
     pane.favorite = AF.CreateIconButton(pane, nil, 15, 15, 0, "darkgray", "darkgray")
     AF.SetPoint(pane.favorite, "TOPRIGHT", -4, -4)
     pane.favorite:Hide()
@@ -259,54 +241,41 @@ local itemPanePool = AF.CreateObjectPool(function()
             pane.favorite:SetColor(AF.GetColorTable("gold", 0.7))
             pane.favorite:SetHoverColor("gold")
         end
-        -- refresh
         LoadItems()
-        -- refresh current
         BFBM.UpdateCurrentItems(nil, true)
     end)
 
-    -- name
     pane.name = AF.CreateFontString(pane)
     pane.name:SetJustifyH("LEFT")
     pane.name:SetWordWrap(false)
     AF.SetPoint(pane.name, "TOPLEFT", pane.iconBG, "TOPRIGHT", 5, 0)
     AF.SetPoint(pane.name, "RIGHT", pane.favorite, "LEFT", -5, 0)
 
-    -- avgBid
     pane.avgBid = AF.CreateFontString(pane)
     AF.SetPoint(pane.avgBid, "BOTTOMLEFT", pane.iconBG, "BOTTOMRIGHT", 5, 0)
 
-    -- itemID
     pane.id = AF.CreateFontString(pane)
     pane.id:SetColor("gray")
     AF.SetPoint(pane.id, "BOTTOMRIGHT", -5, 5)
 
-    -- function
     pane.Load = Pane_Load
 
     return pane
 end)
 
----------------------------------------------------------------------
--- load
----------------------------------------------------------------------
 local function Comparator(a, b)
-    -- favorite
     if BFBM_DB.favorites[a.itemID] ~= BFBM_DB.favorites[b.itemID] then
         return BFBM_DB.favorites[a.itemID]
     end
 
-    -- avgBid
     if a.t.avgBid ~= b.t.avgBid then
         return a.t.avgBid > b.t.avgBid
     end
 
-    -- last update
     if a.t.lastUpdate ~= b.t.lastUpdate then
         return a.t.lastUpdate > b.t.lastUpdate
     end
 
-    -- name
     if a.t.name ~= b.t.name then
         return a.t.name < b.t.name
     end
@@ -315,10 +284,8 @@ end
 LoadItems = function()
     local n = 0
 
-    -- hide
     itemPanePool:ReleaseAll()
 
-    -- load
     for id, t in pairs(BFBM_DB.data.items) do
         local search = searchBox:GetText()
         if t.name and (search == "" or t.name:find(search) or strfind(id, search)) then
@@ -328,14 +295,11 @@ LoadItems = function()
         end
     end
 
-    -- sort
     local widgets = itemPanePool:GetAllActives()
     sort(widgets, Comparator)
 
-    -- set
     itemList:SetWidgets(widgets)
 
-    -- count
     if n == 0 then
         itemCount:SetText(L["No items found"])
         noDataText:Show()
@@ -353,9 +317,6 @@ function BFBM.UpdateHistoryItems()
     end
 end
 
----------------------------------------------------------------------
--- show
----------------------------------------------------------------------
 AF.RegisterCallback("BFBM_ShowFrame", function(_, which)
     if which == "history" then
         if not historyFrame then

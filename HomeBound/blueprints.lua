@@ -621,7 +621,6 @@ function UI.BuildDetailPane(parent)
     hero:SetPoint("TOPLEFT", 8, -8)
     hero:SetPoint("TOPRIGHT", -8, -8)
     hero:SetSize(340, 191)
-    --hero:SetTexCoord(0, 1, 0.1, 0.9)
     UI.detailHero = hero
     
     local heroBtn = CreateFrame("Button", nil, UI.detailContent)
@@ -671,7 +670,7 @@ function UI.BuildDetailPane(parent)
 
     local fsImg = fsFrame:CreateTexture(nil, "ARTWORK")
     fsImg:SetPoint("CENTER")
-    fsImg:SetSize(960, 540) --16:9
+    fsImg:SetSize(960, 540) 
     fsImg:SetTexCoord(0, 1, 0, 1)
 
     local fsImgBlocker = CreateFrame("Button", nil, fsFrame)
@@ -1145,7 +1144,7 @@ function UI.RefreshManifest()
                 line.nameText:SetTextColor(0.9, 0.9, 0.9)
             end
 
-            local suffix = ""--entry.contentType == Enum.HousingBlueprintContentType.Dye and "  |cff8c661aDye|r" or ""
+            local suffix = ""
             if entry.invalid then
                 suffix = suffix .. "  |cffff4040(Unusable)|r"
             end

@@ -9,12 +9,6 @@ local POPUP_PARTY = "PARTY_INVITE";
 local FACTION_A = FACTION_ALLIANCE or "Alliance";
 local FACTION_H = FACTION_HORDE or "Horde";
 local EL = CreateFrame("Frame");
---[[
-local Portrait = EL:CreateTexture("TTT")
-Portrait:SetSize(40, 40);
-Portrait:SetPoint("CENTER", UIParent, "CENTER", 0, 0);
-Portrait:SetColorTexture(1, 1, 1);
---]]
 
 local WhoButton;
 local GuildInviteWidget;
@@ -39,7 +33,6 @@ function EL:GUILD_INVITE_REQUEST(inviter, guildName, guildAchievementPoints, old
 			self.pauseUpdate = nil;
 
 			if not (GuildInviteFrame and GuildInviteFrame:IsVisible()) then
-				--Not a StaticPopup, see GuildInviteFrame.lua
 				return
 			end
 
@@ -129,13 +122,6 @@ function EL:PARTY_INVITE_REQUEST(name, tank, healer, damage, isXRealm, allowMult
 
 	self.lastGUID = inviterGUID;
 
-	--[[
-	if string.find(name, "%-") then
-		name = string.gsub(name, "%-.+", "");
-	end
-	print(name)
-	SetPortraitTexture(Portrait, name)  --Doesn't seem to work on characters with -ServerName
-	--]]
 
 	if not self.pauseUpdate then
 		self.pauseUpdate = true;
@@ -179,11 +165,9 @@ local function FormatSubtext(spec, race, faction)
 end
 
 function EL:GetPlayerInfoFromTooltip(guid)
-	local data = C_TooltipInfo.GetHyperlink("unit:"..guid); -- Require the person in vicinity
+	local data = C_TooltipInfo.GetHyperlink("unit:"..guid); 
 	if data and data.lines then
 		local level, spec, faction, classColorString, subtext;
-		--local playerLocation  = PlayerLocation:CreateFromGUID(guid);
-		--local className, classFilename = C_PlayerInfo.GetClass(playerLocation);
 		local className, classFilename, race = GetPlayerInfoByGUID(guid);
 		if classFilename then
 			classColorString = RAID_CLASS_COLORS[classFilename].colorStr;
@@ -192,7 +176,7 @@ function EL:GetPlayerInfoFromTooltip(guid)
 		for i, line in ipairs(data.lines) do
 			if i == 1 then
 
-			elseif i == 2 then  --Race is on the same line
+			elseif i == 2 then  
 				level = addon.API.Secret_CanAccess(line.leftText) and match(line.leftText, "%d+");
 				if level then
 					level = tonumber(level);
@@ -262,7 +246,7 @@ end
 
 
 local OptionToggle_OnClick;
-do  --Options
+do  
 	local DemoFrame;
 	local OptionFrame;
 
@@ -354,10 +338,3 @@ do
 end
 
 
---[[    --Other events don't return playerGUID
-	TRADE_REQUEST: name
-	GUILD_INVITE_REQUEST: inviter, guildName, guildAchievementPoints, oldGuildName, isNewGuild, tabardInfo
-
-
-	C_FriendList.SendWho #hardware input
---]]

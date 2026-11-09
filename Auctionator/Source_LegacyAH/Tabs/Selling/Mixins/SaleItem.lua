@@ -4,9 +4,7 @@ end
 
 local function IsValidItem(item)
   return item ~= nil and
-    -- May be a favourite with no items available, ignore it.
     item.location ~= nil and
-    -- Location may be invalid because of items being moved in the bag
     C_Item.DoesItemExist(item.location)
 end
 
@@ -34,7 +32,6 @@ function AuctionatorSaleItemMixin:OnLoad()
   self.clickedSellItem = true
 end
 
--- Make pressing tab work to jump between edit boxes in the SaleItemFrame
 function AuctionatorSaleItemMixin:SetupTabbing()
   self.UnitPrice.MoneyInput:SetNextEditBox(self.StackPrice.MoneyInput.GoldBox)
   self.StackPrice.MoneyInput:SetNextEditBox(self.Stacks.NumStacks)
@@ -129,8 +126,6 @@ end
 
 function AuctionatorSaleItemMixin:UnlockItem()
   if self.itemInfo ~= nil then
-    --Existence check added because of a bug report from a user where (for an
-    --unknown reason) the item no longer existed.
     if self.itemInfo.count > 0 and C_Item.DoesItemExist(self.itemInfo.location) then
       C_Item.UnlockItem(self.itemInfo.location)
     end
@@ -179,7 +174,6 @@ function AuctionatorSaleItemMixin:OnUpdate()
   elseif self.itemInfo.location ~= nil and not C_Item.DoesItemExist(self.itemInfo.location) then
     local itemInfo = Auctionator.Groups.Utilities.QueryItem(self.itemInfo.sortKey)
     self.itemInfo.location = itemInfo and itemInfo.locations[1]
-    -- Bag position changes (race condition or posting reattempt)
     if not self.itemInfo.location then
       self.itemInfo = nil
       self:Reset()
@@ -240,18 +234,11 @@ function AuctionatorSaleItemMixin:GetDeposit()
   )
 end
 
--- We need to wait for whatever item is being posted to finish posting
--- before accepting the new item, hence the throttle check and this extra
--- function.
--- Also, when using right-click as a shortcut to select the item or reselecting
--- the same item this fails on the first couple of attempts.
 function AuctionatorSaleItemMixin:SellItemClick()
   self.clickedSellItem = true
 
   ClearCursor()
 
-  -- Remove any item already selected in the Auctions frame, as if it is the
-  -- same as the item we're trying to add it will cause the add to fail.
   ClickAuctionSellItemButton()
   ClearCursor()
 
@@ -269,14 +256,12 @@ function AuctionatorSaleItemMixin:SellItemClick()
     ClickAuctionSellItemButton()
     ClearCursor()
 
-    -- Check we didn't fail
     if (GetAuctionSellItemInfo()) ~= nil then
       Auctionator.Debug.Message("Valid sell item", GetAuctionSellItemInfo())
       self:LockItem()
       if not self.retryingItem then
         Auctionator.EventBus:Fire(self, Auctionator.Selling.Events.RefreshBuying, self.itemInfo)
       end
-    -- Failed; this item can't be auctioned
     else
       Auctionator.EventBus:Fire(self, Auctionator.Selling.Events.StopFakeBuyLoading)
       Auctionator.Debug.Message("Invalid sell item")
@@ -363,7 +348,6 @@ function AuctionatorSaleItemMixin:ReceiveEvent(event, ...)
         unitPrice = info.unitPrice
       end
       self:SetUnitPrice(unitPrice)
-      -- Used to check if the undercut is more than 50% below configured setting
       self.priceCutThreshold = unitPrice * 0.5
     end
   elseif event == Auctionator.Buying.Events.HistoricalPrice and
@@ -409,13 +393,10 @@ function AuctionatorSaleItemMixin:UpdateVisuals()
     self:SetItemName()
 
   else
-    -- No item, reset all the visuals
     self.TitleArea.Text:SetText("")
   end
 end
 
--- The exact item name is only loaded when needed as it slows down loading the
--- bag items too much to do in BagDataProvider.
 function AuctionatorSaleItemMixin:SetItemName()
   if self.itemInfo then
     local name = Auctionator.Utilities.GetNameFromLink(self.itemInfo.itemLink)
@@ -464,9 +445,6 @@ function AuctionatorSaleItemMixin:UpdateForNewItem()
       end
     end)
 
-    -- Used because it can take a while for the throttle to clear on a megaserver,
-    -- this makes it clear that something is loading rather than leaving the
-    -- prices frozen on the previous item.
     Auctionator.EventBus:Fire(self, Auctionator.Selling.Events.StartFakeBuyLoading, {itemLink = self.itemInfo.itemLink})
 
     self.minPriceSeen = 0
@@ -495,8 +473,6 @@ function AuctionatorSaleItemMixin:SetQuantity()
 
   local preferredStackSize = Auctionator.Config.Get(Auctionator.Config.Options.STACK_SIZE_MEMORY)[Auctionator.Utilities.BasicDBKeyFromLink(self.itemInfo.itemLink)]
 
-  -- Determine what the stack size would be without using stack size memory.
-  -- This is used to clear stack size memory when the max/min is used
   if defaultStacks.stackSize == 0 then
     self.normalStackSize = math.min(self.itemInfo.count, self.itemInfo.stackSize)
   else
@@ -571,7 +547,6 @@ function AuctionatorSaleItemMixin:SetEquipmentMultiplier(itemLink)
     local multiplier = Auctionator.Config.Get(Auctionator.Config.Options.GEAR_PRICE_MULTIPLIER)
     local vendorPrice = select(11, C_Item.GetItemInfo(itemLink))
     if multiplier ~= 0 and vendorPrice ~= 0 then
-      -- Check for a vendor price multiplier being set (and a vendor price)
       self:SetUnitPrice(
         vendorPrice * multiplier + self:GetDeposit()
       )
@@ -590,34 +565,26 @@ function AuctionatorSaleItemMixin:GetPostButtonState()
 
     self.StackPrice:GetAmount() <= MAXIMUM_BID_PRICE and
 
-    -- Sufficient money to cover deposit
     GetMoney() >= self:GetDeposit() and
 
-    -- Valid quantity
     self.Stacks.NumStacks:GetNumber() > 0 and
     self.Stacks.StackSize:GetNumber() > 0 and
     self.Stacks.StackSize:GetNumber() <= self.itemInfo.stackSize and
     self.Stacks.NumStacks:GetNumber() * self.Stacks.StackSize:GetNumber() <= self.itemInfo.count and
 
-    -- Positive price
     (
       self.UnitPrice:GetAmount() > 0 or
       self.BidPrice:GetAmount() > 0
     ) and
 
-    -- Have opted to ignore the throttle or searches on the client aren't throttled
     (not Auctionator.Config.Get(Auctionator.Config.Options.SELLING_GREY_POST_BUTTON) or Auctionator.AH.IsNotThrottled())
 end
 
 function AuctionatorSaleItemMixin:GetStackableWarningThreshold()
-  -- Limit warning to stackable items only (like the retail warning on
-  -- commodities)
   if self.itemInfo.stackSize <= 1 then
     return 0
   end
 
-  -- Identifies when an auction is skewing the current price down and is
-  -- probably not meant to be so low.
   local allAuctions = self:GetParent().BuyFrame.CurrentPrices.SearchDataProvider.allAuctions
   local midPoint = math.min(5, math.ceil(#allAuctions / 2))
   local watchPoint = allAuctions[midPoint]
@@ -633,14 +600,10 @@ function AuctionatorSaleItemMixin:GetConfirmationMessage()
   if Auctionator.Config.Get(Auctionator.Config.Options.SHOW_SELLING_BID_PRICE) and effectiveUnitPrice == 0 then
     effectiveUnitPrice = math.ceil(self.BidPrice:GetAmount() / self:GetStackSize())
   end
-  -- Check if the price may have had the unit and stack price entered in the
-  -- wrong box with the item being underpriced compared to the on sale items
   if self.priceCutThreshold ~= nil and effectiveUnitPrice < self.priceCutThreshold then
     return AUCTIONATOR_L_CONFIRM_POST_PRICE_DROP:format(GetMoneyString(self.UnitPrice:GetAmount(), true))
   end
 
-  -- Determine if the item is worth more to sell to a vendor than to post on the
-  -- AH.
   local itemInfo = { C_Item.GetItemInfo(self.itemInfo.itemLink) }
   local vendorPrice = itemInfo[Auctionator.Constants.ITEM_INFO.SELL_PRICE]
   if Auctionator.Utilities.IsVendorable(itemInfo) and
@@ -649,7 +612,6 @@ function AuctionatorSaleItemMixin:GetConfirmationMessage()
     return AUCTIONATOR_L_CONFIRM_POST_BELOW_VENDOR
   end
 
-  -- Check if the item was underpriced compared to the currently on sale items
   if effectiveUnitPrice < self:GetStackableWarningThreshold() then
     return AUCTIONATOR_L_CONFIRM_POST_LOW_PRICE:format(GetMoneyString(self.UnitPrice:GetAmount(), true))
   end
@@ -704,7 +666,6 @@ function AuctionatorSaleItemMixin:PostItem(confirmed)
 
   local stackSizeMemory = Auctionator.Config.Get(Auctionator.Config.Options.STACK_SIZE_MEMORY)
   local basicDBKey = Auctionator.Utilities.BasicDBKeyFromLink(self.itemInfo.itemLink)
-  -- Only save stack size if its different to the global default
   if stackSize ~= self.normalStackSize then
     stackSizeMemory[basicDBKey] = stackSize
   else
@@ -737,7 +698,6 @@ function AuctionatorSaleItemMixin:PostItem(confirmed)
 end
 
 function AuctionatorSaleItemMixin:SuccessfulPost(details)
-  --Print auction to chat
   if Auctionator.Config.Get(Auctionator.Config.Options.AUCTION_CHAT_LOG) then
     Auctionator.Utilities.Message(Auctionator.Selling.ComposeAuctionPostedMessage({
       itemLink = details.itemInfo.itemLink,
@@ -758,8 +718,6 @@ function AuctionatorSaleItemMixin:SuccessfulPost(details)
     }
   )
 
-  -- If not seen in any queries before this, then this price is the first one
-  -- listed. Update the database to include this price.
   if details.minPriceSeen == 0 or details.minPriceSeen > details.unitPrice then
     local minPrice = details.unitPrice
     Auctionator.Utilities.DBKeyFromLink(details.itemInfo.itemLink, function(dbKeys)
@@ -775,7 +733,6 @@ end
 
 function AuctionatorSaleItemMixin:DoNextItem(details)
   if Auctionator.Config.Get(Auctionator.Config.Options.SELLING_AUTO_SELECT_NEXT) and self.nextItem then
-    -- Option to automatically select the next item in the bag view
     Auctionator.EventBus:Fire(
       self, Auctionator.Selling.Events.BagItemRequest, self.nextItem
     )
@@ -783,8 +740,6 @@ function AuctionatorSaleItemMixin:DoNextItem(details)
 end
 
 function AuctionatorSaleItemMixin:ReselectItem(details)
-  -- estimate count as the bag may not have updated to remove the posted items
-  -- yet
   local count = details.itemInfo.count - details.stackSize * details.numStacksReached
   if count > 0 then
     local itemInfo = Auctionator.Groups.Utilities.QueryItem(details.itemInfo.sortKey)

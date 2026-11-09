@@ -6,9 +6,9 @@ local module = ExRT:New("RaidAttendance",ExRT.L.Attendance)
 local ELib,L = ExRT.lib,ExRT.L
 
 module.db.diffNames = {
-	[14] = L.sencounterWODNormal,	-- Normal,	PLAYER_DIFFICULTY1
-	[15] = L.sencounterWODHeroic,	-- Heroic,	PLAYER_DIFFICULTY2
-	[16] = L.sencounterWODMythic,	-- Mythic,	PLAYER_DIFFICULTY6
+	[14] = L.sencounterWODNormal,	
+	[15] = L.sencounterWODHeroic,	
+	[16] = L.sencounterWODMythic,	
 	[3] = "10 ppl",
 	[4] = "25 ppl",
 	[5] = "10 ppl hc",
@@ -856,13 +856,6 @@ function SaveRaidRoster(encounterID,encounterName,difficultyID,groupSize,isKill)
 		if name then
 			ppgroup[ subgroup ] = ppgroup[ subgroup ] + 1
 			local pos = (subgroup - 1)*5 + ppgroup[ subgroup ]
-			--[[
-			ACCCC
-			
-			A - class
-			CCCC - name
-			
-			]]
 			s[pos] = classToLetter[class]..name
 		end
 	end
@@ -934,7 +927,7 @@ function module:addonMessage(sender, prefix, event, encounterID, encounterName, 
 end
 
 function module.main:ENCOUNTER_START(encounterID, encounterName, difficultyID, groupSize)
-	if not IsInRaid() then	--Disable this in 5ppl or solo
+	if not IsInRaid() then	
 		return
 	end
 	if not ExRT.isMN then
@@ -945,7 +938,7 @@ function module.main:ENCOUNTER_START(encounterID, encounterName, difficultyID, g
 end
 
 function module.main:ENCOUNTER_END(encounterID, encounterName, difficultyID, groupSize, isKill)
-	if not IsInRaid() then	--Disable this in 5ppl or solo
+	if not IsInRaid() then	
 		return
 	end
 	if ExRT.isMN then

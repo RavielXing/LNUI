@@ -36,7 +36,6 @@ function SelectorMixin:IsSelected(selectionIndex)
 	return selectionIndex == self.selectedIndex;
 end
 
--- callback takes the selectionIndex and the selection.
 function SelectorMixin:SetSelectedCallback(callback)
 	self.selectedCallback = callback;
 end
@@ -76,7 +75,6 @@ function SelectorMixin:GetButtonTemplate()
 	return self.templateType, self.buttonTemplate;
 end
 
--- Takes the button to setup, the selectionIndex, and the selection.
 function SelectorMixin:SetSetupCallback(setupCallback)
 	self.setupCallback = setupCallback;
 end
@@ -87,7 +85,7 @@ end
 
 function SelectorMixin:RunSetup(button, selectionIndex)
 
-	button = Data.Templates.ApplyToButton(button) --this is necessary since the XML template doesnt exist
+	button = Data.Templates.ApplyToButton(button) 
 	button:Init(self);
 
 	button:SetSelectionIndex(selectionIndex);
@@ -97,12 +95,10 @@ function SelectorMixin:RunSetup(button, selectionIndex)
 	end
 end
 
--- Override in your derived mixin.
 function SelectorMixin:EnumerateButtons()
 	return nil;
 end
 
--- Override in your derived mixin.
 function SelectorMixin:UpdateSelections()
 end
 

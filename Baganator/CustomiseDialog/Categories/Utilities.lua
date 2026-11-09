@@ -1,4 +1,3 @@
----@class addonTableBaganator
 local addonTable = select(2, ...)
 
 function addonTable.CustomiseDialog.GetColorSwatch(parent, label, Save)
@@ -46,7 +45,6 @@ function addonTable.CustomiseDialog.GetColorSwatch(parent, label, Save)
       colorSwatch.currentColor = colorSwatch.pendingColor
       colorSwatch:SetColorRGB(1, 1, 1)
       Save()
-      -- Update tooltip to hide text about resetting the color
       colorSwatch:GetScript("OnLeave")(colorSwatch)
       colorSwatch:GetScript("OnEnter")(colorSwatch)
       colorSwatch.pendingColor = nil

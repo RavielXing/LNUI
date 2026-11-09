@@ -1,13 +1,9 @@
----@class AbstractFramework
 local AF = _G.AbstractFramework
 
 local GetTime = GetTime
 local NewTicker = C_Timer.NewTicker
 local issecretvalue = issecretvalue or AF.noop_false
 
----------------------------------------------------------------------
--- local
----------------------------------------------------------------------
 local ticker
 local timers = {}
 local statuses = {}
@@ -64,13 +60,8 @@ UpdateStatus = function(guid, status)
     end
 end
 
----------------------------------------------------------------------
--- AF_StatusTimerMixin
----------------------------------------------------------------------
----@class AF_StatusTimer
 AF_StatusTimerMixin = {}
 
----@param func fun(self, status, sec)
 function AF_StatusTimerMixin:SetCallback(func)
     self._callback = func
 end
@@ -100,7 +91,6 @@ local VALID_STATUSES = {
     DEAD = true,
 }
 
----@param status "OFFLINE"|"PENDING"|"ACCEPTED"|"DECLINED"|"AFK"|"FEIGN"|"GHOST"|"DEAD"|nil
 function AF_StatusTimerMixin:StartTimer(status)
     if not (self:IsTimerGUIDValid() and status and VALID_STATUSES[status]) then
         self:StopTimer()
@@ -109,15 +99,12 @@ function AF_StatusTimerMixin:StartTimer(status)
 
     local guid = self._timerGUID
 
-    -- add to timers
     timers[self] = true
 
-    -- update now
     UpdateStatus(guid, status)
     local sec = GetTime() - statuses[guid].start
     self:_callback(status, sec)
 
-    -- start ticker
     StartTicker()
 end
 

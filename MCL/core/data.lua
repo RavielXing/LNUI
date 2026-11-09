@@ -1,6 +1,3 @@
---------------------------------------------------------
--- Namespaces
---------------------------------------------------------
 local _, MCLcore = ...;
 
 MCLcore.sectionNames = {}
@@ -1716,12 +1713,6 @@ MCLcore.sectionNames[24] = {
 	icon = "Interface\\AddOns\\MCL\\icons\\mcl.blp",
 	isExpansion = false,
 }
--- The "What's New?" section follows the patch you are logged into.
--- This was a chain of exact matches, so the section disappeared the
--- moment Blizzard shipped a patch MCL had not been told about - which
--- is exactly what 12.1.5 did.  The newest list at or below the running
--- build now wins, so a patch MCL does not know yet keeps showing the
--- most recent mounts it does know rather than nothing at all.
 local _, _, _, tocVersion = GetBuildInfo()
 local whatsNew = {
 	{ toc = 120005, name = "12.0.5 - What's New?", list = 22 },

@@ -7,7 +7,6 @@ U1RegisterAddon("BlizzMove", {
     defaultEnable = 1,
     tags = { TAG_INTERFACE },
     icon = [[Interface\Icons\INV_Helmet_01]],
-    -- 在插件控制中心右侧栏展示插件图片（图片位于 !!!163UI!!!\Images\BlizzMove.tga）
     pics = 1,
 
     {

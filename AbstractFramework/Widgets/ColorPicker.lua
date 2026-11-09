@@ -1,10 +1,5 @@
----@class AbstractFramework
 local AF = select(2, ...)
 
----------------------------------------------------------------------
--- color picker widget
----------------------------------------------------------------------
----@class AF_ColorPicker:Button,AF_BaseWidgetMixin
 local AF_ColorPickerMixin = {}
 
 function AF_ColorPickerMixin:EnableAlpha(enabled)
@@ -12,7 +7,6 @@ function AF_ColorPickerMixin:EnableAlpha(enabled)
     self.alphaEnabled = enabled
 end
 
----@param ... number|table r, g, b, a or {r, g, b, a}
 function AF_ColorPickerMixin:SetColor(...)
     if select("#", ...) == 1 then
         local t = ...
@@ -43,17 +37,14 @@ function AF_ColorPickerMixin:GetColorRGB()
     return AF.UnpackColor(self.color)
 end
 
----@param callback fun(r: number, g: number, b: number, a: number)
 function AF_ColorPickerMixin:SetOnChange(callback)
     self.onChange = callback
 end
 
----@param callback fun(r: number, g: number, b: number, a: number)
 function AF_ColorPickerMixin:SetOnConfirm(callback)
     self.onConfirm = callback
 end
 
----@private
 function AF_ColorPickerMixin:UpdatePixels()
     AF.DefaultUpdatePixels(self)
     AF.RePoint(self.label)
@@ -63,12 +54,6 @@ function AF_ColorPickerMixin:UpdatePixels()
     AF.RePoint(self.insetHighlight)
 end
 
----@param parent Frame
----@param label? string
----@param alphaEnabled? boolean
----@param onChange? fun(r: number, g: number, b: number, a: number)
----@param onConfirm? fun(r: number, g: number, b: number, a: number)
----@return AF_ColorPicker cp
 function AF.CreateColorPicker(parent, label, alphaEnabled, onChange, onConfirm)
     local cp = CreateFrame("Button", nil, parent, "BackdropTemplate")
     AF.SetSize(cp, 14, 14)
@@ -99,23 +84,15 @@ function AF.CreateColorPicker(parent, label, alphaEnabled, onChange, onConfirm)
     AF.SetPoint(cp.insetHighlight0, "BOTTOMRIGHT", cp.insetHighlight)
 
     cp:SetScript("OnEnter", function()
-        -- cp:SetBackdropBorderColor(AF.GetColorRGB(cp.accentColor, nil, 0.5))
         cp.mouseoverHighlight:Show()
         cp.label:SetColor(cp.accentColor)
     end)
 
     cp:SetScript("OnLeave", function()
-        -- cp:SetBackdropBorderColor(AF.GetColorRGB("black"))
         cp.mouseoverHighlight:Hide()
-        -- cp.mouseoverHighlight1:Hide()
-        -- cp.mouseoverHighlight2:Hide()
         cp.label:SetColor("white")
     end)
 
-    -- cp.mask = AF.CreateTexture(cp, nil, {0.15, 0.15, 0.15, 0.75})
-    -- AF.SetPoint(cp.mask, "TOPLEFT", 1, -1)
-    -- AF.SetPoint(cp.mask, "BOTTOMRIGHT", -1, 1)
-    -- cp.mask:Hide()
 
     Mixin(cp, AF_ColorPickerMixin)
     Mixin(cp, AF_BaseWidgetMixin)
@@ -127,7 +104,6 @@ function AF.CreateColorPicker(parent, label, alphaEnabled, onChange, onConfirm)
     cp.color = {1, 1, 1, 1}
 
     cp:SetScript("OnClick", function()
-        -- reset temp
         cp._r = cp.color[1]
         cp._g = cp.color[2]
         cp._b = cp.color[3]
@@ -162,14 +138,11 @@ function AF.CreateColorPicker(parent, label, alphaEnabled, onChange, onConfirm)
     cp:SetScript("OnEnable", function()
         cp.label:SetTextColor(AF.GetColorRGB("white"))
         cp:SetBackdropColor(AF.UnpackColor(cp.color))
-        -- cp.mask:Hide()
     end)
 
     cp:SetScript("OnDisable", function()
         cp.label:SetTextColor(AF.GetColorRGB("disabled"))
-        -- cp:SetBackdropColor(AF.ConvertToGrayscale(AF.UnpackColor(cp.color)))
         cp:SetBackdropColor(AF.GetColorRGB("disabled"))
-        -- cp.mask:Show()
     end)
 
     AF.AddToPixelUpdater_OnShow(cp)
@@ -177,9 +150,6 @@ function AF.CreateColorPicker(parent, label, alphaEnabled, onChange, onConfirm)
     return cp
 end
 
----------------------------------------------------------------------
--- color picker frame
----------------------------------------------------------------------
 local colorPickerFrame
 local currentPane, originalPane, saturationBrightnessPane, hueSlider, alphaSlider, picker
 local rEB, gEB, bEB, aEB, h_EB, s_EB, b_EB, hexEB
@@ -190,16 +160,11 @@ local Callback
 local oR, oG, oB, oA
 local H, S, B, A
 
----------------------------------------------------------------------
--- update functions
----------------------------------------------------------------------
 local function UpdateColor_RGBA(r, g, b, a)
-    -- update currentPane & originalPane
     currentPane:SetColor(r, g, b, a)
 
     r, g, b = Round(r * 255), Round(g * 255), Round(b * 255)
 
-    -- update editboxes
     rEB:SetText(r)
     gEB:SetText(g)
     bEB:SetText(b)
@@ -244,9 +209,6 @@ local function UpdateAll(use, v1, v2, v3, a, updateWidgetColor, updatePickerAndS
     end
 end
 
----------------------------------------------------------------------
--- create color pane
----------------------------------------------------------------------
 local function CreateColorPane()
     local pane = AF.CreateBorderedFrame(colorPickerFrame, nil, 102, 27)
 
@@ -273,9 +235,6 @@ local function CreateColorPane()
     return pane
 end
 
----------------------------------------------------------------------
--- create color slider
----------------------------------------------------------------------
 local function CreateColorSliderHolder(onValueChanged)
     local holder = CreateFrame("Frame", nil, colorPickerFrame, "BackdropTemplate")
     AF.SetSize(holder, 20, 132)
@@ -311,9 +270,6 @@ local function CreateColorSliderHolder(onValueChanged)
     return holder
 end
 
----------------------------------------------------------------------
--- create color editbox
----------------------------------------------------------------------
 local function CreateEB(label, width, height, isNumeric, group)
     local eb = AF.CreateEditBox(colorPickerFrame, nil, width, height, isNumeric and "number" or "trim")
     AF.RemoveFromPixelUpdater(eb)
@@ -365,7 +321,7 @@ local function CreateEB(label, width, height, isNumeric, group)
                 H, S, B = h_EB:GetNumber(), s_EB:GetNumber() / 100, b_EB:GetNumber() / 100
                 UpdateAll("hsb", H, S, B, A, true, true)
 
-            else -- alphaSlider
+            else 
                 if aEB:GetNumber() > 100 then
                     aEB:SetText(100)
                 end
@@ -375,9 +331,8 @@ local function CreateEB(label, width, height, isNumeric, group)
                 UpdateAll("hsb", H, S, B, A)
             end
 
-        else -- hex
+        else 
             local text = strtrim(hexEB:GetText())
-            -- print(text, hexEB.oldText)
             if strlen(text) ~= 6 or not strmatch(text, "^[0-9a-fA-F]+$") then
                 hexEB:SetText(hexEB.oldText)
             end
@@ -393,9 +348,6 @@ local function CreateEB(label, width, height, isNumeric, group)
     return eb
 end
 
----------------------------------------------------------------------
--- color grids
----------------------------------------------------------------------
 local function CreateColorGrid(color)
     local grid = AF.CreateButton(colorPickerFrame, nil, nil, 14, 14)
     AF.RemoveFromPixelUpdater(grid)
@@ -460,41 +412,21 @@ local preset3 = {
     "blazing_tangerine", "vivid_raspberry"
 }
 
----------------------------------------------------------------------
--- CreateColorPickerFrame
----------------------------------------------------------------------
 local function CreateColorPickerFrame()
     colorPickerFrame = AF.CreateHeaderedFrame(AF.UIParent, "AFColorPicker", _G.COLOR_PICKER, 269, 297, "DIALOG")
     colorPickerFrame.header.closeBtn:Hide()
-    -- AF.ApplyDefaultBackdropWithColors(colorPickerFrame, nil, "accent")
-    -- AF.ApplyDefaultBackdropWithColors(colorPickerFrame.header, "header", "accent")
     AF.SetPoint(colorPickerFrame, "CENTER")
-    -- tinsert(_G.UISpecialFrames, colorPickerFrame:GetName())
-    -- colorPickerFrame:SetScript("OnKeyDown", function(_, key)
-    --     if key == "ESCAPE" then
-    --         cancelBtn:SilentClick()
-    --     end
-    -- end)
 
-    --------------------------------------------------
-    -- logo
-    --------------------------------------------------
     local logo = AF.CreateTexture(colorPickerFrame.header, AF.GetIcon("AF"))
     AF.SetSize(logo, 16, 16)
     AF.SetPoint(logo, "LEFT", 2, 0)
 
-    --------------------------------------------------
-    -- color pane
-    --------------------------------------------------
     currentPane = CreateColorPane()
     AF.SetPoint(currentPane, "TOPLEFT", 7, -7)
 
     originalPane = CreateColorPane()
     AF.SetPoint(originalPane, "TOPLEFT", currentPane, "TOPRIGHT", 7, 0)
 
-    --------------------------------------------------
-    -- saturation, brightness
-    --------------------------------------------------
     local saturationBrightnessPaneBG = AF.CreateBorderedFrame(colorPickerFrame, nil, 132, 132)
     AF.SetPoint(saturationBrightnessPaneBG, "TOPLEFT", currentPane, "BOTTOMLEFT", 0, -7)
     AF.RemoveFromPixelUpdater(saturationBrightnessPaneBG)
@@ -505,14 +437,10 @@ local function CreateColorPickerFrame()
     saturationBrightnessPane.tex:SetAllPoints(saturationBrightnessPane)
     saturationBrightnessPane.tex:SetTexture(AF.GetPlainTexture())
 
-    -- add brightness
     local brightness = AF.CreateGradientTexture(saturationBrightnessPane, "VERTICAL", AF.GetColorTable("black", 1), AF.GetColorTable("black", 0), nil, nil, 1)
     brightness:SetAllPoints(saturationBrightnessPane)
     AF.RemoveFromPixelUpdater(brightness)
 
-    --------------------------------------------------
-    -- hue slider
-    --------------------------------------------------
     local hueSliderHolder = CreateColorSliderHolder(function(self, value, userChanged)
         if not userChanged then return end
         H = value
@@ -520,7 +448,6 @@ local function CreateColorPickerFrame()
         if self.prev == H then return end
         self.prev = H
 
-        -- update
         UpdateAll("hsb", H, S, B, A, true)
     end)
     AF.SetPoint(hueSliderHolder, "TOPLEFT", saturationBrightnessPaneBG, "TOPRIGHT", 15, 0)
@@ -530,16 +457,13 @@ local function CreateColorPickerFrame()
     hueSlider:SetValueStep(1)
     hueSlider:SetMinMaxValues(0, 360)
 
-    -- fill color
     local colors = {"red", "yellow", "green", "cyan", "blue", "purple", "red"}
     local sectionSize = hueSlider:GetHeight() / 6
     for i = 1, 6 do
         hueSlider[i] = AF.CreateGradientTexture(hueSlider, "VERTICAL", colors[i + 1], colors[i])
 
-        -- width
         hueSlider[i]:SetHeight(sectionSize)
 
-        -- point
         if i == 1 then
             hueSlider[i]:SetPoint("TOPLEFT")
         else
@@ -548,9 +472,6 @@ local function CreateColorPickerFrame()
         hueSlider[i]:SetPoint("RIGHT")
     end
 
-    --------------------------------------------------
-    -- alpha slider
-    --------------------------------------------------
     local alphaSliderHolder = CreateColorSliderHolder(function(self, value, userChanged)
         if not userChanged then return end
         A = tonumber(format("%.3f", 1 - value))
@@ -558,7 +479,6 @@ local function CreateColorPickerFrame()
         if self.prev == A then return end
         self.prev = A
 
-        -- update
         UpdateAll("hsb", H, S, B, A)
     end)
     AF.SetPoint(alphaSliderHolder, "TOPLEFT", hueSliderHolder, "TOPRIGHT", 15, 0)
@@ -587,9 +507,6 @@ local function CreateColorPickerFrame()
         alphaSlider.thumb2:SetVertexColor(AF.GetColorRGB("disabled"))
     end)
 
-    --------------------------------------------------
-    -- picker
-    --------------------------------------------------
     picker = CreateFrame("Frame", nil, saturationBrightnessPane)
     AF.SetSize(picker, 16, 16)
     picker:SetPoint("CENTER", saturationBrightnessPane, "BOTTOMLEFT")
@@ -597,9 +514,6 @@ local function CreateColorPickerFrame()
     picker.tex = picker:CreateTexture(nil, "ARTWORK")
     picker.tex:SetAllPoints()
     picker.tex:SetTexture(AF.GetIcon("ColorPickerRing"))
-    -- AF.SetSize(picker.tex1, 10, 10)
-    -- picker.tex1:SetTexture("Interface\\Buttons\\UI-ColorPicker-Buttons")
-    -- picker.tex1:SetTexCoord(0, 0.15625, 0, 0.625)
 
     picker:EnableMouse(true)
     picker:SetMovable(true)
@@ -616,13 +530,13 @@ local function CreateColorPickerFrame()
             local newX = x + (newMouseX - mouseX) / scale
             local newY = y + (newMouseY - mouseY) / scale
 
-            if newX < 0 then -- left
+            if newX < 0 then 
                 newX = 0
-            elseif newX > saturationBrightnessPane:GetWidth() then -- right
+            elseif newX > saturationBrightnessPane:GetWidth() then 
                 newX = saturationBrightnessPane:GetWidth()
             end
 
-            if newY < 0 then -- top
+            if newY < 0 then 
                 newY = 0
             elseif newY > saturationBrightnessPane:GetHeight() then
                 newY = saturationBrightnessPane:GetHeight()
@@ -630,11 +544,9 @@ local function CreateColorPickerFrame()
 
             picker:SetPoint("CENTER", saturationBrightnessPane, "BOTTOMLEFT", newX, newY)
 
-            -- update HSV
             S = newX / saturationBrightnessPane:GetWidth()
             B = newY / saturationBrightnessPane:GetHeight()
 
-            -- update
             UpdateAll("hsb", H, S, B, A, true)
         end)
     end
@@ -652,7 +564,6 @@ local function CreateColorPickerFrame()
         self:SetScript("OnUpdate", nil)
     end)
 
-    -- click & drag
     saturationBrightnessPane:SetScript("OnMouseDown", function(self, button)
         if button ~= "LeftButton" then return end
 
@@ -662,7 +573,6 @@ local function CreateColorPickerFrame()
         local scale = picker:GetEffectiveScale()
         mouseX, mouseY = mouseX / scale, mouseY / scale
 
-        -- start dragging
         local x, y = select(4, picker:GetPoint(1))
         picker:StartMoving(mouseX / scale - sbX, mouseY / scale - sbY, mouseX, mouseY)
     end)
@@ -671,44 +581,30 @@ local function CreateColorPickerFrame()
         picker:SetScript("OnUpdate", nil)
     end)
 
-    --------------------------------------------------
-    -- editboxes
-    --------------------------------------------------
-    -- red
     rEB = CreateEB("R", 40, 20, true, "rgb")
     AF.SetPoint(rEB, "TOPLEFT", saturationBrightnessPaneBG, "BOTTOMLEFT", 0, -25)
 
-    -- green
     gEB = CreateEB("G", 40, 20, true, "rgb")
     AF.SetPoint(gEB, "TOPLEFT", rEB, "TOPRIGHT", 7, 0)
 
-    -- blue
     bEB = CreateEB("B", 40, 20, true, "rgb")
     AF.SetPoint(bEB, "TOPLEFT", gEB, "TOPRIGHT", 7, 0)
 
-    -- alphaSlider
     aEB = CreateEB("A", 69, 20, true)
     AF.SetPoint(aEB, "TOPLEFT", bEB, "TOPRIGHT", 7, 0)
 
-    -- hue
     h_EB = CreateEB("H", 40, 20, true, "hsb")
     AF.SetPoint(h_EB, "TOPLEFT", rEB, "BOTTOMLEFT", 0, -25)
 
-    -- saturation
     s_EB = CreateEB("S", 40, 20, true, "hsb")
     AF.SetPoint(s_EB, "TOPLEFT", h_EB, "TOPRIGHT", 7, 0)
 
-    -- brightness
     b_EB = CreateEB("B", 40, 20, true, "hsb")
     AF.SetPoint(b_EB, "TOPLEFT", s_EB, "TOPRIGHT", 7, 0)
 
-    -- hex
     hexEB = CreateEB("Hex", 69, 20, false, "rgb")
     AF.SetPoint(hexEB, "TOPLEFT", b_EB, "TOPRIGHT", 7, 0)
 
-    --------------------------------------------------
-    -- buttons
-    --------------------------------------------------
     confirmBtn = AF.CreateButton(colorPickerFrame, _G.OKAY, "green", 102, 20)
     AF.SetPoint(confirmBtn, "TOPLEFT", h_EB, "BOTTOMLEFT", 0, -7)
     AF.RemoveFromPixelUpdater(confirmBtn)
@@ -717,9 +613,6 @@ local function CreateColorPickerFrame()
     AF.SetPoint(cancelBtn, "TOPLEFT", confirmBtn, "TOPRIGHT", 7, 0)
     AF.RemoveFromPixelUpdater(cancelBtn)
 
-    --------------------------------------------------
-    -- color grids
-    --------------------------------------------------
     local sep = AF.CreateSeparator(colorPickerFrame, 269, 1, AF.GetColorTable("disabled", 0.25), nil, true)
     AF.SetPoint(sep, "TOPLEFT", originalPane, "TOPRIGHT", 7, -7)
     AF.RemoveFromPixelUpdater(sep)
@@ -765,37 +658,27 @@ local function CreateColorPickerFrame()
         end
     end
 
-    --------------------------------------------------
-    -- update pixels
-    --------------------------------------------------
     colorPickerFrame._UpdatePixels = colorPickerFrame.UpdatePixels
     function colorPickerFrame:UpdatePixels()
         colorPickerFrame:_UpdatePixels()
 
-        -- AF.ReSize(saturationBrightnessPaneBG)
-        -- AF.RePoint(saturationBrightnessPaneBG)
 
         AF.RePoint(saturationBrightnessPane)
 
-        -- panes
         currentPane:UpdatePixels()
         originalPane:UpdatePixels()
         saturationBrightnessPaneBG:UpdatePixels()
         AF.RePoint(saturationBrightnessPane)
 
-        -- sliders
         hueSliderHolder:UpdatePixels()
         alphaSliderHolder:UpdatePixels()
 
-        -- update each color section
         for i = 1, 6 do
             hueSlider[i]:SetHeight(hueSlider:GetHeight() / 6)
         end
 
-        -- picker
         AF.ReSize(picker)
 
-        -- eb
         rEB:UpdatePixels()
         rEB.label2:UpdatePixels()
         gEB:UpdatePixels()
@@ -813,11 +696,9 @@ local function CreateColorPickerFrame()
         hexEB:UpdatePixels()
         hexEB.label2:UpdatePixels()
 
-        -- button
         confirmBtn:UpdatePixels()
         cancelBtn:UpdatePixels()
 
-        -- grid
         for _, g in next, grids do
             g:UpdatePixels()
         end
@@ -826,37 +707,26 @@ local function CreateColorPickerFrame()
     AF.AddToPixelUpdater_Auto(colorPickerFrame)
 end
 
----------------------------------------------------------------------
--- show
----------------------------------------------------------------------
 function AF.ShowColorPicker(owner, callback, onConfirm, hasAlpha, r, g, b, a)
     if not colorPickerFrame then
         CreateColorPickerFrame()
     end
 
-    -- colorPickerFrame:SetParent(owner)
     colorPickerFrame:SetFrameStrata("DIALOG")
     colorPickerFrame:SetToplevel(true)
 
-    -- accent color system
-    -- colorPickerFrame:SetTitleBackgroundColor(AF.GetColorTable(owner.accentColor, 0.025))
-    -- colorPickerFrame:SetTitleColor(owner.accentColor)
 
-    -- clear previous
     hueSlider.prev = nil
     alphaSlider.prev = nil
 
-    -- already shown, restore previous
     if colorPickerFrame:IsShown() then
         if Callback then
             Callback(oR, oG, oB, oA)
         end
     end
 
-    -- backup for restore
     oR, oG, oB, oA = r or 1, g or 1, b or 1, a or 1
 
-    -- data & callback
     H, S, B = AF.ConvertRGBToHSB(oR, oG, oB)
     A = oA
     Callback = callback
@@ -883,10 +753,8 @@ function AF.ShowColorPicker(owner, callback, onConfirm, hasAlpha, r, g, b, a)
         colorPickerFrame:Hide()
     end)
 
-    -- update originalPane
     originalPane:SetColor(oR, oG, oB, oA)
 
-    -- update all
     UpdateAll("rgb", oR, oG, oB, oA, true, true)
     AF.SetEnabled(hasAlpha, alphaSlider, aEB, aEB.label2)
 

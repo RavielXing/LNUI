@@ -1,4 +1,3 @@
----@class addonTableBaganator
 local addonTable = select(2, ...)
 function addonTable.Transfers.GetBagsSlots(bags, bagIDs)
   local filledSlots = {}
@@ -48,7 +47,6 @@ function addonTable.Transfers.GetGuildSlots(tab, tabIndex)
   return slots
 end
 
--- Prioritise items in special bags
 function addonTable.Transfers.SortChecksFirst(bagChecks, items)
   local indexes = {}
   for i = 1, #items do
@@ -56,7 +54,6 @@ function addonTable.Transfers.SortChecksFirst(bagChecks, items)
   end
 
   table.sort(indexes, function(a, b)
-    -- Group existing stacks
     if items[a].itemID and not items[b].itemID then
       return true
     elseif items[b].itemID and not items[a].itemID then
@@ -123,7 +120,7 @@ function addonTable.Transfers.GetCurrentBankSlots()
         bankSlots = addonTable.Transfers.GetBagsSlots(bagsData, indexes)
       end
     else
-      bankSlots = addonTable.Transfers.GetBagsSlots(Syndicator.API.GetCharacter(characterName).bank, Syndicator.Constants.AllBankIndexes)
+      bankSlots = addonTable.Transfers.GetBagsSlots(Syndicator.API.GetCharacter(Syndicator.API.GetCurrentCharacter()).bank, Syndicator.Constants.AllBankIndexes)
     end
   elseif addonTable.Config.Get(addonTable.Config.Options.BANK_CURRENT_TAB) == addonTable.Constants.BankTabType.Warband then
     local tabIndex = addonTable.Config.Get(addonTable.Config.Options.WARBAND_CURRENT_TAB)

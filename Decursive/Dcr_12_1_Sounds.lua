@@ -1,25 +1,9 @@
---[[
-    This file is part of Decursive.
-
-    Decursive add-on for World of Warcraft UI
-    Copyright (C) 2006-2026 John Wellesz
-
-    WoW 12.1 current-season dispel spell classifications are based on the
-    GPLv3 DispelDB from Zhaohu's Decursive, Copyright (C) 2026 Randy Lorfing.
-
-    Decursive is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
---]]
 
 local addonName, T = ...
 local D = T.Dcr
 local DC = T._C
 
--- big ugly scary fatal error message display function {{{
 if not T._FatalError then
-    -- the beautiful error popup : {{{ -
     StaticPopupDialogs["DECURSIVE_ERROR_FRAME"] = {
         text = "|cFFFF0000Decursive Error:|r\n%s",
         button1 = "OK",
@@ -31,12 +15,11 @@ if not T._FatalError then
         hideOnEscape = 1,
         showAlert = 1,
         preferredIndex = 3,
-    }; -- }}}
+    }; 
     T._FatalError = function (TheError) T._StaticPopupDialogsWasShown = true; StaticPopup_Show ("DECURSIVE_ERROR_FRAME", TheError); end
 end
--- }}}
 
-if not T._LoadedFiles or not T._LoadedFiles["Dcr_DebuffsFrame.xml"] or not T._LoadedFiles["Dcr_DebuffsFrame.lua"] then -- XML are loaded even if LUA syntax errors exixts
+if not T._LoadedFiles or not T._LoadedFiles["Dcr_DebuffsFrame.xml"] or not T._LoadedFiles["Dcr_DebuffsFrame.lua"] then 
     if not DecursiveInstallCorrupted then T._FatalError("Decursive installation is corrupted! (Dcr_DebuffsFrame.xml or Dcr_DebuffsFrame.lua not loaded)"); end;
     DecursiveInstallCorrupted = true;
     return;
@@ -54,10 +37,6 @@ if not DC.RESTRICTED_AURAS or not C_UnitAuras or type(C_UnitAuras.AddAuraSound) 
     return
 end
 
--- AddAuraSound requires an exact public spell ID. These are the friendly,
--- actionable dispels in the current 12.1 dungeon rotation and raid. Blizzard
--- owns detection and playback after registration; addon Lua never reads the
--- protected aura or its AuraButton state.
 local SPELLS_BY_TYPE = {
     [DC.MAGIC] = {
         1294569, 1217633, 1228198, 1201554, 1235549, 1239860, 1259365,
@@ -70,7 +49,7 @@ local SPELLS_BY_TYPE = {
         1226031, 1289258, 1263971, 267273, 271564, 1298104, 1306763,
         263957, 272699, 273563, 1308100, 1308148, 267027,
         1301800, 1306906,
-        11918 -- poison from an Elwyn forest spider I use for my tests...
+        11918 
     },
     [DC.DISEASE] = {
         1296069, 1302867, 1245456, 267763, 269686,
@@ -168,7 +147,7 @@ local function buildDesiredRegistrations()
     end
 
     local curingSpells = D.Status.CuringSpells
-    local cureOrder = D:GetCureOrderTable() -- key are types, values are positive number when type is enabled, false when not
+    local cureOrder = D:GetCureOrderTable() 
     local soundFile = D.profile.SoundFile or DC.AfflictionSound
 
     for _, unit in ipairs(D.Status.Unit_Array) do
@@ -208,8 +187,6 @@ function D:Refresh12_1AuraSounds()
     local addedCount = 0
     local removedCount = 0
 
-    -- Add replacements first so a failed refresh never removes the last
-    -- working registration.
     for key, soundInfo in pairs(desired) do
         if not handles[key] then
             local ok, handle = pcall(C_UnitAuras.AddAuraSound, trigger, soundInfo)

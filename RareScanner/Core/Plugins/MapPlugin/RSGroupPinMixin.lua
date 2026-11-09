@@ -1,23 +1,16 @@
------------------------------------------------------------------------
--- AddOn namespace.
------------------------------------------------------------------------
 local ADDON_NAME, private = ...
 
--- RareScanner database libraries
 local RSConfigDB = private.ImportLib("RareScannerConfigDB")
 local RSNpcDB = private.ImportLib("RareScannerNpcDB")
 local RSContainerDB = private.ImportLib("RareScannerContainerDB")
 local RSGeneralDB = private.ImportLib("RareScannerGeneralDB")
 local RSGuideDB = private.ImportLib("RareScannerGuideDB")
 
--- RareScanner service libraries
 local RSTooltip = private.ImportLib("RareScannerTooltip")
 local RSMinimap = private.ImportLib("RareScannerMinimap")
 
--- RareScanner services
 local RSGuidePOI = private.ImportLib("RareScannerGuidePOI")
 
--- RareScanner general libraries
 local RSUtils = private.ImportLib("RareScannerUtils")
 
 RSGroupPinMixin = CreateFromMixins(RSPinMixin);
@@ -109,7 +102,6 @@ function RSGroupPinMixin:UpdateHighlight()
 end
 
 function RSGroupPinMixin:ShowOverlay(childPOI)
-	-- Overlay
 	local overlay = nil
 	if (childPOI.isNpc) then
 		overlay = RSNpcDB.GetInternalNpcOverlay(childPOI.entityID, childPOI.mapID)
@@ -118,12 +110,10 @@ function RSGroupPinMixin:ShowOverlay(childPOI)
 	end
 
 	if (overlay) then
-		-- Checks if the overlay is already shown, in which case is already active in the minimap
 		local hasOverlayActive = RSGeneralDB.HasOverlayActive(childPOI.entityID);
 		
 		local r, g, b, replacedEntityID = RSGeneralDB.AddOverlayActive(childPOI.entityID)
 		
-		-- Cleans the replaced overlay
 		if (replacedEntityID) then
 			for pin in self:GetMap():EnumeratePinsByTemplate("RSOverlayTemplate") do
 				if (pin:GetEntityID() == replacedEntityID) then
@@ -131,17 +121,14 @@ function RSGroupPinMixin:ShowOverlay(childPOI)
 				end
 			end
 			
-			-- Cleans the replaced overly in the minimap
 			RSMinimap.RemoveOverlay(replacedEntityID)
 		end
 		
-		-- Adds the new one
 		for _, coordinates in ipairs (overlay) do
 			local x, y = strsplit("-", coordinates)
 			self:GetMap():AcquirePin("RSOverlayTemplate", tonumber(x), tonumber(y), r, g, b, childPOI, self);
 		end
 		
-		-- Adds the new one to the minimap
 		if (not hasOverlayActive) then
 			RSMinimap.AddOverlay(childPOI.entityID)
 		end

@@ -57,7 +57,6 @@ function CanIMogIt.cache:DeleteBindDataValue(itemLink, bag, slot)
         self.data["bindData"][CanIMogIt.BindData.CalculateKey(itemLink, bag, slot)] = nil
     end
     if itemLink then
-        -- Delete the itemLink key as well, since it may be cached without the bag and slot.
         self.data["bindData"][CanIMogIt:CalculateKey(itemLink)] = nil
     end
 end
@@ -65,10 +64,6 @@ end
 
 function CanIMogIt.cache:RemoveItem(itemLink)
     self.data["source"][CanIMogIt:CalculateKey(itemLink)] = nil
-    -- Have to remove all of the set data, since other itemLinks may cache
-    -- the same set information. Alternatively, we scan through and find
-    -- the same set on other items, but they're loaded on mouseover anyway,
-    -- so it shouldn't be slow. Also applies to RemoveItemBySourceID.
     self:ClearSetData()
 end
 

@@ -2,17 +2,14 @@
 local SML = LibStub("LibSharedMedia-3.0")
 ShadowUF:RegisterModule(Auras, "auras", ShadowUF.L["Auras"])
 
--- Styling placeholders once per config generation is enough
 Auras.configStyleGeneration = 1
 
 local AURA_TYPES = {"buffs", "debuffs"}
 
--- Per frame text settings only apply once the frame opts in, otherwise the General ones are used
 local function textConfig(config)
 	return config and config.textOverride and config or nil
 end
 
--- AuraButtons are forbidden under any aura restriction (combat, M+, PvP), combat lockdown alone is too narrow a proxy
 local function aurasAreSecret()
 	if( C_Secrets and C_Secrets.ShouldAurasBeSecret ) then
 		return C_Secrets.ShouldAurasBeSecret()
@@ -21,12 +18,10 @@ local function aurasAreSecret()
 end
 Auras.AurasAreSecret = aurasAreSecret
 
--- User dispel palette, every border consumes it as a customDispelColorMap keyed by dispel name, frozen per registration by securecopy
 local dispelColorMap
 local removableColorMap
 local DISPEL_COLOR_TYPES = {"Magic", "Curse", "Disease", "Poison", "Bleed", "Enrage"}
 
--- Corner badge atlases for the CustomAsset style, dispel names left out of the map (Enrage) render a blank badge
 local dispelBadgeAssetMap = {
 	Magic = { asset = "RaidFrame-Icon-DebuffMagic" },
 	Curse = { asset = "RaidFrame-Icon-DebuffCurse" },
@@ -52,7 +47,6 @@ function Auras:GetDispelColorMap()
 	return map
 end
 
--- Constant map for the stealable border texture, every type keys to the stealable color
 function Auras:GetRemovableColorMap()
 	if( removableColorMap ~= nil ) then return removableColorMap or nil end
 
@@ -76,12 +70,10 @@ function Auras:InvalidateDispelColorMap()
 	removableColorMap = nil
 end
 
--- Cached curves belong to the profile that built them, a switch must not leak them into the next one
 function Auras:OnProfileChange()
 	self:InvalidateDispelColorMap()
 end
 
--- Border colors are frozen at button creation, the palette is part of the rebuild signatures
 function Auras:GetDispelColorsKey()
 	local auraColors = ShadowUF.db.profile.auraColors
 	local colors = auraColors and auraColors.dispel
@@ -95,7 +87,6 @@ function Auras:GetDispelColorsKey()
 		end
 	end
 
-	-- What the player can dispel decides which types get the removable color, and it changes with the spec
 	local removable = auraColors.removable
 	if( removable ) then
 		table.insert(parts, string.format("%.2f%.2f%.2f", removable.r or 0, removable.g or 0, removable.b or 0))
@@ -108,9 +99,6 @@ function Auras:GetDispelColorsKey()
 	return table.concat(parts, ":")
 end
 
--- Overlay on the icon, pulsing between zero and the configured alpha
--- Shown while the aura sits in its pandemic window
--- The template opts containers into Edit Mode preview auras, our placeholders come from config mode instead
 function Auras:ApplyContainerDefaults(container)
 	if( container.SetEditModePreviewEnabled ) then
 		pcall(container.SetEditModePreviewEnabled, container, false)
@@ -156,7 +144,6 @@ local function getBorderColorMap(stealableOnly)
 	return Auras:GetRemovableColorMap() or schoolMap
 end
 
--- Managed AuraContainers (AuraGroups) drive the live display, legacy buttons only remain for config mode placeholders
 local hasContainers = false
 do
 	if( C_AddOns and C_AddOns.LoadAddOn ) then
@@ -173,18 +160,14 @@ do
 end
 Auras.hasContainers = hasContainers
 
--- Forever stores shaman imbues as a second enchant type that the container's item enchantment path never reads, the Blizzard buff frame lists every type through C_Item.GetWeaponEnchantInfo
 local hasWeaponEnchantAPI = ShadowUF.isForever and C_Item and C_Item.GetWeaponEnchantInfo and true or false
 
 function Auras:OnEnable(frame)
 	frame.auras = frame.auras or {}
 
-	-- Containers self-register UNIT_AURA and manage temp enchants natively
 	frame:RegisterNormalEvent("PLAYER_ENTERING_WORLD", self, "Update")
 	frame:RegisterNormalEvent("ZONE_CHANGED_NEW_AREA", self, "UpdateFilter")
-	-- Reaction flips re-gate the dispel-based debuff sections without a unit change
 	frame:RegisterUnitEvent("UNIT_FACTION", self, "Update")
-	-- Instance and phase transitions move units in and out of the area of interest
 	frame:RegisterUnitEvent("UNIT_PHASE", self, "Update")
 	frame:RegisterUnitEvent("UNIT_CONNECTION", self, "Update")
 	frame:RegisterUnitEvent("UNIT_AURA", self, "CheckUnitReachable")
@@ -200,7 +183,6 @@ end
 
 function Auras:OnDisable(frame)
 	frame:UnregisterAll(self)
-	-- Containers self-register their events and would keep displaying
 	self:DisableContainers(frame)
 	self:ClearBossDebuffs(frame)
 end
@@ -222,13 +204,7 @@ function Auras:DisableContainers(frame)
 	end
 end
 
--- Aura positioning code
--- Key is "growH:growV:spacingH:spacingV" (e.g. "RIGHT:BOTTOM:2:2")
--- growH = LEFT/RIGHT/CENTER (icon fill direction within a row)
--- growV = TOP/BOTTOM (row stacking direction)
--- Spacing sits in the key so the cached closures capture the configured gaps
 
--- Global icon spacing shared by the containers and the legacy renderer
 local function getAuraSpacing()
 	return ShadowUF.db.profile.auras.spacingH or 2, ShadowUF.db.profile.auras.spacingV or 2
 end
@@ -240,7 +216,6 @@ local function getPositionKey(config, forcedGrowH, forcedGrowV)
 	return h .. ":" .. v .. ":" .. spacingH .. ":" .. spacingV
 end
 
--- Helper to get anchor, growth, and inset for positioning
 local function getAnchorInfo(config, group)
 	local anchorPoint = group.forcedAnchorPoint or config.anchorPoint
 	local growH = group.forcedGrowH or config.growH or "RIGHT"
@@ -297,8 +272,6 @@ local positionData = setmetatable({}, {
 	end,
 })
 
--- The blizzard ring art is rounded and the square icon corners would poke through it
--- The masked state lives on the region so a button can round several of them
 local function applyBlizzardIconMask(button, region, enabled)
 	if( not region ) then return end
 
@@ -318,7 +291,6 @@ local function applyBlizzardIconMask(button, region, enabled)
 	end
 end
 
--- Helper to set first-button properties
 local function setupFirstButton(button, config, group, position)
 	local anchorPoint, growH, growV, inset = getAnchorInfo(config, group)
 	local point, relativePoint = ShadowUF.Layout:GetAuraPoint(anchorPoint, growH, growV)
@@ -330,7 +302,6 @@ local function setupFirstButton(button, config, group, position)
 	button.anchorTo = group.anchorTo
 end
 
--- Initial button positioning during creation (positionAllButtons* overrides later)
 local function positionButton(id, group, config)
 	local position = positionData[getPositionKey(config, group.forcedGrowH, group.forcedGrowV)]
 	local button = group.buttons[id]
@@ -357,7 +328,6 @@ local function positionButton(id, group, config)
 end
 
 
--- Dynamic layout: pixel-based flow wrapping when enlarged auras are present
 local function positionAllButtonsDynamic(group, config)
 	local position = positionData[getPositionKey(config, group.forcedGrowH, group.forcedGrowV)]
 	local normalSize = config.size
@@ -366,7 +336,6 @@ local function positionAllButtonsDynamic(group, config)
 	local currentRowWidth = 0
 	local rowFirst = nil
 	local prevButton = nil
-	-- Center growth tracking
 	local rightEnd, leftEnd, rowCenter, rowPos
 
 	for id = 1, group.totalAuras do
@@ -420,14 +389,10 @@ local function positionAllButtonsDynamic(group, config)
 	end
 end
 
--- Config-mode placeholders only, the live layout is the container's flow layout
 local function positionAllButtons(group, config)
 	positionAllButtonsDynamic(group, config)
 end
 
--- Aura button functions
--- instanceID tooltip setters error while auras are secret, pcall keeps hover safe
--- Only config-mode placeholders use this, the containers handle live tooltips and right-click cancel natively
 local function updateButton(id, group, config)
 	local button = group.buttons[id]
 	if( not button ) then
@@ -473,7 +438,6 @@ local function updateButton(id, group, config)
 		applyBlizzardIconMask(button, button.icon, false)
 	end
 
-	-- Set the button sizing
 	local textCfg = textConfig(config)
 	local hideCC = textCfg and textCfg.disableBlizzardCC
 	if hideCC == nil then hideCC = ShadowUF.db.profile.blizzardcc end
@@ -488,10 +452,8 @@ local function updateButton(id, group, config)
 	button:ClearAllPoints()
 	button:Hide()
 
-	-- Position the button quickly
 	positionButton(id, group, config)
 	
-	-- Update Cooldown Text Styling
 	Auras:UpdateCooldownText(button, config)
 end
 
@@ -501,7 +463,6 @@ function Auras:UpdateCooldownText(button, config)
 
 	button.cooldown:SetSwipeColor(0, 0, 0, ShadowUF.db.profile.auras.cooldownSwipeAlpha or 0.8)
 
-	-- Try to get the cooldown text region if we haven't already
 	if( not button.cooldown.timerText ) then
 		for _, region in pairs({button.cooldown:GetRegions()}) do
 			if( region:GetObjectType() == "FontString" ) then
@@ -513,7 +474,6 @@ function Auras:UpdateCooldownText(button, config)
 
 	local text = button.cooldown.timerText
 	if( text ) then
-		-- Font, outline and shadow are global-only; size falls back per-frame → global aura font → general font
 		local fontDetails = ShadowUF.db.profile.font
 		local font = SML:Fetch("font", fontDetails.cooldownName or fontDetails.name)
 		local size = (config and config.cooldownFontSize) or fontDetails.cooldownSize or fontDetails.size
@@ -527,7 +487,6 @@ function Auras:UpdateCooldownText(button, config)
 			ShadowUF:SetFontAndShadow(text, font, size, outline)
 		end
 
-		-- Apply Color: per-frame override → global aura font color
 		local color = (config and config.cooldownFontColor) or fontDetails.cooldownColor
 		if( color ) then
 			text:SetTextColor(color.r, color.g, color.b, color.a or 1)
@@ -535,7 +494,6 @@ function Auras:UpdateCooldownText(button, config)
 			text:SetTextColor(1, 1, 1, 1)
 		end
 
-		-- CENTER is where the widget puts the countdown on its own
 		local anchor = (config and config.timerAnchor) or fontDetails.cooldownAnchor or "CENTER"
 		local x = (config and config.timerX) or fontDetails.cooldownX or 0
 		local y = (config and config.timerY) or fontDetails.cooldownY or 0
@@ -544,14 +502,12 @@ function Auras:UpdateCooldownText(button, config)
 	end
 end
 
--- Stack text styling shared by container records and legacy buttons
 function Auras:UpdateStackText(record, config, buttonSize)
 	local stack = record.stack
 	if( not stack ) then return end
 	local button = record.button or record
 	config = textConfig(config)
 
-	-- Font, outline and shadow are global-only settings
 	local fontDetails = ShadowUF.db.profile.font
 	local fontName = fontDetails.stackName
 	local font = fontName and SML:Fetch("font", fontName) or "Interface\\AddOns\\ShadowedUnitFrames\\media\\fonts\\Myriad Condensed Web.ttf"
@@ -577,26 +533,19 @@ function Auras:UpdateStackText(record, config, buttonSize)
 		stack:SetTextColor(1, 1, 1, 1)
 	end
 
-	-- BOTTOMRIGHT reproduces filling the button with RIGHT/BOTTOM justification
 	local anchor = (config and config.stackAnchor) or fontDetails.stackAnchor or "BOTTOMRIGHT"
 	local x = (config and config.stackX) or fontDetails.stackX or 0
 	local y = (config and config.stackY) or fontDetails.stackY or 0
 	stack:ClearAllPoints()
-	-- Point-anchored fontstrings must auto-size, legacy buttons carry an explicit 1x1
 	stack:SetSize(0, 0)
 	stack:SetPoint(anchor, button, anchor, x, y)
 end
 
--- Let the mover access this for creating aura things
 Auras.updateButton = updateButton
 
--- Container-based display (AuraContainer + AuraGroups)
--- Blizzard's untainted code reads/filters/sorts the auras and drives the buttons, we just describe the groups up front
--- Filters/sort/caps are runtime-mutable; structural changes still recreate the container, out of combat only, the protected-inherited container can't be hidden or moved in combat
 
 local pendingRebuilds = {}
 local regenWatcher, rebuildAnnounced
--- announce is for user config changes made in combat, internal deferrals (spawns mid-fight, re-styles, M+ deaths) queue silently (or spam è_é)
 local function queueContainerRebuild(frame, announce)
 	pendingRebuilds[frame] = true
 
@@ -620,7 +569,6 @@ local function queueContainerRebuild(frame, announce)
 	end
 end
 
--- Config changed in combat means the layout pipeline may be partially skipped, queue every aura-visible frame for a rebuild at regen
 function Auras:QueueAllContainerRebuilds()
 	for frame in pairs(ShadowUF.Units.frameList) do
 		if( frame.visibility and frame.visibility.auras ) then
@@ -632,7 +580,6 @@ end
 local FLOW_H = { LEFT = "Left", RIGHT = "Right", CENTER = "Right" }
 local FLOW_V = { TOP = "Up", BOTTOM = "Down" }
 
--- Pre-Sections UI, one filter split into PLAYER/!PLAYER groups when "enlarge my auras" is on (negation keeps the union duplicate-free)
 local function splitTokens(filterValue)
 	local tokens = {}
 	if( filterValue and filterValue ~= "ALL" and not filterValue:find("^CUSTOM:") ) then
@@ -648,14 +595,12 @@ end
 local function buildSections(auraType, config)
 	local base = auraType == "buffs" and "HELPFUL" or "HARMFUL"
 	local filterValue = config.filter or "ALL"
-	-- CUSTOM:<name> = base filter + spell ID candidate filters resolved at runtime
 	local customFilter = filterValue:match("^CUSTOM:(.+)")
 	local filterString = base
 	if( filterValue ~= "ALL" and not customFilter ) then
 		filterString = base .. "|" .. filterValue
 	end
 
-	-- Self-cast scoping rides the PLAYER token, the isFromPlayerOrPlayerPet candidate can't discriminate on live containers
 	local customFiltersDB = ShadowUF.db.profile.customFilters or {}
 	local function customPlayerToken(name)
 		local custom = name and customFiltersDB[name]
@@ -670,7 +615,6 @@ local function buildSections(auraType, config)
 		table.insert(sections, { filterString = filterString .. "|PLAYER", size = largeSize, auraType = auraType, customFilter = customFilter, sortMethod = sortMethod, hideOrigin = config.hideOrigin, pandemic = ShadowUF.db.profile.auras.pandemic, tokens = splitTokens(filterValue .. "|PLAYER") })
 		table.insert(sections, { filterString = filterString .. "|!PLAYER", size = config.size, auraType = auraType, customFilter = customFilter, sortMethod = sortMethod, hideOrigin = config.hideOrigin, pandemic = ShadowUF.db.profile.auras.pandemic, tokens = splitTokens(filterValue) })
 	elseif( config.enlarge and config.enlarge.PLAYER ) then
-		-- Filter is already player-only; everything shows enlarged
 		table.insert(sections, { filterString = filterString, size = largeSize, auraType = auraType, customFilter = customFilter, sortMethod = sortMethod, hideOrigin = config.hideOrigin, pandemic = ShadowUF.db.profile.auras.pandemic, tokens = splitTokens(filterValue) })
 	else
 		table.insert(sections, { filterString = filterString, size = config.size, auraType = auraType, customFilter = customFilter, sortMethod = sortMethod, hideOrigin = config.hideOrigin, pandemic = ShadowUF.db.profile.auras.pandemic, tokens = splitTokens(filterValue) })
@@ -692,10 +636,6 @@ local function buildSections(auraType, config)
 		end
 	end
 
-	-- Disjoint cascade, every section negates the tokens of previous sections it doesn't share
-	-- A section whose tokens are a subset of a later one's (RAID before PLAYER|RAID, catch-all before anything) also negates the later section's extra tokens, ceding the intersection to the more specific one
-	-- "Show only" customs sit outside the cascade, they own their spell list and every other section cedes those spells (see UpdateContainerCandidateFilters)
-	-- "Hide" customs are catch-alls
 	local function isSubset(a, b)
 		for token in pairs(a) do
 			if( not b[token] ) then return false end
@@ -730,7 +670,6 @@ local function buildSections(auraType, config)
 	return sections
 end
 
--- Numeric keys only, the zone assignment scopes where it applies
 local function buildSpellIDMap(filterList)
 	if( not filterList ) then return nil end
 
@@ -745,12 +684,9 @@ local function buildSpellIDMap(filterList)
 	return map
 end
 
--- Everything frozen at container creation goes in the signature; runtime-mutable settings (anchor, growth, row width, unit) stay out
--- Returns (structural, full), filter strings/sort/caps are runtime-mutable so when only those differ the container is updated in place
 local function getContainerSignature(group, config, sections)
 	local structural, runtime = {}, {}
 	for _, section in ipairs(sections) do
-		-- Sizes are runtime too, the re-style loop resizes stored buttons so the size slider doesn't recreate containers
 		table.insert(runtime, section.filterString .. "@" .. section.size .. "@" .. (section.sortMethod or "") .. "@" .. (section.maxCount or ""))
 		table.insert(structural, tostring(section.pandemic))
 	end
@@ -775,7 +711,6 @@ local function getContainerSignature(group, config, sections)
 	return structuralSignature, structuralSignature .. "##" .. table.concat(runtime, ";")
 end
 
--- Regions must be children of the button (forbidden aspect inheritance) and templates with scripts are rejected, everything is created here at runtime
 local function makeButtonInitializer(group, config, section, sectionIndex)
 	local size = section.size
 	local auraType = section.auraType or group.type
@@ -784,16 +719,12 @@ local function makeButtonInitializer(group, config, section, sectionIndex)
 	if( hideCC == nil ) then hideCC = ShadowUF.db.profile.blizzardcc end
 	local borderType = ShadowUF.db.profile.auras.borderType
 	local canCancel = group.canCancel
-	-- Global opt-out of the dispel tinting, custom borders only (the blizzard style IS the dispel border, cutting it would leave none)
 	local noDispelTint = ShadowUF.db.profile.auraColors.disableDispel
 	local stealableFilter = Enum.CustomAuraButtonDispelTypeStealableFilter
-	-- Stealable is a per aura flag, buffs need one texture for each state so the removable color only lands on what can be purged
 	local splitStealable = auraType == "buffs" and not noDispelTint and not ShadowUF.db.profile.auraColors.disableRemovable and stealableFilter and true or false
 	local pandemicColor = section.pandemic and ShadowUF.db.profile.auraColors.pandemic
 
 	return function(button)
-		-- No API to enumerate a group's frames, keep our own list
-		-- sectionIndex (0 = item enchantment) lets the re-style loop resize without recreating the container
 		local record = { button = button, sectionIndex = sectionIndex }
 		table.insert(group.containerButtons, record)
 		button:SetSize(size, size)
@@ -803,10 +734,7 @@ local function makeButtonInitializer(group, config, section, sectionIndex)
 		icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
 		button:SetIcon(icon)
 
-		-- A dispel region only shows when the aura has a type, the neutral ring comes from separate always visible art
 		if( borderType == "blizzard" ) then
-			-- Blizzard tints untyped auras with the None color, a red that only reads right on debuffs
-			-- Buffs take their neutral ring from an always visible grey base instead, matching the legacy renderer
 			if( auraType ~= "debuffs" ) then
 				local border = button:CreateTexture(nil, "OVERLAY")
 				border:SetPoint("CENTER", button)
@@ -816,8 +744,6 @@ local function makeButtonInitializer(group, config, section, sectionIndex)
 				border:SetVertexColor(0.6, 0.6, 0.6)
 				record.border = border
 			end
-			-- Same art and dispel tinting as the TargetFrame DispelBorder
-			-- PreserveAsset keeps the texture and routes the coloring through AuraUtil.SetAuraBorderColor like Blizzard's own frames
 			local dispel = button:CreateTexture(nil, "OVERLAY", nil, 1)
 			dispel:SetPoint("CENTER", button)
 			dispel:SetSize(size, size)
@@ -826,7 +752,6 @@ local function makeButtonInitializer(group, config, section, sectionIndex)
 			record.dispel = dispel
 			pcall(button.AddDispelTypeTexture, button, dispel, { style = Enum.CustomAuraButtonDispelTypeTextureStyle and Enum.CustomAuraButtonDispelTypeTextureStyle.PreserveAsset or 3, showWhenHarmful = true, showWhenHelpful = true, showWithoutDispelType = auraType == "debuffs" or nil })
 
-			-- Blizzard badges the dispel school in the corner, untyped auras stay hidden by the show gate
 			local dispelIcon = button:CreateTexture(nil, "OVERLAY", nil, 2)
 			dispelIcon:SetPoint("TOPRIGHT", button, "TOPRIGHT", 2, 2)
 			dispelIcon:SetSize(size * 0.5, size * 0.5)
@@ -847,7 +772,6 @@ local function makeButtonInitializer(group, config, section, sectionIndex)
 
 			if( not noDispelTint ) then
 				local style = Enum.CustomAuraButtonDispelTypeTextureStyle and Enum.CustomAuraButtonDispelTypeTextureStyle.PreserveAsset or 3
-				-- PreserveAsset keeps our border art and only tints it by dispel type
 				local function addDispelBorder(colorMap, stealableState)
 					local dispel = button:CreateTexture(nil, "OVERLAY", nil, 1)
 					dispel:SetPoint("CENTER", button)
@@ -866,12 +790,9 @@ local function makeButtonInitializer(group, config, section, sectionIndex)
 			end
 		end
 
-		-- Blizzard shows the region while the aura sits in its pandemic window, refreshing it there carries the remaining time over
-		-- We never read that state, the looping animation only modulates opacity so the peak stays at the configured alpha
 		if( pandemicColor ) then
 			local pandemic = Auras:CreatePandemicOverlay(button)
 			record.pandemic = pandemic
-			-- The region becomes an inbound script object once Blizzard owns it so the mask goes on first
 			if( borderType == "blizzard" ) then
 				applyBlizzardIconMask(button, pandemic, true)
 			end
@@ -883,7 +804,6 @@ local function makeButtonInitializer(group, config, section, sectionIndex)
 		cooldown:SetReverse(true)
 		cooldown:SetDrawEdge(false)
 		cooldown:SetDrawSwipe(true)
-		-- The swipe takes no mask, Blizzard ships a pre-rounded asset that matches the rounded icon
 		if( borderType == "blizzard" ) then
 			cooldown:SetSwipeTexture("Interface\\HUD\\UI-HUD-CoolDownManager-Icon-Swipe")
 		end
@@ -900,7 +820,6 @@ local function makeButtonInitializer(group, config, section, sectionIndex)
 		stack:SetJustifyH("RIGHT")
 		record.stack = stack
 		Auras:UpdateStackText(record, config, size)
-		-- No formatter option, it errors on secret values
 		local hideStacks = textCfg and textCfg.disableStacks
 		if( hideStacks == nil ) then hideStacks = ShadowUF.db.profile.auras.disableStacks end
 		if( not hideStacks ) then
@@ -908,11 +827,9 @@ local function makeButtonInitializer(group, config, section, sectionIndex)
 		end
 
 		if( canCancel ) then
-			-- Blizzard-side click handler (CancelAuraByInstanceID), no taint
 			pcall(button.SetCancelAuraButtons, button, "RightButtonUp")
 		end
 		button:SetMouseMotionEnabled(ShadowUF.db.profile.locked and true or false)
-		-- "exceptAuras" keeps aura tooltips visible in combat
 		local tooltipMode = ShadowUF.db.profile.tooltipCombat
 		pcall(button.SetHideTooltipInCombat, button, (tooltipMode == true or tooltipMode == "all") and true or false)
 	end
@@ -926,7 +843,6 @@ local function columnRelativePoint(point, growV)
 	end
 end
 
--- The row trails the container so nothing protected depends on it and it keeps moving in combat
 local WEAPON_ENCHANT_SLOTS = {
 	{ weaponSlot = Enum.WeaponSlot and Enum.WeaponSlot.MainHand or 0, invSlot = INVSLOT_MAINHAND },
 	{ weaponSlot = Enum.WeaponSlot and Enum.WeaponSlot.OffHand or 1, invSlot = INVSLOT_OFFHAND },
@@ -936,7 +852,6 @@ local WEAPON_ENCHANT_SLOTS = {
 local function weaponEnchantOnEnter(self)
 	local tooltipMode = ShadowUF.db.profile.tooltipCombat
 	if( (tooltipMode == true or tooltipMode == "all") and InCombatLockdown() ) then return end
-	-- GameTooltip carries no forbidden aspect, so it can't hang off these buttons, the cursor anchor keeps it independent
 	GameTooltip:SetOwner(UIParent, "ANCHOR_CURSOR")
 	GameTooltip:SetInventoryItem("player", self.invSlot)
 	GameTooltip:Show()
@@ -996,7 +911,6 @@ local function styleWeaponEnchantButton(button, config)
 	Auras:UpdateStackText(button, config, size)
 end
 
--- flowConfig carries the growth of the container the row trails, the buffs config of a merged child still sizes the buttons
 local function configureWeaponEnchantRow(frame, group, config, container, flowConfig)
 	local row = group.enchantRow
 	if( not (hasWeaponEnchantAPI and config.temporary and frame.unitSUF == "player" and group.type == "buffs" and container) ) then
@@ -1007,13 +921,11 @@ local function configureWeaponEnchantRow(frame, group, config, container, flowCo
 		return
 	end
 
-	-- The container forbids untrusted layout scripts on anything anchored to it, the template opts the row and its buttons into that aspect up front
 	if( not row ) then
 		row = CreateFrame("Frame", nil, group, "DisableUntrustedLayoutScriptsTemplate")
 		row.buttons = {}
 		group.enchantRow = row
 	end
-	-- The swipe texture only changes with the border style, stale buttons are cheaper to drop than to unstyle
 	local borderType = ShadowUF.db.profile.auras.borderType
 	if( row.borderType and row.borderType ~= borderType ) then
 		for _, button in ipairs(row.buttons) do button:Hide() end
@@ -1062,7 +974,6 @@ function Auras:UpdateWeaponEnchants(frame)
 							button.invSlot = slot.invSlot
 							button.icon:SetTexture(showEnchantIcon and enchant.enchantIconID or GetInventoryItemTexture("player", slot.invSlot))
 
-							-- Only the remaining time is known, a refresh of the same enchant keeps the running swipe, a new expiration restarts it from what is left
 							local remaining = (enchant.timeLeft or 0) / 1000
 							local expiration = GetTime() + remaining
 							if( remaining > 0 and not ShadowUF.db.profile.auras.disableCooldown ) then
@@ -1097,7 +1008,6 @@ function Auras:UpdateWeaponEnchants(frame)
 	end
 end
 
--- extraSections come from a SEQUENTIAL-anchored partner group
 local function configureGroupContainer(frame, group, config, extraSections)
 	local sections = buildSections(group.type, config)
 	if( extraSections ) then
@@ -1110,7 +1020,6 @@ local function configureGroupContainer(frame, group, config, extraSections)
 	local structural, signature = getContainerSignature(group, config, sections)
 
 	if( group.container and group.containerSignature ~= signature ) then
-		-- Same group structure (count/sizes/style) and only filters/sort/caps changed, update the groups in place
 		local fastPathed = false
 		if( group.containerStructural == structural and group.container.SetAuraGroupFilterString ) then
 			fastPathed = true
@@ -1120,12 +1029,10 @@ local function configureGroupContainer(frame, group, config, extraSections)
 			for index, section in ipairs(sections) do
 				local key = "section" .. index
 				local sortValue = AuraContainerSortMethod and AuraContainerSortMethod[section.sortMethod or "Default"] or 0
-				-- The direction argument is mandatory (validated enum)
 				local sortDirection = AuraContainerSortDirection and AuraContainerSortDirection.Normal or 0
 				local okFilter = pcall(group.container.SetAuraGroupFilterString, group.container, key, section.filterString)
 				local okSort = pcall(group.container.SetAuraGroupSortMethod, group.container, key, sortValue, sortDirection)
 				local okMax = pcall(group.container.SetAuraGroupMaxFrameCount, group.container, key, section.maxCount or maxAuras)
-				-- Missing setter counts as success so spacing degrades quietly on builds without it
 				local okLayout = not group.container.SetAuraGroupLayout or pcall(group.container.SetAuraGroupLayout, group.container, key, groupLayout)
 				if( not (okFilter and okSort and okMax and okLayout) ) then
 					fastPathed = false
@@ -1140,11 +1047,9 @@ local function configureGroupContainer(frame, group, config, extraSections)
 		if( fastPathed ) then
 			group.containerSignature = signature
 		elseif( InCombatLockdown() ) then
-			-- Containers inherit protection from the secure unit frame and Hide is silently blocked in combat, leave the old container untouched and rebuild after regen
 			queueContainerRebuild(frame)
 			return
 		else
-			-- Groups can't be removed so retire the old container, frames can't be deleted but a disabled hidden one unregisters its events
 			group.container:SetEnabled(false)
 			group.container:Hide()
 			group.container = nil
@@ -1152,7 +1057,6 @@ local function configureGroupContainer(frame, group, config, extraSections)
 	end
 
 	if( not group.container ) then
-		-- Creating a container in combat works but positioning it under a protected unit frame is blocked (it would render nowhere), keep deferring to regen
 		if( InCombatLockdown() ) then
 			queueContainerRebuild(frame)
 			return
@@ -1167,14 +1071,12 @@ local function configureGroupContainer(frame, group, config, extraSections)
 		group.containerStructural = structural
 		group.containerButtons = {}
 		container:SetFrameLevel(group:GetFrameLevel() + 1)
-		-- The intrinsic starts enabled on the "none" token, groups added in that state register UNIT_AURA for every unit and a later SetUnit doesn't undo it, so it stays silent until UpdateContainers hands it a unit
 		container:SetEnabled(false)
 
 		local maxAuras = config.perRow * config.maxRows
 		local spacingH, spacingV = getAuraSpacing()
 		local groupLayout = { elementSpacing = spacingH, lineSpacing = spacingV }
 		for index, section in ipairs(sections) do
-			-- Visible counts are secret so totals can't be balanced across sections, each one is capped on its own
 			local addOk, err = pcall(container.AddAuraGroup, container, "section" .. index, section.filterString, {
 				maxFrameCount = section.maxCount or maxAuras,
 				initializeFrame = makeButtonInitializer(group, config, section, index),
@@ -1187,7 +1089,6 @@ local function configureGroupContainer(frame, group, config, extraSections)
 			end
 		end
 
-		-- Native temp weapon enchants, appended to the flow layout
 		if( config.temporary and frame.unitSUF == "player" and group.type == "buffs" and not hasWeaponEnchantAPI ) then
 			local slots = AuraContainerItemEnchantmentSlot or { MainHand = 0, OffHand = 1 }
 			local enchantSection = { size = config.size, auraType = "buffs" }
@@ -1197,16 +1098,13 @@ local function configureGroupContainer(frame, group, config, extraSections)
 		end
 	end
 
-	-- Same-signature reconfigures (e.g. switching between two custom filters) still need fresh section descriptors for the candidate filter pass
 	group.containerSections = sections
 
-	-- The container inherits frame protection (SetPoint blocked in combat), freeze position changes and replay the config at regen
 	if( InCombatLockdown() ) then
 		queueContainerRebuild(frame)
 		return
 	end
 
-	-- Runtime-configurable (position, growth, row width, unit)
 	local container = group.container
 	local growH = config.growH or "RIGHT"
 	local growV = config.growV or "BOTTOM"
@@ -1219,8 +1117,6 @@ local function configureGroupContainer(frame, group, config, extraSections)
 	local setAnchorPoint = container.SetFlowLayoutAnchorPoint or container.SetAuraLayoutAnchorPoint
 	local setGrowthDirection = container.SetFlowLayoutGrowthDirection or container.SetAuraLayoutGrowthDirection
 	local setMaximumLineSize = container.SetFlowLayoutMaximumLineSize or container.SetAuraLayoutRowWidth
-	-- Center growth, the flow layout can't alternate around the origin so centering comes from the auto-sized box anchored by its centered edge (TOP/BOTTOM above)
-	-- The flow inside still fills from a corner or the icons would spill out of the box
 	local flowPoint = point
 	if( growH == "CENTER" ) then
 		flowPoint = (growV == "TOP") and "BOTTOMLEFT" or "TOPLEFT"
@@ -1235,19 +1131,16 @@ local function configureGroupContainer(frame, group, config, extraSections)
 	container:Show()
 	configureWeaponEnchantRow(frame, group, config, container, config)
 
-	-- Buttons are forbidden while auras are secret (any restriction, not just combat lockdown), skip the re-style and replay it through the rebuild queue
 	if( aurasAreSecret() ) then
 		queueContainerRebuild(frame)
 		return
 	end
 
-	-- Tooltip policy, cooldown fonts and sizes are runtime-mutable on stored buttons; timerText only exists once a cooldown has run
 	local motionEnabled = ShadowUF.db.profile.locked and true or false
 	local tooltipMode = ShadowUF.db.profile.tooltipCombat
 	local hideAuraTooltips = (tooltipMode == true or tooltipMode == "all") and true or false
 	local blizzardBorder = ShadowUF.db.profile.auras.borderType == "blizzard"
 	for _, record in ipairs(group.containerButtons) do
-		-- Sizes are runtime (not in the structural signature), resize the button and its regions to the current section size
 		local size
 		if( record.sectionIndex == 0 ) then
 			size = config.size
@@ -1256,7 +1149,6 @@ local function configureGroupContainer(frame, group, config, extraSections)
 		end
 		if( size ) then
 			record.button:SetSize(size, size)
-			-- The blizzard ring art sits flush with the icon, the custom art needs a pixel of outset
 			local borderSize = blizzardBorder and size or (size + 1)
 			if( record.border ) then record.border:SetSize(borderSize, borderSize) end
 			if( record.dispel ) then record.dispel:SetSize(borderSize, borderSize) end
@@ -1270,12 +1162,9 @@ local function configureGroupContainer(frame, group, config, extraSections)
 		Auras:UpdateStackText(record, config, size or config.size)
 	end
 
-	-- Containers don't receive OnSizeChanged (aspect), re-run the flow layout to reposition resized buttons
 	pcall(container.UpdateAllAuras, container)
 end
 
--- Called from OnLayoutApplied once anchor pairs are known
--- SEQUENTIAL pairs merge the child's groups into the parent's container (buffs/debuffs are disjoint filters, no duplicates)
 function Auras:ConfigureContainers(frame, config)
 	local mergedPairs = {}
 	if( frame.auras.anchorPairs ) then
@@ -1296,7 +1185,6 @@ function Auras:ConfigureContainers(frame, config)
 				if( group and frameConfig and frameConfig.enabled ) then
 					group.containerDisabled = nil
 					if( mergedPairs[group] ) then
-						-- Child of a sequential pair: its auras live in the parent's container
 						group.containerMerged = true
 						if( group.container ) then
 							group.container:SetEnabled(false)
@@ -1314,7 +1202,6 @@ function Auras:ConfigureContainers(frame, config)
 						configureGroupContainer(frame, group, frameConfig, extraSections)
 					end
 				elseif( group and group.container ) then
-					-- Group disabled by config, silence its container (the flag keeps UpdateContainers from re-enabling it, Hide is blocked in combat so replay at regen)
 					group.containerDisabled = true
 					if( InCombatLockdown() ) then
 						queueContainerRebuild(frame)
@@ -1331,7 +1218,6 @@ function Auras:ConfigureContainers(frame, config)
 		configureWeaponEnchantRow(frame, child, pair.childConfig, pair.parent.container, pair.parentConfig)
 	end
 
-	-- Column pairs anchor the child's container to the parent's, containers auto-resize so the column tracks the parent's visible footprint
 	if( frame.auras.anchorPairs ) then
 		for i = 1, 6 do
 			local pair = frame.auras.anchorPairs[i]
@@ -1346,22 +1232,17 @@ function Auras:ConfigureContainers(frame, config)
 		end
 	end
 
-	-- Containers may have just been (re)created: apply zone filters now
 	self:UpdateContainerCandidateFilters(frame)
 end
 
--- Dispel-based debuff filters only make sense on units the player can assist, the buff ones (purge and steal) only on units they can't, so the wrong side gets muted
--- Same never-matching candidate shape as the indicator slot mute
 local MUTE_CANDIDATES = { includeDispelTypes = {} }
 local DEBUFF_GATED_TOKENS = { RAID = true, RAID_PLAYER_DISPELLABLE = true, DISPELLABLE = true }
--- RAID buffs stay ungated, that's the class buff filter and it's ally-facing
 local BUFF_GATED_TOKENS = { RAID_PLAYER_DISPELLABLE = true, DISPELLABLE = true }
 
 local function resolveAssist(unit)
 	return ShadowUF.GetUnitReactionState(unit) == "assist"
 end
 
--- Returns the reaction state the section requires to be active ("assist"/"noassist"), nil when ungated
 local function sectionReactionGate(section)
 	if( not section.tokens ) then return nil end
 	local gated = section.auraType == "debuffs" and DEBUFF_GATED_TOKENS or BUFF_GATED_TOKENS
@@ -1372,8 +1253,6 @@ local function sectionReactionGate(section)
 	end
 end
 
--- Candidate filters are runtime-mutable (unlike filter strings), filter edits and zone changes need no rebuild
--- Blizzard ignores spell ID filters on friendly-unit debuffs and enemy-unit buffs (identity gate), those lists just do nothing there
 function Auras:UpdateContainerCandidateFilters(frame)
 	if( not frame.auras ) then return end
 	local whitelist = frame.auras.whitelist
@@ -1388,7 +1267,6 @@ function Auras:UpdateContainerCandidateFilters(frame)
 		for i = 1, 6 do
 			local group = frame.auras[auraType .. i]
 			if( group and group.container and group.containerSections ) then
-				-- "Show only" customs own their spells wherever they sit, every other section cedes them and between customs the first one wins
 				local allCustomSpells
 				for _, section in ipairs(group.containerSections) do
 					local custom = section.customFilter and customFilters[section.customFilter]
@@ -1417,7 +1295,6 @@ function Auras:UpdateContainerCandidateFilters(frame)
 							exclude = carriedExcludes and CopyTable(carriedExcludes) or nil
 						end
 					else
-						-- Zone-assigned lists apply on their own, the assignment (zone x unit type) is the opt-in
 						include = buildSpellIDMap(whitelist)
 						exclude = buildSpellIDMap(blacklist)
 						if( allCustomSpells ) then
@@ -1432,7 +1309,6 @@ function Auras:UpdateContainerCandidateFilters(frame)
 					if( include or exclude ) then
 						filters = { includeSpellIDs = include, excludeSpellIDs = exclude }
 					end
-					-- isFromPlayerOrPlayerPet flags auras cast by any player or pet, so hiding one origin means keeping the other (checked outside the identity gate, friendly debuffs included)
 					if( section.hideOrigin ) then
 						filters = filters or {}
 						filters.isFromPlayerOrPlayerPet = section.hideOrigin == "npcs"
@@ -1460,7 +1336,6 @@ function Auras:UpdateContainerCandidateFilters(frame)
 	frame.auras.hasReactionGatedSections = hasGatedSections
 end
 
--- Crossing the area of interest boundary swaps the forwarded aura payload, so UNIT_AURA fires exactly when the filters start (or stop) misbehaving
 function Auras:CheckUnitReachable(frame)
 	if( frame.configMode or not frame.unitSUF or frame.auras.containersReachable == nil ) then return end
 	if( frame.auras.containersReachable ~= ShadowUF.IsUnitReachable(frame.unitSUF) ) then
@@ -1468,13 +1343,9 @@ function Auras:CheckUnitReachable(frame)
 	end
 end
 
--- The container refreshes itself on UNIT_AURA (never read that payload), we only track unit identity here
 function Auras:UpdateContainers(frame)
-	-- Live path owns the containers again, let config mode redo its pass if we go back to it
 	frame.auras.containersToggled = nil
 
-	-- SetUnit early-outs on an unchanged token, so retargets (same token, different unit) need an UpdateAllAuras kick
-	-- Kicking every call makes polled compound units (targettarget...) flash twice a second, so only kick when the resolved identity changed (or on event updates when it's secret)
 	local identity
 	if( frame.unitSUF and not ShadowUF.IsUnitIdentitySecret(frame.unitSUF) ) then
 		local ok, guid = pcall(UnitGUID, frame.unitSUF)
@@ -1493,7 +1364,6 @@ function Auras:UpdateContainers(frame)
 					local ok = pcall(container.SetUnit, container, frame.unitSUF)
 					if( ok and reachable ) then
 						container:SetEnabled(true)
-						-- Show is blocked in combat (inherited protection)
 						if( not InCombatLockdown() ) then
 							container:Show()
 						end
@@ -1509,7 +1379,6 @@ function Auras:UpdateContainers(frame)
 							pcall(container.UpdateAllAuras, container)
 						end
 					else
-						-- SetEnabled drops the event registrations and clears the displayed buttons on its own
 						container:SetEnabled(false)
 					end
 				else
@@ -1522,8 +1391,6 @@ function Auras:UpdateContainers(frame)
 	self:UpdateBossDebuffs(frame)
 end
 
--- Config mode swaps containers off and legacy placeholder buttons in
--- Called on every config mode update, skip the container calls once they are already in the wanted state
 function Auras:SetContainersEnabled(frame, enabled)
 	if( frame.auras.containersToggled == enabled ) then return end
 	frame.auras.containersToggled = enabled
@@ -1543,7 +1410,6 @@ function Auras:SetContainersEnabled(frame, enabled)
 	end
 end
 
--- Create an aura anchor as well as the buttons to contain it
 local function updateGroup(self, groupKey, config, reverseConfig)
 	self.auras[groupKey] = self.auras[groupKey] or CreateFrame("Frame", nil, self.highFrame)
 
@@ -1564,10 +1430,8 @@ local function updateGroup(self, groupKey, config, reverseConfig)
 	group:SetFrameLevel(self.highFrame:GetFrameLevel() + 1)
 	group:Show()
 
-	-- Temp enchants are handled natively by the container (AddItemEnchantment)
 	group:SetScript("OnUpdate", nil)
 
-	-- Extract base type from groupKey
 	local baseType = groupKey:match("^(%a+)%d*$") or groupKey
 	group.type = baseType
 	group.filter = baseType == "buffs" and "HELPFUL" or baseType == "debuffs" and "HARMFUL" or ""
@@ -1577,13 +1441,9 @@ local function updateGroup(self, groupKey, config, reverseConfig)
 	end
 end
 
--- Update aura positions based off of configuration
--- Support multiple frames per type
 function Auras:OnLayoutApplied(frame, config)
-	-- Any aura config change lands here, placeholder styling from older generations is stale
 	self.configStyleGeneration = self.configStyleGeneration + 1
 
-	-- Hide all existing aura buttons first
 	if( frame.auras ) then
 		for auraType, _ in pairs({buffs = true, debuffs = true}) do
 			for i = 1, 6 do
@@ -1602,7 +1462,6 @@ function Auras:OnLayoutApplied(frame, config)
 		return
 	end
 
-	-- Setup enabled aura frames
 	for _, auraType in pairs({"buffs", "debuffs"}) do
 		local typeConfig = config.auras[auraType]
 		if( typeConfig ) then
@@ -1610,9 +1469,7 @@ function Auras:OnLayoutApplied(frame, config)
 				local frameConfig = typeConfig[i]
 				if( frameConfig and frameConfig.enabled ) then
 					local groupKey = auraType .. i
-					-- Create the unique frame for this slot
 					updateGroup(frame, groupKey, frameConfig, nil)
-					-- Store the aura type for scan()
 					frame.auras[groupKey].auraType = auraType
 					frame.auras[groupKey].frameIndex = i
 					frame.auras[groupKey].filterType = frameConfig.filter
@@ -1621,7 +1478,6 @@ function Auras:OnLayoutApplied(frame, config)
 		end
 	end
 
-	-- Setup anchor-to-anchor logic
 	frame.auras.anchorPairs = {}
 
 	for i = 1, 6 do
@@ -1630,7 +1486,6 @@ function Auras:OnLayoutApplied(frame, config)
 		local buffsGroup = frame.auras["buffs" .. i]
 		local debuffsGroup = frame.auras["debuffs" .. i]
 
-		-- Clear pair state on both groups, a previous layout may have stamped it and frames persist across reloads
 		if( buffsGroup ) then
 			buffsGroup.skipScan = nil
 			buffsGroup.forcedAnchorPoint = nil
@@ -1672,7 +1527,6 @@ function Auras:OnLayoutApplied(frame, config)
 					childGroup.forcedGrowV = parentConfig.growV
 
 				if( isSequential ) then
-					-- Sequential mode: child scans into parent group, expand parent capacity
 					parentGroup.maxAuras = parentGroup.maxAuras + childGroup.maxAuras
 					childGroup.skipScan = true
 				end
@@ -1682,26 +1536,21 @@ function Auras:OnLayoutApplied(frame, config)
 
 	self:UpdateFilter(frame)
 
-	-- Build/refresh the managed containers now that anchor pairs are known
 	if( hasContainers ) then
 		self:ConfigureContainers(frame, config)
 	end
 
-	-- Setup Boss Debuffs if enabled
 	if config.auras.bossDebuffs and config.auras.bossDebuffs.enabled then
 		self:SetupBossDebuffs(frame, config.auras.bossDebuffs)
 	else
 		self:ClearBossDebuffs(frame)
 	end
 
-	-- A (re)created container needs its unit right away and the regen replay has no FullUpdate behind it
 	if( hasContainers and not frame.configMode ) then
 		self:UpdateContainers(frame)
 	end
 end
 
--- Private Auras (Boss Debuffs) support
--- Only works with stable unit tokens (player, party, raid, maintank, mainassist)
 local AddPrivateAuraAnchor = C_UnitAuras and C_UnitAuras.AddPrivateAuraAnchor
 local RemovePrivateAuraAnchor = C_UnitAuras and C_UnitAuras.RemovePrivateAuraAnchor
 local privateAuraUnits = {
@@ -1728,7 +1577,6 @@ function Auras:ClearBossDebuffs(frame)
 		end
 	end
 
-	-- Hide config mode placeholders
 	if frame.bossDebuffs.testButtons then
 		for i = 1, #frame.bossDebuffs.testButtons do
 			frame.bossDebuffs.testButtons[i]:Hide()
@@ -1747,19 +1595,14 @@ function Auras:SetupBossDebuffs(frame, config)
 		return
 	end
 
-	-- Create container even without AddPrivateAuraAnchor so config mode placeholders work
 	if not frame.bossDebuffs then
 		frame.bossDebuffs = {}
 		frame.bossDebuffs.anchorIDs = {}
 		frame.bossDebuffs.testButtons = {}
 		frame.bossDebuffs.container = CreateFrame("Frame", nil, frame.highFrame)
-		-- 12.0.5, private aura icons ignore frame level on re-apply and end up
-		-- behind the parent unit frame. Bumping the container's strata above the unit frame's
-		-- strata ("LOW") keeps icons on top regardless of level.
 		frame.bossDebuffs.container:SetFrameStrata("MEDIUM")
 	end
 
-	-- Every layout pass lands here, redoing the geometry and the private aura anchors is only worth it when the config moved
 	local signature = table.concat({config.perRow or 3, config.maxRows or 1, config.size or 32, config.anchorPoint or "CENTER", config.x or 0, config.y or 0, tostring(config.showCooldown), tostring(config.showCooldownNumbers)}, ":")
 	if( frame.bossDebuffs.signature == signature ) then return end
 	frame.bossDebuffs.signature = signature
@@ -1768,14 +1611,11 @@ function Auras:SetupBossDebuffs(frame, config)
 	local perRow = config.perRow or 3
 	local maxRows = config.maxRows or 1
 	local maxAuras = perRow * maxRows
-	-- Private aura internals (countdown font) are forbidden, so the timer text can't follow iconWidth/iconHeight
-	-- Everything is laid out at a fixed base size and the whole container is scaled instead, icons/borders/countdown all follow the configured size
 	local BASE_SIZE = 32
 	local scale = (config.size or 32) / BASE_SIZE
 	local iconSize = BASE_SIZE
 	local spacing = 2
 
-	-- Base units, the container scale applies the configured size
 	local totalWidth = (iconSize * perRow) + (spacing * (perRow - 1))
 	local totalHeight = (iconSize * maxRows) + (spacing * (maxRows - 1))
 
@@ -1783,7 +1623,6 @@ function Auras:SetupBossDebuffs(frame, config)
 	container:SetSize(totalWidth, totalHeight)
 	container:ClearAllPoints()
 
-	-- A frame's own anchor offsets are in its own scale, divide so the configured offsets stay in screen units
 	local relativePoint = config.anchorPoint or "CENTER"
 	local anchorFrame = (relativePoint == "FREE") and UIParent or frame
 	if relativePoint == "FREE" then relativePoint = "CENTER" end
@@ -1791,7 +1630,6 @@ function Auras:SetupBossDebuffs(frame, config)
 	container:SetFrameLevel(frame.highFrame:GetFrameLevel() + 2)
 	container:Show()
 
-	-- Store config for update
 	frame.bossDebuffs.config = config
 	frame.bossDebuffs.maxAuras = maxAuras
 	frame.bossDebuffs.perRow = perRow
@@ -1799,7 +1637,6 @@ function Auras:SetupBossDebuffs(frame, config)
 	frame.bossDebuffs.spacing = spacing
 	frame.bossDebuffs.scale = scale
 
-	-- Force update, sizes just changed so the placeholder styling is stale too
 	frame.bossDebuffs.configStamp = nil
 	frame.bossDebuffs.unit = nil
 	Auras:UpdateBossDebuffs(frame)
@@ -1810,13 +1647,11 @@ function Auras:UpdateBossDebuffs(frame)
 
 	if not privateAuraUnits[frame.unitType] then return end
 
-	-- Config/test mode: show placeholders
 	if( frame.configMode ) then
 		self:ShowBossDebuffsPlaceholders(frame)
 		return
 	end
 
-	-- Hide placeholders when leaving config mode, this runs on every live update so only pay it once
 	if frame.bossDebuffs.placeholdersShown then
 		frame.bossDebuffs.placeholdersShown = nil
 		for i = 1, #frame.bossDebuffs.testButtons do
@@ -1834,7 +1669,6 @@ function Auras:UpdateBossDebuffs(frame)
 
 	if frame.bossDebuffs.unit == unit then return end
 
-	-- Clear old anchors
 	local anchors = frame.bossDebuffs.anchorIDs
 	if RemovePrivateAuraAnchor then
 		for i = 1, #anchors do
@@ -1852,7 +1686,6 @@ function Auras:UpdateBossDebuffs(frame)
 	local iconSize = frame.bossDebuffs.iconSize
 	local spacing = frame.bossDebuffs.spacing
 
-	-- Create anchor points for Private Auras
 	for i = 1, maxAuras do
 		local row = math.floor((i - 1) / perRow)
 		local col = (i - 1) % perRow
@@ -1889,9 +1722,6 @@ function Auras:UpdateBossDebuffs(frame)
 	frame.bossDebuffs.unit = unit
 end
 
--- Config mode placeholders for Private Auras
--- Same visual structure as scanConfigMode buttons (icon, border, cooldown, stack)
--- Grid positioning matches the real AddPrivateAuraAnchor layout
 local bossTestTextures = {
 	"Interface\\Icons\\Spell_Shadow_AuraOfDarkness",
 	"Interface\\Icons\\Spell_Shadow_Possession",
@@ -1904,7 +1734,6 @@ local bossTestTextures = {
 function Auras:ShowBossDebuffsPlaceholders(frame)
 	local bd = frame.bossDebuffs
 
-	-- Fake data styled from the boss debuff config alone, only a real config change (Setup/Clear) invalidates it
 	if( bd.configStamp ) then
 		for i = 1, bd.maxAuras do
 			local button = bd.testButtons[i]
@@ -1926,7 +1755,6 @@ function Auras:ShowBossDebuffsPlaceholders(frame)
 	for i = 1, maxAuras do
 		local button = bd.testButtons[i]
 		if not button then
-			-- Same structure as updateButton: icon, border, cooldown, stack
 			button = CreateFrame("Button", nil, container)
 
 			button.cooldown = CreateFrame("Cooldown", nil, button, "CooldownFrameTemplate")
@@ -1955,23 +1783,19 @@ function Auras:ShowBossDebuffsPlaceholders(frame)
 			bd.testButtons[i] = button
 		end
 
-		-- Sizing (same as updateButton)
 		button:SetSize(iconSize, iconSize)
 		button.border:SetSize(iconSize + 1, iconSize + 1)
 		ShadowUF:SetFontAndShadow(button.stack, "Interface\\AddOns\\ShadowedUnitFrames\\media\\fonts\\Myriad Condensed Web.ttf", math.floor((iconSize * 0.60) + 0.5), "OUTLINE", 0, 0, 0, 1.0, 0.50, -0.50)
 		button.cooldown:SetHideCountdownNumbers(ShadowUF.db.profile.blizzardcc)
 
-		-- Grid position (matches AddPrivateAuraAnchor layout)
 		local row = math.floor((i - 1) / perRow)
 		local col = (i - 1) % perRow
 		button:ClearAllPoints()
 		button:SetPoint("TOPLEFT", container, "TOPLEFT", col * (iconSize + spacing), -row * (iconSize + spacing))
 
-		-- Test texture
 		local texIndex = ((i - 1) % #bossTestTextures) + 1
 		button.icon:SetTexture(bossTestTextures[texIndex])
 
-		-- Border (same logic as updateButton)
 		if ShadowUF.db.profile.auras.borderType == "" then
 			button.border:Hide()
 			applyBlizzardIconMask(button, button.icon, false)
@@ -1988,7 +1812,6 @@ function Auras:ShowBossDebuffsPlaceholders(frame)
 		end
 		button.border:SetVertexColor(0.80, 0.20, 0.80)
 
-		-- Test cooldown
 		if config.showCooldown ~= false then
 			button.cooldown:SetCooldown(GetTime() - ((i - 1) * 15) % 300, 300)
 			button.cooldown:Show()
@@ -1996,7 +1819,6 @@ function Auras:ShowBossDebuffsPlaceholders(frame)
 			button.cooldown:Hide()
 		end
 
-		-- Test stack (some with stacks like scanConfigMode)
 		local testStacks = (not ShadowUF.db.profile.auras.disableStacks and i % 3 == 0) and math.random(2, 5) or 0
 		button.stack:SetText(testStacks > 0 and testStacks or "")
 
@@ -2004,13 +1826,11 @@ function Auras:ShowBossDebuffsPlaceholders(frame)
 		button:Show()
 	end
 
-	-- Hide extra buttons from previous config
 	for i = maxAuras + 1, #bd.testButtons do
 		bd.testButtons[i]:Hide()
 	end
 end
 
--- Zone-based aura filtering (blacklist/whitelist per zone + unit type)
 local filterDefault = {}
 function Auras:UpdateFilter(frame)
 	if not frame.auras then return end
@@ -2018,7 +1838,6 @@ function Auras:UpdateFilter(frame)
 	if( zone == "scenario" ) then zone = "party" end
 	if( zone == "interior" ) then zone = "neighborhood" end
 
-	-- Zone assignments point at the unified custom filters, only accept a list whose mode matches the assignment slot
 	local customs = ShadowUF.db.profile.customFilters or filterDefault
 	local white = ShadowUF.db.profile.filters.zonewhite[zone .. frame.unitType]
 	local black = ShadowUF.db.profile.filters.zoneblack[zone .. frame.unitType]
@@ -2027,7 +1846,6 @@ function Auras:UpdateFilter(frame)
 	frame.auras.whitelist = (whiteList and whiteList.mode ~= "exclude") and whiteList.spells or filterDefault
 	frame.auras.blacklist = (blackList and blackList.mode == "exclude") and blackList.spells or filterDefault
 
-	-- Push the zone filters onto the containers as candidate filters
 	if( hasContainers ) then
 		self:UpdateContainerCandidateFilters(frame)
 	end
@@ -2035,14 +1853,11 @@ end
 
 
 
--- 12.0: categorizeAura function removed - filtering is now done via API filters directly
 
 local function renderAura(parent, frame, type, config, displayConfig, index, filter, isFriendly, curable, name, texture, count, auraType, durationObject, caster, isRemovable, nameplateShowPersonal, spellID, canApplyAura, isPlayerAura, auraInstanceID)
 
-	-- Create any buttons we need
 	frame.totalAuras = frame.totalAuras + 1
 	if( #(frame.buttons) < frame.totalAuras ) then
-		-- Get the correct config for this frame
 		local unitConfig = ShadowUF.db.profile.units[frame.parent.unitType]
 		local auraConfig = unitConfig.auras[frame.type]
 		local frameIndex = frame.frameIndex or 1
@@ -2050,8 +1865,6 @@ local function renderAura(parent, frame, type, config, displayConfig, index, fil
 		updateButton(frame.totalAuras, frame, frameConfig)
 	end
 
-	-- Border tinted by dispel type, neutral when the aura has none or the tinting is off
-	-- This path only runs with real aura data, the secret guard is defensive
 	local button = frame.buttons[frame.totalAuras]
 	local colorMap = not ShadowUF.db.profile.auraColors.disableDispel and Auras:GetDispelColorMap()
 	local color
@@ -2066,10 +1879,7 @@ local function renderAura(parent, frame, type, config, displayConfig, index, fil
 		button.border:SetVertexColor(0.8, 0, 0)
 	end
 
-	-- Show the cooldown ring
-	-- 12.0: Simplified - always show timers if enabled (ALL) or for player auras (PLAYER)
 	if( not ShadowUF.db.profile.auras.disableCooldown and durationObject and ( config.timers.ALL or ( isPlayerAura and config.timers.PLAYER ) ) ) then
-		-- Requires unit aura access, errors while auras are secret
 		local okDuration, durationInfo = pcall(C_UnitAuras.GetAuraDuration, frame.parent.unitSUF, auraInstanceID)
 		if( okDuration and durationInfo ) then
 			button.cooldown:SetCooldownFromDurationObject(durationInfo)
@@ -2081,13 +1891,11 @@ local function renderAura(parent, frame, type, config, displayConfig, index, fil
 		button.cooldown:Hide()
 	end
 
-	-- Size it
 	button:SetHeight(config.size)
 	button:SetWidth(config.size)
 	button.border:SetHeight(config.size + 1)
 	button.border:SetWidth(config.size + 1)
 
-	-- Scale player auras if enlarge.PLAYER is enabled
 	if isPlayerAura and config.enlarge and config.enlarge.PLAYER then
 		button.isSelfScaled = true
 		button:SetScale(config.selfScale or 1.30)
@@ -2096,20 +1904,16 @@ local function renderAura(parent, frame, type, config, displayConfig, index, fil
 		button:SetScale(1)
 	end
 
-	-- Stack + icon + show!
 	button.auraID = index
 	button.auraInstanceID = auraInstanceID
 	button.filter = filter
 	button.unit = frame.parent.unitSUF
 	button.icon:SetTexture(texture)
 	
-	-- Stack count
 	if( button.stack ) then
 		if( ShadowUF.db.profile.auras.disableStacks ) then
 			button.stack:SetText("")
 		else
-			-- Errors while auras are secret (RequiresUnitAuraAccess)
-			-- Never boolean-test countText, it can be a secret string (SetText takes secrets, Lua truth tests don't)
 			local okCount, countText = pcall(C_UnitAuras.GetAuraApplicationDisplayCount, frame.parent.unitSUF, auraInstanceID, 2)
 			if( okCount ) then
 				button.stack:SetText(countText)
@@ -2124,14 +1928,11 @@ local function renderAura(parent, frame, type, config, displayConfig, index, fil
 end
 
 
--- Generate test auras for config mode preview
--- One test texture per section so the batches are visually distinct
 local configTestTextures = {
 	buffs = {"Interface\\Icons\\Spell_Nature_Rejuvenation", "Interface\\Icons\\Spell_Holy_PowerWordShield", "Interface\\Icons\\Spell_Nature_Regeneration", "Interface\\Icons\\Spell_Holy_FlashHeal", "Interface\\Icons\\Spell_Nature_LightningShield", "Interface\\Icons\\Spell_Holy_DevotionAura"},
 	debuffs = {"Interface\\Icons\\Ability_DualWield", "Interface\\Icons\\Spell_Shadow_ShadowWordPain", "Interface\\Icons\\Ability_Rogue_Rupture", "Interface\\Icons\\Spell_Fire_Immolation", "Interface\\Icons\\Spell_Shadow_CurseOfSargeras", "Interface\\Icons\\Spell_Nature_CorrosiveBreath"},
 }
 
--- Placeholder stand-in for the pandemic overlay, live buttons get theirs from Blizzard in makeButtonInitializer
 local function showPandemicPreview(button)
 	local color = ShadowUF.db.profile.auraColors.pandemic
 	if( not color ) then return end
@@ -2150,8 +1951,6 @@ local function scanConfigMode(parent, frame, type, config, displayConfig, filter
 	local isBuff = (type == "buffs")
 	local textures = configTestTextures[type] or configTestTextures.buffs
 
-	-- Mirror the live container, one batch of test icons per section with the section's size and cap (sorting aside, the data is fake anyway)
-	-- Enlarge is covered too, buildSections encodes it as its own section
 	local sections = buildSections(type, config)
 	local sectionCount = #sections
 	local baseShare = math.max(1, math.floor(totalBudget / sectionCount))
@@ -2168,7 +1967,6 @@ local function scanConfigMode(parent, frame, type, config, displayConfig, filter
 		for _ = 1, share do
 			i = i + 1
 
-			-- Create any buttons we need
 			frame.totalAuras = frame.totalAuras + 1
 			if( #(frame.buttons) < frame.totalAuras ) then
 				updateButton(frame.totalAuras, frame, config)
@@ -2176,7 +1974,6 @@ local function scanConfigMode(parent, frame, type, config, displayConfig, filter
 
 			local button = frame.buttons[frame.totalAuras]
 
-			-- Fake data does not change, restyle only when the config generation moved
 			if( button.configStamp ~= Auras.configStyleGeneration ) then
 				button.configStamp = Auras.configStyleGeneration
 
@@ -2185,7 +1982,6 @@ local function scanConfigMode(parent, frame, type, config, displayConfig, filter
 				local count = i % 3 == 0 and math.random(1, 5) or 0
 				local isPlayerAura = i % 2 == 0
 
-				-- Same tinting rules as the live buttons, using the configured palette
 				local isStealable = isBuff and i % 4 == 0
 				local colorMap = auraType ~= "" and getBorderColorMap(isStealable)
 				local dispelColor = colorMap and colorMap[auraType]
@@ -2197,17 +1993,14 @@ local function scanConfigMode(parent, frame, type, config, displayConfig, filter
 					button.border:SetVertexColor(0.8, 0, 0)
 				end
 
-				-- Preview of the pandemic overlay, a third of the icons stand in for auras inside their pandemic window
 				if( section.pandemic and i % 3 == 0 ) then
 					showPandemicPreview(button)
 				elseif( button.pandemic ) then
 					button.pandemic:Hide()
 				end
 
-				-- Show cooldown for test
 				if( not ShadowUF.db.profile.auras.disableCooldown and ( config.timers.ALL or ( isPlayerAura and config.timers.PLAYER ) ) ) then
 					local duration = 300
-					-- Staggering the fake start times has to wrap, past the duration the icons sit expired with no countdown
 					local startTime = GetTime() - ((i - 1) * 20) % duration
 					button.cooldown:SetCooldown(startTime, duration)
 					button.cooldown:Show()
@@ -2215,7 +2008,6 @@ local function scanConfigMode(parent, frame, type, config, displayConfig, filter
 					button.cooldown:Hide()
 				end
 
-				-- Size it (base size, the section size comes from the scale)
 				button:SetHeight(config.size)
 				button:SetWidth(config.size)
 				button.border:SetHeight(config.size + 1)
@@ -2224,14 +2016,12 @@ local function scanConfigMode(parent, frame, type, config, displayConfig, filter
 				button:SetScale(scale)
 				button.isSelfScaled = scale ~= 1 and true or nil
 
-				-- Set button properties
 				button.auraID = i
 				button.auraInstanceID = i
 				button.filter = filter
 				button.unit = frame.parent.unitSUF
 				button.icon:SetTexture(texture)
 
-				-- Stack count
 				if( button.stack ) then
 					button.stack:SetText((not ShadowUF.db.profile.auras.disableStacks and count > 0) and count or "")
 					button.stack:Show()
@@ -2248,9 +2038,6 @@ local function scanConfigMode(parent, frame, type, config, displayConfig, filter
 	for i=frame.totalAuras + 1, #(frame.buttons) do frame.buttons[i]:Hide() end
 end
 
--- Scan for auras
--- Helper: process a single auraData and call renderAura
--- Live scanning is gone (containers drive the real display), these shims only feed the config-mode placeholder renderer
 local function scan(parent, frame, type, config, displayConfig, filter)
 	if( frame.totalAuras >= frame.maxAuras or not config.enabled ) then return end
 
@@ -2259,7 +2046,6 @@ local function scan(parent, frame, type, config, displayConfig, filter)
 	end
 end
 
--- Child takes over the parent's own position
 local function anchorChildToBase(config, group, childGroup)
 	local position = positionData[getPositionKey(config)]
 	local growH = config.growH or "RIGHT"
@@ -2277,7 +2063,6 @@ local function anchorGroupToGroup(frame, config, group, childConfig, childGroup)
 		return anchorChildToBase(config, group, childGroup)
 	end
 
-	-- IsShown, not IsVisible: config mode computes this while the frame itself is still hidden
 	local anchorTo
 	for i=#(group.buttons), 1, -1 do
 		local button = group.buttons[i]
@@ -2287,7 +2072,6 @@ local function anchorGroupToGroup(frame, config, group, childConfig, childGroup)
 		end
 	end
 
-	-- Anchoring to nil would silently leave the whole child group unpositioned
 	if( not anchorTo ) then
 		return anchorChildToBase(config, group, childGroup)
 	end
@@ -2298,10 +2082,7 @@ end
 
 Auras.anchorGroupToGroup = anchorGroupToGroup
 
--- Do an update and figure out what we need to scan
--- Support multiple frames per type
 function Auras:Update(frame)
-	-- Containers self-refresh on UNIT_AURA, config mode falls through to the legacy pipeline for placeholder rendering
 	if( hasContainers ) then
 		if( frame.configMode ) then
 			self:SetContainersEnabled(frame, false)
@@ -2318,7 +2099,6 @@ function Auras:Update(frame)
 				end
 			end
 
-			-- Reaction flips (retargets, mind control, duels) re-gate the dispel-based debuff sections
 			if( frame.auras.hasReactionGatedSections and frame.unitSUF and frame.auras.sectionsAssist ~= resolveAssist(frame.unitSUF) ) then
 				self:UpdateContainerCandidateFilters(frame)
 			end
@@ -2329,7 +2109,6 @@ function Auras:Update(frame)
 
 	local config = ShadowUF.db.profile.units[frame.unitType].auras
 
-	-- Pair members need a full reposition in config mode, their legacy buttons are created lazily and only a layout pass gives button 1 a base anchor otherwise
 	local pairMembers
 	if( frame.configMode and frame.auras.anchorPairs ) then
 		for i = 1, 6 do
@@ -2342,7 +2121,6 @@ function Auras:Update(frame)
 		end
 	end
 
-	-- Iterate over all possible aura frames
 	for _, auraType in ipairs(AURA_TYPES) do
 		local typeConfig = config[auraType]
 		if( typeConfig ) then
@@ -2368,8 +2146,6 @@ function Auras:Update(frame)
 						group.hasErrored = true
 					end
 
-					-- Reposition: needed for enlarged auras, center growth, sections, or pair members in config mode
-					-- Pair members only need it once to give lazily created buttons their base anchor, the layout reset clears the flag
 					local needsPairBase = pairMembers and pairMembers[group] and not group.configPairRepositioned
 					if( group.totalAuras > 0 and ((frameConfig.enlarge and frameConfig.enlarge.PLAYER) or frameConfig.growH == "CENTER" or (frameConfig.sections and #frameConfig.sections > 0) or needsPairBase) ) then
 						positionAllButtons(group, frameConfig)
@@ -2382,13 +2158,11 @@ function Auras:Update(frame)
 		end
 	end
 
-	-- Apply anchor-to-anchor positioning for each configured pair
 	if( frame.auras.anchorPairs ) then
 		for i = 1, 6 do
 			local pair = frame.auras.anchorPairs[i]
 			if( pair ) then
 				if( pair.sequential ) then
-					-- Sequential mode: scan child auras into parent group (continuing after parent's auras)
 					local childAuraType = pair.child.auraType
 					local filterValue = pair.childConfig.filter or "ALL"
 					local ok, err
@@ -2401,21 +2175,17 @@ function Auras:Update(frame)
 						pair.parent.hasErrored = true
 					end
 
-					-- Reposition: same as earlier
 					if( pair.parent.totalAuras > 0 and ((pair.parentConfig.enlarge and pair.parentConfig.enlarge.PLAYER) or pair.parentConfig.growH == "CENTER" or (pair.parentConfig.sections and #pair.parentConfig.sections > 0)) ) then
 						positionAllButtons(pair.parent, pair.parentConfig)
 					end
 
-					-- Hide unused child group buttons
 					for j = 1, #(pair.child.buttons) do pair.child.buttons[j]:Hide() end
 				elseif( pair.parent and pair.child ) then
-					-- Column mode: anchor child group below/after parent group
 					anchorGroupToGroup(frame, pair.parentConfig, pair.parent, pair.childConfig, pair.child)
 				end
 			end
 		end
 	end
 	
-	-- Update Boss Debuffs
 	self:UpdateBossDebuffs(frame)
 end

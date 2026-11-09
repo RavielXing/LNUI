@@ -63,7 +63,6 @@ local function ShowPanel(frame, force)
     Delegate:SetAttribute('panel-show', true)
 end
 
--- 12.1 清理：原文件此处 HidePanel 重复定义了两次，仅保留带 Delegate nil 检查的安全版本
 local function HidePanel(frame, skipSetPoint)
     if not frame or not frame:IsShown() then
         return
@@ -117,7 +116,6 @@ if not oldminor or oldminor < 3 then
     end
 end
 
----- hooks
 
 if not Lib.OnCallShowUIPanel then
     hooksecurefunc('ShowUIPanel', function(...)

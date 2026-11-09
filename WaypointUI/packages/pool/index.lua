@@ -30,20 +30,8 @@ function PoolBaseMixin:Acquire()
     if new then
         object = self:CallCreate()
 
-        --[[
-                While pools don't necessarily need to only contain tables, support for other types
-                has not been tested, and therefore isn't allowed until we can justify a use for them.
-            ]]
         assert(type(object) == "table")
 
-        --[[
-                The reset function will error if forbidden actions are attempted insecurely,
-                particularly in scenarios involving forbidden and protected frames. If an error
-                is thrown, it will do so before we make any further modifications to this pool.
-
-                Note this does create a potential for a dangling frame or region, but that is less of a
-                concern than mutating the pool.
-            ]]
         self:CallReset(object, new)
     end
 
@@ -92,7 +80,6 @@ function PoolMixin:CallReset(object, new)
 end
 
 function PoolMixin:CallCreate()
-    -- The pool argument 'self' is passed only for addons already reliant on it.
     return self.createFunc(self)
 end
 

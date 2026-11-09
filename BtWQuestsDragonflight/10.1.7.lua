@@ -171,7 +171,6 @@ Database:AddChain(Chain.Reconciliation, {
         },
     },
 })
--- Map markers
 Database:AddChain(Chain.BronzeReconciliation, {
     name = L["BRONZE_ECONCILIATION"],
     questline = 5508,

@@ -1,10 +1,5 @@
 local AddonName, KeystoneLoot = ...;
 
--- Generated automatically by KeystoneLoot Updater v2.0.4
--- Timestamp: 2026-10-14 11:37:04
--- WoW Build: 12.1.5 (70391)
--- Season: 17
--- WARNING: This file is auto-generated - manual changes will be overwritten!
 
 KeystoneLoot.UpgradeTrackData = {
     veteran = {

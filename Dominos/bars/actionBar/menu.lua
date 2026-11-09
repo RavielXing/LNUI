@@ -1,8 +1,5 @@
--- the context menu for an action bar in config mode
 local _, Addon = ...
 
--- the paging dropdowns offer every bar, so the list is made again only when the
--- number of bars changes
 local pagingItems = {}
 local pagingItemsNumBars = -1
 
@@ -32,14 +29,12 @@ local function getPagingItems()
     return pagingItems
 end
 
--- which parts of a button to show
 local function getAppearanceControls(bar)
     local controls = {}
 
     for _, prop in ipairs(bar.ButtonProps) do
         tinsert(controls, {
             type = 'check',
-            -- a hack to work around naming consistency on my part
             name = (prop == 'Counts' and 'ShowCountText') or ('Show' .. prop),
             get = 'Showing' .. prop,
             set = 'SetShow' .. prop

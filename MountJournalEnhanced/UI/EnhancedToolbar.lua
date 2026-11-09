@@ -99,7 +99,6 @@ end
 ADDON.Events:RegisterCallback("loadUI", function()
     if MountJournal.SummonRandomFavoriteSpellFrame then
         if InCombatLockdown() then
-            -- can't adjust SummonRandomFavoriteSpellFrame.Button directly since it's a secure frame
             local placeholder = CreateFrame("Frame", nil, MountJournal)
             placeholder:SetSize(33.000026,33.000026)
             ADDON.UI:RegisterToolbarGroup("00-random-mount", placeholder)

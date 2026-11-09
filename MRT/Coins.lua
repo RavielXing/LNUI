@@ -15,22 +15,22 @@ local GetSpellInfo = ExRT.F.GetSpellInfo or GetSpellInfo
 local GetItemInfo, GetItemInfoInstant, GetItemQualityColor = C_Item and C_Item.GetItemInfo or GetItemInfo, C_Item and C_Item.GetItemInfoInstant or GetItemInfoInstant, C_Item and C_Item.GetItemQualityColor or GetItemQualityColor
 
 module.db.spellsCoins = {
-	[250541] = L.bossName[2076], --"AN - Boss 1",
-	[250574] = L.bossName[2074], --"AN - Boss 2",
-	[250575] = L.bossName[2064], --"AN - Boss 3",
-	[250576] = L.bossName[2070], --"AN - Boss 4",
-	[250577] = L.bossName[2075], --"AN - Boss 5",
-	[250578] = L.bossName[2082], --"AN - Boss 6",
-	[250579] = L.bossName[2069], --"AN - Boss 7",
-	[250580] = L.bossName[2088], --"AN - Boss 8",
-	[250581] = L.bossName[2073], --"AN - Boss 9",
-	[250582] = L.bossName[2063], --"AN - Boss 10",
-	[250583] = L.bossName[2092], --"AN - Boss 11",
+	[250541] = L.bossName[2076], 
+	[250574] = L.bossName[2074], 
+	[250575] = L.bossName[2064], 
+	[250576] = L.bossName[2070], 
+	[250577] = L.bossName[2075], 
+	[250578] = L.bossName[2082], 
+	[250579] = L.bossName[2069], 
+	[250580] = L.bossName[2088], 
+	[250581] = L.bossName[2073], 
+	[250582] = L.bossName[2063], 
+	[250583] = L.bossName[2092], 
 	
-	[247484] = "Seat of the Triumverate - Boss 01",	--7.0 Dungeon - Seat of the Triumverate - Bonus Roll Loot - Boss 01
-	[247485] = "Seat of the Triumverate - Boss 02",	--7.0 Dungeon - Seat of the Triumverate - Bonus Roll Loot - Boss 02
-	[247486] = "Seat of the Triumverate - Boss 03",	--7.0 Dungeon - Seat of the Triumverate - Bonus Roll Loot - Boss 03
-	[247487] = "Seat of the Triumverate - Boss 04",	--7.0 Dungeon - Seat of the Triumverate - Bonus Roll Loot - Boss 04
+	[247484] = "Seat of the Triumverate - Boss 01",	
+	[247485] = "Seat of the Triumverate - Boss 02",	
+	[247486] = "Seat of the Triumverate - Boss 03",	
+	[247487] = "Seat of the Triumverate - Boss 04",	
 	
 	[244168] = "7.2.5 World Boss",
 	[244170] = "7.2.5 World Boss",
@@ -39,20 +39,20 @@ module.db.spellsCoins = {
 	[244186] = "7.2.5 World Boss",
 	[244187] = "7.2.5 World Boss",
 	
-	[244777] = "Cathedral of Eternal Night - Boss 01",	--7.0 Dungeon - Cathedral of Eternal Night - Bonus Roll Loot - Boss 01
-	[244778] = "Cathedral of Eternal Night - Boss 02",	--7.0 Dungeon - Cathedral of Eternal Night - Bonus Roll Loot - Boss 02
-	[244779] = "Cathedral of Eternal Night - Boss 03",	--7.0 Dungeon - Cathedral of Eternal Night - Bonus Roll Loot - Boss 03
-	[244781] = "Cathedral of Eternal Night - Boss 04",	--7.0 Dungeon - Cathedral of Eternal Night - Bonus Roll Loot - Boss 04
+	[244777] = "Cathedral of Eternal Night - Boss 01",	
+	[244778] = "Cathedral of Eternal Night - Boss 02",	
+	[244779] = "Cathedral of Eternal Night - Boss 03",	
+	[244781] = "Cathedral of Eternal Night - Boss 04",	
 
-	[240641] = L.bossName[2032], --"ToS - Boss 1",
-	[240643] = L.bossName[2048], --"ToS - Boss 2",
-	[240644] = L.bossName[2036], --"ToS - Boss 3",
-	[240645] = L.bossName[2037], --"ToS - Boss 4",
-	[240646] = L.bossName[2050], --"ToS - Boss 5",
-	[240647] = L.bossName[2054], --"ToS - Boss 6",
-	[240648] = L.bossName[2052], --"ToS - Boss 7",
-	[240650] = L.bossName[2038], --"ToS - Boss 8",
-	[240651] = L.bossName[2051], --"ToS - Boss 9",
+	[240641] = L.bossName[2032], 
+	[240643] = L.bossName[2048], 
+	[240644] = L.bossName[2036], 
+	[240645] = L.bossName[2037], 
+	[240646] = L.bossName[2050], 
+	[240647] = L.bossName[2054], 
+	[240648] = L.bossName[2052], 
+	[240650] = L.bossName[2038], 
+	[240651] = L.bossName[2051], 
 	
 	[242965] = "7.2 World Boss",
 	[242966] = "7.2 World Boss",
@@ -63,99 +63,99 @@ module.db.spellsCoins = {
 	[240041] = "Arena (2v2)",
 	[240047] = "Arena (3v3)",
 
-	[232424] = L.bossName[1849], --7.0 Raid Nighthold - Bonus Roll Loot - Boss 01
-	[232426] = L.bossName[1865], --7.0 Raid Nighthold - Bonus Roll Loot - Boss 02
-	[232427] = L.bossName[1867], --7.0 Raid Nighthold - Bonus Roll Loot - Boss 03
-	[232428] = L.bossName[1871], --7.0 Raid Nighthold - Bonus Roll Loot - Boss 04
-	[232429] = L.bossName[1862], --7.0 Raid Nighthold - Bonus Roll Loot - Boss 05 Tich
-	[232430] = L.bossName[1842], --7.0 Raid Nighthold - Bonus Roll Loot - Boss 06 Krosus
-	[232431] = L.bossName[1886], --7.0 Raid Nighthold - Bonus Roll Loot - Boss 07 Botanist
-	[232432] = L.bossName[1863], --7.0 Raid Nighthold - Bonus Roll Loot - Boss 08
-	[232433] = L.bossName[1872], --7.0 Raid Nighthold - Bonus Roll Loot - Boss 09
-	[232434] = L.bossName[1866], --7.0 Raid Nighthold - Bonus Roll Loot - Boss 10
+	[232424] = L.bossName[1849], 
+	[232426] = L.bossName[1865], 
+	[232427] = L.bossName[1867], 
+	[232428] = L.bossName[1871], 
+	[232429] = L.bossName[1862], 
+	[232430] = L.bossName[1842], 
+	[232431] = L.bossName[1886], 
+	[232432] = L.bossName[1863], 
+	[232433] = L.bossName[1872], 
+	[232434] = L.bossName[1866], 
 
-	[221037] = L.bossName[1853], --7.0 Raid Nightmare Bonus Roll Loot - Boss 01
-	[221039] = L.bossName[1873], --7.0 Raid Nightmare Bonus Roll Loot - Boss 02
-	[221040] = L.bossName[1876], --7.0 Raid Nightmare Bonus Roll Loot - Boss 03
-	[221041] = L.bossName[1841], --7.0 Raid Nightmare Bonus Roll Loot - Boss 04
-	[221042] = L.bossName[1854], --7.0 Raid Nightmare Bonus Roll Loot - Boss 05
-	[221044] = L.bossName[1877], --7.0 Raid Nightmare Bonus Roll Loot - Boss 06
-	[221045] = L.bossName[1864], --7.0 Raid Nightmare Bonus Roll Loot - Boss 07
+	[221037] = L.bossName[1853], 
+	[221039] = L.bossName[1873], 
+	[221040] = L.bossName[1876], 
+	[221041] = L.bossName[1841], 
+	[221042] = L.bossName[1854], 
+	[221044] = L.bossName[1877], 
+	[221045] = L.bossName[1864], 
 	
-	[232462] = L.bossName[1958], --7.1 Raid Trial of Valor - Bonus Roll Loot - Boss 01
-	[232463] = L.bossName[1962], --7.1 Raid Trial of Valor - Bonus Roll Loot - Boss 02
-	[232464] = L.bossName[2008], --7.1 Raid Trial of Valor - Bonus Roll Loot - Boss 03
+	[232462] = L.bossName[1958], 
+	[232463] = L.bossName[1962], 
+	[232464] = L.bossName[2008], 
 
-	[232088] = "Karazhan - Boss 01", --7.1 Dungeon - Karazhan - Bonus Roll Loot - Boss 01
-	[232089] = "Karazhan - Boss 02", --7.1 Dungeon - Karazhan - Bonus Roll Loot - Boss 02
-	[232090] = "Karazhan - Boss 03", --7.1 Dungeon - Karazhan - Bonus Roll Loot - Boss 03
-	[232091] = "Karazhan - Boss 04", --7.1 Dungeon - Karazhan - Bonus Roll Loot - Boss 04
-	[232092] = "Karazhan - Boss 05", --7.1 Dungeon - Karazhan - Bonus Roll Loot - Boss 05
-	[232093] = "Karazhan - Boss 06", --7.1 Dungeon - Karazhan - Bonus Roll Loot - Boss 06
-	[232094] = "Karazhan - Boss 07", --7.1 Dungeon - Karazhan - Bonus Roll Loot - Boss 07
-	[232095] = "Karazhan - Boss 08", --7.1 Dungeon - Karazhan - Bonus Roll Loot - Boss 08
-	[232096] = "Karazhan - Boss 09", --7.1 Dungeon - Karazhan - Bonus Roll Loot - Boss 09
-	[232097] = "Karazhan - Boss 10", --7.1 Dungeon - Karazhan - Bonus Roll Loot - Boss 10
-	[232098] = "Karazhan - Boss 11", --7.1 Dungeon - Karazhan - Bonus Roll Loot - Boss 11
+	[232088] = "Karazhan - Boss 01", 
+	[232089] = "Karazhan - Boss 02", 
+	[232090] = "Karazhan - Boss 03", 
+	[232091] = "Karazhan - Boss 04", 
+	[232092] = "Karazhan - Boss 05", 
+	[232093] = "Karazhan - Boss 06", 
+	[232094] = "Karazhan - Boss 07", 
+	[232095] = "Karazhan - Boss 08", 
+	[232096] = "Karazhan - Boss 09", 
+	[232097] = "Karazhan - Boss 10", 
+	[232098] = "Karazhan - Boss 11", 
 	
-	[226523] = "Darkheart Thicket - Boss 01", --7.0 Dungeon - Darkheart Thicket - Bonus Roll Loot - Boss 01
-	[226524] = "Darkheart Thicket - Boss 02", --7.0 Dungeon - Darkheart Thicket - Bonus Roll Loot - Boss 02
-	[226525] = "Darkheart Thicket - Boss 03", --7.0 Dungeon - Darkheart Thicket - Bonus Roll Loot - Boss 03
-	[226526] = "Darkheart Thicket - Boss 04", --7.0 Dungeon - Darkheart Thicket - Bonus Roll Loot - Boss 04
-	[226533] = "Black Rook Hold - Boss 01", --7.0 Dungeon - Black Rook Hold - Bonus Roll Loot - Boss 01
-	[226535] = "Black Rook Hold - Boss 02", --7.0 Dungeon - Black Rook Hold - Bonus Roll Loot - Boss 02
-	[226536] = "Black Rook Hold - Boss 03", --7.0 Dungeon - Black Rook Hold - Bonus Roll Loot - Boss 03
-	[226538] = "Black Rook Hold - Boss 04", --7.0 Dungeon - Black Rook Hold - Bonus Roll Loot - Boss 04
-	[226550] = "Court of Stars - Boss 01", --7.0 Dungeon - Court of Stars - Bonus Roll Loot - Boss 01
-	[226552] = "Court of Stars - Boss 02", --7.0 Dungeon - Court of Stars - Bonus Roll Loot - Boss 02
-	[226553] = "Court of Stars - Boss 03", --7.0 Dungeon - Court of Stars - Bonus Roll Loot - Boss 03
-	[226555] = "Eye of Azshara - Boss 05", --7.0 Dungeon - Eye of Azshara - Bonus Roll Loot - Boss 05
-	[226557] = "Eye of Azshara - Boss 02", --7.0 Dungeon - Eye of Azshara - Bonus Roll Loot - Boss 02
-	[226558] = "Eye of Azshara - Boss 03", --7.0 Dungeon - Eye of Azshara - Bonus Roll Loot - Boss 03
-	[226560] = "Eye of Azshara - Boss 04", --7.0 Dungeon - Eye of Azshara - Bonus Roll Loot - Boss 04
-	[226564] = "Eye of Azshara - Boss 01", --7.0 Dungeon - Eye of Azshara - Bonus Roll Loot - Boss 01
-	[226565] = "Halls of Valor - Boss 01", --7.0 Dungeon - Halls of Valor - Bonus Roll Loot - Boss 01
-	[226566] = "Halls of Valor - Boss 02", --7.0 Dungeon - Halls of Valor - Bonus Roll Loot - Boss 02
-	[226567] = "Halls of Valor - Boss 03", --7.0 Dungeon - Halls of Valor - Bonus Roll Loot - Boss 03
-	[226568] = "Halls of Valor - Boss 04", --7.0 Dungeon - Halls of Valor - Bonus Roll Loot - Boss 04
-	[226569] = "Halls of Valor - Boss 05", --7.0 Dungeon - Halls of Valor - Bonus Roll Loot - Boss 05
-	[226570] = "Maw of Souls - Boss 01", --7.0 Dungeon - Maw of Souls - Bonus Roll Loot - Boss 01
-	[226571] = "Maw of Souls - Boss 02", --7.0 Dungeon - Maw of Souls - Bonus Roll Loot - Boss 02
-	[226572] = "Maw of Souls - Boss 03", --7.0 Dungeon - Maw of Souls - Bonus Roll Loot - Boss 03
-	[226573] = "Neltharion's Lair - Boss 01", --7.0 Dungeon - Neltharion's Lair - Bonus Roll Loot - Boss 01
-	[226574] = "Neltharion's Lair - Boss 02", --7.0 Dungeon - Neltharion's Lair - Bonus Roll Loot - Boss 02
-	[226575] = "Neltharion's Lair - Boss 03", --7.0 Dungeon - Neltharion's Lair - Bonus Roll Loot - Boss 03
-	[226576] = "Neltharion's Lair - Boss 04", --7.0 Dungeon - Neltharion's Lair - Bonus Roll Loot - Boss 04
-	[226577] = "The Arcway - Boss 01", --7.0 Dungeon - The Arcway - Bonus Roll Loot - Boss 01
-	[226578] = "The Arcway - Boss 02", --7.0 Dungeon - The Arcway - Bonus Roll Loot - Boss 02
-	[226579] = "The Arcway - Boss 03", --7.0 Dungeon - The Arcway - Bonus Roll Loot - Boss 03
-	[226580] = "The Arcway - Boss 04", --7.0 Dungeon - The Arcway - Bonus Roll Loot - Boss 04
-	[226581] = "The Arcway - Boss 05", --7.0 Dungeon - The Arcway - Bonus Roll Loot - Boss 05
-	[226582] = "Vault of the Wardens - Boss 01", --7.0 Dungeon - Vault of the Wardens - Bonus Roll Loot - Boss 01
-	[226583] = "Vault of the Wardens - Boss 02", --7.0 Dungeon - Vault of the Wardens - Bonus Roll Loot - Boss 02
-	[226584] = "Vault of the Wardens - Boss 03", --7.0 Dungeon - Vault of the Wardens - Bonus Roll Loot - Boss 03
-	[226585] = "Vault of the Wardens - Boss 04", --7.0 Dungeon - Vault of the Wardens - Bonus Roll Loot - Boss 04
-	[226586] = "Vault of the Wardens - Boss 05", --7.0 Dungeon - Vault of the Wardens - Bonus Roll Loot - Boss 05
-	[226587] = "Violet Hold - Boss 01", --7.0 Dungeon - Violet Hold - Bonus Roll Loot - Boss 01
-	[226588] = "Violet Hold - Boss 02", --7.0 Dungeon - Violet Hold - Bonus Roll Loot - Boss 02
-	[226589] = "Violet Hold - Boss 03", --7.0 Dungeon - Violet Hold - Bonus Roll Loot - Boss 03
-	[226590] = "Violet Hold - Boss 04", --7.0 Dungeon - Violet Hold - Bonus Roll Loot - Boss 04
-	[226591] = "Violet Hold - Boss 05", --7.0 Dungeon - Violet Hold - Bonus Roll Loot - Boss 05
-	[226592] = "Violet Hold - Boss 06", --7.0 Dungeon - Violet Hold - Bonus Roll Loot - Boss 06
-	[226593] = "Violet Hold - Boss 07", --7.0 Dungeon - Violet Hold - Bonus Roll Loot - Boss 07
-	[226594] = "Violet Hold - Boss 08", --7.0 Dungeon - Violet Hold - Bonus Roll Loot - Boss 08
+	[226523] = "Darkheart Thicket - Boss 01", 
+	[226524] = "Darkheart Thicket - Boss 02", 
+	[226525] = "Darkheart Thicket - Boss 03", 
+	[226526] = "Darkheart Thicket - Boss 04", 
+	[226533] = "Black Rook Hold - Boss 01", 
+	[226535] = "Black Rook Hold - Boss 02", 
+	[226536] = "Black Rook Hold - Boss 03", 
+	[226538] = "Black Rook Hold - Boss 04", 
+	[226550] = "Court of Stars - Boss 01", 
+	[226552] = "Court of Stars - Boss 02", 
+	[226553] = "Court of Stars - Boss 03", 
+	[226555] = "Eye of Azshara - Boss 05", 
+	[226557] = "Eye of Azshara - Boss 02", 
+	[226558] = "Eye of Azshara - Boss 03", 
+	[226560] = "Eye of Azshara - Boss 04", 
+	[226564] = "Eye of Azshara - Boss 01", 
+	[226565] = "Halls of Valor - Boss 01", 
+	[226566] = "Halls of Valor - Boss 02", 
+	[226567] = "Halls of Valor - Boss 03", 
+	[226568] = "Halls of Valor - Boss 04", 
+	[226569] = "Halls of Valor - Boss 05", 
+	[226570] = "Maw of Souls - Boss 01", 
+	[226571] = "Maw of Souls - Boss 02", 
+	[226572] = "Maw of Souls - Boss 03", 
+	[226573] = "Neltharion's Lair - Boss 01", 
+	[226574] = "Neltharion's Lair - Boss 02", 
+	[226575] = "Neltharion's Lair - Boss 03", 
+	[226576] = "Neltharion's Lair - Boss 04", 
+	[226577] = "The Arcway - Boss 01", 
+	[226578] = "The Arcway - Boss 02", 
+	[226579] = "The Arcway - Boss 03", 
+	[226580] = "The Arcway - Boss 04", 
+	[226581] = "The Arcway - Boss 05", 
+	[226582] = "Vault of the Wardens - Boss 01", 
+	[226583] = "Vault of the Wardens - Boss 02", 
+	[226584] = "Vault of the Wardens - Boss 03", 
+	[226585] = "Vault of the Wardens - Boss 04", 
+	[226586] = "Vault of the Wardens - Boss 05", 
+	[226587] = "Violet Hold - Boss 01", 
+	[226588] = "Violet Hold - Boss 02", 
+	[226589] = "Violet Hold - Boss 03", 
+	[226590] = "Violet Hold - Boss 04", 
+	[226591] = "Violet Hold - Boss 05", 
+	[226592] = "Violet Hold - Boss 06", 
+	[226593] = "Violet Hold - Boss 07", 
+	[226594] = "Violet Hold - Boss 08", 
 	
-	[227117] = "World Boss Bonus Roll", --7.0 Raid World Boss Bonus Roll
-	[227118] = "World Boss Bonus Roll", --7.0 Raid World Boss Bonus Roll
-	[227119] = "World Boss Bonus Roll", --7.0 Raid World Boss Bonus Roll
-	[227120] = "World Boss Bonus Roll", --7.0 Raid World Boss Bonus Roll
-	[227121] = "World Boss Bonus Roll", --7.0 Raid World Boss Bonus Roll
-	[227122] = "World Boss Bonus Roll", --7.0 Raid World Boss Bonus Roll
-	[227123] = "World Boss Bonus Roll", --7.0 Raid World Boss Bonus Roll
-	[227124] = "World Boss Bonus Roll", --7.0 Raid World Boss Bonus Roll
-	[227125] = "World Boss Bonus Roll", --7.0 Raid World Boss Bonus Roll
-	[227126] = "World Boss Bonus Roll", --7.0 Raid World Boss Bonus Roll
-	[227127] = "World Boss Bonus Roll", --7.0 Raid World Boss Bonus Roll
+	[227117] = "World Boss Bonus Roll", 
+	[227118] = "World Boss Bonus Roll", 
+	[227119] = "World Boss Bonus Roll", 
+	[227120] = "World Boss Bonus Roll", 
+	[227121] = "World Boss Bonus Roll", 
+	[227122] = "World Boss Bonus Roll", 
+	[227123] = "World Boss Bonus Roll", 
+	[227124] = "World Boss Bonus Roll", 
+	[227125] = "World Boss Bonus Roll", 
+	[227126] = "World Boss Bonus Roll", 
+	[227127] = "World Boss Bonus Roll", 
 
 	[188958] = "6.2 Raid Bonus Roll Loot - Boss 01",
 	[188959] = "6.2 Raid Bonus Roll Loot - Boss 02",
@@ -368,7 +368,6 @@ function module.options:Load()
 	
 	self:CreateTilte()
 
-	--ELib:Text(self,L.WaringToRemoveExport,11):Point("BOTTOMLEFT",self.title,"BOTTOMRIGHT",10,0):Color(1,.3,.3):Size(400,0)
 
 	local LINES_COUNT = 50
 	local FONT_SIZE = 11
@@ -422,10 +421,6 @@ function module.options:Load()
 				return date("%d/%m/%y %H:%M:%S ",timestamp),classColor,unitName,itemLink,itemID,true
 			end
 		end
-		--[[
-		/run print'-----'local q,a,s=VMRT.Coins.list,{},{} for i=1,#q do local w,e,r,t,y,u=Q(q[i])if u then a[r]=(a[r] or 0)+1 else s[r]=(s[r] or 0)+1 end end for w,e in pairs(a)do if s[w] and s[w]>20 then print(w,e/s[w],e,s[w])end end
-		Q = HandleString
-		]]
 	end
 	local function IsMatchFilter(unitName,spell,spellID,timestamp)
 		if unitName:lower():match(currFilter) then

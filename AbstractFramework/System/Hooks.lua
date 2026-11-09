@@ -1,14 +1,9 @@
----@class AbstractFramework
 local AF = select(2, ...)
 
 local hooksecurefunc = hooksecurefunc
 
--- basic hook system using hooksecurefunc
 local hooks = {}
 
----@param obj table|nil if nil, the method is global
----@param method string the method to hook
----@param handler function the handler to call when the method is called
 function AF.Hook(obj, method, handler)
     assert(type(method) == "string", "Method must be a string")
     assert(type(handler) == "function", "Handler must be a function")
@@ -41,9 +36,6 @@ function AF.Hook(obj, method, handler)
 
 end
 
----@param obj table|nil if nil, the method is global
----@param method string the method to unhook
----@param handler function the handler to remove
 function AF.Unhook(obj, method, handler)
     assert(type(method) == "string", "Method must be a string")
     assert(type(handler) == "function", "Handler must be a function")

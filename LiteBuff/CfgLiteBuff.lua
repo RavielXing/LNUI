@@ -4,10 +4,6 @@ local tinsert = table.insert
 
 local db, list
 
--- 默认值统一在Core.lua的LiteBuff.DEFAULTS, 改默认只改那一处
--- 下面FALLBACK这份字面量只是兜底: 163UI在插件加载前(VARIABLES_LOADED)就会读一次default,
--- 那时LiteBuff还不存在(本文件由163UI的Configs.xml加载, 插件自己是load="LOGIN")。
--- 两份必须一致: 改DEFAULTS里的默认值时, 这里跟着改
 local FALLBACK = {
     ["layout.growh"] = true,
     ["layout.gap"] = 4,
@@ -17,9 +13,6 @@ local FALLBACK = {
     ["alerts.missingLock"] = true,
 }
 
--- 插件加载了就现读DEFAULTS, 没加载就用兜底值
--- enabledButtons单独处理: 面板要的是"每个按钮一条"的开关表, DEFAULTS里是按职业分组的
--- (插件没加载时按钮清单还不存在, 这张表只能是空的, 面板显示靠getvalue补)
 local function DefaultOf(path)
     local d = LiteBuff and LiteBuff.DEFAULTS
     local value
@@ -77,7 +70,6 @@ local options = {
         var = 'growh',
         text = LOCALE_zhCN and '横向排列' or '橫向排列',
         default = function() return DefaultOf("layout.growh") end,
-        -- 值一律从插件存档读, 面板只是入口(163UI自己那份只是镜像)
         getvalue = function() return LiteBuff:GetSetting("growh") end,
         callback = function(cfg, v, loading)
             if loading then return end
@@ -92,17 +84,14 @@ local options = {
         default = function() return DefaultOf("behavior.lock") end,
         getvalue = function() return LiteBuff:GetSetting("lock") end,
         callback = function(cfg, v, loading)
-            -- loading这轮只是拿默认值, 不能拿它覆盖插件存档
             if loading then return end
             LiteBuff:SetSetting("lock", v)
-            -- 立即刷新定位框, 不等2秒兜底ticker
             if LiteBuff_UpdateMissingDragFrame then
                 LiteBuff_UpdateMissingDragFrame()
             end
         end,
     },
 
-    -- 按钮尺寸(iconsize)选项已废弃: 10.0之后按钮尺寸固定, 见Templates/Main.lua的ICON_SIZE
 
     {
         var = 'gap',
@@ -122,8 +111,8 @@ local options = {
         type = 'spin',
         var = 'scale',
         text = LOCALE_zhCN and '缩放' or '縮放',
-        range = { .2, 3, .05 }, -- Limit from litebuff itself
-        default = function() return DefaultOf("layout.scale") / 100 end,   -- 存档里存百分比, 面板是倍数
+        range = { .2, 3, .05 }, 
+        default = function() return DefaultOf("layout.scale") / 100 end,   
         getvalue = function() return LiteBuff:GetScale() / 100 end,
         callback = function(cfg, v, loading)
             if loading then return end
@@ -132,16 +121,11 @@ local options = {
     },
     {
         type = 'checklist',
-        -- var是为了让163UI把这张表也存进它的方案里(不带var的话它不存, 方案就带不动按钮开关)
-        -- 语义是"启用", var跟着改名; 老方案里那份disabled由Core迁移成enabled
         var = 'enabled',
         text = LOCALE_zhCN and '启用按钮' or '啟用按鈕',
-        -- 每个按钮都有默认开关(DEFAULTS.enabledButtons里一条不落), 这里给163UI一份摊平的表
         default = function() return DefaultOf("enabledButtons") end,
-        -- 按钮是受保护的, 战斗中Disable/Enable会被暴雪拦, 面板上直接不给点
         secure = 1,
 
-        -- 面板上显示的是实际状态: 存档里有记录听存档, 没记录就是默认值
         getvalue = function()
             db = db or {}
             wipe(db)
@@ -187,7 +171,6 @@ local options = {
         callback = function(cfg, v, loading)
             if loading then return end
             LiteBuff:SetSetting("alertMissing", v)
-            -- 立即生效: 刷新定位框 + 重算提示(否则要等2秒兜底ticker)
             if LiteBuff_UpdateMissingDragFrame then LiteBuff_UpdateMissingDragFrame() end
             if LiteBuff_RefreshAlerts then LiteBuff_RefreshAlerts() end
         end,

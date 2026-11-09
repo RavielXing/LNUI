@@ -120,7 +120,7 @@ L["Overwrite existing one"] = "取代已有的"
 L["Won"] = "勝"
 L["Lost"] = "敗"
 L["Draw"] = "平手"
-L["%s%d\124r Battles for %s%d\124r Teams"] = "%s%d\124r 場戰鬥 %s%d\124r 隊" -- 待確認
+L["%s%d\124r Battles for %s%d\124r Teams"] = "%s%d\124r 場戰鬥 %s%d\124r 隊" 
 L["Import Teams"] = "匯入隊伍"
 L["Load"] = "載入"
 L["Press Ctrl+V to paste from clipboard"] = "按 Ctrl+V 從剪貼簿貼上"
@@ -158,7 +158,7 @@ L["Another team has this name."] = "另一個隊伍有此名稱。"
 L["Edit Team"] = "編輯團隊"
 L["Receiving Team"] = "接收團隊"
 L["Name:"] = "名稱:"
-L["New Team"] = "新增隊伍" -- 待確認
+L["New Team"] = "新增隊伍" 
 L["Someone sent you a group!"] = "有人分享了隊伍給你!"
 L["Leveling Preferences"] = "練等偏好"
 L["Leveling preferences override which pets are picked first in the leveling queue. All criteria are optional."] = "練等偏好會取代在練等佇列中首先選擇的寵物。所有的標準都是選填。"
@@ -180,7 +180,7 @@ L["Delete Script Filter"] = "刪除腳本過濾"
 L["\nAre you sure you want to delete the script filter named %s%s\124r?\n\n"] = "\n是否確定要刪除名為 %s%s\124r 的腳本過濾?\n\n"
 L["Script Filter Error"] = "腳本過濾錯誤"
 L["%sThe script filter just loaded has the following error and will not be used:"] = "%s剛剛載入的腳本過濾發生下列錯誤，因此無法使用: "
-L["line "] = "行號 " -- 待確認
+L["line "] = "行號 " 
 L["Unique Pets In the Journal"] = "日誌中的唯一寵物"
 L["Total Collected Pets"] = "總共已收集的寵物"
 L["Unique Collected Pets"] = "唯一收集的寵物"
@@ -206,9 +206,9 @@ L["Random %s"] = "隨機%s"
 L["Random Pet"] = "隨機寵物"
 L["Empty Pet Slot"] = "空的寵物欄位"
 L["Not Notable"] = "不重要"
-L["Menagerie"] = "寵物園" -- 待確認
+L["Menagerie"] = "寵物園" 
 L["Garrison"] = "要塞"
-L["Beasts of Fable"] = "野獸物語" -- 待確認
+L["Beasts of Fable"] = "野獸物語" 
 L["No Target"] = "沒有對手"
 L["%s (npc id %d)"] = "%s（npc id %d）"
 L["TAB_PETS"] = "寵物"
@@ -884,7 +884,6 @@ L["When the queue is empty and a team loads with leveling slots, put random pets
 L["Pick Random Max Level"] = "選擇隨機滿等"
 L["When the queue is empty and a team loads with leveling slots, put random max-level pets in the leveling slots."] = "當佇列是空的，並且隊伍要載入練等欄位時，將隨機滿等寵物放入練等欄位中。"
 
--- Version: 5.1.0 --
 
 L["Safari Hat"] = "狩旅團之帽"
 L["Top %d Winning Teams"] = "前 %d 名勝利的隊伍"
@@ -941,17 +940,13 @@ L["Add/Remove From Leveling Queue"] = "加入/移出練等佇列"
 L["Remove Pet Tags"] = "移除寵物標籤"
 L["Set/Remove Pet Tag: %s"] = "設定/移除寵物標籤: %s"
 
--- grey panel buttons have text defined here so localized text doesn't run off the edges of the buttons
 L["FILTER"] = "過濾"
--- typebar tab in the pet panel
 L["TYPEBAR_TAB_TYPE"] = "類型"
 L["TYPEBAR_TAB_STRONG_VS"] = "強力 Vs"
 L["TYPEBAR_TAB_TOUGH_VS"] = "抗性 Vs"
 
--- Version: 5.1.2 --
 
 
--- menus\teamMenu.lua
 
 L["This is a system group that cannot be deleted."] = "此為系統群組，無法刪除。"
 L["Delete Teams"] = "刪除隊伍"
@@ -960,7 +955,6 @@ L["Delete Group Teams"] = "刪除群組隊伍"
 L["There are %s%d\124r teams in the group %s."] = "有 %s%d\124r 個隊伍在群組 %s 裡面。"
 L["%sAre you sure you want to %sdelete\124r these teams? This cannot be undone."] = "%s是否確定要%s刪除\124r這些隊伍? 此操作無法還原!"
 
--- panels\optionsList.lua
 
 L["Mousewheel Speed"] = "滑鼠滾輪速度"
 L["Choose how quickly you prefer lists to scroll when you mousewheel up or down over a list."] = "當你在選項列表上使用滑鼠滾輪向上或向下滾動時，請選擇你偏好的捲動速度。"
@@ -975,7 +969,6 @@ L["Scroll nearly a whole page at a time."] = "每次將近捲動一整頁。"
 L["Battle Pet Breed ID"] = "戰寵品級 ID"
 L["PetTracker"] = "戰寵助手"
 
--- 自行加入
 L["Recent Targets"] = "近期對手"
 L["Bottom Left"] = "左下"
 L["Bottom Center"] = "中下"

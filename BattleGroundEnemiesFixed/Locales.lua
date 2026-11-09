@@ -1,4 +1,3 @@
----@class Data
 local Data = select(2, ...)
 local defaultLocale = {}
 
@@ -9,23 +8,20 @@ end
 
 local missingReported = false
 
-Data.L = setmetatable({}, { --key set by all non english clients, Table gets accessed to read translations
-  __index = function(t, k) -- t is the normal table (no metatable)
+Data.L = setmetatable({}, { 
+  __index = function(t, k) 
     if defaultLocale[k] then
       if gameLocale ~= "enUS" and not missingReported then
         C_Timer.After(3, function()
           BattleGroundEnemies:OnetimeInformation(
-            -- "Missing localizations for your ingame language. You can help translating this addon on https://www.curseforge.com/wow/addons/battlegroundenemies/localization"
           )
         end)
         missingReported = true
       end
-      --t[k] = defaultLocale[k] --add it to the table so we dont have to invoice the metatable in the future
       return defaultLocale[k]
     else
       C_Timer.After(3, function()
         BattleGroundEnemies:OnetimeDebug(
-          -- "Missing localization entry for['" .. k .. "']. Please report this to the addon author."
         )
       end)
       return k
@@ -33,7 +29,7 @@ Data.L = setmetatable({}, { --key set by all non english clients, Table gets acc
   end,
 })
 
-local L = defaultLocale --set to L for curseforges system
+local L = defaultLocale 
 
 L["AddPoint"] = "Add Point"
 L["Allies"] = "Allies"

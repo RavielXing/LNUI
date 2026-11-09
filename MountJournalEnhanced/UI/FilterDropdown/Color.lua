@@ -39,7 +39,6 @@ function ADDON.UI.FDD:AddColorMenu(root)
         swatchFrame.ValueThumb:SetSize(48, 14)
         swatchFrame:SetColorValueThumbTexture(swatchFrame.ValueThumb)
 
-        -- don't hook scripts since the texture gets reused
         swatchFrame:SetScript("OnMouseDown", function()
             swatchFrame.WheelThumb:Show()
             swatchFrame.ValueThumb:Show()
@@ -68,7 +67,6 @@ function ADDON.UI.FDD:AddColorMenu(root)
         end)
     end)
 
-    -- better cleanup some stuff
     swatch:AddResetter(function(frame)
         local swatchFrame = frame.swatch
         swatchFrame:ClearColorWheelTexture()

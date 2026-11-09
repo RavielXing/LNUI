@@ -1,7 +1,4 @@
---[[
-KSLMenuVariants functions are suitable to be overwritten for game specific implementations. Some
-implementations are here for reference despite being shared code.
-]]--
+
 
 KSLMenuVariants = {};
 

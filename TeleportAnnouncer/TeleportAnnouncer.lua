@@ -55,7 +55,6 @@ function TeleportAnnouncer:announceSpell(spellID, isSucceeded, castGUID)
         end
     end
     if castGUID and handledCasts[castGUID] then return end
-    -- Also remember throttled casts so their success event cannot announce later.
     if castGUID then handledCasts[castGUID] = now end
     if lastAnnounceTimes[spellID] and now - lastAnnounceTimes[spellID] < ANNOUNCE_INTERVAL then return end
 

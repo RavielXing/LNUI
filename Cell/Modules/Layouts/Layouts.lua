@@ -1,10 +1,7 @@
 local _, Cell = ...
 local L = Cell.L
----@type CellFuncs
 local F = Cell.funcs
----@type CellUnitButtonFuncs
 local B = Cell.bFuncs
----@type PixelPerfectFuncs
 local P = Cell.pixelPerfectFuncs
 
 local layoutsTab = Cell.CreateFrame("CellOptionsFrame_LayoutsTab", Cell.frames.optionsFrame, nil, nil, true)
@@ -14,9 +11,6 @@ layoutsTab:Hide()
 
 local selectedLayout, selectedLayoutTable
 local selectedPage = "main"
--------------------------------------------------
--- preview frame
--------------------------------------------------
 local previewButton
 
 local function CreatePreviewButton()
@@ -69,8 +63,6 @@ local function UpdatePreviewButton(which, value)
             local relativeTo = iTable["position"][2] == "healthBar" and previewButton.widgets.healthBar or previewButton
             previewButton.indicators.nameText:SetPoint(iTable["position"][1], relativeTo, iTable["position"][3], iTable["position"][4], iTable["position"][5])
 
-            -- previewButton.indicators.nameText:UpdateVehicleName()
-            -- previewButton.indicators.nameText:UpdateVehicleNamePosition(iTable["vehicleNamePosition"])
         else
             previewButton.indicators.nameText:Hide()
         end
@@ -80,15 +72,12 @@ local function UpdatePreviewButton(which, value)
         previewButton.widgets.healthBar:SetStatusBarTexture(Cell.vars.texture)
         previewButton.widgets.powerBar:SetStatusBarTexture(Cell.vars.texture)
 
-        -- health color
         local r, g, b = F.GetHealthBarColor(1, false, F.GetClassColor(Cell.vars.playerClass))
         previewButton.widgets.healthBar:SetStatusBarColor(r, g, b, CellDB["appearance"]["barAlpha"])
 
-        -- power color
         r, g, b = F.GetPowerBarColor("player", Cell.vars.playerClass)
         previewButton.widgets.powerBar:SetStatusBarColor(r, g, b)
 
-        -- alpha
         previewButton:SetBackdropColor(0, 0, 0, CellDB["appearance"]["bgAlpha"])
     end
 
@@ -107,9 +96,6 @@ local function UpdatePreviewButton(which, value)
     Cell.Fire("UpdatePreview", previewButton)
 end
 
--------------------------------------------------
--- layout preview
--------------------------------------------------
 local previewMode = 0
 local layoutPreview, layoutPreviewAnchor, layoutPreviewName
 
@@ -129,7 +115,6 @@ local function CreateLayoutPreview()
     layoutPreview:Hide()
 
     layoutPreviewAnchor = CreateFrame("Frame", "CellLayoutPreviewAnchorFrame", layoutPreview, "BackdropTemplate")
-    -- layoutPreviewAnchor:SetPoint("TOPLEFT", CellParent, "CENTER")
     P.Size(layoutPreviewAnchor, 20, 10)
     layoutPreviewAnchor:SetMovable(true)
     layoutPreviewAnchor:EnableMouse(true)
@@ -159,7 +144,6 @@ local function CreateLayoutPreview()
 
     layoutPreviewName = layoutPreviewAnchor:CreateFontString(nil, "OVERLAY", "CELL_FONT_CLASS_TITLE")
 
-    -- init raid preview
     layoutPreview.fadeIn = layoutPreview:CreateAnimationGroup()
     local fadeIn = layoutPreview.fadeIn:CreateAnimation("alpha")
     fadeIn:SetFromAlpha(0)
@@ -180,7 +164,6 @@ local function CreateLayoutPreview()
         layoutPreview:Hide()
     end)
 
-    -- separatedHeaders
     layoutPreview.separatedHeaders = {}
     for i = 1, 8 do
         local header = CreateFrame("Frame", "CellLayoutPreviewSeparatedHeader"..i, layoutPreview)
@@ -190,7 +173,6 @@ local function CreateLayoutPreview()
             header[j] = header:CreateTexture(nil, "BACKGROUND")
             header[j]:SetColorTexture(0, 0, 0)
             header[j]:SetAlpha(0.555)
-            -- header[j]:SetSize(30, 20)
 
             header[j].tex = header:CreateTexture(nil, "ARTWORK")
             header[j].tex:SetTexture(Cell.vars.whiteTexture)
@@ -203,27 +185,26 @@ local function CreateLayoutPreview()
             header[j].label:SetTextColor(0.5, 0.5, 0.5)
 
             if i == 1 then
-                header[j].tex:SetVertexColor(F.ConvertRGB(255, 0, 0, desaturation[j])) -- Red
+                header[j].tex:SetVertexColor(F.ConvertRGB(255, 0, 0, desaturation[j])) 
             elseif i == 2 then
-                header[j].tex:SetVertexColor(F.ConvertRGB(255, 127, 0, desaturation[j])) -- Orange
+                header[j].tex:SetVertexColor(F.ConvertRGB(255, 127, 0, desaturation[j])) 
             elseif i == 3 then
-                header[j].tex:SetVertexColor(F.ConvertRGB(255, 255, 0, desaturation[j])) -- Yellow
+                header[j].tex:SetVertexColor(F.ConvertRGB(255, 255, 0, desaturation[j])) 
             elseif i == 4 then
-                header[j].tex:SetVertexColor(F.ConvertRGB(0, 255, 0, desaturation[j])) -- Green
+                header[j].tex:SetVertexColor(F.ConvertRGB(0, 255, 0, desaturation[j])) 
             elseif i == 5 then
-                header[j].tex:SetVertexColor(F.ConvertRGB(0, 127, 255, desaturation[j])) -- Blue
+                header[j].tex:SetVertexColor(F.ConvertRGB(0, 127, 255, desaturation[j])) 
             elseif i == 6 then
-                header[j].tex:SetVertexColor(F.ConvertRGB(127, 0, 255, desaturation[j])) -- Indigo
+                header[j].tex:SetVertexColor(F.ConvertRGB(127, 0, 255, desaturation[j])) 
             elseif i == 7 then
-                header[j].tex:SetVertexColor(F.ConvertRGB(238, 130, 238, desaturation[j])) -- Violet
+                header[j].tex:SetVertexColor(F.ConvertRGB(238, 130, 238, desaturation[j])) 
             elseif i == 8 then
-                header[j].tex:SetVertexColor(F.ConvertRGB(0, 255, 255, desaturation[j])) -- Cyan
+                header[j].tex:SetVertexColor(F.ConvertRGB(0, 255, 255, desaturation[j])) 
             end
             header[j].tex:SetAlpha(0.555)
         end
     end
 
-    -- combinedHeader
     layoutPreview.combinedHeader = CreateFrame("Frame", "CellLayoutPreviewCombinedHeader", layoutPreview)
     for i = 1, 40 do
         local f = layoutPreview.combinedHeader:CreateTexture(nil, "BACKGROUND")
@@ -251,7 +232,6 @@ local function UpdateLayoutPreview()
         CreateLayoutPreview()
     end
 
-    -- update layoutPreview point
     P.Size(layoutPreview, selectedLayoutTable["main"]["size"][1], selectedLayoutTable["main"]["size"][2])
     layoutPreview:ClearAllPoints()
     layoutPreviewName:ClearAllPoints()
@@ -287,7 +267,6 @@ local function UpdateLayoutPreview()
         end
     end
 
-    -- update layoutPreviewAnchor point
     layoutPreviewAnchor:ClearAllPoints()
     if selectedLayout == Cell.vars.currentLayout then
         layoutPreviewAnchor:SetAllPoints(Cell.frames.anchorFrame)
@@ -299,16 +278,13 @@ local function UpdateLayoutPreview()
     end
     layoutPreviewName:SetText(L["Layout"]..": "..selectedLayout)
 
-    -- re-arrange
     local point, anchorPoint, groupAnchorPoint, unitSpacing, groupSpacing, _, _, verticalSpacing, horizontalSpacing = F.GetRaidFramePoints(selectedLayoutTable["main"])
 
     if selectedLayoutTable["main"]["combineGroups"] and previewMode ~= 1 then
-        -- hide separatedHeaders
         for i = 1, 8 do
             layoutPreview.separatedHeaders[i]:Hide()
         end
 
-        -- show combinedHeader
         layoutPreview.combinedHeader:Show()
         layoutPreview.combinedHeader:ClearAllPoints()
         layoutPreview.combinedHeader:SetPoint(point)
@@ -317,10 +293,6 @@ local function UpdateLayoutPreview()
         local unitsPerColumn = selectedLayoutTable["main"]["unitsPerColumn"]
         local units = maxColumns * unitsPerColumn
 
-        -- party preview
-        -- if previewMode == 1 then
-        --     units = min(5, units)
-        -- end
 
         if selectedLayoutTable["main"]["orientation"] == "vertical" then
             layoutPreview.combinedHeader:SetSize(
@@ -358,7 +330,6 @@ local function UpdateLayoutPreview()
             end
         end
 
-        -- hide unused
         for i = 1, 40 do
             P.Size(layoutPreview.combinedHeader[i], selectedLayoutTable["main"]["size"][1], selectedLayoutTable["main"]["size"][2])
             if i > units then
@@ -373,7 +344,6 @@ local function UpdateLayoutPreview()
         end
 
     else
-        -- update group filter
         if previewMode ~= 1 then
             for i = 1, 8 do
                 if selectedLayoutTable["groupFilter"][i] then
@@ -382,7 +352,7 @@ local function UpdateLayoutPreview()
                     layoutPreview.separatedHeaders[i]:Hide()
                 end
             end
-        else -- party
+        else 
             layoutPreview.separatedHeaders[1]:Show()
             for i = 2, 8 do
                 layoutPreview.separatedHeaders[i]:Hide()
@@ -421,7 +391,7 @@ local function UpdateLayoutPreview()
                     local headerCol = i % headersPerRow
                     headerCol = headerCol == 0 and headersPerRow or headerCol
 
-                    if headerCol == 1 then -- first column on each row
+                    if headerCol == 1 then 
                         header:SetPoint(point, layoutPreview.separatedHeaders[shownGroups[i-headersPerRow]], 0, verticalSpacing)
                     else
                         header:SetPoint(point, layoutPreview.separatedHeaders[shownGroups[i-1]], groupAnchorPoint, groupSpacing, 0)
@@ -447,7 +417,7 @@ local function UpdateLayoutPreview()
                     local headerRow = i % headersPerCol
                     headerRow = headerRow == 0 and headersPerCol or headerRow
 
-                    if headerRow == 1 then -- first row on each column
+                    if headerRow == 1 then 
                         header:SetPoint(point, layoutPreview.separatedHeaders[shownGroups[i-headersPerCol]], horizontalSpacing, 0)
                     else
                         header:SetPoint(point, layoutPreview.separatedHeaders[shownGroups[i-1]], groupAnchorPoint, 0, groupSpacing)
@@ -477,9 +447,6 @@ local function UpdateLayoutPreview()
     end
 end
 
--------------------------------------------------
--- npc preview
--------------------------------------------------
 local npcPreview, npcPreviewAnchor, npcPreviewName
 local function CreateNPCPreview()
     npcPreview = Cell.CreateFrame("CellNPCPreviewFrame", Cell.frames.mainFrame, nil, nil, true)
@@ -539,7 +506,7 @@ local function CreateNPCPreview()
         npcPreview.header[i].tex:SetPoint("TOPLEFT", npcPreview.header[i], "TOPLEFT", P.Scale(1), P.Scale(-1))
         npcPreview.header[i].tex:SetPoint("BOTTOMRIGHT", npcPreview.header[i], "BOTTOMRIGHT", P.Scale(-1), P.Scale(1))
 
-        npcPreview.header[i].tex:SetVertexColor(F.ConvertRGB(255, 255, 255, desaturation[i])) -- White
+        npcPreview.header[i].tex:SetVertexColor(F.ConvertRGB(255, 255, 255, desaturation[i])) 
         npcPreview.header[i].tex:SetAlpha(0.555)
     end
 end
@@ -563,7 +530,6 @@ local function UpdateNPCPreview()
         return
     end
 
-    -- size
     local width, height
     if selectedLayoutTable["npc"]["sameSizeAsMain"] then
         width, height = unpack(selectedLayoutTable["main"]["size"])
@@ -572,7 +538,6 @@ local function UpdateNPCPreview()
     end
     P.Size(npcPreview, width, height)
 
-    -- arrangement
     local orientation, anchor, spacingX, spacingY
     if selectedLayoutTable["npc"]["sameArrangementAsMain"] then
         orientation = selectedLayoutTable["main"]["orientation"]
@@ -586,7 +551,6 @@ local function UpdateNPCPreview()
         spacingY = selectedLayoutTable["npc"]["spacingY"]
     end
 
-    -- update npcPreview point
     npcPreview:ClearAllPoints()
     npcPreviewName:ClearAllPoints()
 
@@ -622,9 +586,7 @@ local function UpdateNPCPreview()
         end
     end
 
-    -- update npcAnchor point
     if selectedLayout == Cell.vars.currentLayout then
-        -- NOTE: move separate npc anchor with preview
         Cell.frames.separateNpcFrameAnchor:SetAllPoints(npcPreviewAnchor)
     else
         P.LoadPosition(Cell.frames.separateNpcFrameAnchor, Cell.vars.currentLayoutTable["npc"]["position"])
@@ -638,12 +600,10 @@ local function UpdateNPCPreview()
     npcPreviewName:SetText(L["Layout"]..": "..selectedLayout.." (NPC)")
     npcPreviewName:Show()
 
-    -- re-arrange
     local header = npcPreview.header
     header:ClearAllPoints()
 
     if orientation == "vertical" then
-        -- anchor
         local point, anchorPoint, unitSpacing
         if anchor == "BOTTOMLEFT" then
             point, anchorPoint = "BOTTOMLEFT", "TOPLEFT"
@@ -673,7 +633,6 @@ local function UpdateNPCPreview()
             end
         end
     else
-        -- anchor
         local point, anchorPoint, unitSpacing
         if anchor == "BOTTOMLEFT" then
             point, anchorPoint = "BOTTOMLEFT", "BOTTOMRIGHT"
@@ -724,9 +683,6 @@ local function UpdateNPCPreview()
     end
 end
 
--------------------------------------------------
--- pet preview
--------------------------------------------------
 local petPreview, petPreviewAnchor, petPreviewName
 local petNums = Cell.isRetail and 20 or 25
 local function CreatePetPreview()
@@ -814,7 +770,6 @@ local function UpdatePetPreview()
         return
     end
 
-    -- size
     local width, height
     if selectedLayoutTable["pet"]["sameSizeAsMain"] then
         width, height = unpack(selectedLayoutTable["main"]["size"])
@@ -823,7 +778,6 @@ local function UpdatePetPreview()
     end
     P.Size(petPreview, width, height)
 
-    -- arrangement
     local orientation, anchor, spacingX, spacingY
     if selectedLayoutTable["pet"]["sameArrangementAsMain"] then
         orientation = selectedLayoutTable["main"]["orientation"]
@@ -837,7 +791,6 @@ local function UpdatePetPreview()
         spacingY = selectedLayoutTable["pet"]["spacingY"]
     end
 
-    -- update petPreview point
     petPreview:ClearAllPoints()
     petPreviewName:ClearAllPoints()
 
@@ -873,9 +826,7 @@ local function UpdatePetPreview()
         end
     end
 
-    -- update anchor point
     if selectedLayout == Cell.vars.currentLayout then
-        -- NOTE: move anchor with preview
         CellPetAnchorFrame:SetAllPoints(petPreviewAnchor)
     else
         P.LoadPosition(CellPetAnchorFrame, Cell.vars.currentLayoutTable["pet"]["position"])
@@ -889,12 +840,10 @@ local function UpdatePetPreview()
     petPreviewName:SetText(L["Layout"]..": "..selectedLayout.." ("..L["Pets"]..")")
     petPreviewName:Show()
 
-    -- re-arrange
     local header = petPreview.header
     header:ClearAllPoints()
 
     if orientation == "vertical" then
-        -- anchor
         local point, anchorPoint, groupAnchorPoint, unitSpacing, groupSpacing
         if anchor == "BOTTOMLEFT" then
             point, anchorPoint, groupAnchorPoint = "BOTTOMLEFT", "TOPLEFT", "BOTTOMRIGHT"
@@ -930,7 +879,6 @@ local function UpdatePetPreview()
             end
         end
     else
-        -- anchor
         local point, anchorPoint, groupAnchorPoint, unitSpacing, groupSpacing
             if anchor == "BOTTOMLEFT" then
                 point, anchorPoint, groupAnchorPoint = "BOTTOMLEFT", "BOTTOMRIGHT", "TOPLEFT"
@@ -1005,9 +953,6 @@ local function UpdatePetPreview()
     end
 end
 
--------------------------------------------------
--- spotlight preview
--------------------------------------------------
 local spotlightPreview, spotlightPreviewAnchor, spotlightPreviewName
 local function CreateSpotlightPreview()
     spotlightPreview = Cell.CreateFrame("CellSpotlightPreviewFrame", Cell.frames.mainFrame, nil, nil, true)
@@ -1091,7 +1036,6 @@ local function UpdateSpotlightPreview()
         return
     end
 
-    -- size
     local width, height
     if selectedLayoutTable["spotlight"]["sameSizeAsMain"] then
         width, height = unpack(selectedLayoutTable["main"]["size"])
@@ -1099,7 +1043,6 @@ local function UpdateSpotlightPreview()
         width, height = unpack(selectedLayoutTable["spotlight"]["size"])
     end
 
-    -- arrangement
     local orientation, anchor, spacingX, spacingY
     if selectedLayoutTable["spotlight"]["sameArrangementAsMain"] then
         orientation = selectedLayoutTable["main"]["orientation"]
@@ -1113,7 +1056,6 @@ local function UpdateSpotlightPreview()
         spacingY = selectedLayoutTable["spotlight"]["spacingY"]
     end
 
-    -- update spotlightPreview point
     P.Size(spotlightPreview, width, height)
     spotlightPreview:ClearAllPoints()
     spotlightPreviewName:ClearAllPoints()
@@ -1150,7 +1092,6 @@ local function UpdateSpotlightPreview()
         end
     end
 
-    -- update preview anchor
     spotlightPreviewAnchor:ClearAllPoints()
     if selectedLayout == Cell.vars.currentLayout then
         spotlightPreviewAnchor:EnableMouse(false)
@@ -1165,7 +1106,6 @@ local function UpdateSpotlightPreview()
     spotlightPreviewName:SetText(L["Layout"]..": "..selectedLayout.." ("..L["Spotlight Frame"]..")")
     spotlightPreviewName:Show()
 
-    -- re-arrange
     local header = spotlightPreview.header
     header:ClearAllPoints()
 
@@ -1261,9 +1201,6 @@ local function UpdateSpotlightPreview()
     end
 end
 
--------------------------------------------------
--- hide previews
--------------------------------------------------
 local function HidePreviews()
     if not layoutPreview then
         return
@@ -1314,27 +1251,19 @@ local function HidePreviews()
     end
 end
 
--------------------------------------------------
--- layout
--------------------------------------------------
 local autoSwitchFrame
 local typeSwitch, currentProfileBox
 local layoutDropdown, soloDropdown, partyDropdown, raidOutdoorDropdown, raidInstanceDropdown, raidMythicDropdown, arenaDropdown, bg15Dropdown, bg40Dropdown
-local raid10Dropdown, raid25Dropdown -- wrath
-local bgDropdown -- vanilla
+local raid10Dropdown, raid25Dropdown 
+local bgDropdown 
 local LoadLayoutDropdown, LoadAutoSwitchDropdowns
 local LoadLayoutDB, UpdateButtonStates, LoadLayoutAutoSwitchDB
 
--- local enabledLayoutText
--- local function UpdateEnabledLayoutText()
---     enabledLayoutText:SetText("|cFF777777"..L["Current"]..": "..(Cell.vars.currentLayout == "default" and _G.DEFAULT or Cell.vars.currentLayout))
--- end
 
 local function IsValidLayoutName(name)
     return name and name ~= ""
         and strlower(name) ~= "default" and name ~= _G.DEFAULT
         and strlower(name) ~= "hide"
-        -- and not strfind(name, ":") and not strfind(name, "!")
         and not CellDB["layouts"][name]
 end
 
@@ -1342,16 +1271,10 @@ local function CreateLayoutPane()
     local layoutPane = Cell.CreateTitledPane(layoutsTab, L["Layout"], 205, 80)
     layoutPane:SetPoint("TOPLEFT", 5, -5)
 
-    -- enabledLayoutText = layoutPane:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET_TITLE")
-    -- enabledLayoutText:SetPoint("BOTTOMRIGHT", layoutPane.line, "TOPRIGHT", 0, P.Scale(2))
-    -- enabledLayoutText:SetPoint("LEFT", layoutPane.title, "RIGHT", 5, 0)
-    -- enabledLayoutText:SetWordWrap(false)
-    -- enabledLayoutText:SetJustifyH("LEFT")
 
     layoutDropdown = Cell.CreateDropdown(layoutPane, 193)
     layoutDropdown:SetPoint("TOPLEFT", 5, -27)
 
-    -- new
     local newBtn = Cell.CreateButton(layoutPane, nil, "green-hover", {33, 20}, nil, nil, nil, nil, nil, L["New"])
     newBtn:SetPoint("TOPLEFT", layoutDropdown, "BOTTOMLEFT", 0, -10)
     newBtn:SetTexture("Interface\\AddOns\\Cell\\Media\\Icons\\create", {16, 16}, {"CENTER", 0, 0})
@@ -1361,13 +1284,11 @@ local function CreateLayoutPane()
             local inherit = self.dropdown1:GetSelected()
 
             if IsValidLayoutName(name) then
-                -- update db copy current layout
                 if inherit == "cell-default-layout" then
                     CellDB["layouts"][name] = F.Copy(Cell.defaults.layout)
                 else
                     CellDB["layouts"][name] = F.Copy(CellDB["layouts"][inherit])
                 end
-                -- update dropdown
                 layoutDropdown:AddItem({
                     ["text"] = name,
                     ["value"] = name,
@@ -1387,7 +1308,6 @@ local function CreateLayoutPane()
         end, nil, true, true, 1)
         popup:SetPoint("TOPLEFT", 117, -70)
 
-        -- layout inherits
         local inherits = {
             {
                 ["text"] = L["Default layout"],
@@ -1395,7 +1315,6 @@ local function CreateLayoutPane()
             }
         }
 
-        -- add "Inherit: default" to second
         tinsert(inherits, {
             ["text"] = L["Inherit: "] .. _G.DEFAULT,
             ["value"] = "default",
@@ -1415,7 +1334,6 @@ local function CreateLayoutPane()
     end)
     Cell.RegisterForCloseDropdown(newBtn)
 
-    -- rename
     local renameBtn = Cell.CreateButton(layoutPane, nil, "blue-hover", {33, 20}, nil, nil, nil, nil, nil, L["Rename"])
     renameBtn:SetPoint("TOPLEFT", newBtn, "TOPRIGHT", P.Scale(-1), 0)
     renameBtn:SetTexture("Interface\\AddOns\\Cell\\Media\\Icons\\rename", {16, 16}, {"CENTER", 0, 0})
@@ -1423,18 +1341,14 @@ local function CreateLayoutPane()
         local popup = Cell.CreateConfirmPopup(layoutsTab, 200, L["Rename layout"].." "..selectedLayout, function(self)
             local name = strtrim(self.editBox:GetText())
             if IsValidLayoutName(name) then
-                -- update db
                 CellDB["layouts"][name] = CellDB["layouts"][selectedLayout]
                 CellDB["layouts"][selectedLayout] = nil
                 F.Print(L["Layout renamed: %s to %s."]:format(selectedLayout, name))
 
-                -- update auto switch dropdowns
                 LoadAutoSwitchDropdowns()
                 for groupType, layout in pairs(Cell.vars.layoutAutoSwitch) do
                     if layout == selectedLayout then
-                        -- NOTE: rename
                         Cell.vars.layoutAutoSwitch[groupType] = name
-                        -- update its dropdown selection
                         if groupType == "party" then
                             partyDropdown:SetSelected(name)
                         elseif groupType == "raid_outdoor" then
@@ -1459,23 +1373,17 @@ local function CreateLayoutPane()
                     end
                 end
 
-                -- update master-slave
                 for layout, t in pairs(CellDB["layouts"]) do
                     if t["syncWith"] == selectedLayout then
                         t["syncWith"] = name
                     end
                 end
 
-                -- update if current
                 if selectedLayout == Cell.vars.currentLayout then
-                    -- update vars
                     Cell.vars.currentLayout = name
                     Cell.vars.currentLayoutTable = CellDB["layouts"][name]
-                    -- update text
-                    -- UpdateEnabledLayoutText()
                 end
 
-                -- update dropdown
                 layoutDropdown:SetCurrentItem({
                     ["text"] = name,
                     ["value"] = name,
@@ -1486,7 +1394,6 @@ local function CreateLayoutPane()
                 })
                 layoutDropdown:SetSelected(name)
 
-                -- reload
                 LoadLayoutDB(name)
             else
                 F.Print(L["Invalid layout name."])
@@ -1496,23 +1403,18 @@ local function CreateLayoutPane()
     end)
     Cell.RegisterForCloseDropdown(renameBtn)
 
-    -- delete
     local deleteBtn = Cell.CreateButton(layoutPane, nil, "red-hover", {33, 20}, nil, nil, nil, nil, nil, L["Delete"])
     deleteBtn:SetPoint("TOPLEFT", renameBtn, "TOPRIGHT", P.Scale(-1), 0)
     deleteBtn:SetTexture("Interface\\AddOns\\Cell\\Media\\Icons\\trash", {16, 16}, {"CENTER", 0, 0})
     deleteBtn:SetScript("OnClick", function()
         local popup = Cell.CreateConfirmPopup(layoutsTab, 200, L["Delete layout"].." "..selectedLayout.."?", function(self)
-            -- update db
             CellDB["layouts"][selectedLayout] = nil
             F.Print(L["Layout deleted: %s."]:format(selectedLayout))
 
-            -- update auto switch dropdowns
             LoadAutoSwitchDropdowns()
             for groupType, layout in pairs(Cell.vars.layoutAutoSwitch) do
                 if layout == selectedLayout then
-                    -- NOTE: set to default
                     Cell.vars.layoutAutoSwitch[groupType] = "default"
-                    -- update its dropdown selection
                     if groupType == "party" then
                         partyDropdown:SetSelectedValue("default")
                     elseif groupType == "raid_outdoor" then
@@ -1537,28 +1439,21 @@ local function CreateLayoutPane()
                 end
             end
 
-            -- update master-slave
             for layout, t in pairs(CellDB["layouts"]) do
                 if t["syncWith"] == selectedLayout then
                     t["syncWith"] = nil
                 end
             end
 
-            -- set current to default
             if selectedLayout == Cell.vars.currentLayout then
-                -- update vars
                 Cell.vars.currentLayout = "default"
                 Cell.vars.currentLayoutTable = CellDB["layouts"]["default"]
                 Cell.Fire("UpdateLayout", "default")
-                -- update text
-                -- UpdateEnabledLayoutText()
             end
 
-            -- update dropdown
             layoutDropdown:RemoveCurrentItem()
             layoutDropdown:SetSelectedValue("default")
 
-            -- reload
             LoadLayoutDB("default")
             UpdateButtonStates()
         end, nil, true)
@@ -1566,7 +1461,6 @@ local function CreateLayoutPane()
     end)
     Cell.RegisterForCloseDropdown(deleteBtn)
 
-    -- import
     local importBtn = Cell.CreateButton(layoutPane, nil, "accent-hover", {33, 20}, nil, nil, nil, nil, nil, L["Import"])
     importBtn:SetPoint("TOPLEFT", deleteBtn, "TOPRIGHT", P.Scale(-1), 0)
     importBtn:SetTexture("Interface\\AddOns\\Cell\\Media\\Icons\\import", {16, 16}, {"CENTER", 0, 0})
@@ -1574,7 +1468,6 @@ local function CreateLayoutPane()
         F.ShowLayoutImportFrame()
     end)
 
-    -- export
     local exportBtn = Cell.CreateButton(layoutPane, nil, "accent-hover", {33, 20}, nil, nil, nil, nil, nil, L["Export"])
     exportBtn:SetPoint("TOPLEFT", importBtn, "TOPRIGHT", P.Scale(-1), 0)
     exportBtn:SetTexture("Interface\\AddOns\\Cell\\Media\\Icons\\export", {16, 16}, {"CENTER", 0, 0})
@@ -1592,17 +1485,9 @@ local function CreateLayoutPane()
         end
     end
 
-    -- copy & paste
     local shareBtn = Cell.CreateButton(layoutPane, nil, "accent-hover", {33, 20}, nil, nil, nil, nil, nil, L["Share"])
     shareBtn:SetPoint("TOPLEFT", exportBtn, "TOPRIGHT", P.Scale(-1), 0)
     shareBtn:SetTexture("Interface\\AddOns\\Cell\\Media\\Icons\\share", {16, 16}, {"CENTER", 0, 0})
-    -- fix from MiliUI: 不從插件開聊天輸入框。
-    -- 12.1 起插件呼叫 ChatEdit_ActivateChat 會在自己的堆疊上寫 LAST_ACTIVE_CHAT_EDIT_BOX，
-    -- 之後玩家按 R 回覆秘密名字就炸、一路髒到 /reload（見 MiliUI 的
-    -- .claude/notes/wow-121-chat-reply-secret-taint.md）。跟 RaidDebuffs 的分享一樣：
-    -- 輸入框已經開著就把字填進去，沒開就提示玩家先按 Enter。
-    -- 另外分享字串改成 [Cell:Layout: …]：Comm.lua 的接收端比對的是 "Cell:"，原本的
-    -- "Cell." 對方永遠認不出來（上游同樣不一致）。
     shareBtn:SetScript("OnClick", function()
         local editbox = ChatEdit_GetActiveWindow and ChatEdit_GetActiveWindow()
         if not editbox then
@@ -1613,7 +1498,6 @@ local function CreateLayoutPane()
     end)
 end
 
--- drop down
 LoadLayoutDropdown = function()
     local indices = {}
     for name, _ in pairs(CellDB["layouts"]) do
@@ -1622,7 +1506,7 @@ LoadLayoutDropdown = function()
         end
     end
     table.sort(indices)
-    tinsert(indices, 1, "default") -- make default first
+    tinsert(indices, 1, "default") 
 
     local items = {}
     for _, value in pairs(indices) do
@@ -1638,13 +1522,10 @@ LoadLayoutDropdown = function()
     layoutDropdown:SetItems(items)
 end
 
--------------------------------------------------
--- layout auto switch
--------------------------------------------------
 local soloText, partyText, raidOutdoorText, raidInstanceText, raidMythicText
 local arenaText, bg15Text, bg40Text
-local raid10Text, raid25Text -- wrath
-local bgText -- vanilla
+local raid10Text, raid25Text 
+local bgText 
 
 local raidOutdoor = L["Raid"].." "..L["Outdoor"]
 local raidInstance = L["Raid"].." ".._G.BATTLEGROUND_INSTANCE
@@ -1659,7 +1540,6 @@ local function CreateAutoSwitchPane()
     autoSwitchPane:SetPoint("TOPLEFT", 5, -5)
 
     if Cell.isRetail or Cell.isMists then
-        -- type switch
         typeSwitch = Cell.CreateSwitch(autoSwitchPane, {140, 20}, L["Role"], "role", L["Spec"], "spec", function(value)
             if value == "role" then
                 CellDB["layoutAutoSwitch"][Cell.vars.playerClass][Cell.vars.playerSpecID] = nil
@@ -1689,7 +1569,6 @@ local function CreateAutoSwitchPane()
         end)
     end
 
-    -- current profile box
     currentProfileBox = CreateFrame("Frame", nil, autoSwitchPane, "BackdropTemplate")
     Cell.StylizeFrame(currentProfileBox, {0.115, 0.115, 0.115, 1})
     P.Size(currentProfileBox, 140, 20)
@@ -1711,7 +1590,6 @@ local function CreateAutoSwitchPane()
     currentProfileText:SetTextColor(Cell.GetAccentColorRGB())
     currentProfileText:SetText(L["Current Profile"])
 
-    -- solo
     soloDropdown = Cell.CreateDropdown(autoSwitchPane, 140)
     soloDropdown:SetPoint("TOPLEFT", currentProfileBox, "BOTTOMLEFT", 0, -30)
 
@@ -1719,7 +1597,6 @@ local function CreateAutoSwitchPane()
     soloText:SetPoint("BOTTOMLEFT", soloDropdown, "TOPLEFT", 0, 1)
     soloText.text = L["Solo"]
 
-    -- party
     partyDropdown = Cell.CreateDropdown(autoSwitchPane, 140)
     partyDropdown:SetPoint("TOPLEFT", soloDropdown, "BOTTOMLEFT", 0, -30)
 
@@ -1727,7 +1604,6 @@ local function CreateAutoSwitchPane()
     partyText:SetPoint("BOTTOMLEFT", partyDropdown, "TOPLEFT", 0, 1)
     partyText.text = L["Party"]
 
-    -- outdoor
     raidOutdoorDropdown = Cell.CreateDropdown(autoSwitchPane, 140)
     raidOutdoorDropdown:SetPoint("TOPLEFT", partyDropdown, "BOTTOMLEFT", 0, -30)
 
@@ -1736,7 +1612,6 @@ local function CreateAutoSwitchPane()
     raidOutdoorText.text = raidOutdoor
 
     if Cell.isRetail then
-        -- instance
         raidInstanceDropdown = Cell.CreateDropdown(autoSwitchPane, 140)
         raidInstanceDropdown:SetPoint("TOPLEFT", raidOutdoorDropdown, "BOTTOMLEFT", 0, -30)
 
@@ -1744,7 +1619,6 @@ local function CreateAutoSwitchPane()
         raidInstanceText:SetPoint("BOTTOMLEFT", raidInstanceDropdown, "TOPLEFT", 0, 1)
         raidInstanceText.text = raidInstance
 
-        -- mythic
         raidMythicDropdown = Cell.CreateDropdown(autoSwitchPane, 140)
         raidMythicDropdown:SetPoint("TOPLEFT", raidInstanceDropdown, "BOTTOMLEFT", 0, -30)
 
@@ -1753,7 +1627,6 @@ local function CreateAutoSwitchPane()
         raidMythicText.text = raidMythic
 
     elseif Cell.isMists or Cell.isCata or Cell.isWrath then
-        -- raid10
         raid10Dropdown = Cell.CreateDropdown(autoSwitchPane, 140)
         raid10Dropdown:SetPoint("TOPLEFT", raidOutdoorDropdown, "BOTTOMLEFT", 0, -30)
 
@@ -1761,7 +1634,6 @@ local function CreateAutoSwitchPane()
         raid10Text:SetPoint("BOTTOMLEFT", raid10Dropdown, "TOPLEFT", 0, 1)
         raid10Text.text = L["Raid"].." 10"
 
-        -- raid25
         raid25Dropdown = Cell.CreateDropdown(autoSwitchPane, 140)
         raid25Dropdown:SetPoint("TOPLEFT", raid10Dropdown, "BOTTOMLEFT", 0, -30)
 
@@ -1770,7 +1642,6 @@ local function CreateAutoSwitchPane()
         raid25Text.text = L["Raid"].." 25"
 
     elseif Cell.isTBC or Cell.isVanilla then
-        -- instance
         raidInstanceDropdown = Cell.CreateDropdown(autoSwitchPane, 140)
         raidInstanceDropdown:SetPoint("TOPLEFT", raidOutdoorDropdown, "BOTTOMLEFT", 0, -30)
 
@@ -1779,7 +1650,6 @@ local function CreateAutoSwitchPane()
         raidInstanceText.text = raidInstance
     end
 
-    -- arena
     arenaDropdown = Cell.CreateDropdown(autoSwitchPane, 140)
     if Cell.isRetail then
         arenaDropdown:SetPoint("TOPLEFT", raidMythicDropdown, "BOTTOMLEFT", 0, -30)
@@ -1794,7 +1664,6 @@ local function CreateAutoSwitchPane()
     arenaText.text = L["Arena"]
 
     if Cell.isTBC or Cell.isVanilla then
-        -- battleground (vanilla)
         bgDropdown = Cell.CreateDropdown(autoSwitchPane, 140)
         bgDropdown:SetPoint("TOPLEFT", arenaDropdown, "BOTTOMLEFT", 0, -30)
 
@@ -1802,7 +1671,6 @@ local function CreateAutoSwitchPane()
         bgText:SetPoint("BOTTOMLEFT", bgDropdown, "TOPLEFT", 0, 1)
         bgText.text = _G.BATTLEGROUND
     else
-        -- battleground 15
         bg15Dropdown = Cell.CreateDropdown(autoSwitchPane, 140)
         bg15Dropdown:SetPoint("TOPLEFT", arenaDropdown, "BOTTOMLEFT", 0, -30)
 
@@ -1810,7 +1678,6 @@ local function CreateAutoSwitchPane()
         bg15Text:SetPoint("BOTTOMLEFT", bg15Dropdown, "TOPLEFT", 0, 1)
         bg15Text.text = L["BG 1-15"]
 
-        -- battleground 40
         bg40Dropdown = Cell.CreateDropdown(autoSwitchPane, 140)
         bg40Dropdown:SetPoint("TOPLEFT", bg15Dropdown, "BOTTOMLEFT", 0, -30)
 
@@ -1839,9 +1706,7 @@ local function GetDropdownItems(indices, groupType)
                 Cell.vars.layoutAutoSwitch[groupType] = value
                 if Cell.vars.layoutGroupType == groupType then
                     F.UpdateLayout(groupType, true)
-                    -- LoadLayoutDB(Cell.vars.currentLayout)
                     UpdateButtonStates()
-                    -- UpdateEnabledLayoutText()
                 end
             end,
         })
@@ -1857,50 +1722,35 @@ LoadAutoSwitchDropdowns = function()
         end
     end
     table.sort(indices)
-    tinsert(indices, 1, "hide") -- make hide first
-    tinsert(indices, 2, "default") -- make default second
+    tinsert(indices, 1, "hide") 
+    tinsert(indices, 2, "default") 
 
-    -- soloDropdown
     soloDropdown:SetItems(GetDropdownItems(indices, "solo"))
-    -- partyDropdown
     partyDropdown:SetItems(GetDropdownItems(indices, "party"))
-    -- raidOutdoorDropdown
     raidOutdoorDropdown:SetItems(GetDropdownItems(indices, "raid_outdoor"))
 
     if Cell.isRetail then
-        -- raidInstanceDropdown
         raidInstanceDropdown:SetItems(GetDropdownItems(indices, "raid_instance"))
-        -- raidMythicDropdown
         raidMythicDropdown:SetItems(GetDropdownItems(indices, "raid_mythic"))
 
     elseif Cell.isMists or Cell.isCata or Cell.isWrath then
-        -- raid10Dropdown
         raid10Dropdown:SetItems(GetDropdownItems(indices, "raid10"))
-        -- raid25Dropdown
         raid25Dropdown:SetItems(GetDropdownItems(indices, "raid25"))
 
     elseif Cell.isTBC or Cell.isVanilla then
-        -- raidInstanceDropdown
         raidInstanceDropdown:SetItems(GetDropdownItems(indices, "raid_instance"))
     end
 
-    -- arenaDropdown
     arenaDropdown:SetItems(GetDropdownItems(indices, "arena"))
 
     if Cell.isTBC or Cell.isVanilla then
-        -- bgDropdown
         bgDropdown:SetItems(GetDropdownItems(indices, "battleground"))
     else
-        -- bg15Dropdown
         bg15Dropdown:SetItems(GetDropdownItems(indices, "battleground15"))
-        -- bg40Dropdown
         bg40Dropdown:SetItems(GetDropdownItems(indices, "battleground40"))
     end
 end
 
--------------------------------------------------
--- group filter
--------------------------------------------------
 local function UpdateButtonBorderColor(flag, b)
     local borderColor
     if flag then
@@ -1930,14 +1780,11 @@ local function CreateGroupFilterPane()
 
         if i == 1 then
             groupButtons[i]:SetPoint("TOPLEFT", 5, -27)
-        -- elseif i == 5 then
-        --     groupButtons[i]:SetPoint("TOPLEFT", groupButtons[1], "BOTTOMLEFT", 0, -3)
         else
             groupButtons[i]:SetPoint("TOPLEFT", groupButtons[i-1], "TOPRIGHT", 5, 0)
         end
     end
 
-    -- preview mode
     local previewModeButton = Cell.CreateButton(groupFilterPane, L["Preview"]..": |cff777777"..L["OFF"], "accent", {195, 20})
     previewModeButton:SetPoint("TOPLEFT", groupButtons[1], "BOTTOMLEFT", 0, -10)
     previewModeButton:SetScript("OnClick", function()
@@ -1981,9 +1828,6 @@ local function UpdateGroupFilter()
     end
 end
 
--------------------------------------------------
--- layout setup
--------------------------------------------------
 local widthSlider, heightSlider, powerSizeSlider
 
 local rcSlider, groupSpacingSlider, unitsSlider
@@ -2069,7 +1913,6 @@ local function UpdateSliderStatus()
     end
 end
 
--- TODO: move to Widgets.lua
 local function CreateRoleOrderWidget(parent)
     local f = CreateFrame("Frame", nil, parent)
     P.Size(f, 66, 20)
@@ -2092,12 +1935,10 @@ local function CreateRoleOrderWidget(parent)
         buttons[role]:SetScript("OnDragStop", function(self)
             self:StopMovingOrSizing()
             self:SetFrameStrata("LOW")
-            -- self:Hide() --! Hide() will cause OnDragStop trigger TWICE!!!
             C_Timer.After(0.05, function()
                 local b = F.GetMouseFocus()
                 if b ~= self and b and b._role then
                     local roleToIndex = F.ConvertTable(selectedLayoutTable["main"]["roleOrder"])
-                    -- print(self._role, "->", b._role)
 
                     local oldIndex = roleToIndex[self._role]
                     tremove(selectedLayoutTable["main"]["roleOrder"], oldIndex)
@@ -2128,7 +1969,6 @@ local function CreateLayoutSetupPane()
     local layoutSetupPane = Cell.CreateTitledPane(layoutsTab, L["Layout Setup"], 422, 290)
     layoutSetupPane:SetPoint("TOPLEFT", 5, -110)
 
-    -- buttons
     local spotlight = Cell.CreateButton(layoutSetupPane, L["Spotlight"], "accent-hover", {85, 17})
     spotlight:SetPoint("TOPRIGHT", layoutSetupPane)
     spotlight.id = "spotlight"
@@ -2145,13 +1985,11 @@ local function CreateLayoutSetupPane()
     main:SetPoint("TOPRIGHT", pet, "TOPLEFT", P.Scale(1), 0)
     main.id = "main"
 
-    -- same size as main
     sameSizeAsMainCB = Cell.CreateCheckButton(layoutSetupPane, L["Use Same Size As Main"], function(checked, self)
         selectedLayoutTable[selectedPage]["sameSizeAsMain"] = checked
         widthSlider:SetEnabled(not checked)
         heightSlider:SetEnabled(not checked)
         powerSizeSlider:SetEnabled(not checked)
-        -- update size and power
         UpdateSize()
         if selectedLayout == Cell.vars.currentLayout then
             Cell.Fire("UpdateLayout", selectedLayout, selectedPage.."-power")
@@ -2159,7 +1997,6 @@ local function CreateLayoutSetupPane()
     end)
     sameSizeAsMainCB:Hide()
 
-    -- same arrangement as main
     sameArrangementAsMainCB = Cell.CreateCheckButton(layoutSetupPane, L["Use Same Arrangement As Main"], function(checked, self)
         selectedLayoutTable[selectedPage]["sameArrangementAsMain"] = checked
         if selectedPage == "spotlight" then
@@ -2175,20 +2012,17 @@ local function CreateLayoutSetupPane()
     sameArrangementAsMainCB:SetPoint("TOPLEFT", sameSizeAsMainCB, "BOTTOMLEFT", 0, -8)
     sameArrangementAsMainCB:Hide()
 
-    -- width
     widthSlider = Cell.CreateSlider(L["Width"], layoutSetupPane, 20, 500, 117, 1, function(value)
         selectedLayoutTable[selectedPage]["size"][1] = value
         UpdateSize()
     end)
 
-    -- height
     heightSlider = Cell.CreateSlider(L["Height"], layoutSetupPane, 20, 500, 117, 1, function(value)
         selectedLayoutTable[selectedPage]["size"][2] = value
         UpdateSize()
     end)
     heightSlider:SetPoint("TOPLEFT", widthSlider, 0, -55)
 
-    -- power height
     powerSizeSlider = Cell.CreateSlider(L["Power Size"], layoutSetupPane, 0, 100, 117, 1, function(value)
         selectedLayoutTable[selectedPage]["powerSize"] = value
         if selectedLayout == Cell.vars.currentLayout then
@@ -2198,7 +2032,6 @@ local function CreateLayoutSetupPane()
     end)
     powerSizeSlider:SetPoint("TOPLEFT", heightSlider, 0, -55)
 
-    -- orientation
     orientationDropdown = Cell.CreateDropdown(layoutSetupPane, 117)
     orientationDropdown:SetPoint("TOPLEFT", widthSlider, "TOPRIGHT", 30, 0)
     orientationDropdown:SetItems({
@@ -2240,7 +2073,6 @@ local function CreateLayoutSetupPane()
         end
     end)
 
-    -- anchor
     anchorDropdown = Cell.CreateDropdown(layoutSetupPane, 117)
     anchorDropdown:SetPoint("TOPLEFT", orientationDropdown, "TOPRIGHT", 30, 0)
     anchorDropdown:SetItems({
@@ -2290,7 +2122,6 @@ local function CreateLayoutSetupPane()
         end
     end)
 
-     -- spacing
     spacingXSlider = Cell.CreateSlider(L["Unit Spacing"].." X", layoutSetupPane, -1, 500, 117, 1, function(value)
         selectedLayoutTable[selectedPage]["spacingX"] = value
         UpdateArrangement()
@@ -2303,26 +2134,21 @@ local function CreateLayoutSetupPane()
     end)
     spacingYSlider:SetPoint("TOPLEFT", anchorDropdown, 0, -55)
 
-    -- pages
     local pages = {}
 
-    --* main ------------------------------------
     pages.main = CreateFrame("Frame", nil, layoutsTab)
     pages.main:SetAllPoints(layoutSetupPane)
     pages.main:Hide()
 
-    -- combine groups
     combineGroupsCB = Cell.CreateCheckButton(pages.main, L["Combine Groups"].." ("..L["Raid"]..")", function(checked, self)
         selectedLayoutTable["main"]["combineGroups"] = checked
         Cell.Fire("UpdateLayout", selectedLayout, "header")
         UpdateSliderStatus()
-        -- preview
         UpdateLayoutPreview()
     end)
     combineGroupsCB:SetPoint("TOPLEFT", 5, -27)
     Cell.RegisterForCloseDropdown(combineGroupsCB)
 
-    -- sort by role
     sortByRoleCB = Cell.CreateCheckButton(pages.main, L["Sort By Role"], function(checked, self)
         selectedLayoutTable["main"]["sortByRole"] = checked
         if checked then
@@ -2331,26 +2157,23 @@ local function CreateLayoutSetupPane()
             roleOrderWidget:Hide()
         end
         Cell.Fire("UpdateLayout", selectedLayout, "sort")
-    end, L["Sort By Role"], "|cffffb5c5"..L["Left-Drag"]..":|r "..L["change the order"]) -- L["%s is required"]:format("|cffffb5c5"..L["Combine Groups"].."|r").." ("..L["Raid"]..")"
+    end, L["Sort By Role"], "|cffffb5c5"..L["Left-Drag"]..":|r "..L["change the order"]) 
     sortByRoleCB:SetPoint("TOPLEFT", combineGroupsCB, "BOTTOMLEFT", 0, -10)
     Cell.RegisterForCloseDropdown(sortByRoleCB)
 
-    -- role order
     roleOrderWidget = CreateRoleOrderWidget(pages.main)
     roleOrderWidget:SetPoint("TOPLEFT", sortByRoleCB, sortByRoleCB.label:GetWidth()+25, 3)
 
-    -- hide self
     hideSelfCB = Cell.CreateCheckButton(pages.main, L["Hide Self"].." ("..L["Party"]..")", function(checked, self)
         selectedLayoutTable["main"]["hideSelf"] = checked
         Cell.Fire("UpdateLayout", selectedLayout, "hideSelf")
     end)
     hideSelfCB:SetPoint("TOPLEFT", sortByRoleCB, "BOTTOMLEFT", 0, -10)
 
-    -- rows/columns
     rcSlider = Cell.CreateSlider("", pages.main, 1, 8, 117, 1, function(value)
         if selectedLayoutTable["main"]["orientation"] == "vertical" then
             selectedLayoutTable["main"]["maxColumns"] = value
-        else -- horizontal
+        else 
             selectedLayoutTable["main"]["maxColumns"] = value
         end
         if value == 8 then
@@ -2361,34 +2184,28 @@ local function CreateLayoutSetupPane()
         if selectedLayout == Cell.vars.currentLayout then
             Cell.Fire("UpdateLayout", selectedLayout, "rows_columns")
         end
-        -- preview
         UpdateLayoutPreview()
     end)
     rcSlider:SetPoint("TOPLEFT", spacingXSlider, 0, -55)
 
-    -- group spacing
     groupSpacingSlider = Cell.CreateSlider(L["Group Spacing"], pages.main, 0, 500, 117, 1, function(value)
         selectedLayoutTable["main"]["groupSpacing"] = value
         if selectedLayout == Cell.vars.currentLayout then
             Cell.Fire("UpdateLayout", selectedLayout, "groupSpacing")
         end
-        -- preview
         UpdateLayoutPreview()
     end)
     groupSpacingSlider:SetPoint("TOPLEFT", spacingYSlider, 0, -55)
 
-    -- unitsPerColumn
     unitsSlider = Cell.CreateSlider(L["Units Per Column"], pages.main, 2, Cell.isRetail and 20 or 25, 117, 1, function(value)
         selectedLayoutTable["main"]["unitsPerColumn"] = value
         if selectedLayout == Cell.vars.currentLayout then
             Cell.Fire("UpdateLayout", selectedLayout, "unitsPerColumn")
         end
-        -- preview
         UpdateLayoutPreview()
     end)
     unitsSlider:SetPoint("TOPLEFT", spacingYSlider, 0, -55)
 
-    --* pet -------------------------------------
     pages.pet = CreateFrame("Frame", nil, layoutsTab)
     pages.pet:SetAllPoints(layoutSetupPane)
     pages.pet:Hide()
@@ -2447,7 +2264,6 @@ local function CreateLayoutSetupPane()
     end, L["Show Raid Pets"], L["Show pets in a separate frame"], L["You can move it in Preview mode"])
     raidPetsCB:SetPoint("TOPLEFT", partyPetsCB, "BOTTOMLEFT", 0, -8)
 
-    --* npc -------------------------------------
     pages.npc = CreateFrame("Frame", nil, layoutsTab)
     pages.npc:SetAllPoints(layoutSetupPane)
     pages.npc:Hide()
@@ -2483,7 +2299,6 @@ local function CreateLayoutSetupPane()
     end, L["Separate NPC Frame"], L["Show friendly NPCs in a separate frame"], L["You can move it in Preview mode"])
     separateNpcCB:SetPoint("TOPLEFT", showNpcCB, "BOTTOMLEFT", 0, -8)
 
-    --* spotlight -------------------------------
     pages.spotlight = CreateFrame("Frame", nil, layoutsTab)
     pages.spotlight:SetAllPoints(layoutSetupPane)
     pages.spotlight:Hide()
@@ -2513,7 +2328,6 @@ local function CreateLayoutSetupPane()
     end)
     hidePlaceholderCB:SetPoint("TOPLEFT", spotlightCB, "BOTTOMLEFT", 0, -8)
 
-    -- spotlight orientation
     spotlightOrientationDropdown = Cell.CreateDropdown(pages.spotlight, 117)
     spotlightOrientationDropdown:SetPoint("TOPLEFT", widthSlider, "TOPRIGHT", 30, 0)
     spotlightOrientationDropdown:SetItems({
@@ -2563,14 +2377,11 @@ local function CreateLayoutSetupPane()
         end
     end)
 
-    -- button group
     Cell.CreateButtonGroup({main, pet, npc, spotlight}, function(tab)
         selectedPage = tab
 
-        -- load
         LoadPageDB(tab)
 
-        -- repoint
         sameSizeAsMainCB:ClearAllPoints()
         if tab == "main" then
         elseif tab == "pet" then
@@ -2598,7 +2409,6 @@ local function CreateLayoutSetupPane()
             orientationDropdown:Show()
         end
 
-        -- show & hide
         for name, page in pairs(pages) do
             if name == tab then
                 page:Show()
@@ -2616,9 +2426,6 @@ local function CreateLayoutSetupPane()
 end
 
 
--------------------------------------------------
--- bar orientation
--------------------------------------------------
 local barOrientationDropdown, rotateTexCB
 
 local function CreateBarOrientationPane()
@@ -2659,14 +2466,6 @@ local function CreateBarOrientationPane()
         },
     })
 
-    -- orientationSwitch = Cell.CreateSwitch(barOrientationPane, {163, 20}, L["Horizontal"], "horizontal", L["Vertical"], "vertical", function(which)
-    --     selectedLayoutTable["barOrientation"][1] = which
-    --     if selectedLayout == Cell.vars.currentLayout then
-    --         Cell.Fire("UpdateLayout", selectedLayout, "barOrientation")
-    --     end
-    --     UpdatePreviewButton("barOrientation")
-    -- end)
-    -- orientationSwitch:SetPoint("TOPLEFT", 5, -27)
 
     rotateTexCB = Cell.CreateCheckButton(barOrientationPane, L["Rotate Texture"], function(checked)
         selectedLayoutTable["barOrientation"][2] = checked
@@ -2678,9 +2477,6 @@ local function CreateBarOrientationPane()
     rotateTexCB:SetPoint("TOPLEFT", barOrientationDropdown, "BOTTOMLEFT", 0, -10)
 end
 
--------------------------------------------------
--- misc
--------------------------------------------------
 local function CreateMiscPane()
     local miscPane = Cell.CreateTitledPane(layoutsTab, L["Misc"], 205, 80)
     miscPane:SetPoint("TOPLEFT", 222, -445)
@@ -2695,21 +2491,14 @@ local function CreateMiscPane()
     Cell.frames.powerFilters:SetPoint("BOTTOMRIGHT", powerFilterBtn, "TOPRIGHT", 0, P.Scale(5))
 end
 
--------------------------------------------------
--- tips
--------------------------------------------------
 local tips = layoutsTab:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
 tips:SetPoint("BOTTOMLEFT", 5, 5)
 tips:SetJustifyH("LEFT")
 tips:SetText("|cffababab"..L["Tip: Every layout has its own position setting"])
 
--------------------------------------------------
--- functions
--------------------------------------------------
 local init
 
 LoadPageDB = function(page)
-    -- size
     widthSlider:SetValue(selectedLayoutTable[page]["size"][1])
     heightSlider:SetValue(selectedLayoutTable[page]["size"][2])
     powerSizeSlider:SetValue(selectedLayoutTable[page]["powerSize"])
@@ -2717,12 +2506,10 @@ LoadPageDB = function(page)
     spacingXSlider:SetValue(selectedLayoutTable[page]["spacingX"])
     spacingYSlider:SetValue(selectedLayoutTable[page]["spacingY"])
 
-    -- group arrangement
     orientationDropdown:SetSelectedValue(selectedLayoutTable[page]["orientation"])
     spotlightOrientationDropdown:SetSelectedValue(selectedLayoutTable[page]["orientation"])
     anchorDropdown:SetSelectedValue(selectedLayoutTable[page]["anchor"])
 
-    -- same as main
     if page ~= "main" then
         sameSizeAsMainCB:SetChecked(selectedLayoutTable[page]["sameSizeAsMain"])
         sameArrangementAsMainCB:SetChecked(selectedLayoutTable[page]["sameArrangementAsMain"])
@@ -2772,18 +2559,14 @@ LoadLayoutDB = function(layout, dontShowPreview)
 
     UpdateSliderStatus()
 
-    -- maxColumns
     rcSlider:SetValue(selectedLayoutTable["main"]["maxColumns"])
 
-    -- groupSpacing, unitsPerColumn
     unitsSlider:SetValue(selectedLayoutTable["main"]["unitsPerColumn"])
     groupSpacingSlider:SetValue(selectedLayoutTable["main"]["groupSpacing"])
 
-    -- bar orientation
     barOrientationDropdown:SetSelectedValue(selectedLayoutTable["barOrientation"][1])
     rotateTexCB:SetChecked(selectedLayoutTable["barOrientation"][2])
 
-    -- pages
     LoadPageDB(selectedPage)
     combineGroupsCB:SetChecked(selectedLayoutTable["main"]["combineGroups"])
     sortByRoleCB:SetChecked(selectedLayoutTable["main"]["sortByRole"])
@@ -2878,7 +2661,6 @@ local function UpdateLayoutAutoSwitch(layout, which)
     if which then return end
 
     if layoutsTab:IsVisible() then
-        -- NOTE: group type changed / spec changed
         LoadLayoutDB(Cell.vars.currentLayout)
         LoadLayoutAutoSwitchDB()
         F.HidePowerFilters()
@@ -2901,7 +2683,7 @@ local function UpdateLayoutAutoSwitch(layout, which)
             bg15Text:SetText(Cell.GetAccentColorString()..bg15Text.text.."*")
         elseif Cell.vars.inBattleground == 40 then
             bg40Text:SetText(Cell.GetAccentColorString()..bg40Text.text.."*")
-        elseif Cell.vars.inBattleground == 5 then -- arena
+        elseif Cell.vars.inBattleground == 5 then 
             arenaText:SetText(Cell.GetAccentColorString()..arenaText.text.."*")
         else
             bgText:SetText(Cell.GetAccentColorString()..bgText.text.."*")
@@ -2956,10 +2738,9 @@ end
 Cell.RegisterCallback("UpdateIndicators", "LayoutsTab_UpdateIndicators", UpdateIndicators)
 
 local function LayoutImported(name)
-    if Cell.vars.currentLayout == name then -- update overwrite
+    if Cell.vars.currentLayout == name then 
         F.UpdateLayout(Cell.vars.layoutGroupType, true)
-    elseif init then -- load new
-        -- update dropdown
+    elseif init then 
         layoutDropdown:AddItem({
             ["text"] = name,
             ["value"] = name,
@@ -2994,7 +2775,6 @@ local function ShowTab(tab)
             LoadLayoutDropdown()
             LoadAutoSwitchDropdowns()
 
-            -- mask
             F.ApplyCombatProtectionToFrame(layoutsTab)
             F.ApplyCombatProtectionToFrame(autoSwitchFrame)
             Cell.CreateMask(layoutsTab, nil, {1, -1, -1, 1})
@@ -3009,11 +2789,8 @@ local function ShowTab(tab)
             end)
         end
 
-        -- UpdateEnabledLayoutText()
 
-        -- if selectedLayout ~= Cell.vars.currentLayout then
             LoadLayoutDB(Cell.vars.currentLayout)
-        -- end
 
         LoadLayoutAutoSwitchDB()
 
@@ -3039,9 +2816,6 @@ layoutsTab:SetScript("OnHide", function()
     HidePreviews()
 end)
 
--------------------------------------------------
--- sharing functions
--------------------------------------------------
 function F.ShowLayout(name)
     F.Print(L["Layout imported: %s."]:format(name))
     F.ShowLayousTab()

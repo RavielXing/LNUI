@@ -1,4 +1,3 @@
--- Dominos.lua - The main driver for Dominos
 local AddonName, AddonTable = ...
 local Addon = LibStub('AceAddon-3.0'):NewAddon(AddonTable, AddonName, 'AceEvent-3.0', 'AceConsole-3.0')
 local L = LibStub('AceLocale-3.0'):GetLocale(AddonName)
@@ -9,13 +8,10 @@ local CONFIG_ADDON_NAME = AddonName .. '_Config'
 local DB_SCHEMA_VERSION = 2
 local BINDINGS_VERSION = 3
 
--- setup custom callbacks
 Addon.callbacks = LibStub('CallbackHandler-1.0'):New(Addon)
 
--- how many action buttons we support, and what button to map keybinding presses
 Addon.ACTION_BUTTON_COUNT = 14 * NUM_ACTIONBAR_BUTTONS
 
--- see https://warcraft.wiki.gg/wiki/WOW_PROJECT_ID
 local GAME_TYPE
 if WOW_PROJECT_ID == WOW_PROJECT_MAINLINE then
     GAME_TYPE = 'standard'
@@ -35,20 +31,18 @@ else
     GAME_TYPE = 'unknown'
 end
 
---------------------------------------------------------------------------------
--- Events
---------------------------------------------------------------------------------
 
-function Addon:OnInitialize()    
-    -- setup db
+function Addon:OnInitialize()
+    if C_InputInterfaceStyle and C_InputInterfaceStyle.GetCurrentStyle() == Enum.InputDeviceInterfaceType.Gamepad then
+        return
+    end
+
     self:CreateDatabase()
     self:UpgradeDatabase()
 
-    -- register keybound callbacks
     KeyBound.RegisterCallback(self, 'LIBKEYBOUND_ENABLED')
     KeyBound.RegisterCallback(self, 'LIBKEYBOUND_DISABLED')
 
-    -- debounce UPDATE_BINDINGS call
     self.UPDATE_BINDINGS = self:Debounce(self.UPDATE_BINDINGS, 0.1, self)
 end
 
@@ -64,7 +58,6 @@ function Addon:OnEnable()
     self:Load()
 end
 
--- configuration events
 function Addon:OnUpgradeDatabase(oldVersion, newVersion)
     if oldVersion and oldVersion < 2 then
         for _, profile in pairs(self.db.profiles) do
@@ -72,7 +65,6 @@ function Addon:OnUpgradeDatabase(oldVersion, newVersion)
 
             if mainBar then
                 for _, pages in pairs(mainBar.pages) do
-
                     if pages.dragonriding == nil then
                         pages.dragonriding = 10
                     end
@@ -86,7 +78,6 @@ function Addon:OnUpgradeAddon(oldVersion, newVersion)
     -- self:Printf(L.Updated, ADDON_VERSION, WOW_BUILD)  --lnui
 end
 
--- binding events
 function Addon:UPDATE_BINDINGS()
     self.Frame:ForEach('ForButtons', 'UpdateHotkeys')
 
@@ -109,7 +100,6 @@ function Addon:LIBKEYBOUND_DISABLED()
     self.Frame:ForEach('KEYBOUND_DISABLED')
 end
 
--- profile events
 function Addon:OnNewProfile(msg, db, name)
     -- self:Printf(L.ProfileCreated, name)  --lnui
 end
@@ -137,16 +127,10 @@ function Addon:OnProfileShutdown(msg, db, name)
     self:Unload()
 end
 
---------------------------------------------------------------------------------
--- Layout Lifecycle
---------------------------------------------------------------------------------
 
 local initializedModules = {}
 
--- Load is called when the addon is first enabled, and also whenever a profile
--- is loaded
 function Addon:Load()
-    -- migrate from showgrid to showEmptyButtons
     if self.db.profile.showgrid ~= nil then
         self.db.profile.showEmptyButtons = self.db.profile.showgrid
         self.db.profile.showgrid = nil
@@ -159,7 +143,6 @@ function Addon:Load()
             return
         end
 
-        -- try calling OnFirstLoad if we've not loaded this module first
         if not initializedModules[module] then
             local f = module.OnFirstLoad
             if type(f) == 'function' then
@@ -188,7 +171,6 @@ function Addon:Load()
     self.callbacks:Fire('LAYOUT_LOADED')
 end
 
--- unload is called when we're switching profiles
 function Addon:Unload()
     self.callbacks:Fire('LAYOUT_UNLOADING')
 
@@ -203,7 +185,6 @@ function Addon:Unload()
         end
     end
 
-    -- unload any module stuff
     for id, module in self:IterateModules() do
         local success, msg = pcall(module_unload, module, id)
         if not success then
@@ -219,11 +200,7 @@ function Addon:Reload()
     self:Load()
 end
 
---------------------------------------------------------------------------------
--- Database Setup
---------------------------------------------------------------------------------
 
--- db actions
 function Addon:CreateDatabase()
     local dbName = AddonName .. 'DB'
     local dbDefaults = self:GetDatabaseDefaults()
@@ -250,8 +227,6 @@ function Addon:GetDatabaseDefaults()
     return {
         profile = {
             possessBar = self:IsGameType("vanilla") and "pet" or 1,
-            -- if true, applies a default dominos skin to buttons
-            -- when masque is not enabled
             applyButtonTheme = true,
             sticky = true,
             linkedOpacity = false,
@@ -283,8 +258,6 @@ function Addon:GetDatabaseDefaults()
                 hide = false
             },
 
-            -- what modules are enabled
-            -- module[id] = enabled
             modules = { ['**'] = true }
         }
     }
@@ -304,16 +277,12 @@ function Addon:UpgradeDatabase()
     end
 end
 
--- migrate legacy bindings from LeftButton to HOTKEY
 function Addon:MigrateBindings()
     local bindingSet = GetCurrentBindingSet()
     local dbIndex = bindingSet == 2 and "char" or "global"
 
     if self.db[dbIndex].bindingsVersion == BINDINGS_VERSION then return end
 
-    --- @param command string the command to bind keys to
-    --- @param ... string all the keys to remap
-    --- @return boolean
     local function setBindings(command, ...)
         local saved = false
 
@@ -343,11 +312,7 @@ function Addon:MigrateBindings()
     self.db[dbIndex].bindingsVersion = BINDINGS_VERSION
 end
 
---------------------------------------------------------------------------------
--- Profiles
---------------------------------------------------------------------------------
 
--- profile actions
 function Addon:SaveProfile(name)
     local toCopy = self.db:GetCurrentProfile()
     if name and name ~= toCopy then
@@ -415,9 +380,6 @@ function Addon:MatchProfile(name)
     return match
 end
 
---------------------------------------------------------------------------------
--- Configuration UI
---------------------------------------------------------------------------------
 
 function Addon:ShowOptionsFrame()
     if not self:IsConfigAddonEnabled() then
@@ -456,11 +418,7 @@ function Addon:LoadConfigAddon()
     return true
 end
 
---------------------------------------------------------------------------------
--- Configuration API
---------------------------------------------------------------------------------
 
--- frame settings
 
 function Addon:SetFrameSets(id, sets)
     id = tonumber(id) or id
@@ -474,7 +432,6 @@ function Addon:GetFrameSets(id)
     return self.db.profile.frames[tonumber(id) or id]
 end
 
--- binding mode
 function Addon:SetBindingMode(enable)
     if enable and (not self:IsBindingModeEnabled()) then
         self:SetLock(true)
@@ -492,11 +449,7 @@ function Addon:ToggleBindingMode()
     self:SetBindingMode(not self:IsBindingModeEnabled())
 end
 
---------------------------------------------------------------------------------
--- frame commands
---------------------------------------------------------------------------------
 
--- sizing
 function Addon:SetNumBars(count)
     count = Clamp(count, 1, self.ACTION_BUTTON_COUNT)
 
@@ -514,7 +467,6 @@ function Addon:NumBars()
     return self.db.profile.ab.count
 end
 
--- scale
 function Addon:ScaleFrames(...)
     local numArgs = select('#', ...)
     local scale = tonumber(select(numArgs, ...))
@@ -526,7 +478,6 @@ function Addon:ScaleFrames(...)
     end
 end
 
--- columns
 function Addon:SetColumnsForFrames(...)
     local numArgs = select('#', ...)
     local cols = tonumber(select(numArgs, ...))
@@ -538,7 +489,6 @@ function Addon:SetColumnsForFrames(...)
     end
 end
 
--- spacing
 function Addon:SetSpacingForFrame(...)
     local numArgs = select('#', ...)
     local spacing = tonumber(select(numArgs, ...))
@@ -550,7 +500,6 @@ function Addon:SetSpacingForFrame(...)
     end
 end
 
--- padding
 function Addon:SetPaddingForFrames(...)
     local numArgs = select('#', ...)
     local pW, pH = select(numArgs - 1, ...)
@@ -611,11 +560,7 @@ function Addon:SetClickThroughForFrames(...)
     end
 end
 
---------------------------------------------------------------------------------
--- button features
---------------------------------------------------------------------------------
 
--- binding text
 function Addon:SetShowBindingText(enable)
     enable = enable and true
 
@@ -627,7 +572,6 @@ function Addon:ShowingBindingText()
     return self.db.profile.showBindingText
 end
 
--- show counts toggle
 function Addon:SetShowCounts(enable)
     enable = enable and true
 
@@ -639,7 +583,6 @@ function Addon:ShowingCounts()
     return self.db.profile.showCounts
 end
 
--- equipped item borders
 function Addon:SetShowEquippedItemBorders(enable)
     enable = enable and true
 
@@ -651,7 +594,6 @@ function Addon:ShowingEquippedItemBorders()
     return self.db.profile.showEquippedItemBorders
 end
 
--- empty button display
 function Addon:SetShowEmptyButtons(enable)
     enable = enable and true
 
@@ -663,7 +605,6 @@ function Addon:ShowingEmptyButtons()
     return self.db.profile.showEmptyButtons and true
 end
 
--- macro text
 function Addon:SetShowMacroText(enable)
     enable = enable and true
 
@@ -675,7 +616,6 @@ function Addon:ShowingMacroText()
     return self.db.profile.showMacroText
 end
 
--- spell animations
 function Addon:SetShowSpellAnimations(enable)
     enable = enable and true
 
@@ -687,7 +627,6 @@ function Addon:ShowingSpellAnimations()
     return self.db.profile.showSpellAnimations
 end
 
--- spell overlay glows
 function Addon:SetShowSpellGlows(enable)
     enable = enable and true
 
@@ -699,7 +638,6 @@ function Addon:ShowingSpellGlows()
     return self.db.profile.showSpellGlows
 end
 
--- tooltips
 function Addon:SetShowTooltips(enable)
     self.db.profile.showTooltips = enable and true
     self:GetModule('Tooltips'):SetShowTooltips(enable)
@@ -718,7 +656,6 @@ function Addon:ShowingTooltipsInCombat()
     return self.db.profile.showTooltipsCombat
 end
 
--- right click selfcast
 function Addon:SetRightClickUnit(unit)
     self.db.profile.ab.rightClickUnit = unit
     self.Frame:ForEach('SetRightClickUnit', unit)
@@ -728,7 +665,6 @@ function Addon:GetRightClickUnit()
     return self.db.profile.ab.rightClickUnit
 end
 
--- button theming toggle
 function Addon:SetThemeButtons(enable)
     self.db.profile.applyButtonTheme = enable and true
     self:GetModule('ButtonThemer'):Reskin()
@@ -738,11 +674,7 @@ function Addon:ThemingButtons()
     return self.db.profile.applyButtonTheme
 end
 
---------------------------------------------------------------------------------
--- override/vehicle ui
---------------------------------------------------------------------------------
 
--- override action bar selection
 function Addon:SetOverrideBar(id)
     local prevBar = self:GetOverrideBar()
 
@@ -768,11 +700,7 @@ function Addon:UsingOverrideUI()
     return self.db.profile.useOverrideUI and not self:IsGameType('vanilla')
 end
 
---------------------------------------------------------------------------------
--- configuration mode settings
---------------------------------------------------------------------------------
 
--- configuration mode toggle
 Addon.locked = true
 
 function Addon:SetLock(locked)
@@ -798,7 +726,6 @@ function Addon:ToggleLockedFrames()
     self:SetLock(not self:Locked())
 end
 
--- sticky bars
 function Addon:SetSticky(enable)
     self.db.profile.sticky = enable and true
 
@@ -812,7 +739,6 @@ function Addon:Sticky()
     return self.db.profile.sticky
 end
 
--- minimap button
 function Addon:SetShowMinimap(enable)
     self.db.profile.minimap.hide = not enable
     self:GetModule('Launcher'):Update()
@@ -822,7 +748,6 @@ function Addon:ShowingMinimap()
     return not self.db.profile.minimap.hide
 end
 
--- linked opacity
 function Addon:SetLinkedOpacity(enable)
     self.db.profile.linkedOpacity = enable and true
 
@@ -834,7 +759,6 @@ function Addon:IsLinkedOpacityEnabled()
     return self.db.profile.linkedOpacity
 end
 
--- alignment grid
 function Addon:SetAlignmentGridEnabled(enable)
     self.db.profile.alignmentGrid.enabled = enable
     self.callbacks:Fire('ALIGNMENT_GRID_ENABLED', self:GetAlignmentGridEnabled())
@@ -844,7 +768,6 @@ function Addon:GetAlignmentGridEnabled()
     return self.db.profile.alignmentGrid.enabled and true
 end
 
--- alignment grid - size
 function Addon:SetAlignmentGridSize(size)
     self.db.profile.alignmentGrid.size = tonumber(size)
     self.callbacks:Fire('ALIGNMENT_GRID_SIZE_CHANGED', self:GetAlignmentGridSize())
@@ -854,24 +777,16 @@ function Addon:GetAlignmentGridSize()
     return self.db.profile.alignmentGrid.size
 end
 
--- alignment grid - scale
 function Addon:GetAlignmentGridScale()
-    -- due to changes in Dominos_Config\overlay\ui.lua to
-    -- function "DrawGrid", grid now displays with perfectly square subdivisions.
     local gridScale = GetScreenHeight() / (Addon:GetAlignmentGridSize() * 2)
     return gridScale, gridScale
 end
 
---------------------------------------------------------------------------------
--- Utility Methods
---------------------------------------------------------------------------------
 
--- display the current addon build being used
 function Addon:PrintVersion()
     self:Printf('%s-%s', ADDON_VERSION, GAME_TYPE)
 end
 
--- check if we're running the addon on one of a given set of wow versions
 function Addon:IsGameType(...)
     local build = GAME_TYPE
 
@@ -896,5 +811,4 @@ function Addon.OnLaunch(_, button)
     end
 end
 
--- expose Dominos as a global
 _G[AddonName] = Addon

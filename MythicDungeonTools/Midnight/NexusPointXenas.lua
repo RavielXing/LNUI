@@ -11,7 +11,7 @@ MDT.mapInfo[dungeonIndex] = {
 };
 MDT:RegisterDungeonLocation(dungeonIndex, {
   zoneIds = { 2405, 2556 },
-  subzoneAreaIDs = { 15954 }, -- Nexus-Point Xenas
+  subzoneAreaIDs = { 15954 },
 })
 
 MDT.dungeonMaps[dungeonIndex] = {
@@ -1347,11 +1347,6 @@ MDT.dungeonEnemies[dungeonIndex] = {
       },
     },
     ["clones"] = {
-      -- [1] = {
-      --   ["x"] = 282.11639963109,
-      --   ["y"] = -74.116646593649,
-      --   ["sublevel"] = 1,
-      -- },
     },
   },
   [21] = {
@@ -1368,11 +1363,6 @@ MDT.dungeonEnemies[dungeonIndex] = {
       },
     },
     ["clones"] = {
-      -- [1] = {
-      --   ["x"] = 324.14694630317,
-      --   ["y"] = -91.56997938897,
-      --   ["sublevel"] = 1,
-      -- },
     },
   },
   [22] = {
@@ -1397,11 +1387,6 @@ MDT.dungeonEnemies[dungeonIndex] = {
       },
     },
     ["clones"] = {
-      -- [1] = {
-      --   ["x"] = 323.04205576769,
-      --   ["y"] = -74.759504493297,
-      --   ["sublevel"] = 1,
-      -- },
     },
   },
   [23] = {
@@ -1421,11 +1406,6 @@ MDT.dungeonEnemies[dungeonIndex] = {
       },
     },
     ["clones"] = {
-      -- [1] = {
-      --   ["x"] = 342.88502644753,
-      --   ["y"] = -74.707057191973,
-      --   ["sublevel"] = 1,
-      -- },
     },
   },
   [24] = {
@@ -1477,11 +1457,6 @@ MDT.dungeonEnemies[dungeonIndex] = {
     ["creatureType"] = "Aberration",
     ["level"] = 90,
     ["clones"] = {
-      -- [1] = {
-      --   ["x"] = 294.0934817393,
-      --   ["y"] = -74.812209301489,
-      --   ["sublevel"] = 1,
-      -- },
     },
   },
   [26] = {
@@ -1494,11 +1469,6 @@ MDT.dungeonEnemies[dungeonIndex] = {
     ["creatureType"] = "Aberration",
     ["level"] = 90,
     ["clones"] = {
-      -- [1] = {
-      --   ["x"] = 307.80890715829,
-      --   ["y"] = -74.864384163372,
-      --   ["sublevel"] = 1,
-      -- },
     },
   },
   [27] = {
@@ -1514,11 +1484,6 @@ MDT.dungeonEnemies[dungeonIndex] = {
       [1257126] = {},
     },
     ["clones"] = {
-      -- [1] = {
-      --   ["x"] = 282.09104891881,
-      --   ["y"] = -88.061339025583,
-      --   ["sublevel"] = 1,
-      -- },
     },
   },
   [28] = {
@@ -1531,11 +1496,6 @@ MDT.dungeonEnemies[dungeonIndex] = {
     ["creatureType"] = "Not specified",
     ["level"] = 90,
     ["clones"] = {
-      -- [1] = {
-      --   ["x"] = 308.9537079689,
-      --   ["y"] = -90.15107733232,
-      --   ["sublevel"] = 1,
-      -- },
     },
   },
   [29] = {
@@ -1588,11 +1548,6 @@ MDT.dungeonEnemies[dungeonIndex] = {
       },
     },
     ["clones"] = {
-      -- [1] = {
-      --   ["x"] = 339.4225445404,
-      --   ["y"] = -90.674822970825,
-      --   ["sublevel"] = 1,
-      -- },
     },
   },
   [31] = {
@@ -1613,11 +1568,6 @@ MDT.dungeonEnemies[dungeonIndex] = {
       },
     },
     ["clones"] = {
-      -- [1] = {
-      --   ["x"] = 351.907576893,
-      --   ["y"] = -89.758365986504,
-      --   ["sublevel"] = 1,
-      -- },
     },
   },
   [32] = {
@@ -1664,11 +1614,6 @@ MDT.dungeonEnemies[dungeonIndex] = {
       },
     },
     ["clones"] = {
-      -- [1] = {
-      --   ["x"] = 293.93148432953,
-      --   ["y"] = -87.663600060854,
-      --   ["sublevel"] = 1,
-      -- },
     },
   },
   [34] = {

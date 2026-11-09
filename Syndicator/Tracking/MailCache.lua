@@ -1,4 +1,3 @@
----@class addonTableSyndicator
 local addonTable = select(2, ...)
 
 SyndicatorMailCacheMixin = {}
@@ -14,9 +13,6 @@ local PENDING_NEW_MAIL_OUTGOING_EVENTS = {
   "MAIL_FAILED",
 }
 
--- Convert an attachment to a battle pet link as by default only the cage item
--- is supplied on the attachment link, missing all the battle pet stats (retail
--- only)
 local function ExtractBattlePetLink(mailIndex, attachmentIndex, itemLink, quality)
   local tooltipInfo
   if C_TooltipInfo then
@@ -46,7 +42,6 @@ local function DoAttachment(attachments, mailIndex, attachmentIndex, expirationT
   })
 end
 
--- Assumed to run after PLAYER_LOGIN
 function SyndicatorMailCacheMixin:OnLoad()
   FrameUtil.RegisterFrameForEvents(self, {
     "MAIL_INBOX_UPDATE",
@@ -54,7 +49,6 @@ function SyndicatorMailCacheMixin:OnLoad()
 
   self.currentCharacter = addonTable.Utilities.GetCharacterFullName()
 
-  -- Track outgoing mail to alts
   hooksecurefunc("SendMail", function(recipient, subject, body)
     if RegionalUniqueNamesEnabled and RegionalUniqueNamesEnabled() then
       recipient = recipient:gsub("%-.*", "") .. "-" .. addonTable.Utilities.GetRegionalRulesetName()
@@ -98,7 +92,7 @@ function SyndicatorMailCacheMixin:OnLoad()
   hooksecurefunc("ReturnInboxItem", function(mailIndex)
     local _, _, recipient, _, _, _, daysLeft = GetInboxHeaderInfo(mailIndex)
 
-    if type(recipient) ~= "string" then -- Hooked function called mistakenly
+    if type(recipient) ~= "string" then
       return
     end
 
@@ -152,12 +146,9 @@ end
 function SyndicatorMailCacheMixin:OnEvent(eventName, ...)
   if eventName == "MAIL_INBOX_UPDATE" then
     self:SetScript("OnUpdate", self.ScanMail)
-  -- Sending to an another character failed
   elseif eventName == "MAIL_FAILED" then
     FrameUtil.UnregisterFrameForEvents(self, PENDING_OUTGOING_EVENTS)
     self.pendingOutgoingMail = nil
-  -- Sending to an another character was successful.
-  -- MAIL_SUCCESS is for returned mail, MAIL_SEND_SUCCESS is for new mails.
   elseif eventName == "MAIL_SEND_SUCCESS" or eventName == "MAIL_SUCCESS" then
     local characterData = SYNDICATOR_DATA.Characters[self.pendingOutgoingMail.recipient]
     characterData.mail = characterData.mail or {}
@@ -171,7 +162,6 @@ function SyndicatorMailCacheMixin:OnEvent(eventName, ...)
   end
 end
 
--- General mailbox scan
 function SyndicatorMailCacheMixin:ScanMail()
   self:SetScript("OnUpdate", nil)
 

@@ -1,16 +1,10 @@
----@class AbstractFramework
 local AF = select(2, ...)
 
 local select, type, tonumber = select, type, tonumber
 local next, pairs, ipairs = next, pairs, ipairs
 local tinsert, tremove, tsort, tconcat = table.insert, table.remove, table.sort, table.concat
 
----------------------------------------------------------------------
--- table
----------------------------------------------------------------------
 
----@param t table
----@return number
 function AF.Getn(t)
     local count = 0
     for k, v in next, t do
@@ -36,9 +30,6 @@ function AF.GetKeys(t)
     return keys
 end
 
----@param t table
----@return number? maxKey
----@return any? maxValue value of maxKey
 function AF.GetMaxKeyValue(t)
     local maxKey = nil
     for k in next, t do
@@ -53,8 +44,6 @@ function AF.GetMaxKeyValue(t)
     end
 end
 
----@param ... table
----@return table newTbl
 function AF.Copy(...)
     local newTbl = {}
     for i = 1, select("#", ...) do
@@ -91,10 +80,6 @@ function AF.LastIndexOf(t, v)
     return nil
 end
 
--- returns the last value and its index for sequence-style tables (1-based, contiguous, no nil gaps)
----@param t table sequence-style table (array part only)
----@return any? value the last value
----@return number? key the index of the last value
 function AF.GetLast(t)
     local lastIndex = #t
     if lastIndex == 0 then
@@ -104,7 +89,6 @@ function AF.GetLast(t)
     return t[lastIndex], lastIndex
 end
 
--- insert into the first empty slot
 function AF.Insert(t, v)
     local i, done = 1
     repeat
@@ -116,9 +100,6 @@ function AF.Insert(t, v)
     until done
 end
 
--- remove all occurrences of a value from a table
----@param t table
----@param v any the value to remove
 function AF.Remove(t, v)
     for i = #t, 1, -1 do
         if t[i] == v then
@@ -127,9 +108,6 @@ function AF.Remove(t, v)
     end
 end
 
--- merge into the first table
----@param t table
----@param ... table
 function AF.Merge(t, ...)
     for i = 1, select("#", ...) do
         local _t = select(i, ...)
@@ -143,9 +121,6 @@ function AF.Merge(t, ...)
     end
 end
 
--- merge into the first table without copying sub-tables
----@param t table
----@param ... table
 function AF.MergeRaw(t, ...)
     for i = 1, select("#", ...) do
         local _t = select(i, ...)
@@ -155,9 +130,6 @@ function AF.MergeRaw(t, ...)
     end
 end
 
--- merge into the first table, but only if the key already exists
----@param t table
----@param ... table
 function AF.MergeExistingKeys(t, ...)
     for i = 1, select("#", ...) do
         local _t = select(i, ...)
@@ -173,9 +145,6 @@ function AF.MergeExistingKeys(t, ...)
     end
 end
 
--- merge into the first table, but only if the key does not already exist
----@param t table
----@param ... table
 function AF.MergeMissingKeys(t, ...)
     for i = 1, select("#", ...) do
         local _t = select(i, ...)
@@ -191,9 +160,6 @@ function AF.MergeMissingKeys(t, ...)
     end
 end
 
--- for plain tables only
----@param t table
----@param ... table
 function AF.InsertAll(t, ...)
     for i = 1, select("#", ...) do
         local _t = select(i, ...)
@@ -203,9 +169,6 @@ function AF.InsertAll(t, ...)
     end
 end
 
--- for plain tables only
----@param t table
----@param ... any simple values or tables
 function AF.InsertIfNotExists(t, ...)
     local exists = AF.TransposeTable(t, true)
 
@@ -278,10 +241,6 @@ function AF.MoveElementToIndex(t, fromIndex, toIndex)
     tinsert(t, toIndex, element)
 end
 
--- transposes a table, swapping its keys and values
----@param t table the table to transpose
----@param value? any the value to assign to the transposed keys
----@return table
 function AF.TransposeTable(t, value)
     local temp = {}
     for k, v in next, t do
@@ -290,8 +249,6 @@ function AF.TransposeTable(t, value)
     return temp
 end
 
----@param t table
----@return table temp a new table with the keys and values swapped
 function AF.SwapKeyValue(t)
     local temp = {}
     for k, v in next, t do
@@ -300,9 +257,6 @@ function AF.SwapKeyValue(t)
     return temp
 end
 
--- converts a table using a processor function
----@param t table the table to convert
----@param processor fun(key: any, value: any): (any, any) the processor function that takes a key and value and returns a new key and value
 function AF.ConvertTable(t, processor)
     local temp = {}
     local newKey, newValue
@@ -315,9 +269,6 @@ function AF.ConvertTable(t, processor)
     return temp
 end
 
----@param t table
----@param key any the key to look for in the sub-tables
----@return table temp a new table containing the values of the specified key from each sub-table
 function AF.ExtractSubTableValues(t, key)
     local temp = {}
     for k, v in next, t do
@@ -328,10 +279,6 @@ function AF.ExtractSubTableValues(t, key)
     return temp
 end
 
--- transposes the given spell table.
----@param t table
----@param convertIdToName boolean?
----@return table
 function AF.TransposeSpellTable(t, convertIdToName)
     if not convertIdToName then
         return AF.TransposeTable(t)
@@ -347,14 +294,11 @@ function AF.TransposeSpellTable(t, convertIdToName)
     return temp
 end
 
----------------------------------------------------------------------
--- table sort
----------------------------------------------------------------------
 local function CompareField(a, b, key, order)
     if a[key] ~= b[key] then
         if order == "ascending" then
             return a[key] < b[key]
-        else  -- "descending"
+        else  
             return a[key] > b[key]
         end
     end
@@ -373,9 +317,6 @@ local function SortComparator(criteria)
     end
 end
 
--- order: "ascending" or "descending"
----@param t table
----@param ...: key1, order1, key2, order2, ...
 function AF.Sort(t, ...)
     local criteria = {}
     for i = 1, select("#", ...), 2 do
@@ -388,9 +329,6 @@ function AF.Sort(t, ...)
     tsort(t, SortComparator(criteria))
 end
 
----------------------------------------------------------------------
--- unpacker
----------------------------------------------------------------------
 
 function AF.Unpack2(t)
     return t[1], t[2]

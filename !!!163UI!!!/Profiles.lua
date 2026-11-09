@@ -15,7 +15,6 @@ local function copyTable(src, dest)
         wipe(dest);
 		for k,v in pairs(src) do
 			if type(v) == "table" then
-				-- try to index the key first so that the metatable creates the defaults, if set, and use that table
 				v = copyTable(v, dest[k])
 			end
 			dest[k] = v
@@ -56,17 +55,9 @@ function P:Initialize()
     P.Initialize = nil
 
     -- lnui: 修复空转 bug — 初始化完成后立即下发共享配置
-    -- 原 bug: ApplySharedToCurrent 在 ADDON_LOADED 里调用,但此时 self.db 还是 nil
-    --         (P:Initialize 要等 VARIABLES_LOADED),导致 EnsureSharedProfile 直接 return nil
-    -- 修法: 把 ApplySharedToCurrent 放到 P:Initialize 末尾,确保 self.db 已就绪
-    -- 同时用 sharedSyncReady 抑制启动期反向写:ApplySharedToCurrent 会调 Enable/DisableAddOn,
-    -- 这些动作会触发 saveState hook,如果不抑制就会把启动状态反向写进 sharedProfile
-    -- 注意: 这里只设置 false,不设 true — 启动完全结束后(PLAYER_LOGIN)才解除抑制,
-    --       否则后续 processDefaultEnable 等启动逻辑里的 Enable/Disable 也会被误写
     if U1DB and U1DB.shareAddonEnable then
-        U1.sharedSyncReady = false  -- 启动期抑制标志:false=不双写到 sharedProfile
+        U1.sharedSyncReady = false
         self:ApplySharedToCurrent()
-        -- 不在此处设 true,等 PLAYER_LOGIN 事件里统一解除
     end
 end
 
@@ -114,20 +105,15 @@ function P:CreateProfile(name, ptype)
     prof.name = name
     prof.ptype = ptype
     prof.config = {
-        -- defaults ?
-        --u1db = true,
     }
 
     table.insert(self.db[ptype], prof)
 
-    --print('P:CreateProfile returns', prof, #self.db[ptype])
     return prof, #self.db[ptype]
 end
 
 function P:NewProfile()
     return {
-        --U1DBG = {},
-        --time = time(),
     }
 end
 
@@ -177,7 +163,7 @@ function P:LoadProfile(prof, opts, revert)
     if prof.name == backupName then
         backupName = backupName .. "-2"
     end
-    self:BackupSession(backupName) --如果加载的是"加载之前"的咋办？
+    self:BackupSession(backupName)
 
     if(opts.u1dbconfigs and prof.u1dbconfigs) then
         U1DB.configs = copyTable(prof.u1dbconfigs, U1DB.configs)
@@ -188,22 +174,20 @@ function P:LoadProfile(prof, opts, revert)
 
     if(opts.u1dbaddons and prof.u1dbaddons) then
         if revert then
-            --100个插件, 关掉其中30, 开70, 选中100个插件的方案, 已经关掉的30个打开, 开启的70个关闭
             local revertProf = {}
             for addon, state in pairs(prof.u1dbaddons) do
                 if state == 1 then
                     if U1DB.addons[addon] == 0 then
-                        revertProf[addon] = 1 --方案里开启的, 当前未开启, 开启
+                        revertProf[addon] = 1
                     else
                         if addon ~= "!!!163ui!!!" and addon ~= "wowlua" and addon ~= "!warbaby" then
-                            revertProf[addon] = 0 --方案里开启的, 当前未开启, 开启
+                            revertProf[addon] = 0
                         end
                     end
                 else
                     revertProf[addon] = 0
                 end
             end
-            --方案里没有的插件不变
             U1DB.addons = copyTable(revertProf, U1DB.addons)
             self:EnableOrDisableAddOn(U1DB.addons)
         else
@@ -226,13 +210,6 @@ function P:EnableOrDisableAddOn(addons)
     end
 end
 
---[[------------------------------------------------------------
-全账号共享插件启停 - 特殊 Profile
-sharedProfile 是 manual[1],永远排在第一位,作为"全局通用配置"基线
-- 开关打开:EnsureSharedProfile 从当前角色状态填充;ApplySharedToCurrent 应用到当前角色
-- 写操作(U1Enable/U1Disable/U1ToggleAddon/saveState):双写到 sharedProfile.u1dbaddons
-- 开关关闭:保留 sharedProfile(留作下次开启的基线)
----------------------------------------------------------------]]
 function P:GetSharedProfileName()
     return L["Shared Profile"] or "Shared Profile"
 end
@@ -242,13 +219,11 @@ function P:IsSharedProfile(prof)
     return prof.name == self:GetSharedProfileName()
 end
 
--- 保证 manual[1] 是 sharedProfile,不存在就创建并填充当前角色状态
 function P:EnsureSharedProfile()
     if not self.db then return nil end
     checkNCreate(self.db, 'manual')
     local name = self:GetSharedProfileName()
 
-    -- 查找已存在
     for i = 1, #self.db.manual do
         if self.db.manual[i] and self.db.manual[i].name == name then
             if i ~= 1 then
@@ -257,7 +232,6 @@ function P:EnsureSharedProfile()
             end
             local prof1 = self.db.manual[1]
             -- lnui: 方案B升级 —— 旧方案只共享插件启停(u1dbconfigs=false)，
-            -- 升级为同时共享插件设置，并以当前角色 configs 为基线填充快照(只做一次)
             if not (prof1.config and prof1.config.u1dbconfigs) then
                 prof1.config = prof1.config or {}
                 prof1.config.u1dbconfigs = true
@@ -271,7 +245,6 @@ function P:EnsureSharedProfile()
         end
     end
 
-    -- 不存在,创建(用当前角色状态填充)
     local prof = self:NewProfile()
     prof.name = name
     prof.ptype = 'manual'
@@ -287,9 +260,6 @@ function P:EnsureSharedProfile()
     return prof
 end
 
--- 只读获取 sharedProfile:不存在返回 nil(不创建)
--- 用于"读取/检查"场景(例如单次复制按钮判断共享配置是否存在)
--- 不要在需要"创建"语义的场景用 — 那种请用 EnsureSharedProfile
 function P:GetSharedProfile()
     if not self.db or not self.db.manual then return nil end
     local name = self:GetSharedProfileName()
@@ -301,7 +271,6 @@ function P:GetSharedProfile()
     return nil
 end
 
--- 把 sharedProfile 应用到当前角色(无 reload,运行时切换)
 function P:ApplySharedToCurrent()
     if not (U1DB and U1DB.shareAddonEnable) then return end
     if not U1DB or not U1DB.addons then return end
@@ -312,17 +281,10 @@ function P:ApplySharedToCurrent()
     local applied = 0
     for k, v in pairs(prof.u1dbaddons) do
         if type(k) == "string" and (v == 0 or v == 1) then
-            U1DB.addons[k] = v  -- 同步到角色级,让 163UI UI 显示一致
+            U1DB.addons[k] = v
             -- lnui: 修复"开启共享后 LATER 插件位置无法保存/恢复"——
-            --       LATER/LOGIN 插件由 163UI 加载器管理(登录初期 U1ConfigsLoaded 已在暴雪侧禁用,
-            --       进入世界后由 U1LoadAddOn 加载并注册/恢复框体位置)。
-            --       若在这里重新 EnableAddOn,暴雪会在初始加载流程中直接加载它们,
-            --       导致 U1LoadAddOnBackend 发现已加载而跳过 simEventsAndLoadCfgs,
-            --       U1FramePosReg/U1FramePosRestore 不执行,位置钩子未注册 → 拖动不保存、重载回初始位置。
-            --       因此这类插件只同步 U1DB.addons 内部状态,不翻转暴雪 AddOns.txt 的启用状态。
             local info = U1GetAddonInfo and U1GetAddonInfo(k)
             if info and info.load and info.load ~= "NORMAL" then
-                -- 由加载器按 U1DB.addons 决定是否加载,跳过暴雪侧翻转
             else
                 local curEnabled = C_AddOns.GetAddOnEnableState(k, U1PlayerGuid) >= 2
                 local wantEnabled = v == 1
@@ -358,11 +320,9 @@ function P:ApplySharedToCurrent()
     end
 end
 
--- 单条状态变更同步到 sharedProfile(供 U1Enable/DisableAddOn, saveState, U1ToggleAddon 调用)
 function P:SyncToSharedProfile(name, value)
     if not (U1DB and U1DB.shareAddonEnable) then return end
     -- lnui: 启动期抑制标志 — ApplySharedToCurrent 下发期间不反向写,避免登录时
-    --       把当前角色状态覆盖回 sharedProfile(肥鱼 AI 指出的第二个 bug)
     if U1.sharedSyncReady == false then return end
     if not name or type(name) ~= "string" then return end
     local prof = self:EnsureSharedProfile()
@@ -370,21 +330,16 @@ function P:SyncToSharedProfile(name, value)
         prof.u1dbaddons = prof.u1dbaddons or {}
         local key = name:lower()
         local newVal = (value == 1 or value == true) and 1 or 0
-        -- 只在实际值变化时更新 savedate(避免每次开关都刷新时间)
         if prof.u1dbaddons[key] ~= newVal then
             prof.u1dbaddons[key] = newVal
             -- lnui: 修复 savedate 不更新 — 方案列表永远显示创建时间,玩家以为改不了
             prof.savedate = time()
-            -- 保持 manual 列表按时间倒序
             table.sort(self.db.manual, sortByDate)
         end
     end
 end
 
 -- lnui: 方案B —— 单条设置变更同步到 sharedProfile(供 U1SaveDBValue 调用)
--- 规则与 SyncToSharedProfile 一致:共享开启才写,启动期(sharedSyncReady=false)不写,
--- 值变化才更新 savedate;value==nil(等于默认值被清理)时同步删除共享方案中的键
--- 注意:直接存原值(含 "_NIL" 编码),不要二次 U1EncodeNIL,否则显式 _NIL 会被误删
 function P:SyncConfigToSharedProfile(cfg, value)
     if not (U1DB and U1DB.shareAddonEnable) then return end
     if U1.sharedSyncReady == false then return end
@@ -404,7 +359,6 @@ function P:SyncConfigToSharedProfile(cfg, value)
     end
 end
 
--- 阻止用户通过 UI 删除 sharedProfile
 local _origRemoveProfile = P.RemoveProfile
 function P:RemoveProfile(index, ptype)
     if ptype == 'manual' and self.db.manual[index] and self:IsSharedProfile(self.db.manual[index]) then
@@ -414,25 +368,16 @@ function P:RemoveProfile(index, ptype)
     return _origRemoveProfile(self, index, ptype)
 end
 
---[[------------------------------------------------------------
-全账号共享 - 开关切换时的 backup/restore
-核心问题: 启动 ApplySharedToCurrent 会覆盖 U1DB.addons,关闭开关后
-        角色无法回到"开启前"状态。解决方案:开启前先 snapshot,
-        关闭时 restore。
-存储: U1DBG.preSharedBackup[charKey] 账号级 map(U1DBG 是账号级,不会跟角色混淆)
----------------------------------------------------------------]]
 
 local function _u1GetCharKey()
     return (UnitName'player' or '?') .. '-' .. (GetRealmName() or '?')
 end
 
--- 开启开关时调用:备份当前 U1DB.addons(仅首次开启时备份,后续启动不再备份)
 function P:BackupPreSharedAddons()
     if not U1DB or not U1DB.addons then return end
     U1DBG = U1DBG or {}
     U1DBG.preSharedBackup = U1DBG.preSharedBackup or {}
     local key = _u1GetCharKey()
-    -- 只有在没备份过的情况下才备份(后续启动不能覆盖原始备份)
     if not U1DBG.preSharedBackup[key] then
         U1DBG.preSharedBackup[key] = copyTable(U1DB.addons, U1DBG.preSharedBackup[key])
         -- lnui: 方案B —— 同时备份插件设置,关闭共享时能完整回到开启前状态
@@ -442,23 +387,19 @@ function P:BackupPreSharedAddons()
     end
 end
 
--- 关闭开关时调用:从 backup 恢复 U1DB.addons,并清掉 backup
 function P:RestorePreSharedAddons()
     if not U1DB then return end
     U1DBG = U1DBG or {}
     U1DBG.preSharedBackup = U1DBG.preSharedBackup or {}
     local key = _u1GetCharKey()
     if U1DBG.preSharedBackup[key] then
-        -- 恢复 U1DB.addons = backup
         U1DB.addons = copyTable(U1DBG.preSharedBackup[key], U1DB.addons)
         -- lnui: 方案B —— 同时恢复插件设置(与 addons 一致,回到开启前状态)
         if U1DBG.preSharedBackup[key].configs then
             U1DB.configs = U1DB.configs or {}
             U1DB.configs = copyTable(U1DBG.preSharedBackup[key].configs, U1DB.configs)
         end
-        -- 根据恢复后的状态调暴雪 API(无 reload,已加载的不动)
         self:EnableOrDisableAddOn(U1DB.addons)
-        -- 提示恢复了几条
         local n = 0
         for k in pairs(U1DBG.preSharedBackup[key]) do if k ~= "configs" then n = n + 1 end end
         U1DBG.preSharedBackup[key] = nil
@@ -475,7 +416,6 @@ local _has_backed_up = false
 local _player, _realm = (UnitName'player'), GetRealmName()
 
 function P:BackupSession(key)
-    --print(key, _has_backed_up)
     if(not _has_backed_up) then
         _has_backed_up = true
     else
@@ -483,7 +423,6 @@ function P:BackupSession(key)
     end
 
     local prof
-    -- go through profiles to find the one for current user
     for index, profile in self:IterateProfiles(backup_type) do
         if(profile.name == key and profile.user == _player and profile.realm == _realm) then
             prof = profile
@@ -491,7 +430,6 @@ function P:BackupSession(key)
         end
     end
 
-    -- if not found , start a new one
     if(not prof) then
         prof = self:CreateProfile(key, backup_type)
         self:EditProfileOption(prof, backup_opts)
@@ -514,12 +452,9 @@ eventFrame:SetScript('OnEvent', function(self, event)
             P:Initialize()
         end
         -- lnui: 启动完全结束,解除 sharedSyncReady 抑制标志
-        -- 整个启动期间(ADDON_LOADED → VARIABLES_LOADED → PLAYER_LOGIN)的
-        -- Enable/DisableAddOn 都不会反向写 sharedProfile,从这里开始玩家操作才双写
         U1.sharedSyncReady = true
 
         local last_time = U1DB.last_logout_time
-        -- ignore reload login event, and login soon after logout in 1 hour
         if last_time ~= "reload" and (last_time == nil or time() - last_time > 60 * 60) then
             if(UnitLevel("player") >= 10) then
                 P:BackupSession(L["After Login"])

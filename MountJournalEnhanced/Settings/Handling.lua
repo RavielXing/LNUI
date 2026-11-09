@@ -1,7 +1,6 @@
 local _, ADDON = ...
 local L = ADDON.L
 
---region setting handler
 local callbacks, defaults, uiLabels, behaviourLabels, disabledHandler = {}, {}, {}, {}, {}
 function ADDON:RegisterUISetting(key, default, label, func, options)
     local isMultiOptions = type(options) == "table" and type(default) == "table"
@@ -53,9 +52,7 @@ function ADDON:IsSettingDisabled(setting, option)
 
     return false
 end
---endregion
 
---region setup some behaviour settings
 ADDON:RegisterBehaviourSetting('personalUi', false, L.SETTING_PERSONAL_UI, function(flag)
     if flag == true then
         ADDON.settings.ui = MJEPersonalSettings.ui
@@ -95,4 +92,3 @@ if "" ~= select(3, C_MountJournal.GetMountInfoExtraByID(9)) then
 end
 ADDON:RegisterBehaviourSetting('searchInNotes', true, L.SETTING_SEARCH_NOTES)
 ADDON:RegisterBehaviourSetting('searchInFamilyName', true, L.SETTING_SEARCH_FAMILY_NAME)
---endregion

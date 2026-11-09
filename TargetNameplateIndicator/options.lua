@@ -6,7 +6,6 @@ local frameRef, categoryID
 
 local L = LibStub("AceLocale-3.0"):GetLocale(addon)
 
--- The indicator textures provided by the AddOn. Used for the texture dropdowns.
 local TEXTURE_NAMES = {
 	"Reticule",
 	"RedArrow",
@@ -57,7 +56,6 @@ local TEXTURE_NAMES = {
 	"NeonYellowArrow",
 }
 
--- Add the directory prefix to the texture names and localise the descriptions
 local TEXTURES = {
 	custom = "Custom"
 }
@@ -71,7 +69,6 @@ do
 	end
 end
 
--- The frame stratas. Used by the strata dropdown.
 local FRAME_STRATA_NAMES = {
 	"BACKGROUND",
 	"LOW",
@@ -83,7 +80,6 @@ local FRAME_STRATA_NAMES = {
 	"TOOLTIP",
 }
 
--- Localise the frame strata descriptions
 local FRAME_STRATAS = {}
 do
 	for _, frameStrata in ipairs(FRAME_STRATA_NAMES) do
@@ -91,7 +87,6 @@ do
 	end
 end
 
--- The points that regions can be anchored to/by. Used for the texture and anchor point dropdowns.
 local REGION_POINT_NAMES = {
 	"TOP",
 	"RIGHT",
@@ -104,7 +99,6 @@ local REGION_POINT_NAMES = {
 	"CENTER",
 }
 
--- Localise the region point descriptions
 local REGION_POINTS = {}
 do
 	for _, regionPoint in ipairs(REGION_POINT_NAMES) do
@@ -112,13 +106,11 @@ do
 	end
 end
 
--- The index of the unit token in the AceConfig info table
 local UNIT_INFO_INDEX = 2
 
--- Finds the table and key in the DB profile from an AceConfig info table
 local function findProfileTableAndKey(info)
 	local tab = TNI.db.profile
-	local key = info[UNIT_INFO_INDEX] -- Skip the "indicators" group at index 1
+	local key = info[UNIT_INFO_INDEX] 
 
 	for i = UNIT_INFO_INDEX + 1, #info do
 		tab = tab[key]
@@ -159,11 +151,9 @@ local function getDesc(info)
 	return L[("Option.UnitReactionType.%s.Desc"):format(info[#info])]
 end
 
--- Validates that the value is a number
 local function validateAnyNumber(info, val)
 	local number = tonumber(val)
 
-	-- Must be a number
 	if not number then
 		return false
 	end
@@ -171,16 +161,13 @@ local function validateAnyNumber(info, val)
 	return true
 end
 
--- Validates that the value is a positive number
 local function validatePositiveNumber(info, val)
 	local number = tonumber(val)
 
-	-- Must be a number
 	if not number then
 		return false
 	end
 
-	-- Must be positive
 	if number <= 0 then
 		return false
 	end
@@ -188,16 +175,13 @@ local function validatePositiveNumber(info, val)
 	return true
 end
 
--- Validates that the value is a number between 0 and 1
 local function validateFractionalNumber(info, val)
 	local number = tonumber(val)
 
-	-- Must be a number
 	if not number then
 		return false
 	end
 
-	-- Must be between 0 and 1
 	if number < 0 or number > 1 then
 		return false
 	end
@@ -343,12 +327,6 @@ local function CreateUnitReactionTypeConfigTable(unit, unitReactionType, order)
 	}
 end
 
----
----@param unit string
----@param includeSelf? boolean
----@param includeFriendly? boolean
----@param includeHostile? boolean
----@return table
 local function CreateUnitConfigTable(unit, includeSelf, includeFriendly, includeHostile)
 	return {
 		name = L[("Group.%s.Name"):format(unit)],

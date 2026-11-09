@@ -236,7 +236,6 @@ local function AddSpecLinesToTooltip(itemId)
     elseif (numSpecs == 2) then
         line = string.format(FOR_OR_SPECIALIZATIONS, specNames[1], specNames[2]);
     else
-        -- Fallback for items that are usable by more than 2 specs.
         line = string.format(FOR_SPECIALIZATION, table.concat(specNames, " / "));
     end
 
@@ -531,7 +530,6 @@ function KeystoneLootLootIconButtonMixin:OnClick()
     end
 
     if (IsModifierKeyDown()) then
-        -- Cannot link modified links, so we convert the link to an link from the GetItemInfo API which can be linked.
         local _, itemLink = C_Item.GetItemInfo(Upgrade:BuildItemLink(self.itemId));
         HandleModifiedItemClick(itemLink);
         return;

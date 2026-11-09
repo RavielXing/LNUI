@@ -10,7 +10,6 @@ function CanIMogIt:IsItemEnsemble(itemLink)
 end
 
 function CanIMogIt:EnsembleItemsKnown(itemLink)
-    -- Returns the number of appearances known, and the number of appearances total in the ensemble.
     local itemID = CanIMogIt:GetItemID(itemLink)
     if itemID == nil then return 0, 0 end
     local setID = C_Item.GetItemLearnTransmogSet(itemID)
@@ -19,14 +18,10 @@ function CanIMogIt:EnsembleItemsKnown(itemLink)
     local knownAppearancesCount = 0
     local totalAppearancesCount = 0
     local knownSourcesCount = 0
-    -- knownAppearances keys are the "appearanceIDs|armorSubClass" and the values are true if it's known.
     local knownAppearances = {}
-    -- totalAppearances keys are the "appearanceIDs|armorSubClass" and the values are always true.
     local totalAppearances = {}
     if setSources == nil then return 0, 0 end
     for _, source in ipairs(setSources) do
-        -- We have to use our custom function for this, since the WoW one doesn't include
-        -- checking if items are from the correct armor type.
         local sourceID = source.itemModifiedAppearanceID
         if C_TransmogCollection.PlayerHasTransmogItemModifiedAppearance(sourceID) then
             knownSourcesCount = knownSourcesCount + 1
@@ -36,7 +31,6 @@ function CanIMogIt:EnsembleItemsKnown(itemLink)
         local playerKnowsTransmog = CanIMogIt:PlayerKnowsTransmogFromItem(sourceItemLink)
             or CanIMogIt:PlayerKnowsTransmog(sourceItemLink)
         local itemSubClass = "unknown"
-        -- If it's armor, get the subclass. If not, it should be fine as unknown.
         if CanIMogIt:IsItemArmor(itemLink) then
             itemSubClass = CanIMogIt:GetItemSubClassName(sourceItemLink) or "unknown"
         end
@@ -55,7 +49,6 @@ end
 
 
 function CanIMogIt:CalculateEnsembleText(itemLink)
-    -- Displays the standard KNOWN or UNKNOWN, then include the ratio of known to total.
     if not CanIMogItOptions["showEnsembleItems"] then
         return CanIMogIt.NOT_TRANSMOGABLE, CanIMogIt.NOT_TRANSMOGABLE
     end

@@ -1,11 +1,7 @@
----@class AbstractFramework
 local AF = select(2, ...)
 
 local list, horizontalList
 
----------------------------------------------------------------------
--- list
----------------------------------------------------------------------
 local function CreateListFrame()
     list = AF.CreateScrollList(AF.UIParent, "AFDropdownList", 1, 1, 10, 18, 0, "widget")
     list:SetClampedToScreen(true)
@@ -13,24 +9,19 @@ local function CreateListFrame()
     list:SetFrameStrata("FULLSCREEN_DIALOG")
     list:Hide()
 
-    -- adjust scrollBar points
     AF.SetPoint(list.scrollBar, "TOPRIGHT")
     AF.SetPoint(list.scrollBar, "BOTTOMRIGHT")
 
-    -- make list closable by pressing ESC
     tinsert(_G.UISpecialFrames, "AFDropdownList")
 
-    -- make list closable by clicking outside
     list:SetScript("OnEvent", function()
         if not (list:IsMouseOver() or list.dropdown:IsMouseOver()) then
             AF.CloseDropdown()
         end
     end)
 
-    -- store created buttons
     list.buttons = {}
 
-    -- highlight
     local highlight = AF.CreateBorderedFrame(list, nil, 100, 100, "none", "accent")
     highlight:Hide()
 
@@ -39,7 +30,7 @@ local function CreateListFrame()
             highlight:ClearAllPoints()
             highlight:Hide()
         else
-            highlight:SetParent(list.buttons[i]) -- NOTE: buttons show/hide automatically when scroll
+            highlight:SetParent(list.buttons[i]) 
             highlight:ClearAllPoints()
             highlight:SetAllPoints(list.buttons[i])
             highlight:Show()
@@ -51,7 +42,6 @@ local function CreateListFrame()
         list:Hide()
     end)
 
-    -- do not use OnShow, since it only triggers when hide -> show
     hooksecurefunc(list, "Show", function()
         list:RegisterEvent("GLOBAL_MOUSE_DOWN")
         list:SetScale(list.dropdown:GetEffectiveScale())
@@ -75,9 +65,6 @@ local function CreateListFrame()
     end)
 end
 
----------------------------------------------------------------------
--- horizontalList
----------------------------------------------------------------------
 local function CreateHorizontalList()
     horizontalList = AF.CreateBorderedFrame(AF.UIParent, "AFHorizontalDropdownList", 10, 20, "widget")
     horizontalList:SetClampedToScreen(true)
@@ -85,17 +72,14 @@ local function CreateHorizontalList()
     horizontalList:SetFrameStrata("FULLSCREEN_DIALOG")
     horizontalList:Hide()
 
-    -- make list closable by pressing ESC
     tinsert(_G.UISpecialFrames, "AFHorizontalDropdownList")
 
-    -- make list closable by clicking outside
     horizontalList:SetScript("OnEvent", function()
         if not (horizontalList:IsMouseOver() or horizontalList.dropdown:IsMouseOver()) then
             AF.CloseDropdown()
         end
     end)
 
-    -- store created buttons
     horizontalList.buttons = {}
 
     function horizontalList:Reset()
@@ -104,7 +88,6 @@ local function CreateHorizontalList()
         end
     end
 
-    -- highlight
     local highlight = AF.CreateBorderedFrame(horizontalList, nil, 100, 100, "none", "accent")
     highlight:Hide()
 
@@ -113,7 +96,7 @@ local function CreateHorizontalList()
             highlight:ClearAllPoints()
             highlight:Hide()
         else
-            highlight:SetParent(horizontalList.buttons[i]) -- NOTE: buttons show/hide automatically when scroll
+            highlight:SetParent(horizontalList.buttons[i]) 
             highlight:ClearAllPoints()
             highlight:SetAllPoints(horizontalList.buttons[i])
             highlight:Show()
@@ -125,7 +108,6 @@ local function CreateHorizontalList()
         horizontalList:Hide()
     end)
 
-    -- do not use OnShow, since it only triggers when hide -> show
     hooksecurefunc(horizontalList, "Show", function()
         horizontalList:RegisterEvent("GLOBAL_MOUSE_DOWN")
         horizontalList:SetScale(horizontalList.dropdown:GetEffectiveScale())
@@ -142,9 +124,6 @@ local function CreateHorizontalList()
     end)
 end
 
----------------------------------------------------------------------
--- close dropdown
----------------------------------------------------------------------
 function AF.CloseDropdown()
     if list then
         list:Hide()
@@ -157,18 +136,9 @@ function AF.CloseDropdown()
     end
 end
 
--- function AF.RegisterForCloseDropdown(f)
---     assert(f and f.HasScript and f:HasScript("OnMouseDown"), "no OnMouseDown for this region!")
---     f:HookScript("OnMouseDown", AF.CloseDropdown)
--- end
 
----------------------------------------------------------------------
--- dropdown menu
----------------------------------------------------------------------
----@class AF_Dropdown:AF_BorderedFrame
 local AF_DropdownMixin = {}
 
--- selection ------------------------------------
 local function SetSelected(dropdown, type, v)
     local found
     for i, item in pairs(dropdown.items) do
@@ -225,17 +195,13 @@ function AF_DropdownMixin:ClearSelected()
     self.list:SetHighlightItem()
 end
 
----@return any value
----@return string text
 function AF_DropdownMixin:GetSelected()
     if self.selected and self.items[self.selected] then
         return self.items[self.selected].value, self.items[self.selected].text
     end
 end
 AF_DropdownMixin.GetSelectedValue = AF_DropdownMixin.GetSelected
--------------------------------------------------
 
--- label
 function AF_DropdownMixin:SetLabel(label, color, font)
     if not self.label then
         self.label = AF.CreateFontString(self, label, color or "white", font)
@@ -248,7 +214,6 @@ function AF_DropdownMixin:SetLabel(label, color, font)
     self.label:SetText(label)
 end
 
--- iconBGColor
 function AF_DropdownMixin:SetIconBGColor(color)
     self.iconBGColor = color
     if color then
@@ -261,22 +226,8 @@ function AF_DropdownMixin:SetIconBGColor(color)
     self.reloadRequired = true
 end
 
--- update items ---------------------------------
--- {
---     {
---         ["text"] = (string),
---         ["value"] = (any),
---         ["texture"] = (string),
---         ["font"] = (string),
---         ["icon"] = (string),
---         ["disabled"] = (boolean),
---         ["callback|onClick"] = (function)
---     },
--- }
 
----@param items table array of items (table|string|number)
 function AF_DropdownMixin:SetItems(items)
-    -- validate items
     for i, item in ipairs(items) do
         if type(item) ~= "table" then
             items[i] = {
@@ -285,7 +236,7 @@ function AF_DropdownMixin:SetItems(items)
             }
         else
             if not item.value then item.value = item.text end
-            item.callback = item.callback or item.onClick -- for backward compatibility
+            item.callback = item.callback or item.onClick 
         end
     end
 
@@ -294,15 +245,11 @@ function AF_DropdownMixin:SetItems(items)
     self.reloadRequired = true
 
     if selectedValue then
-        -- try re-setting selected item
         SetSelected(self, "value", selectedValue)
     end
 end
 
----@param item table
----@param pos? number
 function AF_DropdownMixin:AddItem(item, pos)
-    -- validate item.value
     if not item.value then item.value = item.text end
     if pos then
         tinsert(self.items, pos, item)
@@ -340,36 +287,26 @@ function AF_DropdownMixin:SetCurrentItem(item)
         self.text:SetFont(AF.GetFontProps("normal"))
     end
 
-    -- usually, update current item means to change its name (text) and func
     self.text:SetText(item.text)
 
     self.reloadRequired = true
 end
--------------------------------------------------
 
--- onSelect -------------------------------------
----@param fn fun(value: any, button: AF_Button|nil)
 function AF_DropdownMixin:SetOnSelect(fn)
     self.callback = fn
 end
 
----@deprecated
 AF_DropdownMixin.SetOnClick = AF_DropdownMixin.SetOnSelect
--------------------------------------------------
 
 function AF_DropdownMixin:LoadItems()
     wipe(self.buttons)
     self.reloadRequired = nil
-    -- hide highlight
     self.list:SetHighlightItem()
-    -- hide all buttons
     self.list:Reset()
 
-    -- load current dropdown
     for i, item in pairs(self.items) do
         local b
         if not self.list.buttons[i] then
-            -- create new button
             b = AF.CreateButton(self.miniMode == "horizontal" and self.list or self.list.slotFrame, item.text, "accent_transparent", 18, 18, nil, "", "")
             table.insert(self.list.buttons, b)
 
@@ -384,17 +321,15 @@ function AF_DropdownMixin:LoadItems()
             AF.AddToFontSizeUpdater(b.text)
 
             function b:Update()
-                --! NOTE: invoked in SetScroll, or text may be "invisible"
                 if b._font then
                     C_Timer.NewTicker(0, function()
                         b:SetFont(AF.GetFontProps(b._font))
-                        b.text:SetText("TEST TEST TEST TEST TEST") -- force update text
+                        b.text:SetText("TEST TEST TEST TEST TEST") 
                         b.text:SetText(b._text)
                     end, 2)
                 end
             end
         else
-            -- re-use button
             b = self.list.buttons[i]
             b:SetText(item.text)
         end
@@ -403,7 +338,6 @@ function AF_DropdownMixin:LoadItems()
         b:SetEnabled(not item.disabled)
         b:SetColor(self.accentColor .. "_transparent")
 
-        -- icon
         if item.icon then
             b:SetTexture(item.icon, {16, 16}, {"LEFT", 1, 0}, nil, self.iconBGColor)
             b.realTexture:SetDesaturated(item.disabled)
@@ -411,7 +345,6 @@ function AF_DropdownMixin:LoadItems()
             b:HideTexture()
         end
 
-        -- texture
         if item.texture then
             b.bgTexture:SetTexture(item.texture)
             b.bgTexture:Show()
@@ -419,20 +352,16 @@ function AF_DropdownMixin:LoadItems()
             b.bgTexture:Hide()
         end
 
-        -- font
         if item.font then
-            -- set
             b:SetFont(AF.GetFontProps(item.font))
             b._font = item.font
             b._text = item.text
         else
-            -- restore
             b:SetFont(AF.GetFontProps("normal"))
             b._font = nil
             b._text = nil
         end
 
-        -- highlight
         if self.selected == i then
             self.list:SetHighlightItem(i)
         end
@@ -441,7 +370,6 @@ function AF_DropdownMixin:LoadItems()
             self:SetSelectedValue(item.value)
             self.list:Hide()
             if item.callback then
-                -- NOTE: item.callback has higher priority
                 item.callback(item.value, self)
             elseif self.callback then
                 self.callback(item.value)
@@ -449,14 +377,12 @@ function AF_DropdownMixin:LoadItems()
             if not self.miniMode then self.button:SetTexture(AF.GetIcon("ArrowDown1")) end
         end)
 
-        -- text justify
         if self.miniMode then
             b:SetTextJustifyH(self.justify or "CENTER")
         else
             b:SetTextJustifyH(self.justify or "LEFT")
         end
 
-        -- update point
         if self.miniMode == "horizontal" then
             AF.SetWidth(b, self.width)
             if i == 1 then
@@ -468,10 +394,7 @@ function AF_DropdownMixin:LoadItems()
         end
     end
 
-    -- update list size / point
-    self.list.dropdown = self -- check for menu's OnHide -> list:Hide
-    -- self.list:SetParent(self)
-    -- AF.SetFrameLevel(self.list, 10, self)
+    self.list.dropdown = self 
     AF.ClearPoints(self.list)
 
     if self.miniMode == "horizontal" then
@@ -484,10 +407,9 @@ function AF_DropdownMixin:LoadItems()
             AF.SetListWidth(self.list, #self.items, self.width, 0, 1, 1)
         end
 
-    else -- using scroll list
+    else 
         AF.SetPoint(self.list, "TOPLEFT", self, "BOTTOMLEFT", 0, -2)
         AF.SetPoint(self.list, "TOPRIGHT", self, "BOTTOMRIGHT", 0, -2)
-        -- AF.SetWidth(self.list, width)
 
         self.list:SetSlotNum(min(#self.buttons, self.maxSlots))
         self.list:SetWidgets(self.buttons)
@@ -519,13 +441,6 @@ function AF_DropdownMixin:SetTooltip(...)
     AF.SetTooltip(self, "TOPLEFT", 0, 2, ...)
 end
 
----@param parent Frame
----@param width number|nil
----@param maxSlots number|nil max shown items, not available for mini horizontal dropdown, default 10
----@param miniMode "vertical"|"horizontal"|nil if set, dropdown will be mini mode
----@param textureAlpha number|nil default 0.75
----@param justify "LEFT"|"CENTER"|"RIGHT"|nil
----@return AF_Dropdown
 function AF.CreateDropdown(parent, width, maxSlots, miniMode, textureAlpha, justify)
     if not list then CreateListFrame() end
     if not horizontalList then CreateHorizontalList() end
@@ -548,13 +463,11 @@ function AF.CreateDropdown(parent, width, maxSlots, miniMode, textureAlpha, just
 
     Mixin(dropdown, AF_DropdownMixin)
 
-    -- button: open/close menu list
     if miniMode then
         dropdown.button = AF.CreateButton(dropdown, nil, "accent_hover", 20, 20)
         dropdown.button:SetAllPoints(dropdown)
         dropdown.button:EnablePushEffect(false)
 
-        -- text
         dropdown.text = AF.CreateFontString(dropdown.button)
         AF.SetPoint(dropdown.text, "LEFT", 5, 0)
         AF.SetPoint(dropdown.text, "RIGHT", -5, 0)
@@ -564,10 +477,7 @@ function AF.CreateDropdown(parent, width, maxSlots, miniMode, textureAlpha, just
         dropdown.button:SetPoint("TOPRIGHT")
         dropdown.button:SetPoint("BOTTOMRIGHT")
         dropdown.button:SetTexture(AF.GetIcon("ArrowDown1"), {16, 16}, {"CENTER", 0, 0})
-        -- menu.button:SetBackdropColor(AF.GetColorRGB("none"))
-        -- menu.button._color = AF.GetColorTable("none")
 
-        -- text
         dropdown.text = AF.CreateFontString(dropdown)
         AF.SetPoint(dropdown.text, "LEFT", 5, 0)
         AF.SetPoint(dropdown.text, "RIGHT", dropdown.button, "LEFT", -5, 0)
@@ -576,26 +486,18 @@ function AF.CreateDropdown(parent, width, maxSlots, miniMode, textureAlpha, just
 
     dropdown.button:SetColor(dropdown.accentColor .. "_hover")
 
-    -- iconBG
     dropdown.iconBG = AF.CreateTexture(miniMode and dropdown.button or dropdown, nil, nil, "ARTWORK", -2)
     AF.SetSize(dropdown.iconBG, 16, 16)
     AF.SetPoint(dropdown.iconBG, "TOPLEFT", 2, -2)
     dropdown.iconBG:Hide()
 
-    -- icon
     dropdown.icon = AF.CreateTexture(miniMode and dropdown.button or dropdown, nil, nil, "ARTWORK", 0)
     dropdown.icon:Hide()
     dropdown:SetIconBGColor("black")
 
     AF.AddToFontSizeUpdater(dropdown.text)
 
-    -- highlight
-    -- menu.highlight = AF.CreateTexture(menu, nil, AF.GetColorTable("accent", 0.07))
-    -- AF.SetPoint(menu.highlight, "TOPLEFT", 1, -1)
-    -- AF.SetPoint(menu.highlight, "BOTTOMRIGHT", -1, 1)
-    -- menu.highlight:Hide()
 
-    -- hook for tooltips
     dropdown.button:HookScript("OnEnter", function()
         if dropdown._tooltip then
             dropdown:GetScript("OnEnter")()
@@ -607,10 +509,8 @@ function AF.CreateDropdown(parent, width, maxSlots, miniMode, textureAlpha, just
         end
     end)
 
-    -- selected item
     dropdown.text:SetWordWrap(false)
 
-    -- bgTexture
     dropdown.bgTexture = AF.CreateTexture(miniMode and dropdown.button or dropdown)
     AF.SetPoint(dropdown.bgTexture, "TOPLEFT", 1, -1)
     if miniMode then
@@ -621,21 +521,9 @@ function AF.CreateDropdown(parent, width, maxSlots, miniMode, textureAlpha, just
     dropdown.bgTexture:SetVertexColor(AF.GetColorRGB("white", textureAlpha))
     dropdown.bgTexture:Hide()
 
-    -- keep all menu item definitions
     dropdown.items = {
-        -- {
-        --     ["text"] = (string),
-        --     ["value"] = (any),
-        --     ["texture"] = (string),
-        --     ["font"] = (string),
-        --     ["icon"] = (string),
-        --     ["disabled"] = (boolean),
-        --     ["callback|onClick"] = (function)
-        -- },
     }
 
-    -- index in items
-    -- menu.selected
 
     dropdown.buttons = {}
 
@@ -646,23 +534,21 @@ function AF.CreateDropdown(parent, width, maxSlots, miniMode, textureAlpha, just
         end
     end)
 
-    -- scripts
     dropdown.button:SetScript("OnClick", function(self, button)
         if button ~= "LeftButton" then
             dropdown.list:Hide()
             return
         end
 
-        if dropdown.list.dropdown ~= dropdown then -- list shown by other dropdown
+        if dropdown.list.dropdown ~= dropdown then 
             if dropdown.list.dropdown and not dropdown.list.dropdown.miniMode then
-                -- restore previous menu's button texture
                 dropdown.list.dropdown.button:SetTexture(AF.GetIcon("ArrowDown1"))
             end
             dropdown:LoadItems()
             dropdown.list:Show()
             if not miniMode then dropdown.button:SetTexture(AF.GetIcon("ArrowUp1")) end
 
-        elseif dropdown.list:IsShown() then -- list showing by this, hide it
+        elseif dropdown.list:IsShown() then 
             dropdown.list:Hide()
             if not miniMode then dropdown.button:SetTexture(AF.GetIcon("ArrowDown1")) end
 
@@ -670,7 +556,6 @@ function AF.CreateDropdown(parent, width, maxSlots, miniMode, textureAlpha, just
             if dropdown.reloadRequired then
                 dropdown:LoadItems()
             else
-                -- update highlight
                 if dropdown.selected then
                     dropdown.list:SetHighlightItem(dropdown.selected)
                 end
@@ -683,9 +568,6 @@ function AF.CreateDropdown(parent, width, maxSlots, miniMode, textureAlpha, just
     return dropdown
 end
 
----------------------------------------------------------------------
--- some frequently used dropdown items
----------------------------------------------------------------------
 local L = AF.L
 
 function AF.GetDropdownItems_AnchorPoint(noCenter)

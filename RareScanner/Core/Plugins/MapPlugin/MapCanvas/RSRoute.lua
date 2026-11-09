@@ -1,6 +1,3 @@
------------------------------------------------------------------------
--- AddOn namespace.
------------------------------------------------------------------------
 local ADDON_NAME, private = ...
 
 local LibStub = _G.LibStub
@@ -10,7 +7,6 @@ local HBD = LibStub("HereBeDragons-2.0")
 
 local RSRoute = private.NewLib("RareScannerRoute")
 
--- RareScanner libraries
 local RSConstants = private.ImportLib("RareScannerConstants")
 local RSConfigDB = private.ImportLib("RareScannerConfigDB")
 local RSNpcDB = private.ImportLib("RareScannerNpcDB")
@@ -21,7 +17,6 @@ local RSUtils = private.ImportLib("RareScannerUtils")
 local RSLogger = private.ImportLib("RareScannerLogger")
 local RSRoutines = private.ImportLib("RareScannerRoutines")
 
--- Visual constants
 local MINIMAP_LINE_THICKNESS = 2
 local ARROW_LENGTH = 6
 local ARROW_WIDTH = 4
@@ -32,7 +27,6 @@ local MINIMAP_EDGE_RATIO = 0.98
 local WINDOW_NOT_MAXIMIZED_SCALE_FACTOR = 1.45
 local WINDOW_MAXIMIZED_SCALE_FACTOR = 1.0
 
--- Quadrant definitions for minimap shapes
 local minimap_shapes = {
     ["ROUND"]                 = { true,  true,  true,  true },
     ["SQUARE"]                = { false, false, false, false },
@@ -50,7 +44,6 @@ local minimap_shapes = {
     ["TRICORNER-BOTTOMRIGHT"] = { false, true,  true,  true },
 }
 
--- Minimap view radius fallback by zoom level
 local MINIMAP_SIZE = {
     indoor = {
         [0] = 300,
@@ -70,32 +63,25 @@ local MINIMAP_SIZE = {
     },
 }
 
--- Active route state
 local activeRoute = {
     mapID = nil,
     nodes = {},
     isCompleted = false,
 }
 
--- WorldMap frames and pools
 local routeFrame = nil
 local linePool = {}
 local trackerTicker = nil
 
--- Minimap frames and pools
 local minimapRouteFrame = nil
 local minimapLinePool = {}
 local minimapUpdateFrame = nil
 
---- Dynamic color resolver from options
 local function GetRouteColor()
     local r, g, b = RSConfigDB.GetRouteColour()
     return r, g, b, 0.75
 end
 
---- ============================================================================
---- WorldMap Frame & Pool Management
---- ============================================================================
 local function GetCanvasZoomFactor()
     if (WorldMapFrame and WorldMapFrame.ScrollContainer and WorldMapFrame.ScrollContainer.GetCanvasScale) then
         local scale = WorldMapFrame.ScrollContainer:GetCanvasScale()
@@ -158,9 +144,6 @@ local function AcquireLine(parent)
     return line
 end
 
---- ============================================================================
---- Minimap Frame & Pool Management
---- ============================================================================
 local function GetMinimapRouteFrame()
     if (minimapRouteFrame) then 
         return minimapRouteFrame 
@@ -201,9 +184,6 @@ local function AcquireMinimapLine(parent)
     return line
 end
 
---- ============================================================================
---- Minimap Clipping Math
---- ============================================================================
 local function IsPointInsideMinimapShape(u, v)
     local shapeName = (GetMinimapShape and GetMinimapShape()) or "ROUND"
     local shape = minimap_shapes[shapeName] or minimap_shapes["ROUND"]
@@ -297,9 +277,6 @@ local function ClipSegmentToMinimapShape(u1, v1, u2, v2)
     return u1 + t0 * dx, v1 + t0 * dy, u1 + t1 * dx, v1 + t1 * dy, true
 end
 
---- ============================================================================
---- WorldMap Segment Drawing
---- ============================================================================
 local function DrawSegment(parent, mapWidth, mapHeight, p1, p2, r, g, b, a, zoomFactor)
     zoomFactor = (zoomFactor and zoomFactor > 0) and zoomFactor or 1.0
 
@@ -313,19 +290,16 @@ local function DrawSegment(parent, mapWidth, mapHeight, p1, p2, r, g, b, a, zoom
     local dx, dy = endX - startX, endY - startY
     local dist = math.sqrt(dx * dx + dy * dy)
 
-    -- If spots too close ignore line
     if (dist <= 0.1) then 
         return 
     end
 
-    -- Line to join icons
     local line = AcquireLine(parent)
     line:SetThickness(lineThickness)
     line:SetVertexColor(r, g, b, a)
     line:SetStartPoint("TOPLEFT", parent, startX, startY)
     line:SetEndPoint("TOPLEFT", parent, endX, endY)
 
-    -- Directional arrow
     if (dist > arrowLen) and (not RSConfigDB or not RSConfigDB.IsShowingRouteArrows or RSConfigDB.IsShowingRouteArrows()) then
         local ux, uy = dx / dist, dy / dist
         local nx, ny = -uy, ux
@@ -351,9 +325,6 @@ local function DrawSegment(parent, mapWidth, mapHeight, p1, p2, r, g, b, a, zoom
         rightWing:SetEndPoint("TOPLEFT", parent, wing2X, wing2Y)
     end
 end
------------------------------------------------------------------------
--- Held-Karp async with Progress Bar
------------------------------------------------------------------------
 local progressBar = nil
 local activeCalculationRoutine = nil
 
@@ -558,9 +529,6 @@ local function SolveHeldKarpAsync(startPos, targets, onFinishedCallback)
     hkRoutine:Run()
 end
 
---- ============================================================================
---- WorldMap Redraw
---- ============================================================================
 function RSRoute.RedrawCurrentRoute()
     ClearRoute()
 
@@ -603,9 +571,6 @@ function RSRoute.RefreshRoute()
     end
 end
 
---- ============================================================================
---- Minimap Redraw
---- ============================================================================
 function RSRoute.UpdateMinimapRoute()
     ClearMinimapRoute()
 
@@ -672,7 +637,6 @@ function RSRoute.UpdateMinimapRoute()
 
     local r, g, b, a = GetRouteColor()
 
-    -- First segment: Player position to next target
     local firstNode = activeRoute.nodes[1]
     if (firstNode) then
         local nodeWX, nodeWY, nodeInstance = HBD:GetWorldCoordinatesFromZone(firstNode.x, firstNode.y, activeRoute.mapID)
@@ -687,7 +651,6 @@ function RSRoute.UpdateMinimapRoute()
         end
     end
 
-    -- Subsequent segments between targets
     local maxDisplayDist = mapRadius * 4
     for i = 1, math.min(#activeRoute.nodes - 1, 5) do
         local n1, n2 = activeRoute.nodes[i], activeRoute.nodes[i + 1]
@@ -738,9 +701,6 @@ local function StopMinimapUpdateTicker()
     ClearMinimapRoute()
 end
 
---- ============================================================================
---- Proximity Checking
---- ============================================================================
 local function OnCheckProximity()
     local playerMapID = C_Map.GetBestMapForUnit("player")
     if (IsInInstance() or not playerMapID or playerMapID ~= activeRoute.mapID) then
@@ -779,9 +739,6 @@ local function OnCheckProximity()
     end
 end
 
---- ============================================================================
---- Route Initialization & Control
---- ============================================================================
 local function IsValidNpcTarget(poi)
     if (not poi or not poi.isNpc or not poi.x or not poi.y) then 
         return false 
@@ -952,9 +909,6 @@ function RSRoute.OnMapEntitiesChanged()
     end
 end
 
---- ============================================================================
---- Dynamic Target Updates
---- ============================================================================
 function RSRoute.OnEntityFound(entityID, mapID, realX, realY)
     if (not RSRoute.HasActiveRoute() or RSRoute.IsCompleted() or activeRoute.mapID ~= mapID) then
         return

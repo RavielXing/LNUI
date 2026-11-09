@@ -1,6 +1,5 @@
 local _, ADDON = ...
 
--- TODO: As dropdown button under Skills
 
 local MOUNT_SPELL = 1215279
 local DRIVE_TRAIT_SYSTEM = 19
@@ -9,12 +8,11 @@ local DRIVE_TRAIT_TREE = 1056
 local function BuildButton()
     local button = CreateFrame("Button", nil, MountJournal, "DynamicFlightFlyoutPopupButtonTemplate")
     button.texture = button:CreateTexture(nil, "ARTWORK")
-    button.texture:SetTexture(6383564) -- inv_111_wheel_blue
+    button.texture:SetTexture(6383564) 
     button.texture:SetAllPoints()
 
     local ElvSkin = ADDON.UI:GetElvUI('Skins')
     if ElvSkin then
-        -- from Collectables.lua HandleDynamicFlightButton
         button:SetPushedTexture(0)
         button:GetHighlightTexture():SetColorTexture(1, 1, 1, .25)
         button:SetNormalTexture(0)

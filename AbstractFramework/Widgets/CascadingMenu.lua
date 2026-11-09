@@ -1,12 +1,8 @@
----@class AbstractFramework
 local AF = select(2, ...)
 
 local owner
 local selection_path = {}
 
----------------------------------------------------------------------
--- create
----------------------------------------------------------------------
 local menus = {}
 
 local function CreateMenu(level)
@@ -26,7 +22,6 @@ local function CreateMenu(level)
     menu.createdButtons = {}
 
     if level == 1 then
-        -- make menu closable by pressing ESC
         tinsert(_G.UISpecialFrames, "AFCascadingMenu1")
 
         menu:SetOnShow(function()
@@ -42,7 +37,6 @@ local function CreateMenu(level)
             wipe(selection_path)
         end)
 
-        -- make list closable by clicking outside
         menu:SetScript("OnEvent", function()
             local isMouseOver
             for _, m in next, menus do
@@ -57,7 +51,6 @@ local function CreateMenu(level)
             end
         end)
 
-        -- hide menu if owner is not visible
         menu:SetOnUpdate(function()
             if not (owner and owner:IsVisible()) then
                 menu:Hide()
@@ -96,15 +89,12 @@ local function LoadItems(items, maxShownItems, level, parentItem)
             b:EnablePushEffect(false)
             b:SetTextJustifyH("LEFT")
 
-            -- children symbol
             b.childrenSymbol = b:CreateFontString(nil, "OVERLAY", "AF_FONT_NORMAL")
             b.childrenSymbol:SetText(AF.WrapTextInColor(">", "gray"))
             b.childrenSymbol:SetPoint("RIGHT", -2, 0)
             b.childrenSymbol:Hide()
 
-            -- sub menu
             b:HookScript("OnEnter", function()
-                -- update selection path
                 selection_path[level] = b.item
                 for i = level + 1, #selection_path do
                     selection_path[i] = nil
@@ -147,7 +137,6 @@ local function LoadItems(items, maxShownItems, level, parentItem)
             menus[1]:Hide()
         end)
 
-        -- save for onEnter
         b.item = item
         if item.children then
             hasChildrenSymbol = true
@@ -174,58 +163,22 @@ local function LoadItems(items, maxShownItems, level, parentItem)
     menu:SetWidgets(menu.buttons)
 end
 
----------------------------------------------------------------------
--- close menu
----------------------------------------------------------------------
 function AF.CloseCascadingMenu()
     if menus[1] then
         menus[1]:Hide()
     end
 end
 
--- function AF.RegisterForCloseCascadingMenu(f)
---     assert(f and f.HasScript and f:HasScript("OnMouseDown"), "no OnMouseDown for this region!")
---     f:HookScript("OnMouseDown", AF.CloseCascadingMenu)
--- end
 
----------------------------------------------------------------------
--- show
----------------------------------------------------------------------
--- local items = {
---     {
---         ["text"] = (string),
---         ["value"] = (any),
---         ["icon"] = (string|number),
---         ["iconBorderColor"] = (string),
---         ["isIconAtlas"] = (boolean),
---         ["notClickable"] = (boolean),
---         ["callback|onClick"] = (function),
---         ["disabled"] = (boolean),
---         ["children"] = {...},
---     }, ...
--- }
 
--- when an item is clicked, will call parent:OnMenuSelection(item, path), if exists
----@param parent Frame
----@param items table
----@param maxShownItems number? default is 10
----@param point string? default is "TOPLEFT"
----@param relativePoint string? default is "BOTTOMLEFT"
----@param x number? default is 0
----@param y number? default is -2
 function AF.ShowCascadingMenu(parent, items, maxShownItems, point, relativePoint, x, y)
     owner = parent
     LoadItems(items, maxShownItems, 1)
-    -- menus[1]:SetParent(parent)
     AF.ClearPoints(menus[1])
     AF.SetPoint(menus[1], point or "TOPLEFT", parent, relativePoint or "BOTTOMLEFT", x or 0, y or -2)
     menus[1]:Show()
 end
 
----------------------------------------------------------------------
--- cascading menu button
----------------------------------------------------------------------
----@class AF_CascadingMenuButton:AF_Button
 local AF_CascadingMenuButtonMixin = {}
 
 function AF_CascadingMenuButtonMixin:SetLabel(label, color, font)
@@ -253,9 +206,6 @@ function AF_CascadingMenuButtonMixin:SetEnabled(enabled)
     end
 end
 
--- override this function to handle the selection of the menu
----@param item table item that was clicked
----@param path table path to the item
 function AF_CascadingMenuButtonMixin:OnMenuSelection(item, path)
     self:SetText(item.text)
     if item.icon then
@@ -277,7 +227,6 @@ local function UpdateValueForItem(item)
 end
 
 function AF_CascadingMenuButtonMixin:SetItems(items)
-    -- validate item.value
     for _, item in ipairs(items) do
         UpdateValueForItem(item)
     end
@@ -288,7 +237,6 @@ function AF_CascadingMenuButtonMixin:LoadItems()
     if not self.items then return end
     owner = self
     LoadItems(self.items, self.maxShownItems, 1)
-    -- menus[1]:SetParent(self)
     AF.ClearPoints(menus[1])
     AF.SetPoint(menus[1], "TOPLEFT", self, "BOTTOMLEFT", 0, -2)
     AF.SetPoint(menus[1], "TOPRIGHT", self, "BOTTOMRIGHT", 0, -2)
@@ -307,11 +255,6 @@ function AF_CascadingMenuButtonMixin:SetTooltip(...)
     AF.SetTooltip(self, "TOPLEFT", 0, 2, ...)
 end
 
----@param parent Frame
----@param width number
----@param items table
----@param maxShownItems number? default is 10
----@return AF_CascadingMenuButton
 function AF.CreateCascadingMenuButton(parent, width, maxShownItems)
     local button = AF.CreateButton(parent, "", "accent_hover", width, 20)
     button:SetTextJustifyH("LEFT")

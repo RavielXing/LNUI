@@ -1,6 +1,3 @@
--------------------------------------------------------------------------------
----------------------------------- NAMESPACE ----------------------------------
--------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 local L = ns.locale
 local Class = ns.Class
@@ -9,6 +6,7 @@ local Map = ns.Map
 local Collectible = ns.node.Collectible
 local PetBattle = ns.node.PetBattle
 local Rare = ns.node.Rare
+local RareElite = ns.node.RareElite
 local Safari = ns.node.Safari
 local Supply = ns.node.Supply
 local Treasure = ns.node.Treasure
@@ -23,13 +21,9 @@ local Arrow = ns.poi.Arrow
 local Path = ns.poi.Path
 local POI = ns.poi.POI
 
--------------------------------------------------------------------------------
 
 local map = Map({id = 896, settings = true})
 
--------------------------------------------------------------------------------
------------------------------------- RARES ------------------------------------
--------------------------------------------------------------------------------
 
 map.nodes[41953647] = Rare({
     id = 128181,
@@ -37,41 +31,41 @@ map.nodes[41953647] = Rare({
     label = GetAchievementCriteriaInfoByID(12941, 41714),
     note = L['in_small_cave'] .. ' ' .. L['ancient_sarco_note'],
     rewards = {Achievement({id = 12941, criteria = 41714})}
-}) -- Ancient Sarcophagus
+}) 
 
 map.nodes[29226901] = Rare({
     id = 137824,
     quest = 51470,
     rewards = {
         Achievement({id = 12941, criteria = 41733}),
-        Transmog({item = 160469, slot = L['mail']}) -- Arclight Jumpers
+        Transmog({item = 160469, slot = L['mail']}) 
     }
-}) -- Arclight
+}) 
 
 map.nodes[34886921] = Rare({
     id = 137529,
     quest = 51383,
     rewards = {
         Achievement({id = 12941, criteria = 41732}),
-        Transmog({item = 160449, slot = L['warglaive']}) -- Spectral Revenger
+        Transmog({item = 160449, slot = L['warglaive']}) 
     }
-}) -- Arvon the Betrayed
+}) 
 
 map.nodes[43768802] = Rare({
     id = 137825,
     quest = 51471,
     rewards = {
         Achievement({id = 12941, criteria = 41736}),
-        Transmog({item = 154447, slot = L['plate']}) -- Gryphon-Rider's Breastplate
+        Transmog({item = 154447, slot = L['plate']}) 
     }
-}) -- Avalanche
+}) 
 
 map.nodes[55472882] = Rare({
     id = 130143,
     quest = 49602,
     rewards = {
         Achievement({id = 12941, criteria = 41726}),
-        Transmog({item = 160475, slot = L['plate']}) -- Barksnapper Girdle
+        Transmog({item = 160475, slot = L['plate']}) 
     },
     pois = {
         Path({
@@ -80,7 +74,7 @@ map.nodes[55472882] = Rare({
             55752805, 55472882
         })
     }
-}) -- Balethorn
+}) 
 
 map.nodes[59101676] = Rare({
     id = 127333,
@@ -88,9 +82,9 @@ map.nodes[59101676] = Rare({
     note = L['in_small_cave'],
     rewards = {
         Achievement({id = 12941, criteria = 41708}),
-        Transmog({item = 155425, slot = L['fist']}) -- Barbthorn Queen's Stinger
+        Transmog({item = 155425, slot = L['fist']}) 
     }
-}) -- Barbthorn Queen
+}) 
 
 map.nodes[50543005] = Rare({
     id = 129805,
@@ -98,18 +92,18 @@ map.nodes[50543005] = Rare({
     note = L['in_small_cave'] .. ' ' .. L['beshol_note'],
     rewards = {
         Achievement({id = 12941, criteria = 41722}),
-        Transmog({item = 158363, slot = L['cloth']}) -- Spiderhair Circlet
+        Transmog({item = 158363, slot = L['cloth']}) 
     }
-}) -- Beshol
+}) 
 
 map.nodes[58463317] = Rare({
     id = 124548,
     quest = 47884,
     rewards = {
         Achievement({id = 12941, criteria = 41706}),
-        Transmog({item = 160463, slot = L['leather']}) -- Blue-Ribbon Belt
+        Transmog({item = 160463, slot = L['leather']}) 
     }
-}) -- Betsy
+}) 
 
 map.nodes[35053326] = Rare({
     id = 132319,
@@ -117,72 +111,72 @@ map.nodes[35053326] = Rare({
     note = L['in_cave'],
     rewards = {
         Achievement({id = 12941, criteria = 41727}),
-        Transmog({item = 155284, slot = L['1h_mace']}) -- Bleak Hills Swatter
+        Transmog({item = 155284, slot = L['1h_mace']}) 
     },
     pois = {
-        POI({35943156}) -- Cave Entrance
+        POI({35943156}) 
     }
-}) -- Bilefang Mother
+}) 
 
 map.nodes[66585068] = Rare({
     id = 126621,
     quest = 48978,
     rewards = {
         Achievement({id = 12941, criteria = 41711}),
-        Transmog({item = 154376, slot = L['plate']}) -- Bonecurse Guantlets
+        Transmog({item = 154376, slot = L['plate']}) 
     }
-}) -- Bonesquall
+}) 
 
 map.nodes[27635958] = Rare({
     id = 139321,
     quest = 51922,
     rewards = {
         Achievement({id = 12941, criteria = 41750}),
-        Transmog({item = 154500, slot = L['staff']}) -- Moonwood Bramblespire
+        Transmog({item = 154500, slot = L['staff']}) 
     }
-}) -- Braedan Whitewall
+}) 
 
 map.nodes[27561420] = Rare({
     id = 135796,
     quest = 50939,
     rewards = {
         Achievement({id = 12941, criteria = 41730}),
-        Transmog({item = 160450, slot = L['gun']}) -- Leadshot Heavy Rifle
+        Transmog({item = 160450, slot = L['gun']}) 
     },
     pois = {Path({28301415, 27561420, 26781427})}
-}) -- Captain Leadfist
+}) 
 
 map.nodes[52074697] = Rare({
     id = 129904,
     quest = 49216,
     note = L['in_small_cave'] .. ' ' .. L['cottontail_matron_note'],
     rewards = {Achievement({id = 12941, criteria = 41715})}
-}) -- Cottontail Matron
+}) 
 
 map.nodes[18716138] = Rare({
     id = 134706,
     quest = 50669,
     note = L['in_small_cave'],
     rewards = {Achievement({id = 12941, criteria = 42342})}
-}) -- Deathcap
+}) 
 
 map.nodes[63404009] = Rare({
     id = 129995,
     quest = 49530,
     rewards = {
         Achievement({id = 12941, criteria = 41724}),
-        Transmog({item = 160447, slot = L['offhand']}) -- Soul-Pillar Lantern
+        Transmog({item = 160447, slot = L['offhand']}) 
     }
-}) -- Emily Mayville
+}) 
 
 map.nodes[30881839] = Rare({
     id = 134213,
     quest = 50546,
     rewards = {
         Achievement({id = 12941, criteria = 41728}),
-        Transmog({item = 155055, slot = L['2h_axe']}) -- Soul-Curse Executioner
+        Transmog({item = 155055, slot = L['2h_axe']}) 
     }
-}) -- Executioner Blackwell
+}) 
 
 map.nodes[24462195] = Rare({
     id = 138866,
@@ -191,9 +185,9 @@ map.nodes[24462195] = Rare({
     note = L['in_small_cave'],
     rewards = {
         Achievement({id = 12941, criteria = 41748}),
-        Transmog({item = 154217, slot = L['dagger']}) -- Pearly-White Jackknife
+        Transmog({item = 154217, slot = L['dagger']}) 
     }
-}) -- Fungi Trio
+}) 
 
 map.nodes[63036963] = Rare({
     id = 127844,
@@ -201,90 +195,90 @@ map.nodes[63036963] = Rare({
     note = L['gluttonous_yeti_note'],
     rewards = {
         Achievement({id = 12941, criteria = 41712}),
-        Transmog({item = 158683, slot = L['shield']}) -- Giant Yeti's Bowl
+        Transmog({item = 158683, slot = L['shield']}) 
     }
-}) -- Gluttonous Yeti
+}) 
 
 map.nodes[57124431] = Rare({
     id = 129835,
     quest = 49480,
     rewards = {
         Achievement({id = 12941, criteria = 41721}),
-        Transmog({item = 158710, slot = L['1h_mace']}) -- Gorehorn's Rack
+        Transmog({item = 158710, slot = L['1h_mace']}) 
     }
-}) -- Gorehorn
+}) 
 
 map.nodes[28002593] = Rare({
     id = 138675,
     quest = 51700,
     rewards = {
         Achievement({id = 12941, criteria = 41742}),
-        Transmog({item = 154461, slot = L['leather']}) -- Cursed Boarhide Helm
+        Transmog({item = 154461, slot = L['leather']}) 
     }
-}) -- Gorged Boar
+}) 
 
 map.nodes[50332063] = Rare({
     id = 127129,
     quest = 49388,
     rewards = {
         Achievement({id = 12941, criteria = 41720}),
-        Transmog({item = 160457, slot = L['cloth']}) -- Lava-Starched Britches
+        Transmog({item = 160457, slot = L['cloth']}) 
     }
-}) -- Grozgore
+}) 
 
 map.nodes[24073029] = Rare({
     id = 138618,
     quest = 51698,
     rewards = {
         Achievement({id = 12941, criteria = 41739}),
-        Transmog({item = 155362, slot = L['polearm']}) -- Wickerbeast Mulcher
+        Transmog({item = 155362, slot = L['polearm']}) 
     }
-}) -- Haywire Golem
+}) 
 
 map.nodes[22934948] = Rare({
     id = 134754,
     quest = 50688,
     rewards = {
         Achievement({id = 12941, criteria = 41729}),
-        Transmog({item = 160462, slot = L['leather']}) -- Hyo'gi Basket Binders
+        Transmog({item = 160462, slot = L['leather']}) 
     }
-}) -- Hyo'gi
+}) 
 
-map.nodes[64928327] = Rare({
+map.nodes[64928327] = RareElite({
     id = 131735,
     quest = 52061,
     note = L['idej_note'],
     rewards = {
-        Pet({id = 2198, item = 161081}) -- Taptaf
+        Pet({id = 2198, item = 161081}) 
     }
-}) -- Idej the Wise
+}) 
 
 map.nodes[59245526] = Rare({
     id = 127877,
     quest = 48981,
     rewards = {
         Achievement({id = 12941, criteria = 41713}),
-        Transmog({item = 159518, slot = L['dagger']}) -- Long Fang
+        Transmog({item = 159518, slot = L['dagger']}) 
     }
-}) -- Longfang & Henry Breakwater
+}) 
 
 map.nodes[59934547] = Rare({
     id = 130138,
     quest = 49601,
     rewards = {
         Achievement({id = 12941, criteria = 41725}),
-        Transmog({item = 160456, slot = L['cloth']}) -- Blanched Ravenfeather Gloves
+        Transmog({item = 160456, slot = L['cloth']}) 
     }
-}) -- Nevermore
+}) 
 
 map.nodes[66574273] = Rare({
     id = 125453,
     quest = 48178,
     rewards = {
         Achievement({id = 12941, criteria = 41707}),
-        Transmog({item = 158583, slot = L['cloak']}) -- Quillstitch Greatcloak
+        Transmog({item = 158583, slot = L['cloak']}) 
     }
-}) -- Quillrat Matriarch
+}) 
 
 map.nodes[59617183] = Rare({
     id = 128707,
@@ -292,9 +286,9 @@ map.nodes[59617183] = Rare({
     note = L['in_small_cave'],
     rewards = {
         Achievement({id = 12941, criteria = 41717}),
-        Transmog({item = 158345, slot = L['mail']}) -- Coldsnap Pauldrons
+        Transmog({item = 158345, slot = L['mail']}) 
     }
-}) -- Rimestone
+}) 
 
 map.nodes[67986688] = Rare({
     id = 129031,
@@ -302,31 +296,31 @@ map.nodes[67986688] = Rare({
     label = GetAchievementCriteriaInfoByID(12941, 41719),
     note = L['seething_cache_note'],
     rewards = {Achievement({id = 12941, criteria = 41719})}
-}) -- Seething Cache
+}) 
 
 map.nodes[32985711] = Rare({
     id = 138863,
     quest = 51748,
     rewards = {
         Achievement({id = 12941, criteria = 41745}),
-        Transmog({item = 155299, slot = L['wand']}) -- Sister Martha's Soulstealer
+        Transmog({item = 155299, slot = L['wand']}) 
     }
-}) -- Sister Martha
+}) 
 
 map.nodes[31934061] = Rare({
     id = 129950,
     quest = 49528,
     rewards = {
         Achievement({id = 12941, criteria = 41723}),
-        Transmog({item = 161444, slot = L['cloth']}) -- Frosted Talonfeather Mantle
+        Transmog({item = 161444, slot = L['cloth']}) 
     }
-}) -- Talon
+}) 
 
 map.nodes[25101624] = Rare({
     id = 139358,
     quest = 51949,
     note = L['the_caterer_note']
-}) -- The Caterer
+}) 
 
 map.nodes[72856047] = Rare({
     id = 127651,
@@ -334,80 +328,66 @@ map.nodes[72856047] = Rare({
     note = L['vicemaul_note'],
     rewards = {
         Achievement({id = 12941, criteria = 41709}),
-        Transmog({item = 160474, slot = L['plate']}) -- Vicemaul Wristpinchers
+        Transmog({item = 160474, slot = L['plate']}) 
     }
-}) -- Vicemaul
+}) 
 
 map.nodes[64952147] = Rare({
     id = 128973,
     quest = 49311,
     rewards = {
         Achievement({id = 12941, criteria = 41718}),
-        Transmog({item = 155543, slot = L['polearm']}) -- Tuskarr Whaler's Harpoon
+        Transmog({item = 155543, slot = L['polearm']}) 
     }
-}) -- Whargarble the Ill-Tempered
+}) 
 
 map.nodes[29506410] = Rare({
     id = 139322,
     quest = 51923,
     rewards = {
         Achievement({id = 12941, criteria = 41751}),
-        Transmog({item = 154315, slot = L['fist']}) -- Rusty Steelclaw
+        Transmog({item = 154315, slot = L['fist']}) 
     }
-}) -- Whitney "Steelclaw" Ramsay
+}) 
 
--------------------------------------------------------------------------------
----------------------------------- TREASURES ----------------------------------
--------------------------------------------------------------------------------
 
--- 18245922 51912
--- 26673167 51907
--- 28255916 51913
--- 29872746 51907
--- 32001821 box despawned on approach
--- 34311949 51902
--- 58963042 51875
--- 64706195 51896
--- 69576674 51899
--- 72046008 51899
 
--------------------------------------------------------------------------------
 
 map.nodes[55605181] = Treasure({
     quest = 53472,
     note = L['wicker_pup_note'],
     rewards = {
-        Achievement({id = 12995, criteria = 41703}), Item({item = 163790}), -- Spooky Incantation
-        Pet({item = 163497, id = 2411}) -- Wicker Pup
+        Achievement({id = 12995, criteria = 41703}), Item({item = 163790}), 
+        Pet({item = 163497, id = 2411}) 
     }
-}) -- Bespelled Chest
+}) 
 
 map.nodes[25452417] = Treasure({
     quest = 53474,
     note = L['in_small_cave'] .. ' ' .. L['wicker_pup_note'],
     rewards = {
-        Achievement({id = 12995, criteria = 41705}), Item({item = 163796}), -- Wolf Pup Spine
-        Pet({item = 163497, id = 2411}) -- Wicker Pup
+        Achievement({id = 12995, criteria = 41705}), Item({item = 163796}), 
+        Pet({item = 163497, id = 2411}) 
     }
-}) -- Enchanted Chest
+}) 
 
 map.nodes[67767367] = Treasure({
     quest = 53473,
     note = L['wicker_pup_note'],
     rewards = {
-        Achievement({id = 12995, criteria = 41704}), Item({item = 163791}), -- Miniature Stag Skull
-        Pet({item = 163497, id = 2411}) -- Wicker Pup
+        Achievement({id = 12995, criteria = 41704}), Item({item = 163791}), 
+        Pet({item = 163497, id = 2411}) 
     }
-}) -- Ensorcelled Chest
+}) 
 
 map.nodes[18515133] = Treasure({
     quest = 53471,
     note = L['wicker_pup_note'],
     rewards = {
-        Achievement({id = 12995, criteria = 41702}), Item({item = 163789}), -- Bundle of Wicker Sticks
-        Pet({item = 163497, id = 2411}) -- Wicker Pup
+        Achievement({id = 12995, criteria = 41702}), Item({item = 163789}), 
+        Pet({item = 163497, id = 2411}) 
     }
-}) -- Hexed Chest
+}) 
 
 map.nodes[25751995] = Treasure({
     quest = 53357,
@@ -417,31 +397,31 @@ map.nodes[25751995] = Treasure({
         Achievement({id = 12995, criteria = 41698}),
         Item({item = 163036, note = '5x'})
     }
-}) -- Merchant's Chest
+}) 
 
 map.nodes[63306585] = Treasure({
     quest = 53385,
     note = L['in_small_cave'] .. ' ' .. L['runebound_cache_note'],
     rewards = {
-        Achievement({id = 12995, criteria = 41699}), Item({item = 163743}) -- Drust Soulcatcher
+        Achievement({id = 12995, criteria = 41699}), Item({item = 163743}) 
     }
-}) -- Runebound Cache
+}) 
 
 map.nodes[44222770] = Treasure({
     quest = 53386,
     note = L['runebound_chest_note'],
     rewards = {
-        Achievement({id = 12995, criteria = 41700}), Toy({item = 163742}) -- Heartsbane Grimoire
+        Achievement({id = 12995, criteria = 41700}), Toy({item = 163742}) 
     }
-}) -- Runebound Chest
+}) 
 
 map.nodes[33687173] = Treasure({
     quest = 53387,
     note = L['runebound_coffer_note'],
     rewards = {
-        Achievement({id = 12995, criteria = 41701}), Toy({item = 163740}) -- Drust Ritual Knife
+        Achievement({id = 12995, criteria = 41701}), Toy({item = 163740}) 
     }
-}) -- Runebound Coffer
+}) 
 
 map.nodes[24264830] = Treasure({
     quest = 53475,
@@ -450,30 +430,23 @@ map.nodes[24264830] = Treasure({
         Achievement({id = 12995, criteria = 41752}),
         Item({item = 163036, note = '5x'})
     }
-}) -- Stolen Thornspeaker Cache
+}) 
 
 map.nodes[33713008] = Treasure({
     quest = 53356,
     rewards = {Achievement({id = 12995, criteria = 41697})}
-}) -- Web-Covered Chest
+}) 
 
--------------------------------------------------------------------------------
------------------------------ SECRET SUPPLY CHESTS ----------------------------
--------------------------------------------------------------------------------
 
 local SECRET_CHEST = ns.node.SecretSupply({
     quest = 55375,
     rewards = {Achievement({id = 13317, criteria = 43931})}
-}) -- quest = 54715 (looted ever) 55375 (looted today)
+}) 
 
 map.nodes[29674100] = SECRET_CHEST
--- map.nodes[30003300] = SECRET_CHEST
 map.nodes[33704075] = SECRET_CHEST
 map.nodes[33804930] = SECRET_CHEST
 
--------------------------------------------------------------------------------
------------------------------- WAR SUPPLY CHESTS ------------------------------
--------------------------------------------------------------------------------
 
 map.nodes[30223362] = Supply({quest = 55408, fgroup = 'supply_path_1'})
 map.nodes[31812232] = Supply({
@@ -491,85 +464,79 @@ map.nodes[58104270] = Supply({
 })
 map.nodes[62825711] = Supply({quest = 55408, fgroup = 'supply_path_2'})
 
--------------------------------------------------------------------------------
---------------------------------- BATTLE PETS ---------------------------------
--------------------------------------------------------------------------------
 
 map.nodes[21406645] = PetBattle({
     id = 139489,
     note = L['captain_hermes_note'],
     rewards = {
         Achievement({id = 12936, criteria = 44208}), ns.reward.Spacer(),
-        Achievement({id = 13270, criteria = 1, oneline = true}), -- Beast
-        Achievement({id = 13271, criteria = 1, oneline = true}), -- Critter
-        Achievement({id = 13272, criteria = 1, oneline = true}), -- Dragon
-        Achievement({id = 13273, criteria = 1, oneline = true}), -- Elemental
-        Achievement({id = 13274, criteria = 1, oneline = true}), -- Flying
-        Achievement({id = 13275, criteria = 1, oneline = true}), -- Magic
-        Achievement({id = 13277, criteria = 1, oneline = true}), -- Mechanical
-        Achievement({id = 13278, criteria = 1, oneline = true}), -- Undead
-        Achievement({id = 13280, criteria = 1, oneline = true}), -- Aquatic
-        Achievement({id = 13281, criteria = 1, oneline = true}) -- Humanoid
+        Achievement({id = 13270, criteria = 1, oneline = true}), 
+        Achievement({id = 13271, criteria = 1, oneline = true}), 
+        Achievement({id = 13272, criteria = 1, oneline = true}), 
+        Achievement({id = 13273, criteria = 1, oneline = true}), 
+        Achievement({id = 13274, criteria = 1, oneline = true}), 
+        Achievement({id = 13275, criteria = 1, oneline = true}), 
+        Achievement({id = 13277, criteria = 1, oneline = true}), 
+        Achievement({id = 13278, criteria = 1, oneline = true}), 
+        Achievement({id = 13280, criteria = 1, oneline = true}), 
+        Achievement({id = 13281, criteria = 1, oneline = true}) 
     }
-}) -- Crab People (Captain Hermes)
+}) 
 
 map.nodes[38153860] = PetBattle({
     id = 140813,
     note = L['fizzie_spark_note'],
     rewards = {
         Achievement({id = 12936, criteria = 44213}), ns.reward.Spacer(),
-        Achievement({id = 13270, criteria = 4, oneline = true}), -- Beast
-        Achievement({id = 13271, criteria = 4, oneline = true}), -- Critter
-        Achievement({id = 13272, criteria = 4, oneline = true}), -- Dragon
-        Achievement({id = 13273, criteria = 4, oneline = true}), -- Elemental
-        Achievement({id = 13274, criteria = 4, oneline = true}), -- Flying
-        Achievement({id = 13275, criteria = 4, oneline = true}), -- Magic
-        Achievement({id = 13277, criteria = 4, oneline = true}), -- Mechanical
-        Achievement({id = 13278, criteria = 4, oneline = true}), -- Undead
-        Achievement({id = 13280, criteria = 4, oneline = true}), -- Aquatic
-        Achievement({id = 13281, criteria = 4, oneline = true}) -- Humanoid
+        Achievement({id = 13270, criteria = 4, oneline = true}), 
+        Achievement({id = 13271, criteria = 4, oneline = true}), 
+        Achievement({id = 13272, criteria = 4, oneline = true}), 
+        Achievement({id = 13273, criteria = 4, oneline = true}), 
+        Achievement({id = 13274, criteria = 4, oneline = true}), 
+        Achievement({id = 13275, criteria = 4, oneline = true}), 
+        Achievement({id = 13277, criteria = 4, oneline = true}), 
+        Achievement({id = 13278, criteria = 4, oneline = true}), 
+        Achievement({id = 13280, criteria = 4, oneline = true}), 
+        Achievement({id = 13281, criteria = 4, oneline = true}) 
     }
-}) -- Rogue Azerite (Fizzie Sparkwhistle)
+}) 
 
 map.nodes[61061771] = PetBattle({
     id = 140880,
     note = L['michael_skarn_note'],
     rewards = {
         Achievement({id = 12936, criteria = 44214}), ns.reward.Spacer(),
-        Achievement({id = 13270, criteria = 5, oneline = true}), -- Beast
-        Achievement({id = 13271, criteria = 5, oneline = true}), -- Critter
-        Achievement({id = 13272, criteria = 5, oneline = true}), -- Dragon
-        Achievement({id = 13273, criteria = 5, oneline = true}), -- Elemental
-        Achievement({id = 13274, criteria = 5, oneline = true}), -- Flying
-        Achievement({id = 13275, criteria = 5, oneline = true}), -- Magic
-        Achievement({id = 13277, criteria = 5, oneline = true}), -- Mechanical
-        Achievement({id = 13278, criteria = 5, oneline = true}), -- Undead
-        Achievement({id = 13280, criteria = 5, oneline = true}), -- Aquatic
-        Achievement({id = 13281, criteria = 5, oneline = true}) -- Humanoid
+        Achievement({id = 13270, criteria = 5, oneline = true}), 
+        Achievement({id = 13271, criteria = 5, oneline = true}), 
+        Achievement({id = 13272, criteria = 5, oneline = true}), 
+        Achievement({id = 13273, criteria = 5, oneline = true}), 
+        Achievement({id = 13274, criteria = 5, oneline = true}), 
+        Achievement({id = 13275, criteria = 5, oneline = true}), 
+        Achievement({id = 13277, criteria = 5, oneline = true}), 
+        Achievement({id = 13278, criteria = 5, oneline = true}), 
+        Achievement({id = 13280, criteria = 5, oneline = true}), 
+        Achievement({id = 13281, criteria = 5, oneline = true}) 
     }
-}) -- What's the Buzz? (Michael Skarn)
+}) 
 
 map.nodes[63605971] = PetBattle({
     id = 140461,
     note = L['dilbert_mcclint_note'],
     rewards = {
         Achievement({id = 12936, criteria = 44212}), ns.reward.Spacer(),
-        Achievement({id = 13270, criteria = 3, oneline = true}), -- Beast
-        Achievement({id = 13271, criteria = 3, oneline = true}), -- Critter
-        Achievement({id = 13272, criteria = 3, oneline = true}), -- Dragon
-        Achievement({id = 13273, criteria = 3, oneline = true}), -- Elemental
-        Achievement({id = 13274, criteria = 3, oneline = true}), -- Flying
-        Achievement({id = 13275, criteria = 3, oneline = true}), -- Magic
-        Achievement({id = 13277, criteria = 3, oneline = true}), -- Mechanical
-        Achievement({id = 13278, criteria = 3, oneline = true}), -- Undead
-        Achievement({id = 13280, criteria = 3, oneline = true}), -- Aquatic
-        Achievement({id = 13281, criteria = 3, oneline = true}) -- Humanoid
+        Achievement({id = 13270, criteria = 3, oneline = true}), 
+        Achievement({id = 13271, criteria = 3, oneline = true}), 
+        Achievement({id = 13272, criteria = 3, oneline = true}), 
+        Achievement({id = 13273, criteria = 3, oneline = true}), 
+        Achievement({id = 13274, criteria = 3, oneline = true}), 
+        Achievement({id = 13275, criteria = 3, oneline = true}), 
+        Achievement({id = 13277, criteria = 3, oneline = true}), 
+        Achievement({id = 13278, criteria = 3, oneline = true}), 
+        Achievement({id = 13280, criteria = 3, oneline = true}), 
+        Achievement({id = 13281, criteria = 3, oneline = true}) 
     }
-}) -- Night Horrors (Dilbert McClint)
+}) 
 
--------------------------------------------------------------------------------
----------------------------- DRUST THE FACTS, MA'AM ---------------------------
--------------------------------------------------------------------------------
 
 local Stele = Class('Stele', Collectible, {
     icon = 2101971,
@@ -579,57 +546,54 @@ local Stele = Class('Stele', Collectible, {
 
 map.nodes[19065787] = Stele({
     rewards = {Achievement({id = 13064, criteria = 41443})}
-}) -- Drust Stele: The Cycle
+}) 
 
 map.nodes[27354833] = Stele({
     rewards = {Achievement({id = 13064, criteria = 41438})}
-}) -- Drust Stele: The Tree
+}) 
 
 map.nodes[27605760] = Stele({
     rewards = {Achievement({id = 13064, criteria = 41441})}
-}) -- Drust Stele: Sacrifice
+}) 
 
 map.nodes[36806450] = Stele({
     rewards = {Achievement({id = 13064, criteria = 41436})}
-}) -- Drust Stele: The Circle
+}) 
 
 map.nodes[44584566] = Stele({
     note = L['stele_forest_note'],
     rewards = {Achievement({id = 13064, criteria = 41449})},
     pois = {
-        POI({46094528}) -- Ulfar's Den
+        POI({46094528}) 
     }
-}) -- Drust Stele: Protectors of the Forest
+}) 
 
 map.nodes[46453723] = Stele({
     rewards = {Achievement({id = 13064, criteria = 41445})}
-}) -- Drust Stele: Conflict
+}) 
 
 map.nodes[50144232] = Stele({
     rewards = {Achievement({id = 13064, criteria = 41442})}
-}) -- Drust Stele: Constructs
+}) 
 
 map.nodes[50777371] = Stele({
     rewards = {Achievement({id = 13064, criteria = 41437})}
-}) -- Drust Stele: The Ritual
+}) 
 
 map.nodes[56558583] = Stele({
     rewards = {Achievement({id = 13064, criteria = 41446})}
-}) -- Drust Stele: The Flayed Man
+}) 
 
 map.nodes[59396668] = Stele({
     rewards = {Achievement({id = 13064, criteria = 41439})}
-}) -- Drust Stele: Breath Into Stone
+}) 
 
--------------------------------------------------------------------------------
-------------------------- EVERYTHING OLD IS NEW AGAIN -------------------------
--------------------------------------------------------------------------------
 
 local Relic = Class('OrderRelic', Collectible, {
     icon = 514016,
     group = ns.groups.EMBER_RELICS,
     pois = {
-        POI({44892743}) -- Gol Var entrance
+        POI({44892743}) 
     },
     IsCompleted = function(self)
         if ns.PlayerHasItem(self.item) then return true end
@@ -641,25 +605,25 @@ map.nodes[32585891] = Relic({
     item = 163747,
     note = L['embers_knife_note'],
     rewards = {Achievement({id = 13082, criteria = 41639})}
-}) -- Order of Embers Knife
+}) 
 
 map.nodes[35525187] = Relic({
     item = 163749,
     note = L['embers_crossbow_note'],
     rewards = {Achievement({id = 13082, criteria = 41636})}
-}) -- Order of Embers Crossbow
+}) 
 
 map.nodes[55432714] = Relic({
     item = 163748,
     note = L['embers_hat_note'],
     rewards = {Achievement({id = 13082, criteria = 41638})}
-}) -- Order of Embers Hat
+}) 
 
 map.nodes[64876779] = Relic({
     item = 163746,
     note = L['embers_flask_note'],
     rewards = {Achievement({id = 13082, criteria = 41637})}
-}) -- Order of Embers Flask
+}) 
 
 map.nodes[42432548] = Collectible({
     icon = 514016,
@@ -670,21 +634,18 @@ map.nodes[42432548] = Collectible({
         Achievement({
             id = 13082,
             criteria = {
-                41636, -- Old Crossbow
-                41637, -- Old Flask
-                41638, -- Old Hat
-                41639 -- Old Knife
+                41636, 
+                41637, 
+                41638, 
+                41639 
             }
         })
     },
     pois = {
-        POI({44892743}) -- Gol Var entrance
+        POI({44892743}) 
     }
 })
 
--------------------------------------------------------------------------------
-------------------------------- SAUSAGE SAMPLER -------------------------------
--------------------------------------------------------------------------------
 
 map.nodes[55563479] = Collectible({
     id = 128467,
@@ -695,14 +656,14 @@ map.nodes[55563479] = Collectible({
         Achievement({
             id = 13087,
             criteria = {
-                41648, -- Goldshire Farms Smoked Sausage
-                41651, -- Roland's Famous Frankfurter
-                41652, -- Rosco Fryer's Mostly-Meat Brat
-                41653 -- Timmy Gene Sunrise Pork
+                41648, 
+                41651, 
+                41652, 
+                41653 
             }
         })
     }
-}) -- Elijah Eggleton
+}) 
 
 map.nodes[37894905] = Collectible({
     id = 137031,
@@ -713,11 +674,11 @@ map.nodes[37894905] = Collectible({
         Achievement({
             id = 13087,
             criteria = {
-                41651 -- Roland's Famous Frankfurter
+                41651 
             }
         })
     }
-}) -- Jake Storm
+}) 
 
 map.nodes[26677253] = Collectible({
     id = 136655,
@@ -728,12 +689,12 @@ map.nodes[26677253] = Collectible({
         Achievement({
             id = 13087,
             criteria = {
-                41649, -- Fried Boar Sausage
-                41652 -- Rosco Fryer's Mostly-Meat Brat
+                41649, 
+                41652 
             }
         })
     }
-}) -- Alisha Darkwater
+}) 
 
 local raal = Collectible({
     id = 131863,
@@ -744,18 +705,15 @@ local raal = Collectible({
         Achievement({
             id = 13087,
             criteria = {
-                41650 -- Heartsbane Hexwurst
+                41650 
             }
-        }), Item({item = 163833}) -- Recipe: Heartsbane Hexwurst
+        }), Item({item = 163833}) 
     }
-}) -- Raal the Gluttonous
+}) 
 
 map.nodes[34581008] = raal
 Map({id = 1015, secret = true}).nodes[67434813] = raal
 
--------------------------------------------------------------------------------
---------------------------- THREE SHEETS TO THE WIND --------------------------
--------------------------------------------------------------------------------
 
 map.nodes[21146615] = Collectible({
     id = 139638,
@@ -766,15 +724,15 @@ map.nodes[21146615] = Collectible({
         Achievement({
             id = 13061,
             criteria = {
-                41400, -- Blacktooth Bloodwine
-                41408, -- Kul Tiran Tripel
-                41413, -- Sausage Martini
-                41414, -- Snowberry Berliner
-                41417 -- Whitegrove Pale Ale
+                41400, 
+                41408, 
+                41413, 
+                41414, 
+                41417 
             }
         })
     }
-}) -- Barkeep Cotner
+}) 
 
 map.nodes[21474360] = Collectible({
     id = 137040,
@@ -785,46 +743,40 @@ map.nodes[21474360] = Collectible({
         Achievement({
             id = 13061,
             criteria = {
-                41397, -- Admiralty-Issued Grog
-                41399, -- Bitter Darkroot Vodka
-                41400, -- Blacktooth Bloodwine
-                41407, -- Hook Point Schnapps
-                41408, -- Kul Tiran Tripel
-                41409, -- Long Forgotten Rum
-                41410, -- Mildenhall Mead
-                41415, -- Thornspeaker Moonshine
-                41417 -- Whitegrove Pale Ale
+                41397, 
+                41399, 
+                41400, 
+                41407, 
+                41408, 
+                41409, 
+                41410, 
+                41415, 
+                41417 
             }
         })
     },
     pois = {
-        POI({22884623}) -- Cesi Loosecannon
+        POI({22884623}) 
     }
-}) -- Linda Deepwater
+}) 
 
--------------------------------------------------------------------------------
--------------------- TO ALL THE SQUIRRELS I SET SAIL TO SEE -------------------
--------------------------------------------------------------------------------
 
 map.nodes[53202880] = ns.node.Squirrel({
     id = 129791,
     rewards = {Achievement({id = 14730, criteria = 50239})},
     pois = {POI({51802640, 53803340})}
-}) -- Drustbat
+}) 
 
 map.nodes[60802340] = ns.node.Squirrel({
     id = 128798,
     rewards = {Achievement({id = 14730, criteria = 50241})},
     pois = {POI({60801600, 62602380, 59202340})}
-}) -- Bramble Hare
+}) 
 
--------------------------------------------------------------------------------
--------------------------------- BATTLE SAFARI --------------------------------
--------------------------------------------------------------------------------
 
 map.nodes[27407220] = Safari.CoastalScuttler({
     pois = {POI({26407340, 27207280, 27407100, 27407220, 27607100, 28007320})}
-}) -- Coastal Scuttler
+}) 
 
 map.nodes[35004020] = Safari.RiverOtter({
     pois = {
@@ -834,7 +786,7 @@ map.nodes[35004020] = Safari.RiverOtter({
             34203980, 35004020, 35004620
         })
     }
-}) -- River Otter
+}) 
 
 map.nodes[21602880] = Safari.ShackCrab({
     pois = {
@@ -844,11 +796,8 @@ map.nodes[21602880] = Safari.ShackCrab({
             22602480, 58601440
         })
     }
-}) -- ShackCrab
+}) 
 
--------------------------------------------------------------------------------
------------------------------- CURSED GAME HUNTER -----------------------------
--------------------------------------------------------------------------------
 
 local Cursed = Class('Cursed', Collectible, {
     icon = 1027879,
@@ -859,52 +808,52 @@ local Cursed = Class('Cursed', Collectible, {
 
 map.nodes[53872072] = Cursed({
     rewards = {Achievement({id = 13094, criteria = 1})}
-}) -- Cursed Game Hunter: Goats
+}) 
 
 map.nodes[56804148] = Cursed({
     rewards = {Achievement({id = 13094, criteria = 2})}
-}) -- Cursed Game Hunter: Deer
+}) 
 
 map.nodes[58623461] = Cursed({
     rewards = {Achievement({id = 13094, criteria = 3})}
-}) -- Cursed Game Hunter: Pigs
+}) 
 
 map.nodes[32216170] = Cursed({
     rewards = {Achievement({id = 13094, criteria = 4})}
-}) -- Cursed Game Hunter: Thornclaws
+}) 
 
 map.nodes[58952992] = Cursed({
     rewards = {Achievement({id = 13094, criteria = 5})}
-}) -- Cursed Game Hunter: Wolves
+}) 
 
 map.nodes[53173602] = Cursed({
     rewards = {Achievement({id = 13094, criteria = 6})}
-}) -- Cursed Game Hunter: Ravens
+}) 
 
 map.nodes[53334270] = Cursed({
     rewards = {Achievement({id = 13094, criteria = 7})}
-}) -- Cursed Game Hunter: Rabbits
+}) 
 
 map.nodes[31292511] = Cursed({
     rewards = {Achievement({id = 13094, criteria = 8})}
-}) -- Cursed Game Hunter: Falcons
+}) 
 
 map.nodes[24004902] = Cursed({
     rewards = {Achievement({id = 13094, criteria = 9})}
-}) -- Cursed Game Hunter: Bramblebacks
+}) 
 
 map.nodes[21902260] = Cursed({
     rewards = {Achievement({id = 13094, criteria = 10})}
-}) -- Cursed Game Hunter: Sea Lions
+}) 
 
 map.nodes[30282528] = Cursed({
     rewards = {Achievement({id = 13094, criteria = 11})}
-}) -- Cursed Game Hunter: Horses
+}) 
 
 map.nodes[22366947] = Cursed({
     rewards = {Achievement({id = 13094, criteria = 12})}
-}) -- Cursed Game Hunter: Sharks
+}) 
 
 map.nodes[74346589] = Cursed({
     rewards = {Achievement({id = 13094, criteria = 13})}
-}) -- Cursed Game Hunter: Crabs
+}) 

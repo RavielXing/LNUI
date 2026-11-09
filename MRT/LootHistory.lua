@@ -11,9 +11,9 @@ local module = ExRT:New("LootHistory",ExRT.L.LootHistory)
 local ELib,L = ExRT.lib,ExRT.L
 
 module.db.allowedDiff = {
-	[14] = true,	--raid normal
-	[15] = true,	--raid hc
-	[16] = true,	--raid mythic
+	[14] = true,	
+	[15] = true,	
+	[16] = true,	
 	[23] = true,
 	[8] = true,
 	[233] = true,
@@ -54,7 +54,6 @@ function module.main:ENCOUNTER_LOOT_RECEIVED(encounterID, itemID, itemLink, quan
 	local instanceName,_,difficulty,_,_,_,_,instanceID = GetInstanceInfo()
 
 	if not difficulty or not module.db.allowedDiff[difficulty] then
-		--return
 	end
 
 	VMRT.LootHistory.instanceNames[instanceID or 0] = instanceName
@@ -84,7 +83,6 @@ function module.main:LOOT_HISTORY_FULL_UPDATE()
 	local instanceName,instance_type,difficulty,_,_,_,_,instanceID = GetInstanceInfo()
 
 	if not difficulty or not module.db.allowedDiff[difficulty] then
-		--return
 	end
 	if instance_type ~= "raid" then
 		return
@@ -139,12 +137,12 @@ module.main.LOOT_HISTORY_AUTO_SHOW = module.main.LOOT_HISTORY_FULL_UPDATE
 module.main.LOOT_HISTORY_ROLL_COMPLETE = module.main.LOOT_HISTORY_FULL_UPDATE
 
 local rollStateToRollType = {
-	[0]=1,--NeedMainSpec	
-	[1]=1,--NeedOffSpec	
-	[2]=3,--Transmog	
-	[3]=2,--Greed	
-	[4]=0,--NoRoll	
-	[5]=0,--Pass
+	[0]=1,
+	[1]=1,
+	[2]=3,
+	[3]=2,
+	[4]=0,
+	[5]=0,
 }
 
 local function FindInValue(t,val)
@@ -162,7 +160,6 @@ function module.main:LOOT_HISTORY_UPDATE_ENCOUNTER(encounterID)
 	for _, dropInfo in ipairs(drops) do
 		local lootListID = dropInfo.lootListID
 
-		--local dropInfo = C_LootHistory.GetSortedInfoForDrop(encounterID, lootListID)
 
 		local itemLink = dropInfo and dropInfo.itemHyperlink
 		if itemLink then

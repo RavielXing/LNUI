@@ -3,8 +3,6 @@ if ( not L ) then
     return
 end
 
--- Translator noskins: https://github.com/mbayrak78gh/MurlokExport/issues/2
--- Reviewed and completed by 枫聖御雷
 L["MURLOKEXPORT_CATEGORY_CONSUMABLES"] = "消耗品"
 L["MURLOKEXPORT_CATEGORY_EQUIPMENT"] = "装备"
 L["MURLOKEXPORT_CATEGORY_STATS"] = "属性"

@@ -5,12 +5,10 @@ local Module = {};
 function Module:PingQuestIDCallback(questID)
 	local preyQuest = C_QuestLog.GetActivePreyQuest();
 	if preyQuest and preyQuest == questID then
-		--Only triggers when clicking the UIWidget, ignore QuestObjectiveHeader
 		local focus = addon.API.GetMouseFocus();
 		if focus and focus.progressState then
 			if not self.pauseUpdate then
 				self.pauseUpdate = true;
-				--Add a delay so the player can see the pin turns yellow (tracked)
 				C_Timer.After(0.5, function()
 					self.pauseUpdate = nil;
 					C_SuperTrack.SetSuperTrackedQuestID(questID);

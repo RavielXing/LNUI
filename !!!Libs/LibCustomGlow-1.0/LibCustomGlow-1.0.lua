@@ -748,7 +748,6 @@ lib.startList["Action Button Glow"] = lib.ButtonGlow_Start
 lib.stopList["Action Button Glow"] = lib.ButtonGlow_Stop
 
 
--- ProcGlow
 
 local function ProcGlowResetter(framePool, frame)
     frame:Hide()

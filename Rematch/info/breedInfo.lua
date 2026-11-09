@@ -4,27 +4,14 @@ local C = rematch.constants
 local settings = rematch.settings
 rematch.breedInfo = {}
 
---[[
-    Helper function for breed data sources. In order of priority, breed data is pulled from:
-        1. Battle Pet BreedID
-        2. PetTracker
 
-        (LibPetBreedInfo-1.0 was dropped in 5.0; at this time the last update was in 2017)
-
-    For individual pets, all breed data should be pulled from petInfo, where pet breeds are determined.
-]]
-
--- for Breed stat group
-local breedSource -- addon that's providing breed data: "BattlePetBreedID", "PetTracker" or "LibPetBreedInfo-1.0"
-local breedSourceName -- name of the addon from its metadata (## Title): "Battle Pet BreedID" or "PetTracker"
-local breedLib -- for LibPetBreedInfo-1.0 only
+local breedSource 
+local breedSourceName 
+local breedLib 
 local breedNames = {nil,nil,"B/B","P/P","S/S","H/H","H/P","P/S","H/S","P/B","S/B","H/B"}
 
--- the first time this runs it looks for a breed addon enabled and returns it
--- future runs will just return the saved source (so this only looks for a breed addon once)
--- addons are used in this priority: BattlePetBreedID, PetTracker_Breeds then LibPetBreedInfo-1.0
 function rematch.breedInfo:GetBreedSource()
-    if breedSource==nil then -- can be false if a prior search for a source didn't find any
+    if breedSource==nil then 
         if settings.BreedSource=="BattlePetBreedID" and C_AddOns.IsAddOnLoaded("BattlePetBreedID") then
             breedSource = "BattlePetBreedID"
         elseif settings.BreedSource=="PetTracker" and C_AddOns.IsAddOnLoaded("PetTracker") and C_AddOns.GetAddOnMetadata("PetTracker","Version")~="10.2.7" then
@@ -41,7 +28,7 @@ function rematch.breedInfo:GetBreedSource()
         if breedSource then
             breedSourceName = C_AddOns.GetAddOnMetadata(breedSource,"Title")
         else
-            breedSource = false -- none found, only attempt to find a source once
+            breedSource = false 
         end
     end
     if breedSource~="PetTracker" and settings.BreedFormat==C.BREED_FORMAT_ICONS then
@@ -50,7 +37,6 @@ function rematch.breedInfo:GetBreedSource()
     return breedSource,breedSourceName
 end
 
--- returns true if any breed addon is loaded
 function rematch.breedInfo:IsAnyBreedAddOnLoaded(addon)
     return C_AddOns.IsAddOnLoaded("BattlePetBreedID") or C_AddOns.IsAddOnLoaded("PetTracker")
 end
@@ -59,7 +45,6 @@ function rematch.breedInfo:ResetBreedSource()
     breedSource = nil
 end
 
--- returns either "text" or "icon", the format of breed to display
 function rematch.breedInfo:GetBreedFormat()
     if breedSource~="PetTracker" and settings.BreedFormat==C.BREED_FORMAT_ICONS then
         settings.BreedFormat = C.BREED_FORMAT_LETTERS
@@ -67,7 +52,6 @@ function rematch.breedInfo:GetBreedFormat()
     return settings.BreedFormat
 end
 
--- returns the name of a breed by its ID; full is true if the icon+name should be used if PetTracker enabled
 function rematch.breedInfo:GetBreedNameByID(breedID,full)
     if breedSource~="PetTracker" and settings.BreedFormat==C.BREED_FORMAT_ICONS then
         settings.BreedFormat = C.BREED_FORMAT_LETTERS
@@ -85,11 +69,10 @@ function rematch.breedInfo:GetBreedNameByID(breedID,full)
     end
 end
 
--- returns an ordered table of all possible breeds as {breedID,health,power,speed} as a 25 rare
 local breedTable = {}
 function rematch.breedInfo:GetBreedTable(speciesID)
     wipe(breedTable)
-    local petInfo = rematch.altInfo:Fetch(speciesID) -- to get possible breeds
+    local petInfo = rematch.altInfo:Fetch(speciesID) 
     if petInfo.numPossibleBreeds then
         if breedSource=="BattlePetBreedID" then
             local data = BPBID_Arrays

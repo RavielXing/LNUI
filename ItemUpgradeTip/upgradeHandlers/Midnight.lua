@@ -1,13 +1,8 @@
--- ----------------------------------------------------------------------------
--- AddOn Namespace
--- ----------------------------------------------------------------------------
-local AddOnFolderName = ... ---@type string
+local AddOnFolderName = ... 
 local private = select(2, ...)
 
----@type Localizations
 local L = LibStub("AceLocale-3.0"):GetLocale(AddOnFolderName)
 
--- Add currency information
 private.currencyIds["adventurerCrest"] = 3442
 private.currencyIndexes[private.currencyIds.adventurerCrest] = true
 
@@ -23,7 +18,6 @@ private.currencyIndexes[private.currencyIds.heroCrest] = true
 private.currencyIds["mythCrest"] = 3446
 private.currencyIndexes[private.currencyIds.mythCrest] = true
 
--- Add preferences
 private.Preferences.DefaultValues.profile.DisabledIntegrations.Crests = false;
 private.Preferences.DisabledIntegrations.Crests = {
     type = "toggle",
@@ -32,7 +26,6 @@ private.Preferences.DisabledIntegrations.Crests = {
     width = "double",
 }
 
----@type Dictionary<UpgradeData>
 local upgradeData = {
     ["spark"] = {
         name = L["SPARK_SHORT"],
@@ -89,7 +82,6 @@ local upgradeData = {
     },
 }
 
----@type table<MythicPlusInfo>
 private.mythicPlusInfo = {
     {keyLevel = 0,  lootDrops = 292, vaultReward = 302, currency = upgradeData["championCrests"]},
     {keyLevel = 2,  lootDrops = 295, vaultReward = 305, currency = upgradeData["championCrests"]},
@@ -103,7 +95,6 @@ private.mythicPlusInfo = {
     {keyLevel = "10+", lootDrops = 311, vaultReward = 318, currency = upgradeData["mythCrests"]},
 }
 
----@type table<RaidInfo>
 private.raidInfo = {
     {boss = 1,                      lfr = 279, normal = 292, heroic = 305, mythic = 318},
     {boss = 2,                      lfr = 282, normal = 295, heroic = 308, mythic = 321},
@@ -115,22 +106,16 @@ private.raidInfo = {
     {boss = 8,                      lfr = 289, normal = 302, heroic = 315, mythic = 344},
 }
 
----@type RaidCurrencyInfo
  private.raidCurrencyInfo = {
-    -- LFR
     lfrCurrency = upgradeData["veteranCrests"],
 
-    -- Normal
     normalCurrency = upgradeData["championCrests"],
 
-    -- Heroic
     heroicCurrency = upgradeData["heroCrests"],
 
-    -- Mythic
     mythicCurrency = upgradeData["mythCrests"],
 }
 
----@type table<UpgradeTrackInfo>
 private.upgradeTrackInfo = {
     {
         itemLevel = 266,
@@ -252,7 +237,6 @@ private.upgradeTrackInfo = {
     },
 }
 
----@type table<BountifulDelveInfo>
 private.bountifulDelveInfo = {
     {
         tier = 1,
@@ -322,49 +306,39 @@ private.bountifulDelveInfo = {
     }
 }
 
----@type table<CraftingInfo>
 private.craftingInfo = {
-    -- Adventurer
     {itemLevel = 266, currency = upgradeData["adventurerCrests"], currencyAmount = 30, rank = 1, iconPath = "Professions-ChatIcon-Quality-Tier1"},
     {itemLevel = 269, currency = upgradeData["adventurerCrests"], currencyAmount = 30, rank = 2, iconPath = "Professions-ChatIcon-Quality-Tier2"},
     {itemLevel = 272, currency = upgradeData["adventurerCrests"], currencyAmount = 30, rank = 3, iconPath = "Professions-ChatIcon-Quality-Tier3"},
     {itemLevel = 276, currency = upgradeData["adventurerCrests"], currencyAmount = 30, rank = 4, iconPath = "Professions-ChatIcon-Quality-Tier4"},
     {itemLevel = 279, currency = upgradeData["adventurerCrests"], currencyAmount = 30, rank = 5, iconPath = "Professions-ChatIcon-Quality-Tier5"},
 
-    -- Line break
     {itemLevel = 0, currencyAmount = 0, rank = 0, iconPath = ""},
 
-    -- Veteran
     {itemLevel = 279, currency = upgradeData["veteranCrests"], currencyAmount = 45, rank = 1, iconPath = "Professions-ChatIcon-Quality-Tier1"},
     {itemLevel = 282, currency = upgradeData["veteranCrests"], currencyAmount = 45, rank = 2, iconPath = "Professions-ChatIcon-Quality-Tier2"},
     {itemLevel = 285, currency = upgradeData["veteranCrests"], currencyAmount = 45, rank = 3, iconPath = "Professions-ChatIcon-Quality-Tier3"},
     {itemLevel = 289, currency = upgradeData["veteranCrests"], currencyAmount = 45, rank = 4, iconPath = "Professions-ChatIcon-Quality-Tier4"},
     {itemLevel = 292, currency = upgradeData["veteranCrests"], currencyAmount = 45, rank = 5, iconPath = "Professions-ChatIcon-Quality-Tier5"},
 
-    -- Line break
     {itemLevel = 0, currencyAmount = 0, rank = 0, iconPath = ""},
 
-    -- Spark only
     {itemLevel = 292, currency = upgradeData["spark"], currencyAmount = 0, rank = 1, iconPath = "Professions-ChatIcon-Quality-Tier1"},
     {itemLevel = 295, currency = upgradeData["spark"], currencyAmount = 0, rank = 2, iconPath = "Professions-ChatIcon-Quality-Tier2"},
     {itemLevel = 298, currency = upgradeData["spark"], currencyAmount = 0, rank = 3, iconPath = "Professions-ChatIcon-Quality-Tier3"},
     {itemLevel = 302, currency = upgradeData["spark"], currencyAmount = 0, rank = 4, iconPath = "Professions-ChatIcon-Quality-Tier4"},
     {itemLevel = 305, currency = upgradeData["spark"], currencyAmount = 0, rank = 5, iconPath = "Professions-ChatIcon-Quality-Tier5"},
 
-    -- Line break
     {itemLevel = 0, currencyAmount = 0, rank = 0, iconPath = ""},
 
-    -- Hero
     {itemLevel = 305, currency = upgradeData["heroCrests"], currencyAmount = 45, rank = 1, iconPath = "Professions-ChatIcon-Quality-Tier1"},
     {itemLevel = 308, currency = upgradeData["heroCrests"], currencyAmount = 45, rank = 2, iconPath = "Professions-ChatIcon-Quality-Tier2"},
     {itemLevel = 311, currency = upgradeData["heroCrests"], currencyAmount = 45, rank = 3, iconPath = "Professions-ChatIcon-Quality-Tier3"},
     {itemLevel = 315, currency = upgradeData["heroCrests"], currencyAmount = 45, rank = 4, iconPath = "Professions-ChatIcon-Quality-Tier4"},
     {itemLevel = 318, currency = upgradeData["heroCrests"], currencyAmount = 45, rank = 5, iconPath = "Professions-ChatIcon-Quality-Tier5"},
 
-    -- Line break
     {itemLevel = 0, currencyAmount = 0, rank = 0, iconPath = ""},
 
-    -- Myth
     {itemLevel = 318, currency = upgradeData["mythCrests"], currencyAmount = 60, rank = 1, iconPath = "Professions-ChatIcon-Quality-Tier1"},
     {itemLevel = 321, currency = upgradeData["mythCrests"], currencyAmount = 60, rank = 2, iconPath = "Professions-ChatIcon-Quality-Tier2"},
     {itemLevel = 324, currency = upgradeData["mythCrests"], currencyAmount = 60, rank = 3, iconPath = "Professions-ChatIcon-Quality-Tier3"},
@@ -372,10 +346,8 @@ private.craftingInfo = {
     {itemLevel = 331, currency = upgradeData["mythCrests"], currencyAmount = 60, rank = 5, iconPath = "Professions-ChatIcon-Quality-Tier5"},
 }
 
----@type table<ItemBonusInfo>
 local itemBonusIds = {
 
-    -- Adventurer (6)
     [12817] = {
         itemLevel = 266,
         rank = 2,
@@ -575,7 +547,6 @@ local itemBonusIds = {
         }
     },
 
-    -- Veteran (6)
     [12825] = {
         itemLevel = 279,
         rank = 3,
@@ -775,7 +746,6 @@ local itemBonusIds = {
         }
     },
 
-    -- Champion (6)
     [12833] = {
         itemLevel = 292,
         rank = 4,
@@ -975,7 +945,6 @@ local itemBonusIds = {
         }
     },
 
-    -- Hero (6)
     [12841] = {
         itemLevel = 305,
         rank = 5,
@@ -1175,7 +1144,6 @@ local itemBonusIds = {
         }
     },
 
-    -- Myth (6)
     [12849] = {
         itemLevel = 318,
         rank = 6,
@@ -1376,58 +1344,42 @@ local itemBonusIds = {
     }
 }
 
----@type Dictionary<integer>
 local inventoryTypeSlotMasks = {
 
-    -- InventoryTypeSlotMask 1048738
     ["INVTYPE_HEAD"] = 1048738,
     ["INVTYPE_CHEST"] = 1048738,
     ["INVTYPE_LEGS"] = 1048738,
     ["INVTYPE_ROBE"] = 1048738,
 
-    -- InventoryTypeSlotMask 5448
     ["INVTYPE_SHOULDER"] = 5448,
     ["INVTYPE_WAIST"] = 5448,
     ["INVTYPE_FEET"] = 5448,
     ["INVTYPE_HAND"] = 5448,
     ["INVTYPE_TRINKET"] = 5448,
 
-    -- InventoryTypeSlotMask 68100
     ["INVTYPE_NECK"] = 68100,
     ["INVTYPE_WRIST"] = 68100,
     ["INVTYPE_FINGER"] = 68100,
     ["INVTYPE_CLOAK"] = 68100,
 
-    -- InventoryTypeSlotMask 8404992
     ["INVTYPE_HOLDABLE"] = 8404992,
     ["INVTYPE_SHIELD"] = 8404992,
 
-    -- InventoryTypeSlotMask 8192
     ["INVTYPE_WEAPON"] = 8192,
 
-    -- InventoryTypeSlotMask 67272704
     ["INVTYPE_RANGED"] = 67272704,
     ["INVTYPE_2HWEAPON"] = 67272704,
     ["INVTYPE_RANGEDRIGHT"] = 67272704,
 }
 
--- Override costs for Intellect items
----@type Dictionary<integer>
 local inventoryTypeSlotMaskOverrides = {
-    -- InventoryTypeSlotMask 131072
     ["INVTYPE_2HWEAPON"] = 131072,
 
-    -- InventoryTypeSlotMask 67117056
     ["INVTYPE_WEAPON"] = 67117056,
     ["INVTYPE_RANGEDRIGHT"] = 67117056,
 }
 
---- Fetches all the upgrade costs for a given upgrade info
----@param inventoryTypeSlotMask integer
----@param upgradeInfo ItemBonusInfo
----@return UpgradeCostData?
 local function GetItemUpgradeCosts(inventoryTypeSlotMask, upgradeInfo)
-    ---@type UpgradeCostData
     local results = {
         adventurerCrests = 0,
         veteranCrests = 0,
@@ -1453,9 +1405,6 @@ local function GetItemUpgradeCosts(inventoryTypeSlotMask, upgradeInfo)
     return results
 end
 
---- Parses the given upgrade costs to generate a table for use in tooltip
----@param upgradeCostData UpgradeCostData
----@return table
 local function ParseUpgradeCost(upgradeCostData)
     local lines = {}
     local compactCostLine = {}
@@ -1468,7 +1417,6 @@ local function ParseUpgradeCost(upgradeCostData)
             local upgradeCost = upgradeCostData[upgradeId];
 
             if upgradeItem.currencyId ~= nil then
-                -- Check currency against cap
                 local currencyInfo = private.currencyInfo[upgradeItem.currencyId]
                 if currencyInfo == nil then
                     costLine = WHITE_FONT_COLOR:WrapTextInColorCode(BreakUpLargeNumbers(upgradeCost))
@@ -1487,7 +1435,6 @@ local function ParseUpgradeCost(upgradeCostData)
                         icon .. " " .. requiredColor:WrapTextInColorCode(BreakUpLargeNumbers(upgradeCost)))
                 end
             elseif upgradeItem.itemId ~= nil then
-                -- Get item count and compare to required
                 local itemCount = C_Item.GetItemCount(upgradeItem.itemId, true);
                 local requiredColor = itemCount >= upgradeCost and GREEN_FONT_COLOR or ERROR_COLOR;
 
@@ -1527,12 +1474,6 @@ local function ParseUpgradeCost(upgradeCostData)
     return lines;
 end
 
---- Updates the tooltip when a Crest item is the item in question
----@param tooltip GameTooltip
----@param inventoryTypeSlotMask integer
----@param bonusId integer
----@param bonusInfo ItemBonusInfo
----@param itemLink string
 local function HandleCrests(tooltip, inventoryTypeSlotMask, bonusId, bonusInfo, itemLink)
     if not bonusId or not bonusInfo then
         private.Debug(bonusId, "or Crests bonus info table was not found");
@@ -1585,31 +1526,23 @@ local function HandleCrests(tooltip, inventoryTypeSlotMask, bonusId, bonusInfo, 
             private.Debug("Off-Hand Account Watermark:", offHandAccountWatermark)
 
             if highWatermarkSlot == Enum.ItemRedundancySlot.Twohand then
-             -- 2H weapons can receive a partial discount if player has upgraded 1H weapons
-             -- but I don't have info on what that partial discount looks like
             end
 
-            -- all weapons benefit from the highest ilvl "set" of all weapon slots (set = one 2H, two 1H, or main + offhand)
             characterHighWatermark = max(characterHighWatermark, highestCharacterWatermarkForSet)
             accountHighWatermark = max(accountHighWatermark, highestAccountWatermarkForSet)
         else
-            -- Regular discount specific to this HWM slot
             characterHighWatermark, accountHighWatermark = C_ItemUpgrade.GetHighWatermarkForSlot(highWatermarkSlot)
         end
     else
         characterHighWatermark, accountHighWatermark = C_ItemUpgrade.GetHighWatermarkForItem(itemLink)
     end
 
-    ---@type UpgradeCostData?
     local nextUpgradeCost = nil
 
-    ---@type ItemBonusInfo?
     local nextUpgrade = nil
 
-    ---@type ItemBonusInfo?
     local maxUpgrade = nil
 
-    ---@type UpgradeCostData
     local totalUpgradeCosts = {
         adventurerCrests = 0,
         veteranCrests = 0,
@@ -1623,13 +1556,12 @@ local function HandleCrests(tooltip, inventoryTypeSlotMask, bonusId, bonusInfo, 
             local upgradeCosts = GetItemUpgradeCosts(inventoryTypeSlotMask, upgradeInfo);
             if upgradeCosts ~= nil then
                 local isCharacterDiscounted = upgradeInfo.itemLevel <= characterHighWatermark
-                --local isAccountDiscounted = upgradeInfo.itemLevel <= accountHighWatermark
 
-                local adventurerCrests = Round(upgradeCosts.adventurerCrests * (isCharacterDiscounted and 0 or (--[[isAccountDiscounted and 0.66 or]] 1)))
-                local veteranCrests = Round(upgradeCosts.veteranCrests * (isCharacterDiscounted and 0 or (--[[isAccountDiscounted and 0.66 or]] 1)))
-                local championCrests = Round(upgradeCosts.championCrests * (isCharacterDiscounted and 0 or (--[[isAccountDiscounted and 0.66 or]] 1)))
-                local heroCrests = Round(upgradeCosts.heroCrests * (isCharacterDiscounted and 0 or (--[[isAccountDiscounted and 0.66 or]] 1)))
-                local mythCrests = Round(upgradeCosts.mythCrests * (isCharacterDiscounted and 0 or (--[[isAccountDiscounted and 0.66 or]] 1)))
+                local adventurerCrests = Round(upgradeCosts.adventurerCrests * (isCharacterDiscounted and 0 or ( 1)))
+                local veteranCrests = Round(upgradeCosts.veteranCrests * (isCharacterDiscounted and 0 or ( 1)))
+                local championCrests = Round(upgradeCosts.championCrests * (isCharacterDiscounted and 0 or ( 1)))
+                local heroCrests = Round(upgradeCosts.heroCrests * (isCharacterDiscounted and 0 or ( 1)))
+                local mythCrests = Round(upgradeCosts.mythCrests * (isCharacterDiscounted and 0 or ( 1)))
 
                 if upgradeInfo.upgradeLevel == (bonusInfo.upgradeLevel + 1) then
                     nextUpgrade = upgradeInfo
@@ -1666,14 +1598,12 @@ local function HandleCrests(tooltip, inventoryTypeSlotMask, bonusId, bonusInfo, 
 
             if nextLevelLines then
                 if not private.DB.profile.CompactTooltips then
-                    -- Standard tooltip
                     tooltip:AddLine(ColorManager.GetFormattedStringForItemQuality(L["COST_FOR_NEXT_LEVEL"] .. " (" .. nextUpgrade.itemLevel .. ")", Enum.ItemQuality.Heirloom))
 
                     for _, newLine in pairs(nextLevelLines) do
                         tooltip:AddDoubleLine(newLine.left, newLine.right)
                     end
                 else
-                    -- Compact tooltips
                     tooltip:AddDoubleLine(
                         WHITE_FONT_COLOR:WrapTextInColorCode(L["NEXT_UPGRADE_X"]:format(nextUpgrade.itemLevel)),
                         nextLevelLines[1].right
@@ -1683,7 +1613,6 @@ local function HandleCrests(tooltip, inventoryTypeSlotMask, bonusId, bonusInfo, 
 
             if totalLines and maxUpgrade then
                 if not private.DB.profile.CompactTooltips then
-                    -- Standard tooltip
                     if nextLevelLines then
                         tooltip:AddLine("\n")
                     end
@@ -1695,7 +1624,6 @@ local function HandleCrests(tooltip, inventoryTypeSlotMask, bonusId, bonusInfo, 
                         tooltip:AddDoubleLine(newLine.left, newLine.right)
                     end
                 else
-                    -- Compact tooltips
                     tooltip:AddDoubleLine(
                         WHITE_FONT_COLOR:WrapTextInColorCode(L["MAX_UPGRADE_X"]:format(maxUpgrade.itemLevel)),
                         totalLines[1].right
@@ -1708,15 +1636,6 @@ local function HandleCrests(tooltip, inventoryTypeSlotMask, bonusId, bonusInfo, 
     end
 end
 
---- Checks for valid bonus IDs and chains call to HandleCrests if found
----@diagnostic disable: unused-local
----@param tooltip GameTooltip
----@param itemId integer
----@param itemLink string
----@param currentUpgrade integer
----@param maxUpgrade integer
----@param bonusIds table<integer, integer>
----@return boolean
 local function CheckCrestBonusIDs(tooltip, itemId, itemLink, currentUpgrade, maxUpgrade, bonusIds)
     if private.DB.profile.DisabledIntegrations.Crests then
         private.Debug("Crest upgrade integration is disabled");
@@ -1727,7 +1646,6 @@ local function CheckCrestBonusIDs(tooltip, itemId, itemLink, currentUpgrade, max
     for i = 1, #bonusIds do
         private.Debug("Checking Crest bonus IDs for", bonusIds[i]);
 
-        ---@type ItemBonusInfo?
         local bonusInfo = itemBonusIds[bonusIds[i]]
         if bonusInfo ~= nil then
             private.Debug(bonusIds[i], "matched a Crest bonus ID");

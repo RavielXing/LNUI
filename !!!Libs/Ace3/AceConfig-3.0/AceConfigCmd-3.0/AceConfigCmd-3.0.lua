@@ -1,18 +1,5 @@
---- AceConfigCmd-3.0 handles access to an options table through the "command line" interface via the ChatFrames.
--- @class file
--- @name AceConfigCmd-3.0
--- @release $Id: AceConfigCmd-3.0.lua 1284 2022-09-25 09:15:30Z nevcairiel $
 
---[[
-AceConfigCmd-3.0
 
-Handles commandline optionstable access
-
-REQUIRES: AceConsole-3.0 for command registration (loaded on demand)
-
-]]
-
--- TODO: plugin args
 
 local cfgreg = LibStub("AceConfigRegistry-3.0")
 
@@ -24,20 +11,18 @@ if not AceConfigCmd then return end
 AceConfigCmd.commands = AceConfigCmd.commands or {}
 local commands = AceConfigCmd.commands
 
-local AceConsole -- LoD
+local AceConsole 
 local AceConsoleName = "AceConsole-3.0"
 
--- Lua APIs
 local strsub, strsplit, strlower, strmatch, strtrim = string.sub, string.split, string.lower, string.match, string.trim
 local format, tonumber, tostring = string.format, tonumber, tostring
 local tsort, tinsert = table.sort, table.insert
 local select, pairs, next, type = select, pairs, next, type
 local error, assert = error, assert
 
--- WoW APIs
 local _G = _G
 
-local L = setmetatable({}, {	-- TODO: replace with proper locale
+local L = setmetatable({}, {	
 	__index = function(self,k) return k end
 })
 
@@ -45,7 +30,6 @@ local function print(msg)
 	(SELECTED_CHAT_FRAME or DEFAULT_CHAT_FRAME):AddMessage(msg)
 end
 
--- constants used by getparam() calls below
 
 local handlertypes = {["table"]=true}
 local handlermsg = "expected a table"
@@ -54,7 +38,6 @@ local functypes = {["function"]=true, ["string"]=true}
 local funcmsg = "expected function or member name"
 
 
--- pickfirstset() - picks the first non-nil value and returns it
 
 local function pickfirstset(...)
 	for i=1,select("#",...) do
@@ -65,7 +48,6 @@ local function pickfirstset(...)
 end
 
 
--- err() - produce real error() regarding malformed options tables etc
 
 local function err(info,inputpos,msg )
 	local cmdstr=" "..strsub(info.input, 1, inputpos-1)
@@ -73,7 +55,6 @@ local function err(info,inputpos,msg )
 end
 
 
--- usererr() - produce chatframe message regarding bad slash syntax etc
 
 local function usererr(info,inputpos,msg )
 	local cmdstr=strsub(info.input, 1, inputpos-1);
@@ -81,7 +62,6 @@ local function usererr(info,inputpos,msg )
 end
 
 
--- callmethod() - call a given named method (e.g. "get", "set") with given arguments
 
 local function callmethod(info, inputpos, tab, methodtype, ...)
 	local method = info[methodtype]
@@ -101,11 +81,10 @@ local function callmethod(info, inputpos, tab, methodtype, ...)
 		end
 		return info.handler[method](info.handler, info, ...)
 	else
-		assert(false)	-- type should have already been checked on read
+		assert(false)	
 	end
 end
 
--- callfunction() - call a given named function (e.g. "name", "desc") with given arguments
 
 local function callfunction(info, tab, methodtype, ...)
 	local method = tab[methodtype]
@@ -117,11 +96,10 @@ local function callfunction(info, tab, methodtype, ...)
 	if type(method)=="function" then
 		return method(info, ...)
 	else
-		assert(false) -- type should have already been checked on read
+		assert(false) 
 	end
 end
 
--- do_final() - do the final step (set/execute) along with validation and confirmation
 
 local function do_final(info, inputpos, tab, methodtype, ...)
 	if info.validate then
@@ -131,13 +109,11 @@ local function do_final(info, inputpos, tab, methodtype, ...)
 			return
 		end
 	end
-	-- console ignores .confirm
 
 	callmethod(info,inputpos,tab,methodtype, ...)
 end
 
 
--- getparam() - used by handle() to retreive and store "handler", "get", "set", etc
 
 local function getparam(info, inputpos, tab, depth, paramname, types, errormsg)
 	local old,oldat = info[paramname], info[paramname.."_at"]
@@ -155,7 +131,6 @@ local function getparam(info, inputpos, tab, depth, paramname, types, errormsg)
 end
 
 
--- iterateargs(tab) - custom iterator that iterates both t.args and t.plugins.*
 local dummytable={}
 
 local function iterateargs(tab)
@@ -200,11 +175,11 @@ local function showhelp(info, inputpos, tab, depth, noHead)
 		print("|cff33ff99"..info.appName.."|r: Arguments to |cffffff78/"..info[0].."|r "..strsub(info.input,1,inputpos-1)..":")
 	end
 
-	local sortTbl = {}	-- [1..n]=name
-	local refTbl = {}   -- [name]=tableref
+	local sortTbl = {}	
+	local refTbl = {}   
 
 	for k,v in iterateargs(tab) do
-		if not refTbl[k] then	-- a plugin overriding something in .args
+		if not refTbl[k] then	
 			tinsert(sortTbl, k)
 			refTbl[k] = v
 		end
@@ -230,7 +205,7 @@ local function showhelp(info, inputpos, tab, depth, noHead)
 		if o1<0 and o2<0 then return o1<o2 end
 		if o2<0 then return true end
 		if o1<0 then return false end
-		if o1==o2 then return tostring(one)<tostring(two) end   -- compare names
+		if o1==o2 then return tostring(one)<tostring(two) end   
 		return o1<o2
 	end)
 
@@ -239,7 +214,6 @@ local function showhelp(info, inputpos, tab, depth, noHead)
 		local v = refTbl[k]
 		if not checkhidden(info, inputpos, v) then
 			if v.type ~= "description" and v.type ~= "header" then
-				-- recursively show all inline groups
 				local name, desc = v.name, v.desc
 				if type(name) == "function" then
 					name = callfunction(info, v, 'name')
@@ -320,36 +294,24 @@ local function keybindingValidateFunc(text)
 	return s
 end
 
--- handle() - selfrecursing function that processes input->optiontable
--- - depth - starts at 0
--- - retfalse - return false rather than produce error if a match is not found (used by inlined groups)
 
 local function handle(info, inputpos, tab, depth, retfalse)
 
 	if not(type(tab)=="table" and type(tab.type)=="string") then err(info,inputpos) end
 
-	-------------------------------------------------------------------
-	-- Grab hold of handler,set,get,func,etc if set (and remember old ones)
-	-- Note that we do NOT validate if method names are correct at this stage,
-	-- the handler may change before they're actually used!
 
 	local oldhandler,oldhandler_at = getparam(info,inputpos,tab,depth,"handler",handlertypes,handlermsg)
 	local oldset,oldset_at = getparam(info,inputpos,tab,depth,"set",functypes,funcmsg)
 	local oldget,oldget_at = getparam(info,inputpos,tab,depth,"get",functypes,funcmsg)
 	local oldfunc,oldfunc_at = getparam(info,inputpos,tab,depth,"func",functypes,funcmsg)
 	local oldvalidate,oldvalidate_at = getparam(info,inputpos,tab,depth,"validate",functypes,funcmsg)
-	--local oldconfirm,oldconfirm_at = getparam(info,inputpos,tab,depth,"confirm",functypes,funcmsg)
 
-	-------------------------------------------------------------------
-	-- Act according to .type of this table
 
 	if tab.type=="group" then
-		------------ group --------------------------------------------
 
 		if type(tab.args)~="table" then err(info, inputpos) end
 		if tab.plugins and type(tab.plugins)~="table" then err(info,inputpos) end
 
-		-- grab next arg from input
 		local _,nextpos,arg = (info.input):find(" *([^ ]+) *", inputpos)
 		if not arg then
 			showhelp(info, inputpos, tab, depth)
@@ -357,39 +319,31 @@ local function handle(info, inputpos, tab, depth, retfalse)
 		end
 		nextpos=nextpos+1
 
-		-- loop .args and try to find a key with a matching name
 		for k,v in iterateargs(tab) do
 			if not(type(k)=="string" and type(v)=="table" and type(v.type)=="string") then err(info,inputpos, "options table child '"..tostring(k).."' is malformed") end
 
-			-- is this child an inline group? if so, traverse into it
 			if v.type=="group" and pickfirstset(v.cmdInline, v.inline, false) then
 				info[depth+1] = k
 				if handle(info, inputpos, v, depth+1, true)==false then
 					info[depth+1] = nil
-					-- wasn't found in there, but that's ok, we just keep looking down here
 				else
-					return	-- done, name was found in inline group
+					return	
 				end
-			-- matching name and not a inline group
 			elseif strlower(arg)==strlower(k:gsub(" ", "_")) then
 				info[depth+1] = k
 				return handle(info,nextpos,v,depth+1)
 			end
 		end
 
-		-- no match
 		if retfalse then
-			-- restore old infotable members and return false to indicate failure
 			info.handler,info.handler_at = oldhandler,oldhandler_at
 			info.set,info.set_at = oldset,oldset_at
 			info.get,info.get_at = oldget,oldget_at
 			info.func,info.func_at = oldfunc,oldfunc_at
 			info.validate,info.validate_at = oldvalidate,oldvalidate_at
-			--info.confirm,info.confirm_at = oldconfirm,oldconfirm_at
 			return false
 		end
 
-		-- couldn't find the command, display error
 		usererr(info, inputpos, "'"..arg.."' - " .. L["unknown argument"])
 		return
 	end
@@ -397,13 +351,11 @@ local function handle(info, inputpos, tab, depth, retfalse)
 	local strInput = strsub(info.input,inputpos);
 
 	if tab.type=="execute" then
-		------------ execute --------------------------------------------
 		do_final(info, inputpos, tab, "func")
 
 
 
 	elseif tab.type=="input" then
-		------------ input --------------------------------------------
 
 		local res = true
 		if tab.pattern then
@@ -419,14 +371,12 @@ local function handle(info, inputpos, tab, depth, retfalse)
 
 
 	elseif tab.type=="toggle" then
-		------------ toggle --------------------------------------------
 		local b
 		local str = strtrim(strlower(strInput))
 		if str=="" then
 			b = callmethod(info, inputpos, tab, "get")
 
 			if tab.tristate then
-				--cycle in true, nil, false order
 				if b then
 					b = nil
 				elseif b == nil then
@@ -457,7 +407,6 @@ local function handle(info, inputpos, tab, depth, retfalse)
 
 
 	elseif tab.type=="range" then
-		------------ range --------------------------------------------
 		local val = tonumber(strInput)
 		if not val then
 			usererr(info, inputpos, "'"..strInput.."' - "..L["expected number"])
@@ -479,7 +428,6 @@ local function handle(info, inputpos, tab, depth, retfalse)
 
 
 	elseif tab.type=="select" then
-		------------ select ------------------------------------
 		local str = strtrim(strlower(strInput))
 
 		local values = tab.values
@@ -507,7 +455,7 @@ local function handle(info, inputpos, tab, depth, retfalse)
 		local ok
 		for k,v in pairs(values) do
 			if strlower(k)==str then
-				str = k	-- overwrite with key (in case of case mismatches)
+				str = k	
 				ok = true
 				break
 			end
@@ -520,7 +468,6 @@ local function handle(info, inputpos, tab, depth, retfalse)
 		do_final(info, inputpos, tab, "set", str)
 
 	elseif tab.type=="multiselect" then
-		------------ multiselect -------------------------------------------
 		local str = strtrim(strlower(strInput))
 
 		local values = tab.values
@@ -544,23 +491,17 @@ local function handle(info, inputpos, tab, depth, retfalse)
 			return
 		end
 
-		--build a table of the selections, checking that they exist
-		--parse for =on =off =default in the process
-		--table will be key = true for options that should toggle, key = [on|off|default] for options to be set
 		local sels = {}
 		for v in str:gmatch("[^ ]+") do
-			--parse option=on etc
 			local opt, val = v:match('(.+)=(.+)')
-			--get option if toggling
 			if not opt then
 				opt = v
 			end
 
-			--check that the opt is valid
 			local ok
 			for k in pairs(values) do
 				if strlower(k)==opt then
-					opt = k	-- overwrite with key (in case of case mismatches)
+					opt = k	
 					ok = true
 					break
 				end
@@ -571,10 +512,8 @@ local function handle(info, inputpos, tab, depth, retfalse)
 				return
 			end
 
-			--check that if val was supplied it is valid
 			if val then
 				if val == L["on"] or val == L["off"] or (tab.tristate and val == L["default"]) then
-					--val is valid insert it
 					sels[opt] = val
 				else
 					if tab.tristate then
@@ -585,7 +524,6 @@ local function handle(info, inputpos, tab, depth, retfalse)
 					return
 				end
 			else
-				-- no val supplied, toggle
 				sels[opt] = true
 			end
 		end
@@ -594,11 +532,9 @@ local function handle(info, inputpos, tab, depth, retfalse)
 			local newval
 
 			if (val == true) then
-				--toggle the option
 				local b = callmethod(info, inputpos, tab, "get", opt)
 
 				if tab.tristate then
-					--cycle in true, nil, false order
 					if b then
 						b = nil
 					elseif b == nil then
@@ -611,7 +547,6 @@ local function handle(info, inputpos, tab, depth, retfalse)
 				end
 				newval = b
 			else
-				--set the option as specified
 				if val==L["on"] then
 					newval = true
 				elseif val==L["off"] then
@@ -626,10 +561,8 @@ local function handle(info, inputpos, tab, depth, retfalse)
 
 
 	elseif tab.type=="color" then
-		------------ color --------------------------------------------
 		local str = strtrim(strlower(strInput))
 		if str == "" then
-			--TODO: Show current value
 			return
 		end
 
@@ -644,10 +577,8 @@ local function handle(info, inputpos, tab, depth, retfalse)
 
 		if hasAlpha then
 			if str:len() == 8 and str:find("^%x*$")  then
-				--parse a hex string
 				r,g,b,a = tonumber(str:sub(1, 2), 16) / 255, tonumber(str:sub(3, 4), 16) / 255, tonumber(str:sub(5, 6), 16) / 255, tonumber(str:sub(7, 8), 16) / 255
 			else
-				--parse seperate values
 				r,g,b,a = str:match("^([%d%.]+) ([%d%.]+) ([%d%.]+) ([%d%.]+)$")
 				r,g,b,a = tonumber(r), tonumber(g), tonumber(b), tonumber(a)
 			end
@@ -657,24 +588,19 @@ local function handle(info, inputpos, tab, depth, retfalse)
 			end
 
 			if r >= 0.0 and r <= 1.0 and g >= 0.0 and g <= 1.0 and b >= 0.0 and b <= 1.0 and a >= 0.0 and a <= 1.0 then
-				--values are valid
 			elseif r >= 0 and r <= 255 and g >= 0 and g <= 255 and b >= 0 and b <= 255 and a >= 0 and a <= 255 then
-				--values are valid 0..255, convert to 0..1
 				r = r / 255
 				g = g / 255
 				b = b / 255
 				a = a / 255
 			else
-				--values are invalid
 				usererr(info, inputpos, format(L["'%s' - values must all be either in the range 0..1 or 0..255."], str))
 			end
 		else
 			a = 1.0
 			if str:len() == 6 and str:find("^%x*$") then
-				--parse a hex string
 				r,g,b = tonumber(str:sub(1, 2), 16) / 255, tonumber(str:sub(3, 4), 16) / 255, tonumber(str:sub(5, 6), 16) / 255
 			else
-				--parse seperate values
 				r,g,b = str:match("^([%d%.]+) ([%d%.]+) ([%d%.]+)$")
 				r,g,b = tonumber(r), tonumber(g), tonumber(b)
 			end
@@ -683,14 +609,11 @@ local function handle(info, inputpos, tab, depth, retfalse)
 				return
 			end
 			if r >= 0.0 and r <= 1.0 and g >= 0.0 and g <= 1.0 and b >= 0.0 and b <= 1.0 then
-				--values are valid
 			elseif r >= 0 and r <= 255 and g >= 0 and g <= 255 and b >= 0 and b <= 255 then
-				--values are valid 0..255, convert to 0..1
 				r = r / 255
 				g = g / 255
 				b = b / 255
 			else
-				--values are invalid
 				usererr(info, inputpos, format(L["'%s' - values must all be either in the range 0-1 or 0-255."], str))
 			end
 		end
@@ -698,10 +621,8 @@ local function handle(info, inputpos, tab, depth, retfalse)
 		do_final(info, inputpos, tab, "set", r,g,b,a)
 
 	elseif tab.type=="keybinding" then
-		------------ keybinding --------------------------------------------
 		local str = strtrim(strlower(strInput))
 		if str == "" then
-			--TODO: Show current value
 			return
 		end
 		local value = keybindingValidateFunc(str:upper())
@@ -713,33 +634,11 @@ local function handle(info, inputpos, tab, depth, retfalse)
 		do_final(info, inputpos, tab, "set", value)
 
 	elseif tab.type=="description" then
-		------------ description --------------------
-		-- ignore description, GUI config only
 	else
 		err(info, inputpos, "unknown options table item type '"..tostring(tab.type).."'")
 	end
 end
 
---- Handle the chat command.
--- This is usually called from a chat command handler to parse the command input as operations on an aceoptions table.\\
--- AceConfigCmd uses this function internally when a slash command is registered with `:CreateChatCommand`
--- @param slashcmd The slash command WITHOUT leading slash (only used for error output)
--- @param appName The application name as given to `:RegisterOptionsTable()`
--- @param input The commandline input (as given by the WoW handler, i.e. without the command itself)
--- @usage
--- MyAddon = LibStub("AceAddon-3.0"):NewAddon("MyAddon", "AceConsole-3.0")
--- -- Use AceConsole-3.0 to register a Chat Command
--- MyAddon:RegisterChatCommand("mychat", "ChatCommand")
---
--- -- Show the GUI if no input is supplied, otherwise handle the chat input.
--- function MyAddon:ChatCommand(input)
---   -- Assuming "MyOptions" is the appName of a valid options table
---   if not input or input:trim() == "" then
---     LibStub("AceConfigDialog-3.0"):Open("MyOptions")
---   else
---     LibStub("AceConfigCmd-3.0").HandleCommand(MyAddon, "mychat", "MyOptions", input)
---   end
--- end
 function AceConfigCmd:HandleCommand(slashcmd, appName, input)
 
 	local optgetter = cfgreg:GetOptionsTable(appName)
@@ -748,7 +647,7 @@ function AceConfigCmd:HandleCommand(slashcmd, appName, input)
 	end
 	local options = assert( optgetter("cmd", MAJOR) )
 
-	local info = {   -- Don't try to recycle this, it gets handed off to callbacks and whatnot
+	local info = {   
 		[0] = slashcmd,
 		appName = appName,
 		options = options,
@@ -759,29 +658,21 @@ function AceConfigCmd:HandleCommand(slashcmd, appName, input)
 		uiName = MAJOR,
 	}
 
-	handle(info, 1, options, 0)  -- (info, inputpos, table, depth)
+	handle(info, 1, options, 0)  
 end
 
---- Utility function to create a slash command handler.
--- Also registers tab completion with AceTab
--- @param slashcmd The slash command WITHOUT leading slash (only used for error output)
--- @param appName The application name as given to `:RegisterOptionsTable()`
 function AceConfigCmd:CreateChatCommand(slashcmd, appName)
 	if not AceConsole then
 		AceConsole = LibStub(AceConsoleName)
 	end
 	if AceConsole.RegisterChatCommand(self, slashcmd, function(input)
-				AceConfigCmd.HandleCommand(self, slashcmd, appName, input)	-- upgradable
+				AceConfigCmd.HandleCommand(self, slashcmd, appName, input)	
 		end,
-	true) then -- succesfully registered so lets get the command -> app table in
+	true) then 
 		commands[slashcmd] = appName
 	end
 end
 
---- Utility function that returns the options table that belongs to a slashcommand.
--- Designed to be used for the AceTab interface.
--- @param slashcmd The slash command WITHOUT leading slash (only used for error output)
--- @return The options table associated with the slash command (or nil if the slash command was not registered)
 function AceConfigCmd:GetChatCommandOptions(slashcmd)
 	return commands[slashcmd]
 end

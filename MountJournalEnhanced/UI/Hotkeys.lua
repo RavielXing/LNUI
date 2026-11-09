@@ -1,10 +1,5 @@
 local _, ADDON = ...
 
--- Keyboard Shortcuts:
--- UP: Select Previous Mount
--- DOWN: Select Next Mount
--- HOME: Select first Mount
--- END: Select last Mount
 
 local function FetchCurrentSelectedIndex()
     local target = MountJournal.selectedMountID
@@ -42,7 +37,6 @@ end
 ADDON:RegisterUISetting('enableCursorKeys', true, ADDON.L.SETTING_CURSOR_KEYS)
 
 local function registerHandler()
-   -- I had issues handling the input directly at the MountJournal frame. So I'm using the ScrollFrame instead.
    MountJournal.ScrollBox:HookScript("OnKeyDown", function(self, key)
        if InCombatLockdown() then
            return

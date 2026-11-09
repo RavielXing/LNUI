@@ -1,34 +1,34 @@
 local AURA_GROUPS = {
 
-	["BLOODLUST"] = {	-- 嗜血加速
+	["BLOODLUST"] = {	
 
-		2825,		-- 萨满祭司：嗜血
-		32182,		-- 萨满祭司：英勇
-		80353,		-- 法师：时间扭曲
-		160452,		-- 虚空鳐：虚空之风
-		90355,		-- 熔岩犬：远古狂乱
-		57723,		-- 精疲力尽
-		57724,		-- 心满意足
-		80354,		-- 时空错位
+		2825,		
+		32182,		
+		80353,		
+		160452,		
+		90355,		
+		57723,		
+		57724,		
+		80354,		
 	},
 
-	["ICE_BLOCK"] = {	-- 法师
+	["ICE_BLOCK"] = {	
 
-		27619,		-- 寒冰屏障
-		41425,		-- 低温
+		27619,		
+		41425,		
 	},
 
-	["DEVINE_SHIELD"] = {	-- 圣骑士
+	["DEVINE_SHIELD"] = {	
 
-		642,		-- 圣盾术
-		1022,		-- 保护之手
-		25771,		-- 自律
+		642,		
+		1022,		
+		25771,		
 	},
 
-	["POWERWORD_SHIELD"] = {-- 牧师
+	["POWERWORD_SHIELD"] = {
 
-		17,		-- 真言术：盾
-		6788,		-- 虚弱灵魂
+		17,		
+		6788,		
 	},
 }
 
@@ -96,7 +96,6 @@ local function InternalGetGroupAuras(group)
 	return lib.auraGroupList[group]
 end
 
--- 组列表在加载后不再变化，缓存副本以避免每次调用重复分配表
 local cachedGroupAuras = {}
 
 function lib:GetGroupAuras(group)

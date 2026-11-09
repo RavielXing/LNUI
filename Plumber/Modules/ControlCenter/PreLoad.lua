@@ -13,14 +13,12 @@ ControlCenter.changelogs = {};
 
 
 local CategoryDefinition = {
-	--[categoryIndex] = {key = string},
-	--The key must match the keys in the localization
 
 	[-2] = {key = "Beta"},
 
 	[-1] = {key = "Timerunning"},
 
-	[0] = {key = "Unknown"},    --Used during development
+	[0] = {key = "Unknown"},    
 
 
 	[1] = {key = "General"},
@@ -44,7 +42,6 @@ local PrimaryCategory = {
 
 
 function ControlCenter:InitializeModules()
-	--Initial Enable/Disable Modules
 
 	local db = PlumberDB;
 	local enabled, isForceEnabled;
@@ -99,7 +96,7 @@ function ControlCenter:InitializeModules()
 			end
 
 			if enabled and isForceEnabled then
-				API.PrintMessage(string.format(L["New Feature Auto Enabled Format"], moduleData.name));     --Todo: click link to view detail |cff71d5ff
+				API.PrintMessage(string.format(L["New Feature Auto Enabled Format"], moduleData.name));     
 			end
 
 			self.dbKeyXModule[moduleData.dbKey] = moduleData;
@@ -115,8 +112,6 @@ function ControlCenter:InitializeModules()
 	self.newDBKeys = {};
 
 
-	--NewFeatureMark
-	--/run PlumberDB.seenNewFeatureMark = nil
 	if not db.seenNewFeatureMark then
 		db.seenNewFeatureMark = {};
 	end
@@ -125,7 +120,6 @@ function ControlCenter:InitializeModules()
 	addon.CallbackRegistry:Trigger("ModulesLoaded");
 
 
-	-- Display errors if any
 	if loadingErrors[1] then
 		for i, result in ipairs(loadingErrors) do
 			C_Timer.After(0.1 * i, function()
@@ -136,11 +130,8 @@ function ControlCenter:InitializeModules()
 end
 
 function ControlCenter:AddModule(moduleData)
-	--moduleData = {name = ModuleName, dbKey = PlumberDB[key], description = string, toggleFunc = function, validityCheck = function, categoryID = number, uiOrder = number}
 
 	if not moduleData.categoryID then
-		-- Assign a categoryID for modules added post settings revamp
-		-- The old settings UI is only used in Classic
 		moduleData.categoryID = 1;
 		moduleData.uiOrder = 0;
 	end
@@ -171,7 +162,7 @@ function ControlCenter:GetValidModules()
 		settingsOpenTime = 0;
 		canShowNewTag = false;
 	end
-	settingsOpenTime = settingsOpenTime - 7 * 86400;    --NewFeatureMark gone after 7 days
+	settingsOpenTime = settingsOpenTime - 7 * 86400;    
 	PlumberDB.settingsOpenTime = time()
 
 
@@ -182,10 +173,8 @@ function ControlCenter:GetValidModules()
 
 		if a.uiOrder ~= b.uiOrder then
 			return a.uiOrder < b.uiOrder
-			--should be finished here
 		else
 			if (a.categoryID == b.categoryID) and (a ~= b) then
-				--print("Plumber: Duplicated Module uiOrder", a.uiOrder, a.name, b.name);   --debug
 			end
 		end
 
@@ -257,20 +246,17 @@ function ControlCenter:GetModuleCategoryName(dbKey)
 end
 
 
-do  --Our SuperTracking system is unused
+do  
 	function ControlCenter:ShouldShowNavigatorOnDreamseedPins()
 		return PlumberDB.Navigator_Dreamseed and not PlumberDB.Navigator_MasterSwitch
 	end
 
 	function ControlCenter:EnableSuperTracking()
-		--PlumberDB.Navigator_MasterSwitch = true;
-		--local SuperTrackFrame = addon.GetSuperTrackFrame();
-		--SuperTrackFrame:TryEnableByModule();
 	end
 end
 
 
-do  --Settings Panel Revamp
+do  
 	local SortFunc = {};
 
 	function SortFunc.Alphabet(a, b)
@@ -305,7 +291,6 @@ do  --Settings Panel Revamp
 		SortFunc.Date,
 	};
 
-	-- Modules that affect each other should be shown next to each other regardless of sort method
 	local function RegroupLinkedModules(modules)
 		local index = 1;
 		while modules[index] do
@@ -387,7 +372,7 @@ do  --Settings Panel Revamp
 			settingsOpenTime = 0;
 			canShowNewTag = false;
 		end
-		settingsOpenTime = settingsOpenTime - 7 * 86400;    --NewFeatureMark gone after 7 days
+		settingsOpenTime = settingsOpenTime - 7 * 86400;    
 		PlumberDB.settingsOpenTime = time()
 		return settingsOpenTime, canShowNewTag
 	end
@@ -506,7 +491,6 @@ do  --Settings Panel Revamp
 						end
 					end
 
-					--Support searching in descriptions?
 					if data.description then
 						text = JoinText(" ", text, lower(data.description));
 					end
@@ -593,7 +577,7 @@ do  --Settings Panel Revamp
 end
 
 
-do  --Option: Always Enable New Features
+do  
 	addon.CallbackRegistry:Register("NewDBKeysAdded", function(newDBKeys)
 		ControlCenter.newDBKeys = newDBKeys;
 	end);
@@ -611,5 +595,4 @@ do  --Option: Always Enable New Features
 		uiOrder = 1,
 	};
 
-	--ControlCenter:AddModule(moduleData);
 end

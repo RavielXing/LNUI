@@ -1,16 +1,5 @@
---[[------------------------------------------------------------
-cfg参数：
-- options = { caption1, value1, caption2, value2, ... } or function
-- cols = 2(default),
----------------------------------------------------------------]]
--- local __type = "radio"
--- local __type = "checklist"
 
---[[
---   helper utils
---]]
 
--- upgrade old db format
 local function upgrade_checklist(v)
     if(type(v) == 'string') then
         local cfg = {}
@@ -21,7 +10,6 @@ local function upgrade_checklist(v)
     end
 end
 
--- load value from func
 local function load_value(inp)
     if(type(inp) == 'function') then
         return inp()
@@ -30,9 +18,6 @@ local function load_value(inp)
     end
 end
 
---[[------------------------------------------------------------
-事件
----------------------------------------------------------------]]
 local function titleOnEnter(self)
     if(not self._disabled)then
         local r,g,b = self.title:GetFontObject():GetTextColor();
@@ -46,9 +31,6 @@ local function titleOnLeave(self)
     end
 end
 
---[[------------------------------------------------------------
-控件的自定义方法
----------------------------------------------------------------]]
 local methods = {}
 
 local function buttonOnClick(self)
@@ -78,7 +60,7 @@ function methods:CtlPlace(parent, cfg, last)
 
     local options = load_value(cfg.options)
 
-    local rw = (self:GetWidth() - CTL_INDENT - (cfg.indent and 16+10 or 0))/ cfg.cols --缩进的时候再短一点更好看
+    local rw = (self:GetWidth() - CTL_INDENT - (cfg.indent and 16+10 or 0))/ cfg.cols
     local buttons = self.__checkbuttons;
     local _type = self.__type
     local lines = 1;
@@ -121,7 +103,6 @@ function methods:CtlPlace(parent, cfg, last)
     for i=#options/2+1, #buttons do buttons[i]:Hide(); end
     local height = lines * ((buttons[1] and buttons[1]:GetHeight() or 0) + OPTION_LINE_SPACE) + self.title:GetStringHeight();
     self:SetHeight(height + 6);
-    --self:SetHitRectInsets(0,0,0,height-self.title:GetStringHeight());
 end
 
 function methods:UpdateSelected()
@@ -159,7 +140,6 @@ function methods:IsChildrenDisabled()
 end
 
 function methods:CtlLoadValue(v)
-    -- upgrade to table
     if(self.__type == 'checklist' and type(v) == 'string') then
         v = upgrade_checklist(v)
     end
@@ -192,12 +172,8 @@ end
 
 function methods:CtlOnSearch(text)
     CtlUpdateSearchText(self, self.title, self._cfg.text, text)
-    --TODO:搜索选项
 end
 
---[[------------------------------------------------------------
-生成初始化,注意,不能返回wrapper, 反正GetChildren那里都不会使用wrapper
----------------------------------------------------------------]]
 local creator = function(__type)
     local ct = WW:Frame();
     CoreUIEnableTooltip(ct);
@@ -205,7 +181,6 @@ local creator = function(__type)
     ct:HookScript("OnLeave", titleOnLeave);
     ct:CreateTexture():SetSize(7, 7):SetColorTexture(1,.82,0,0.3):TL(5,-5);
     ct.title = ct:CreateFontString():SetFontObject(CtlFontNormalSmall):TL(17, -3);
-    --ct:CreateTexture():SetColorTexture(1,1,1,0.5):SetAllPoints();
 
     ct.__type = __type
     ct.__checkbuttons = {};

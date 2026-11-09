@@ -1,17 +1,10 @@
---------------------------------------------------------------------------------
--- The main driver of the application
---------------------------------------------------------------------------------
 
 local AddonName, Addon = ...
 
 Addon.Name = AddonName
 
---------------------------------------------------------------------------------
--- Event Handlers
---------------------------------------------------------------------------------
 
 EventUtil.ContinueOnAddOnLoaded(AddonName, GenerateClosure(function(self, addonName)
-    -- add a handler for loading the settings panel
     self.frame = CreateFrame("Frame", nil, SettingsPanel)
     self.frame.owner = self
 
@@ -20,20 +13,16 @@ EventUtil.ContinueOnAddOnLoaded(AddonName, GenerateClosure(function(self, addonN
         frame:SetScript("OnShow", nil)
     end)
 
-    -- provide a way for the updaters to register events
     self.frame:SetScript('OnEvent', function(_, event, ...)
         self[event](self, event, ...)
     end)
 
-    -- initialize the db
     self.sets = self:GetOrCreateSettings()
 
-    -- cleanup the db upon logout
     EventUtil.RegisterOnceFrameEventAndCallback("PLAYER_LOGOUT", function()
         self:TrimSettings()
     end)
 
-    -- add a launcher for the addons tray
     local function showOptions()
         if C_AddOns.LoadAddOn(addonName .. '_Config') then
             self:OpenOptionsMenu()
@@ -51,7 +40,6 @@ EventUtil.ContinueOnAddOnLoaded(AddonName, GenerateClosure(function(self, addonN
     SlashCmdList[addonName] = showOptions
     _G['SLASH_' .. addonName .. '1'] = '/' .. addonName:lower()
 
-    -- enable the addon, this is defined in classic/modern
     if type(self.Enable) == "function" then
         self:Enable()
         self.Enable = nil
@@ -60,11 +48,7 @@ EventUtil.ContinueOnAddOnLoaded(AddonName, GenerateClosure(function(self, addonN
     end
 end, Addon))
 
---------------------------------------------------------------------------------
--- Settings management
---------------------------------------------------------------------------------
 
--- the name of our SavedVariablesentry in the addon toc
 local DB_KEY = "TULLARANGE_COLORS"
 
 local function copyDefaults(tbl, defaults)
@@ -94,8 +78,6 @@ local function removeDefaults(tbl, defaults)
     return tbl
 end
 
--- gets or creates the addon settings database
--- populates it with defaults
 function Addon:GetOrCreateSettings()
     local sets = _G[DB_KEY]
 
@@ -108,7 +90,6 @@ function Addon:GetOrCreateSettings()
     return copyDefaults(sets, self:GetDefaultSettings())
 end
 
--- removes any entries from the settings database that equate to default settings
 function Addon:TrimSettings()
     local db = _G[DB_KEY]
     if db then
@@ -118,17 +99,13 @@ end
 
 function Addon:GetDefaultSettings()
     return {
-        -- how frequently we want to update, in seconds
         updateDelay = TOOLTIP_UPDATE_TIME,
 
-        -- enable range coloring on pet actions
         petActions = true,
 
-        -- enable flash animations
         flashAnimations = true,
         flashDuration = ATTACK_BUTTON_FLASH_TIME * 2,
 
-        -- default colors (r, g, b, a, desaturate)
         normal = { 1, 1, 1, 1, desaturate = false },
         oor = { 1, 0.3, 0.1, 1, desaturate = true },
         oom = { 0.1, 0.3, 1, 1, desaturate = true },
@@ -136,9 +113,6 @@ function Addon:GetDefaultSettings()
     }
 end
 
---------------------------------------------------------------------------------
--- Settings queries
---------------------------------------------------------------------------------
 
 function Addon:GetUpdateDelay()
     return self.sets.updateDelay

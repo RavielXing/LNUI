@@ -1,42 +1,17 @@
---[[
-
-	This file is part of 'Masque', an add-on for World of Warcraft. For bug reports,
-	suggestions and license information, please visit https://github.com/SFX-WoW/Masque.
-
-	* File...: Core\Groups.lua
-	* Author.: StormFX, JJSheets
-
-	Group Setup
-
-]]
 
 local MASQUE, Core = ...
 
-----------------------------------------
--- Lua API
----
 
 local error, setmetatable, type = error, setmetatable, type
 
-----------------------------------------
--- Internal
----
 
--- @ Core\Group
 local Group_MT = Core.Group_MT
 
-----------------------------------------
--- Locals
----
 
 local Groups = {}
 local GetGroup
 
-----------------------------------------
--- Functions
----
 
--- Creates and returns an ID for a group.
 local function GetID(Addon, Group, StaticID)
 	local ID = MASQUE
 
@@ -54,7 +29,6 @@ local function GetID(Addon, Group, StaticID)
 	return ID
 end
 
--- Creates and returns a new group.
 local function NewGroup(ID, Addon, Group, StaticID)
 	local obj = {
 		ID = ID,
@@ -86,25 +60,17 @@ local function NewGroup(ID, Addon, Group, StaticID)
 	return obj
 end
 
--- Returns an existing or new group.
 function GetGroup(Addon, Group, StaticID)
 	local ID = GetID(Addon, Group, StaticID)
 	return Groups[ID] or NewGroup(ID, Addon, Group, StaticID)
 end
 
-----------------------------------------
--- Core
----
 
 Core.GetID = GetID
 Core.Groups = Groups
 Core.GetGroup = GetGroup
 
-----------------------------------------
--- API
----
 
--- Wrapper for the GetGroup function.
 function Core.API:Group(Addon, Group, StaticID, Deprecated)
 	if type(Addon) ~= "string" or Addon == MASQUE then
 		if Core.Debug then
@@ -127,7 +93,6 @@ function Core.API:Group(Addon, Group, StaticID, Deprecated)
 	return GetGroup(Addon, Group, StaticID)
 end
 
--- Method to retrieve an existing group by its StaticID.
 function Core.API:GetGroupByID(StaticID)
 	if type(StaticID) ~= "string" then
 		if Core.Debug then

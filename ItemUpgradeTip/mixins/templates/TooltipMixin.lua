@@ -1,7 +1,3 @@
----@class ItemUpgradeTipInfoDisplayMixin: Frame
----@field Inset InsetFrameTemplate
----@field tooltipTitleText string?
----@field tooltipText string?
 ItemUpgradeTipTooltipMixin = {}
 
 function ItemUpgradeTipTooltipMixin:OnEnter()

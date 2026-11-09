@@ -1,4 +1,3 @@
----@class AbstractFramework
 local AF = select(2, ...)
 
 local issecretvalue = issecretvalue or AF.noop_false
@@ -34,12 +33,7 @@ local UnitIsBattlePetCompanion = UnitIsBattlePetCompanion
 local UnitBattlePetLevel = UnitBattlePetLevel
 local UnitFactionGroup = UnitFactionGroup
 
----------------------------------------------------------------------
--- group
----------------------------------------------------------------------
 
----@param group number
----@return number n
 function AF.GetNumSubgroupMembers(group)
     local n = 0
     for i = 1, GetNumGroupMembers() do
@@ -51,12 +45,9 @@ function AF.GetNumSubgroupMembers(group)
     return n
 end
 
----@param group number
----@return table unitIDs
 function AF.GetUnitsInSubGroup(group)
     local units = {}
     for i = 1, GetNumGroupMembers() do
-        -- name, rank, subgroup, level, class, fileName, zone, online, isDead, role, isML, combatRole = GetRaidRosterInfo(raidIndex)
         local name, _, subgroup = GetRaidRosterInfo(i)
         if subgroup == group then
             tinsert(units, "raid" .. i)
@@ -65,13 +56,6 @@ function AF.GetUnitsInSubGroup(group)
     return units
 end
 
----@param fullName string
----@return number i raid index
----@return number subgroup
----@return string unitId
----@return string classFileName
----@return string role TANK, HEALER, DAMAGER, NONE
----@return number rank 2:leader, 1:assistant, 0:member
 function AF.GetRaidInfoByName(fullName)
     for i = 1, GetNumGroupMembers() do
         local name, rank, subgroup, _, _, classFileName, _, _, _, _, _, role = GetRaidRosterInfo(i)
@@ -83,14 +67,6 @@ function AF.GetRaidInfoByName(fullName)
     end
 end
 
----@param group number
----@param subgroupIndex number
----@return number i raid index
----@return string name
----@return string unitId
----@return string classFileName
----@return string role TANK, HEALER, DAMAGER, NONE
----@return string rank 2:leader, 1:assistant, 0:member
 function AF.GetRaidInfoBySubgroupIndex(group, subgroupIndex)
     local currentIndex = 0
     for i = 1, GetNumGroupMembers() do
@@ -101,13 +77,11 @@ function AF.GetRaidInfoBySubgroupIndex(group, subgroupIndex)
                 return i, name, "raid" .. i, classFileName, role, rank
             end
         elseif subgroup > group and currentIndex ~= 0 then
-            return -- nil if not found
+            return 
         end
     end
 end
 
----@param playerUnitID string "player" or group player
----@return string petUnitID
 function AF.GetPlayerPetUnitID(playerUnitID)
     if playerUnitID == "player" then
         return "pet"
@@ -118,8 +92,6 @@ function AF.GetPlayerPetUnitID(playerUnitID)
     end
 end
 
----@param petUnitID string "pet" or group pet
----@return string playerUnitID
 function AF.GetPetOwnerUnitID(petUnitID)
     if petUnitID == "pet" then
         return "player"
@@ -128,7 +100,6 @@ function AF.GetPetOwnerUnitID(petUnitID)
     end
 end
 
----@return function iterator
 function AF.IterateGroupPlayers()
     local groupType = IsInRaid() and "raid" or "party"
     local numGroupMembers = GetNumGroupMembers()
@@ -153,7 +124,6 @@ function AF.IterateGroupPlayers()
     end
 end
 
----@return function iterator
 function AF.IterateGroupPets()
     local groupType = IsInRaid() and "raid" or "party"
     local numGroupMembers = GetNumGroupMembers()
@@ -171,7 +141,6 @@ function AF.IterateGroupPets()
     end
 end
 
----@return "raid"|"party"|"solo" groupType
 function AF.GetGroupType()
     if IsInRaid() then
         return "raid"
@@ -182,9 +151,6 @@ function AF.GetGroupType()
     end
 end
 
----@param unit string
----@param ignorePets boolean
----@return boolean
 function AF.UnitInGroup(unit, ignorePets)
     if ignorePets then
         return UnitIsUnit(unit, "player") or UnitInParty(unit) or UnitInRaid(unit) or UnitInPartyIsAI(unit)
@@ -193,9 +159,6 @@ function AF.UnitInGroup(unit, ignorePets)
     end
 end
 
--- NOTE: Retail (but not ideal): UnitTokenFromGUID
----@param target string targetUnitID
----@return string?
 function AF.GetBestUnitIDForTarget(target)
     if UnitIsUnit(target, "player") then
         return "player"
@@ -222,10 +185,6 @@ function AF.GetBestUnitIDForTarget(target)
     end
 end
 
----@return string? bestUnitID
----@return string? unitName
----@return string? classFileName
----@return string? classID
 function AF.GetTargetUnitInfo()
     if UnitIsUnit("target", "player") then
         return "player", UnitName("player"), UnitClassBase("player")
@@ -276,26 +235,20 @@ end
 function AF.HasMarkerPermission()
     if IsInRaid() then
         return UnitIsGroupLeader("player") or UnitIsGroupAssistant("player")
-    else -- party / solo
+    else 
         return true
     end
 end
 
----------------------------------------------------------------------
--- unit type
----------------------------------------------------------------------
 
 function AF.UnitIsPlayer(unit)
     return UnitIsPlayer(unit) or UnitInPartyIsAI(unit)
 end
 
--- https://warcraft.wiki.gg/wiki/UnitFlag
 local OBJECT_AFFILIATION_MINE = 0x00000001
 local OBJECT_AFFILIATION_PARTY = 0x00000002
 local OBJECT_AFFILIATION_RAID = 0x00000004
 
----@param unitFlags number
----@return boolean isFriend
 function AF.IsFriend(unitFlags)
     if not unitFlags then return false end
     if (bitband(unitFlags, OBJECT_AFFILIATION_MINE) ~= 0)
@@ -307,14 +260,10 @@ function AF.IsFriend(unitFlags)
     return false
 end
 
----@param guid string
----@return boolean isPlayer
 function AF.IsPlayer(guid)
     return (guid and strfind(guid, "^Player")) and true or false
 end
 
----@param guidOrUnit string guid or unitID
----@return boolean isPet
 function AF.IsPet(guidOrUnit)
     if strfind(guidOrUnit, "pet%d*$") then
         return true
@@ -324,24 +273,15 @@ function AF.IsPet(guidOrUnit)
     return false
 end
 
----@param guid string
----@return boolean isNPC
 function AF.IsNPC(guid)
     return (guid and strfind(guid, "^Creature")) and true or false
 end
 
----@param guid string
----@return boolean isVehicle
 function AF.IsVehicle(guid)
     return (guid and strfind(guid, "^Vehicle")) and true or false
 end
 
----------------------------------------------------------------------
--- name
----------------------------------------------------------------------
 
----@param unit string
----@return string fullName
 function AF.UnitFullName(unit)
     if not unit then return end
 
@@ -353,10 +293,8 @@ function AF.UnitFullName(unit)
 
     name = GetUnitName(unit, true)
 
-    --? name might be nil in some cases?
     if not issecretvalue(name) and name and not name:match(".+-.+") then
         local server = GetNormalizedRealmName()
-        --? server might be nil in some cases?
         if server then
             name = name .. "-" .. server
         end
@@ -391,43 +329,28 @@ function AF.GetRealmName(fullName)
     return realmName or GetNormalizedRealmName()
 end
 
----@param name string realmName or fullName
 function AF.IsConnectedRealm(name)
     if not name then return false end
-    -- realm
     if name:find("-") then
         name = AF.GetRealmName(name)
     end
-    -- normalizedRealm
     name = name:gsub(" ", ""):gsub("-", "")
     return AF.connectedRealms[name] or false
 end
 
----------------------------------------------------------------------
--- faction
----------------------------------------------------------------------
 
----@param unit1 string
----@param unit2 string|nil default "player"
 function AF.IsSameFaction(unit1, unit2)
     local faction1 = UnitFactionGroup(unit1)
     local faction2 = UnitFactionGroup(unit2 or "player")
     return faction1 == faction2
 end
 
----------------------------------------------------------------------
--- level
----------------------------------------------------------------------
 
----@param unit string default "player"
----@return boolean isMaxLevel
 function AF.IsMaxLevel(unit)
     unit = unit or "player"
-    -- local maxLevel = GetMaxLevelForLatestExpansion() --? GetMaxPlayerLevel()
     local level = UnitLevel(unit)
     local isMaxLevel = IsLevelAtEffectiveMaxLevel(level)
-    -- local isTrialMaxLevel =  (IsRestrictedAccount() or IsTrialAccount() or IsVeteranTrialAccount()) and (playerLevel == 20)
-    return isMaxLevel -- or isTrialMaxLevel
+    return isMaxLevel 
 end
 
 function AF.GetLevelText(unit)
@@ -445,9 +368,6 @@ function AF.GetLevelText(unit)
     end
 end
 
----------------------------------------------------------------------
--- npc
----------------------------------------------------------------------
 local LEVEL = _G.LEVEL
 local PVP = _G.PVP
 local FACTION_HORDE = _G.FACTION_HORDE
@@ -468,7 +388,6 @@ local function UpdateNPCCache(unit)
         return name
     end
 
-    --- TODO: use a scanner tooltip to get data for classic
     local data = GetUnitTooltipData(unit)
     if not data then
         return
@@ -477,7 +396,6 @@ local function UpdateNPCCache(unit)
     local numLines = #data.lines
     local text
 
-    -- subtitle
     local line = GetCVarBool("colorblindMode") and 3 or 2
     if not npc_subtitle_cache[name] and numLines >= line then
         text = data.lines[line].leftText or ""
@@ -489,7 +407,6 @@ local function UpdateNPCCache(unit)
         end
     end
 
-    -- faction
     if npc_faction_cache[name] == nil then
         for i = line, numLines do
             text = data.lines[i].leftText or ""
@@ -512,8 +429,6 @@ local function UpdateNPCCache(unit)
     return name
 end
 
----@param unit string
----@return string|nil
 function AF.GetNPCSubtitle(unit)
     local name = UpdateNPCCache(unit)
 
@@ -530,8 +445,6 @@ function AF.GetNPCSubtitle(unit)
     end
 end
 
----@param unit string
----@return string|nil
 function AF.GetNPCFaction(unit)
     local name = UpdateNPCCache(unit)
 

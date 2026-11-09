@@ -1,10 +1,5 @@
----@class AbstractFramework
 local AF = select(2, ...)
 
----@param script string lua code to compile
----@param env table|nil optional environment table to merge with global env
----@return function|nil compiled chunk when successful
----@return string|nil error message when compilation fails
 function AF.CompileWithGlobalEnv(script, env)
     if type(script) ~= "string" or script == "" then
         return nil, "empty script"
@@ -20,10 +15,6 @@ function AF.CompileWithGlobalEnv(script, env)
     return chunk
 end
 
----@param script string lua code to compile
----@param env table environment table to set as the chunk's environment
----@return function|nil compiled chunk when successful
----@return string|nil error message when compilation fails
 function AF.CompileWithEnv(script, env)
     if type(script) ~= "string" or script == "" then
         return nil, "empty script"

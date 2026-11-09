@@ -1,4 +1,3 @@
--- Core.lua – Addon skeleton, shared utilities, and database defaults
 
 local addonName, addon = ...
 local C = addon.Constants
@@ -8,7 +7,6 @@ local L = LibStub("AceLocale-3.0"):GetLocale(C.Addon.AceName)
 local AceConfigDialog = LibStub("AceConfigDialog-3.0")
 local AceConfigRegistry = LibStub("AceConfigRegistry-3.0")
 
--- === UPVALUE LOCALS (Performance) ===
 local pcall = pcall
 local select = select
 local tostring = tostring
@@ -28,29 +26,11 @@ local RELOAD_PROMPT_POPUP_ID = "MCE_ReloadPrompt"
 
 MCE.Constants = C
 
--- Shared weak-keyed state tables accessible to all modules
 local weakMeta = { __mode = "k" }
 addon.weakMeta = weakMeta
 addon.frameState = setmetatable({}, weakMeta)
 addon.fontState = setmetatable({}, weakMeta)
 
--- =========================================================================
--- WORK DRIVER (addon profiler attribution)
--- =========================================================================
--- C_AddOnProfiler blames the addon that owns the frame or timer which STARTS
--- a code path, and code paths starting inside a secure Blizzard addon are not
--- profiled at all. Almost everything MiniCE does begins with Blizzard calling
--- Cooldown:SetCooldown() through our secure hooks, and the deferred passes were
--- scheduled with C_Timer from inside that Blizzard-owned path -- so the timers
--- inherited Blizzard's context and MiniCE reported a flat 0 ms in AddonProfiler.
---
--- This frame is created while MinimalistCooldownEdge's own files are loading,
--- so the client associates it with MiniCE. Every deferred pass and repeating
--- task now runs from its OnUpdate, which puts that CPU back under MiniCE in
--- C_AddOnProfiler.GetAddOnMetric("MinimalistCooldownEdge", ...).
---
--- The frame stays hidden (OnUpdate does not run) whenever nothing is queued,
--- so an idle MiniCE still costs nothing.
 local driver = CreateFrame("Frame", "MinimalistCooldownEdgeDriver")
 driver:Hide()
 addon.driver = driver
@@ -60,8 +40,6 @@ do
     local tremove = table.remove
     local GetTime = GetTime
 
-    -- One-shot queue is double-buffered so work queued *during* a pass waits for
-    -- the next frame, matching C_Timer.After(0) semantics.
     local pendingTasks, pendingCount = {}, 0
     local spareTasks = {}
     local delayedTasks = {}
@@ -74,8 +52,6 @@ do
         },
     }
 
-    -- Errors are routed to the standard handler instead of propagating, so one
-    -- failing task cannot swallow the rest of the queue for that frame.
     local function Run(fn)
         xpcall(fn, geterrorhandler())
     end
@@ -116,8 +92,6 @@ do
                 end
             end
 
-            -- Compact after the pass: a ticker may cancel itself from its own
-            -- callback, and tickers started during the pass wait for next frame.
             for i = tickerCount, 1, -1 do
                 if tickers[i].cancelled then tremove(tickers, i) end
             end
@@ -128,15 +102,12 @@ do
         end
     end)
 
-    -- Drop-in replacement for C_Timer.After(0, fn).
     function addon.RunNextFrame(fn)
         pendingCount = pendingCount + 1
         pendingTasks[pendingCount] = fn
         driver:Show()
     end
 
-    -- Drop-in replacement for C_Timer.After(delay, fn) / C_Timer.NewTimer.
-    -- Returns a handle exposing :Cancel().
     function addon.RunAfter(delay, fn)
         if not delay or delay <= 0 then
             addon.RunNextFrame(fn)
@@ -149,7 +120,6 @@ do
         return task
     end
 
-    -- Drop-in replacement for C_Timer.NewTicker(interval, fn).
     function addon.NewTicker(interval, fn)
         local ticker = setmetatable({ interval = interval, elapsed = 0, fn = fn }, handleMeta)
         tickers[#tickers + 1] = ticker
@@ -158,9 +128,6 @@ do
     end
 end
 
--- Shared safe-value helpers (used by StyleEngine, HookBridge, Classifier, etc.)
--- Exposed on addon namespace so each module can upvalue them without duplication.
--- pcall is still required: both builtins throw when handed a tainted value.
 function addon.IsSecretValue(value)
     local ok, result = pcall(issecretvalue, value)
     return ok and result or false
@@ -230,13 +197,7 @@ local function QueryAddonLoaded(addonName)
     return C_AddOns.IsAddOnLoaded(addonName) == true
 end
 
--- =========================================================================
--- SHARED UTILITIES  (used across all modules)
--- =========================================================================
 
---- Safe forbidden-frame check (pcall guards tainted frames).
---- Must use pcall because indexing a tainted frame itself throws.
---- Pre-defined helper avoids creating a closure on every call.
 local function checkForbidden(frame)
     return frame:IsForbidden()
 end
@@ -271,11 +232,6 @@ function MCE:IsForbidden(frame)
     return not ok or val
 end
 
---- Safe parent lookup shared by every parent walk.
---- GetParent throws "forbidden object" whenever the parent itself is
---- forbidden, even though the child passes IsForbidden (MiniAuras
---- AuraContainer buttons become forbidden right after initialization).
---- Returns nil in that case so the walk simply stops instead of erroring.
 function addon.GetParentSafe(frame)
     if not frame then return nil end
 
@@ -401,9 +357,6 @@ function MCE:IsLossOfControlCooldown(cooldown)
     return overlay == cooldown
 end
 
---- Cached wrappers for hot paths.
--- Results are stored per-frame in frameState and invalidated by
--- InvalidateResolvedFrameState in HookBridge on each new hook cycle.
 local frameState = addon.frameState
 
 function MCE:IsForbiddenCached(frame)
@@ -421,12 +374,6 @@ function MCE:IsForbiddenCached(frame)
     return result
 end
 
---- Cooldowns MiniCE does not track have no frameState entry to memoize into, yet
---- this check runs first in every Cooldown hook -- so it was recomputed (a dozen
---- pcalls) for every SetCooldown and Clear in the whole UI. The loss-of-control
---- relation is structural: the parent key and the owner's lossOfControlCooldown
---- field are set when the frame is built, so a verdict resolved on an
---- inspectable frame stays valid for that frame's lifetime.
 local lossOfControlCache = setmetatable({}, weakMeta)
 
 function MCE:IsLossOfControlCooldownCached(cooldown)
@@ -445,8 +392,6 @@ function MCE:IsLossOfControlCooldownCached(cooldown)
     local cachedOk, cached = pcall(getTableValue, lossOfControlCache, cooldown)
     if cachedOk and cached ~= nil then return cached end
 
-    -- IsLossOfControlCooldown answers false for any frame it cannot inspect.
-    -- That answer is not a verdict, so it must never be memoized.
     if not self:CanUseFrameAsTableKey(cooldown) then return false end
 
     local result = self:IsLossOfControlCooldown(cooldown)
@@ -454,13 +399,11 @@ function MCE:IsLossOfControlCooldownCached(cooldown)
     return result
 end
 
---- WoW API expects "" not "NONE" for font outline flags.
 function MCE.NormalizeFontStyle(style)
     if not style or style == C.Style.FontStyles.None then return "" end
     return style
 end
 
---- Resolves "GAMEDEFAULT" to WoW's native font path.
 function MCE.ResolveFontPath(fontPath)
     if fontPath == C.Style.Fonts.GameDefault then
         return GameFontNormal:GetFont()
@@ -877,9 +820,6 @@ function MCE:EnsureOptionsCloseHooks()
     self.optionsCloseHooksInstalled = true
 end
 
--- =========================================================================
--- DATABASE DEFAULTS
--- =========================================================================
 
 local function CategoryDefaults(categoryKey, enabled, fontSize)
     local defaults = C.Defaults.Category
@@ -1264,8 +1204,6 @@ local function EnsureMiniAurasConfig(config)
         return CopyTable(miniAurasDefaults)
     end
 
-    -- MiniAuras owns countdown threshold colors through its Misc settings.
-    -- Remove the former MiniCE override from existing profiles.
     config.allowThresholdColors = nil
 
     if type(config.raidFrameAuraFontSize) ~= "number" then
@@ -1291,8 +1229,6 @@ local function EnsureMiniAurasConfig(config)
         config.swipeAlpha = C.Defaults.MiniAuras.SwipeAlpha
     end
 
-    -- MiniAuras 12.1 renders this label inside restricted AuraButtons, so the
-    -- former MiniCC warning-text override is no longer a safe integration.
     config.healerWarningTextColor = nil
 
     return config
@@ -1305,16 +1241,10 @@ sArenaDefaults.trinketRacialFontSize = C.Defaults.SArena.TrinketRacialFontSize
 
 local tellMeWhenDefaults = CategoryDefaults(C.Categories.TellMeWhen, false, C.Defaults.TellMeWhen.FontSize)
 
--- MyDRs draws its own DR state label on the cooldown, so this category never
--- gains a stack section; only the countdown text and swipe edge are MiniCE's.
 local myDRsDefaults = CategoryDefaults(C.Categories.MyDRs, false, C.Defaults.MyDRs.FontSize)
 myDRsDefaults.swipeAlpha = C.Defaults.MyDRs.SwipeAlpha
 myDRsDefaults.reverseSwipe = C.Defaults.MyDRs.ReverseSwipe
 
--- Shackled draws its own remaining-time FontString beside the cooldown widget
--- (Blizzard's own countdown numbers are explicitly disabled), so like MyDRs
--- this category never gains a stack section -- Shackled icons carry no charge
--- or application count.
 local shackledDefaults = CategoryDefaults(C.Categories.Shackled, false, C.Defaults.Shackled.FontSize)
 shackledDefaults.swipeAlpha = C.Defaults.Shackled.SwipeAlpha
 shackledDefaults.reverseSwipe = C.Defaults.Shackled.ReverseSwipe
@@ -1379,9 +1309,6 @@ function MCE:UpgradeProfile()
         profile.categories = CopyTable(self.defaults.profile.categories)
     end
 
-    -- Preserve existing MiniCC integration settings after the addon/category
-    -- rename. rawget avoids mistaking AceDB's default-backed MiniAuras table for
-    -- an explicitly saved profile value.
     local legacyMiniCCConfig = rawget(profile.categories, "minicc")
     if type(legacyMiniCCConfig) == "table"
         and rawget(profile.categories, C.Categories.MiniAuras) == nil then
@@ -1431,9 +1358,6 @@ function MCE:ADDON_LOADED(_, loadedAddonName)
     end
 end
 
--- =========================================================================
--- ACE LIFECYCLE
--- =========================================================================
 
 function MCE:OnInitialize()
     self:RegisterEvent("ADDON_LOADED")
@@ -1507,7 +1431,6 @@ function MCE:SlashCommand(input)
     AceConfigDialog:Open(addonName)
 end
 
---- Public API – delegates to Styler module.
 function MCE:CancelDebouncedOptionRefresh()
     local pending = self.pendingOptionRefresh
     if pending then

@@ -16,5 +16,4 @@ U1RegisterAddon("Postal", {
             ToggleDropDownMenu(1, nil, Postal_DropDownMenu, Minimap:GetName(), 0, 0)
         end,
     },
-    --]]
 });

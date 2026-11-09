@@ -1,16 +1,10 @@
 local addonName = ...
----@class Cell
 local Cell = select(2, ...)
 local L = Cell.L
----@type CellFuncs
 local F = Cell.funcs
----@type PixelPerfectFuncs
 local P = Cell.pixelPerfectFuncs
 local LCG = Cell.MiliUIGlow
 
------------------------------------------
--- Color
------------------------------------------
 local colors = {
     grey = {s="|cFFB2B2B2", t={0.7, 0.7, 0.7}},
     yellow = {s="|cFFFFD100", t= {1, 0.82, 0}},
@@ -27,20 +21,6 @@ if class then
     accentColor.s = "|c"..accentColor.s
 end
 
------------------------------------------
--- Font
------------------------------------------
--- local fonts = {}
--- local function SetFont(obj, font, size, flags)
---     -- store in fonts for resizing
---     tinsert(fonts, {
---         ["obj"] = obj,
---         ["font"] = font,
---         ["size"] = size,
---         ["flags"] = flags
---     })
---     obj:SetFont()
--- end
 
 local font_title_name = strupper(addonName).."_FONT_WIDGET_TITLE"
 local font_title_disable_name = strupper(addonName).."_FONT_WIDGET_TITLE_DISABLE"
@@ -136,9 +116,6 @@ function Cell.UpdateOptionsFont(offset, useGameFont)
     font_class:SetFont(defaultFont, 13+offset, "")
 end
 
------------------------------------------
--- Accent Color
------------------------------------------
 local accentColorOverride
 function Cell.OverrideAccentColor(cTable)
     accentColorOverride = true
@@ -171,12 +148,9 @@ function Cell.ColorFontStringWithAccentColor(fs)
 end
 
 function Cell.WrapTextInAccentColor(text)
-    return WrapTextInColorCode(text, accentColor.s) -- FIXME: ("|c%s%s|r"):format(colorHexString, text)
+    return WrapTextInColorCode(text, accentColor.s) 
 end
 
------------------------------------------
--- enable/disable
------------------------------------------
 function Cell.SetEnabled(isEnabled, ...)
     for _, w in pairs({...}) do
         if w:IsObjectType("FontString") then
@@ -201,15 +175,10 @@ function Cell.SetEnabled(isEnabled, ...)
     end
 end
 
------------------------------------------
--- rainbow text
------------------------------------------
 local colorSelect = CreateFrame("Colorselect")
 function Cell.StartRainbowText(fs, reverse)
-    -- save original
     fs.text = fs:GetText()
 
-    -- updater
     fs.rainbow = true
     if not fs.updater then
         fs.updater = CreateFrame("Frame", nil, fs:GetParent())
@@ -223,7 +192,6 @@ function Cell.StartRainbowText(fs, reverse)
     fs.updater:SetScript("OnUpdate", function(self, elapsed)
 
         local hue = pos
-        -- NOTE: lua 正则匹配中文，不知道会不会有问题
         str = fs.text:gsub("[%z\1-\127\194-\244][\128-\191]*", function(char)
             colorSelect:SetColorHSV(hue,1,1)
             col = CreateColor(colorSelect:GetColorRGB())
@@ -249,9 +217,6 @@ function Cell.StopRainbowText(fs)
     end
 end
 
------------------------------------------
--- seperator
------------------------------------------
 function Cell.CreateSeparator(text, parent, width, color)
     if not color then color = {t={accentColor.t[1], accentColor.t[2], accentColor.t[3], 0.777}, s=accentColor.s} end
     if not width then width = parent:GetWidth()-10 end
@@ -278,9 +243,7 @@ function Cell.CreateTitledPane(parent, text, width, height, color)
 
     local pane = CreateFrame("Frame", nil, parent, "BackdropTemplate")
     P.Size(pane, width, height)
-    -- Cell.StylizeFrame(pane, {0,1,0,0.1}, {0,0,0,0})
 
-    -- underline
     local line = pane:CreateTexture()
     pane.line = line
     P.Height(line, 1)
@@ -294,7 +257,6 @@ function Cell.CreateTitledPane(parent, text, width, height, color)
     shadow:SetPoint("TOPLEFT", line, "TOPLEFT", P.Scale(1), P.Scale(-1))
     shadow:SetPoint("TOPRIGHT", line, "TOPRIGHT", P.Scale(1), P.Scale(-1))
 
-    -- title
     local title = pane:CreateFontString(nil, "OVERLAY", font_title_name)
     pane.title = title
     title:SetJustifyH("LEFT")
@@ -302,7 +264,6 @@ function Cell.CreateTitledPane(parent, text, width, height, color)
     title:SetText(text)
     title:SetPoint("BOTTOMLEFT", line, "TOPLEFT", 0, P.Scale(2))
 
-    -- func
     function pane:SetTitle(t)
         title:SetText(t)
     end
@@ -310,9 +271,6 @@ function Cell.CreateTitledPane(parent, text, width, height, color)
     return pane
 end
 
------------------------------------------
--- Frame
------------------------------------------
 function Cell.StylizeFrame(frame, color, borderColor)
     if not color then color = {0.1, 0.1, 0.1, 0.9} end
     if not borderColor then borderColor = {0, 0, 0, 1} end
@@ -341,7 +299,6 @@ end
 function Cell.CreateMovableFrame(title, name, width, height, frameStrata, frameLevel, notUserPlaced)
     local f = CreateFrame("Frame", name, CellParent, "BackdropTemplate")
     f:EnableMouse(true)
-    -- f:SetResizable(false)
     f:SetMovable(true)
     f:SetUserPlaced(not notUserPlaced)
     f:SetFrameStrata(frameStrata or "HIGH")
@@ -353,7 +310,6 @@ function Cell.CreateMovableFrame(title, name, width, height, frameStrata, frameL
     f:Hide()
     Cell.StylizeFrame(f)
 
-    -- header
     local header = CreateFrame("Frame", nil, f, "BackdropTemplate")
     f.header = header
     header:EnableMouse(true)
@@ -391,9 +347,6 @@ function Cell.CreateMovableFrame(title, name, width, height, frameStrata, frameL
     return f
 end
 
------------------------------------------
--- tooltip
------------------------------------------
 local function ShowTooltips(widget, anchor, x, y, tooltips)
     if type(tooltips) ~= "table" or #tooltips == 0 then
         CellTooltip:Hide()
@@ -429,9 +382,6 @@ function Cell.ClearTooltips(widget)
     widget.tooltips = nil
 end
 
------------------------------------------
--- change frame size with animation
------------------------------------------
 function Cell.ChangeSizeWithAnimation(frame, targetWidth, targetHeight, step, startFunc, endFunc, repoint)
     if startFunc then startFunc() end
 
@@ -468,14 +418,11 @@ function Cell.ChangeSizeWithAnimation(frame, targetWidth, targetHeight, step, st
             animationTimer:Cancel()
             animationTimer = nil
             if endFunc then endFunc() end
-            if repoint then P.PixelPerfectPoint(frame) end -- already point to another frame
+            if repoint then P.PixelPerfectPoint(frame) end 
         end
     end)
 end
 
------------------------------------------
--- Button
------------------------------------------
 function Cell.CreateButton(parent, text, buttonColor, size, noBorder, noBackground, fontNormal, fontDisable, template, ...)
     local b = CreateFrame("Button", nil, parent, template and template..",BackdropTemplate" or "BackdropTemplate")
     if parent then b:SetFrameLevel(parent:GetFrameLevel()+1) end
@@ -531,16 +478,16 @@ function Cell.CreateButton(parent, text, buttonColor, size, noBorder, noBackgrou
     elseif buttonColor == "magenta" then
         color = {0.6, 0.1, 0.6, 0.6}
         hoverColor = {0.6, 0.1, 0.6, 1}
-    elseif buttonColor == "transparent" then -- drop down item
+    elseif buttonColor == "transparent" then 
         color = {0, 0, 0, 0}
         hoverColor = {0.5, 1, 0, 0.7}
-    elseif buttonColor == "transparent-white" then -- drop down item
+    elseif buttonColor == "transparent-white" then 
         color = {0, 0, 0, 0}
         hoverColor = {0.4, 0.4, 0.4, 0.7}
-    elseif buttonColor == "transparent-light" then -- drop down item
+    elseif buttonColor == "transparent-light" then 
         color = {0, 0, 0, 0}
         hoverColor = {0.5, 1, 0, 0.5}
-    elseif buttonColor == "transparent-accent" then -- drop down item
+    elseif buttonColor == "transparent-accent" then 
         color = {0, 0, 0, 0}
         if class == "PRIEST" and not accentColorOverride then
             hoverColor = {accentColor.t[1], accentColor.t[2], accentColor.t[3], 0.4}
@@ -554,7 +501,6 @@ function Cell.CreateButton(parent, text, buttonColor, size, noBorder, noBackgrou
         hoverColor = {0.23, 0.23, 0.23, 1}
     end
 
-    -- keep color & hoverColor
     b.color = color
     b.hoverColor = hoverColor
 
@@ -562,7 +508,6 @@ function Cell.CreateButton(parent, text, buttonColor, size, noBorder, noBackgrou
     b.fs = s
     if s then
         s:SetWordWrap(false)
-        -- s:SetWidth(size[1])
         s:SetPoint("LEFT")
         s:SetPoint("RIGHT")
 
@@ -578,8 +523,7 @@ function Cell.CreateButton(parent, text, buttonColor, size, noBorder, noBackgrou
         b:SetBackdrop({bgFile = Cell.vars.whiteTexture, edgeFile = Cell.vars.whiteTexture, edgeSize = n, insets = {left=n, right=n, top=n, bottom=n}})
     end
 
-    if buttonColor and string.find(buttonColor, "transparent") then -- drop down item
-        -- b:SetBackdrop({bgFile = Cell.vars.whiteTexture})
+    if buttonColor and string.find(buttonColor, "transparent") then 
         if s then
             s:SetJustifyH("LEFT")
             s:SetPoint("LEFT", 5, 0)
@@ -611,11 +555,9 @@ function Cell.CreateButton(parent, text, buttonColor, size, noBorder, noBackgrou
         b:SetScript("OnLeave", function(self) self:SetBackdropColor(unpack(self.color)) end)
     end
 
-    -- click sound
     if not Cell.isVanilla then
         b:SetScript("PostClick", function(self, button, down)
             if template and strfind(template, "SecureActionButtonTemplate") then
-                -- NOTE: ActionButtonUseKeyDown will affect OnClick
                 if down == GetCVarBool("ActionButtonUseKeyDown") then
                     PlaySound(SOUNDKIT.U_CHAT_SCROLL_BUTTON)
                 end
@@ -629,7 +571,6 @@ function Cell.CreateButton(parent, text, buttonColor, size, noBorder, noBackgrou
 
     Cell.SetTooltips(b, "ANCHOR_TOPLEFT", 0, 3, ...)
 
-    -- texture
     function b:SetTexture(tex, texSize, point, isAtlas, noPushDownEffect)
         b.tex = b:CreateTexture(nil, "ARTWORK")
         b.tex:SetPoint(unpack(point))
@@ -639,14 +580,12 @@ function Cell.CreateButton(parent, text, buttonColor, size, noBorder, noBackgrou
         else
             b.tex:SetTexture(tex)
         end
-        -- update fontstring point
         if s then
             s:ClearAllPoints()
             s:SetPoint("LEFT", b.tex, "RIGHT", point[2], 0)
             s:SetPoint("RIGHT", -point[2], 0)
             b:SetPushedTextOffset(0, 0)
         end
-        -- push effect
         if not noPushDownEffect then
             b.onMouseDown = function()
                 b.tex:ClearAllPoints()
@@ -659,7 +598,6 @@ function Cell.CreateButton(parent, text, buttonColor, size, noBorder, noBackgrou
             b:SetScript("OnMouseDown", b.onMouseDown)
             b:SetScript("OnMouseUp", b.onMouseUp)
         end
-        -- enable / disable
         b:HookScript("OnEnable", function()
             b.tex:SetVertexColor(1, 1, 1)
             b:SetScript("OnMouseDown", b.onMouseDown)
@@ -677,13 +615,10 @@ function Cell.CreateButton(parent, text, buttonColor, size, noBorder, noBackgrou
         P.Repoint(b)
 
         if not noBorder then
-            -- backup colors
             local currentBackdropColor = {b:GetBackdropColor()}
             local currentBackdropBorderColor = {b:GetBackdropBorderColor()}
-            -- update backdrop
             local n = P.Scale(1)
             b:SetBackdrop({bgFile = Cell.vars.whiteTexture, edgeFile = Cell.vars.whiteTexture, edgeSize = n, insets = {left=n, right=n, top=n, bottom=n}})
-            -- restore colors
             b:SetBackdropColor(unpack(currentBackdropColor))
             b:SetBackdropBorderColor(unpack(currentBackdropBorderColor))
             currentBackdropColor = nil
@@ -694,9 +629,6 @@ function Cell.CreateButton(parent, text, buttonColor, size, noBorder, noBackgrou
     return b
 end
 
------------------------------------------
--- Button Group
------------------------------------------
 function Cell.CreateButtonGroup(buttons, onClick, func1, func2, onEnter, onLeave)
     local function HighlightButton(id)
         for _, b in pairs(buttons) do
@@ -738,11 +670,7 @@ function Cell.CreateButtonGroup(buttons, onClick, func1, func2, onEnter, onLeave
     return HighlightButton
 end
 
------------------------------------------
--- tips button
------------------------------------------
 function Cell.CreateTipsButton(parent, size, points, ...)
-    -- tips
     local tips = Cell.CreateButton(parent, nil, "accent-hover", {size, size})
     tips:SetPoint("TOPRIGHT")
     tips.tex = tips:CreateTexture(nil, "ARTWORK")
@@ -782,15 +710,9 @@ function Cell.CreateTipsButton(parent, size, points, ...)
     end)
 end
 
------------------------------------------
--- check button
------------------------------------------
--- tick texture size for a 14px box: (14 * 24 / 18) / 0.64 -- see the note inside the factory
 local CHECK_TICK_TEX_SIZE = (14 * 24 / 18) / 0.64
 
 function Cell.CreateCheckButton(parent, label, onClick, ...)
-    -- InterfaceOptionsCheckButtonTemplate --> FrameXML\InterfaceOptionsPanels.xml line 19
-    -- OptionsBaseCheckButtonTemplate -->  FrameXML\OptionsPanelTemplates.xml line 10
 
     local cb = CreateFrame("CheckButton", nil, parent, "BackdropTemplate")
     cb.onClick = onClick
@@ -802,7 +724,6 @@ function Cell.CreateCheckButton(parent, label, onClick, ...)
     cb.label = cb:CreateFontString(nil, "OVERLAY", font_name)
     cb.label:SetText(label)
     cb.label:SetPoint("LEFT", cb, "RIGHT", P.Scale(5), 0)
-    -- cb.label:SetTextColor(accentColor.t[1], accentColor.t[2], accentColor.t[3])
 
     P.Size(cb, 14, 14)
     if strtrim(label) ~= "" then
@@ -813,14 +734,6 @@ function Cell.CreateCheckButton(parent, label, onClick, ...)
     cb:SetBackdropColor(0.115, 0.115, 0.115, 0.9)
     cb:SetBackdropBorderColor(0, 0, 0, 1)
 
-    -- fix from MiliUI: the checked state is the pack's tick, not Cell's filled square.
-    -- Same recipe as MiliUIWidgets' checkbox: a "white tick + black outline" 64x64 texture
-    -- (Media/check-outline.tga, a copy of the shared one -- change it there and re-copy),
-    -- tinted with the accent colour (multiplicative, so the outline stays black), and drawn
-    -- deliberately larger than the box so it spills over the edge -- the pack's visual
-    -- language, taken from Blizzard's native checkbox. The tick occupies ~0.64 of the
-    -- texture's height, so the texture is sized glyph / 0.64. The shared widget draws a
-    -- 24-high tick on an 18 box; Cell's box is 14, hence 14 * 24 / 18.
     local checkedTexture = cb:CreateTexture(nil, "OVERLAY")
     checkedTexture:SetTexture("Interface\\AddOns\\Cell\\Media\\check-outline")
     checkedTexture:SetVertexColor(accentColor.t[1], accentColor.t[2], accentColor.t[3], 1)
@@ -834,7 +747,6 @@ function Cell.CreateCheckButton(parent, label, onClick, ...)
 
     cb:SetCheckedTexture(checkedTexture)
     cb:SetHighlightTexture(highlightTexture, "ADD")
-    -- cb:SetDisabledCheckedTexture([[Interface\AddOns\Cell\Media\CheckBox\CheckBox-DisabledChecked-16x16]])
 
     cb:SetScript("OnEnable", function()
         cb.label:SetTextColor(1, 1, 1)
@@ -862,9 +774,6 @@ function Cell.CreateCheckButton(parent, label, onClick, ...)
     return cb
 end
 
------------------------------------------
--- colorpicker
------------------------------------------
 function Cell.CreateColorPicker(parent, label, hasOpacity, onChange, onConfirm)
     local cp = CreateFrame("Button", nil, parent, "BackdropTemplate")
     P.Size(cp, 14, 14)
@@ -887,37 +796,10 @@ function Cell.CreateColorPicker(parent, label, hasOpacity, onChange, onConfirm)
     cp.mask:SetPoint("BOTTOMRIGHT", P.Scale(-1), P.Scale(1))
     cp.mask:Hide()
 
-    -- local function ColorCallback(restore)
-    --     local newR, newG, newB, newA
-    --     if restore then
-    --         newR, newG, newB, newA = unpack(restore)
-    --     else
-    --         newA, newR, newG, newB = OpacitySliderFrame:GetValue(), ColorPickerFrame:GetColorRGB()
-    --     end
 
-    --     newR, newG, newB, newA = tonumber(string.format("%.3f", newR)), tonumber(string.format("%.3f", newG)), tonumber(string.format("%.3f", newB)), newA and tonumber(string.format("%.3f", newA))
 
-    --     newA = hasOpacity and newA or 1
 
-    --     cp:SetBackdropColor(newR, newG, newB, newA)
-    --     if func then
-    --         func(newR, newG, newB, newA)
-    --         cp.color[1] = newR
-    --         cp.color[2] = newG
-    --         cp.color[3] = newB
-    --         cp.color[4] = newA
-    --     end
-    -- end
 
-    -- local function ShowColorPicker()
-    --     ColorPickerFrame.hasOpacity = hasOpacity
-    --     ColorPickerFrame.opacity = cp.color[4]
-    --     ColorPickerFrame.previousValues = {unpack(cp.color)}
-    --     ColorPickerFrame.func, ColorPickerFrame.opacityFunc, ColorPickerFrame.cancelFunc = ColorCallback, ColorCallback, ColorCallback
-    --     ColorPickerFrame:SetColorRGB(unpack(cp.color))
-    --     ColorPickerFrame:Hide()
-    --     ColorPickerFrame:Show()
-    -- end
 
     cp.hasOpacity = hasOpacity
 
@@ -975,9 +857,6 @@ function Cell.CreateColorPicker(parent, label, hasOpacity, onChange, onConfirm)
     return cp
 end
 
------------------------------------------
--- editbox
------------------------------------------
 local function EditBox_AddConfirmButton(self, func, mode)
     self.confirmBtn = self.confirmBtn or Cell.CreateButton(self, "OK", "accent", {27, 20})
     self.confirmBtn:Hide()
@@ -999,7 +878,7 @@ local function EditBox_AddConfirmButton(self, func, mode)
         end
 
         if func then func(value) end
-        self.value = value -- update value
+        self.value = value 
         self.confirmBtn:Hide()
         self:ClearFocus()
     end)
@@ -1066,7 +945,6 @@ function Cell.CreateScrollEditBox(parent, onTextChanged, scrollStep)
 
     frame.eb:SetScript("OnEnterPressed", function(self) self:Insert("\n") end)
 
-    -- https://wow.gamepedia.com/UIHANDLER_OnCursorChanged
     frame.eb:SetScript("OnCursorChanged", function(self, x, y, arg, lineHeight)
         frame.scrollFrame:SetScrollStep((lineHeight + frame.eb:GetSpacing()) * scrollStep)
 
@@ -1075,7 +953,7 @@ function Cell.CreateScrollEditBox(parent, onTextChanged, scrollStep)
 
         local cursorHeight = lineHeight - y
 
-        if vs + y > 0 then -- cursor above current view
+        if vs + y > 0 then 
             frame.scrollFrame:SetVerticalScroll(-y)
         elseif cursorHeight > h + vs then
             frame.scrollFrame:SetVerticalScroll(-y-h+lineHeight+arg)
@@ -1112,10 +990,6 @@ function Cell.CreateScrollEditBox(parent, onTextChanged, scrollStep)
     return frame
 end
 
------------------------------------------
--- slider 2020-08-25 02:49:16
------------------------------------------
--- Interface\FrameXML\OptionsPanelTemplates.xml, line 76, OptionsSliderTemplate
 function Cell.CreateSlider(name, parent, low, high, width, step, onValueChangedFn, afterValueChangedFn, isPercentage, ...)
     local tooltips = {...}
     local slider = CreateFrame("Slider", nil, parent, "BackdropTemplate")
@@ -1138,7 +1012,6 @@ function Cell.CreateSlider(name, parent, low, high, width, step, onValueChangedF
     local currentEditBox = Cell.CreateEditBox(slider, 48, 14)
     slider.currentEditBox = currentEditBox
     P.Point(currentEditBox, "TOPLEFT", slider, "BOTTOMLEFT", math.ceil(width / 2 - 24), -1)
-    -- currentEditBox:SetPoint("TOP", slider, "BOTTOM", 0, -1)
     currentEditBox:SetJustifyH("CENTER")
     currentEditBox:SetScript("OnEditFocusGained", function(self)
         self:HighlightText()
@@ -1198,14 +1071,13 @@ function Cell.CreateSlider(name, parent, low, high, width, step, onValueChangedF
     slider.onValueChangedFn = onValueChangedFn
     slider.afterValueChangedFn = afterValueChangedFn
 
-    -- if tooltip then slider.tooltipText = tooltip end
 
     local oldValue
     slider:SetScript("OnValueChanged", function(self, value, userChanged)
         if oldValue == value then return end
         oldValue = value
 
-        if math.floor(value) < value then -- decimal
+        if math.floor(value) < value then 
             value = tonumber(string.format("%.2f", value))
         end
 
@@ -1214,51 +1086,22 @@ function Cell.CreateSlider(name, parent, low, high, width, step, onValueChangedF
         if userChanged and slider.onValueChangedFn then slider.onValueChangedFn(value) end
     end)
 
-    -- local valueBeforeClick
-    -- slider:HookScript("OnEnter", function(self, button, isMouseOver)
-    --     valueBeforeClick = slider:GetValue()
-    -- end)
 
     slider:SetScript("OnMouseUp", function(self, button, isMouseOver)
         if not slider:IsEnabled() then return end
 
-        -- oldValue here == newValue, OnMouseUp called after OnValueChanged
         if valueBeforeClick ~= oldValue and slider.afterValueChangedFn then
             valueBeforeClick = oldValue
             local value = slider:GetValue()
-            if math.floor(value) < value then -- decimal
+            if math.floor(value) < value then 
                 value = tonumber(string.format("%.2f", value))
             end
             slider.afterValueChangedFn(value)
         end
     end)
 
-    --[[
-    slider:EnableMouseWheel(true)
-    slider:SetScript("OnMouseWheel", function(self, delta)
-        if not IsShiftKeyDown() then return end
 
-        -- NOTE: OnValueChanged may not be called: value == low
-        oldValue = oldValue and oldValue or low
-
-        local value
-        if delta == 1 then -- scroll up
-            value = oldValue + step
-            value = value > high and high or value
-        elseif delta == -1 then -- scroll down
-            value = oldValue - step
-            value = value < low and low or value
-        end
-
-        if value ~= oldValue then
-            slider:SetValue(value)
-            if slider.onValueChangedFn then slider.onValueChangedFn(value) end
-            if slider.afterValueChangedFn then slider.afterValueChangedFn(value) end
-        end
-    end)
-    ]]
-
-    slider:SetValue(low) -- NOTE: needs to be after OnValueChanged
+    slider:SetValue(low) 
 
     slider:SetScript("OnDisable", function()
         label:SetTextColor(0.4, 0.4, 0.4)
@@ -1292,9 +1135,6 @@ function Cell.CreateSlider(name, parent, low, high, width, step, onValueChangedF
     return slider
 end
 
------------------------------------------
--- switch
------------------------------------------
 function Cell.CreateSwitch(parent, size, leftText, leftValue, rightText, rightValue, func)
     local switch = CreateFrame("Frame", nil, parent, "BackdropTemplate")
     P.Size(switch, size[1], size[2])
@@ -1336,7 +1176,7 @@ function Cell.CreateSwitch(parent, size, leftText, leftValue, rightText, rightVa
     t1:SetDuration(0.2)
     t1:SetSmoothing("IN_OUT")
     ag:SetScript("OnPlay", function()
-        switch.isPlaying = true -- prevent continuous clicking
+        switch.isPlaying = true 
     end)
     ag:SetScript("OnFinished", function()
         switch.isPlaying = false
@@ -1419,11 +1259,10 @@ function Cell.CreateTripleSwitch(parent, size, func)
 
     local ag = highlight:CreateAnimationGroup()
     local t1 = ag:CreateAnimation("Translation")
-    -- t1:SetOffset(highlight:GetWidth(), 0)
     t1:SetDuration(0.2)
     t1:SetSmoothing("IN_OUT")
     ag:SetScript("OnPlay", function()
-        switch.isPlaying = true -- prevent continuous clicking
+        switch.isPlaying = true 
     end)
     ag:SetScript("OnFinished", function()
         switch.isPlaying = false
@@ -1515,11 +1354,10 @@ function Cell.CreateFourfoldSwitch(parent, size, func)
 
     local ag = highlight:CreateAnimationGroup()
     local t1 = ag:CreateAnimation("Translation")
-    -- t1:SetOffset(highlight:GetWidth(), 0)
     t1:SetDuration(0.2)
     t1:SetSmoothing("IN_OUT")
     ag:SetScript("OnPlay", function()
-        switch.isPlaying = true -- prevent continuous clicking
+        switch.isPlaying = true 
     end)
     ag:SetScript("OnFinished", function()
         switch.isPlaying = false
@@ -1570,9 +1408,6 @@ function Cell.CreateFourfoldSwitch(parent, size, func)
     return switch
 end
 
------------------------------------------
--- status bar
------------------------------------------
 function Cell.CreateStatusBar(name, parent, width, height, maxValue, smooth, func, showText, texture, color)
     local bar = CreateFrame("StatusBar", name, parent, "BackdropTemplate")
 
@@ -1598,7 +1433,7 @@ function Cell.CreateStatusBar(name, parent, width, height, maxValue, smooth, fun
 
     bar:SetMinMaxValues(0, maxValue)
     bar:SetValue(0)
-    if smooth then Mixin(bar, SmoothStatusBarMixin) end -- Interface\SharedXML\SmoothStatusBar.lua
+    if smooth then Mixin(bar, SmoothStatusBarMixin) end 
 
     function bar:SetMaxValue(m)
         maxValue = m
@@ -1683,20 +1518,16 @@ function Cell.CreateStatusBarButton(parent, text, size, maxValue, template)
         bar:SetValue(value)
     end
 
-    b._UpdatePixelPerfect = b.UpdatePixelPerfect -- store UpdatePixelPerfect in CreateButton
+    b._UpdatePixelPerfect = b.UpdatePixelPerfect 
     function b:UpdatePixelPerfect()
         b:_UpdatePixelPerfect()
 
         P.Resize(bar)
         P.Repoint(bar)
 
-        -- update bar
-        -- backup colors
         local currentBackdropColor = {bar:GetBackdropColor()}
         local currentBackdropBorderColor = {bar:GetBackdropBorderColor()}
-        -- update backdrop
         bar:SetBackdrop({bgFile = Cell.vars.whiteTexture, edgeFile = Cell.vars.whiteTexture, edgeSize = P.Scale(1)})
-        -- restore colors
         bar:SetBackdropColor(unpack(currentBackdropColor))
         bar:SetBackdropBorderColor(unpack(currentBackdropBorderColor))
         currentBackdropColor = nil
@@ -1706,40 +1537,31 @@ function Cell.CreateStatusBarButton(parent, text, size, maxValue, template)
     return b
 end
 
------------------------------------------
--- mask
------------------------------------------
-function Cell.CreateMask(parent, text, points) -- points = {topleftX, topleftY, bottomrightX, bottomrightY}
-    if not parent.mask then -- not init
+function Cell.CreateMask(parent, text, points) 
+    if not parent.mask then 
         parent.mask = CreateFrame("Frame", nil, parent, "BackdropTemplate")
         Cell.StylizeFrame(parent.mask, {0.15, 0.15, 0.15, 0.7}, {0, 0, 0, 0})
-        -- parent.mask:SetFrameStrata("HIGH")
         parent.mask:SetFrameLevel(parent:GetFrameLevel()+30)
-        parent.mask:EnableMouse(true) -- can't click-through
-        parent.mask:EnableMouseWheel(true) -- can't scroll-through
+        parent.mask:EnableMouse(true) 
+        parent.mask:EnableMouseWheel(true) 
 
         parent.mask.text = parent.mask:CreateFontString(nil, "OVERLAY", font_title_name)
         parent.mask.text:SetTextColor(1, 0.2, 0.2)
         parent.mask.text:SetPoint("LEFT", 5, 0)
         parent.mask.text:SetPoint("RIGHT", -5, 0)
 
-        -- parent.mask:SetScript("OnUpdate", function()
-        -- 	if not parent:IsVisible() then
-        -- 		parent.mask:Hide()
-        -- 	end
-        -- end)
     end
 
     if not text then text = "" end
     parent.mask.text:SetText(text)
 
-    parent.mask:ClearAllPoints() -- prepare for SetPoint()
+    parent.mask:ClearAllPoints() 
     if points then
         local tlX, tlY, brX, brY = unpack(points)
         parent.mask:SetPoint("TOPLEFT", P.Scale(tlX), P.Scale(tlY))
         parent.mask:SetPoint("BOTTOMRIGHT", P.Scale(brX), P.Scale(brY))
     else
-        parent.mask:SetAllPoints(parent) -- anchor points are set to those of its "parent"
+        parent.mask:SetAllPoints(parent) 
     end
     parent.mask:Show()
 end
@@ -1752,10 +1574,9 @@ function Cell.CreateCombatMask(parent, x1, y1, x2, y2)
     mask:SetPoint("BOTTOMRIGHT", P.Scale(x2 or -1), P.Scale(y2 or 1))
 
     Cell.StylizeFrame(mask, {0.17, 0.15, 0.15, 0.8}, {0, 0, 0, 0})
-    -- mask:SetFrameStrata("DIALOG")
     mask:SetFrameLevel(parent:GetFrameLevel()+100)
-    mask:EnableMouse(true) -- can't click-through
-    mask:EnableMouseWheel(true) -- can't scroll-through
+    mask:EnableMouse(true) 
+    mask:EnableMouseWheel(true) 
 
     mask.text = mask:CreateFontString(nil, "OVERLAY", font_title_name)
     mask.text:SetTextColor(1, 0.2, 0.2)
@@ -1766,11 +1587,8 @@ function Cell.CreateCombatMask(parent, x1, y1, x2, y2)
     mask:Hide()
 end
 
------------------------------------------
--- create popup (delete/edit/... confirm) with mask
------------------------------------------
 function Cell.CreateConfirmPopup(parent, width, text, onAccept, onReject, mask, hasEditBox, dropdowns)
-    if not parent.confirmPopup then -- not init
+    if not parent.confirmPopup then 
         parent.confirmPopup = CreateFrame("Frame", nil, parent, "BackdropTemplate")
         parent.confirmPopup:SetSize(width, 100)
         Cell.StylizeFrame(parent.confirmPopup, {0.1, 0.1, 0.1, 0.95}, {accentColor.t[1], accentColor.t[2], accentColor.t[3], 1})
@@ -1780,7 +1598,6 @@ function Cell.CreateConfirmPopup(parent, width, text, onAccept, onReject, mask, 
 
         parent.confirmPopup:SetScript("OnHide", function()
             parent.confirmPopup:Hide()
-            -- hide mask
             if mask and parent.mask then parent.mask:Hide() end
         end)
 
@@ -1791,12 +1608,9 @@ function Cell.CreateConfirmPopup(parent, width, text, onAccept, onReject, mask, 
         parent.confirmPopup.text:SetPoint("TOPLEFT", 5, -8)
         parent.confirmPopup.text:SetPoint("TOPRIGHT", -5, -8)
 
-        -- yes
         parent.confirmPopup.button1 = Cell.CreateButton(parent.confirmPopup, L["Yes"], "green", {35, 15})
-        -- button1:SetPoint("BOTTOMRIGHT", -45, 0)
         parent.confirmPopup.button1:SetPoint("BOTTOMRIGHT", -34, 0)
         parent.confirmPopup.button1:SetBackdropBorderColor(accentColor.t[1], accentColor.t[2], accentColor.t[3], 1)
-        -- no
         parent.confirmPopup.button2 = Cell.CreateButton(parent.confirmPopup, L["No"], "red", {35, 15})
         parent.confirmPopup.button2:SetPoint("LEFT", parent.confirmPopup.button1, "RIGHT", P.Scale(-1), 0)
         parent.confirmPopup.button2:SetBackdropBorderColor(accentColor.t[1], accentColor.t[2], accentColor.t[3], 1)
@@ -1812,7 +1626,6 @@ function Cell.CreateConfirmPopup(parent, width, text, onAccept, onReject, mask, 
             end)
         end
         parent.confirmPopup.editBox:Show()
-        -- disable yes if editBox empty
         parent.confirmPopup.button1:SetEnabled(false)
         parent.confirmPopup.editBox:SetScript("OnTextChanged", function()
             if not parent.confirmPopup.editBox:GetText() or strtrim(parent.confirmPopup.editBox:GetText()) == "" then
@@ -1855,7 +1668,7 @@ function Cell.CreateConfirmPopup(parent, width, text, onAccept, onReject, mask, 
         parent.confirmPopup.dropdown2:Hide()
     end
 
-    if mask then -- show mask?
+    if mask then 
         if not parent.mask then
             Cell.CreateMask(parent, nil, {1, -1, -1, 1})
         else
@@ -1865,14 +1678,12 @@ function Cell.CreateConfirmPopup(parent, width, text, onAccept, onReject, mask, 
 
     parent.confirmPopup.button1:SetScript("OnClick", function()
         if onAccept then onAccept(parent.confirmPopup) end
-        -- hide mask
         if mask and parent.mask then parent.mask:Hide() end
         parent.confirmPopup:Hide()
     end)
 
     parent.confirmPopup.button2:SetScript("OnClick", function()
         if onReject then onReject(parent.confirmPopup) end
-        -- hide mask
         if mask and parent.mask then parent.mask:Hide() end
         parent.confirmPopup:Hide()
     end)
@@ -1880,29 +1691,23 @@ function Cell.CreateConfirmPopup(parent, width, text, onAccept, onReject, mask, 
     parent.confirmPopup:SetWidth(width)
     parent.confirmPopup.text:SetText(text)
 
-    -- update height
     parent.confirmPopup:SetScript("OnUpdate", function(self, elapsed)
         local newHeight = parent.confirmPopup.text:GetStringHeight() + 30
         if hasEditBox then newHeight = newHeight + 30 end
         if dropdowns then newHeight = newHeight + 30 end
         parent.confirmPopup:SetHeight(newHeight)
-        -- run OnUpdate once, stop updating height
         parent.confirmPopup:SetScript("OnUpdate", nil)
     end)
 
-    -- parent.confirmPopup:SetFrameStrata("DIALOG")
     parent.confirmPopup:SetFrameLevel(parent:GetFrameLevel() + 300)
-    parent.confirmPopup:ClearAllPoints() -- prepare for SetPoint()
+    parent.confirmPopup:ClearAllPoints() 
     parent.confirmPopup:Show()
 
     return parent.confirmPopup
 end
 
------------------------------------------
--- notification popup
------------------------------------------
 function Cell.CreateNotificationPopup(parent, width, text, mask)
-    if not parent.notificationPopup then -- not init
+    if not parent.notificationPopup then 
         parent.notificationPopup = CreateFrame("Frame", nil, parent, "BackdropTemplate")
         parent.notificationPopup:SetSize(width, 100)
         Cell.StylizeFrame(parent.notificationPopup, {0.1, 0.1, 0.1, 0.95}, {accentColor.t[1], accentColor.t[2], accentColor.t[3], 1})
@@ -1912,7 +1717,6 @@ function Cell.CreateNotificationPopup(parent, width, text, mask)
 
         parent.notificationPopup:SetScript("OnHide", function()
             parent.notificationPopup:Hide()
-            -- hide mask
             if mask and parent.mask then parent.mask:Hide() end
         end)
 
@@ -1923,13 +1727,12 @@ function Cell.CreateNotificationPopup(parent, width, text, mask)
         parent.notificationPopup.text:SetPoint("TOPLEFT", 5, -8)
         parent.notificationPopup.text:SetPoint("TOPRIGHT", -5, -8)
 
-        -- ok
         parent.notificationPopup.button = Cell.CreateButton(parent.notificationPopup, _G.OKAY, "green", {37, 17})
         parent.notificationPopup.button:SetPoint("BOTTOMRIGHT")
         parent.notificationPopup.button:SetBackdropBorderColor(accentColor.t[1], accentColor.t[2], accentColor.t[3], 1)
     end
 
-    if mask then -- show mask?
+    if mask then 
         if not parent.mask then
             Cell.CreateMask(parent, nil, {1, -1, -1, 1})
         else
@@ -1945,25 +1748,19 @@ function Cell.CreateNotificationPopup(parent, width, text, mask)
     parent.notificationPopup:SetWidth(width)
     parent.notificationPopup.text:SetText(text)
 
-    -- update height
     parent.notificationPopup:SetScript("OnUpdate", function(self, elapsed)
         local newHeight = parent.notificationPopup.text:GetStringHeight() + 30
         parent.notificationPopup:SetHeight(newHeight)
-        -- run OnUpdate once, stop updating height
         parent.notificationPopup:SetScript("OnUpdate", nil)
     end)
 
-    -- parent.notificationPopup:SetFrameStrata("DIALOG")
     parent.notificationPopup:SetFrameLevel(parent:GetFrameLevel() + 310)
-    parent.notificationPopup:ClearAllPoints() -- prepare for SetPoint()
+    parent.notificationPopup:ClearAllPoints() 
     parent.notificationPopup:Show()
 
     return parent.notificationPopup
 end
 
------------------------------------------
--- popup edit box
------------------------------------------
 function Cell.CreatePopupEditBox(parent, func, multiLine)
     if not parent.popupEditBox then
         local eb = CreateFrame("EditBox", nil, parent, "BackdropTemplate")
@@ -2006,14 +1803,14 @@ function Cell.CreatePopupEditBox(parent, func, multiLine)
         end
 
         eb:SetScript("OnHide", function()
-            eb:Hide() -- hide self when parent hides
+            eb:Hide() 
             tipsText:Hide()
             tipsBackground:Hide()
         end)
     end
 
     parent.popupEditBox:SetScript("OnEnterPressed", function(self)
-        if multiLine and IsShiftKeyDown() then -- new line
+        if multiLine and IsShiftKeyDown() then 
             self:Insert("\n")
         else
             func(self:GetText())
@@ -2022,17 +1819,12 @@ function Cell.CreatePopupEditBox(parent, func, multiLine)
         end
     end)
 
-    -- set parent(for hiding) & size
     parent.popupEditBox:ClearAllPoints()
-    -- parent.popupEditBox:SetFrameStrata("DIALOG")
     parent.popupEditBox:SetFrameLevel(parent:GetFrameLevel() + 50)
 
     return parent.popupEditBox
 end
 
------------------------------------------
--- dual popup edit box
------------------------------------------
 function Cell.CreateDualPopupEditBox(parent, leftTip, rightTip, isNumeric, func)
     if not parent.dualPopupEditBox then
         local f = CreateFrame("Frame", nil, parent)
@@ -2040,12 +1832,10 @@ function Cell.CreateDualPopupEditBox(parent, leftTip, rightTip, isNumeric, func)
         P.Size(f, 230, 20)
         f:Hide()
 
-        -- ok
         local ok = Cell.CreateButton(f, "OK", "accent", {30, 20})
         f.ok = ok
         ok:SetPoint("TOPRIGHT")
 
-        -- left
         local left = CreateFrame("EditBox", nil, f, "BackdropTemplate")
         f.left = left
         left:SetPoint("TOPLEFT")
@@ -2079,7 +1869,6 @@ function Cell.CreateDualPopupEditBox(parent, leftTip, rightTip, isNumeric, func)
         left.tip = left:CreateFontString(nil, "OVERLAY", font_name)
         left.tip:SetPoint("LEFT", 5, 0)
 
-        -- right
         local right = CreateFrame("EditBox", nil, f, "BackdropTemplate")
         f.right = right
         right:SetPoint("TOPLEFT", left, "TOPRIGHT", P.Scale(1), 0)
@@ -2153,9 +1942,6 @@ function Cell.CreateDualPopupEditBox(parent, leftTip, rightTip, isNumeric, func)
     return parent.dualPopupEditBox
 end
 
------------------------------------------
--- cascading menu
------------------------------------------
 local menu = Cell.CreateFrame(addonName.."CascadingMenu", CellParent, 100, 20)
 Cell.menu = menu
 tinsert(UISpecialFrames, menu:GetName())
@@ -2171,10 +1957,6 @@ function menu:UpdatePixelPerfect()
     menu:SetBackdropBorderColor(Cell.GetAccentColorRGB())
 end
 
--- items: menu items table
--- itemTable: table to store item buttons --> menu/submenu
--- itemParent: menu/submenu
--- level: menu level, 0, 1, 2, 3, ...
 local function CreateItemButtons(items, itemTable, itemParent, level)
     itemParent:SetScript("OnHide", function(self) self:Hide() end)
 
@@ -2227,20 +2009,17 @@ local function CreateItemButtons(items, itemTable, itemParent, level)
         end
 
         if level == 0 then
-            b:Show()-- show valid top menu buttons
+            b:Show()
         else
             b:Hide()
             b:SetScript("OnHide", function(self) self:Hide() end)
         end
 
         if item.children then
-            -- create sub menu level+1
             if not menu[level+1] then
-                -- menu[level+1] parent == menu[level]
                 menu[level+1] = Cell.CreateFrame(addonName.."CascadingSubMenu"..level, level == 0 and menu or menu[level], 100, 20)
                 menu[level+1]:SetBackdropColor(0.115, 0.115, 0.115, 1)
                 menu[level+1]:SetBackdropBorderColor(accentColor.t[1], accentColor.t[2], accentColor.t[3], 1)
-                -- menu[level+1]:SetScript("OnHide", function(self) self:Hide() end)
             end
 
             if not b.childrenSymbol then
@@ -2250,7 +2029,7 @@ local function CreateItemButtons(items, itemTable, itemParent, level)
             end
             b.childrenSymbol:Show()
 
-            CreateItemButtons(item.children, b, menu[level+1], level+1) -- itemTable == b, insert children to its table
+            CreateItemButtons(item.children, b, menu[level+1], level+1) 
 
             b:SetScript("OnEnter", function()
                 b:SetBackdropColor(unpack(b.hoverColor))
@@ -2268,7 +2047,6 @@ local function CreateItemButtons(items, itemTable, itemParent, level)
                 menu[level+1]:SetHeight(2 + #item.children*18)
             end)
 
-            -- clear parent menuItem's onClick
             b:SetScript("OnClick", function()
                 PlaySound(SOUNDKIT.U_CHAT_SCROLL_BUTTON)
                 if item.onClick then
@@ -2293,7 +2071,6 @@ local function CreateItemButtons(items, itemTable, itemParent, level)
         end
     end
 
-    -- update menu/submenu height
     itemParent:SetHeight(2 + #items*18)
 end
 
@@ -2349,31 +2126,13 @@ local function CreateItemButtons_Scroll(items, itemTable, limit, level)
             b:GetFontString():SetPoint("LEFT", P.Scale(5), 0)
         end
 
-        -- if item.marker then
-        --     if not b.marker then
-        --         b.marker = b:CreateTexture(nil, "OVERLAY")
-        --         P.Size(b.marker, 16, 16)
-        --         b.marker:SetAllPoints(b.iconBg)
-        --     end
-        --     b.marker:SetTexture("Interface\\AddOns\\Cell\\Media\\Icons\\icon_marker.tga")
-        --     b.marker:SetVertexColor(1, 1, 1, 0.77)
-        --     b.marker:SetBlendMode("ADD")
-        --     b.marker:Show()
-        -- else
-        --     if b.marker then
-        --         b.marker:Hide()
-        --     end
-        -- end
 
         if item.children then
-            -- create sub menu level+1
             if not menu[level+1] then
-                -- menu[level+1] parent == menu[level]
                 menu[level+1] = Cell.CreateFrame(addonName.."CascadingSubMenu"..level, level == 0 and menu or menu[level], 100, 20)
                 menu[level+1]:SetFrameLevel((level == 0 and menu or menu[level]):GetFrameLevel() + 10)
                 menu[level+1]:SetBackdropColor(0.115, 0.115, 0.115, 1)
                 menu[level+1]:SetBackdropBorderColor(accentColor.t[1], accentColor.t[2], accentColor.t[3], 1)
-                -- menu[level+1]:SetScript("OnHide", function(self) self:Hide() end)
             end
 
             if not b.childrenSymbol then
@@ -2383,7 +2142,7 @@ local function CreateItemButtons_Scroll(items, itemTable, limit, level)
             end
             b.childrenSymbol:Show()
 
-            CreateItemButtons(item.children, b, menu[level+1], level+1) -- itemTable == b, insert children to its table
+            CreateItemButtons(item.children, b, menu[level+1], level+1) 
 
             b:SetScript("OnEnter", function()
                 b:SetBackdropColor(unpack(b.hoverColor))
@@ -2401,7 +2160,6 @@ local function CreateItemButtons_Scroll(items, itemTable, limit, level)
                 menu[level+1]:SetHeight(2 + #item.children*18)
             end)
 
-            -- clear parent menuItem's onClick
             b:SetScript("OnClick", function()
                 PlaySound(SOUNDKIT.U_CHAT_SCROLL_BUTTON)
                 if item.onClick then
@@ -2426,7 +2184,6 @@ local function CreateItemButtons_Scroll(items, itemTable, limit, level)
         end
     end
 
-    -- update height
     local n = #items
     menu.scrollFrame:SetContentHeight(P.Scale(2) + n * P.Scale(18))
     if n == 0 then
@@ -2439,7 +2196,6 @@ local function CreateItemButtons_Scroll(items, itemTable, limit, level)
 end
 
 function menu:SetItems(items, limit)
-    -- clear topmenu
     for _, b in pairs({menu:GetChildren()}) do
         if b:GetObjectType() == "Button" then
             b:Hide()
@@ -2452,7 +2208,6 @@ function menu:SetItems(items, limit)
     end
     menu.scrollFrame:Reset()
 
-    -- create buttons -- items, itemTable, itemParent, level
     if limit then
         menu.scrollFrame:Show()
         CreateItemButtons_Scroll(items, menu.items, limit, 0)
@@ -2488,16 +2243,12 @@ function menu:SetMenuParent(parent)
     menu:SetFrameStrata("TOOLTIP")
 end
 
------------------------------------------
--- scroll text frame
------------------------------------------
 function Cell.CreateScrollTextFrame(parent, s, timePerScroll, scrollStep, delayTime, noFadeIn)
     if not delayTime then delayTime = 3 end
     if not timePerScroll then timePerScroll = 0.02 end
     if not scrollStep then scrollStep = 1 end
 
     local frame = CreateFrame("ScrollFrame", nil, parent)
-    -- frame:Hide() -- hide by default
     frame:SetHeight(20)
 
     local content = CreateFrame("Frame", nil, frame)
@@ -2509,7 +2260,6 @@ function Cell.CreateScrollTextFrame(parent, s, timePerScroll, scrollStep, delayT
     text:SetPoint("LEFT")
     text:SetText(s)
 
-    -- alpha changing animation
     local fadeIn = text:CreateAnimationGroup()
     local alpha = fadeIn:CreateAnimation("Alpha")
     alpha:SetFromAlpha(0)
@@ -2545,19 +2295,16 @@ function Cell.CreateScrollTextFrame(parent, s, timePerScroll, scrollStep, delayT
         wait = false
     end)
 
-    -- init frame
     frame:SetScript("OnShow", function()
-        -- init
         if not noFadeIn then fadeIn:Play() end
         frame:SetHorizontalScroll(0)
         elapsedTime, delay, scroll = 0, 0, 0
 
-        -- NOTE: frame:GetWidth() is valid on next OnUpdate
         frame:SetScript("OnUpdate", function()
             if frame:GetWidth() ~= 0 then
                 frame:SetScript("OnUpdate", nil)
 
-                if text:GetStringWidth() <= frame:GetWidth() then -- NOTE: frame in a scrollFrame will cause frame:GetWidth() == 0
+                if text:GetStringWidth() <= frame:GetWidth() then 
                     frame:SetScript("OnUpdate", nil)
                 else
                     maxHScrollRange = text:GetStringWidth() - frame:GetWidth()
@@ -2569,7 +2316,7 @@ function Cell.CreateScrollTextFrame(parent, s, timePerScroll, scrollStep, delayT
                                 if nextRound then
                                     wait = true
                                     fadeOutIn:Play()
-                                elseif scroll >= maxHScrollRange then -- prepare for next round
+                                elseif scroll >= maxHScrollRange then 
                                     nextRound = true
                                 else
                                     frame:SetHorizontalScroll(scroll)
@@ -2594,11 +2341,7 @@ function Cell.CreateScrollTextFrame(parent, s, timePerScroll, scrollStep, delayT
     return frame
 end
 
------------------------------------------------------------------------------------
--- create scroll frame (with scrollbar & content frame)
------------------------------------------------------------------------------------
 function Cell.CreateScrollFrame(parent, top, bottom, color, border)
-    -- create scrollFrame & scrollbar seperately (instead of UIPanelScrollFrameTemplate), in order to custom it
     local scrollFrame = CreateFrame("ScrollFrame", parent:GetName() and parent:GetName().."ScrollFrame" or nil, parent, "BackdropTemplate")
     parent.scrollFrame = scrollFrame
     top = top or 0
@@ -2617,14 +2360,11 @@ function Cell.CreateScrollFrame(parent, top, bottom, color, border)
         scrollFrame:SetPoint("BOTTOMRIGHT", 0, bottom)
     end
 
-    -- content
     local content = CreateFrame("Frame", nil, scrollFrame, "BackdropTemplate")
     content:SetSize(scrollFrame:GetWidth(), 2)
     scrollFrame:SetScrollChild(content)
     scrollFrame.content = content
-    -- content:SetFrameLevel(2)
 
-    -- scrollbar
     local scrollbar = CreateFrame("Frame", nil, scrollFrame, "BackdropTemplate")
     scrollbar:SetPoint("TOPLEFT", scrollFrame, "TOPRIGHT", 2, 0)
     scrollbar:SetPoint("BOTTOMRIGHT", scrollFrame, 7, 0)
@@ -2632,39 +2372,32 @@ function Cell.CreateScrollFrame(parent, top, bottom, color, border)
     Cell.StylizeFrame(scrollbar, {0.1, 0.1, 0.1, 0.8})
     scrollFrame.scrollbar = scrollbar
 
-    -- scrollbar thumb
     local scrollThumb = CreateFrame("Frame", nil, scrollbar, "BackdropTemplate")
-    scrollThumb:SetWidth(5) -- scrollbar's width is 5
+    scrollThumb:SetWidth(5) 
     scrollThumb:SetHeight(scrollbar:GetHeight())
     scrollThumb:SetPoint("TOP")
     Cell.StylizeFrame(scrollThumb, {accentColor.t[1], accentColor.t[2], accentColor.t[3], 0.8})
     scrollThumb:EnableMouse(true)
     scrollThumb:SetMovable(true)
-    scrollThumb:SetHitRectInsets(-5, -5, 0, 0) -- Frame:SetHitRectInsets(left, right, top, bottom)
+    scrollThumb:SetHitRectInsets(-5, -5, 0, 0) 
     scrollFrame.scrollThumb = scrollThumb
 
-    -- reset content height manually ==> content:GetBoundsRect() make it right @OnUpdate
     function scrollFrame:ResetHeight()
         content:SetHeight(2)
     end
 
-    -- reset to top, useful when used with DropDownMenu (variable content height)
     function scrollFrame:ResetScroll()
         scrollFrame:SetVerticalScroll(0)
         scrollThumb:SetPoint("TOP")
     end
 
-    -- FIXME: GetVerticalScrollRange goes wrong in 9.0.1
     function scrollFrame:GetVerticalScrollRange()
         local range = content:GetHeight() - scrollFrame:GetHeight()
         return range > 0 and range or 0
     end
 
-    -- local scrollRange -- ACCURATE scroll range, for SetVerticalScroll(), instead of scrollFrame:GetVerticalScrollRange()
     function scrollFrame:VerticalScroll(step)
         local scroll = scrollFrame:GetVerticalScroll() + step
-        -- if CANNOT SCROLL then scroll = -25/25, scrollFrame:GetVerticalScrollRange() = 0
-        -- then scrollFrame:SetVerticalScroll(0) and scrollFrame:SetVerticalScroll(scrollFrame:GetVerticalScrollRange()) ARE THE SAME
         if scroll <= 0 then
             scrollFrame:SetVerticalScroll(0)
         elseif scroll >= scrollFrame:GetVerticalScrollRange() then
@@ -2674,7 +2407,6 @@ function Cell.CreateScrollFrame(parent, top, bottom, color, border)
         end
     end
 
-    -- NOTE: this func should not be called before Show, or GetVerticalScrollRange will be incorrect.
     function scrollFrame:ScrollToBottom()
         scrollFrame:SetVerticalScroll(scrollFrame:GetVerticalScrollRange())
     end
@@ -2687,28 +2419,14 @@ function Cell.CreateScrollFrame(parent, top, bottom, color, border)
         end
     end
 
-    --[[ BUG: not reliable
-    -- to remove/hide widgets "widget:SetParent(nil)" MUST be called!!!
-    scrollFrame:SetScript("OnUpdate", function()
-        -- set content height, check if it CAN SCROLL
-        local x, y, w, h = content:GetBoundsRect()
-        -- NOTE: if content is not IN SCREEN -> x,y<0 -> h==-y!
-        if x > 0 and y > 0 then
-            content:SetHeight(h)
-        end
-    end)
-    ]]
 
-    -- stores all widgets on content frame
-    -- local autoWidthWidgets = {}
 
     function scrollFrame:ClearContent()
         for _, c in pairs({content:GetChildren()}) do
-            c:SetParent(nil)  -- or it will show (OnUpdate)
+            c:SetParent(nil)  
             c:ClearAllPoints()
             c:Hide()
         end
-        -- wipe(autoWidthWidgets)
         scrollFrame:ResetHeight()
     end
 
@@ -2717,32 +2435,18 @@ function Cell.CreateScrollFrame(parent, top, bottom, color, border)
         scrollFrame:ClearContent()
     end
 
-    -- function scrollFrame:SetWidgetAutoWidth(widget)
-    -- 	table.insert(autoWidthWidgets, widget)
-    -- end
 
-    -- on width changed, make the same change to widgets
     scrollFrame:SetScript("OnSizeChanged", function()
-        -- change widgets width (marked as auto width)
-        -- for i = 1, #autoWidthWidgets do
-        -- 	autoWidthWidgets[i]:SetWidth(scrollFrame:GetWidth())
-        -- end
 
-        -- update content width
         content:SetWidth(scrollFrame:GetWidth())
     end)
 
-    -- check if it can scroll
     content:SetScript("OnSizeChanged", function()
-        -- set ACCURATE scroll range
-        -- scrollRange = content:GetHeight() - scrollFrame:GetHeight()
 
-        -- set thumb height (%)
         local p = scrollFrame:GetHeight() / content:GetHeight()
         p = tonumber(string.format("%.3f", p))
-        if p < 1 then -- can scroll
+        if p < 1 then 
             scrollThumb:SetHeight(scrollbar:GetHeight()*p)
-            -- space for scrollbar
             scrollFrame:SetPoint("BOTTOMRIGHT", parent, -7, bottom)
             scrollbar:Show()
         else
@@ -2752,26 +2456,20 @@ function Cell.CreateScrollFrame(parent, top, bottom, color, border)
         end
     end)
 
-    -- DO NOT USE OnScrollRangeChanged to check whether it can scroll.
-    -- "invisible" widgets should be hidden, then the scroll range is NOT accurate!
-    -- scrollFrame:SetScript("OnScrollRangeChanged", function(self, xOffset, yOffset) end)
 
-    -- dragging and scrolling
     scrollThumb:SetScript("OnMouseDown", function(self, button)
         if button ~= 'LeftButton' then return end
         local offsetY = select(5, scrollThumb:GetPoint(1))
         local mouseY = select(2, GetCursorPosition())
-        local uiScale = CellParent:GetEffectiveScale() -- https://wowpedia.fandom.com/wiki/API_GetCursorPosition
+        local uiScale = CellParent:GetEffectiveScale() 
         local currentScroll = scrollFrame:GetVerticalScroll()
         self:SetScript("OnUpdate", function(self)
-            --------------------- y offset before dragging + mouse offset
             local newOffsetY = offsetY + (select(2, GetCursorPosition()) - mouseY) / uiScale
 
-            -- even scrollThumb:SetPoint is already done in OnVerticalScroll, but it's useful in some cases.
-            if newOffsetY >= 0 then -- @top
+            if newOffsetY >= 0 then 
                 scrollThumb:SetPoint("TOP")
                 newOffsetY = 0
-            elseif (-newOffsetY) + scrollThumb:GetHeight() >= scrollbar:GetHeight() then -- @bottom
+            elseif (-newOffsetY) + scrollThumb:GetHeight() >= scrollbar:GetHeight() then 
                 scrollThumb:SetPoint("TOP", 0, -(scrollbar:GetHeight() - scrollThumb:GetHeight()))
                 newOffsetY = -(scrollbar:GetHeight() - scrollThumb:GetHeight())
             else
@@ -2805,12 +2503,11 @@ function Cell.CreateScrollFrame(parent, top, bottom, color, border)
         step = s
     end
 
-    -- enable mouse wheel scroll
     scrollFrame:EnableMouseWheel(true)
     scrollFrame:SetScript("OnMouseWheel", function(self, delta)
-        if delta == 1 then -- scroll up
+        if delta == 1 then 
             scrollFrame:VerticalScroll(-step)
-        elseif delta == -1 then -- scroll down
+        elseif delta == -1 then 
             scrollFrame:VerticalScroll(step)
         end
     end)
@@ -2818,33 +2515,22 @@ function Cell.CreateScrollFrame(parent, top, bottom, color, border)
     return scrollFrame
 end
 
-------------------------------------------------
--- dropdown menu
-------------------------------------------------
 local listInit, list, highlightTexture
 list = CreateFrame("Frame", addonName.."DropdownList", CellParent, "BackdropTemplate")
--- list:SetIgnoreParentScale(true)
 list:SetClampedToScreen(true)
--- Cell.StylizeFrame(list, {0.115, 0.115, 0.115, 1})
 list:Hide()
 
--- store created buttons
 list.items = {}
 
--- highlight
 highlightTexture = CreateFrame("Frame", nil, list, "BackdropTemplate")
--- highlightTexture:SetBackdrop({edgeFile = Cell.vars.whiteTexture, edgeSize = P.Scale(1)})
--- highlightTexture:SetBackdropBorderColor(unpack(accentColor.t))
 highlightTexture:Hide()
 
 list:SetScript("OnShow", function()
-    -- list:SetScale(list.menu:GetEffectiveScale())
     list:SetFrameStrata(list.menu:GetFrameStrata())
-    list:SetFrameLevel(list.menu:GetFrameLevel() + 20) -- top
+    list:SetFrameLevel(list.menu:GetFrameLevel() + 20) 
 end)
 list:SetScript("OnHide", function() list:Hide() end)
 
--- close dropdown
 function Cell.RegisterForCloseDropdown(f)
     if f:GetObjectType() == "Button" or f:GetObjectType() == "CheckButton" then
         f:HookScript("OnClick", function()
@@ -2862,7 +2548,7 @@ local function SetHighlightItem(i)
         highlightTexture:ClearAllPoints()
         highlightTexture:Hide()
     else
-        highlightTexture:SetParent(list.items[i]) -- buttons show/hide automatically when scroll, so let highlightTexture to be the same
+        highlightTexture:SetParent(list.items[i]) 
         highlightTexture:ClearAllPoints()
         highlightTexture:SetAllPoints(list.items[i])
         highlightTexture:Show()
@@ -2873,10 +2559,8 @@ function Cell.CreateDropdown(parent, width, dropdownType, isMini, isHorizontal)
     local menu = CreateFrame("Frame", nil, parent, "BackdropTemplate")
     P.Size(menu, width, 20)
     menu:EnableMouse(true)
-    -- menu:SetFrameLevel(5)
     Cell.StylizeFrame(menu, {0.115, 0.115, 0.115, 1})
 
-    -- label
     function menu:SetLabel(label)
         menu.label = menu:CreateFontString(nil, "OVERLAY", font_name)
         menu.label:SetPoint("BOTTOMLEFT", menu, "TOPLEFT", 0, P.Scale(1))
@@ -2891,12 +2575,10 @@ function Cell.CreateDropdown(parent, width, dropdownType, isMini, isHorizontal)
         end)
     end
 
-    -- button: open/close menu list
     if isMini then
         menu.button = Cell.CreateButton(menu, "", "transparent-accent", {18 ,18})
         menu.button:SetAllPoints(menu)
         menu.button:SetFrameLevel(menu:GetFrameLevel()+1)
-        -- selected item
         menu.text = menu.button:CreateFontString(nil, "OVERLAY", font_name)
         menu.text:SetPoint("LEFT", P.Scale(1), 0)
         menu.text:SetPoint("RIGHT", P.Scale(-1), 0)
@@ -2913,14 +2595,12 @@ function Cell.CreateDropdown(parent, width, dropdownType, isMini, isHorizontal)
         disabledTexture:SetTexture([[Interface\AddOns\Cell\Media\Icons\dropdown-normal]])
         disabledTexture:SetVertexColor(0.4, 0.4, 0.4, 1)
         menu.button:SetDisabledTexture(disabledTexture)
-        -- selected item
         menu.text = menu:CreateFontString(nil, "OVERLAY", font_name)
         menu.text:SetPoint("TOPLEFT", P.Scale(5), P.Scale(-1))
         menu.text:SetPoint("BOTTOMRIGHT", P.Scale(-18), P.Scale(1))
         menu.text:SetJustifyH("LEFT")
     end
 
-    -- selected item
     menu.text:SetJustifyV("MIDDLE")
     menu.text:SetWordWrap(false)
 
@@ -2931,18 +2611,14 @@ function Cell.CreateDropdown(parent, width, dropdownType, isMini, isHorizontal)
         menu.texture:SetVertexColor(1, 1, 1, 0.7)
     end
 
-    -- keep all menu item buttons
     menu.items = {}
 
-    -- index in items
-    -- menu.selected
 
     function menu:SetSelected(text, value)
         local valid
         for i, item in pairs(menu.items) do
             if item.text == text then
                 valid = true
-                -- store index for list
                 menu.selected = i
                 menu.text:SetText(text)
                 if dropdownType == "texture" then
@@ -2989,14 +2665,6 @@ function Cell.CreateDropdown(parent, width, dropdownType, isMini, isHorizontal)
         menu.selected = itemNum
     end
 
-    -- items = {
-    --     {
-    --         ["text"] = (string),
-    --         ["value"] = (obj),
-    --         ["texture"] = (string),
-    --         ["onClick"] = (function)
-    --     },
-    -- }
     function menu:SetItems(items)
         menu.items = items
         menu.reloadRequired = true
@@ -3021,7 +2689,6 @@ function Cell.CreateDropdown(parent, width, dropdownType, isMini, isHorizontal)
 
     function menu:SetCurrentItem(item)
         menu.items[menu.selected] = item
-        -- usually, update current item means to change its name (text) and func
         menu.text:SetText(item["text"])
         menu.reloadRequired = true
     end
@@ -3036,20 +2703,15 @@ function Cell.CreateDropdown(parent, width, dropdownType, isMini, isHorizontal)
             highlightTexture:SetBackdropBorderColor(unpack(accentColor.t))
         end
 
-        -- hide highlight
         SetHighlightItem()
-        -- hide all list items
         list.scrollFrame:Reset()
 
-        -- load current dropdown
         for i, item in pairs(menu.items) do
             local b
             if not list.items[i] then
-                -- init
-                b = Cell.CreateButton(list.scrollFrame.content, item.text, "transparent-accent", {18 ,18}, true) --! width is not important
+                b = Cell.CreateButton(list.scrollFrame.content, item.text, "transparent-accent", {18 ,18}, true) 
                 table.insert(list.items, b)
 
-                -- texture
                 b.texture = b:CreateTexture(nil, "ARTWORK")
                 b.texture:SetPoint("TOPLEFT", P.Scale(1), P.Scale(-1))
                 b.texture:SetPoint("BOTTOMRIGHT", P.Scale(-1), P.Scale(1))
@@ -3075,7 +2737,6 @@ function Cell.CreateDropdown(parent, width, dropdownType, isMini, isHorizontal)
 
             b:SetEnabled(not item.disabled)
 
-            -- texture
             if item.texture then
                 b.texture:SetTexture(item.texture)
                 b.texture:Show()
@@ -3083,7 +2744,6 @@ function Cell.CreateDropdown(parent, width, dropdownType, isMini, isHorizontal)
                 b.texture:Hide()
             end
 
-            -- font
             local f, s = font:GetFont()
             if item.font then
                 b:GetFontString():SetFont(item.font, s, "")
@@ -3091,7 +2751,6 @@ function Cell.CreateDropdown(parent, width, dropdownType, isMini, isHorizontal)
                 b:GetFontString():SetFont(f, s, "")
             end
 
-            -- highlight
             if menu.selected == i then
                 SetHighlightItem(i)
             end
@@ -3109,7 +2768,6 @@ function Cell.CreateDropdown(parent, width, dropdownType, isMini, isHorizontal)
                 if item.onClick then item.onClick(item.text, item.value, menu.id) end
             end)
 
-            -- update point
             b:SetParent(list.scrollFrame.content)
             b:Show()
 
@@ -3131,8 +2789,7 @@ function Cell.CreateDropdown(parent, width, dropdownType, isMini, isHorizontal)
             end
         end
 
-        -- update list size
-        list.menu = menu -- menu's OnHide -> list:Hide
+        list.menu = menu 
         list:ClearAllPoints()
 
         if isMini and isHorizontal then
@@ -3152,7 +2809,6 @@ function Cell.CreateDropdown(parent, width, dropdownType, isMini, isHorizontal)
                 list.scrollFrame:SetContentHeight(P.Scale(2) + #menu.items*P.Scale(18))
             else
                 list:SetSize(menu:GetWidth(), P.Scale(2) + 11*P.Scale(18))
-                -- update list scrollFrame
                 list.scrollFrame:SetContentHeight(P.Scale(2) + #menu.items*P.Scale(18))
             end
         end
@@ -3176,13 +2832,12 @@ function Cell.CreateDropdown(parent, width, dropdownType, isMini, isHorizontal)
         end
     end)
 
-    -- scripts
     menu.button:HookScript("OnClick", function()
-        if list.menu ~= menu then -- list shown by other dropdown
+        if list.menu ~= menu then 
             LoadItems()
             list:Show()
 
-        elseif list:IsShown() then -- list showing by this, hide it
+        elseif list:IsShown() then 
             list:Hide()
 
         else
@@ -3190,7 +2845,6 @@ function Cell.CreateDropdown(parent, width, dropdownType, isMini, isHorizontal)
                 LoadItems()
                 menu.reloadRequired = false
             else
-                -- update highlight
                 if menu.selected then
                     SetHighlightItem(menu.selected)
                 end
@@ -3202,11 +2856,8 @@ function Cell.CreateDropdown(parent, width, dropdownType, isMini, isHorizontal)
     return menu
 end
 
------------------------------------------
--- binding button
------------------------------------------
 local function GetModifier()
-    local modifier = "" -- "shift-", "ctrl-", "alt-", "ctrl-shift-", "alt-shift-", "alt-ctrl-", "alt-ctrl-shift-"
+    local modifier = "" 
     local alt = IsAltKeyDown()
     local ctrl = IsControlKeyDown()
     local shift = IsShiftKeyDown()
@@ -3236,7 +2887,6 @@ function Cell.CreateBindingButton(parent, width)
 
         parent.bindingButton.text = parent.bindingButton:CreateFontString(nil, "OVERLAY", font_name)
         parent.bindingButton.text:SetPoint("LEFT")
-        -- parent.bindingButton.text:SetPoint("RIGHT", parent.bindingButton.close, "LEFT")
         parent.bindingButton.text:SetText(L["Press Key to Bind"])
 
         parent.bindingButton:SetScript("OnHide", function()
@@ -3247,7 +2897,6 @@ function Cell.CreateBindingButton(parent, width)
         parent.bindingButton:EnableMouseWheel(true)
         parent.bindingButton:EnableKeyboard(true)
 
-        -- mouse
         parent.bindingButton:SetScript("OnMouseDown", function(self, key)
             parent.bindingButton:Hide()
             if key == "LeftButton" then
@@ -3261,13 +2910,11 @@ function Cell.CreateBindingButton(parent, width)
             if parent.bindingButton.func then parent.bindingButton.func(GetModifier(), key) end
         end)
 
-        -- mouse wheel
         parent.bindingButton:SetScript("OnMouseWheel", function(self, key)
             parent.bindingButton:Hide()
             if parent.bindingButton.func then parent.bindingButton.func(GetModifier(), (key==1) and "ScrollUp" or "ScrollDown") end
         end)
 
-        -- keyboard
         parent.bindingButton:SetScript("OnKeyDown", function(self, key)
             if key == "ESCAPE"
             or key == "LALT" or key == "RALT"
@@ -3289,9 +2936,6 @@ function Cell.CreateBindingButton(parent, width)
     return parent.bindingButton
 end
 
------------------------------------------
--- binding list button
------------------------------------------
 local function CreateGrid(parent, text, width)
     local grid = CreateFrame("Button", nil, parent, "BackdropTemplate")
     grid:SetFrameLevel(6)
@@ -3300,7 +2944,6 @@ local function CreateGrid(parent, text, width)
     grid:SetBackdropColor(0, 0, 0, 0)
     grid:SetBackdropBorderColor(0, 0, 0, 1)
 
-    -- to avoid SetText("") -> GetFontString() == nil
     grid.text = grid:CreateFontString(nil, "OVERLAY", font_name)
     grid.text:SetWordWrap(false)
     grid.text:SetJustifyH("LEFT")
@@ -3346,7 +2989,6 @@ local function CreateGrid(parent, text, width)
         if parent.unmovable then return end
         parent:StopMovingOrSizing()
         parent:SetFrameStrata("LOW")
-        -- self:Hide() --! Hide() will cause OnDragStop trigger TWICE!!!
         C_Timer.After(0.05, function()
             local b = F.GetMouseFocus()
             if b then b = b:GetParent() end
@@ -3399,7 +3041,6 @@ function Cell.CreateBindingListButton(parent, modifier, bindKey, bindType, bindA
         CellTooltip:Hide()
     end)
 
-    -- spell icon
     local spellIconBg = actionGrid:CreateTexture(nil, "BORDER")
     P.Size(spellIconBg, 16, 16)
     spellIconBg:SetPoint("TOPLEFT", P.Scale(2), P.Scale(-2))
@@ -3416,15 +3057,13 @@ function Cell.CreateBindingListButton(parent, modifier, bindKey, bindType, bindA
         spellIcon:SetTexture(texture or 134400)
         spellIconBg:Show()
         spellIcon:Show()
-        -- actionGrid.text:ClearAllPoints()
         actionGrid.text:SetPoint("LEFT", spellIconBg, "RIGHT", P.Scale(2), 0)
-        -- actionGrid.text:SetPoint("RIGHT", P.Scale(-5), 0)
     end
 
     function b:ShowSpellIcon(spell)
         local icon = nil
         if spell then
-            spell = strsplit(":", spell) -- has spell rank
+            spell = strsplit(":", spell) 
             icon = select(2, F.GetSpellInfo(spell))
         end
         b:ShowIcon(icon)
@@ -3441,9 +3080,7 @@ function Cell.CreateBindingListButton(parent, modifier, bindKey, bindType, bindA
     function b:HideIcon()
         spellIconBg:Hide()
         spellIcon:Hide()
-        -- actionGrid.text:ClearAllPoints()
         actionGrid.text:SetPoint("LEFT", P.Scale(5), 0)
-        -- actionGrid.text:SetPoint("RIGHT", P.Scale(-5), 0)
     end
 
     function b:SetBorderColor(...)
@@ -3463,9 +3100,6 @@ function Cell.CreateBindingListButton(parent, modifier, bindKey, bindType, bindA
     return b
 end
 
------------------------------------------
--- receiving frame
------------------------------------------
 function Cell.CreateReceivingFrame(parent)
     local f = CreateFrame("Frame", "CellReceivingFrame", parent, "BackdropTemplate")
     f:EnableMouse(true)
@@ -3482,7 +3116,6 @@ function Cell.CreateReceivingFrame(parent)
     f:SetScript("OnDragStart", function() f:StartMoving() end)
     f:SetScript("OnDragStop", function() f:StopMovingOrSizing() end)
 
-    -- labels
     local typeLabel = f:CreateFontString(nil, "OVERLAY", "CELL_FONT_CLASS")
     typeLabel:SetPoint("TOPLEFT", 10, -10)
     typeLabel:SetText(L["Type: "])
@@ -3499,7 +3132,6 @@ function Cell.CreateReceivingFrame(parent)
     dataLabel:SetPoint("LEFT", 10, 0)
     dataLabel:Hide()
 
-    -- texts
     local typeText = f:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
     typeText:SetPoint("TOPLEFT", typeLabel, "TOPRIGHT")
     typeText:SetPoint("RIGHT", -10, 0)
@@ -3530,7 +3162,6 @@ function Cell.CreateReceivingFrame(parent)
     dataText:SetWordWrap(true)
     dataText:Hide()
 
-    -- error
     local infoMsg = f:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
     infoMsg:SetJustifyH("LEFT")
     infoMsg:SetTextColor(unpack(colors.firebrick.t))
@@ -3545,7 +3176,6 @@ function Cell.CreateReceivingFrame(parent)
         infoMsg:SetPoint("TOP", anchorTo, "BOTTOM", 0, -10)
     end
 
-    -- buttons
     local requestBtn = Cell.CreateButton(f, L["Request"], "green", {125, 20})
     requestBtn:SetPoint("BOTTOMLEFT")
 
@@ -3556,14 +3186,13 @@ function Cell.CreateReceivingFrame(parent)
     cancelBtn:SetPoint("BOTTOMLEFT", importBtn, "BOTTOMRIGHT", -1, 0)
     cancelBtn:SetPoint("BOTTOMRIGHT")
 
-    -- bar
     local progressBar = Cell.CreateStatusBar("CellReceivingFrameBar", f, 198, 18, 0, true, nil, true, "Interface\\AddOns\\Cell\\Media\\statusbar.tga", {0.7, 0.7, 0, 1})
     progressBar:SetPoint("BOTTOMLEFT", 1, 1)
     progressBar:SetPoint("BOTTOMRIGHT", cancelBtn, "BOTTOMLEFT")
     progressBar:Hide()
 
     function f:ShowFrame(type, playerName, name1, name2)
-        P.Size(f, 249, 20) -- reset size
+        P.Size(f, 249, 20) 
         typeLabel:Hide()
         nameLabel:Hide()
         fromLabel:Hide()
@@ -3589,7 +3218,6 @@ function Cell.CreateReceivingFrame(parent)
             fromText:Show()
         end)
 
-        -- NOTE: you cannot send to yourself
         requestBtn:SetEnabled(playerName ~= Cell.vars.playerNameFull)
         importBtn:Hide()
         dataLabel:Hide()
@@ -3610,7 +3238,6 @@ function Cell.CreateReceivingFrame(parent)
             func(self)
 
             infoMsg:Hide()
-            -- NOTE: timeout in 10 sec if can't receive any data
             timeout = C_Timer.NewTimer(10, function()
                 if f:IsShown() and progressBar:GetValue() == 0 then
                     infoMsg:SetMsg(L["To transfer across realm, you need to be in the same group"], fromText)
@@ -3683,7 +3310,6 @@ function Cell.CreateReceivingFrame(parent)
                 F.Log("comm", "|cffFFDAB9RECEIVED LAYOUT:|r ", received["name"], received["data"])
 
                 importBtn:SetScript("OnClick", function()
-                    -- check layout name
                     local layoutName = received["name"]
                     if CellDB["layouts"][layoutName] then
                         local i = 1
@@ -3695,7 +3321,6 @@ function Cell.CreateReceivingFrame(parent)
                             i = i + 1
                         end
                     end
-                    -- save
                     CellDB["layouts"][layoutName] = received["data"]
                     F.ShowLayout(layoutName)
                     f:Hide()

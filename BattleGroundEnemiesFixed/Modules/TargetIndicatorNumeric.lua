@@ -1,6 +1,4 @@
----@class Data
 local Data = select(2, ...)
----@class BattleGroundEnemies
 local BattleGroundEnemies = BattleGroundEnemies
 local L = Data.L
 
@@ -74,9 +72,6 @@ function targetIndicatorNumeric:AttachToPlayerButton(playerButton)
   playerButton.TargetIndicatorNumeric = BattleGroundEnemies.MyCreateFontString(playerButton)
 
   function playerButton.TargetIndicatorNumeric:UpdateTargetIndicators()
-    -- Test mode drives the count via OnTestmodeTick (fake players have no real
-    -- TargetedByEnemy entries); don't let a live update reset the simulated value
-    -- (ApplyAllSettings calls this, so a settings change would otherwise blank it).
     if BattleGroundEnemies:IsTestmodeActive() then
       return
     end
@@ -84,9 +79,6 @@ function targetIndicatorNumeric:AttachToPlayerButton(playerButton)
     local enemyTargets = 0
 
     if playerButton.UnitIDs and playerButton.UnitIDs.TargetedByEnemy then
-      -- Render-time validation: prune stale entries where the source button's
-      -- .Target no longer points back to us. This catches phantom counts
-      -- caused by token churn leaving orphaned TargetedByEnemy entries.
       local stale
       for sourceButton in pairs(playerButton.UnitIDs.TargetedByEnemy) do
         if sourceButton.Target ~= playerButton then
@@ -118,8 +110,6 @@ function targetIndicatorNumeric:AttachToPlayerButton(playerButton)
     self:UpdateTargetIndicators()
   end
 
-  -- Test mode: simulate a random number of enemies targeting this player so the
-  -- numeric indicator is visible/tunable outside a live BG (honors HideWhenZero).
   function playerButton.TargetIndicatorNumeric:OnTestmodeEnabled()
     self.testmodeEnabled = true
   end
@@ -139,11 +129,10 @@ function targetIndicatorNumeric:AttachToPlayerButton(playerButton)
   end
 
   playerButton.TargetIndicatorNumeric.Reset = function(self)
-    --dont SetWidth before Hide() otherwise it won't work as aimed
     if not self:GetFont() then
       return
     end
-    self:SetText(0) --we do that because the level is anchored right to this and the name is anhored right to the level
+    self:SetText(0) 
   end
   return playerButton.TargetIndicatorNumeric
 end

@@ -1,4 +1,3 @@
--- Adds tooltip support for World Quest Tab https://www.curseforge.com/wow/addons/worldquesttab
 
 local addon = "WorldQuestTab"
 

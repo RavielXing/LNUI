@@ -3,8 +3,6 @@ local playerClass = select(2, UnitClass("player"))
 
 local function finalizeData(config, useMerge)
 	local self = ShadowUF
-	-- Merges all of the parentUnit options into the child if they weren't set.
-	-- if it's a table, it recurses inside the table and copies any nil values in too
 	local function mergeToChild(parent, child, forceMerge)
 		for key, value in pairs(parent) do
 			if( type(child[key]) == "table" ) then
@@ -17,8 +15,6 @@ local function finalizeData(config, useMerge)
 		end
 	end
 
-	-- This makes sure that the unit has no values it shouldn't, for example if the defaults do not set incHeal for targettarget
-	-- and I try to set incHeal table here, then it'll remove it since it can't do that.
 	local function verifyTable(tbl, checkTable)
 		for key, value in pairs(tbl) do
 			if( type(value) == "table" ) then
@@ -35,18 +31,13 @@ local function finalizeData(config, useMerge)
 		end
 	end
 
-	-- Set everything
 	for unit, child in pairs(config.units) do
 		if( self.defaults.profile.units[unit] ) then
 			if( not useMerge or ( useMerge and self.db.profile.units[unit].height == 0 and self.db.profile.units[unit].width == 0 and self.db.profile.positions[unit].anchorPoint == "" and self.db.profile.positions[unit].point == "" ) ) then
-				-- Merge the primary parent table
 				mergeToChild(config.parentUnit, child)
-				-- Strip any invalid tables
 				verifyTable(child, self.defaults.profile.units[unit])
-				-- Merge the new child table into the actual units
 				mergeToChild(child, self.db.profile.units[unit], true)
 
-				-- Merge position in too
 				if( useMerge and self.db.profile.positions[unit].point == "" and self.db.profile.positions[unit].relativePoint == "" and self.db.profile.positions[unit].anchorPoint == "" and self.db.profile.positions[unit].x == 0 and self.db.profile.positions[unit].y == 0 ) then
 					self.db.profile.positions[unit] = config.positions[unit]
 				end
@@ -120,7 +111,6 @@ function ShadowUF:LoadDefaultLayout(useMerge)
 		cooldownColor = {r = 1, g = 1, b = 1, a = 1},
 	}
 
-	-- Some localizations do not work with Myriad Condensed Web, need to automatically swap it to a localization that will work for it
 	local SML = LibStub:GetLibrary("LibSharedMedia-3.0")
 	if( GetLocale() == "koKR" or GetLocale() == "zhCN" or GetLocale() == "zhTW" ) then
 		config.font.name = SML.DefaultMedia.font
@@ -247,7 +237,6 @@ function ShadowUF:LoadDefaultLayout(useMerge)
 		bosstargettarget = {anchorPoint = "RB", anchorTo = "$parent", x = 0, y = 0},
 	}
 
-	-- Parent unit options that all the children will inherit unless they override it
 	config.parentUnit = {
 		portrait = {enabled = false, type = "3D", alignment = "LEFT", width = 0.22, height = 0.50, order = 15, fullBefore = 0, fullAfter = 100},
 		auras = {
@@ -299,7 +288,6 @@ function ShadowUF:LoadDefaultLayout(useMerge)
 		altPowerBar = {background = true, height = 0.40, order = 100},
 	}
 
-	-- Units configuration
 	config.units = {
 		raid = {
 			width = 100,

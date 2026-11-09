@@ -1,21 +1,10 @@
------------------------------------------------------------------------
--- LibFroznFunctions-1.0
---
--- Frozn's utility functions for WoW development
---
--- Example:
--- /run DevTools_Dump(LibStub:GetLibrary("LibFroznFunctions-1.0", true).isWoWFlavor)
---
 
--- create new library
 local LIB_NAME = "LibFroznFunctions-1.0";
-local LIB_MINOR = 67; -- bump on changes
+local LIB_MINOR = 67; 
 
 if (not LibStub) then
 	error(LIB_NAME .. " requires LibStub.");
 end
--- local ldb = LibStub:GetLibrary("LibDataBroker-1.1", true)
--- if not ldb then error(LIB_NAME .. " requires LibDataBroker-1.1.") end
 
 local LibFroznFunctions = LibStub:NewLibrary(LIB_NAME, LIB_MINOR);
 
@@ -23,16 +12,9 @@ if (not LibFroznFunctions) then
 	return;
 end
 
-----------------------------------------------------------------------------------------------------
---                                           Table API                                            --
-----------------------------------------------------------------------------------------------------
 
 LibFroznFunctions.TableRegistry = LibFroznFunctions.TableRegistry or {};
 
--- register table version
---
--- @param name     table name
--- @param version  table version
 function LibFroznFunctions:RegisterTableVersion(name, version)
 	local oldVersion = LibFroznFunctions.TableRegistry[name];
 	
@@ -43,28 +25,11 @@ function LibFroznFunctions:RegisterTableVersion(name, version)
 	LibFroznFunctions.TableRegistry[name] = version;
 end
 
--- get table version
---
--- @param name  table name
 function LibFroznFunctions:GetTableVersion(name)
 	return LibFroznFunctions.TableRegistry[name];
 end
 
-----------------------------------------------------------------------------------------------------
---                                        Classic Support                                         --
-----------------------------------------------------------------------------------------------------
 
--- WoW flavor
---
--- @return .ClassicEra = true/false for Classic Era
---         .TBC        = true/false for TBC
---         .WotLKC     = true/false for WotLKC
---         .CataC      = true/false for CataC
---         .MoPC       = true/false for MoPC
---         .SL         = true/false for SL
---         .DF         = true/false for DF
---         .TWW        = true/false for TWW
---         .MN         = true/false for MN
 LibFroznFunctions.isWoWFlavor = {
 	ClassicEra = false,
 	TBC = false,
@@ -87,7 +52,7 @@ elseif (_G["WOW_PROJECT_ID"] == _G["WOW_PROJECT_CATACLYSM_CLASSIC"]) then
 	LibFroznFunctions.isWoWFlavor.CataC = true;
 elseif (_G["WOW_PROJECT_ID"] == _G["WOW_PROJECT_MISTS_CLASSIC"]) then
 	LibFroznFunctions.isWoWFlavor.MoPC = true;
-else -- WOW_PROJECT_MAINLINE (retail)
+else 
 	if (_G["LE_EXPANSION_LEVEL_CURRENT"] == _G["LE_EXPANSION_SHADOWLANDS"]) then
 		LibFroznFunctions.isWoWFlavor.SL = true;
 	elseif (_G["LE_EXPANSION_LEVEL_CURRENT"] == _G["LE_EXPANSION_DRAGONFLIGHT"]) then
@@ -99,41 +64,11 @@ else -- WOW_PROJECT_MAINLINE (retail)
 	end
 end
 
--- GearScore algorithms
 LFF_GEAR_SCORE_ALGORITHM = {
-	TacoTip = 1, -- TacoTip's GearScore algorithm
-	TipTac = 2 -- TipTac's GearScore algorithm
+	TacoTip = 1, 
+	TipTac = 2 
 };
 
--- differences between WoW flavors
---
--- @return .guildNameInPlayerUnitTip                                                           = true/false if the guild name is included in the player unit tip (since bc)
---         .specializationAndClassTextInPlayerUnitTip                                          = true/false if a specialization and class text is included in the player unit tip (since df 10.1.5)
---         .rightClickForFrameSettingsTextInUnitTip                                            = true/false if a right-click for frame settings is included in the unit tip (since tww 11.0.7)
---         .clickForSettingsTextInCurrencyTip                                                  = true/false if a click for settings is included in the currency tip (since tww 11.0.0)
---         .needsSuppressingErrorMessageAndSpeechWhenCallingCanInspect                         = true/false for suppressing error message and speech when calling CanInspect() (till mopc)
---         .talentsAvailableForInspectedUnit                                                   = true/false if getting talents from other players is available (since bc 2.3.0)
---         .numTalentTrees                                                                     = number of talent trees
---         .talentIconAvailable                                                                = true/false if talent icon is available (since bc)
---         .roleIconAvailable                                                                  = true/false if role icon is available (since MoP 5.0.4)
---         .specializationAvailable                                                            = true/false if specialization is available (since MoP 5.0.4)
---         .itemLevelOfFirstRaidTierSet                                                        = item level of first raid tier set. false if not defined (yet).
---         .GameTooltipSetPaddingWithLeftAndTop                                                = true/false if GameTooltip:SetPadding() has the optional left and top parameters (since BfA 8.2.0)
---         .GameTooltipFadeOutNotBeCalledForWorldFrameUnitTips                                 = true/false if GameTooltip:FadeOut() will not be called for worldframe unit tips (till mopc)
---         .ShoppingTooltipHasCompareHeader                                                    = true/false if ShoppingTooltip1/2.CompareHeader exist (since tww 11.2.7)
---         .barMarginAdjustment                                                                = bar margin adjustment (since bc till mopc)
---         .experienceBarDockedToInterfaceBar                                                  = true/false if experience bar is docked to interface bar (till df 10.0.0)
---         .experienceBarFrame                                                                 = frame of experience bar
---         .experienceBarMaxLevelBack                                                          = max level to search back in frame chain to search for frame of experience bar
---         .realGetSpellLinkAvailable                                                          = true/false if the real GetSpellLink() is available (since bc 2.3.0). in classic era this function only returns the spell name instead of a spell link.
---         .relatedExpansionForItemAvailable                                                   = true/false if C_Item.GetItemInfo() return the related expansion for an item (parameter expansionID) (since Legion 7.1.0)
---         .defaultGearScoreAlgorithm                                                          = default GearScore algorithm
---         .optionsSliderTemplate                                                              = options slider template ("OptionsSliderTemplate". since df 10.0.0, catac 4.4.0 and 1.15.4 "UISliderTemplateWithLabels")
---         .skyriding                                                                          = true/false if skyriding is available (since df 10.0.2)
---         .challengeMode                                                                      = true/false if challenge mode is available (since Legion 7.0.3)
---         .unitCanBeSecretValue                                                               = true/false if unit can be a secret value (since mn 12.0.0)
---         .GetMountFromSpellNotPossibleInCombat                                               = true/false if calling C_MountJournal.GetMountFromSpell() isn't possible in combat because spellID is a secret value in this case (since mn 12.0.0)
---         .aurasCooldownCountAndDebuffTypeNotAvailableInCombat                                = true/false if the cooldown, count and debuff type of the auras are not available in combat because of secret values (since mn 12.0.0)
 LibFroznFunctions.hasWoWFlavor = {
 	guildNameInPlayerUnitTip = true,
 	specializationAndClassTextInPlayerUnitTip = true,
@@ -156,7 +91,7 @@ LibFroznFunctions.hasWoWFlavor = {
 	relatedExpansionForItemAvailable = true,
 	defaultGearScoreAlgorithm = LFF_GEAR_SCORE_ALGORITHM.TipTac,
 	optionsSliderTemplate = "UISliderTemplateWithLabels",
-	skyriding = (C_MountJournal and C_MountJournal.SwapDynamicFlightMode and true or false), -- see MountJournalDynamicFlightModeButtonMixin:OnClick() in "Blizzard_MountCollection.lua"
+	skyriding = (C_MountJournal and C_MountJournal.SwapDynamicFlightMode and true or false), 
 	challengeMode = (C_ChallengeMode and C_ChallengeMode.IsChallengeModeActive and true or false),
 	unitCanBeSecretValue = true,
 	GetMountFromSpellNotPossibleInCombat = true,
@@ -209,19 +144,18 @@ if (LibFroznFunctions.isWoWFlavor.MoPC) or (LibFroznFunctions.isWoWFlavor.SL) th
 	LibFroznFunctions.hasWoWFlavor.numTalentTrees = 0;
 end
 if (LibFroznFunctions.isWoWFlavor.DF) then
-	LibFroznFunctions.hasWoWFlavor.skyriding = (GetAchievementInfo(15794) and true or false) -- see DRAGONRIDING_ACCOUNT_ACHIEVEMENT_ID in "Blizzard_DragonflightLandingPage.lua"
+	LibFroznFunctions.hasWoWFlavor.skyriding = (GetAchievementInfo(15794) and true or false) 
 end
 LibFroznFunctions.hasWoWFlavor.itemLevelOfFirstRaidTierSet = 
-	LibFroznFunctions.isWoWFlavor.ClassicEra and  66 or -- Cenarion Vestments (Druid, Tier 1)
-	LibFroznFunctions.isWoWFlavor.TBC        and 120 or -- Chestguard of Malorne (Druid, Tier 4)
-	LibFroznFunctions.isWoWFlavor.WotLKC     and 213 or -- Valorous Dreamwalker Robe (Druid, Tier 7)
-	LibFroznFunctions.isWoWFlavor.CataC      and 359 or -- Stormrider's Robes (Druid, Tier 11)
-	LibFroznFunctions.isWoWFlavor.MoPC       and 397 or -- Deep Earth Robes (Druid, Tier 13)
-	LibFroznFunctions.isWoWFlavor.DF         and 395 or -- Lost Landcaller's Robes (Druid, Tier 29)
-	LibFroznFunctions.isWoWFlavor.TWW        and 571 or -- Hide of the Greatlynx (Druid, Tier 32)
-	LibFroznFunctions.isWoWFlavor.MN         and 219;   -- Trunk of the Luminous Bloom (Druid, Tier 35)
+	LibFroznFunctions.isWoWFlavor.ClassicEra and  66 or 
+	LibFroznFunctions.isWoWFlavor.TBC        and 120 or 
+	LibFroznFunctions.isWoWFlavor.WotLKC     and 213 or 
+	LibFroznFunctions.isWoWFlavor.CataC      and 359 or 
+	LibFroznFunctions.isWoWFlavor.MoPC       and 397 or 
+	LibFroznFunctions.isWoWFlavor.DF         and 395 or 
+	LibFroznFunctions.isWoWFlavor.TWW        and 571 or 
+	LibFroznFunctions.isWoWFlavor.MN         and 219;   
 
--- aura filters, see "AuraUtil.lua"
 LFF_AURA_FILTERS = (AuraUtil) and (AuraUtil.AuraFilters) or {
 	Helpful = "HELPFUL",
 	Harmful = "HARMFUL",
@@ -233,21 +167,16 @@ LFF_AURA_FILTERS = (AuraUtil) and (AuraUtil.AuraFilters) or {
 	Maw = "MAW",
 };
 
--- world elapsed timer types
-LFF_WORLD_ELAPSED_TIMER_TYPES = Enum.WorldElapsedTimerTypes; -- see WorldElapsedTimerTypes in "WorldElapsedTimerConstantsDocumentation.lua"
+LFF_WORLD_ELAPSED_TIMER_TYPES = Enum.WorldElapsedTimerTypes; 
 
 if (not LFF_WORLD_ELAPSED_TIMER_TYPES) then
 	LFF_WORLD_ELAPSED_TIMER_TYPES = {
-		None = 0, -- LE_WORLD_ELAPSED_TIMER_TYPE_NONE
-		ChallengeMode = 1, -- LE_WORLD_ELAPSED_TIMER_TYPE_CHALLENGE_MODE
-		ProvingGround = 2 -- LE_WORLD_ELAPSED_TIMER_TYPE_PROVING_GROUND
+		None = 0, 
+		ChallengeMode = 1, 
+		ProvingGround = 2 
 	};
 end
 
--- is secret value
---
--- @param  value  value
--- @return true if value is a secret value, false otherwise.
 function LibFroznFunctions:IsSecretValue(value)
 	if (issecretvalue) then
 		return issecretvalue(value);
@@ -256,15 +185,6 @@ function LibFroznFunctions:IsSecretValue(value)
 	return false;
 end
 
--- check if GameTooltip has any child frame with tainted widget container's property shownWidgetCount
---
--- workaround for blizzard bug in mn 12.0.0:
--- WorldQuestsList (tainting the AreaPOI hover chain) can taint property shownWidgetCount on widget container frames of the GameTooltip.
--- calling SetPadding() or SetBackdrop() when this is tainted infects the tooltip's layout state with secret values and
--- can trigger a comparison error in "LayoutFrame.lua" via the widget layout update mechanism.
---
--- @param  tip  tooltip
--- @return true if any child frame has tainted property shownWidgetCount, false otherwise.
 function LibFroznFunctions:HasTipTaintedWidgetContainer(tip)
 	for _, child in next, { tip:GetChildren() } do
 		if (self:IsSecretValue(child.shownWidgetCount)) then
@@ -275,10 +195,6 @@ function LibFroznFunctions:HasTipTaintedWidgetContainer(tip)
 	return false;
 end
 
--- is unit a battle pet
---
--- @param  unitID  unit id, e.g. "player", "target" or "mouseover"
--- @return true if it's a battle pet unit, false otherwise.
 function LibFroznFunctions:UnitIsBattlePet(unitID)
 	if (UnitIsBattlePet) then
 		return (not not UnitIsBattlePet(unitID));
@@ -287,10 +203,6 @@ function LibFroznFunctions:UnitIsBattlePet(unitID)
 	return false;
 end
 
--- is unit a wild/tameable battle pet
---
--- @param  unitID  unit id, e.g. "player", "target" or "mouseover"
--- @return true if it's a wild/tameable battle pet, false otherwise.
 function LibFroznFunctions:UnitIsWildBattlePet(unitID)
 	if (UnitIsWildBattlePet) then
 		return UnitIsWildBattlePet(unitID);
@@ -299,10 +211,6 @@ function LibFroznFunctions:UnitIsWildBattlePet(unitID)
 	return false;
 end
 
--- is unit a battle pet summoned by a player
---
--- @param  unitID  unit id, e.g. "player", "target" or "mouseover"
--- @return true if it's a battle pet summoned by a player, false otherwise.
 function LibFroznFunctions:UnitIsBattlePetCompanion(unitID)
 	if (UnitIsBattlePetCompanion) then
 		return UnitIsBattlePetCompanion(unitID);
@@ -311,10 +219,6 @@ function LibFroznFunctions:UnitIsBattlePetCompanion(unitID)
 	return false;
 end
 
--- is unit a mercenary
---
--- @param  unitID  unit id, e.g. "player", "target" or "mouseover"
--- @return true if the unit has enabled mercenary mode, false otherwise.
 function LibFroznFunctions:UnitIsMercenary(unitID)
 	if (UnitIsMercenary) then
 		return UnitIsMercenary(unitID);
@@ -323,10 +227,6 @@ function LibFroznFunctions:UnitIsMercenary(unitID)
 	return false;
 end
 
--- create color from hex string
---
--- @param  hexColor  color represented by hexadecimal digits in format AARRGGBB, e.g. "FFFF7C0A" (orange color for druid)
--- @return ColorMixin
 function LibFroznFunctions:CreateColorFromHexString(hexColor)
 	if (CreateColorFromHexString) then
 		return CreateColorFromHexString(hexColor);
@@ -345,92 +245,55 @@ function LibFroznFunctions:CreateColorFromHexString(hexColor)
 	end
 end
 
--- setup color picker and show
---
--- @param info  color picker configuration
---          .swatchFunc      function called when the color is changed
---          .hasOpacity      if true, opacity can be customized in addition to color.
---          .opacityFunc     function called when opacity is changed
---          .opacity         initial opacity value (0 = fully transparent, 1 = fully opaque)
---          .previousValues  will be added internally by the color picker. contains the initial rgba color value which will be returned when calling ".cancelFunc".
---          .r               initial r color value for the color selector
---          .g               initial g color value for the color selector
---          .b               initial b color value for the color selector
---          .cancelFunc      function called when color/opacity alteration is cancelled
---          .extraInfo       optional. additional custom data.
 function LibFroznFunctions:SetupColorPickerAndShow(info)
-	-- since df 10.2.5
 	if (ColorPickerFrame) and (ColorPickerFrame.SetupColorPickerAndShow) then
 		ColorPickerFrame:SetupColorPickerAndShow(info);
 		return;
 	end
 	
-	-- before df 10.2.5
 	OpenColorPicker(info);
 end
 
--- get color alpha from color picker
--- @return opacity value (0 = fully transparent, 1 = fully opaque)
 function LibFroznFunctions:GetColorAlphaFromColorPicker()
-	-- since df 10.2.5
 	if (ColorPickerFrame) and (ColorPickerFrame.GetColorAlpha) then
 		return ColorPickerFrame:GetColorAlpha();
 	end
 	
-	-- before df 10.2.5
 	return OpacitySliderFrame:GetValue();
 end
 
--- get global string
---
--- @param  str  name of localized global string constant
--- @return localized global string constant, false/nil otherwise.
 function LibFroznFunctions:GetGlobalString(str)
 	if (_G[str]) then
 		return _G[str];
 	end
 	
-	-- fallback if global string doesn't exist in classic
 	local locale = GetLocale();
 	
 	return LFF_GLOBAL_STRINGS[locale] and LFF_GLOBAL_STRINGS[locale][str];
 end
 
--- get unit from tooltip
---
--- @param  tooltip  tooltip
--- @return name, unit id[, unit guid]
 function LibFroznFunctions:GetUnitFromTooltip(tooltip)
-	-- since df 10.0.2
 	if (TooltipUtil) then
-		if tooltip:IsTooltipType(Enum.TooltipDataType.Unit) then -- see TooltipUtil.GetDisplayedUnit() in "TooltipUtil.lua"
+		if tooltip:IsTooltipType(Enum.TooltipDataType.Unit) then 
 			local tooltipData = tooltip:GetPrimaryTooltipData();
 			local guid = tooltipData.guid;
 			local unit = guid and UnitTokenFromGUID(guid);
-			-- local name = unit and UnitName(unit); -- removed
-			local name = (not self:IsSecretValue(unit)) and unit and UnitName(unit); -- added
+			local name = (not self:IsSecretValue(unit)) and unit and UnitName(unit); 
 			return name, unit, guid;
 		end
 		
 		return;
 	end
 	
-	-- before df 10.0.2
 	return tooltip:GetUnit();
 end
 
--- hook tooltip's OnTooltipSetUnit
---
--- @param tip       tooltip
--- @param callback  callback function. parameters: self, ... (additional payload)
 function LibFroznFunctions:HookScriptOnTooltipSetUnit(tip, callback)
-	-- before df 10.0.2
 	if (tip:HasScript("OnTooltipSetUnit")) then
 		tip:HookScript("OnTooltipSetUnit", callback);
 		return;
 	end
 	
-	-- since df 10.0.2
 	if (TooltipDataProcessor) then
 		TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Unit, function(self, ...)
 			if (self == tip) then
@@ -440,14 +303,9 @@ function LibFroznFunctions:HookScriptOnTooltipSetUnit(tip, callback)
 	end
 end
 
--- get item from tooltip
---
--- @param  tooltip  tooltip
--- @return itemName, itemLink[, item id]
 function LibFroznFunctions:GetItemFromTooltip(tooltip)
-	-- since df 10.0.2
 	if (TooltipUtil) then
-		if (tooltip:IsTooltipType(Enum.TooltipDataType.Toy)) then -- see TooltipUtil.GetDisplayedItem() in "TooltipUtil.lua"
+		if (tooltip:IsTooltipType(Enum.TooltipDataType.Toy)) then 
 			local tooltipData = tooltip:GetTooltipData();
 			local itemLink = C_ToyBox.GetToyLink(tooltipData.id);
 			if (itemLink) then
@@ -459,27 +317,19 @@ function LibFroznFunctions:GetItemFromTooltip(tooltip)
 		return TooltipUtil.GetDisplayedItem(tooltip);
 	end
 	
-	-- before df 10.0.2
 	return tooltip:GetItem();
 end
 
--- get item level by unit and inventory slot
---
--- @param  unitID           unit id, e.g. "player", "target" or "mouseover"
--- @param  inventorySlotID  inventory slot id
--- @return itemLevel, nil otherwise.
 local LFF_ITEM_TOOLTIP_ITEM_LEVEL_MAXLINE = 4;
 local LFF_ITEM_TOOLTIP_ITEM_LEVEL_PATTERN = ITEM_LEVEL:gsub("%%d", "(%%d+)");
 
 function LibFroznFunctions:GetItemLevelByUnitAndInventorySlot(unitID, inventorySlotID)
-	-- get item tooltip data because item level upgrades aren't considered in item links returned by GetInventoryItemLink()
 	local itemTooltipData = LibFroznFunctions:GetTooltipInfo("GetInventoryItem", unitID, inventorySlotID);
 	
 	if (not itemTooltipData) or (type(itemTooltipData.lines) ~= "table") then
 		return nil;
 	end
 	
-	-- get item level from item tooltip data
 	for i = 2, min(#itemTooltipData.lines, LFF_ITEM_TOOLTIP_ITEM_LEVEL_MAXLINE) do
 		local lineLeftText = itemTooltipData.lines[i].leftText;
 		
@@ -493,18 +343,12 @@ function LibFroznFunctions:GetItemLevelByUnitAndInventorySlot(unitID, inventoryS
 	end
 end
 
--- hook tooltip's OnTooltipSetItem
---
--- @param tip       tooltip
--- @param callback  callback function. parameters: self, ... (additional payload)
 function LibFroznFunctions:HookScriptOnTooltipSetItem(tip, callback)
-	-- before df 10.0.2
 	if (tip:HasScript("OnTooltipSetItem")) then
 		tip:HookScript("OnTooltipSetItem", callback);
 		return;
 	end
 	
-	-- since df 10.0.2
 	if (TooltipDataProcessor) then
 		TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, function(self, ...)
 			if (self == tip) then
@@ -514,32 +358,20 @@ function LibFroznFunctions:HookScriptOnTooltipSetItem(tip, callback)
 	end
 end
 
--- get spell from tooltip
---
--- @param  tooltip  tooltip
--- @return spellName, spellID
 function LibFroznFunctions:GetSpellFromTooltip(tooltip)
-	-- since df 10.0.2
 	if (TooltipUtil) then
 		return TooltipUtil.GetDisplayedSpell(tooltip);
 	end
 	
-	-- before df 10.0.2
 	return tooltip:GetSpell();
 end
 
--- hook tooltip's OnTooltipSetSpell
---
--- @param tip       tooltip
--- @param callback  callback function. parameters: self, ... (additional payload)
 function LibFroznFunctions:HookScriptOnTooltipSetSpell(tip, callback)
-	-- before df 10.0.2
 	if (tip:HasScript("OnTooltipSetSpell")) then
 		tip:HookScript("OnTooltipSetSpell", callback);
 		return;
 	end
 	
-	-- since df 10.0.2
 	if (TooltipDataProcessor) then
 		TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Spell, function(self, ...)
 			if (self == tip) then
@@ -549,36 +381,17 @@ function LibFroznFunctions:HookScriptOnTooltipSetSpell(tip, callback)
 	end
 end
 
--- get maw power
---
--- @param  mawPowerID  maw power id
--- @return mawPower
---           .spellID           spell id
---           .mawPowerRarityID  maw power rarity id
---         returns nil if maw power doesn't exist.
 function LibFroznFunctions:GetMawPower(mawPowerID)
 	return LFF_MAWPOWERID_TO_MAWPOWER_LOOKUP[tonumber(mawPowerID)];
 end
 
--- get spell data from enchant
---
--- @param  enchantID  enchant id
--- @return spellData
---           .spellID             spell id. 0 if there is no specific spell.
---           .spellIDDescription  (alternate) spell id for description. 0 if there is no specific (alternate) spell id for the description.
---         returns nil if enchant doesn't exist.
 function LibFroznFunctions:GetSpellDataFromEnchant(enchantID)
 	return LFF_ENCHANTID_TO_SPELLID_LOOKUP[tonumber(enchantID)];
 end
 
--- get mount from tooltip
---
--- @param  tooltip  tooltip
--- @return mountName, mountID
 function LibFroznFunctions:GetMountFromTooltip(tooltip)
-	-- since df 10.0.2
 	if (TooltipUtil) then
-		if tooltip:IsTooltipType(Enum.TooltipDataType.Mount) then -- see TooltipUtil.GetDisplayedSpell() in "TooltipUtil.lua"
+		if tooltip:IsTooltipType(Enum.TooltipDataType.Mount) then 
 			local tooltipData = tooltip:GetTooltipData();
 			local id = tooltipData.id;
 			local name = C_MountJournal.GetMountInfoByID(id);
@@ -588,64 +401,41 @@ function LibFroznFunctions:GetMountFromTooltip(tooltip)
 		return;
 	end
 	
-	-- before df 10.0.2
 	local spellName, spellID = tooltip:GetSpell();
 	local mountID = self:GetMountFromSpell(spellID);
 	
 	return spellName, mountID;
 end
 
--- get mount from spell
---
--- @param  spellID  spell id
--- @return mountID  mount id
---         returns 0 if the spell/aura is from a mount, but there is no specific mount, e.g. "Running Wild" for worgen.
---         returns nil if spell/aura doesn't belong to a mount or is a secret value.
 function LibFroznFunctions:GetMountFromSpell(spellID)
-	-- since BfA 8.0.1
 	if (C_MountJournal) and (C_MountJournal.GetMountFromSpell) then
 		if (self:IsSecretValue(spellID)) then
 			return nil;
 		end
 		
-		return C_MountJournal.GetMountFromSpell(spellID) or LFF_SPELLID_TO_MOUNTID_LOOKUP[tonumber(spellID)]; -- also check LFF_SPELLID_TO_MOUNTID_LOOKUP, because some mounted auras doesn't belong to a mount, e.g. "Running Wild" for worgen
+		return C_MountJournal.GetMountFromSpell(spellID) or LFF_SPELLID_TO_MOUNTID_LOOKUP[tonumber(spellID)]; 
 	end
 	
-	-- before BfA 8.0.1
 	return LFF_SPELLID_TO_MOUNTID_LOOKUP[tonumber(spellID)];
 end
 
--- get mount from item
---
--- @param  itemID  item id
--- @return mountID  mount id
---         returns 0 if the spell/aura is from a mount, but there is no specific mount, e.g. "Running Wild" for worgen.
---         returns nil if spell/aura doesn't belong to a mount.
 function LibFroznFunctions:GetMountFromItem(itemID)
-	-- since BfA 8.1.0
 	if (C_MountJournal) and (C_MountJournal.GetMountFromItem) then
-		return C_MountJournal.GetMountFromItem(itemID) or LFF_ITEMID_TO_MOUNTID_LOOKUP[tonumber(itemID)]; -- also check LFF_ITEMID_TO_MOUNTID_LOOKUP, because some mount items doesn't belong to a mount, e.g. "Clutch of Ha-Li" (ItemID 173887)
+		return C_MountJournal.GetMountFromItem(itemID) or LFF_ITEMID_TO_MOUNTID_LOOKUP[tonumber(itemID)]; 
 	end
 	
-	-- before BfA 8.1.0
 	return LFF_ITEMID_TO_MOUNTID_LOOKUP[tonumber(itemID)];
 end
 
--- check if mount is collected
---
--- @param  mountID  mount id
--- @return true if mount is collected, false otherwise. returns nil if it can't be determined if the mount is collected.
 function LibFroznFunctions:IsMountCollected(mountID)
-	-- since Legion 7.0.3
 	if (C_MountJournal) and (C_MountJournal.GetMountInfoByID) then
 		return select(11, C_MountJournal.GetMountInfoByID(mountID));
 	end
 	
-	-- before Legion 7.0.3
 	if (GetNumCompanions) then
 		local numCompanionsOfMount = GetNumCompanions("MOUNT");
 		
-		if (numCompanionsOfMount) then -- function exists in classic era since 1.14.4 but returns nil
+		if (numCompanionsOfMount) then 
 			for index = 1, numCompanionsOfMount do
 				local creatureID = GetCompanionInfo("MOUNT", index);
 				
@@ -658,13 +448,12 @@ function LibFroznFunctions:IsMountCollected(mountID)
 		end
 	end
 	
-	-- before WotLK 3.0.2
 	if (C_Container) and (C_Container.GetContainerNumSlots) then
 		local lastBankBagSlot = ITEM_INVENTORY_BANK_BAG_OFFSET + NUM_BANKBAGSLOTS;
 		local firstReagentBagSlot, lastReagentBagSlot = NUM_BAG_SLOTS + 1, ITEM_INVENTORY_BANK_BAG_OFFSET;
 		
 		for bagID = BANK_CONTAINER, lastBankBagSlot do
-			if (bagID <= firstReagentBagSlot) or (bagID >= lastReagentBagSlot) then -- ignore reagent bags
+			if (bagID <= firstReagentBagSlot) or (bagID >= lastReagentBagSlot) then 
 				local numSlots = C_Container.GetContainerNumSlots(bagID);
 				
 				for slotIndex = 1, numSlots do
@@ -689,27 +478,17 @@ function LibFroznFunctions:IsMountCollected(mountID)
 	end
 end
 
--- get mouse focus
---
--- @return frame that currently has mouse focus
 function LibFroznFunctions:GetMouseFocus()
-	-- since tww 11.0.0
 	if (GetMouseFoci) then
 		local frames = GetMouseFoci();
 		
 		return frames and frames[1];
 	end
 	
-	-- before tww 11.0.0
 	return GetMouseFocus();
 end
 
--- get spell info
---
--- @param  spellIdentifier  spell id, name, name(subtext) or link
--- @return spellInfo
 function LibFroznFunctions:GetSpellInfo(spellIdentifier)
-	-- since tww 11.0.0
 	if (C_Spell) and (C_Spell.GetSpellInfo) then
 		if (not spellIdentifier) then
 			return nil;
@@ -718,8 +497,7 @@ function LibFroznFunctions:GetSpellInfo(spellIdentifier)
 		return C_Spell.GetSpellInfo(spellIdentifier);
 	end
 	
-	-- before tww 11.0.0
-	local name, rank, iconID, castTime, minRange, maxRange, spellID, originalIconID = GetSpellInfo(spellIdentifier); -- [18.07.19] 8.0/BfA: 2nd param "rank/nameSubtext" now returns nil
+	local name, rank, iconID, castTime, minRange, maxRange, spellID, originalIconID = GetSpellInfo(spellIdentifier); 
 	
 	return {
 		name = name,
@@ -732,12 +510,7 @@ function LibFroznFunctions:GetSpellInfo(spellIdentifier)
 	};
 end
 
--- get spell texture
---
--- @param  spellIdentifier  spell id, name, name(subtext) or link
--- @return iconID
 function LibFroznFunctions:GetSpellTexture(spellIdentifier)
-	-- since tww 11.0.0
 	if (C_Spell) and (C_Spell.GetSpellTexture) then
 		if (not spellIdentifier) then
 			return nil;
@@ -746,16 +519,10 @@ function LibFroznFunctions:GetSpellTexture(spellIdentifier)
 		return C_Spell.GetSpellTexture(spellIdentifier);
 	end
 	
-	-- before tww 11.0.0
 	return GetSpellTexture(spellIdentifier);
 end
 
--- get spell subtext
---
--- @param  spellIdentifier  spell id, name, name(subtext) or link
--- @return subtext
 function LibFroznFunctions:GetSpellSubtext(spellIdentifier)
-	-- since tww 11.0.0
 	if (C_Spell) and (C_Spell.GetSpellSubtext) then
 		if (not spellIdentifier) then
 			return nil;
@@ -764,24 +531,16 @@ function LibFroznFunctions:GetSpellSubtext(spellIdentifier)
 		return C_Spell.GetSpellSubtext(spellIdentifier);
 	end
 	
-	-- before tww 11.0.0
 	return GetSpellSubtext(spellIdentifier);
 end
 
--- get spell link
---
--- @param  spellIdentifier  spell id, name, name(subtext) or link
--- @param  glyphID          optional. glyph id.
--- @return spellLink
 function LibFroznFunctions:GetSpellLink(spellIdentifier, glyphID)
-	-- before bc 2.3.0
 	if (not self.hasWoWFlavor.realGetSpellLinkAvailable) then
 		local spellInfo = self:GetSpellInfo(spellIdentifier);
 		
 		return format("|c%s|Hspell:%d:0|h[%s]|h|r", "FF71D5FF", spellInfo and spellInfo.spellID, spellInfo and spellInfo.name);
 	end
 	
-	-- since tww 11.0.0
 	if (C_Spell) and (C_Spell.GetSpellLink) then
 		if (not spellIdentifier) then
 			return nil;
@@ -790,49 +549,29 @@ function LibFroznFunctions:GetSpellLink(spellIdentifier, glyphID)
 		return C_Spell.GetSpellLink(spellIdentifier, glyphID);
 	end
 	
-	-- before tww 11.0.0
 	return GetSpellLink(spellIdentifier);
 end
 
--- get spell book item name
---
--- @param  index                spellbook slot index, ranging from 1 through the total number of spells across all tabs and pages.
--- @param  bookTypeOrSpellBank  LFF_BOOKTYPE_SPELL_OR_SPELLBANK_PLAYER or LFF_BOOKTYPE_PET_OR_SPELLBANK_PET depending on if you wish to query the player or pet spellbook.
--- @return spellName, spellSubName, spellID
-LFF_BOOKTYPE_SPELL_OR_SPELLBANK_PLAYER = (C_SpellBook) and (C_SpellBook.GetSpellBookItemName) and (Enum.SpellBookSpellBank.Player) or BOOKTYPE_SPELL; -- see SpellBookSpellBank in "SpellBookConstantsDocumentation.lua"
+LFF_BOOKTYPE_SPELL_OR_SPELLBANK_PLAYER = (C_SpellBook) and (C_SpellBook.GetSpellBookItemName) and (Enum.SpellBookSpellBank.Player) or BOOKTYPE_SPELL; 
 LFF_BOOKTYPE_PET_OR_SPELLBANK_PET = (C_SpellBook) and (C_SpellBook.GetSpellBookItemName) and (Enum.SpellBookSpellBank.Pet) or BOOKTYPE_PET;
 
 function LibFroznFunctions:GetSpellBookItemName(index, bookTypeOrSpellBank)
-	-- since tww 11.0.0
 	if (C_SpellBook) and (C_SpellBook.GetSpellBookItemName) then
 		return C_SpellBook.GetSpellBookItemName(index, bookTypeOrSpellBank);
 	end
 	
-	-- before tww 11.0.0
 	return GetSpellBookItemName(index, bookTypeOrSpellBank);
 end
 
--- get spell book item texture
---
--- @param  index                spellbook slot index, ranging from 1 through the total number of spells across all tabs and pages.
--- @param  bookTypeOrSpellBank  LFF_BOOKTYPE_SPELL_OR_SPELLBANK_PLAYER or LFF_BOOKTYPE_PET_OR_SPELLBANK_PET depending on if you wish to query the player or pet spellbook.
--- @return spellName, spellSubName, spellID
 function LibFroznFunctions:GetSpellBookItemTexture(index, bookTypeOrSpellBank)
-	-- since tww 11.0.0
 	if (C_SpellBook) and (C_SpellBook.GetSpellBookItemTexture) then
 		return C_SpellBook.GetSpellBookItemTexture(index, bookTypeOrSpellBank);
 	end
 	
-	-- before tww 11.0.0
 	return GetSpellBookItemTexture(index, bookTypeOrSpellBank);
 end
 
--- get spell book item info
---
--- @param  index                spellbook slot index, ranging from 1 through the total number of spells across all tabs and pages.
--- @param  bookTypeOrSpellBank  LFF_BOOKTYPE_SPELL_OR_SPELLBANK_PLAYER or LFF_BOOKTYPE_PET_OR_SPELLBANK_PET depending on if you wish to query the player or pet spellbook.
--- @return spellBookItemInfo
-LFF_SPELLBOOK_ITEM_TYPE = Enum.SpellBookItemType; -- see SpellBookItemType in "SpellBookConstantsDocumentation.lua"
+LFF_SPELLBOOK_ITEM_TYPE = Enum.SpellBookItemType; 
 
 if (not LFF_SPELLBOOK_ITEM_TYPE) then
 	LFF_SPELLBOOK_ITEM_TYPE = {
@@ -845,15 +584,13 @@ if (not LFF_SPELLBOOK_ITEM_TYPE) then
 end
 
 function LibFroznFunctions:GetSpellBookItemInfo(index, bookTypeOrSpellBank)
-	-- since tww 11.0.0
 	if (C_SpellBook) and (C_SpellBook.GetSpellBookItemInfo) then
 		return C_SpellBook.GetSpellBookItemInfo(index, bookTypeOrSpellBank);
 	end
 	
-	-- before tww 11.0.0
 	local spellType, id = GetSpellBookItemInfo(index, bookTypeOrSpellBank);
 	
-	local spellTypeToSpellBookItemTypeLookup = { -- see SpellBookItemType in "SpellBookConstantsDocumentation.lua"
+	local spellTypeToSpellBookItemTypeLookup = { 
 		SPELL = LFF_SPELLBOOK_ITEM_TYPE.Spell,
 		FUTURESPELL = LFF_SPELLBOOK_ITEM_TYPE.FutureSpell,
 		PETACTION = LFF_SPELLBOOK_ITEM_TYPE.PetAction,
@@ -873,31 +610,19 @@ function LibFroznFunctions:GetSpellBookItemInfo(index, bookTypeOrSpellBank)
 	};
 end
 
--- has pet spells
---
--- @return numPetSpells, petNameToken. returns numPetSpells = nil for feral spirit (shaman wolves) in wotlkc.
 function LibFroznFunctions:HasPetSpells()
-	-- since tww 11.0.0
 	if (C_SpellBook) and (C_SpellBook.HasPetSpells) then
 		return C_SpellBook.HasPetSpells();
 	end
 	
-	-- before tww 11.0.0
 	return HasPetSpells();
 end
 
--- get quest currency info
---
--- @param  itemType       category of the currency to query. currently "reward" is the only category in use for currencies.
--- @param  currencyIndex  index of the currency to query, in the range [1, before tww 11.0.0: GetNumRewardCurrencies(); since tww 11.0.0: #C_QuestInfoSystem.GetQuestRewardCurrencies()].
--- @return questRewardCurrencyInfo
 function LibFroznFunctions:GetQuestCurrencyInfo(itemType, currencyIndex)
-	-- since tww 11.0.0
 	if (C_QuestOffer) and (C_QuestOffer.GetQuestRewardCurrencyInfo) then
 		return C_QuestOffer.GetQuestRewardCurrencyInfo(itemType, currencyIndex);
 	end
 	
-	-- before tww 11.0.0
 	local name, texture, quantity, quality = GetQuestCurrencyInfo(itemType, currencyIndex);
 	local currencyID = GetQuestCurrencyID(itemType, currencyIndex);
 	
@@ -913,19 +638,11 @@ function LibFroznFunctions:GetQuestCurrencyInfo(itemType, currencyIndex)
 	};
 end
 
--- get quest log reward currency info
---
--- @param  questID        quest id
--- @param  currencyIndex  index of the currency to query, in the range [1, before tww 11.0.0: GetNumQuestLogRewardCurrencies(); since tww 11.0.0: #C_QuestInfoSystem.GetQuestRewardCurrencies()].
--- @param  isChoice       true if reward is choice reward
--- @return questRewardCurrencyInfo
 function LibFroznFunctions:GetQuestLogRewardCurrencyInfo(questID, currencyIndex, isChoice)
-	-- since tww 11.0.0
 	if (C_QuestLog) and (C_QuestLog.GetQuestRewardCurrencyInfo) then
 		return C_QuestLog.GetQuestRewardCurrencyInfo(questID, currencyIndex, isChoice);
 	end
 	
-	-- before tww 11.0.0
 	local name, texture, quantity, currencyID, quality = GetQuestLogRewardCurrencyInfo(currencyIndex, questID, isChoice);
 	
 	return {
@@ -940,51 +657,29 @@ function LibFroznFunctions:GetQuestLogRewardCurrencyInfo(questID, currencyIndex,
 	};
 end
 
--- get specialization
---
--- @param  isInspect  optional. true if information for the inspected player should be returned
--- @param  isPet      optional. true if information for the player's pet should be returned
--- @param  specGroup  optional. index of a given specialization/talent/glyph group (1 for primary, 2 for secondary)
--- @return currentSpec. returns nil if no specialization is currently learned.
 function LibFroznFunctions:GetSpecialization(isInspect, isPet, specGroup)
-	-- since mopc 5.5.0
 	if (C_SpecializationInfo) and (C_SpecializationInfo.GetSpecialization) then
 		return C_SpecializationInfo.GetSpecialization(isInspect, isPet, specGroup);
 	end
 	
-	-- before mopc 5.5.0
 	return GetSpecialization(isInspect, isPet, specGroup);
 end
 
--- get specialization info
---
--- @param  specIndex      index of the specialization to query, ascending from 1 to GetNumSpecializations().
--- @param  isInspect      optional. true if information for the inspected player should be returned. hint: does not actually seem to work. you need to use GetInspectSpecialization().
--- @param  isPet          optional. true if information for the player's pet should be returned
--- @param  inspectTarget  optional. unit id to request data for when inspecting, e.g. "player", "target" or "mouseover"
--- @param  sex            optional. player's sex as returned by UnitSex()
--- @return id, name, description, icon, role, primaryStat
 function LibFroznFunctions:GetSpecializationInfo(specIndex, isInspect, isPet, inspectTarget, sex)
-	-- since mopc 5.5.0
 	if (C_SpecializationInfo) and (C_SpecializationInfo.GetSpecializationInfo) then
 		return C_SpecializationInfo.GetSpecializationInfo(specIndex, isInspect, isPet, inspectTarget, sex);
 	end
 	
-	-- before mopc 5.5.0
 	return GetSpecializationInfo(specIndex, isInspect, isPet, inspectTarget, sex);
 end
 
--- get debuff display info table
--- @return DEBUFF_DISPLAY_INFO
 local preMnDebuffDisplayInfo;
 
 function LibFroznFunctions:GetDebuffDisplayInfoTable()
-	-- since mn 12.0.0
 	if (AuraUtil) and (AuraUtil.GetDebuffDisplayInfoTable) then
 		return AuraUtil.GetDebuffDisplayInfoTable();
 	end
 	
-	-- before mn 12.0.0
 	if (not preMnDebuffDisplayInfo) then
 		local debuffTypeColorMagic = DebuffTypeColor["Magic"];
 		local debuffTypeColorCurse = DebuffTypeColor["Curse"];
@@ -992,12 +687,11 @@ function LibFroznFunctions:GetDebuffDisplayInfoTable()
 		local debuffTypeColorPoison = DebuffTypeColor["Poison"];
 		local debuffTypeColorNone = DebuffTypeColor["none"];
 		
-		preMnDebuffDisplayInfo = { -- see "AuraUtil.lua"
+		preMnDebuffDisplayInfo = { 
 			["Magic"] = { color = CreateColor(debuffTypeColorMagic.r, debuffTypeColorMagic.g, debuffTypeColorMagic.b, 1), abbreviation = DEBUFF_SYMBOL_MAGIC, basicAtlas = "ui-debuff-border-magic-noicon", dispelAtlas = "ui-debuff-border-magic-icon" },
 			["Curse"] = { color = CreateColor(debuffTypeColorCurse.r, debuffTypeColorCurse.g, debuffTypeColorCurse.b, 1), abbreviation = DEBUFF_SYMBOL_CURSE, basicAtlas = "ui-debuff-border-curse-noicon", dispelAtlas = "ui-debuff-border-curse-icon" },
 			["Disease"] = { color = CreateColor(debuffTypeColorDisease.r, debuffTypeColorDisease.g, debuffTypeColorDisease.b, 1), abbreviation = DEBUFF_SYMBOL_DISEASE, basicAtlas = "ui-debuff-border-disease-noicon", dispelAtlas = "ui-debuff-border-disease-icon" },
 			["Poison"] = { color = CreateColor(debuffTypeColorPoison.r, debuffTypeColorPoison.g, debuffTypeColorPoison.b, 1), abbreviation = DEBUFF_SYMBOL_POISON, basicAtlas = "ui-debuff-border-poison-noicon", dispelAtlas = "ui-debuff-border-poison-icon" },
-			-- ["Bleed"] = { color = DEBUFF_TYPE_BLEED_COLOR, abbreviation = DEBUFF_SYMBOL_BLEED, basicAtlas = "ui-debuff-border-bleed-noicon", dispelAtlas = "ui-debuff-border-bleed-icon" },
 			["None"] = { color = CreateColor(debuffTypeColorNone.r, debuffTypeColorNone.g, debuffTypeColorNone.b, 1), abbreviation = "", basicAtlas = "ui-debuff-border-default-noicon" },
 		};
 	end
@@ -1005,51 +699,35 @@ function LibFroznFunctions:GetDebuffDisplayInfoTable()
 	return preMnDebuffDisplayInfo;
 end
 
--- get dispel type color
--- @param  dispelName                               locale-independent magic type of the aura, e.g. "Curse", "Disease", "Magic" or "Poison"
--- @param  unitIDIfDispelNameIsSecretValue          id of unit if dispelName is a secret value
--- @param  auraInstanceIDIfDispelNameIsSecretValue  instance id of aura if dispelName is a secret value
--- @return dispelTypeColor
 local dispelTypeColorCurve;
 
 function LibFroznFunctions:GetDispelTypeColor(dispelName, unitIDIfDispelNameIsSecretValue, auraInstanceIDIfDispelNameIsSecretValue)
-	-- since mn 12.0.0 if dispelName is a secret value
 	local debuffDisplayInfoTable;
 	
 	if (self:IsSecretValue(dispelName)) then
-		if (not dispelTypeColorCurve) then -- see DB SpellDispelType
+		if (not dispelTypeColorCurve) then 
 			debuffDisplayInfoTable = self:GetDebuffDisplayInfoTable();
 			
 			dispelTypeColorCurve = C_CurveUtil.CreateColorCurve();
 			
 			dispelTypeColorCurve:SetType(Enum.LuaCurveType.Step);
-			dispelTypeColorCurve:AddPoint(0, debuffDisplayInfoTable["None"].color);    -- None
-			dispelTypeColorCurve:AddPoint(1, debuffDisplayInfoTable["Magic"].color);   -- Magic
-			dispelTypeColorCurve:AddPoint(2, debuffDisplayInfoTable["Curse"].color);   -- Curse
-			dispelTypeColorCurve:AddPoint(3, debuffDisplayInfoTable["Disease"].color); -- Disease
-			dispelTypeColorCurve:AddPoint(4, debuffDisplayInfoTable["Poison"].color);  -- Poison
-			dispelTypeColorCurve:AddPoint(11, debuffDisplayInfoTable["Bleed"].color);  -- Bleed
+			dispelTypeColorCurve:AddPoint(0, debuffDisplayInfoTable["None"].color);    
+			dispelTypeColorCurve:AddPoint(1, debuffDisplayInfoTable["Magic"].color);   
+			dispelTypeColorCurve:AddPoint(2, debuffDisplayInfoTable["Curse"].color);   
+			dispelTypeColorCurve:AddPoint(3, debuffDisplayInfoTable["Disease"].color); 
+			dispelTypeColorCurve:AddPoint(4, debuffDisplayInfoTable["Poison"].color);  
+			dispelTypeColorCurve:AddPoint(11, debuffDisplayInfoTable["Bleed"].color);  
 		end
 		
 		return C_UnitAuras.GetAuraDispelTypeColor(unitIDIfDispelNameIsSecretValue, auraInstanceIDIfDispelNameIsSecretValue, dispelTypeColorCurve);
 	end
 	
-	-- before mn 12.0.0
-	debuffDisplayInfoTable = self:GetDebuffDisplayInfoTable(); -- see RefreshDebuffs() in "AuraUtil.lua"
+	debuffDisplayInfoTable = self:GetDebuffDisplayInfoTable(); 
 	
 	return (debuffDisplayInfoTable[dispelName]) and (debuffDisplayInfoTable[dispelName].color) or (debuffDisplayInfoTable["None"].color);
 end
 
-----------------------------------------------------------------------------------------------------
---                                        Helper Functions                                        --
-----------------------------------------------------------------------------------------------------
 
--- replace parts in text
---
--- @param  text            text to replace parts in, e.g. "Hello %s!"
--- @param  replacements[]  replacements, e.g. { ["Hello"] = "Welcome" }
--- @param  ...             values, e.g. "Bob"
--- @return text with replaced parts
 function LibFroznFunctions:ReplaceText(text, replacements, ...)
 	local newText = tostring(text);
 	
@@ -1062,12 +740,6 @@ function LibFroznFunctions:ReplaceText(text, replacements, ...)
 	return string.format(newText, ...);
 end
 
--- format text
---
--- @param  text            text to format, e.g. "Hello {unitName}! Health: %d"
--- @param  replacements[]  replacements or nil, e.g. { unitName = UnitName("player") }
--- @param  ...             values, e.g. UnitHealth("player")
--- @return formatted text
 function LibFroznFunctions:FormatText(text, replacements, ...)
 	local newText = tostring(text);
 	
@@ -1080,11 +752,6 @@ function LibFroznFunctions:FormatText(text, replacements, ...)
 	return string.format(newText, ...);
 end
 
--- remove pattern from end of text multiple times
---
--- @param  text     text to remove pattern from the end of multiple times
--- @param  pattern  pattern to remove multiple times from end of text
--- @return text with removed pattern from the end of multiple times
 function LibFroznFunctions:RemovePatternFromEndOfTextMultipleTimes(text, pattern)
 	local newText = tostring(text);
 	
@@ -1097,37 +764,22 @@ function LibFroznFunctions:RemovePatternFromEndOfTextMultipleTimes(text, pattern
 	return self:RemovePatternFromEndOfTextMultipleTimes(newText, pattern);
 end
 
--- remove colors from text
---
--- @param  text     text to remove colors from
--- @return text with removed colors
 function LibFroznFunctions:RemoveColorsFromText(text)
 	return tostring(text):gsub("|c%x%x%x%x%x%x%x%x(.-)|r", "%1");
 end
 
--- camel case text
---
--- @param  text  text to camel case, e.g. "warrior" or "WARRIOR"
--- @return camel cased text
 function LibFroznFunctions:CamelCaseText(text)
 	local newText = tostring(text);
 	
 	return (newText:lower():gsub("^%l", string.upper));
 end
 
--- format number
---
--- @param  number               number
--- @param  abbreviate           optional. true if number should be abbreviated.
--- @param  numberIsSecretValue  optional. true if number is a secret value, false otherwise.
--- @return formatted number
 local numberAbbrevOptions;
 
 function LibFroznFunctions:FormatNumber(number, abbreviate, numberIsSecretValue)
 	local realNumber = tonumber(number);
 	
 	if (abbreviate) then
-		-- use the correct symbol for long scale number locales
 		local BILLION_NUMBER = 10^9;
 		local locale = GetLocale();
 		
@@ -1227,40 +879,23 @@ function LibFroznFunctions:FormatNumber(number, abbreviate, numberIsSecretValue)
 	return BreakUpLargeNumbers(realNumber);
 end
 
--- convert to table
---
--- @param  obj   object
--- @return object as table
 function LibFroznFunctions:ConvertToTable(obj)
 	return (type(obj) == "table") and obj or { obj };
 end
 
--- check if table is empty
---
--- @param  tab[]  table to check if it's empty
--- @return true if table is empty, false otherwise. returns nil if table is missing/invalid.
 function LibFroznFunctions:IsTableEmpty(tab)
-	-- no table
 	if (type(tab) ~= "table") then
 		return;
 	end
 	
-	-- check if table is empty
 	return (next(tab) == nil);
 end
 
--- remove items from table
---
--- @param  tab[]     table to remove items from
--- @param  removeFn  function to determine which items should be removed. if function returns true for the current item, it will be removed.
--- @return number of removed items
 function LibFroznFunctions:RemoveFromTable(tab, removeFn)
-	-- no table
 	if (type(tab) ~= "table") then
 		return 0;
 	end
 	
-	-- remove items from table
 	local tabLength = #tab;
 	local secondIndex = 0;
 	
@@ -1280,17 +915,11 @@ function LibFroznFunctions:RemoveFromTable(tab, removeFn)
 	return tabLength - secondIndex;
 end
 
--- remove all items from table
---
--- @param tab[]    table to remove all items from
--- @param shallow  optional. true if only values on the first level should be removed, false/nil if deeper nested values should also be removed.
 function LibFroznFunctions:RemoveAllFromTable(tab, shallow)
-	-- no table
 	if (type(tab) ~= "table") then
 		return;
 	end
 	
-	-- remove all items from table
 	if (not shallow) then
 		for key, value in pairs(tab) do
 			if (type(value) == "table") then
@@ -1302,24 +931,17 @@ function LibFroznFunctions:RemoveAllFromTable(tab, shallow)
 	wipe(tab);
 end
 
--- chain tables
---
--- @param  leadingTable[]    leading table
--- @param  alternateTable[]  alternate table
--- @return chained table[]
 function LibFroznFunctions:ChainTables(leadingTable, alternateTable)
 	local oldLeadingTableMetatable = getmetatable(leadingTable);
 	
 	return setmetatable(leadingTable, {
 		__index = function(tab, index)
-			-- check if value exists in alternate table
 			local value = alternateTable[index];
 			
 			if (value ~= nil) then
 				return value;
 			end
 			
-			-- check if value exists in old metatable of leading table
 			if (not oldLeadingTableMetatable) or (not oldLeadingTableMetatable.__index) then
 				return;
 			end
@@ -1333,31 +955,6 @@ function LibFroznFunctions:ChainTables(leadingTable, alternateTable)
 	});
 end
 
--- create push array
---
--- keeps track of the array count internally to avoid the constant
--- use of the length operator (#) recounting the array over and over.
---
--- @param  optionalTable[]  optional table
--- @return pushArray[]                       push array
---         pushArray:Clear()                 wipes push array
---         pushArray:Push(value)             push item in push array
---         pushArray:PushUnique(value)       push item in push array if it doesn't already exist
---         pushArray:PushUniqueOnTop(value)  push item in push array. if it already exists, it will be removed before so that the value is unique and on top.
---         pushArray:GetCount()              returns number of items in push array
---         pushArray:Contains(value)         returns true if push array contains the item, false otherwise.
---         pushArray:Pop()                   pop item out of push array
---         pushArray:Remove(value)           remove item from push array. returns number of removed items
---         pushArray:Concat(sep)             joins push array items, optional with given separator
--- @usage  local pushArray = LibFroznFunctions:CreatePushArray();
---         pushArray:Push("Hello");
---         pushArray:Push("World");
---         pushArray:Push("xxx");
---         if (pushArray:GetCount() > 2) then
---             pushArray:Pop(); -- remove last item
---         end
---         print(pushArray:Concat(" ")); -- output: "Hello World"
---         pushArray:Clear();
 local pushArray = {
 	__index = {
 		Clear = function(tab)
@@ -1463,12 +1060,6 @@ function LibFroznFunctions:CreatePushArray(optionalTable)
 	return setmetatable(optionalTable or {}, pushArray);
 end
 
--- create linked table from table with key
---
--- @param  originalTable[]       original table
--- @param  keyFromOriginalTable  key from original table
--- @return table[]                 table linked to original table with key
---         table.__GetLinkedTable  returns the key from the original table
 function LibFroznFunctions:CreateLinkedTableFromTableWithKey(originalTable, keyFromOriginalTable)
 	local linkedTableMeta = {
 		__index = function(tab, key, arg1)
@@ -1489,18 +1080,11 @@ function LibFroznFunctions:CreateLinkedTableFromTableWithKey(originalTable, keyF
 	return setmetatable({}, linkedTableMeta);
 end
 
--- check if item exists in table
---
--- @param  value  item to check if it exists in table
--- @param  tab[]  table to check if item exists in
--- @return true if item exists in table, false otherwise.
 function LibFroznFunctions:ExistsInTable(value, tab)
-	-- no table
 	if (type(tab) ~= "table") then
 		return;
 	end
 	
-	-- check if item exists in table
 	for _, _value in ipairs(tab) do
 		if (_value == value) then
 			return true;
@@ -1510,14 +1094,7 @@ function LibFroznFunctions:ExistsInTable(value, tab)
 	return false;
 end
 
--- check if table equals table
---
--- @param  tab[]       table
--- @param  otherTab[]  table
--- @param  shallow     optional. true if only values on the first level should be compared, false/nil if deeper nested values should also be compared.
--- @return true if table equals table, false otherwise.
 function LibFroznFunctions:TableEqualsTable(tab, otherTab, shallow)
-	-- no table
 	if (type(tab) ~= "table") then
 		return false;
 	end
@@ -1525,7 +1102,6 @@ function LibFroznFunctions:TableEqualsTable(tab, otherTab, shallow)
 		return false;
 	end
 	
-	-- check if table equals table
 	for key, value in pairs(tab) do
 		local otherValue = otherTab[key];
 		
@@ -1554,38 +1130,23 @@ function LibFroznFunctions:TableEqualsTable(tab, otherTab, shallow)
 	return true;
 end
 
--- call function and suppress error message and speech
---
--- @param  func()  function to call
--- @return return values of function to call. returns nil if function to call is missing/invalid.
 function LibFroznFunctions:CallFunctionAndSuppressErrorMessageAndSpeech(func)
-	-- no function to call
 	if (type(func) ~= "function") then
 		return;
 	end
 	
-	-- call function and suppress error message and speech
-	-- local oldCVarSound_EnableErrorSpeech = GetCVar("Sound_EnableErrorSpeech");
 	
-	-- SetCVar("Sound_EnableErrorSpeech", 0);
 	
 	UIErrorsFrame:UnregisterEvent("UI_ERROR_MESSAGE");
 	
 	local values = { func() };
 	
-	-- UIErrorsFrame:Clear();
-	-- SetCVar("Sound_EnableErrorSpeech", oldCVarSound_EnableErrorSpeech);
 	
 	UIErrorsFrame:RegisterEvent("UI_ERROR_MESSAGE");
 	
 	return unpack(values);
 end
 
--- get value from object by path
---
--- @param  obj   object
--- @param  path  path into object, e.g. "info.tooltipData.type"
--- @return return value from path into object, nil otherwise.
 function LibFroznFunctions:GetValueFromObjectByPath(obj, path)
 	local currentObject = obj;
 	
@@ -1600,13 +1161,8 @@ function LibFroznFunctions:GetValueFromObjectByPath(obj, path)
 	return currentObject;
 end
 
--- mixin missing objects
---
--- @param  obj   object
--- @param  ...   mixins to mixin
--- @return object with mixins excluding already existing objects
 function LibFroznFunctions:MixinMissingObjects(obj, ...)
-	for i = 1, select("#", ...) do -- see "Mixin.lua"
+	for i = 1, select("#", ...) do 
 		local mixin = select(i, ...);
 		
 		for k, v in pairs(mixin) do
@@ -1619,13 +1175,8 @@ function LibFroznFunctions:MixinMissingObjects(obj, ...)
 	return obj;
 end
 
--- mixin differing objects
---
--- @param  obj   object
--- @param  ...   mixins to mixin
--- @return object with mixins excluding equal objects
 function LibFroznFunctions:MixinDifferingObjects(obj, ...)
-	for i = 1, select("#", ...) do -- see "Mixin.lua"
+	for i = 1, select("#", ...) do 
 		local mixin = select(i, ...);
 		
 		for k, v in pairs(mixin) do
@@ -1638,15 +1189,10 @@ function LibFroznFunctions:MixinDifferingObjects(obj, ...)
 	return obj;
 end
 
--- mixin whole objects
---
--- @param  obj   object
--- @param  ...   mixins to mixin
--- @return object with mixins removing not existing objects
 function LibFroznFunctions:MixinWholeObjects(obj, ...)
 	local keysProcessed = {};
 	
-	for i = 1, select("#", ...) do -- see "Mixin.lua"
+	for i = 1, select("#", ...) do 
 		local mixin = select(i, ...);
 		
 		for k, v in pairs(mixin) do
@@ -1667,10 +1213,6 @@ function LibFroznFunctions:MixinWholeObjects(obj, ...)
 	return obj;
 end
 
--- call of function delayed
---
--- @param waitSeconds  optional. seconds to wait.
--- @param fn           function to call delayed
 function LibFroznFunctions:CallFunctionDelayed(waitSeconds, fn)
 	if (waitSeconds) then
 		C_Timer.After(waitSeconds, fn);
@@ -1679,11 +1221,6 @@ function LibFroznFunctions:CallFunctionDelayed(waitSeconds, fn)
 	end
 end
 
--- hook secure func if exists
---
--- @param tab           optional. table to hook the param "functionName" key in. if omitted, defaults to the global table (_G).
--- @param functionName  name of the function being hooked
--- @param hookfunc      hook function
 function LibFroznFunctions:HookSecureFuncIfExists(tab, functionName, hookfunc)
 	local realTab, realFunctionName;
 	
@@ -1702,11 +1239,6 @@ function LibFroznFunctions:HookSecureFuncIfExists(tab, functionName, hookfunc)
 	hooksecurefunc(tab, functionName, hookfunc);
 end
 
--- register the frame to an event if event exists
---
--- @param frame      frame to register the event to
--- @param eventName  name of the event
--- @return true if the frame is successfully registered to the event, false if the frame was already registered to this event.
 function LibFroznFunctions:RegisterEventIfExists(frame, eventName)
 	if (not C_EventUtils.IsEventValid(eventName)) then
 		return;
@@ -1715,12 +1247,6 @@ function LibFroznFunctions:RegisterEventIfExists(frame, eventName)
 	return frame:RegisterEvent(eventName);
 end
 
--- register the frame to an event for specified units if event exists
---
--- @param frame      frame to register the event to
--- @param eventName  name of the event
--- @param ...        unit ids, e.g. "player", "target" or "mouseover"
--- @return true if the frame is successfully registered to the event, false if the frame was already registered to this event.
 function LibFroznFunctions:RegisterUnitEventIfExists(frame, eventName, ...)
 	if (not C_EventUtils.IsEventValid(eventName)) then
 		return;
@@ -1729,11 +1255,6 @@ function LibFroznFunctions:RegisterUnitEventIfExists(frame, eventName, ...)
 	return frame:RegisterUnitEvent(eventName, ...);
 end
 
--- unregister an event from the frame if event exists
---
--- @param frame      frame to unregister the event from
--- @param eventName  name of the event
--- @return true if the event is successfully unregistered from the frame, false if the event was already unregistered from the frame.
 function LibFroznFunctions:UnregisterEventIfExists(frame, eventName)
 	if (not C_EventUtils.IsEventValid(eventName)) then
 		return;
@@ -1742,36 +1263,23 @@ function LibFroznFunctions:UnregisterEventIfExists(frame, eventName)
 	return frame:UnregisterEvent(eventName);
 end
 
-----------------------------------------------------------------------------------------------------
---                                         Custom Events                                          --
-----------------------------------------------------------------------------------------------------
 
--- register for group events
---
--- @param  group                string with group name
--- @param  callbacksForEvent[]  table with callback functions ("key = event name" and "value = callback function"). parameters: self, ... (event payload)
--- @param  name                 optional. string with name of group item.
--- @param  disabled             optional. true if item is disabled, false/nil otherwise.
 local groupsWithItemsForGroupEvents = {};
 
 function LibFroznFunctions:RegisterForGroupEvents(group, callbacksForEvent, name, disabled)
-	-- one of the parameters are invalid
 	if (type(group) ~= "string") or (group == "") or (type(callbacksForEvent) ~= "table") then
 		return;
 	end
 	
-	-- get group
 	local itemGroup;
 	
 	if (not groupsWithItemsForGroupEvents[group]) then
-		-- create group
 		groupsWithItemsForGroupEvents[group] = self:CreatePushArray();
 		itemGroup = groupsWithItemsForGroupEvents[group];
 	else
 		itemGroup = groupsWithItemsForGroupEvents[group];
 	end
 	
-	-- add item to group
 	itemGroup:Push({
 		name = name,
 		disabled = disabled,
@@ -1779,25 +1287,17 @@ function LibFroznFunctions:RegisterForGroupEvents(group, callbacksForEvent, name
 	});
 end
 
--- fire group event
---
--- @param group      string with group name
--- @param eventName  name of the event
--- @param ...        event payload
 function LibFroznFunctions:FireGroupEvent(group, eventName, ...)
-	-- one of the parameters are invalid
 	if (type(group) ~= "string") or (group == "") or (type(eventName) ~= "string") then
 		return;
 	end
 	
-	-- get group
 	local itemGroup = groupsWithItemsForGroupEvents[group];
 	
 	if (not itemGroup) then
 		return;
 	end
 	
-	-- fire event for group
 	for _, item in ipairs(itemGroup) do
 		if (not item.disabled) and (item.callbacks) and (item.callbacks[eventName]) then
 			item.callbacks[eventName](item.callbacks, ...);
@@ -1805,31 +1305,14 @@ function LibFroznFunctions:FireGroupEvent(group, eventName, ...)
 	end
 end
 
-----------------------------------------------------------------------------------------------------
---                                              Chat                                              --
-----------------------------------------------------------------------------------------------------
 
--- add message to (selected) chat frame
---
--- @param  message  message to add to (selected) chat frame
--- @param  ...      additional params (r, g, b, messageID)
 function LibFroznFunctions:AddMessageToChatFrame(message, ...)
 	(SELECTED_CHAT_FRAME or DEFAULT_CHAT_FRAME):AddMessage(message, ...);
 end
 
-----------------------------------------------------------------------------------------------------
---                                       Interface Options                                        --
-----------------------------------------------------------------------------------------------------
 
--- register addon category
---
--- @param frame               frame with options
--- @param categoryName        name of category
--- @param parentCategoryName  optional. name of parent category
 function LibFroznFunctions:RegisterAddOnCategory(frame, categoryName, parentCategoryName)
-	-- since df 10.0.0 and wotlkc 3.4.2
-	if (Settings) and (Settings.RegisterAddOnCategory) then -- see "\SharedXML\Settings\Blizzard_Deprecated.lua" for df 10.0.0
-		-- cancel is no longer a default option. may add menu extension for this.
+	if (Settings) and (Settings.RegisterAddOnCategory) then 
 		frame.OnCommit = frame.okay;
 		frame.OnDefault = frame.default;
 		frame.OnRefresh = frame.refresh;
@@ -1848,29 +1331,21 @@ function LibFroznFunctions:RegisterAddOnCategory(frame, categoryName, parentCate
 		return;
 	end
 	
-	-- before df 10.0.0
 	frame.name = categoryName;
 	frame.parent = parentCategoryName;
 	
 	InterfaceOptions_AddCategory(frame);
 end
 
--- open addon category
---
--- @param categoryName     name of category
--- @param subcategoryName  name of subcategory
 function LibFroznFunctions:OpenAddOnCategory(categoryName, subcategoryName)
-	-- since df 10.0.0 and wotlkc 3.4.2
 	if (Settings) and (Settings.OpenToCategory) then
-		-- open category
-		for index, tbl in ipairs(SettingsPanel:GetCategoryList().groups) do -- see SettingsPanelMixin:OpenToCategory() in "Blizzard_SettingsPanel.lua"
+		for index, tbl in ipairs(SettingsPanel:GetCategoryList().groups) do 
 			local categories = tbl.categories;
 			
 			for index, category in ipairs(categories) do
 				if (category:GetName() == categoryName) then
 					Settings.OpenToCategory(category:GetID());
 					
-					-- scroll to category, see OnSelectionChanged() in "Blizzard_CategoryList.lua"
 					local categoryList = SettingsPanel:GetCategoryList();
 					local categoryElementData = categoryList:FindCategoryElementData(category)
 					
@@ -1878,7 +1353,6 @@ function LibFroznFunctions:OpenAddOnCategory(categoryName, subcategoryName)
 						categoryList.ScrollBox:ScrollToElementData(categoryElementData, ScrollBoxConstants.AlignNearest);
 					end
 					
-					-- open subcategory
 					if (subcategoryName) then
 						local subCategories = category:GetSubcategories();
 						
@@ -1886,7 +1360,6 @@ function LibFroznFunctions:OpenAddOnCategory(categoryName, subcategoryName)
 							if (subcategory:GetName() == subcategoryName) then
 								SettingsPanel:SelectCategory(subcategory);
 								
-								-- scroll to category, see OnSelectionChanged() in "Blizzard_CategoryList.lua"
 								local subCategoryElementData = categoryList:FindCategoryElementData(subcategory)
 								
 								if (subCategoryElementData) then
@@ -1906,7 +1379,6 @@ function LibFroznFunctions:OpenAddOnCategory(categoryName, subcategoryName)
 		return;
 	end
 	
-	-- before df 10.0.0
 	if (not InterfaceOptionsFrame:IsShown()) then
 		InterfaceOptionsFrame_Show();
 	end
@@ -1918,13 +1390,9 @@ function LibFroznFunctions:OpenAddOnCategory(categoryName, subcategoryName)
 	end
 end
 
--- expand addon category
---
--- @param categoryName  name of category
 function LibFroznFunctions:ExpandAddOnCategory(categoryName)
-	-- since df 10.0.0 and wotlkc 3.4.2
 	if (Settings) and (Settings.CreateCategory) then
-		for index, tbl in ipairs(SettingsPanel:GetCategoryList().groups) do -- see SettingsPanelMixin:OpenToCategory() in "Blizzard_SettingsPanel.lua"
+		for index, tbl in ipairs(SettingsPanel:GetCategoryList().groups) do 
 			for index, category in ipairs(tbl.categories) do
 				if (category:GetName() == categoryName) then
 					if (not category.expanded) then
@@ -1940,12 +1408,11 @@ function LibFroznFunctions:ExpandAddOnCategory(categoryName)
 		return;
 	end
 	
-	-- before df 10.0.0
 	local function SecureNext(elements, key)
 		return securecall(next, elements, key);
 	end
 	
-	local elementToDisplay; -- see InterfaceOptionsFrame_OpenToCategory() in "InterfaceOptionsFrame.lua"
+	local elementToDisplay; 
 	
 	for i, element in SecureNext, INTERFACEOPTIONS_ADDONCATEGORIES do
 		if (categoryName) and (element.name) and (element.name == categoryName) then
@@ -1967,19 +1434,12 @@ function LibFroznFunctions:ExpandAddOnCategory(categoryName)
 	end
 end
 
--- register new slash commands
---
--- @param modName                   mod name with/without command name, e.g. "TipTac" or "TipTac_Reset"
--- @param slashCommands             table or string with slash commands, e.g. "/tiptac"
--- @param callbackForSlashCommands  callback function for slash commands. parameters: msg, editBox
 function LibFroznFunctions:RegisterNewSlashCommands(modName, slashCommands, callbackForSlashCommands)
-	-- one of the parameters are invalid
 	if (type(modName) ~= "string") or (modName == "") or (type(slashCommands) ~= "string") and (type(slashCommands) ~= "table") or (type(callbackForSlashCommands) ~= "function") then
 		return;
 	end
 	
-	-- register new slash commands
-	local preparedModName = modName:gsub(" ", ""):upper(); -- see RegisterNewSlashCommand() in "ChatFrame.lua"
+	local preparedModName = modName:gsub(" ", ""):upper(); 
 	local preparedSlashCommands = self:ConvertToTable(slashCommands);
 	local index = 0;
 	local keyForPreparedSlashCommand;
@@ -1989,83 +1449,58 @@ function LibFroznFunctions:RegisterNewSlashCommands(modName, slashCommands, call
 			local preparedSlashCommand = slashCommand:gsub(" ", ""):gsub("/", ""):lower();
 			
 			if (preparedSlashCommand ~= "") then
-				-- find next free index for mod name
 				repeat
 					index = index + 1;
 					keyForPreparedSlashCommand = "SLASH_" .. preparedModName .. index;
 				until (not _G[keyForPreparedSlashCommand]);
 				
-				-- set command
 				_G[keyForPreparedSlashCommand] = "/" .. preparedSlashCommand;
 			end
 		end
 	end
 	
-	-- register callback for commands if some were added
 	if (index > 0) then
 		SlashCmdList[preparedModName] = callbackForSlashCommands;
 	end
 end
 
-----------------------------------------------------------------------------------------------------
---                                             Addons                                             --
-----------------------------------------------------------------------------------------------------
 
--- is addon enabled
---
--- @param  indexOrName  index in the addon list (cannot query Blizzard addons by index) or name of the addon (as in TOC/folder filename, case insensitive)
--- @return true if the addon is enabled, false otherwise.
 function LibFroznFunctions:IsAddOnEnabled(indexOrName)
 	local loadable, reason = C_AddOns.IsAddOnLoadable(indexOrName, UnitGUID("player"), true);
 	
 	return loadable;
 end
 
--- is addon finished loading
---
--- @param  indexOrName  index in the addon list (cannot query Blizzard addons by index) or name of the addon (as in TOC/folder filename, case insensitive)
--- @return true if the addon finished loading, false otherwise.
 function LibFroznFunctions:IsAddOnFinishedLoading(indexOrName)
 	local loaded, finished = C_AddOns.IsAddOnLoaded(indexOrName);
 	
 	return loaded and finished;
 end
 
--- create database with lib AceDB-3.0
---
--- @param  tblNameOrObject  name of variable, or table to use for the database.
--- @param  defaultConfig    optional. default config
--- @return database
 local LibAceDB;
 
 function LibFroznFunctions:CreateDbWithLibAceDB(tblNameOrObject, defaultConfig)
-	-- get lib AceDB-3.0
 	if (not LibAceDB) then
 		LibAceDB = LibStub:GetLibrary("AceDB-3.0");
 	end
 	
-	-- get table the database should use
 	local tbl;
 	
 	if (type(tblNameOrObject) == "string") then
-		-- lookup the global object for this table name
 		tbl = self:GetValueFromObjectByPath(_G, tblNameOrObject);
 	else
 		tbl = tblNameOrObject;
 	end
 	
-	-- consider, that the original config before using lib AceDB-3.0 needs to be taken over.
 	local orgConfig;
 	
 	if (type(tbl) == "table") and (not tbl.profiles) then
 		orgConfig = tbl;
 	end
 	
-	-- create new database. consider that the database can already be registered in lib AceDB-3.0.
 	local db = self:GetDbFromLibAceDB(tblNameOrObject);
 	
 	if (db) then
-		-- database is already registered in lib AceDB-3.0. register additional defaults if necessary.
 		if (defaultConfig) then
 			local newDefaults = db.defaults.profile;
 			
@@ -2073,11 +1508,9 @@ function LibFroznFunctions:CreateDbWithLibAceDB(tblNameOrObject, defaultConfig)
 			db:RegisterDefaults({ profile = newDefaults });
 		end
 	else
-		-- database doesn't exists in lib AceDB-3.0 yet. create new database.
 		db = LibAceDB:New(tblNameOrObject, (defaultConfig and { profile = defaultConfig } or nil), true);
 	end
 	
-	-- consider, that the original config before using lib AceDB-3.0 needs to be taken over.
 	if (orgConfig) then
 		local cfg = db.profile;
 		
@@ -2087,21 +1520,14 @@ function LibFroznFunctions:CreateDbWithLibAceDB(tblNameOrObject, defaultConfig)
 	return db, self:CreateLinkedTableFromTableWithKey(db, "profile");
 end
 
--- get database from lib AceDB-3.0
---
--- @param  tblNameOrObject  name of variable, or table to use for the database.
--- @return database  returns nil if the table is unknown or the database using the table doesn't exist.
 function LibFroznFunctions:GetDbFromLibAceDB(tblNameOrObject)
-	-- get lib AceDB-3.0
 	if (not LibAceDB) then
 		LibAceDB = LibStub:GetLibrary("AceDB-3.0");
 	end
 	
-	-- get table used by the database
 	local tbl;
 	
 	if (type(tblNameOrObject) == "string") then
-		-- lookup the global object for this table name
 		tbl = self:GetValueFromObjectByPath(_G, tblNameOrObject);
 	else
 		tbl = tblNameOrObject;
@@ -2111,7 +1537,6 @@ function LibFroznFunctions:GetDbFromLibAceDB(tblNameOrObject)
 		return nil;
 	end
 	
-	-- find database object in db registry
 	for db in pairs(LibAceDB.db_registry) do
 		if (not db.parent) and (db.sv == tbl) then
 			return db;
@@ -2121,12 +1546,7 @@ function LibFroznFunctions:GetDbFromLibAceDB(tblNameOrObject)
 	return nil;
 end
 
--- get profiles from database from lib AceDB-3.0
---
--- @param  db  database to get profiles from
--- @return profiles[]
 function LibFroznFunctions:GetProfilesFromDbFromLibAceDB(db, noCurrentProfile, noDefaultProfile)
-	-- build list of profiles to ignore
 	local profilesToIgnore = {};
 	
 	if (noCurrentProfile) then
@@ -2139,7 +1559,6 @@ function LibFroznFunctions:GetProfilesFromDbFromLibAceDB(db, noCurrentProfile, n
 		tinsert(profilesToIgnore, "Default");
 	end
 	
-	-- get profiles from database from lib AceDB-3.0
 	local profiles = {};
 	
 	for _, name in ipairs(db:GetProfiles()) do
@@ -2151,18 +1570,7 @@ function LibFroznFunctions:GetProfilesFromDbFromLibAceDB(db, noCurrentProfile, n
 	return profiles;
 end
 
-----------------------------------------------------------------------------------------------------
---                                             Colors                                             --
-----------------------------------------------------------------------------------------------------
 
--- create color smart
---
--- @param  colorDefinition  table or string. formats:
---                            { r = <r value>, g = <g value>, b = <b value>[, a = <a value>] }
---                            { <r value>, <g value>, <b value>[, <a value> }
---                            [|c]<2 hex digits for a value><2 hex digits for r value><2 hex digits for g value><2 hex digits for b value>
--- @param  asBytes          if param "colorDefinition" is a table, the value range for r/g/b/a is treated as 0-255 instead of 0-1.
--- @return ColorMixin  returns nil of no valid color definition with param "colorDefinition" is specified.
 function LibFroznFunctions:CreateColorSmart(colorDefinition, asBytes)
 	if (type(colorDefinition) == "table") then
 		if (colorDefinition.r) and (colorDefinition.g) and (colorDefinition.b) then
@@ -2183,16 +1591,9 @@ function LibFroznFunctions:CreateColorSmart(colorDefinition, asBytes)
 	return hexA and CreateColorFromBytes(tonumber("0x" .. hexR), tonumber("0x" .. hexG), tonumber("0x" .. hexB), tonumber("0x" .. hexA));
 end
 
--- get class color
---
--- @param  classID                     class id of unit
--- @param  alternateClassIDIfNotFound  alternate class id if color for param "classID" doesn't exist
--- @param  customClassColors           optional. custom class colors
--- @return ColorMixin  returns nil if class file for param "classID" and "alternateClassIDIfNotFound" doesn't exist.
 local function getClassColor(classFile, customClassColors)
-	local classColor; -- see "ColorUtil.lua"
+	local classColor; 
 	
-	-- custom class colors
 	if (customClassColors) then
 		classColor = customClassColors[classFile];
 		
@@ -2201,12 +1602,10 @@ local function getClassColor(classFile, customClassColors)
 		end
 	end
 	
-	-- global custom class colors
 	if (CUSTOM_CLASS_COLORS) then
 		classColor = CUSTOM_CLASS_COLORS[classFile];
 		
 		if (classColor) then
-			-- make shure that ColorMixin methods are available
 			if (type(classColor.WrapTextInColorCode) ~= "function") then
 				classColor = CreateColor(classColor.r, classColor.g, classColor.b, classColor.a);
 			end
@@ -2215,7 +1614,6 @@ local function getClassColor(classFile, customClassColors)
 		end
 	end
 	
-	-- default class color
 	classColor = RAID_CLASS_COLORS[classFile];
 	
 	return classColor;
@@ -2227,27 +1625,16 @@ function LibFroznFunctions:GetClassColor(classID, alternateClassIDIfNotFound, cu
 	return classInfo and getClassColor(classInfo.classFile, customClassColors);
 end
 
--- get class color by class file
---
--- @param  classFile                     locale-independent class file of unit, e.g. "WARRIOR"
--- @param  alternateClassFileIfNotFound  alternate class file if color for param "classFile" doesn't exist
--- @param  customClassColors             optional. custom class colors
--- @return ColorMixin  returns nil if class file for param "classFile" and "alternateClassFileIfNotFound" doesn't exist.
 function LibFroznFunctions:GetClassColorByClassFile(classFile, alternateClassFileIfNotFound)
 	return ((not self:IsSecretValue(classFile)) and getClassColor(classFile, customClassColors)) or (alternateClassFileIfNotFound and getClassColor(alternateClassFileIfNotFound, customClassColors));
 end
 
--- get power color
---
--- @param  powerType                     power type of unit, e.g. 0 (Mana) or (1) Rage, see "Enum.PowerType"
--- @param  alternatePowerTypeIfNotFound  alternate power type if color for param "powerType" doesn't exist
--- @return ColorMixin  returns nil if power type for param "powerType" and "alternatePowerTypeIfNotFound" doesn't exist.
-local powerTypeToPowerTokenLookup = { -- see COMBAT_LOG_POWER_TYPE_STRINGS in "CombatLogConstants.lua"
+local powerTypeToPowerTokenLookup = { 
 	[Enum.PowerType.Mana] = "MANA",
 	[Enum.PowerType.Rage] = "RAGE",
 	[Enum.PowerType.Focus] = "FOCUS",
 	[Enum.PowerType.Energy] = "ENERGY",
-	[Enum.PowerType.Happiness] = "HAPPINESS", -- not available in PowerBarColor, see "PowerBarColorUtil.lua"
+	[Enum.PowerType.Happiness] = "HAPPINESS", 
 	[Enum.PowerType.Runes] = "RUNES",
 	[Enum.PowerType.RunicPower] = "RUNIC_POWER",
 	[Enum.PowerType.SoulShards] = "SOUL_SHARDS",
@@ -2260,20 +1647,15 @@ local powerTypeToPowerTokenLookup = { -- see COMBAT_LOG_POWER_TYPE_STRINGS in "C
 	[Enum.PowerType.ArcaneCharges] = "ARCANE_CHARGES",
 	[Enum.PowerType.Fury] = "FURY",
 	[Enum.PowerType.Pain] = "PAIN",
-	[Enum.PowerType.Essence] = "ESSENCE", -- not available in PowerBarColor, see "PowerBarColorUtil.lua"
-	[Enum.PowerType.Balance] = "BALANCE" -- not available in PowerBarColor, see "PowerBarColorUtil.lua"
+	[Enum.PowerType.Essence] = "ESSENCE", 
+	[Enum.PowerType.Balance] = "BALANCE" 
 };
 
 function LibFroznFunctions:GetPowerColor(powerType, alternatePowerTypeIfNotFound)
 	return self:CreateColorSmart((powerTypeToPowerTokenLookup[powerType] and GetPowerBarColor(powerTypeToPowerTokenLookup[powerType])) or (powerTypeToPowerTokenLookup[alternatePowerTypeIfNotFound] and GetPowerBarColor(powerTypeToPowerTokenLookup[alternatePowerTypeIfNotFound])));
 end
 
--- get item quality color
---
--- @param  quality                     item quality, e.g. 0 (poor), 3 (rare), 4 (epic), see "Enum.ItemQuality" or LFF_ITEM_QUALITY
--- @param  alternateQualityIfNotFound  alternate quality if color for param "quality" doesn't exist
--- @return ColorMixin  returns nil if quality for param "quality" and "alternateQualityIfNotFound" doesn't exist.
-LFF_ITEM_QUALITY = CopyTable(Enum.ItemQuality); -- see ItemQuality in "ItemQualitiesDocumentation.lua"
+LFF_ITEM_QUALITY = CopyTable(Enum.ItemQuality); 
 
 if (LFF_ITEM_QUALITY.Standard) then
 	LFF_ITEM_QUALITY.Common = LFF_ITEM_QUALITY.Standard;
@@ -2290,7 +1672,6 @@ if (LFF_ITEM_QUALITY.Superior) then
 end
 
 function LibFroznFunctions:GetItemQualityColor(quality, alternateQualityIfNotFound)
-	-- since tww 11.1.5
 	if (ColorManager) then
 		local itemQualityColor = ColorManager.GetColorDataForItemQuality(quality);
 		local itemQualityColorMixin = (itemQualityColor and itemQualityColor.color);
@@ -2303,8 +1684,7 @@ function LibFroznFunctions:GetItemQualityColor(quality, alternateQualityIfNotFou
 		return itemQualityColorMixin;
 	end
 	
-	-- before tww 11.1.5
-	local itemQualityColor = ITEM_QUALITY_COLORS[quality]; -- see "UIParent.lua"
+	local itemQualityColor = ITEM_QUALITY_COLORS[quality]; 
 	local itemQualityColorMixin = (itemQualityColor and itemQualityColor.color);
 	
 	if (not itemQualityColorMixin) then
@@ -2315,71 +1695,48 @@ function LibFroznFunctions:GetItemQualityColor(quality, alternateQualityIfNotFou
 	return itemQualityColorMixin;
 end
 
--- get difficulty color for unit compared to the player level
---
--- @param  unitID  unit id, e.g. "player", "target" or "mouseover"
--- @return ColorMixin  difficulty color. returns nil if no unit id is supplied.
 function LibFroznFunctions:GetDifficultyColorForUnit(unitID)
-	-- no unit id
 	if (not unitID) then
 		return;
 	end
 	
-	-- get difficulty color for unit compared to the player level
 	local isBattlePet = self:UnitIsBattlePet(unitID);
 	local unitLevel = isBattlePet and UnitBattlePetLevel(unitID) or UnitLevel(unitID) or -1;
 	
 	local difficultyColor;
 	
 	if (unitLevel == -1) then
-		difficultyColor = QuestDifficultyColors["impossible"]; -- see "Constants.lua"
+		difficultyColor = QuestDifficultyColors["impossible"]; 
 	else
-		difficultyColor = GetDifficultyColor and GetDifficultyColor(C_PlayerInfo.GetContentDifficultyCreatureForPlayer(unitID)) or GetCreatureDifficultyColor(unitLevel); -- see "UIParent.lua"
+		difficultyColor = GetDifficultyColor and GetDifficultyColor(C_PlayerInfo.GetContentDifficultyCreatureForPlayer(unitID)) or GetCreatureDifficultyColor(unitLevel); 
 	end
 	
 	return self:CreateColorSmart(difficultyColor);
 end
 
--- get difficulty color for quest compared to the player level
---
--- @param  questID     quest id
--- @param  questLevel  quest level
--- @return ColorMixin  difficulty color. returns nil if no quest id is supplied, based on situation.
 function LibFroznFunctions:GetDifficultyColorForQuest(questID, questLevel)
-	-- world quests
-	if (C_QuestLog.IsWorldQuest) and (questID) and (C_QuestLog.IsWorldQuest(questID)) then -- see GameTooltip_AddQuest()
+	if (C_QuestLog.IsWorldQuest) and (questID) and (C_QuestLog.IsWorldQuest(questID)) then 
 		local tagInfo = C_QuestLog.GetQuestTagInfo(questID);
 		local worldQuestQuality = (tagInfo and tagInfo.quality or Enum.WorldQuestQuality.Common);
 		
-		-- since tww 11.1.5
 		if (ColorManager) then
-			return ColorManager.GetColorDataForWorldQuestQuality(worldQuestQuality).color; -- see "UIParent.lua"
+			return ColorManager.GetColorDataForWorldQuestQuality(worldQuestQuality).color; 
 		end
 		
-		-- before tww 11.1.5
-		return WORLD_QUEST_QUALITY_COLORS[worldQuestQuality].color; -- see "UIParent.lua"
+		return WORLD_QUEST_QUALITY_COLORS[worldQuestQuality].color; 
 	end
 	
-	-- other quests
 	
-	-- GetDifficultyColor() will be used and no quest id
 	if (GetDifficultyColor) and (not questID) then
 		return;
 	end
 	
-	local difficultyColor = GetDifficultyColor and GetDifficultyColor(C_PlayerInfo.GetContentDifficultyQuestForPlayer(questID)) or GetQuestDifficultyColor((type(questLevel) == "number") and questLevel or 0); -- see "UIParent.lua"
+	local difficultyColor = GetDifficultyColor and GetDifficultyColor(C_PlayerInfo.GetContentDifficultyQuestForPlayer(questID)) or GetQuestDifficultyColor((type(questLevel) == "number") and questLevel or 0); 
 	
 	return self:CreateColorSmart(difficultyColor);
 end
 
-----------------------------------------------------------------------------------------------------
---                                             Icons                                              --
-----------------------------------------------------------------------------------------------------
 
--- create markup for role icon
---
--- @param  role  "DAMAGER", "TANK" or "HEALER"
--- @return markup for role icon to use in text. returns nil for invalid roles.
 function LibFroznFunctions:CreateMarkupForRoleIcon(role)
 	local atlas
 	
@@ -2398,34 +1755,20 @@ function LibFroznFunctions:CreateMarkupForRoleIcon(role)
 	return CreateTextureMarkup("Interface\\LFGFrame\\UILFGPrompts", 2048, 2048, nil, nil, atlasInfo.leftTexCoord + (10 / 2048), atlasInfo.rightTexCoord - (15 / 2048), atlasInfo.topTexCoord + (10 / 2048), atlasInfo.bottomTexCoord - (15 / 2048));
 end
 
--- create markup for class icon
---
--- @param  classIcon  file id/path for class icon
--- @return markup for class icon to use in text. returns nil if class icon is invalid.
 function LibFroznFunctions:CreateMarkupForClassIcon(classIcon)
-	-- invalid class icon
 	if (type(classIcon) ~= "number") and (type(classIcon) ~= "string") then
 		return;
 	end
 	
-	-- create markup for class icon
 	return CreateTextureMarkup(classIcon, 64, 64, nil, nil, 0.07, 0.93, 0.07, 0.93);
 end
 
-----------------------------------------------------------------------------------------------------
---                                           Anchoring                                            --
-----------------------------------------------------------------------------------------------------
 
--- get anchor points
---
--- @return anchorPoints[] (point, relativeTo, relativePoint, offsetX, offsetY). returns nil for currently forbidden frames.
 function LibFroznFunctions:GetAnchorPoints(frame)
-	-- check if insecure interaction with the frame is currently forbidden
 	if (frame:IsForbidden()) then
 		return;
 	end
 	
-	-- get anchor points
 	local anchorPoints = {};
 	
 	for pointIndex = 1, frame:GetNumPoints() do
@@ -2435,17 +1778,11 @@ function LibFroznFunctions:GetAnchorPoints(frame)
 	return anchorPoints;
 end
 
--- set anchor points
---
--- @param frame           frame to set anchorm points for
--- @param anchorPoints[]  anchor points (anchor point: point, relativeTo, relativePoint, offsetX, offsetY)
 function LibFroznFunctions:SetAnchorPoints(frame, anchorPoints)
-	-- check if insecure interaction with the frame is currently forbidden
 	if (frame:IsForbidden()) then
 		return;
 	end
 	
-	-- set anchor points
 	frame:ClearAllPoints();
 	
 	for _, anchorPoint in ipairs(anchorPoints) do
@@ -2453,11 +1790,6 @@ function LibFroznFunctions:SetAnchorPoints(frame, anchorPoints)
 	end
 end
 
--- get anchor point side
---
--- @param  anchorPoint  anchor point, e.g. "TOP" or "BOTTOMRIGHT"
--- @return anchor point side.
---         returns nil if no valid anchor point is supplied.
 local anchorToAnchorPointSideLookup = {
 	TOP = "TOP",
 	TOPLEFT = "TOP",
@@ -2473,11 +1805,6 @@ function LibFroznFunctions:GetAnchorPointSide(anchorPoint)
 	return anchorToAnchorPointSideLookup[anchorPoint];
 end
 
--- mirror anchor point vertically
---
--- @param  anchorPoint  anchor point, e.g. "TOP" or "BOTTOMRIGHT"
--- @return vertically mirrored anchor point.
---         returns nil if no valid anchor point is supplied.
 local anchorToVerticallyMirroredAnchorPointLookup = {
 	TOP = "TOP",
 	TOPLEFT = "TOPRIGHT",
@@ -2494,11 +1821,6 @@ function LibFroznFunctions:MirrorAnchorPointVertically(anchorPoint)
 	return anchorToVerticallyMirroredAnchorPointLookup[anchorPoint];
 end
 
--- mirror anchor point horizontally
---
--- @param  anchorPoint  anchor point, e.g. "TOP" or "BOTTOMRIGHT"
--- @return horizontally mirrored anchor point.
---         returns nil if no valid anchor point is supplied.
 local anchorToHorizontallyMirroredAnchorPointLookup = {
 	TOP = "BOTTOM",
 	TOPLEFT = "BOTTOMLEFT",
@@ -2515,11 +1837,6 @@ function LibFroznFunctions:MirrorAnchorPointHorizontally(anchorPoint)
 	return anchorToHorizontallyMirroredAnchorPointLookup[anchorPoint];
 end
 
--- mirror anchor point centered
---
--- @param  anchorPoint  anchor point, e.g. "TOP" or "BOTTOMRIGHT"
--- @return centered mirrored anchor point.
---         returns nil if no valid anchor point is supplied.
 local anchorToCenteredMirroredAnchorPointLookup = {
 	TOP = "BOTTOM",
 	TOPLEFT = "BOTTOMRIGHT",
@@ -2536,16 +1853,9 @@ function LibFroznFunctions:MirrorAnchorPointCentered(anchorPoint)
 	return anchorToCenteredMirroredAnchorPointLookup[anchorPoint];
 end
 
--- get anchor points by anchor point and horizontal/vertical alignment between two frames
---
--- @param  anchorPoint  anchor point, e.g. "TOP" or "BOTTOMRIGHT"
--- @param  hAlign       optional. horizontal alignment, e.g "LEFT", "CENTER" or "RIGHT"
--- @param  vAlign       optional. vertical alignment, e.g "TOP", "MIDDLE" or "BOTTOM"
--- @return anchor point for outer frame, anchor point for reference frame. nil, nil if no valid anchor point is supplied.
 function LibFroznFunctions:GetAnchorPointsByAnchorPointAndAlignment(anchorPoint, hAlign, vAlign)
 	local anchorPointForOuterFrame = self:MirrorAnchorPointCentered(anchorPoint);
 	
-	-- invalid anchor point
 	if (not anchorPointForOuterFrame) then
 		return nil, nil;
 	end
@@ -2561,7 +1871,6 @@ function LibFroznFunctions:GetAnchorPointsByAnchorPointAndAlignment(anchorPoint,
 		anchorPointForReferenceFrame = self:MirrorAnchorPointVertically(anchorPointForOuterFrame);
 	end
 	
-	-- invalid anchor point
 	if (not anchorPointForReferenceFrame) then
 		return nil, nil;
 	end
@@ -2569,15 +1878,6 @@ function LibFroznFunctions:GetAnchorPointsByAnchorPointAndAlignment(anchorPoint,
 	return anchorPointForOuterFrame, anchorPointForReferenceFrame;
 end
 
--- get offsets by anchor point and offsets and grow direction
---
--- @param  anchorPoint       anchor point, e.g. "TOP" or "BOTTOMRIGHT"
--- @param  fixedOuterOffset  optional. fixed outer offset
--- @param  xOffset           optional. x offset
--- @param  yOffset           optional. y offset
--- @param  growDirection     optional. grow direction, e.g. "UP", "RIGHT", "DOWN" or "LEFT"
--- @param  growOffset        optional. grow offset
--- @return x offset, y offset (inverted)
 function LibFroznFunctions:GetOffsetsByAnchorPointAndOffsetsAndGrowDirection(anchorPoint, fixedOuterOffset, _xOffset, _yOffset, growDirection, growOffset)
 	local xOffset, yOffset = (_xOffset or 0), (-_yOffset or 0);
 	local anchorPointSide = self:GetAnchorPointSide(anchorPoint);
@@ -2609,27 +1909,17 @@ function LibFroznFunctions:GetOffsetsByAnchorPointAndOffsetsAndGrowDirection(anc
 	return xOffset, yOffset;
 end
 
--- get offsets for anchor point between two frames
---
--- @param  anchorPoint     anchor point, e.g. "TOP" or "BOTTOMRIGHT"
--- @param  anchorFrame     anchor frame
--- @param  targetFrame     target frame
--- @param  frameReference  reference frame
--- @return left offset, right offset. nil, nil if no valid anchor point is supplied.
 function LibFroznFunctions:GetOffsetsForAnchorPoint(anchorPoint, anchorFrame, targetFrame, referenceFrame)
-	-- check if insecure interaction with the frames is currently forbidden
 	if (anchorFrame:IsForbidden()) or (targetFrame:IsForbidden()) or (referenceFrame:IsForbidden()) then
 		return nil, nil;
 	end
 	
-	-- check if anchor frame is currently protected
 	local success = pcall(anchorFrame.GetLeft, anchorFrame);
 	
 	if (not success) then
 		return nil, nil;
 	end
 	
-	-- get offsets for anchor point between two frames
 	local effectiveScaleAnchorFrame = anchorFrame:GetEffectiveScale();
 	local effectiveScaleTargetFrame = targetFrame:GetEffectiveScale();
 	local effectiveScaleReferenceFrame = referenceFrame:GetEffectiveScale();
@@ -2787,11 +2077,6 @@ function LibFroznFunctions:GetOffsetsForAnchorPoint(anchorPoint, anchorFrame, ta
 	return nil, nil;
 end
 
--- refresh anchor shopping tooltips
---
--- modded copy of TooltipComparisonManager:AnchorShoppingTooltips() in "TooltipComparisonManager.lua" (since df 10.0.2) aka GameTooltip_AnchorComparisonTooltips in "GameTooltip.lua" (before df 10.0.2) for:
--- 1. consider scaling to choose left or right side
--- 2. calling ClearAllPoints() to refresh anchoring of shopping tooltips after re-anchoring of tip
 function LibFroznFunctions:RefreshAnchorShoppingTooltips(tip)
 	local primaryTooltip = ShoppingTooltip1;
 	local secondaryTooltip = ShoppingTooltip2;
@@ -2799,17 +2084,15 @@ function LibFroznFunctions:RefreshAnchorShoppingTooltips(tip)
 	local primaryShown = primaryTooltip:IsShown();
 	local secondaryShown = secondaryTooltip:IsShown();
 	
-	-- no shopping tooltip visible
 	if (not primaryShown) and (not secondaryShown) then
 		return;
 	end
 	
-	-- refresh anchor of shopping tooltips
 	local self;
 	
-	if (TooltipComparisonManager) then -- since df 10.0.2
+	if (TooltipComparisonManager) then 
 		self = TooltipComparisonManager;
-	else -- before df 10.0.2
+	else 
 		local primaryTooltipPoint1 = (primaryTooltip:GetNumPoints() >= 1) and select(2, primaryTooltip:GetPoint(1));
 		local secondaryTooltipPoint1 = (secondaryTooltip:GetNumPoints() >= 1) and select(2, secondaryTooltip:GetPoint(1));
 		
@@ -2820,22 +2103,17 @@ function LibFroznFunctions:RefreshAnchorShoppingTooltips(tip)
 		};
 	end
 	
-	-- not the affected tip or no comparison item
 	if (self.tooltip ~= tip) or (not self.comparisonItem) then
 		return;
 	end
 	
-	-- start of original TooltipComparisonManager:AnchorShoppingTooltips()
 	local tooltip = self.tooltip;
-	-- local primaryTooltip = tooltip.shoppingTooltips[1]; -- removed
-	-- local secondaryTooltip = tooltip.shoppingTooltips[2]; -- removed
 	
 	local sideAnchorFrame = self.anchorFrame;
 	if self.anchorFrame.IsEmbedded then
 		sideAnchorFrame = self.anchorFrame:GetParent():GetParent();
 	end
 	
-	-- recalculate size of tip, side anchor frame and shopping tips to ensure that they have the correct dimensions -- added start
 	LibFroznFunctions:RecalculateSizeOfGameTooltip(tooltip);
 	LibFroznFunctions:RecalculateSizeOfGameTooltip(sideAnchorFrame);
 	
@@ -2845,55 +2123,43 @@ function LibFroznFunctions:RefreshAnchorShoppingTooltips(tip)
 	
 	if (secondaryShown) then
 		LibFroznFunctions:RecalculateSizeOfGameTooltip(secondaryTooltip);
-	end -- added end
+	end 
 	
-	-- sometimes the sideAnchorFrame is an actual tooltip, and sometimes it's a script region, so make sure we're getting the actual anchor type
-	local anchorType = sideAnchorFrame.GetAnchorType and sideAnchorFrame:GetAnchorType() or tooltip:GetAnchorType(); -- moved here
+	local anchorType = sideAnchorFrame.GetAnchorType and sideAnchorFrame:GetAnchorType() or tooltip:GetAnchorType(); 
 	
-	-- local leftPos = sideAnchorFrame:GetLeft(); -- removed
-	-- local rightPos = sideAnchorFrame:GetRight(); -- removed
-	local sideAnchorFrameGetLeft = sideAnchorFrame:GetLeft(); -- added
-	local sideAnchorFrameGetRight = sideAnchorFrame:GetRight(); -- added
-	local leftPos = (sideAnchorFrameGetLeft ~= nil) and (not LibFroznFunctions:IsSecretValue(sideAnchorFrameGetLeft)) and (sideAnchorFrameGetLeft * sideAnchorFrame:GetEffectiveScale()); -- added
-	local rightPos = (sideAnchorFrameGetRight ~= nil) and (not LibFroznFunctions:IsSecretValue(sideAnchorFrameGetRight)) and (sideAnchorFrameGetRight * sideAnchorFrame:GetEffectiveScale()); -- added
+	local sideAnchorFrameGetLeft = sideAnchorFrame:GetLeft(); 
+	local sideAnchorFrameGetRight = sideAnchorFrame:GetRight(); 
+	local leftPos = (sideAnchorFrameGetLeft ~= nil) and (not LibFroznFunctions:IsSecretValue(sideAnchorFrameGetLeft)) and (sideAnchorFrameGetLeft * sideAnchorFrame:GetEffectiveScale()); 
+	local rightPos = (sideAnchorFrameGetRight ~= nil) and (not LibFroznFunctions:IsSecretValue(sideAnchorFrameGetRight)) and (sideAnchorFrameGetRight * sideAnchorFrame:GetEffectiveScale()); 
 	
-	-- local selfLeftPos = tooltip:GetLeft(); -- removed
-	-- local selfRightPos = tooltip:GetRight(); -- removed
-	local tooltipGetLeft = tooltip:GetLeft(); -- added
-	local tooltipGetRight = tooltip:GetRight(); -- added
-	local selfLeftPos = (tooltipGetLeft ~= nil) and (not LibFroznFunctions:IsSecretValue(tooltipGetLeft)) and (tooltipGetLeft * tooltip:GetEffectiveScale()); -- added
-	local selfRightPos = (tooltipGetRight ~= nil) and (not LibFroznFunctions:IsSecretValue(tooltipGetRight)) and (tooltipGetRight * tooltip:GetEffectiveScale()); -- added
+	local tooltipGetLeft = tooltip:GetLeft(); 
+	local tooltipGetRight = tooltip:GetRight(); 
+	local selfLeftPos = (tooltipGetLeft ~= nil) and (not LibFroznFunctions:IsSecretValue(tooltipGetLeft)) and (tooltipGetLeft * tooltip:GetEffectiveScale()); 
+	local selfRightPos = (tooltipGetRight ~= nil) and (not LibFroznFunctions:IsSecretValue(tooltipGetRight)) and (tooltipGetRight * tooltip:GetEffectiveScale()); 
 	
-	-- if we get the Left, we have the Right
 	if leftPos and selfLeftPos then
-		leftPos = math.min(selfLeftPos, leftPos);-- get the left most bound
-		rightPos = math.max(selfRightPos, rightPos);-- get the right most bound
+		leftPos = math.min(selfLeftPos, leftPos);
+		rightPos = math.max(selfRightPos, rightPos);
 	else
 		leftPos = leftPos or selfLeftPos or 0;
 		rightPos = rightPos or selfRightPos or 0;
 	end
 	
-	-- sometimes the sideAnchorFrame is an actual tooltip, and sometimes it's a script region, so make sure we're getting the actual anchor type
-	-- local anchorType = sideAnchorFrame.GetAnchorType and sideAnchorFrame:GetAnchorType() or tooltip:GetAnchorType(); -- moved to top
 	
 	local totalWidth = 0;
 	if primaryShown then
-		-- totalWidth = totalWidth + primaryTooltip:GetWidth(); -- removed
-		local primaryTooltipGetWidth = primaryTooltip:GetWidth(); -- added
-		totalWidth = totalWidth + ((not LibFroznFunctions:IsSecretValue(primaryTooltipGetWidth)) and (primaryTooltipGetWidth * primaryTooltip:GetEffectiveScale()) or 0); -- added
+		local primaryTooltipGetWidth = primaryTooltip:GetWidth(); 
+		totalWidth = totalWidth + ((not LibFroznFunctions:IsSecretValue(primaryTooltipGetWidth)) and (primaryTooltipGetWidth * primaryTooltip:GetEffectiveScale()) or 0); 
 	end
 	if secondaryShown then
-		-- totalWidth = totalWidth + secondaryTooltip:GetWidth(); -- removed
-		local secondaryTooltipGetWidth = secondaryTooltip:GetWidth(); -- added
-		totalWidth = totalWidth + ((not LibFroznFunctions:IsSecretValue(secondaryTooltipGetWidth)) and (secondaryTooltipGetWidth * secondaryTooltip:GetEffectiveScale()) or 0); -- added
+		local secondaryTooltipGetWidth = secondaryTooltip:GetWidth(); 
+		totalWidth = totalWidth + ((not LibFroznFunctions:IsSecretValue(secondaryTooltipGetWidth)) and (secondaryTooltipGetWidth * secondaryTooltip:GetEffectiveScale()) or 0); 
 	end
 	
 	local rightDist = 0;
-	-- local screenWidth = GetScreenWidth(); -- removed
-	local screenWidth = GetScreenWidth() * UIParent:GetEffectiveScale(); -- added
+	local screenWidth = GetScreenWidth() * UIParent:GetEffectiveScale(); 
 	rightDist = screenWidth - rightPos;
 	
-	-- find correct side
 	local side;
 	if anchorType and (totalWidth < leftPos) and (anchorType == "ANCHOR_LEFT" or anchorType == "ANCHOR_TOPLEFT" or anchorType == "ANCHOR_BOTTOMLEFT") then
 		side = "left";
@@ -2905,47 +2171,44 @@ function LibFroznFunctions:RefreshAnchorShoppingTooltips(tip)
 		side = "right";
 	end
 	
-	-- see if we should slide the tooltip
-	if totalWidth > 0 and (anchorType and anchorType ~= "ANCHOR_PRESERVE") then --we never slide a tooltip with a preserved anchor
+	if totalWidth > 0 and (anchorType and anchorType ~= "ANCHOR_PRESERVE") then 
 		local slideAmount = 0;
 		if ( (side == "left") and (totalWidth > leftPos) ) then
 			slideAmount = totalWidth - leftPos;
 		elseif ( (side == "right") and (rightPos + totalWidth) >  screenWidth ) then
 			slideAmount = screenWidth - (rightPos + totalWidth);
 		end
-		if sideAnchorFrame.SetAnchorType then -- added start
+		if sideAnchorFrame.SetAnchorType then 
 			slideAmount = slideAmount / sideAnchorFrame:GetEffectiveScale();
 		else
 			slideAmount = slideAmount / tooltip:GetEffectiveScale();
-		end -- added end
+		end 
 		
-		if slideAmount ~= 0 then -- if we calculated a slideAmount, we need to slide
-			local anchorPoints; -- added
+		if slideAmount ~= 0 then 
+			local anchorPoints; 
 			
 			if sideAnchorFrame.SetAnchorType then
-				-- sideAnchorFrame:SetAnchorType(anchorType, slideAmount, 0); -- removed. calling SetAnchorType() results in not visible ChatFrame hover tooltips with anchor type ANCHOR_NONE. additionally the current slide amount isn't considered, too.
-				anchorPoints = LibFroznFunctions:GetAnchorPoints(sideAnchorFrame); -- added start
+				anchorPoints = LibFroznFunctions:GetAnchorPoints(sideAnchorFrame); 
 				
 				newOriginalSlideAmount = anchorPoints[1][4];
 				anchorPoints[1][4] = anchorPoints[1][4] + slideAmount;
 				
-				LibFroznFunctions:SetAnchorPoints(sideAnchorFrame, anchorPoints); -- added end
+				LibFroznFunctions:SetAnchorPoints(sideAnchorFrame, anchorPoints); 
 			else
-				-- tooltip:SetAnchorType(anchorType, slideAmount, 0); -- removed. calling SetAnchorType() results in not visible ChatFrame hover tooltips with anchor type ANCHOR_NONE. additionally the current slide amount isn't considered, too.
-				anchorPoints = LibFroznFunctions:GetAnchorPoints(tooltip); -- added start
+				anchorPoints = LibFroznFunctions:GetAnchorPoints(tooltip); 
 				
 				newOriginalSlideAmount = anchorPoints[1][4];
 				anchorPoints[1][4] = anchorPoints[1][4] + slideAmount;
 				
-				LibFroznFunctions:SetAnchorPoints(tooltip, anchorPoints); -- added end
+				LibFroznFunctions:SetAnchorPoints(tooltip, anchorPoints); 
 			end
 		end
 	end
 	
-	primaryTooltip:ClearAllPoints(); -- added
+	primaryTooltip:ClearAllPoints(); 
 	
 	if secondaryShown then
-		secondaryTooltip:ClearAllPoints(); -- added
+		secondaryTooltip:ClearAllPoints(); 
 		
 		primaryTooltip:SetPoint("TOP", self.anchorFrame, 0, -10);
 		secondaryTooltip:SetPoint("TOP", self.anchorFrame, 0, -10);
@@ -2969,18 +2232,11 @@ function LibFroznFunctions:RefreshAnchorShoppingTooltips(tip)
 		end
 	end
 	
-	-- primaryTooltip:SetShown(primaryShown); -- removed
-	-- secondaryTooltip:SetShown(secondaryShown); -- removed
 end
 
--- get cursor position
---
--- @return x coordinate, y coordinate (unaffected by UI scale)
 function LibFroznFunctions:GetCursorPosition()
-	-- get cursor position
 	local x, y = GetCursorPosition();
 	
-	-- workaround for blizzard bug (tested under tww 11.0.2): if centering of the cursor when mouse freelooking is enabled, GetCursorPosition() returns the real cursor position for the first frame instead of the centered position when left-clicking. reproduced with addon "Combat Mode". for more info, see: https://github.com/Stanzilla/WoWUIBugs/issues/504
 	if (IsMouselooking()) and (GetCVar("CursorFreelookCentering") == "1") then
 		local UIScale = UIParent:GetEffectiveScale();
 		local UIParentWidth = UIParent:GetWidth() * UIScale;
@@ -2989,19 +2245,12 @@ function LibFroznFunctions:GetCursorPosition()
 		x, y = (UIParentWidth / 2), (UIParentHeight * tonumber(GetCVar("CursorCenteredYPos")));
 	end
 	
-	-- return cursor position
 	return x, y;
 end
 
-----------------------------------------------------------------------------------------------------
---                                             Frames                                             --
-----------------------------------------------------------------------------------------------------
 
--- strip textures from object
---
--- @param obj  object to strip textures from
 function LibFroznFunctions:StripTextures(obj)
-	local nineSlicePieces = { -- keys have to match pieceNames in nineSliceSetup table in "NineSlice.lua"
+	local nineSlicePieces = { 
 		"TopLeftCorner",
 		"TopRightCorner",
 		"BottomLeftCorner",
@@ -3023,12 +2272,6 @@ function LibFroznFunctions:StripTextures(obj)
 	end
 end
 
--- check if frame exists back in frame chain
---
--- @param  referenceFrame         frame to start searching in
--- @param  framesAndNamePatterns  frame or pattern to search back in frame chain, or a table of this.
--- @param  maxLevelBack           optional. max level to search back in frame chain, e.g. 1 = actual level, 2 = actual and one level back.
--- @return true if frame or pattern in frame chain exists, false otherwise.
 function LibFroznFunctions:IsFrameBackInFrameChain(referenceFrame, framesAndNamePatterns, maxLevelBack)
 	local framesAndNamePatternsTable = self:ConvertToTable(framesAndNamePatterns);
 	local currentFrame = referenceFrame;
@@ -3066,35 +2309,17 @@ function LibFroznFunctions:IsFrameBackInFrameChain(referenceFrame, framesAndName
 	return false;
 end
 
--- show popup with text and edit box
---
--- @param params               parameters
---          .prompt              prompt to show
---          .lockedText          locked text to show
---          .iconFile            optional. path to an icon (usually in Interface\\) or a FileDataID
---          .iconTexCoord        optional.  coordinates for cropping the icon. object with four values:
---            leftTexel            coordinate that identifies the left edge as a fraction of the image's width
---            rightTexel           coordinate that identifies the right edge as a fraction of the image's width
---            topTexel             coordinate that identifies the top edge as a fraction of the image's height
---            bottomTexel          coordinate that identifies the bottom edge as a fraction of the image's height
---          .acceptButtonText    accept button text
---          .cancelButtonText    cancel button text
---          .onShowHandler       optional. handler for OnShow event of popup. parameters: self, data
---          .onAcceptHandler     optional. handler for OnAccept event (button pressed) of popup. parameters: self, data
 local SPWT_GameDialogResizeHooked = {};
 
 function LibFroznFunctions:ShowPopupWithTextAndEditBox(params)
-	-- no params
 	if (not params) then
 		return;
 	end
 	
-	-- create initial popup config
 	local popupName = LIB_NAME .. "-" .. LIB_MINOR .. "_ShowPopupWithTextAndEditBox";
 	
 	if (not StaticPopupDialogs[popupName]) then
 		local editBoxOnEscapePressed = StaticPopup_StandardEditBoxOnEscapePressed or function(self, data)
-			-- StaticPopup_StandardEditBoxOnEscapePressed() not available in catac 4.4.0 and classic era 1.15.2
 			local dialog = self:GetParent();
 			local which = dialog.which;
 			
@@ -3125,15 +2350,14 @@ function LibFroznFunctions:ShowPopupWithTextAndEditBox(params)
 			hasEditBox = 1,
 			editBoxWidth = 400,
 			OnShow = function(self, data)
-				-- fix width for greater edit box width
 				local which = self.which;
 				
 				if (which) then
 					local dialogInfo = StaticPopupDialogs[which];
 					
 					if (dialogInfo) and (dialogInfo.editBoxWidth and dialogInfo.editBoxWidth > 260) then
-						if (self.Resize) then -- GameDialogMixin:Resize() available since tww 11.2.0
-							if (not SPWT_GameDialogResizeHooked[self]) then -- see GameDialogMixin:Resize() in "GameDialog.lua"
+						if (self.Resize) then 
+							if (not SPWT_GameDialogResizeHooked[self]) then 
 								hooksecurefunc(self, "Resize", function(self)
 									local dialogInfo = self.dialogInfo;
 									
@@ -3155,7 +2379,7 @@ function LibFroznFunctions:ShowPopupWithTextAndEditBox(params)
 							end
 							
 							data.considerEditBoxWidth = true;
-						else -- before tww 11.2.0
+						else 
 							local width = self:GetWidth() + (dialogInfo.editBoxWidth - 260);
 							
 							self:SetWidth(width);
@@ -3164,8 +2388,7 @@ function LibFroznFunctions:ShowPopupWithTextAndEditBox(params)
 					end
 				end
 				
-				-- consider icon, locked edit box text and OnShow handler
-				local editBox = (self.GetEditBox and self:GetEditBox() or self.editBox); -- acccessor method GetEditBox() available since tww 11.2.0
+				local editBox = (self.GetEditBox and self:GetEditBox() or self.editBox); 
 				
 				if (data) then
 					local alertIcon = (self.AlertIcon or _G[self:GetName() .. "AlertIcon"]);
@@ -3189,11 +2412,9 @@ function LibFroznFunctions:ShowPopupWithTextAndEditBox(params)
 					end
 				end
 				
-				-- focus edit box
 				editBox:SetFocus();
 			end,
 			EditBoxOnTextChanged = function(self, data)
-				-- consider locked edit box text
 				if (not data) then
 					return;
 				end
@@ -3215,7 +2436,7 @@ function LibFroznFunctions:ShowPopupWithTextAndEditBox(params)
 				end
 			end,
 			OnCancel = function(self, data)
-				local editBox = (self.GetEditBox and self:GetEditBox() or self.editBox); -- acccessor method GetEditBox() available since tww 11.2.0;
+				local editBox = (self.GetEditBox and self:GetEditBox() or self.editBox); 
 				
 				editBoxOnEscapePressed(editBox, data);
 			end,
@@ -3223,27 +2444,25 @@ function LibFroznFunctions:ShowPopupWithTextAndEditBox(params)
 			whileDead = 1
 		};
 		
-		if (StaticPopup_AddDefinition) then -- since tww 11.2.0
+		if (StaticPopup_AddDefinition) then 
 			StaticPopup_AddDefinition(popupName, definition);
-		else -- before tww 11.2.0
-			StaticPopupDialogs[popupName] = definition; -- hopefully no taint, see "StaticPopup.lua"
+		else 
+			StaticPopupDialogs[popupName] = definition; 
 		end
 	end
 	
-	-- set popup config
 	local staticPopupDialog = StaticPopupDialogs[popupName];
 	
 	staticPopupDialog.text = params.prompt;
 	
-	if (StaticPopup_SetButtonText) then -- since tww 11.2.0
+	if (StaticPopup_SetButtonText) then 
 		StaticPopup_SetButtonText(popupName, 1, params.acceptButtonText);
 		StaticPopup_SetButtonText(popupName, 2, params.cancelButtonText);
-	else -- before tww 11.2.0
+	else 
 		staticPopupDialog.button1 = params.acceptButtonText;
 		staticPopupDialog.button2 = params.cancelButtonText;
 	end
 	
-	-- show popup with text
 	StaticPopup_Show(popupName, nil, nil, {
 		lockedEditBoxText = params.lockedText,
 		iconFile = params.iconFile,
@@ -3253,11 +2472,7 @@ function LibFroznFunctions:ShowPopupWithTextAndEditBox(params)
 	});
 end
 
--- check if the mouse cursor is hovering over the WorldFrame
---
--- @return true if the mouse cursor is hovering over the WorldFrame, false otherwise.
 
--- make shure that the WorldFrame can receive mouse hover events on player login. needed because <Frame>:IsMouseMotionFocus() doesn't work directly after first enabling of mouse motion events.
 local function WorldFrameEnableMouseMotionFn()
 	if (not WorldFrame:IsForbidden()) and ((not WorldFrame:IsProtected()) or (not InCombatLockdown())) and (not WorldFrame:IsMouseMotionEnabled()) then
 		WorldFrame:EnableMouseMotion(true);
@@ -3272,21 +2487,17 @@ frameForWorldFrameIsMouseMotionFocusOnPlayerLogin:SetScript("OnEvent", function(
 end);
 
 function frameForWorldFrameIsMouseMotionFocusOnPlayerLogin:PLAYER_LOGIN(event)
-	-- prevent execution if the highest LIB_MINOR is greater than the current LIB_MINOR
 	local highest_LIB_MINOR = LibStub.minors[LIB_NAME];
 	
 	if (highest_LIB_MINOR) and (highest_LIB_MINOR > LIB_MINOR) then
-		-- cleanup
 		self:UnregisterEvent(event);
 		self[event] = nil;
 		
 		return;
 	end
 	
-	-- make shure that the WorldFrame can receive mouse hover events
 	WorldFrameEnableMouseMotionFn();
 	
-	-- cleanup
 	self:UnregisterEvent(event);
 	self[event] = nil;
 end
@@ -3294,79 +2505,51 @@ end
 frameForWorldFrameIsMouseMotionFocusOnPlayerLogin:RegisterEvent("PLAYER_LOGIN");
 
 function LibFroznFunctions:WorldFrameIsMouseMotionFocus()
-	-- make shure that the WorldFrame can receive mouse hover events
 	WorldFrameEnableMouseMotionFn();
 	
-	-- check if the mouse cursor is hovering over the WorldFrame
 	local mouseFocus = self:GetMouseFocus();
 	
 	if (mouseFocus == WorldFrame) then
 		return true;
 	end
 	
-	return WorldFrame:IsMouseMotionFocus(); -- checking "mouseFocus == WorldFrame" alone doesn't work in cases if there is a fullscreen frame above the world frame, e.g. from addon "OPie".
+	return WorldFrame:IsMouseMotionFocus(); 
 end
 
-----------------------------------------------------------------------------------------------------
---                                            Tooltips                                            --
-----------------------------------------------------------------------------------------------------
 
--- get line from GameTooltip (TextLeft)
---
--- @param  tip        GameTooltip
--- @param  lineIndex  line index
--- @return line from GameTooltip. nil if line doesn't exist.
 function LibFroznFunctions:GetLineFromGameTooltip(tip, lineIndex)
-	-- only for GameTooltip tips
 	if (tip:GetObjectType() ~= "GameTooltip") then
 		return nil;
 	end
 	
-	-- no tip name available
 	local tipName = tip:GetName();
 	
 	if (not tipName) then
 		return nil;
 	end
 	
-	-- get line from GameTooltip
 	return _G[tipName .. "TextLeft" .. lineIndex];
 end
 
--- get double line from GameTooltip (TextLeft, TextRight)
---
--- @param  tip        GameTooltip
--- @param  lineIndex  line index
--- @return double line from GameTooltip. nil, nil if line doesn't exist.
 function LibFroznFunctions:GetDoubleLineFromGameTooltip(tip, lineIndex)
-	-- only for GameTooltip tips
 	if (tip:GetObjectType() ~= "GameTooltip") then
 		return nil, nil;
 	end
 	
-	-- no tip name available
 	local tipName = tip:GetName();
 	
 	if (not tipName) then
 		return nil, nil;
 	end
 	
-	-- get double line from GameTooltip
 	return _G[tipName .. "TextLeft" .. lineIndex], _G[tipName .. "TextRight" .. lineIndex];
 end
 
--- get line text from GameTooltip (TextLeft) by line
---
--- @param  tipLine           line of GameTooltip
--- @param  nilIfSecretValue  optional. true if secret value should by returned as nil.
--- @return line text from GameTooltip
 function LibFroznFunctions:GetLineTextFromGameTooltipByLine(tipLine, nilIfSecretValue)
-	-- line from GameTooltip not available
 	if (not tipLine) then
 		return nil;
 	end
 	
-	-- get line text from GameTooltip by line
 	local tipLineText = tipLine:GetText();
 	
 	if (nilIfSecretValue) and (self:IsSecretValue(tipLineText)) then
@@ -3376,12 +2559,6 @@ function LibFroznFunctions:GetLineTextFromGameTooltipByLine(tipLine, nilIfSecret
 	return tipLineText;
 end
 
--- get double line text from GameTooltip (TextLeft, TextRight) by double line
---
--- @param  tipLineLeft       left line of GameTooltip
--- @param  tipLineRight      right line of GameTooltip
--- @param  nilIfSecretValue  optional. true if secret value should by returned as nil.
--- @return double line text from GameTooltip
 function LibFroznFunctions:GetDoubleLineTextFromGameTooltipByDoubleLine(tipLineLeft, tipLineRight, nilIfSecretValue)
 	local tipLineLeftText = (tipLineLeft or nil) and tipLineLeft:GetText();
 	local tipLineRightText = (tipLineRight or nil) and tipLineRight:GetText();
@@ -3398,33 +2575,18 @@ function LibFroznFunctions:GetDoubleLineTextFromGameTooltipByDoubleLine(tipLineL
 	return tipLineLeftText, tipLineRightText;
 end
 
--- get line text from GameTooltip (TextLeft)
---
--- @param  tip               GameTooltip
--- @param  lineIndex         line index
--- @param  nilIfSecretValue  optional. true if secret value should by returned as nil.
--- @return line text from GameTooltip
 function LibFroznFunctions:GetLineTextFromGameTooltip(tip, lineIndex, nilIfSecretValue)
 	local tipLine = self:GetLineFromGameTooltip(tip, lineIndex);
 	
 	return self:GetLineTextFromGameTooltipByLine(tipLine, nilIfSecretValue);
 end
 
--- get double line text from GameTooltip (TextLeft, TextRight)
---
--- @param  tip               GameTooltip
--- @param  lineIndex         line index
--- @param  nilIfSecretValue  optional. true if secret value should by returned as nil.
--- @return double line text from GameTooltip
 function LibFroznFunctions:GetDoubleLineTextFromGameTooltip(tip, lineIndex, nilIfSecretValue)
 	local tipLineLeft, tipLineRight = self:GetDoubleLineFromGameTooltip(tip, lineIndex);
 	
 	return self:GetDoubleLineTextFromGameTooltipByDoubleLine(tipLineLeft, tipLineRight, nilIfSecretValue);
 end
 
--- recalculate size of GameTooltip
---
--- @param tip  GameTooltip
 function LibFroznFunctions:RecalculateSizeOfGameTooltip(tip)
 	if (tip:IsForbidden()) or (type(tip.GetObjectType) ~= "function") or (tip:GetObjectType() ~= "GameTooltip") then
 		return;
@@ -3437,32 +2599,19 @@ function LibFroznFunctions:RecalculateSizeOfGameTooltip(tip)
 	end
 	
 	tip:SetPadding(paddingRight, paddingBottom, paddingLeft, paddingTop);
-	tip:GetWidth(); -- possible blizzard bug (tested under df 10.2.7): tooltip is sometimes invisible after SetPadding() is called in OnShow. Calling e.g. GetWidth() after SetPadding() fixes this. reproduced with addon "Total RP 3" where the player's unit tooltip isn't shown any more.
+	tip:GetWidth(); 
 end
 
--- get tooltip info
---
--- @param  functionName  tooltip info function to call
--- @param  ...           values for tooltip info function to call
--- @return tooltipData
---           .lines       lines of tooltip
---             .leftText    left text of line
---             .rightText   right text of line
---         returns nil if no tooltip data is available.
 function LibFroznFunctions:GetTooltipInfo(functionName, ...)
-	-- get tooltip info from C_TooltipInfo
 	
-	-- since df 10.0.2
 	if (C_TooltipInfo) and (type(C_TooltipInfo[functionName]) == "function") then
 		local tooltipData = C_TooltipInfo[functionName](...);
 		
 		return tooltipData;
 	end
 	
-	-- before df 10.0.2
 	
-	-- get tooltip info from scanning tooltip
-	local accessors = { -- see "TooltipDataHandler.lua"
+	local accessors = { 
 		GetUnit = "SetUnit",
 		GetUnitAura = "SetUnitAura",
 		GetInventoryItem = "SetInventoryItem"
@@ -3473,25 +2622,13 @@ function LibFroznFunctions:GetTooltipInfo(functionName, ...)
 	return tooltipData;
 end
 
--- get tooltip data from scanning tooltip
---
--- @param  scanTipName   name of scanning tooltip
--- @param  functionName  function to call on scanning tooltip
--- @param  ...           values for function to call on scanning tooltip
--- @return tooltipData
---           .lines       lines of tooltip
---             .leftText    left text of line
---             .rightText   right text of line
---         returns nil if no tooltip data is available.
 local getTooltipDataFromScanTipFrames = {};
 
 function LibFroznFunctions:GetTooltipDataFromScanTip(scanTipName, functionName, ...)
-	-- function not available from GameTooltip
 	if (type(GameTooltip[functionName]) ~= "function") then
 		return nil;
 	end
 	
-	-- create scanning tooltip if not already available
 	local completeScanTipName = LIB_NAME .. "-" .. LIB_MINOR .. "_" .. scanTipName;
 	local scanTip = getTooltipDataFromScanTipFrames[completeScanTipName];
 	
@@ -3502,7 +2639,6 @@ function LibFroznFunctions:GetTooltipDataFromScanTip(scanTipName, functionName, 
 		scanTip:SetOwner(WorldFrame, "ANCHOR_NONE");
 	end
 	
-	-- get tooltip data from scanning tooltip
 	scanTip:ClearLines();
 	scanTip[functionName](scanTip, ...);
 	
@@ -3528,22 +2664,12 @@ function LibFroznFunctions:GetTooltipDataFromScanTip(scanTipName, functionName, 
 	return tooltipData;
 end
 
--- get aura description
---
--- @param  unitID                 unit id, e.g. "player", "target" or "mouseover"
--- @param  index                  index of an aura to query
--- @param  filter                 a list of filters, separated by pipe chars or spaces, see LFF_AURA_FILTERS
--- @param  callbackForAuraData()  callback function when aura data is available. parameters: auraDescription
--- @return aura description
---         returns "LFF_AURA_DESCRIPTION.available" if aura description is available.
---         returns "LFF_AURA_DESCRIPTION.none" if no aura description has been found or spell id can't be determined from aura.
 LFF_AURA_DESCRIPTION = {
-	available = 1, -- aura description available
-	none = 2 -- no aura description found
+	available = 1, 
+	none = 2 
 };
 
 function LibFroznFunctions:GetAuraDescription(unitID, index, filter, callbackForAuraData)
-	-- check if spell data for aura is available and queried from server
 	local auraData = self:GetAuraDataByIndex(unitID, index, filter);
 	local spellID = (auraData and auraData.spellId);
 	
@@ -3557,12 +2683,10 @@ function LibFroznFunctions:GetAuraDescription(unitID, index, filter, callbackFor
 		return LFF_AURA_DESCRIPTION.none;
 	end
 	
-	-- spell data for aura is already available
 	if (spell:IsSpellDataCached()) then
 		return LFF_GetAuraDescriptionFromSpellData(unitID, index, filter);
 	end
 	
-	-- spell data for aura isn't available
 	if (type(callbackForAuraData) == "function") then
 		local unitGUID = UnitGUID(unitID);
 		
@@ -3577,7 +2701,6 @@ function LibFroznFunctions:GetAuraDescription(unitID, index, filter, callbackFor
 end
 
 function LFF_GetAuraDescriptionFromSpellData(unitID, index, filter, callbackForAuraData, unitGUID)
-	-- check if unit guid from unit id is still the same when waiting for spell data
 	if (type(callbackForAuraData) == "function") and (unitGUID) then
 		local _unitGUID = UnitGUID(unitID);
 		
@@ -3586,19 +2709,16 @@ function LFF_GetAuraDescriptionFromSpellData(unitID, index, filter, callbackForA
 		end
 	end
 	
-	-- get aura description from spell data
 	local tooltipData = LibFroznFunctions:GetTooltipInfo("GetUnitAura", unitID, index, filter);
 	
 	return LFF_GetAuraDescriptionFromTooltipData(tooltipData, callbackForAuraData);
 end
 
 function LFF_GetAuraDescriptionFromTooltipData(tooltipData, callbackForAuraData)
-	-- no tooltip data available
 	if (not tooltipData) then
 		return LFF_AURA_DESCRIPTION.none;
 	end
 	
-	-- tip line 1 is aura name. tip line 2 is aura description.
 	local tipLine = tooltipData.lines[2];
 	
 	if (tipLine) then
@@ -3614,25 +2734,12 @@ function LFF_GetAuraDescriptionFromTooltipData(tooltipData, callbackForAuraData)
 	return LFF_AURA_DESCRIPTION.none;
 end
 
--- get item enchant
---
--- @param  unitID                    unit id, e.g. "player", "target" or "mouseover"
--- @param  enchantID                 id of an enchant to query
--- @param  callbackForEnchantData()  callback function when enchant data is available. parameters: enchantDescription
--- @return enchant
---           .spellID      spell id
---           .spellName    spell name
---           .spellIconID  spell icon id
---           .description  enchant description
---         returns "LFF_ENCHANT.available" if enchant is available.
---         returns "LFF_ENCHANT.none" if no enchant has been found or spell id can't be determined from enchant.
 LFF_ENCHANT = {
-	available = 1, -- enchant available
-	none = 2 -- no enchant found
+	available = 1, 
+	none = 2 
 };
 
 function LibFroznFunctions:GetItemEnchant(enchantID, callbackForEnchantmentData)
-	-- check if spell data for enchant is available
 	local spellData = LibFroznFunctions:GetSpellDataFromEnchant(enchantID);
 	
 	if (not spellData) or (spellData.spellID == 0) then
@@ -3653,7 +2760,6 @@ function LibFroznFunctions:GetItemEnchant(enchantID, callbackForEnchantmentData)
 		spellDescription = Spell:CreateFromSpellID(spellData.spellIDDescription);
 	end
 	
-	-- check if spell data for enchant is available and queried from server
 	local spellCountWaitingForData = 0;
 	
 	if (type(callbackForEnchantData) == "function") then
@@ -3694,12 +2800,10 @@ function LibFroznFunctions:GetItemEnchant(enchantID, callbackForEnchantmentData)
 		return LFF_ENCHANT.available;
 	end
 	
-	-- spell data for enchant is already available
 	return LFF_GetEnchantFromSpellData(spell, spellDescription, callbackForEnchantData);
 end
 
 function LFF_GetEnchantFromSpellData(spell, spellDescription, callbackForEnchantData)
-	-- get enchant from spell data
 	local spellID = spell:GetSpellID();
 	
 	local enchant = {
@@ -3716,79 +2820,55 @@ function LFF_GetEnchantFromSpellData(spell, spellDescription, callbackForEnchant
 	return enchant;
 end
 
-----------------------------------------------------------------------------------------------------
---                                             Fonts                                              --
-----------------------------------------------------------------------------------------------------
 
--- check if font exists
---
--- @param  fontFile  path to a font file
--- @return true if font exists, false otherwise.
 local fontExistsFont;
 
 function LibFroznFunctions:FontExists(fontFile)
-	-- invalid font file
 	if (type(fontFile) ~= "string") then
 		return false;
 	end
 	
-	-- use blizzard function, since mn 12.0.7
 	if (C_UIFileAsset) and (C_UIFileAsset.GetFileID) then
 		return (C_UIFileAsset.GetFileID(fontFile) ~= nil);
 	end
 	
-	-- check if font file equals original test font file
 	local originalTestFontFile = "Fonts\\ARIALN.TTF";
 	
 	if (fontFile:lower() == originalTestFontFile:lower()) then
 		return true;
 	end
 	
-	-- create font and set with original test font file
 	if (not fontExistsFont) then
 		fontExistsFont = CreateFont(LIB_NAME .. "-" .. LIB_MINOR .. "_FontExists");
 	end
 	
 	fontExistsFont:SetFont(originalTestFontFile, 10, "");
 	
-	-- check if font changed aka exists
 	fontExistsFont:SetFont(fontFile, 10, "");
 	
 	return (fontExistsFont:GetFont() ~= originalTestFontFile);
 end
 
-----------------------------------------------------------------------------------------------------
---                                            Textures                                            --
-----------------------------------------------------------------------------------------------------
 
--- check if texture exists
---
--- @param  textureFile  path to a texture (usually in Interface\\) or a FileDataID
--- @return true if texture exists, false otherwise.
 local textureExistsFrame, textureExistsTexture;
 
 function LibFroznFunctions:TextureExists(textureFile)
-	-- invalid texture file
 	if (type(textureFile) ~= "string") and (type(textureFile) ~= "number") then
 		return false;
 	end
 	
-	-- use blizzard function, since mn 12.0.7
 	if (C_UIFileAsset) and (C_UIFileAsset.GetFileID) then
 		return (C_UIFileAsset.GetFileID(textureFile) ~= nil);
 	end
 	
-	-- create frame
 	if (not textureExistsFrame) then
 		textureExistsFrame = CreateFrame("Frame", LIB_NAME .. "-" .. LIB_MINOR .. "_TextureExists");
 	end
 	
-	-- create texture
 	if (not textureExistsTexture) then
 		textureExistsTexture = textureExistsFrame:CreateTexture();
 	end
 	
-	-- check if texture exists
 	textureExistsTexture:SetTexture("?");
 	textureExistsTexture:SetTexture(textureFile);
 	
@@ -3797,21 +2877,7 @@ function LibFroznFunctions:TextureExists(textureFile)
 	return (currentTextureFile) and (currentTextureFile ~= "?");
 end
 
--- create texture markup with aspect ratio
---
--- @param  textureFile    path to a texture (usually in Interface\\) or a FileDataID
--- @param  textureWidth   width of the source image in pixels
--- @param  textureHeight  height of the source image in pixels
--- @param  aspectRatio    aspect ratio
--- @param  leftTexel      coordinate that identifies the left edge in pixels
--- @param  rightTexel     coordinate that identifies the right edge in pixels
--- @param  topTexel       coordinate that identifies the top edge in pixels
--- @param  bottomTexel    coordinate that identifies the bottom edge in pixels
--- @param  xOffset        x offset for the rendered image in pixels
--- @param  yOffset        y offset for the rendered image in pixels (< 0 = move top, >0 = move bottom)
--- @return texture markup with vertex color
 function LibFroznFunctions:CreateTextureMarkupWithAspectRatio(textureFile, textureWidth, textureHeight, aspectRatio, leftTexel, rightTexel, topTexel, bottomTexel, xOffset, yOffset)
-	-- see CreateTextureMarkup() in "TextureUtil.lua"
 	return ("|T%s:%d:%f:%d:%d:%d:%d:%d:%d:%d:%d|t"):format(
 		  textureFile
 		, 0
@@ -3827,23 +2893,6 @@ function LibFroznFunctions:CreateTextureMarkupWithAspectRatio(textureFile, textu
 	);
 end
 
--- create texture markup with vertex color
---
--- @param  textureFile    path to a texture (usually in Interface\\) or a FileDataID
--- @param  textureWidth   width of the source image in pixels
--- @param  textureHeight  height of the source image in pixels
--- @param  width          width in pixels
--- @param  height         height in pixels
--- @param  leftTexel      coordinate that identifies the left edge in pixels
--- @param  rightTexel     coordinate that identifies the right edge in pixels
--- @param  topTexel       coordinate that identifies the top edge in pixels
--- @param  bottomTexel    coordinate that identifies the bottom edge in pixels
--- @param  xOffset        x offset for the rendered image in pixels
--- @param  yOffset        y offset for the rendered image in pixels (< 0 = move top, >0 = move bottom)
--- @param  rVertexColor   optional. R color value in the range 0-1 that is used to tint the texture
--- @param  gVertexColor   optional. G color value in the range 0-1 that is used to tint the texture
--- @param  bVertexColor   optional. B color value in the range 0-1 that is used to tint the texture
--- @return texture markup with vertex color
 function LibFroznFunctions:CreateTextureMarkupWithVertexColor(textureFile, textureWidth, textureHeight, width, height, leftTexel, rightTexel, topTexel, bottomTexel, xOffset, yOffset, rVertexColor, gVertexColor, bVertexColor)
 	local textureMarkup = CreateTextureMarkup(textureFile, textureWidth, textureHeight, width, height, leftTexel, rightTexel, topTexel, bottomTexel, xOffset, yOffset);
 	
@@ -3854,28 +2903,18 @@ function LibFroznFunctions:CreateTextureMarkupWithVertexColor(textureFile, textu
 	return textureMarkup;
 end
 
-----------------------------------------------------------------------------------------------------
---                                             Units                                              --
-----------------------------------------------------------------------------------------------------
 
--- get unit id from unit guid
---
--- @param  unitGUID  unit guid
--- @return unit id, unit name. nil, unit name otherwise.
 function LibFroznFunctions:GetUnitIDFromGUID(unitGUID)
-	-- no unit guid
 	if (not unitGUID) then
 		return nil, nil;
 	end
 	
     local unitName = select(6, GetPlayerInfoByGUID(unitGUID));
 	
-	-- no unit name
 	if (not unitName) then
 		return nil, nil;
 	end
 	
-	-- use blizzard function, since df 10.0.2
 	if (UnitTokenFromGUID) then
 		local unitID = UnitTokenFromGUID(unitGUID);
 		
@@ -3886,12 +2925,10 @@ function LibFroznFunctions:GetUnitIDFromGUID(unitGUID)
 		return nil, unitName;
 	end
 	
-	-- check unit name if unit is in the current zone
     if (UnitExists(unitName)) then
         return unitName, unitName;
 	end
 	
-	-- check fixed unit ids
 	local checkUnitIDs = {
 		"player", "mouseover", "target", "focus", "npc", "softenemy", "softfriend", "softinteract", "pet", "vehicle"
 	};
@@ -3902,7 +2939,6 @@ function LibFroznFunctions:GetUnitIDFromGUID(unitGUID)
 		end
 	end
 	
-	-- check party/raid unit ids
 	local numMembers = GetNumGroupMembers();
 	local isInRaid = IsInRaid();
 	local checkUnitID;
@@ -3917,7 +2953,6 @@ function LibFroznFunctions:GetUnitIDFromGUID(unitGUID)
 		end
 	end
 	
-	-- check nameplate unit ids
 	local nameplates = C_NamePlate.GetNamePlates();
 	local numNameplates = #nameplates;
 	
@@ -3931,75 +2966,55 @@ function LibFroznFunctions:GetUnitIDFromGUID(unitGUID)
 		end
 	end
 	
-    -- no unit id found
     return nil, unitName;
 end
 
--- get unit reaction index from unit id
---
--- @param  unitID  unit id, e.g. "player", "target" or "mouseover"
--- @return reaction index, see LFF_UNIT_REACTION_INDEX
---         returns nil if no unit id is supplied.
 LFF_UNIT_REACTION_INDEX = {
-	tapped = 1,            -- Tapped by other Player
-	hostile = 2,           -- Hostile             (unit can attack the player and vice versa)
-	caution = 3,           -- Caution             (unit can attack the player but the player not the unit)
-	neutral = 4,           -- Neutral             (unit can't attack the player but the player can)
-	friendlyPlayer = 5,    -- Friendly Player     (unit can't attack the player and vice versa and isn't flagged for PvP)
-	friendlyPvPPlayer = 6, -- Friendly PvP Player (unit can't attack the player and vice versa and is flagged for PvP)
-	friendlyNPC = 7,       -- Friendly NPC        (unit can't attack the player and vice versa and isn't a player or player controlled aka a NPC)
-	honoredNPC = 8,        -- Honored NPC         (unit can't attack the player and vice versa and isn't a player or player controlled aka a NPC)
-	reveredNPC = 9,        -- Revered NPC         (unit can't attack the player and vice versa and isn't a player or player controlled aka a NPC)
-	exaltedNPC = 10,       -- Exalted NPC         (unit can't attack the player and vice versa and isn't a player or player controlled aka a NPC)
-	dead = 11              -- Dead
+	tapped = 1,            
+	hostile = 2,           
+	caution = 3,           
+	neutral = 4,           
+	friendlyPlayer = 5,    
+	friendlyPvPPlayer = 6, 
+	friendlyNPC = 7,       
+	honoredNPC = 8,        
+	reveredNPC = 9,        
+	exaltedNPC = 10,       
+	dead = 11              
 };
 
 function LibFroznFunctions:GetUnitReactionIndex(unitID)
-	-- no unit id
 	if (not unitID) then
 		return;
 	end
 	
-	-- dead unit
 	if (UnitIsDead(unitID)) then
-		return LFF_UNIT_REACTION_INDEX.dead; -- 11 = Dead
+		return LFF_UNIT_REACTION_INDEX.dead; 
 	end
 	
-	-- player or player controlled unit
-	if (UnitIsPlayer(unitID)) or (UnitPlayerControlled(unitID)) then -- can't rely on UnitPlayerControlled() alone, since it always returns nil on units out of range.
+	if (UnitIsPlayer(unitID)) or (UnitPlayerControlled(unitID)) then 
 		if (UnitCanAttack(unitID, "player")) then
-			return (UnitCanAttack("player", unitID) and LFF_UNIT_REACTION_INDEX.hostile or LFF_UNIT_REACTION_INDEX.caution); -- 2 = Hostile, 3 = Caution
+			return (UnitCanAttack("player", unitID) and LFF_UNIT_REACTION_INDEX.hostile or LFF_UNIT_REACTION_INDEX.caution); 
 		end
 		
 		if (UnitCanAttack("player", unitID)) then
-			return LFF_UNIT_REACTION_INDEX.neutral; -- 4 = Neutral
+			return LFF_UNIT_REACTION_INDEX.neutral; 
 		end
 		
 		local unitIsPVP = UnitIsPVP(unitID);
 		
 		if (not self:IsSecretValue(unitIsPVP)) and (unitIsPVP) and (not UnitIsPVPSanctuary(unitID)) and (not UnitIsPVPSanctuary("player")) then
-			return LFF_UNIT_REACTION_INDEX.friendlyPvPPlayer; -- 6 = Friendly PvP Player
+			return LFF_UNIT_REACTION_INDEX.friendlyPvPPlayer; 
 		end
 		
-		return LFF_UNIT_REACTION_INDEX.friendlyPlayer; -- 5 = Friendly Player
+		return LFF_UNIT_REACTION_INDEX.friendlyPlayer; 
 	end
 	
-	-- tapped unit
 	if (UnitIsTapDenied(unitID)) then
-		return LFF_UNIT_REACTION_INDEX.tapped; -- 1 = Tapped by other Player
+		return LFF_UNIT_REACTION_INDEX.tapped; 
 	end
 	
-	-- NPC / other
-	--
-	-- 1. Hated      ->  2 = Hostile
-	-- 2. Hostile    ->  2 = Hostile
-	-- 3. Unfriendly ->  3 = Caution
-	-- 4. Neutral    ->  4 = Neutral
-	-- 5. Friendly   ->  7 = Friendly NPC
-	-- 6. Honored    ->  8 = Honored NPC
-	-- 7. Revered    ->  9 = Revered NPC
-	-- 8. Exalted    -> 10 = Exalted NPC
-	local reaction = (UnitReaction(unitID, "player") or 3); -- default: 3 = Caution
+	local reaction = (UnitReaction(unitID, "player") or 3); 
 	
 	if (reaction <= 2) then
 		return LFF_UNIT_REACTION_INDEX.hostile;
@@ -4023,36 +3038,23 @@ function LibFroznFunctions:GetUnitReactionIndex(unitID)
 	return LFF_UNIT_REACTION_INDEX.exaltedNPC;
 end
 
--- get npc id from unit guid
---
--- @param  unitGUID  unit guid
--- @return npc id of npc, nil otherwise.
 function LibFroznFunctions:GetNpcIDFromGUID(unitGUID)
-	-- no unit guid
 	if (not unitGUID) then
 		return;
 	end
 	
-	-- get npc id from unit guid
 	local npcID = tonumber(unitGUID:match("-(%d+)-%x+$"));
 	
 	return npcID;
 end
 
--- get unit record from cache
---
--- @param  unitID                            unit id, e.g. "player", "target" or "mouseover"
--- @param  unitGUID                          optional. unit guid if unit id is missing.
--- @param  tryToDetermineUnitIDFromUnitGUID  optional. true if it should be tried to determine the unit id from the unit guid.
--- @return unitRecord, see LibFroznFunctions:CreateUnitRecord()
 LFF_UNIT_RECORD = {
-	SecretValue = 1 -- unit record is a secret value
+	SecretValue = 1 
 };
 
 local cacheUnitRecords = {};
 
 function LibFroznFunctions:GetUnitRecordFromCache(_unitID, _unitGUID, tryToDetermineUnitIDFromUnitGUID)
-	-- no valid unit any more (e.g. during fading out) or unit guid is a secret value
 	local unitGUID = (not self:IsSecretValue(_unitID)) and (_unitID) and (UnitGUID(_unitID)) or (_unitGUID);
 	
 	if (self:IsSecretValue(unitGUID)) then
@@ -4063,17 +3065,14 @@ function LibFroznFunctions:GetUnitRecordFromCache(_unitID, _unitGUID, tryToDeter
 		return;
 	end
 	
-	-- get unit record from cache
 	local unitRecordFromCache = cacheUnitRecords[unitGUID];
 	
-	-- no unit id
 	local unitID = (_unitID) or ((tryToDetermineUnitIDFromUnitGUID) and (LibFroznFunctions:GetUnitIDFromGUID(unitGUID)));
 	
 	if (not unitID) then
 		return unitRecordFromCache;
 	end
 	
-	-- create/update unit record from cache
 	if (unitRecordFromCache) then
 		LibFroznFunctions:UpdateUnitRecord(unitRecordFromCache, unitID);
 	else
@@ -4087,76 +3086,26 @@ function LibFroznFunctions:GetUnitRecordFromCache(_unitID, _unitGUID, tryToDeter
 	return unitRecordFromCache;
 end
 
--- create unit record
---
--- @param  unitID  unit id, e.g. "player", "target" or "mouseover"
--- @return unitRecord
---           .guid                                guid of unit
---           .id                                  id of unit
---           .timestamp                           timestamp of last update of record
---           .isPlayer                            true if it's a player unit, false otherwise.
---           .isSelf                              true if it's the player unit, false otherwise.
---           .isOtherPlayer                       true if it's a player unit but not the player unit, false otherwise.
---           .isPet                               true if it's not a player unit but player controlled aka a pet, false otherwise.
---           .isBattlePet                         true if it's a battle pet unit, false otherwise.
---           .isWildBattlePet                     true if it's a wild/tameable battle pet, false otherwise.
---           .isBattlePetCompanion                true if it's a battle pet summoned by a player, false otherwise.
---           .isNPC                               true if it's not a player unit, pet or battle pet. false otherwise.
---           .level                               level of unit
---           .name                                name of unit, e.g. "Rugnaer"
---           .nameWithForeignRealmSuffix          name of unit with additional foreign realm suffix if needed, e.g. "Rugnaer (*)"
---           .nameWithNormalizedForeignRealmName  name with additional normalized foreign realm name (without spaces or hyphens ("-")) of unit, e.g. "Rugnaer-DunMorogh"
---           .nameWithTitle                       name with title of unit, e.g. "Sternenrufer Rugnaer". if the unit is currently not visible to the client, the title is missing and it only contains the unit name (.name).
---           .normalizedForeignRealmName          normalized foreign realm name (without spaces or hyphens ("-")) of unit, e.g. "DunMorogh". nil if the unit is from the same realm.
---           .normalizedRealmName                 normalized realm name (without spaces or hyphens ("-")) of unit, e.g. "DunMorogh"
---           .fullPlayerName                      full player name of unit (name & normalized realm name), e.g. "Rugnaer-DunMorogh"
---           .rpName                              role play name of unit (Mary Sue Protocol)
---           .sex                                 sex of unit, e.g. 1 (neutrum / unknown), 2 (male) or 3 (female), see "Enum.UnitSex"
---           .className                           localized class name of unit, e.g. "Warrior" or "Guerrier"
---           .classFile                           locale-independent class file of unit, e.g. "WARRIOR"
---           .classID                             class id of unit
---           .classification                      classification of unit, values "worldboss", "rareelite", "elite", "rare", "normal", "trivial" or "minus"
---           .reactionIndex                       reaction index of unit, see LFF_UNIT_REACTION_INDEX
---           .health                              health of unit
---           .healthMax                           max health of unit
---           .healthIsSecretValue                 true if health of unit is a secret value, false otherwise.
---           .healthPercentIfHealthIsSecretValue  health percent of unit if health is a secret value, 0 otherwise.
---           .healthMissingIfHealthIsSecretValue  health missing of unit if health is a secret value, 0 otherwise.
---           .powerType                           power type of unit, e.g. 0 (Mana) or (1) Rage, see "Enum.PowerType"
---           .power                               power of unit
---           .powerMax                            max power of unit
---           .powerIsSecretValue                  true if power of unit is a secret value, false otherwise.
---           .powerPercentIfHealthIsSecretValue   power percent of unit if power is a secret value, 0 otherwise.
---           .powerMissingIfHealthIsSecretValue   power missing of unit if power is a secret value, 0 otherwise.
---           .npcID                               npc id of npc
---           .map                                 map of player unit
---           .zone                                zone of the player unit
---           .subzone                             subzone of the player unit
---           .isTipTacDeveloper                   true if it's a unit of a TipTac developer, false for other units.
---         returns nil if no unit id is supplied
 local LFF_CURRENT_REGION_ID = GetCurrentRegion();
 local LFF_TIPTAC_DEVELOPER = {
-	[3] = { -- region id Europe
-		["Player-1099-00D6E047"] = true, -- Camassea - Rexxar
-		["Player-1099-006E9FB3"] = true, -- Valadenya - Rexxar
-		["Player-1099-025F2F49"] = true  -- Gorath - Rexxar
+	[3] = { 
+		["Player-1099-00D6E047"] = true, 
+		["Player-1099-006E9FB3"] = true, 
+		["Player-1099-025F2F49"] = true  
 	}
 };
 
 function LibFroznFunctions:CreateUnitRecord(unitID)
-	-- no unit id
 	if (not unitID) then
 		return;
 	end
 	
-	-- no unit guid
 	local unitGUID = UnitGUID(unitID);
 	
 	if (not unitGUID) then
 		return;
 	end
 	
-	-- create unit record
 	local unitRecord = {};
 	
 	unitRecord.guid = unitGUID;
@@ -4192,13 +3141,7 @@ function LibFroznFunctions:CreateUnitRecord(unitID)
 	return unitRecord;
 end
 
--- update unit record
---
--- @param  unitRecord  see LibFroznFunctions:CreateUnitRecord()
--- @param  newUnitID   optional. new unit id, e.g. "player", "target" or "mouseover".
--- @return unitRecord, see LibFroznFunctions:CreateUnitRecord()
 function LibFroznFunctions:UpdateUnitRecord(unitRecord, newUnitID)
-	-- no valid unit any more (e.g. during fading out), not the same unit or unit guid is a secret value
 	local unitID = (newUnitID) or (unitRecord.id);
 	local unitGUID = UnitGUID(unitID);
 	
@@ -4206,8 +3149,7 @@ function LibFroznFunctions:UpdateUnitRecord(unitRecord, newUnitID)
 		return;
 	end
 	
-	-- update unit record
-	local unitPVPName = UnitPVPName(unitID); -- returns nil or "" if the unit is currently not visible to the client
+	local unitPVPName = UnitPVPName(unitID); 
 	local mapID = C_Map.GetBestMapForUnit(unitID);
 	
 	unitRecord.id = unitID;
@@ -4224,7 +3166,6 @@ function LibFroznFunctions:UpdateUnitRecord(unitRecord, newUnitID)
 	unitRecord.powerPercentIfPowerIsSecretValue = (unitRecord.powerIsSecretValue) and (UnitPowerPercent) and UnitPowerPercent(unitID, nil, nil, CurveConstants.ScaleTo100) or 0;
 	unitRecord.powerMissingIfPowerIsSecretValue = (unitRecord.powerIsSecretValue) and (UnitPowerMissing) and UnitPowerMissing(unitID) or 0;
 	
-	-- consider unit health from addon RealMobHealth
 	local health, healthMax;
 	
 	if (RealMobHealth) then
@@ -4247,7 +3188,6 @@ function LibFroznFunctions:UpdateUnitRecord(unitRecord, newUnitID)
 	unitRecord.healthPercentIfHealthIsSecretValue = (unitRecord.healthIsSecretValue) and (UnitHealthPercent) and UnitHealthPercent(unitID, nil, CurveConstants.ScaleTo100) or 0;
 	unitRecord.healthMissingIfHealthIsSecretValue = (unitRecord.healthIsSecretValue) and (UnitHealthMissing) and UnitHealthMissing(unitID) or 0;
 	
-	-- add location (map, zone and subzone) to unit record
 	unitRecord.map = nil;
 	unitRecord.zone = nil;
 	unitRecord.subzone = nil;
@@ -4267,12 +3207,11 @@ function LibFroznFunctions:UpdateUnitRecord(unitRecord, newUnitID)
 		end
 	end
 	
-	-- add role play name to unit record
 	if (unitRecord.isPlayer) then
 		local _msp = (msp or msptrp);
 		
 		if (_msp) then
-			local field = "NA"; -- Name
+			local field = "NA"; 
 			
 			_msp:Request(unitRecord.fullPlayerName, field);
 			
@@ -4283,32 +3222,20 @@ function LibFroznFunctions:UpdateUnitRecord(unitRecord, newUnitID)
 	end
 end
 
--- returns the buffs/debuffs for the unit by index
---
--- @param  unitID  unit id, e.g. "player", "target" or "mouseover"
--- @param  index   index of an aura to query
--- @param  filter  a list of filters, separated by pipe chars or spaces, see LFF_AURA_FILTERS
--- @return aura infos as a table of type AuraData
 function LibFroznFunctions:GetAuraDataByIndex(unitID, index, filter)
-	-- see "Deprecated_10_2_5.lua"
 	
-	-- since df 10.2.5
 	if (C_UnitAuras) and (C_UnitAuras.GetAuraDataByIndex) then
-		-- check if unit id is restricted for addons
 		local success = pcall(C_UnitAuras.GetAuraDataByIndex, unitID, index, filter);
 		
 		if (not success) then
 			return nil;
 		end
 		
-		-- returns the buffs/debuffs for the unit by index
 		return C_UnitAuras.GetAuraDataByIndex(unitID, index, filter);
 	end
 	
-	-- before 10.2.5
 	local unitAura = { UnitAura(unitID, index, filter) };
 	
-	-- no aura available
 	local name = unitAura[1];
 	
 	if (not name) then
@@ -4333,7 +3260,6 @@ function LibFroznFunctions:GetAuraDataByIndex(unitID, index, filter)
 		timeMod = unitAura[15],
 		points = { select(16, unitAura) },
 		
-		-- not available
 		auraInstanceID = nil,
 		isHarmful = nil,
 		isHelpful = nil,
@@ -4344,60 +3270,35 @@ function LibFroznFunctions:GetAuraDataByIndex(unitID, index, filter)
 	};
 end
 
--- returns the buffs/debuffs for the unit by auraInstanceID
---
--- @param  unitID          unit id, e.g. "player", "target" or "mouseover"
--- @param  auraInstanceID  aurainstanceID of an aura to query
--- @return aura infos as a table of type AuraData
 function LibFroznFunctions:GetAuraDataByAuraInstanceID(unitID, auraInstanceID)
-	-- check if unit id is restricted for addons
 	local success = pcall(C_UnitAuras.GetAuraDataByAuraInstanceID, unitID, auraInstanceID);
 	
 	if (not success) then
 		return nil;
 	end
 	
-	-- returns the buffs/debuffs for the unit by auraInstanceID
 	return C_UnitAuras.GetAuraDataByAuraInstanceID(unitID, auraInstanceID);
 end
 
--- returns the formatted number of applications of an aura for the unit by auraInstanceID
---
--- @param  unitID          unit id, e.g. "player", "target" or "mouseover"
--- @param  auraInstanceID  aurainstanceID of an aura to query
--- @return formatted number of applications of an aura
 function LibFroznFunctions:GetAuraApplicationDisplayCount(unitID, auraInstanceID)
-	-- check if unit id is restricted for addons
 	local success = pcall(C_UnitAuras.GetAuraApplicationDisplayCount, unitID, auraInstanceID);
 	
 	if (not success) then
 		return nil;
 	end
 	
-	-- returns the formatted number of applications of an aura for the unit by auraInstanceID
 	return C_UnitAuras.GetAuraApplicationDisplayCount(unitID, auraInstanceID);
 end
 
--- iterate through unit's auras
---
--- @param unitID        unit id, e.g. "player", "target" or "mouseover"
--- @param filter        a list of filters, separated by pipe chars or spaces, see LFF_AURA_FILTERS
--- @param maxCount      optional. max count of auras to iterate through.
--- @param func          callback function for each aura. iteration of unit's auras cancelable with returning true.
--- @param usePackedAura optional. if true, aura infos will be passed to callback function "func" as a table of type AuraData. otherwise aura infos from UnitAuraBySlot() / UnitAura() will be passed as multiple return values.
 function LibFroznFunctions:ForEachAura(unitID, filter, maxCount, func, usePackedAura)
-	-- see SecureAuraHeader_Update() in "SecureGroupHeaders.lua"
 	
-	-- since df 10.0.0
 	if (AuraUtil) and (AuraUtil.ForEachAura) then
-		-- check if unit id is restricted for addons
 		local success = pcall(C_UnitAuras.GetAuraSlots, unitID, filter, maxCount);
 		
 		if (not success) then
 			return;
 		end
 		
-		-- iterate through unit's auras
 		local function callbackFunc(nameOrAuraData, ...)
 			if (usePackedAura) then
 				if (not nameOrAuraData) or (not nameOrAuraData.name) then
@@ -4416,7 +3317,6 @@ function LibFroznFunctions:ForEachAura(unitID, filter, maxCount, func, usePacked
 		return;
 	end
 	
-	-- before df 10.0.0
 	if (maxCount) and (maxCount <= 0) then
 		return;
 	end
@@ -4428,12 +3328,10 @@ function LibFroznFunctions:ForEachAura(unitID, filter, maxCount, func, usePacked
 		
 		local unitAuraData = self:GetAuraDataByIndex(unitID, index, filter);
 		
-		-- no more auras available
 		if (not unitAuraData) or (not unitAuraData.name) then
 			break;
 		end
 		
-		-- call func
 		local done = false;
 		
 		if (usePackedAura) then
@@ -4463,34 +3361,12 @@ function LibFroznFunctions:ForEachAura(unitID, filter, maxCount, func, usePacked
 			break;
 		end
 		
-		-- max count of auras reached
 		if (maxCount) and (index == maxCount) then
 			return;
 		end
 	end
 end
 
--- get information about the spell currently being cast/channeled/charged from unit id
---
--- @param unitID  unit id, e.g. "player", "target" or "mouseover"
--- @return information about the spell currently being cast/channeled/charged
---           .isCasting                       true if spell is cast, false otherwise.
---           .isChanneling                    true if spell is channeled, false otherwise.
---           .isCharging                      true if spell is charging, false otherwise.
---           .name                            name of the spell
---           .displayName                     name to be displayed
---           .textureFile                     texture file of spell icon
---           .startTime                       time when castin/channeling began
---           .endTime                         time when casting/channeling will end
---           .durationIfSpellIDIsSecretValue  duration if id of spell is a secret value
---           .isTradeSkill                    true if cast is a trade skill
---           .castID                          guid of spell cast
---           .notInterruptible                true if cast cannot be interrupted with abilities
---           .spellID                         id of spell
---           .spellIDIsSecretValue            true if id of spell is a secret value, false otherwise.
---           .isEmpowered                     true if spell is empowered spell
---           .numEmpowerStages                number of stages of empowered spell
---           .castBarID                       id of cast bar
 function LibFroznFunctions:GetUnitCastingSpell(unitID)
 	local name, displayName, textureFile, startTimeMs, endTimeMs, isTradeSkill, castID, notInterruptible, spellID, castBarID = UnitCastingInfo(unitID);
 	local isEmpowered, numEmpowerStages;
@@ -4511,7 +3387,7 @@ function LibFroznFunctions:GetUnitCastingSpell(unitID)
 		name, displayName, textureFile, startTimeMs, endTimeMs, isTradeSkill, notInterruptible, spellID, isEmpowered, numEmpowerStages, castBarID = UnitChannelInfo(unitID);
 		
 		if (name) then
-			if (numEmpowerStages) and (numEmpowerStages > 0) then -- see CastingBarMixin:OnEvent() handling event UNIT_SPELLCAST_EMPOWER_START in "CastingBarFrame.lua"
+			if (numEmpowerStages) and (numEmpowerStages > 0) then 
 				isCharging = true;
 				
 				spellIDIsSecretValue = (self:IsSecretValue(spellID));
@@ -4537,18 +3413,18 @@ function LibFroznFunctions:GetUnitCastingSpell(unitID)
 		isCasting = isCasting,
 		isChanneling = isChanneling,
 		isCharging = isCharging,
-		name = name,                                                     -- secret value for non-the-player units which are in combat
-		displayName = displayName,                                       -- secret value for non-the-player units which are in combat
-		textureFile = textureFile,                                       -- secret value for non-the-player units which are in combat
-		startTime = (startTimeMs) and (not spellIDIsSecretValue) and     -- secret value for non-the-player units which are in combat
+		name = name,                                                     
+		displayName = displayName,                                       
+		textureFile = textureFile,                                       
+		startTime = (startTimeMs) and (not spellIDIsSecretValue) and     
 			(startTimeMs / 1000) or nil,
-		endTime = (endTimeMs) and (not spellIDIsSecretValue) and         -- secret value for non-the-player units which are in combat
+		endTime = (endTimeMs) and (not spellIDIsSecretValue) and         
 			(endTimeMs / 1000) or nil,
-		durationIfSpellIDIsSecretValue = durationIfSpellIDIsSecretValue, -- secret value for non-the-player units which are in combat
+		durationIfSpellIDIsSecretValue = durationIfSpellIDIsSecretValue, 
 		isTradeSkill = isTradeSkill,
 		castID = castID,
-		notInterruptible = notInterruptible,                             -- secret value for non-the-player units which are in combat
-		spellID = spellID,                                               -- secret value for non-the-player units which are in combat
+		notInterruptible = notInterruptible,                             
+		spellID = spellID,                                               
 		spellIDIsSecretValue = spellIDIsSecretValue,
 		isEmpowered = isEmpowered,
 		numEmpowerStages = numEmpowerStages,
@@ -4556,20 +3432,13 @@ function LibFroznFunctions:GetUnitCastingSpell(unitID)
 	};
 end
 
--- get the faction a unit belongs to
---
--- @param  unitID  unit id, e.g. "player", "target" or "mouseover"
--- @return englishFaction    unit's faction name in english, e.g. "Alliance", "Horde", "Neutral". nil otherwise.
--- @return localizedFaction  unit's faction name in the client's locale, nil otherwise.
 function LibFroznFunctions:GetUnitFactionGroup(unitID)
 	local englishFaction, localizedFaction = UnitFactionGroup(unitID);
 	
 	if (englishFaction) then
-		-- consider that localized faction for pandaren player on the Wandering Isle is ""
 		if (englishFaction == "Neutral") then
 			localizedFaction = FACTION_NEUTRAL;
 		
-		-- consider mercenary mode (allows players to enter unrated battlegrounds and Ashran as a member of the opposite faction)
 		elseif (self:UnitIsMercenary(unitID)) then
 			if (englishFaction == "Horde") then
 				englishFaction = "Alliance";
@@ -4584,28 +3453,19 @@ function LibFroznFunctions:GetUnitFactionGroup(unitID)
 	return englishFaction, localizedFaction;
 end
 
--- get player guild club member info
---
--- @param  unitGUID  unit guid
--- @return playerGuildClubMemberInfo, nil otherwise.
 local frameForGroupRosterUpdate, playerGuildClubIDCache;
 local playerGuildClubMemberInfosCache = {};
 
 function LibFroznFunctions:GetPlayerGuildClubMemberInfo(unitGUID)
-	-- register events for guild roster update
 	if (not frameForGroupRosterUpdate) then
-		-- cache the player guild club member infos
 		local function cachePlayerGuildClubMemberInfosFn()
-			-- clear player guild club member infos in cache
 			playerGuildClubIDCache = nil;
 			wipe(playerGuildClubMemberInfosCache);
 			
-			-- player isn't in a guild
 			if (not IsInGuild()) then
 				return;
 			end
 			
-			-- cache the player guild club member infos
 			if (not playerGuildClubIDCache) then
 				playerGuildClubIDCache = C_Club.GetGuildClubId();
 			end
@@ -4627,7 +3487,6 @@ function LibFroznFunctions:GetPlayerGuildClubMemberInfo(unitGUID)
 		
 		cachePlayerGuildClubMemberInfosFn();
 		
-		-- create frame for guild roster update
 		frameForGroupRosterUpdate = CreateFrame("Frame", LIB_NAME .. "-" .. LIB_MINOR .. "_GetPlayerGuildClubMemberInfo");
 		frameForGroupRosterUpdate:Hide();
 		
@@ -4636,19 +3495,16 @@ function LibFroznFunctions:GetPlayerGuildClubMemberInfo(unitGUID)
 		end);
 
 		function frameForGroupRosterUpdate:PLAYER_LOGIN()
-			-- request updated guild roster information from the server if player is in a guild
 			if (IsInGuild()) then
 				C_GuildInfo.GuildRoster();
 			end
 		end
 		
 		function frameForGroupRosterUpdate:PLAYER_GUILD_UPDATE()
-			-- cache the player guild club member infos
 			cachePlayerGuildClubMemberInfosFn();
 		end
 		
 		function frameForGroupRosterUpdate:GUILD_ROSTER_UPDATE()
-			-- cache the player guild club member infos
 			cachePlayerGuildClubMemberInfosFn();
 		end
 		
@@ -4657,25 +3513,18 @@ function LibFroznFunctions:GetPlayerGuildClubMemberInfo(unitGUID)
 		frameForGroupRosterUpdate:RegisterEvent("GUILD_ROSTER_UPDATE");
 	end
 	
-	-- no unit guid
 	if (not unitGUID) then
 		return nil;
 	end
 	
-	-- get player guild club member info
 	return playerGuildClubMemberInfosCache[unitGUID];
 end
 
-----------------------------------------------------------------------------------------------------
---                                           Inspecting                                           --
-----------------------------------------------------------------------------------------------------
 
--- config
-local LFF_INSPECT_TIMEOUT = 2; -- safety cap on how often the api will allow us to call NotifyInspect without issues
-local LFF_INSPECT_FAIL_TIMEOUT = 1; -- time to wait for event INSPECT_READY with inspect data
-local LFF_CACHE_TIMEOUT = 5; -- seconds to keep stale information before issuing a new inspect
+local LFF_INSPECT_TIMEOUT = 2; 
+local LFF_INSPECT_FAIL_TIMEOUT = 1; 
+local LFF_CACHE_TIMEOUT = 5; 
 
--- create frame for delayed inspection
 local frameForDelayedInspection = CreateFrame("Frame", LIB_NAME .. "-" .. LIB_MINOR .. "_DelayedInspection");
 frameForDelayedInspection:Hide();
 
@@ -4683,59 +3532,36 @@ frameForDelayedInspection:SetScript("OnEvent", function(self, event, ...)
 	self[event](self, event, ...);
 end);
 
--- inspect unit
---
--- @param  unitID                                    unit id, e.g. "player", "target" or "mouseover"
--- @param  callbackForInspectData()                  callback function if inspect data is available. parameters: unitCacheRecord
--- @param  removeCallbackFromQueuedInspectCallbacks  optional. true if callback function should be removed from all queued inspect callbacks.
--- @param  bypassUnitCacheTimeout                    true to bypass unit cache timeout
--- @return unitCacheRecord
---           see LibFroznFunctuions:CreateUnitRecord()
---           additionally:
---           .needsInspect          true if a delayed inspect is needed, false if inspecting the player or the unit cache hasn't been timed out yet.
---           .canInspect            true if inspecting is possible, false otherwise. nil initially.
---           .inspectStatus         inspect status, see LFF_INSPECT_STATUS. nil otherwise.
---           .inspectTimestamp      inspect timestamp, 0 otherwise.
---           .timestampLastInspect  timestamp of last inspect, 0 otherwise.
---           .callbacks[]           push array with callbacks for inspect data if available
---           .talents               see LibFroznFunctions:GetTalents()
---           .averageItemLevel      see LibFroznFunctions:GetAverageItemLevel()
---         returns nil if no unit id is supplied or unit isn't a player.
 local unitCache = {};
 local eventsForInspectingRegistered = false;
 
 LFF_INSPECT_STATUS = {
-	queuedForNextInspect = 1, -- queued for next inspection
-	waitingForInspectData = 2 -- waiting for inspect data
+	queuedForNextInspect = 1, 
+	waitingForInspectData = 2 
 };
 
 function LibFroznFunctions:InspectUnit(unitID, callbackForInspectData, removeCallbackFromQueuedInspectCallbacks, bypassUnitCacheTimeout)
-	-- register events for inspecting
 	if (not eventsForInspectingRegistered) then
 		frameForDelayedInspection:RegisterEvent("INSPECT_READY");
 		eventsForInspectingRegistered = true;
 	end
 	
-	-- remove callback function from all queued inspect callbacks if requested
 	if (removeCallbackFromQueuedInspectCallbacks) then
 		self:RemoveCallbackFromQueuedInspectCallbacks(callbackForInspectData);
 	end
 	
-	-- no valid unit id, no unit id or not a player
 	local isValidUnitID = (not LibFroznFunctions:IsSecretValue(unitID)) and (unitID) and (UnitIsPlayer(unitID));
 	
 	if (not isValidUnitID) then
 		return;
 	end
 	
-	-- unknown if it's the or a player unit
 	local isSelf = UnitIsUnit(unitID, "player");
 	
 	if (self:IsSecretValue(isSelf)) then
 		return;
 	end
 	
-	-- get record in unit cache
 	local unitGUID = UnitGUID(unitID);
 	local unitCacheRecord = frameForDelayedInspection:GetUnitCacheRecord(unitID, unitGUID);
 	
@@ -4743,15 +3569,12 @@ function LibFroznFunctions:InspectUnit(unitID, callbackForInspectData, removeCal
 		return;
 	end
 	
-	-- no need for a delayed inspect request on the player unit
 	if (unitCacheRecord.isSelf) then
 		frameForDelayedInspection:InspectDataAvailable(unitID, unitCacheRecord);
 	
-	-- reinspect only if enough time has been elapsed
 	elseif (not bypassUnitCacheTimeout) and (GetTime() - unitCacheRecord.timestampLastInspect <= LFF_CACHE_TIMEOUT) then
 		frameForDelayedInspection:FinishInspect(unitCacheRecord, true);
 	
-	-- schedule a delayed inspect request
 	else
 		frameForDelayedInspection:InitiateInspectRequest(unitID, unitCacheRecord, callbackForInspectData);
 	end
@@ -4759,34 +3582,25 @@ function LibFroznFunctions:InspectUnit(unitID, callbackForInspectData, removeCal
 	return unitCacheRecord;
 end
 
--- remove callback function from all queued inspect callbacks if requested
---
--- @param  callbackForInspectData()  callback function if inspect data is available which should be removed from all queued inspect callbacks
 function LibFroznFunctions:RemoveCallbackFromQueuedInspectCallbacks(callbackForInspectData)
 	for _, unitCacheRecord in ipairs(unitCache) do
 		unitCacheRecord.callbacks:Remove(callbackForInspectData);
 	end
 end
 
--- get record in unit cache
 function frameForDelayedInspection:GetUnitCacheRecord(unitID, unitGUID)
-	-- no unit guid or unit guid is a secret value
 	if (LibFroznFunctions:IsSecretValue(unitGUID)) or (not unitGUID) then
 		return;
 	end
 	
-	-- get record in unit cache
 	local unitCacheRecord = unitCache[unitGUID];
 	
-	-- create/update record in unit cache if a valid unit id is available
 	local isValidUnitID = (not LibFroznFunctions:IsSecretValue(unitID)) and (unitID) and (UnitIsPlayer(unitID));
 	
 	if (isValidUnitID) then
 		if (unitCacheRecord) then
-			-- update record in unit cache
 			unitCacheRecord = LibFroznFunctions:GetUnitRecordFromCache(unitID);
 		else
-			-- create record in unit cache
 			unitCacheRecord = frameForDelayedInspection:CreateUnitCacheRecord(unitID, unitGUID);
 		end
 	end
@@ -4794,7 +3608,6 @@ function frameForDelayedInspection:GetUnitCacheRecord(unitID, unitGUID)
 	return unitCacheRecord;
 end
 
--- create record in unit cache
 function frameForDelayedInspection:CreateUnitCacheRecord(unitID, unitGUID)
 	local unitCacheRecord = LibFroznFunctions:GetUnitRecordFromCache(unitID);
 	unitCache[unitGUID] = unitCacheRecord;
@@ -4812,36 +3625,25 @@ function frameForDelayedInspection:CreateUnitCacheRecord(unitID, unitGUID)
 	return unitCacheRecord;
 end
 
--- determine if an "Inspect Frame" is open. native inspect as well as addon Examiner are supported.
---
--- @return true if inspect frame is open, false otherwise.
 function LibFroznFunctions:IsInspectFrameOpen()
 	return (InspectFrame and InspectFrame:IsShown()) or (Examiner and Examiner:IsShown());
 end
 
--- check if inspection is possible
---
--- @param  unitID  unit id, e.g. "player", "target" or "mouseover"
--- @return true if inspection is possible, false otherwise.
 function LibFroznFunctions:CanInspect(unitID)
-	-- no valid unit id, no unit id or not a player
 	local isValidUnitID = (not LibFroznFunctions:IsSecretValue(unitID)) and (unitID) and (UnitIsPlayer(unitID));
 	
 	if (not isValidUnitID) then
 		return false;
 	end
 	
-	-- no inspection if inspect frame is open
 	if (self:IsInspectFrameOpen()) then
 		return false;
 	end
 	
-	-- check if inspection is possible
 	local function checkFn()
 		return CanInspect(unitID);
 	end
 	
-	-- needs suppressing error message and speech when calling CanInspect()
 	if (self.hasWoWFlavor.needsSuppressingErrorMessageAndSpeechWhenCallingCanInspect) then
 		return self:CallFunctionAndSuppressErrorMessageAndSpeech(checkFn);
 	end
@@ -4849,11 +3651,9 @@ function LibFroznFunctions:CanInspect(unitID)
 	return checkFn();
 end
 
--- initiate inspect request
 local unitCacheQueuedForNextInspect = LibFroznFunctions:CreatePushArray();
 
 function frameForDelayedInspection:InitiateInspectRequest(unitID, unitCacheRecord, callbackForInspectData)
-	-- check if inspect isn't possible
 	unitCacheRecord.canInspect = LibFroznFunctions:CanInspect(unitID);
 	
 	if (not unitCacheRecord.canInspect) then
@@ -4862,60 +3662,50 @@ function frameForDelayedInspection:InitiateInspectRequest(unitID, unitCacheRecor
 		return;
 	end
 	
-	-- don't inspect if we're already waiting for inspect data and it hasn't been timed out yet
 	if (unitCacheRecord.inspectStatus == LFF_INSPECT_STATUS.waitingForInspectData) and (GetTime() - unitCacheRecord.inspectTimestamp <= LFF_INSPECT_FAIL_TIMEOUT) then
 		return;
 	end
 	
-	-- add callback for inspect data
 	unitCacheRecord.needsInspect = true;
 	unitCacheRecord.callbacks:PushUnique(callbackForInspectData);
 	
-	-- schedule a delayed inspect request
 	unitCacheRecord.inspectStatus = LFF_INSPECT_STATUS.queuedForNextInspect;
 	unitCacheRecord.inspectTimestamp = 0;
 	
 	frameForDelayedInspection:AddQueuedInspectRequest(unitCacheRecord);
 end
 
--- schedule a delayed inspect request
 function frameForDelayedInspection:AddQueuedInspectRequest(unitCacheRecord)
 	unitCacheQueuedForNextInspect:PushUniqueOnTop(unitCacheRecord);
 	
 	frameForDelayedInspection:Show();
 end
 
--- remove queued inspect request
 function frameForDelayedInspection:RemoveQueuedInspectRequest(unitCacheRecord)
 	local itemsRemoved = unitCacheQueuedForNextInspect:Remove(unitCacheRecord);
 	
 	if (itemsRemoved > 0) then
-		-- check if there are no more queued inspect requests available
 		if (unitCacheQueuedForNextInspect:GetCount() == 0) then
 			frameForDelayedInspection:Hide();
 		end
 	end
 end
 
--- HOOK: frameForDelayedInspection's OnUpdate() -- sends the inspect request after a delay
 frameForDelayedInspection.NextNotifyInspectTimestamp = GetTime();
 frameForDelayedInspection.NotifyInspectHooked = false;
 
 frameForDelayedInspection:SetScript("OnUpdate", function(self, elapsed)
 	if (self.NextNotifyInspectTimestamp <= GetTime()) then
-		-- get next unit to send next queued inspect request for
 		local unitCacheRecord, unitID, unitIDForNotifyInspectFound;
 		
 		repeat
 			unitCacheRecord = unitCacheQueuedForNextInspect:Pop();
 			
-			-- check if there are no more queued inspect requests available
 			if (not unitCacheRecord) then
 				self:Hide();
 				return;
 			end
 			
-			-- get unit id from unit guid and check if inspect is possible
 			unitID = LibFroznFunctions:GetUnitIDFromGUID(unitCacheRecord.guid);
 			unitIDForNotifyInspectFound = true;
 			
@@ -4932,29 +3722,22 @@ frameForDelayedInspection:SetScript("OnUpdate", function(self, elapsed)
 			end
 		until (unitIDForNotifyInspectFound);
 		
-		-- hook NotifyInspect() to monitor inspect requests
 		frameForDelayedInspection:HookNotifyInspect();
 		
-		-- send next queued inspect request
 		NotifyInspect(unitID);
 		
-		-- check if there are no more queued inspect requests available
 		if (unitCacheQueuedForNextInspect:GetCount() == 0) then
 			self:Hide();
 		end
 	end
 end);
 
--- HOOK: NotifyInspect() to monitor inspect requests
 function frameForDelayedInspection:HookNotifyInspect()
-	-- check if NotifyInspect() is already hooked
 	if (frameForDelayedInspection.NotifyInspectHooked) then
 		return;
 	end
 	
-	-- HOOK: NotifyInspect() to monitor inspect requests
 	hooksecurefunc("NotifyInspect", function(unitID)
-		-- set queued inspect request to inspect requests waiting for inspect data
 		local unitGUID = UnitGUID(unitID);
 		local unitCacheRecord = frameForDelayedInspection:GetUnitCacheRecord(unitID, unitGUID);
 		
@@ -4965,16 +3748,13 @@ function frameForDelayedInspection:HookNotifyInspect()
 			frameForDelayedInspection:RemoveQueuedInspectRequest(unitCacheRecord);
 		end
 		
-		-- set timestamp for next inspect request
 		frameForDelayedInspection.NextNotifyInspectTimestamp = GetTime() + LFF_INSPECT_TIMEOUT;
 	end);
 	
 	frameForDelayedInspection.NotifyInspectHooked = true;
 end
 
--- EVENT: INSPECT_READY - inspect data available
 function frameForDelayedInspection:INSPECT_READY(event, unitGUID)
-	-- no unit guid
 	if (not unitGUID) then
 		return;
 	end
@@ -4987,7 +3767,6 @@ function frameForDelayedInspection:INSPECT_READY(event, unitGUID)
 	end
 end
 
--- inspect data available
 function frameForDelayedInspection:InspectDataAvailable(unitID, unitCacheRecord)
 	if (not unitID) then
 		frameForDelayedInspection:FinishInspect(unitCacheRecord, true);
@@ -5004,9 +3783,7 @@ function frameForDelayedInspection:InspectDataAvailable(unitID, unitCacheRecord)
 	frameForDelayedInspection:FinishInspectDataAvailable(unitCacheRecord);
 end
 
--- finish inspect data available
 function frameForDelayedInspection:FinishInspectDataAvailable(unitCacheRecord)
-	-- check which data is set
 	local numDataIsSet = 0;
 	
 	if (unitCacheRecord.talents ~= LFF_TALENTS.available) and (unitCacheRecord.talents ~= LFF_TALENTS.na) then
@@ -5016,7 +3793,6 @@ function frameForDelayedInspection:FinishInspectDataAvailable(unitCacheRecord)
 		numDataIsSet = numDataIsSet + 1;
 	end
 	
-	-- finish inspect data available
 	if (numDataIsSet == 0) then
 		frameForDelayedInspection:FinishInspect(unitCacheRecord, true, true);
 	elseif (numDataIsSet < 2) then
@@ -5028,9 +3804,7 @@ function frameForDelayedInspection:FinishInspectDataAvailable(unitCacheRecord)
 	end
 end
 
--- finish inspect
 function frameForDelayedInspection:FinishInspect(unitCacheRecord, noInspectDataAvailable, noClearCallbacksForInspectData)
-	-- send unit cache record to callbacks if inspect data is available
 	if (not noInspectDataAvailable) then
 		for _, callback in ipairs(unitCacheRecord.callbacks) do
 			callback(unitCacheRecord);
@@ -5041,7 +3815,6 @@ function frameForDelayedInspection:FinishInspect(unitCacheRecord, noInspectDataA
 		unitCacheRecord.callbacks:Clear();
 	end
 	
-	-- finish inspect request
 	unitCacheRecord.needsInspect = false;
 	unitCacheRecord.inspectStatus = nil;
 	unitCacheRecord.inspectTimestamp = 0;
@@ -5049,35 +3822,25 @@ function frameForDelayedInspection:FinishInspect(unitCacheRecord, noInspectDataA
 	frameForDelayedInspection:RemoveQueuedInspectRequest(unitCacheRecord);
 end
 
--- check if talents are available
---
--- @param  unitID  unit id for unit, e.g. "player", "target" or "mouseover"
--- @param  isSelf  true if it's the player unit, false otherwise.
--- @return returns "LFF_TALENTS.available" if talents are available.
---         returns "LFF_TALENTS.na" if no talents are available.
---         returns nil if unit id is missing or not a player
 LFF_TALENTS = {
-	available = 1, -- talents available
-	na = 2, -- no talents available
-	none = 3 -- no talents found
+	available = 1, 
+	na = 2, 
+	none = 3 
 };
 
 function LibFroznFunctions:AreTalentsAvailable(unitID, isSelf)
-	-- no valid unit id, no unit id or not a player
 	local isValidUnitID = (not LibFroznFunctions:IsSecretValue(unitID)) and (unitID) and (UnitIsPlayer(unitID));
 	
 	if (not isValidUnitID) then
 		return;
 	end
 	
-	 -- no need to display talent/specialization for players who hasn't yet gotten talent tabs or a specialization
 	local unitLevel = UnitLevel(unitID);
 	
 	if (unitLevel < 10 and unitLevel ~= -1) then
 		return LFF_TALENTS.na;
 	end
 	
-	-- consider if getting talents from other players isn't available
 	if (not isSelf) and (not self.hasWoWFlavor.talentsAvailableForInspectedUnit) then
 		return LFF_TALENTS.na;
 	end
@@ -5085,19 +3848,7 @@ function LibFroznFunctions:AreTalentsAvailable(unitID, isSelf)
 	return LFF_TALENTS.available;
 end
 
--- get talents
---
--- @param  unitID  unit id for unit, e.g. "player", "target" or "mouseover"
--- @return .name           talent/specialization name, e.g. "Elemental"
---         .iconFileID     talent/specialization icon file id, e.g. 135770
---         .role           role ("DAMAGER", "TANK" or "HEALER"
---         .pointsSpent[]  talent points spent, e.g. { 57, 14, 0 }. nil if no talent points spent has been found.
---         returns "LFF_TALENTS.available" if talents are available.
---         returns "LFF_TALENTS.na" if no talents are available.
---         returns "LFF_TALENTS.none" if no talents have been found.
---         returns nil if unit id is missing or not a player
 function LibFroznFunctions:GetTalents(unitID)
-	-- check if talents are available
 	local isSelf = UnitIsUnit(unitID, "player");
 	local areTalentsAvailable = self:AreTalentsAvailable(unitID, isSelf);
 	
@@ -5105,13 +3856,12 @@ function LibFroznFunctions:GetTalents(unitID)
 		return areTalentsAvailable;
 	end
 	
-	-- get talents
 	local talents = {};
 	
-	if (self.hasWoWFlavor.specializationAvailable) then -- retail, since MoP 5.0.4
+	if (self.hasWoWFlavor.specializationAvailable) then 
 		local specializationName, specializationIcon, role, _;
 		
-		if (isSelf) then -- player
+		if (isSelf) then 
 			local specIndex = self:GetSpecialization();
 			
 			if (not specIndex) then
@@ -5119,7 +3869,7 @@ function LibFroznFunctions:GetTalents(unitID)
 			end
 			
 			_, specializationName, _, specializationIcon, role = self:GetSpecializationInfo(specIndex);
-		else -- inspecting
+		else 
 			local specializationID = GetInspectSpecialization(unitID);
 			
 			if (specializationID == 0) then
@@ -5168,8 +3918,7 @@ function LibFroznFunctions:GetTalents(unitID)
 		if (#pointsSpent > 0) then
 			talents.pointsSpent = pointsSpent;
 		end
-	else -- classic era, before MoP 5.0.4
-		-- inspect functions will always use the active spec when not inspecting
+	else 
 		local activeTalentGroup = GetActiveTalentGroup and GetActiveTalentGroup(not isSelf);
 		local numTalentTabs = GetNumTalentTabs(not isSelf);
 		
@@ -5206,27 +3955,19 @@ function LibFroznFunctions:GetTalents(unitID)
 	return talents;
 end
 
--- check if average item level is available
---
--- @param  unitID  unit id for unit, e.g. "player", "target" or "mouseover"
--- @return returns "LFF_AVERAGE_ITEM_LEVEL.available" if average item level is available.
---         returns "LFF_AVERAGE_ITEM_LEVEL.na" if no average item level is available.
---         returns nil if unit id is missing or not a player
 LFF_AVERAGE_ITEM_LEVEL = {
-	available = 1, -- average item level available
-	na = 2, -- no average item level available
-	none = 3 -- no average item level found
+	available = 1, 
+	na = 2, 
+	none = 3 
 };
 
 function LibFroznFunctions:IsAverageItemLevelAvailable(unitID)
-	-- no valid unit id, no unit id or not a player
 	local isValidUnitID = (not LibFroznFunctions:IsSecretValue(unitID)) and (unitID) and (UnitIsPlayer(unitID));
 	
 	if (not isValidUnitID) then
 		return;
 	end
 	
-	 -- consider minimum player level to display average item level, see MIN_PLAYER_LEVEL_FOR_ITEM_LEVEL_DISPLAY in "PaperDollFrame.lua"
 	local unitLevel = UnitLevel(unitID);
 	
 	if (unitLevel < 10 and unitLevel ~= -1) then
@@ -5236,30 +3977,13 @@ function LibFroznFunctions:IsAverageItemLevelAvailable(unitID)
 	return LFF_AVERAGE_ITEM_LEVEL.available;
 end
 
--- get average item level
---
--- @param  unitID                 unit id for unit, e.g. "player", "target" or "mouseover"
--- @param  callbackForItemData()  callback function if all item data is available. parameters: unitCacheRecord
--- @return .value                         average item level
---         .qualityColor                  ColorMixin with quality color
---         .totalItems                    total items
---         .TacoTipGearScore              TacoTip's GearScore
---         .TacoTipGearScoreQualityColor  ColorMixin with TacoTip's GearScore quality color
---         .TipTacGearScore               TipTac's GearScore
---         .TipTacGearScoreQualityColor   ColorMixin with TipTac's GearScore quality color
---         returns "LFF_AVERAGE_ITEM_LEVEL.available" if average item level is available.
---         returns "LFF_AVERAGE_ITEM_LEVEL.na" if no average item level is available.
---         returns "LFF_AVERAGE_ITEM_LEVEL.none" if no average item level has been found.
---         returns nil if unit id is missing or not a player
 function LibFroznFunctions:GetAverageItemLevel(unitID, callbackForItemData)
-	-- check if average item level is available
 	local isAverageItemLevelAvailable = self:IsAverageItemLevelAvailable(unitID);
 	
 	if (isAverageItemLevelAvailable ~= LFF_AVERAGE_ITEM_LEVEL.available) then
 		return isAverageItemLevelAvailable;
 	end
 	
-	-- check if item data for all items are available and queried from server
 	local itemCountWaitingForData = 0;
 	local unitGUID = UnitGUID(unitID);
 	
@@ -5287,13 +4011,10 @@ function LibFroznFunctions:GetAverageItemLevel(unitID, callbackForItemData)
 		return LFF_AVERAGE_ITEM_LEVEL.available;
 	end
 	
-	-- item data for all items is already available
 	return LFF_GetAverageItemLevelFromItemData(unitID);
 end
 
--- get average item level from item data
 function LFF_GetAverageItemLevelFromItemData(unitID, callbackForItemData, unitGUID)
-	-- check if unit guid from unit id is still the same when waiting for item data
 	if (callbackForItemData) and (unitGUID) then
 		local _unitGUID = UnitGUID(unitID);
 		
@@ -5302,7 +4023,6 @@ function LFF_GetAverageItemLevelFromItemData(unitID, callbackForItemData, unitGU
 		end
 	end
 	
-	-- get items
 	local items = {};
 	local itemCount = 0;
 	
@@ -5313,7 +4033,7 @@ function LFF_GetAverageItemLevelFromItemData(unitID, callbackForItemData, unitGU
 			local item = Item:CreateFromItemLink(itemLink);
 			
 			if (not item:IsItemEmpty()) then
-				local effectiveILvl = LibFroznFunctions:GetItemLevelByUnitAndInventorySlot(unitID, i) or item:GetCurrentItemLevel(); -- preferably get effective item level from tooltip data because item level upgrades aren't considered in item links returned by GetInventoryItemLink()
+				local effectiveILvl = LibFroznFunctions:GetItemLevelByUnitAndInventorySlot(unitID, i) or item:GetCurrentItemLevel(); 
 				local quality = item:GetItemQuality();
 				local inventoryType = item:GetInventoryType();
 				
@@ -5337,7 +4057,6 @@ function LFF_GetAverageItemLevelFromItemData(unitID, callbackForItemData, unitGU
 		return LFF_AVERAGE_ITEM_LEVEL.none;
 	end
 	
-	-- calculate average item level and TipTac's GearScore
 	local totalScore = 0;
 	local totalItems = 0;
 	local totalQuality = 0;
@@ -5350,9 +4069,9 @@ function LFF_GetAverageItemLevelFromItemData(unitID, callbackForItemData, unitGU
 	local TipTacGearScoreQualityColor;
 	
 	local ignoreInventorySlots = {
-		[INVSLOT_BODY] = true, -- shirt
-		[INVSLOT_TABARD] = true, -- tabard
-		[INVSLOT_RANGED] = true -- ranged
+		[INVSLOT_BODY] = true, 
+		[INVSLOT_TABARD] = true, 
+		[INVSLOT_RANGED] = true 
 	};
 	
 	local twoHandedInventoryTypes = {
@@ -5378,55 +4097,51 @@ function LFF_GetAverageItemLevelFromItemData(unitID, callbackForItemData, unitGU
 		[Enum.InventoryType.IndexRelicType] = 0.3164
 	};
 	
-	-- to check if main hand only
 	local itemMainHand = items[INVSLOT_MAINHAND];
 	local itemOffHand = items[INVSLOT_OFFHAND];
 	
 	local isMainHandOnly = (itemMainHand) and (not itemOffHand);
 	
-	-- to check if main or off hand are artifacts
 	local isMainHandArtifact = (itemMainHand) and (itemMainHand.quality == LFF_ITEM_QUALITY.Artifact);
 	local itemMainHandEffectiveILvl = (itemMainHand) and (itemMainHand.effectiveILvl);
 	
 	local isOffHandArtifact = (itemOffHand) and (itemOffHand.quality == LFF_ITEM_QUALITY.Artifact);
 	local itemOffHandEffectiveILvl = (itemOffHand) and (itemOffHand.effectiveILvl);
 	
-	-- calculate average item level and GearScore
 	for i, item in pairs(items) do
-		-- map Heirloom and WoWToken to Rare
 		local quality = item.quality;
 		
 		if (quality == 7) or (quality == 8) then
 			quality = 3;
 		end
 		
-		if (not ignoreInventorySlots[i]) then -- ignore shirt, tabard and ranged
+		if (not ignoreInventorySlots[i]) then 
 			local twoHandedMainHandOnly = false;
 			local iLvlToAdd;
 			
 			totalItems = totalItems + 1;
 			
-			if (i == INVSLOT_MAINHAND) or (i == INVSLOT_OFFHAND) then -- handle main and off hand
-				if (isMainHandOnly) then -- main hand only
-					if (twoHandedInventoryTypes[item.inventoryType]) then -- two handed
+			if (i == INVSLOT_MAINHAND) or (i == INVSLOT_OFFHAND) then 
+				if (isMainHandOnly) then 
+					if (twoHandedInventoryTypes[item.inventoryType]) then 
 						iLvlToAdd = item.effectiveILvl * 2;
 						totalItems = totalItems + 1;
 						twoHandedMainHandOnly = true;
-					else -- one handed
+					else 
 						iLvlToAdd = item.effectiveILvl;
 					end
-				else -- main and/or off hand
-					if (isMainHandArtifact) or (isOffHandArtifact) then -- main or off hand is artifact
+				else 
+					if (isMainHandArtifact) or (isOffHandArtifact) then 
 						if (itemMainHandEffectiveILvl > itemOffHandEffectiveILvl) then
 							iLvlToAdd = itemMainHandEffectiveILvl;
 						else
 							iLvlToAdd = itemOffHandEffectiveILvl;
 						end
-					else -- main and off hand are non-artifacts
+					else 
 						iLvlToAdd = item.effectiveILvl;
 					end
 				end
-			else -- other items
+			else 
 				iLvlToAdd = item.effectiveILvl;
 			end
 			
@@ -5434,12 +4149,7 @@ function LFF_GetAverageItemLevelFromItemData(unitID, callbackForItemData, unitGU
 			totalItemsForQuality = totalItemsForQuality + 1;
 			totalQuality = totalQuality + quality;
 			
-			-- TipTac's own implementation to simply calculate the GearScore:
-			-- 1. weighted item level by performance per item level above/below base level of first tier set of current expansion
-			-- 2. weighted item level by inventory type
-			-- 3. weighted item level by item quality
-			-- 4. sum it all up
-			local performancePerILvlForTipTacGearScore = LibFroznFunctions.hasWoWFlavor.itemLevelOfFirstRaidTierSet and math.pow(1.01, (twoHandedMainHandOnly and (iLvlToAdd / 2) or iLvlToAdd) - LibFroznFunctions.hasWoWFlavor.itemLevelOfFirstRaidTierSet) or 1; -- +1 iLvl = +1% performance, source: https://www.wowhead.com/news/gear-inflation-on-target-1-item-level-should-result-in-roughly-1-increased-322062
+			local performancePerILvlForTipTacGearScore = LibFroznFunctions.hasWoWFlavor.itemLevelOfFirstRaidTierSet and math.pow(1.01, (twoHandedMainHandOnly and (iLvlToAdd / 2) or iLvlToAdd) - LibFroznFunctions.hasWoWFlavor.itemLevelOfFirstRaidTierSet) or 1; 
 			local qualityModForTipTacGearScore = LibFroznFunctions:ExistsInTable(quality, { 0, 1 }) and 0.005 or (quality == 5) and 1.3 or (quality == 6) and 1.69 or 1;
 			
 			TipTacGearScore = TipTacGearScore + (LibFroznFunctions.hasWoWFlavor.itemLevelOfFirstRaidTierSet or iLvlToAdd) * performancePerILvlForTipTacGearScore * (slotModForTipTacGearScore[item.inventoryType] or 1) * (LibFroznFunctions:ExistsInTable(quality, { 0, 1 }) and 0.005 or (quality == 5) and 1.3 or (quality == 6) and 1.69 or 1);
@@ -5454,7 +4164,6 @@ function LFF_GetAverageItemLevelFromItemData(unitID, callbackForItemData, unitGU
 		return LFF_AVERAGE_ITEM_LEVEL.none;
 	end
 	
-	-- set average item level and quality color
 	local isSelf = UnitIsUnit(unitID, "player");
 	
 	if (isSelf) and (GetAverageItemLevel) then
@@ -5477,12 +4186,10 @@ function LFF_GetAverageItemLevelFromItemData(unitID, callbackForItemData, unitGU
 		totalQualityColor = LibFroznFunctions:GetItemQualityColor(Round(totalQuality / totalItemsForQuality), LFF_ITEM_QUALITY.Common);
 	end
 	
-	-- set GearScore and quality color
 	TacoTipGearScore, TacoTipGearScoreQualityColor = LFF_GetTacoTipGearScoreFromItemData(unitID, (unitGUID or UnitGUID(unitID)), items);
 	TipTacGearScore = math.floor(TipTacGearScore);
 	TipTacGearScoreQualityColor = totalQualityColor;
 	
-	-- return average item level
 	local returnAverageItemLevel = {
 		value = averageItemLevel,
 		qualityColor = totalQualityColor,
@@ -5500,18 +4207,14 @@ function LFF_GetAverageItemLevelFromItemData(unitID, callbackForItemData, unitGU
 	return returnAverageItemLevel;
 end
 
--- get TacoTip's GearScore from item data (from "gearscore.lua" of TacoTip v0.4.7)
 function LFF_GetTacoTipGearScoreFromItemData(unitID, unitGUID, items)
 	local BRACKET_SIZE = 1000
 	
-	-- if (CI:IsWotlk()) then
-	if (LibFroznFunctions.isWoWFlavor.WotLKC) then -- added
+	if (LibFroznFunctions.isWoWFlavor.WotLKC) then 
 		BRACKET_SIZE = 1000
-	-- elseif (CI:IsTBC()) then
-	elseif (LibFroznFunctions.isWoWFlavor.TBC) then -- added
+	elseif (LibFroznFunctions.isWoWFlavor.TBC) then 
 		BRACKET_SIZE = 400
-	-- elseif (CI:IsClassic()) then
-	elseif (LibFroznFunctions.isWoWFlavor.ClassicEra) then -- added
+	elseif (LibFroznFunctions.isWoWFlavor.ClassicEra) then 
 		BRACKET_SIZE = 200
 	end
 	
@@ -5627,9 +4330,6 @@ function LFF_GetTacoTipGearScoreFromItemData(unitID, unitGUID, items)
 		if (not ItemScore) then
 			return 0, 0, 0, "Trash"
 		end
-		--if (not CI:IsWotlk()) then
-			--return 1, 1, 1, "Common"
-		--end
 		if (ItemScore > MAX_SCORE) then
 			ItemScore = MAX_SCORE
 		end
@@ -5717,20 +4417,11 @@ function LFF_GetTacoTipGearScoreFromItemData(unitID, unitGUID, items)
 			end
 		end
 		if (#tbl.items == 0) then
-			-- TacoTip_GSCallback(tbl.guid)
 		end
 	end
 	
 	local function GetScore(unitorguid, useCallback)
-		-- local guid = getPlayerGUID(unitorguid)
-		local guid = unitorguid -- added
-		-- if (guid) then
-			-- if (guid ~= UnitGUID("player")) then
-				-- local _, invTime = CI:GetLastCacheTime(guid)
-				-- if(invTime == 0) then
-					-- return 0,0
-				-- end
-			-- end
+		local guid = unitorguid 
 			
 			local PlayerClass, PlayerEnglishClass = GetPlayerInfoByGUID(guid)
 			local GearScore = 0
@@ -5739,10 +4430,8 @@ function LFF_GetTacoTipGearScoreFromItemData(unitID, unitGUID, items)
 			local TitanGrip = 1
 			local IsReady = true
 			
-			-- local mainHandItem = CI:GetInventoryItemMixin(guid, 16)
-			-- local offHandItem = CI:GetInventoryItemMixin(guid, 17)
-			local mainHandItem = items[16] and items[16].item -- added
-			local offHandItem = items[17] and items[17].item -- added
+			local mainHandItem = items[16] and items[16].item 
+			local offHandItem = items[17] and items[17].item 
 			local mainHandLink
 			local offHandLink
 			
@@ -5812,8 +4501,7 @@ function LFF_GetTacoTipGearScoreFromItemData(unitID, unitGUID, items)
 			
 			for i = 1, 18 do
 				if ( i ~= 4 ) and ( i ~= 17 ) then
-					-- local item = CI:GetInventoryItemMixin(guid, i)
-					local item = items[i] and items[i].item -- added
+					local item = items[i] and items[i].item 
 					if (item) then
 						if (item:IsItemDataCached()) then
 							local TempScore, ItemLevel = GetItemScore(item:GetItemLink())
@@ -5850,11 +4538,9 @@ function LFF_GetTacoTipGearScoreFromItemData(unitID, unitGUID, items)
 			if (IsReady and GearScore > 0 and ItemCount > 0) then
 				return floor(GearScore), floor(LevelTotal/ItemCount)
 			end
-		-- end
 		return 0,0
 	end
 	
-	-- return GearScore and quality color
 	local gearScore = GetScore(unitGUID);
 	local qualityColorR, qualityColorG, qualityColorB = GetQuality(gearScore);
 	local qualityColor = CreateColor(qualityColorR, qualityColorG, qualityColorB, 1);

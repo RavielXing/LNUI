@@ -1,17 +1,9 @@
----@class AbstractFramework
 local AF = select(2, ...)
 
 local floor, ceil, abs, max, min = math.floor, math.ceil, math.abs, math.max, math.min
 
----------------------------------------------------------------------
--- math
----------------------------------------------------------------------
 AF.epsilon = 0.0001
 
----@param a number
----@param b number
----@param epsilon number|nil default is AF.epsilon (0.0001)
----@return boolean
 function AF.ApproxEqual(a, b, epsilon)
     return abs(a - b) <= (epsilon or AF.epsilon)
 end
@@ -62,7 +54,6 @@ end
 
 function AF.Clamp(value, minValue, maxValue)
     if minValue > maxValue then
-        -- to ensure maxValue >= minValue
         minValue, maxValue = maxValue, minValue
     end
     if value > maxValue then

@@ -1,18 +1,7 @@
----@class AbstractFramework
 local AF = select(2, ...)
 
----------------------------------------------------------------------
--- normal frame
----------------------------------------------------------------------
----@class AF_Frame:Frame,AF_BaseWidgetMixin
 local AF_FrameMixin = {}
 
----@param parent Frame
----@param name? string
----@param width? number
----@param height? number
----@param template? string
----@return AF_Frame frame
 function AF.CreateFrame(parent, name, width, height, template)
     local f = CreateFrame("Frame", name, parent, template)
     AF.SetSize(f, width, height)
@@ -22,13 +11,8 @@ function AF.CreateFrame(parent, name, width, height, template)
     return f
 end
 
----------------------------------------------------------------------
--- titled frame
----------------------------------------------------------------------
----@class AF_HeaderedFrame:AF_Frame
 local AF_HeaderedFrameMixin = {}
 
----@param justify "LEFT" | "RIGHT" | "CENTER"
 function AF_HeaderedFrameMixin:SetTitleJustify(justify)
     self.header.text:SetJustifyH(justify)
     AF.ClearPoints(self.header.text)
@@ -44,17 +28,14 @@ function AF_HeaderedFrameMixin:SetTitleJustify(justify)
     end
 end
 
----@param color string|table
 function AF_HeaderedFrameMixin:SetTitleColor(color)
     self.header.text:SetColor(color)
 end
 
----@param text string
 function AF_HeaderedFrameMixin:SetTitle(text)
     self.header.text:SetText(text)
 end
 
----@param color string|table color name / table
 function AF_HeaderedFrameMixin:SetTitleBackgroundColor(color)
     if type(color) == "string" then color = AF.GetColorTable(color) end
     color = color or AF.GetColorTable("accent")
@@ -96,19 +77,7 @@ function AF_HeaderedFrameMixin:UpdatePixels()
     self.header.closeBtn:UpdatePixels()
 end
 
--- ---@param color? string default is accent
--- function AF_HeaderedFrameMixin:SetHeaderColor(color)
--- end
 
----@param parent Frame
----@param name? string
----@param title? string
----@param width? number
----@param height? number
----@param frameStrata? string default is "HIGH"
----@param frameLevel? number default is 1
----@param notUserPlaced? boolean default is false
----@return AF_HeaderedFrame headeredFrame
 function AF.CreateHeaderedFrame(parent, name, title, width, height, frameStrata, frameLevel, notUserPlaced)
     local f = CreateFrame("Frame", name, parent, "BackdropTemplate")
     f:Hide()
@@ -116,9 +85,6 @@ function AF.CreateHeaderedFrame(parent, name, title, width, height, frameStrata,
     f.notUserPlaced = notUserPlaced
 
     f:EnableMouse(true)
-    -- f:SetIgnoreParentScale(true)
-    -- f:SetResizable(false)
-    -- f:SetUserPlaced(not notUserPlaced)
     f:SetFrameStrata(frameStrata or "HIGH")
     f:SetFrameLevel(frameLevel or 1)
     f:SetToplevel(true)
@@ -128,15 +94,11 @@ function AF.CreateHeaderedFrame(parent, name, title, width, height, frameStrata,
     f:SetPoint("CENTER")
     AF.ApplyDefaultBackdropWithColors(f)
 
-    -- header
     local header = CreateFrame("Frame", nil, f, "BackdropTemplate")
     f.header = header
     header:EnableMouse(true)
     header:SetClampedToScreen(true)
     header:RegisterForDrag("LeftButton")
-    -- header:SetScript("OnMouseDown", function()
-    --     f:Raise()
-    -- end)
 
     AF.ShowNormalGlow(f, "shadow", 2)
     AF.ClearPoints(f.normalGlow)
@@ -160,29 +122,11 @@ function AF.CreateHeaderedFrame(parent, name, title, width, height, frameStrata,
     AF.SetOnePixelInside(header.tex, header)
     header.tex:SetColorTexture(r, g, b, 0.025)
 
-    -- header.tex = AF.CreateGradientTexture(header, "Horizontal", {r, g, b, 0.25})
-    -- AF.SetPoint(header.tex, "TOPLEFT", 1, -1)
-    -- AF.SetPoint(header.tex, "BOTTOMRIGHT", -1, 1)
 
-    -- header.tex = AF.CreateGradientTexture(header, "VERTICAL", nil, {r, g, b, 0.25})
-    -- AF.SetPoint(header.tex, "TOPLEFT", 1, -1)
-    -- AF.SetPoint(header.tex, "BOTTOMRIGHT", header, "RIGHT", -1, 0)
 
-    -- header.tex2 = AF.CreateGradientTexture(header, "VERTICAL", {r, g, b, 0.25})
-    -- AF.SetPoint(header.tex2, "TOPLEFT", header, "LEFT", 1, 0)
-    -- AF.SetPoint(header.tex2, "BOTTOMRIGHT", -1, 1)
 
-    -- header.tex = AF.CreateGradientTexture(header, "VERTICAL", nil, {r, g, b, 0.1})
-    -- AF.SetPoint(header.tex, "TOPLEFT", 1, -1)
-    -- AF.SetPoint(header.tex, "BOTTOMRIGHT", -1, 1)
 
-    -- header.tex2 = AF.CreateGradientTexture(header, "VERTICAL", {r, g, b, 0.1})
-    -- AF.SetPoint(header.tex2, "TOPLEFT", 1, -1)
-    -- AF.SetPoint(header.tex2, "BOTTOMRIGHT", -1, 1)
 
-    -- header.tex = AF.CreateGradientTexture(header, "VERTICAL", {r, g, b, 0.1})
-    -- AF.SetPoint(header.tex, "TOPLEFT", 1, -1)
-    -- AF.SetPoint(header.tex, "BOTTOMRIGHT", -1, 1)
 
     f._SetMovable = f.SetMovable
 
@@ -198,16 +142,8 @@ function AF.CreateHeaderedFrame(parent, name, title, width, height, frameStrata,
     return f
 end
 
----------------------------------------------------------------------
--- bordered frame
----------------------------------------------------------------------
----@class AF_BorderedFrame:AF_Frame
 local AF_BorderedFrameMixin = {}
 
----@param label text
----@param fontColor string|nil only for the first call
----@param font FontObject|string|nil only for the first call
----@param isInside boolean|nil whether the label is inside the frame, only for the first call
 function AF_BorderedFrameMixin:SetLabel(label, fontColor, font, isInside)
     if not self.label then
         self.label = AF.CreateFontString(self, label, fontColor or self.accentColor, font)
@@ -224,7 +160,6 @@ function AF_BorderedFrameMixin:SetLabel(label, fontColor, font, isInside)
     end
 end
 
----@param color string|table|nil color name / table
 function AF_BorderedFrameMixin:SetBorderColor(color)
     if type(color) == "string" then
         self:SetBackdropBorderColor(AF.GetColorRGB(color))
@@ -235,7 +170,6 @@ function AF_BorderedFrameMixin:SetBorderColor(color)
     end
 end
 
----@param color string|table|nil color name / table
 function AF_BorderedFrameMixin:SetBackgroundColor(color)
     if type(color) == "string" then
         self:SetBackdropColor(AF.GetColorRGB(color))
@@ -246,13 +180,6 @@ function AF_BorderedFrameMixin:SetBackgroundColor(color)
     end
 end
 
----@param parent Frame
----@param name? string
----@param width? number
----@param height? number
----@param color string|table color name / table
----@param borderColor string|table color name / table
----@return AF_BorderedFrame borderedFrame
 function AF.CreateBorderedFrame(parent, name, width, height, color, borderColor)
     local f = CreateFrame("Frame", name, parent, "BackdropTemplate")
     AF.ApplyDefaultBackdropWithColors(f, color, borderColor)
@@ -268,10 +195,6 @@ function AF.CreateBorderedFrame(parent, name, width, height, color, borderColor)
     return f
 end
 
----------------------------------------------------------------------
--- titled pane
----------------------------------------------------------------------
----@class AF_TitledPane:Frame,AF_BaseWidgetMixin
 local AF_TitledPaneMixin = {}
 
 function AF_TitledPaneMixin:SetTitle(title)
@@ -285,7 +208,6 @@ function AF_TitledPaneMixin:UpdatePixels()
     AF.RePoint(self.line)
     AF.ReSize(self.shadow)
     AF.RePoint(self.shadow)
-    -- AF.RePoint(self.title)
 end
 
 function AF_TitledPaneMixin:SetTips(...)
@@ -296,24 +218,12 @@ function AF_TitledPaneMixin:SetTips(...)
     self.tips:SetTips(...)
 end
 
--- Recommended position for the first component:
--- | Type             | Point     | X    | Y       |
--- |------------------|-----------|------|---------|
--- | Button/CheckBox  | "TOPLEFT" | 5/15 | -25/-27 |
--- | Slider           | "TOPLEFT" | 5/15 | -40/-45 |
----@param parent Frame
----@param title string
----@param width? number
----@param height? number
----@param color? string color name defined in Color.lua
----@return AF_TitledPane
 function AF.CreateTitledPane(parent, title, width, height, color)
     color = color or AF.GetAddonAccentColorName()
 
     local pane = CreateFrame("Frame", nil, parent)
     AF.SetSize(pane, width, height)
 
-    -- underline
     local line = pane:CreateTexture()
     pane.line = line
     line:SetColorTexture(AF.GetColorRGB(color, 0.8))
@@ -328,7 +238,6 @@ function AF.CreateTitledPane(parent, title, width, height, color)
     AF.SetPoint(shadow, "TOPLEFT", line, 1, -1)
     AF.SetPoint(shadow, "TOPRIGHT", line, 1, -1)
 
-    -- title
     local text = AF.CreateFontString(pane, title, color)
     pane.title = text
     text:SetJustifyH("LEFT")
@@ -341,11 +250,6 @@ function AF.CreateTitledPane(parent, title, width, height, color)
     return pane
 end
 
----------------------------------------------------------------------
--- mask (+100 frame level)
----------------------------------------------------------------------
----@param parent Frame
----@return Frame parent.mask
 function AF.CreateMask(parent)
     local mask = AF.CreateFrame(parent)
     parent.mask = mask
@@ -363,12 +267,6 @@ function AF.CreateMask(parent)
     return mask
 end
 
----@param parent Frame
----@param tlX number topleft x
----@param tlY number topleft y
----@param brX number bottomright x
----@param brY number bottomright y
----@return Frame
 function AF.ShowMask(parent, text, tlX, tlY, brX, brY)
     if not parent.mask then
         AF.CreateMask(parent)
@@ -389,17 +287,12 @@ function AF.ShowMask(parent, text, tlX, tlY, brX, brY)
     return parent.mask
 end
 
----@param parent Frame
 function AF.HideMask(parent)
     if parent.mask then
         parent.mask:Hide()
     end
 end
 
----------------------------------------------------------------------
--- cooldown
----------------------------------------------------------------------
----@class AF_Cooldown:Cooldown
 local AF_CooldownMixin = {}
 
 function AF_CooldownMixin:Start(duration)
@@ -414,12 +307,6 @@ function AF_CooldownMixin:SetOnCooldownDone(func)
     self:SetScript("OnCooldownDone", func)
 end
 
----@param parent Frame
----@param name string|nil
----@param texture string
----@param color string|table|nil default is "white"
----@param reverse? boolean
----@return AF_Cooldown
 function AF.CreateCooldown(parent, name, texture, color, reverse)
     local cd = CreateFrame("Cooldown", name, parent)
     cd:SetSwipeTexture(texture)
@@ -435,10 +322,8 @@ function AF.CreateCooldown(parent, name, texture, color, reverse)
         cd:SetSwipeColor(AF.UnpackColor(color))
     end
 
-    -- disable omnicc
     cd.noCooldownCount = true
 
-    -- prevent some dirty addons from adding cooldown text
     cd.SetCooldown = nil
     cd.SetCooldownDuration = nil
 
@@ -450,10 +335,6 @@ function AF.CreateCooldown(parent, name, texture, color, reverse)
 end
 
 
----------------------------------------------------------------------
--- flipbook animation frame
----------------------------------------------------------------------
----@class AF_FlipBook:AF_Frame
 local AF_FlipBookMixin = {}
 
 function AF_FlipBookMixin:Play()
@@ -486,12 +367,6 @@ function AF_FlipBookMixin:SetTexture(texture)
     end
 end
 
----@param duration number
----@param rows number
----@param columns number
----@param frames number
----@param width number|nil
----@param height number|nil
 function AF_FlipBookMixin:SetFlipBookInfo(duration, rows, columns, frames, width, height)
     local flip = self.animation.flipbook
     flip:SetDuration(duration)
@@ -502,16 +377,12 @@ function AF_FlipBookMixin:SetFlipBookInfo(duration, rows, columns, frames, width
     flip:SetFlipBookFrameHeight(height or 0)
 end
 
----@param parent Frame
----@param createMask boolean whether to create a mask texture for the flipbook, remember to set position/size for the mask
----@return AF_FlipBook flipbook
 function AF.CreateFlipBookFrame(parent, createMask, template)
     local flipbook = AF.CreateFrame(parent, nil, nil, nil, template)
 
     local tex = flipbook:CreateTexture(nil, "ARTWORK")
     flipbook.tex = tex
     tex:SetAllPoints()
-    -- tex:SetParentKey("Flipbook")
 
     if createMask then
         local mask = flipbook:CreateMaskTexture()
@@ -526,7 +397,6 @@ function AF.CreateFlipBookFrame(parent, createMask, template)
 
     local flip = ag:CreateAnimation("FlipBook")
     flipbook.animation.flipbook = flip
-    -- flip:SetChildKey("Flipbook")
     flip:SetTarget(tex)
 
     Mixin(flipbook, AF_FlipBookMixin)
@@ -535,9 +405,6 @@ function AF.CreateFlipBookFrame(parent, createMask, template)
     return flipbook
 end
 
----------------------------------------------------------------------
--- frame combat protection (+200 frame level)
----------------------------------------------------------------------
 local function CreateCombatMask(parent, tlX, tlY, brX, brY)
     parent.combatMask = AF.CreateFrame(parent)
     AF.ApplyDefaultBackdrop_NoBorder(parent.combatMask)
@@ -551,9 +418,6 @@ local function CreateCombatMask(parent, tlX, tlY, brX, brY)
     AF.SetPoint(parent.combatMask.text, "LEFT", 5, 0)
     AF.SetPoint(parent.combatMask.text, "RIGHT", -5, 0)
 
-    -- HUD_EDIT_MODE_SETTING_ACTION_BAR_VISIBLE_SETTING_IN_COMBAT
-    -- ERR_AFFECTING_COMBAT
-    -- ERR_NOT_IN_COMBAT
     parent.combatMask.text:SetText(_G.ERR_AFFECTING_COMBAT)
 
     AF.ClearPoints(parent.combatMask)
@@ -567,10 +431,7 @@ local function CreateCombatMask(parent, tlX, tlY, brX, brY)
     parent.combatMask:Hide()
 end
 
--- show mask
 local protectedFrames = {}
--- while in combat, overlay a non-click-through mask to protect the frame.
--- this function hooks OnShow/OnHide to track the frame visibility.
 function AF.ApplyCombatProtectionToFrame(frame, tlX, tlY, brX, brY)
     if not frame.combatMask then
         CreateCombatMask(frame, tlX, tlY, brX, brY)
@@ -610,13 +471,7 @@ function AF.RemoveCombatProtectionFromFrame(frame)
     protectedFrames[frame] = nil
 end
 
----------------------------------------------------------------------
--- widget combat protection
----------------------------------------------------------------------
 local protectedWidgets = {}
--- while in combat, protect the widget by SetEnabled(false).
--- this function hooks OnShow/OnHide to track the frame visibility.
--- NOT SUGGESTED on widgets that are enabled/disabled by other events.
 function AF.ApplyCombatProtectionToWidget(widget)
     if InCombatLockdown() then
         widget:SetEnabled(false)
@@ -635,9 +490,6 @@ function AF.ApplyCombatProtectionToWidget(widget)
     end)
 end
 
----------------------------------------------------------------------
--- combat hidden frames
----------------------------------------------------------------------
 local combatHiddenFrames = {}
 
 function AF.RegisterCombatHiddenFrame(frame)
@@ -651,9 +503,6 @@ function AF.UnregisterCombatHiddenFrame(frame)
     combatHiddenFrames[frame] = nil
 end
 
----------------------------------------------------------------------
--- event handler
----------------------------------------------------------------------
 AF.CreateBasicEventHandler(function(self, event)
     if event == "PLAYER_REGEN_DISABLED" then
         for f in next, protectedFrames do

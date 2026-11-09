@@ -3,7 +3,6 @@ local Postal_DoNotWant = Postal:NewModule("DoNotWant", "AceHook-3.0")
 local L = LibStub("AceLocale-3.0"):GetLocale("Postal")
 Postal_DoNotWant.description = L["Shows a clickable visual icon as to whether a mail will be returned or deleted on expiry."]
 
--- luacheck: globals InboxFrame
 
 local _G = getfenv(0)
 local selectedID
@@ -16,7 +15,6 @@ StaticPopupDialogs["POSTAL_DELETE_MAIL"] = {
 	OnAccept = function(self)
 		DeleteInboxItem(selectedID)
 		selectedID = nil
-		--HideUIPanel(OpenMailFrame)
 	end,
 	showAlert = 1,
 	timeout = 0,
@@ -30,7 +28,6 @@ StaticPopupDialogs["POSTAL_DELETE_MONEY"] = {
 	OnAccept = function(self)
 		DeleteInboxItem(selectedID)
 		selectedID = nil
-		--HideUIPanel(OpenMailFrame)
 	end,
 	OnShow = function(self)
 		MoneyFrame_Update(self.MoneyFrame or self.moneyFrame, selectedIDmoney)
@@ -65,11 +62,9 @@ function Postal_DoNotWant.Click(self, button, down)
 		StaticPopup_Hide("COD_CONFIRMATION")
 	end
 	selectedID = nil
-	--HideUIPanel(OpenMailFrame)
 end
 
 function Postal_DoNotWant:OnEnable()
-	-- Create the icons
 	for i = 1, 7 do
 		local b = _G["MailItem"..i.."ExpireTime"]
 		if not b.returnicon then
@@ -79,13 +74,12 @@ function Postal_DoNotWant:OnEnable()
 			b.returnicon:SetHeight(16)
 			b.returnicon.texture = b.returnicon:CreateTexture(nil, "BACKGROUND")
 			b.returnicon.texture:SetAllPoints()
-			b.returnicon.texture:SetTexCoord(1, 0, 0, 1) -- flips image left/right
+			b.returnicon.texture:SetTexCoord(1, 0, 0, 1) 
 			b.returnicon.id = i
 			b.returnicon:SetScript("OnClick", Postal_DoNotWant.Click)
 			b.returnicon:SetScript("OnEnter", b:GetScript("OnEnter"))
 			b.returnicon:SetScript("OnLeave", b:GetScript("OnLeave"))
 		end
-		-- For enabling after a disable
 		b.returnicon:Show()
 	end
 

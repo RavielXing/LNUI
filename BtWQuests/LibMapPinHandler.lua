@@ -1,4 +1,3 @@
--- Map Canvas extention to prevent taint issues, LibMapPinHandler[WorldMapFrame]:AddDataProvider(...)
 if LibMapPinHandler then
     return
 end
@@ -10,14 +9,12 @@ local function CanvasCallback(canvas, callback)
 end
 
 local LibMapPinHandlerMixin = {}
--- MapCanvasMixin Has a lot more than we need so we just copy the bits we need instead of the entire mixin
 LibMapPinHandlerMixin.OnShow = MapCanvasMixin.OnShow
 LibMapPinHandlerMixin.OnHide = MapCanvasMixin.OnHide
 LibMapPinHandlerMixin.RefreshAllDataProviders = MapCanvasMixin.RefreshAllDataProviders
 LibMapPinHandlerMixin.CallMethodOnPinsAndDataProviders = MapCanvasMixin.CallMethodOnPinsAndDataProviders
 LibMapPinHandlerMixin.ReapplyPinFrameLevels = MapCanvasMixin.ReapplyPinFrameLevels
 LibMapPinHandlerMixin.SetGlobalPinScale = MapCanvasMixin.SetGlobalPinScale
--- LibMapPinHandlerMixin.OnMapChanged = MapCanvasMixin.OnMapChanged
 LibMapPinHandlerMixin.AddDataProvider = MapCanvasMixin.AddDataProvider
 LibMapPinHandlerMixin.SetPinTemplateType = MapCanvasMixin.SetPinTemplateType
 LibMapPinHandlerMixin.EnumeratePinsByTemplate = MapCanvasMixin.EnumeratePinsByTemplate

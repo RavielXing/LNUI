@@ -1,13 +1,5 @@
-﻿-- Pawn by Vger-Azjol-Nerub
--- www.vgermods.com
--- © 2006-2026 Travis Spomer.  This mod is released under the Creative Commons Attribution-NonCommercial-NoDerivs 3.0 license.
--- See Readme.md for more information.
---
--- Scale templates
-------------------------------------------------------------
+﻿
 
-
--- Returns the template from PawnScaleTemplates for a given class ID and spec ID.
 function PawnFindScaleTemplate(ClassID, SpecID)
 	local _, Template
 
@@ -24,7 +16,6 @@ function PawnFindScaleTemplate(ClassID, SpecID)
 	VgerCore.Fail("Failed to find a scale template for class " .. tostring(ClassID) .. " and spec " .. tostring(SpecID))
 end
 
--- Returns a starter set of stat values for a given template row returned by PawnFindScaleTemplate.
 function PawnGetStatValuesForTemplate(Template, NoStats)
 	local ScaleValues, StatName
 
@@ -37,7 +28,6 @@ function PawnGetStatValuesForTemplate(Template, NoStats)
 				["Stamina"] = 0.01,
 				["Armor"] = 0.1,
 
-				-- These should really be multiplied on Classic Era, but this is just a template so the values aren't that important.
 				["HitRating"] = 1,
 				["SpellHitRating"] = 1,
 				["CritRating"] = 1,
@@ -47,17 +37,6 @@ function PawnGetStatValuesForTemplate(Template, NoStats)
 				["MasteryRating"] = 1,
 				["ExpertiseRating"] = 1,
 				["SpellPenetration"] = 1,
-				-- ["AxeRating"] = 1,
-				-- ["2HAxeRating"] = 1,
-				-- ["DaggerRating"] = 1,
-				-- ["SwordRating"] = 1,
-				-- ["2HSwordRating"] = 1,
-				-- ["MaceRating"] = 1,
-				-- ["2HMaceRating"] = 1,
-				-- ["UnarmedRating"] = 1,
-				-- ["GunRating"] = 1,
-				-- ["BowRating"] = 1,
-				-- ["CrossbowRating"] = 1,
 				["Ap"] = 0.5,
 				["Rap"] = 0.4,
 				["FeralAp"] = 0.5,
@@ -99,7 +78,6 @@ function PawnGetStatValuesForTemplate(Template, NoStats)
 				if StatName == "Intellect" then UsesSpells = true end
 			end
 
-			-- For pure casters that never use strength or agility, remove stats like AP and DPS.
 			if not UsesPhysicalAttacks then
 				ScaleValues.Ap = nil
 				ScaleValues.Rap = nil
@@ -121,7 +99,6 @@ function PawnGetStatValuesForTemplate(Template, NoStats)
 				ScaleValues.CrossbowRating = nil
 			end
 
-			-- For non-casters, remove the spell stats.
 			if not UsesSpells then
 				ScaleValues.SpellCritRating = nil
 				ScaleValues.SpellHitRating = nil
@@ -137,12 +114,10 @@ function PawnGetStatValuesForTemplate(Template, NoStats)
 				ScaleValues.HolySpellDamage = nil
 			end
 
-			-- Only druids can make use of feral AP.
 			if Template.ClassID ~= 11 then
 				ScaleValues.FeralAp = nil
 			end
 
-			-- Wrath merged some stats together.
 			if VgerCore.IsWrath or VgerCore.IsCataclysm or VgerCore.IsMists then
 				ScaleValues.SpellCritRating = nil
 				ScaleValues.SpellHitRating = nil
@@ -152,7 +127,6 @@ function PawnGetStatValuesForTemplate(Template, NoStats)
 				ScaleValues.Healing = nil
 			end
 
-			-- Cataclysm removed a few more things.
 			if VgerCore.IsCataclysm or VgerCore.IsMists then
 				ScaleValues.DefenseRating = nil
 				ScaleValues.BlockValue = nil
@@ -202,346 +176,345 @@ function PawnGetStatValuesForTemplate(Template, NoStats)
 end
 
 
--- PawnScaleTemplates: Master list of scale templates for each class and spec. 
 PawnScaleTemplates =
 {
 
 {
-	["ClassID"] = 6, -- Death Knight
-	["SpecID"] = 1, -- Blood
+	["ClassID"] = 6, 
+	["SpecID"] = 1, 
 	["Role"] = "TANK",
 	["PrimaryStat"] = "Strength",
-	["HideUpgrades"] = 1, -- Hide 1H upgrades
+	["HideUpgrades"] = 1, 
 	["UnusableStats"] = { "IsFrill" }
 },
 
 {
-	["ClassID"] = 6, -- Death Knight
-	["SpecID"] = 2, -- Frost
+	["ClassID"] = 6, 
+	["SpecID"] = 2, 
 	["Role"] = "DAMAGER",
 	["PrimaryStat"] = "Strength",
 	["UnusableStats"] = { "IsFrill" }
 },
 
 {
-	["ClassID"] = 6, -- Death Knight
-	["SpecID"] = 3, -- Unholy
+	["ClassID"] = 6, 
+	["SpecID"] = 3, 
 	["Role"] = "DAMAGER",
 	["PrimaryStat"] = "Strength",
-	["HideUpgrades"] = 1, -- Hide 1H upgrades
+	["HideUpgrades"] = 1, 
 	["UnusableStats"] = { "IsFrill" }
 },
 
 {
-	["ClassID"] = 12, -- Demon Hunter
-	["SpecID"] = 1, -- Havoc
+	["ClassID"] = 12, 
+	["SpecID"] = 1, 
 	["Role"] = "DAMAGER",
 	["PrimaryStat"] = "Agility",
-	["HideUpgrades"] = 2, -- Hide 2H upgrades
+	["HideUpgrades"] = 2, 
 	["UnusableStats"] = { "IsFrill" }
 },
 
 {
-	["ClassID"] = 12, -- Demon Hunter
-	["SpecID"] = 2, -- Vengeance
+	["ClassID"] = 12, 
+	["SpecID"] = 2, 
 	["Role"] = "TANK",
 	["PrimaryStat"] = "Agility",
-	["HideUpgrades"] = 2, -- Hide 2H upgrades
+	["HideUpgrades"] = 2, 
 	["UnusableStats"] = { "IsFrill" }
 },
 
 {
-	["ClassID"] = 12, -- Demon Hunter
-	["SpecID"] = 3, -- Devourer
+	["ClassID"] = 12, 
+	["SpecID"] = 3, 
 	["Role"] = "DAMAGER",
 	["PrimaryStat"] = "Intellect",
-	["HideUpgrades"] = 2, -- Hide 2H upgrades
+	["HideUpgrades"] = 2, 
 	["UnusableStats"] = { "IsFrill" }
 },
 
 {
-	["ClassID"] = 11, -- Druid
-	["SpecID"] = 1, -- Balance
+	["ClassID"] = 11, 
+	["SpecID"] = 1, 
 	["Role"] = "DAMAGER",
 	["PrimaryStat"] = "Intellect",
 	["UnusableStats"] = {}
 },
 
 {
-	["ClassID"] = 11, -- Druid
-	["SpecID"] = 2, -- Feral
+	["ClassID"] = 11, 
+	["SpecID"] = 2, 
 	["Role"] = "DAMAGER",
 	["PrimaryStat"] = "Agility",
-	["HideUpgrades"] = 1, -- Hide 1H upgrades
+	["HideUpgrades"] = 1, 
 	["UnusableStats"] = { "IsFrill" }
 },
 
 {
-	["ClassID"] = 11, -- Druid
-	["SpecID"] = 3, -- Guardian
+	["ClassID"] = 11, 
+	["SpecID"] = 3, 
 	["Role"] = "TANK",
 	["PrimaryStat"] = "Agility",
-	["HideUpgrades"] = 1, -- Hide 1H upgrades
+	["HideUpgrades"] = 1, 
 	["UnusableStats"] = { "IsFrill" }
 },
 
 {
-	["ClassID"] = 11, -- Druid
-	["SpecID"] = 4, -- Restoration
+	["ClassID"] = 11, 
+	["SpecID"] = 4, 
 	["Role"] = "HEALER",
 	["PrimaryStat"] = "Intellect",
 	["UnusableStats"] = {}
 },
 
 {
-	["ClassID"] = 13, -- Evoker
-	["SpecID"] = 3, -- Augmentation
+	["ClassID"] = 13, 
+	["SpecID"] = 3, 
 	["Role"] = "DAMAGER",
 	["PrimaryStat"] = "Intellect",
 	["UnusableStats"] = {}
 },
 
 {
-	["ClassID"] = 13, -- Evoker
-	["SpecID"] = 1, -- Devastation
+	["ClassID"] = 13, 
+	["SpecID"] = 1, 
 	["Role"] = "DAMAGER",
 	["PrimaryStat"] = "Intellect",
 	["UnusableStats"] = {}
 },
 
 {
-	["ClassID"] = 13, -- Evoker
-	["SpecID"] = 2, -- Preservation
+	["ClassID"] = 13, 
+	["SpecID"] = 2, 
 	["Role"] = "HEALER",
 	["PrimaryStat"] = "Intellect",
 	["UnusableStats"] = {}
 },
 
 {
-	["ClassID"] = 3, -- Hunter
-	["SpecID"] = 1, -- Beast Mastery
+	["ClassID"] = 3, 
+	["SpecID"] = 1, 
 	["Role"] = "DAMAGER",
 	["PrimaryStat"] = "Agility",
-	["HideUpgrades"] = 1, -- Hide 1H upgrades
+	["HideUpgrades"] = 1, 
 	["UnusableStats"] = { "IsDagger", "IsPolearm", "IsStaff", "IsFist", "IsSword", "Is2HSword", "IsAxe", "Is2HAxe", "IsOffHand", "IsFrill" }
 },
 
 {
-	["ClassID"] = 3, -- Hunter
-	["SpecID"] = 2, -- Marksmanship
+	["ClassID"] = 3, 
+	["SpecID"] = 2, 
 	["Role"] = "DAMAGER",
 	["PrimaryStat"] = "Agility",
-	["HideUpgrades"] = 1, -- Hide 1H upgrades
+	["HideUpgrades"] = 1, 
 	["UnusableStats"] = { "IsDagger", "IsPolearm", "IsStaff", "IsFist", "IsSword", "Is2HSword", "IsAxe", "Is2HAxe", "IsOffHand", "IsFrill" }
 },
 
 {
-	["ClassID"] = 3, -- Hunter
-	["SpecID"] = 3, -- Survival
+	["ClassID"] = 3, 
+	["SpecID"] = 3, 
 	["Role"] = "DAMAGER",
 	["PrimaryStat"] = "Agility",
 	["UnusableStats"] = { "IsFrill" }
 },
 
 {
-	["ClassID"] = 8, -- Mage
-	["SpecID"] = 1, -- Arcane
+	["ClassID"] = 8, 
+	["SpecID"] = 1, 
 	["Role"] = "DAMAGER",
 	["PrimaryStat"] = "Intellect",
 	["UnusableStats"] = {}
 },
 
 {
-	["ClassID"] = 8, -- Mage
-	["SpecID"] = 2, -- Fire
+	["ClassID"] = 8, 
+	["SpecID"] = 2, 
 	["Role"] = "DAMAGER",
 	["PrimaryStat"] = "Intellect",
 	["UnusableStats"] = {}
 },
 
 {
-	["ClassID"] = 8, -- Mage
-	["SpecID"] = 3, -- Frost
+	["ClassID"] = 8, 
+	["SpecID"] = 3, 
 	["Role"] = "DAMAGER",
 	["PrimaryStat"] = "Intellect",
 	["UnusableStats"] = {}
 },
 
 {
-	["ClassID"] = 10, -- Monk
-	["SpecID"] = 1, -- Brewmaster
+	["ClassID"] = 10, 
+	["SpecID"] = 1, 
 	["Role"] = "TANK",
 	["PrimaryStat"] = "Agility",
 	["UnusableStats"] = { "IsFrill" }
 },
 
 {
-	["ClassID"] = 10, -- Monk
-	["SpecID"] = 2, -- Mistweaver
+	["ClassID"] = 10, 
+	["SpecID"] = 2, 
 	["Role"] = "HEALER",
 	["PrimaryStat"] = "Intellect",
 	["UnusableStats"] = { "IsOffHand" }
 },
 
 {
-	["ClassID"] = 10, -- Monk
-	["SpecID"] = 3, -- Windwalker
+	["ClassID"] = 10, 
+	["SpecID"] = 3, 
 	["Role"] = "DAMAGER",
 	["PrimaryStat"] = "Agility",
-	["HideUpgrades"] = 2, -- Hide 2H upgrades
+	["HideUpgrades"] = 2, 
 	["UnusableStats"] = { "IsFrill" }
 },
 
 {
-	["ClassID"] = 2, -- Paladin
-	["SpecID"] = 1, -- Holy
+	["ClassID"] = 2, 
+	["SpecID"] = 1, 
 	["Role"] = "HEALER",
 	["PrimaryStat"] = "Intellect",
-	["HideUpgrades"] = 2, -- Hide 2H upgrades
+	["HideUpgrades"] = 2, 
 	["UnusableStats"] = {}
 },
 
 {
-	["ClassID"] = 2, -- Paladin
-	["SpecID"] = 2, -- Protection
+	["ClassID"] = 2, 
+	["SpecID"] = 2, 
 	["Role"] = "TANK",
 	["PrimaryStat"] = "Strength",
-	["HideUpgrades"] = 2, -- Hide 2H upgrades
+	["HideUpgrades"] = 2, 
 	["UnusableStats"] = {}
 },
 
 {
-	["ClassID"] = 2, -- Paladin
-	["SpecID"] = 3, -- Retribution
+	["ClassID"] = 2, 
+	["SpecID"] = 3, 
 	["Role"] = "DAMAGER",
 	["PrimaryStat"] = "Strength",
-	["HideUpgrades"] = 1, -- Hide 1H upgrades
+	["HideUpgrades"] = 1, 
 	["UnusableStats"] = {}
 },
 
 {
-	["ClassID"] = 5, -- Priest
-	["SpecID"] = 1, -- Discipline
+	["ClassID"] = 5, 
+	["SpecID"] = 1, 
 	["Role"] = "HEALER",
 	["PrimaryStat"] = "Intellect",
 	["UnusableStats"] = {}
 },
 
 {
-	["ClassID"] = 5, -- Priest
-	["SpecID"] = 2, -- Holy
+	["ClassID"] = 5, 
+	["SpecID"] = 2, 
 	["Role"] = "HEALER",
 	["PrimaryStat"] = "Intellect",
 	["UnusableStats"] = {}
 },
 
 {
-	["ClassID"] = 5, -- Priest
-	["SpecID"] = 3, -- Shadow
+	["ClassID"] = 5, 
+	["SpecID"] = 3, 
 	["Role"] = "DAMAGER",
 	["PrimaryStat"] = "Intellect",
 	["UnusableStats"] = {}
 },
 
 {
-	["ClassID"] = 4, -- Rogue
-	["SpecID"] = 1, -- Assassination
+	["ClassID"] = 4, 
+	["SpecID"] = 1, 
 	["Role"] = "DAMAGER",
 	["PrimaryStat"] = "Agility",
-	["HideUpgrades"] = 2, -- Hide 2H upgrades
+	["HideUpgrades"] = 2, 
 	["UnusableStats"] = { "IsFist", "IsAxe", "IsMace", "IsSword", "IsBow", "IsCrossbow", "IsGun", "IsFrill" }
 },
 
 {
-	["ClassID"] = 4, -- Rogue
-	["SpecID"] = 2, -- Outlaw
+	["ClassID"] = 4, 
+	["SpecID"] = 2, 
 	["Role"] = "DAMAGER",
 	["PrimaryStat"] = "Agility",
-	["HideUpgrades"] = 2, -- Hide 2H upgrades
+	["HideUpgrades"] = 2, 
 	["UnusableStats"] = { "IsBow", "IsCrossbow", "IsGun", "IsFrill" }
 },
 
 {
-	["ClassID"] = 4, -- Rogue
-	["SpecID"] = 3, -- Subtlety
+	["ClassID"] = 4, 
+	["SpecID"] = 3, 
 	["Role"] = "DAMAGER",
 	["PrimaryStat"] = "Agility",
-	["HideUpgrades"] = 2, -- Hide 2H upgrades
+	["HideUpgrades"] = 2, 
 	["UnusableStats"] = { "IsFist", "IsAxe", "IsMace", "IsSword", "IsBow", "IsCrossbow", "IsGun", "IsFrill" }
 },
 
 {
-	["ClassID"] = 7, -- Shaman
-	["SpecID"] = 1, -- Elemental
+	["ClassID"] = 7, 
+	["SpecID"] = 1, 
 	["Role"] = "DAMAGER",
 	["PrimaryStat"] = "Intellect",
 	["UnusableStats"] = { "IsOffHand" }
 },
 
 {
-	["ClassID"] = 7, -- Shaman
-	["SpecID"] = 2, -- Enhancement
+	["ClassID"] = 7, 
+	["SpecID"] = 2, 
 	["Role"] = "DAMAGER",
 	["PrimaryStat"] = "Agility",
-	["HideUpgrades"] = 2, -- Hide 2H upgrades
+	["HideUpgrades"] = 2, 
 	["UnusableStats"] = { "IsDagger", "IsShield", "IsFrill" }
 },
 
 {
-	["ClassID"] = 7, -- Shaman
-	["SpecID"] = 3, -- Restoration
+	["ClassID"] = 7, 
+	["SpecID"] = 3, 
 	["Role"] = "HEALER",
 	["PrimaryStat"] = "Intellect",
 	["UnusableStats"] = { "IsOffHand" }
 },
 
 {
-	["ClassID"] = 9, -- Warlock
-	["SpecID"] = 1, -- Affliction
+	["ClassID"] = 9, 
+	["SpecID"] = 1, 
 	["Role"] = "DAMAGER",
 	["PrimaryStat"] = "Intellect",
 	["UnusableStats"] = {}
 },
 
 {
-	["ClassID"] = 9, -- Warlock
-	["SpecID"] = 2, -- Demonology
+	["ClassID"] = 9, 
+	["SpecID"] = 2, 
 	["Role"] = "DAMAGER",
 	["PrimaryStat"] = "Intellect",
 	["UnusableStats"] = {}
 },
 
 {
-	["ClassID"] = 9, -- Warlock
-	["SpecID"] = 3, -- Destruction
+	["ClassID"] = 9, 
+	["SpecID"] = 3, 
 	["Role"] = "DAMAGER",
 	["PrimaryStat"] = "Intellect",
 	["UnusableStats"] = {}
 },
 
 {
-	["ClassID"] = 1, -- Warrior
-	["SpecID"] = 1, -- Arms
+	["ClassID"] = 1, 
+	["SpecID"] = 1, 
 	["Role"] = "DAMAGER",
 	["PrimaryStat"] = "Strength",
-	["HideUpgrades"] = 1, -- Hide 1H upgrades
+	["HideUpgrades"] = 1, 
 	["UnusableStats"] = { "IsFrill", "IsBow", "IsCrossbow", "IsGun", "IsOffHand" }
 },
 
 {
-	["ClassID"] = 1, -- Warrior
-	["SpecID"] = 2, -- Fury
+	["ClassID"] = 1, 
+	["SpecID"] = 2, 
 	["Role"] = "DAMAGER",
 	["PrimaryStat"] = "Strength",
 	["UnusableStats"] = { "IsFrill", "IsBow", "IsCrossbow", "IsGun" }
 },
 
 {
-	["ClassID"] = 1, -- Warrior
-	["SpecID"] = 3, -- Protection
+	["ClassID"] = 1, 
+	["SpecID"] = 3, 
 	["Role"] = "TANK",
 	["PrimaryStat"] = "Strength",
-	["HideUpgrades"] = 2, -- Hide 2H upgrades
+	["HideUpgrades"] = 2, 
 	["UnusableStats"] = { "IsFrill", "IsBow", "IsCrossbow", "IsGun", "IsOffHand" }
 },
 
@@ -551,160 +524,154 @@ PawnScaleTemplatesClassic =
 {
 
 {
-	["ClassID"] = 6, -- Death Knight
+	["ClassID"] = 6, 
 	["PrimaryStats"] = { "Strength", "Agility", "Stamina" }
 },
 
 {
-	["ClassID"] = 11, -- Druid
+	["ClassID"] = 11, 
 	["PrimaryStats"] = { "Strength", "Agility", "Stamina", "Intellect", "Spirit" }
 },
 
 {
-	["ClassID"] = 3, -- Hunter
+	["ClassID"] = 3, 
 	["PrimaryStats"] = { "Strength", "Agility", "Intellect" }
 },
 
 {
-	["ClassID"] = 8, -- Mage
+	["ClassID"] = 8, 
 	["PrimaryStats"] = { "Strength", "Agility", "Intellect", "Spirit" }
 },
 
 {
-	["ClassID"] = 10, -- Monk
+	["ClassID"] = 10, 
 	["PrimaryStats"] = { "Agility", "Intellect", "Spirit" }
 },
 
 {
-	["ClassID"] = 2, -- Paladin
+	["ClassID"] = 2, 
 	["PrimaryStats"] = { "Strength", "Agility", "Stamina", "Intellect" }
 },
 
 {
-	["ClassID"] = 5, -- Priest
+	["ClassID"] = 5, 
 	["PrimaryStats"] = { "Intellect", "Spirit" }
 },
 
 {
-	["ClassID"] = 4, -- Rogue
+	["ClassID"] = 4, 
 	["PrimaryStats"] = { "Strength", "Agility" }
 },
 
 {
-	["ClassID"] = 7, -- Shaman
+	["ClassID"] = 7, 
 	["PrimaryStats"] = { "Strength", "Agility", "Intellect" }
 },
 
 {
-	["ClassID"] = 9, -- Warlock
+	["ClassID"] = 9, 
 	["PrimaryStats"] = { "Stamina", "Intellect", "Spirit" }
 },
 
 {
-	["ClassID"] = 1, -- Warrior
+	["ClassID"] = 1, 
 	["PrimaryStats"] = { "Strength", "Agility", "Stamina" }
 },
 
 }
 
--- PawnNewbieSpec: Which spec should we give advice for before level 10?
 PawnNewbieSpec =
 {
-	[1] = -- Warrior
-	1, -- Arms
+	[1] = 
+	1, 
 
-	[2] = -- Paladin
-	3, -- Retribution
+	[2] = 
+	3, 
 
-	[3] = -- Hunter
-	2, -- Marksmanship
+	[3] = 
+	2, 
 
-	[4] = -- Rogue
-	1, -- Assassination
+	[4] = 
+	1, 
 
-	[5] = -- Priest
-	3, -- Shadow
+	[5] = 
+	3, 
 
-	[6] = -- Death Knight
-	2, -- Frost
+	[6] = 
+	2, 
 
-	[7] = -- Shaman
-	1, -- Elemental
+	[7] = 
+	1, 
 
-	[8] = -- Mage
-	1, -- Arcane
+	[8] = 
+	1, 
 
-	[9] = -- Warlock
-	2, -- Destruction
+	[9] = 
+	2, 
 
-	[10] = -- Monk
-	3, -- Windwalker
+	[10] = 
+	3, 
 
-	[11] = -- Druid
-	1, -- Balance
+	[11] = 
+	1, 
 
-	[12] = -- Demon Hunter
-	2, -- Vengeance
+	[12] = 
+	2, 
 
-	[13] = -- Evoker
-	1, -- Devastation
+	[13] = 
+	1, 
 }
 
--- PawnNeverUsableStats: Master list of stats that are NEVER usable for each class, regardless of spec. 
 PawnNeverUsableStats =
 {
-	[1] = -- Warrior
+	[1] = 
 	{ "IsWand", "IsWarglaive", "IsRelic" },
 
-	[2] = -- Paladin
+	[2] = 
 	{ "IsDagger", "IsFist", "IsStaff", "IsWand", "IsBow", "IsCrossbow", "IsGun", "IsWarglaive", "IsOffHand", "IsThrown" },
 
-	[3] = -- Hunter
+	[3] = 
 	{ "IsWand", "IsMace", "Is2HMace", "IsWarglaive", "IsPlate", "IsShield", "IsRelic" },
 
-	[4] = -- Rogue
+	[4] = 
 	{ "IsPolearm", "IsStaff", "Is2HAxe", "Is2HMace", "Is2HSword", "IsWand", "IsWarglaive", "IsMail", "IsPlate", "IsShield", "IsRelic" },
 
-	[5] = -- Priest
+	[5] = 
 	{ "IsAxe", "Is2HAxe", "IsFist", "IsPolearm", "IsSword", "Is2HSword", "Is2HMace", "IsWarglaive", "IsBow", "IsCrossbow", "IsGun", "IsOffHand", "IsLeather", "IsMail", "IsPlate", "IsShield", "IsThrown", "IsRelic" },
 
-	[6] = -- Death Knight
+	[6] = 
 	{ "IsDagger", "IsFist", "IsWand", "IsBow", "IsCrossbow", "IsGun", "IsStaff", "IsWarglaive", "IsShield", "IsThrown", "IsRelic" },
 
-	[7] = -- Shaman
+	[7] = 
 	{ "IsPolearm", "IsSword", "Is2HSword", "IsWand", "IsBow", "IsCrossbow", "IsGun", "IsWarglaive", "IsPlate", "IsThrown" },
 
-	[8] = -- Mage
+	[8] = 
 	{ "IsAxe", "Is2HAxe", "IsFist", "IsPolearm", "Is2HSword", "IsMace", "Is2HMace", "IsWarglaive", "IsBow", "IsCrossbow", "IsGun", "IsOffHand", "IsLeather", "IsMail", "IsPlate", "IsShield", "IsThrown", "IsRelic" },
 
-	[9] = -- Warlock
+	[9] = 
 	{ "IsAxe", "Is2HAxe", "IsFist", "IsPolearm", "Is2HSword", "IsMace", "Is2HMace", "IsWarglaive", "IsBow", "IsCrossbow", "IsGun", "IsOffHand", "IsLeather", "IsMail", "IsPlate", "IsShield", "IsThrown", "IsRelic" },
 
-	[10] = -- Monk
+	[10] = 
 	{ "IsDagger", "Is2HAxe", "Is2HMace", "Is2HSword", "IsWand", "IsBow", "IsCrossbow", "IsGun", "IsWarglaive", "IsMail", "IsPlate", "IsShield", "IsOffHand", "IsThrown", "IsRelic" },
 
-	[11] = -- Druid
+	[11] = 
 	{ "IsWand", "IsBow", "IsCrossbow", "IsGun", "IsAxe", "Is2HAxe", "IsSword", "Is2HSword", "IsWarglaive", "IsOffHand", "IsMail", "IsPlate", "IsShield", "IsThrown" },
-	-- Note: feral and guardian artifacts are actually off-hand items, even though druids can't normally equip them.
 
-	[12] = -- Demon Hunter
+	[12] = 
 	{ "IsMace", "IsWand", "IsBow", "IsCrossbow", "IsGun", "Is2HAxe", "Is2HMace", "Is2HSword", "IsPolearm", "IsStaff", "IsMail", "IsPlate", "IsShield", "IsThrown", "IsRelic" },
 
-	[13] = -- Evoker
+	[13] = 
 	{  "IsWand", "IsBow", "IsCrossbow", "IsGun", "IsPolearm", "IsWarglaive", "IsOffHand", "IsPlate", "IsShield", "IsThrown", "IsRelic" },
 }
 
 if VgerCore.IsClassic or VgerCore.IsForever then
-	-- Shamans didn't learn to dual-wield until Burning Crusade.
 	tinsert(PawnNeverUsableStats[7], "IsOffHand")
 end
 
 if VgerCore.IsClassic or VgerCore.IsForever or VgerCore.IsBurningCrusade then
-	-- Rogues didn't learn to use axes until Wrath of the Lich King.
 	tinsert(PawnNeverUsableStats[4], "IsAxe")
 end
 
 if VgerCore.IsShadowlands or VgerCore.IsDragonflight or VgerCore.IsWarWithin then
-	-- Demon Hunters could use daggers at Legion launch, but lost the ability in Shadowlands, and got it back again in Midnight patch 12.1.
 	tinsert(PawnNeverUsableStats[12], "IsDagger")
 end

@@ -11,7 +11,7 @@ MDT.mapInfo[dungeonIndex] = {
 };
 MDT:RegisterDungeonLocation(dungeonIndex, {
   zoneIds = { 2395, 2492, 2493, 2494, 2496, 2497, 2498, 2499 },
-  subzoneAreaIDs = { 16057 }, -- Windrunner Spire
+  subzoneAreaIDs = { 16057 },
 })
 
 MDT.dungeonMaps[dungeonIndex] = {

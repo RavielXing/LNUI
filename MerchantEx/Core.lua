@@ -8,17 +8,12 @@ local GetItemInfo = GetItemInfo or C_Item.GetItemInfo
 local floor = floor
 local format = format
 
--- ==========================================
--- 12.0 API 适配（仅 C_Container 命名空间存在）
--- ==========================================
 local C_Container = C_Container
 
--- 背包API（10.0+ 在 C_Container 下）
 local GetContainerItemLink = C_Container and C_Container.GetContainerItemLink or GetContainerItemLink
 local GetContainerNumSlots = C_Container and C_Container.GetContainerNumSlots or GetContainerNumSlots
 local UseContainerItem = C_Container and C_Container.UseContainerItem or UseContainerItem
 
--- 获取背包物品ID（C_Container.GetContainerItemID 可能不存在，用 GetContainerItemInfo 替代）
 local GetContainerItemID = function(bag, slot)
     if C_Container and C_Container.GetContainerItemInfo then
         local info = C_Container.GetContainerItemInfo(bag, slot)
@@ -27,7 +22,6 @@ local GetContainerItemID = function(bag, slot)
     return GetContainerItemID and GetContainerItemID(bag, slot)
 end
 
--- 获取背包物品信息（结构体转多返回值）
 local GetContainerItemInfo = function(bag, slot)
     if C_Container and C_Container.GetContainerItemInfo then
         local info = C_Container.GetContainerItemInfo(bag, slot)
@@ -40,19 +34,12 @@ local GetContainerItemInfo = function(bag, slot)
     end
 end
 
--- ==========================================
--- 12.0/12.1 商人API适配
--- ==========================================
--- 先保存原始全局函数引用（避免被局部变量覆盖）
 local _GetMerchantItemLink = GetMerchantItemLink
 local _GetMerchantNumItems = GetMerchantNumItems
 local _GetMerchantItemMaxStack = GetMerchantItemMaxStack
 local _BuyMerchantItem = BuyMerchantItem
 local _C_MerchantFrame = C_MerchantFrame
 
--- 读取商人商品信息：改用现行 API C_MerchantFrame.GetItemInfo（12.0+ 返回 MerchantItemInfo 结构体）。
--- 旧全局函数 GetMerchantItemInfo 已废弃；商品单价(price)与限购库存(numAvailable)只有该 API 能提供，
--- 而 GetItemInfo(link) 只能拿到出售价，无法替代。
 local GetMerchantItemInfo = function(index)
     if not (_C_MerchantFrame and _C_MerchantFrame.GetItemInfo) then
         return nil
@@ -64,12 +51,10 @@ local GetMerchantItemInfo = function(index)
     return info.name, info.texture, info.price, info.stackCount or 1, info.numAvailable or -1, info.isPurchasable, info.isUsable, info.hasExtendedCost
 end
 
--- 导出适配后的API
 local GetMerchantItemLink = _GetMerchantItemLink
 local GetMerchantNumItems = _GetMerchantNumItems
 local GetMerchantItemMaxStack = _GetMerchantItemMaxStack
 local BuyMerchantItem = _BuyMerchantItem
--- ==========================================
 
 local CanMerchantRepair = CanMerchantRepair
 local GetRepairAllCost = GetRepairAllCost
@@ -257,7 +242,6 @@ function addon:RepairItems(silent)
 	end
 end
 
--- 统计背包物品数量（使用新API）
 local function GetContainerItemCount(itemID)
 	local count = 0
 	for bag = 0, 4 do
@@ -286,7 +270,6 @@ local function GetContainerItemCount(itemID)
 	return count
 end
 
--- 查找商人商品（修复版）
 local function FindMerchatItem(targetID)
     if not targetID then return nil end
     
@@ -297,7 +280,6 @@ local function FindMerchatItem(targetID)
         local itemID = link and addon:GetItemId(link)
         
 		if itemID and itemID == targetID then
-            -- 确保stackCount有效（12.0关键修复）
             if not stackCount or stackCount < 1 then
                 stackCount = 1
             end

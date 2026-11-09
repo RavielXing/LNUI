@@ -1,19 +1,12 @@
 ﻿local _, addon = ...
 
-----------------------------
--- VARIABLES
-----------------------------
 
 local WQT = addon.WQT;
 local _V = addon.variables;
 
 local _azuriteID = C_CurrencyInfo.GetAzeriteCurrencyID();
 
-----------------------------
--- LOCAL FUNCTIONS
-----------------------------
 local function WipeQuestInfoRecursive(questInfo)
-	-- Clean out everthing that isn't a color
 	for k, v in pairs(questInfo) do
 		local objType = type(v);
 		if objType == "table" and not v.GetRGB then
@@ -40,7 +33,6 @@ local function RewardSortFunc(a, b)
 	local aPassed = WQT:RewardTypePassesFilter(a.type);
 	local bPassed = WQT:RewardTypePassesFilter(b.type);
 
-	-- Rewards that pass the filters get priority
 	if (aPassed ~= bPassed) then
 		return aPassed and not bPassed;
 	end
@@ -61,7 +53,6 @@ local function RewardSortFunc(a, b)
 end
 
 local function SortQuestList(a, b, sortID)
-	-- Invalid goes to the bottom
 	if (not a.isValid or not b.isValid) then
 		if (a.isValid == b.isValid) then
 			return a.questID < b.questID;
@@ -69,7 +60,6 @@ local function SortQuestList(a, b, sortID)
 		return a.isValid and not b.isValid;
 	end
 
-	-- Filtered out quests go to the back (for debug view mainly)
 	if (not a.passedFilter or not b.passedFilter) then
 		if (a.passedFilter == b.passedFilter) then
 			return a.questID < b.questID;
@@ -77,7 +67,6 @@ local function SortQuestList(a, b, sortID)
 		return a.passedFilter and not b.passedFilter;
 	end
 
-	-- Favorite quests go to the top of the list
 	if (WQT_Utils:GetSetting("list", "favoritesAtTop")) then
 		local aFavorite = a:IsFavorite();
 		local bFavorite = b:IsFavorite();
@@ -86,14 +75,12 @@ local function SortQuestList(a, b, sortID)
 		end
 	end
 
-	-- Disliked quests go to the back of the list
 	local aDisliked = a:IsDisliked();
 	local bDisliked = b:IsDisliked();
 	if (aDisliked ~= bDisliked) then
 		return not aDisliked;
 	end
 
-	-- Search sorting
 	do
 		local aMatch = a:GetSearchBestRewardMatch();
 		local bMatch = b:GetSearchBestRewardMatch();
@@ -105,19 +92,14 @@ local function SortQuestList(a, b, sortID)
 		end
 	end
 
-	-- Sorting based on the dropdown
 	local result = WQT.sortDataContainer:SortQuests(sortID, a, b);
 	if (result ~= nil) then
 		return result;
 	end
 
-	-- Worst case fallback
 	return a.questID < b.questID;
 end
 
-----------------------------
--- QuestInfoMixin
-----------------------------
 
 local QuestInfoMixin = {};
 
@@ -136,7 +118,6 @@ function QuestInfoMixin:Reset()
 	wipe(self.searchResults);
 
 	WipeQuestInfoRecursive(self);
-	-- Reset defaults
 	self.reward.typeBits = WQT_REWARDTYPE.missing;
 	self.hasRewardData = false;
 	self.isValid = false;
@@ -160,7 +141,6 @@ function QuestInfoMixin:Init(questID, qInfo)
 	self:UpdateTimeRemaining();
 	self:UpdateHasWarbandBonus();
 
-	-- rewards
 	self:LoadRewards();
 
 	return self.hasRewardData;
@@ -223,14 +203,12 @@ do
 	end
 
 	function QuestInfoMixin:LoadRewards(force)
-		-- If we already have our data, don't try again;
 		if (not force and self.hasRewardData) then return; end
 
 		wipe(self.rewardList);
 		local haveData = HaveQuestRewardData(self.questID);
 		if (haveData) then
 			self.reward.typeBits = WQT_REWARDTYPE.none;
-			-- Items
 			local numItemAwards = GetNumQuestLogRewards(self.questID);
 			if (numItemAwards> 0) then
 				for rewardIndex = 1, numItemAwards, 1 do
@@ -242,7 +220,6 @@ do
 
 						local tooltipData = C_TooltipInfo.GetQuestLogItem("reward", rewardIndex, self.questID);
 
-						-- Getting ilvl from the tooltip data because it can differ. I.e. artifact relics
 						local iLvlLine = GetTooltipLineOfType(tooltipData, Enum.TooltipDataLineType.ItemLevel);
 						if (iLvlLine) then
 							ilvl = iLvlLine.itemLevel;
@@ -250,7 +227,6 @@ do
 
 						local price, typeID, subTypeID = select(11, C_Item.GetItemInfo(rewardId));
 						if (C_Soulbinds.IsItemConduitByItemInfo(rewardId)) then
-							-- Conduits
 							rewardType = WQT_REWARDTYPE.conduit;
 							local lineData, result = GetTooltipLineOfType(tooltipData, Enum.TooltipDataLineType.None);
 							subType = result or CONDUIT_TYPE_ENDURANCE;
@@ -268,7 +244,6 @@ do
 							rewardType = WQT_REWARDTYPE.relic;
 							numItems = ilvl;
 						elseif(C_Item.IsAnimaItemByID(rewardId)) then
-							-- Anima
 							rewardType = WQT_REWARDTYPE.anima;
 							local line, result = GetTooltipLineOfType(tooltipData, Enum.TooltipDataLineType.ItemSpellTriggerOnUse, " (%d+) ");
 							local value = tonumber(result);
@@ -281,12 +256,9 @@ do
 
 							typeName = WORLD_QUEST_REWARD_FILTERS_ANIMA;
 						else
-							-- Normal items
 							if (texture == 894556) then
-								-- Bonus player xp item is counted as actual xp
 								rewardType = WQT_REWARDTYPE.xp;
 							elseif (typeID == Enum.ItemClass.Consumable and subTypeID == Enum.ItemConsumableSubclass.Other and price == 0 and ilvl > 100) then
-								-- Item converting into equipment
 								rewardType = WQT_REWARDTYPE.equipment;
 							else
 								rewardType = WQT_REWARDTYPE.item;
@@ -307,7 +279,6 @@ do
 					end
 				end
 			end
-			-- Spells
 			if (C_QuestInfoSystem.HasQuestRewardSpells(self.questID)) then
 				local spellIds = C_QuestInfoSystem.GetQuestRewardSpells(self.questID);
 
@@ -316,17 +287,14 @@ do
 					self:AddReward(WQT_REWARDTYPE.spell, spellInfo.name, 1, spellInfo.iconID, 1, spellId);
 				end
 			end
-			-- Honor
 			if (GetQuestLogRewardHonor(self.questID) > 0) then
 				local numItems = GetQuestLogRewardHonor(self.questID);
 				self:AddReward(WQT_REWARDTYPE.honor, HONOR, numItems, 1455894, 1);
 			end
-			-- Gold
 			if (GetQuestLogRewardMoney(self.questID) > 0) then
 				local numItems = floor(abs(GetQuestLogRewardMoney(self.questID)));
 				self:AddReward(WQT_REWARDTYPE.gold, WORLD_QUEST_REWARD_FILTERS_GOLD, numItems, 133784, 1);
 			end
-			-- Currency
 			local currencies = C_QuestLog.GetQuestRewardCurrencies(self.questID);
 			for k, currency in ipairs(currencies) do
 				local container = C_CurrencyInfo.GetCurrencyContainerInfo(currency.currencyID, currency.totalRewardAmount);
@@ -337,7 +305,6 @@ do
 				local currType = currency.currencyID == _azuriteID and WQT_REWARDTYPE.artifact or (isRep and WQT_REWARDTYPE.reputation or WQT_REWARDTYPE.currency);
 				self:AddReward(currType, name, currency.totalRewardAmount, texture, quality, currency.currencyID);
 			end
-			-- XP
 			if (GetQuestLogRewardXP(self.questID) > 0) then
 				local numItems = GetQuestLogRewardXP(self.questID);
 				self:AddReward(WQT_REWARDTYPE.xp, POWER_TYPE_EXPERIENCE, numItems, 894556, 1);
@@ -353,7 +320,6 @@ end
 function QuestInfoMixin:AddReward(rewardType, name, amount, texture, quality, id, subType)
 	local index = #self.rewardList + 1;
 
-	-- Create reward
 	local rewardInfo = self.rewardList[index] or {};
 	rewardInfo.name = name;
 	rewardInfo.id = id or 0;
@@ -366,7 +332,6 @@ function QuestInfoMixin:AddReward(rewardType, name, amount, texture, quality, id
 
 	self.rewardList[index] = rewardInfo;
 
-	-- Raise type flag
 	self.reward.typeBits = bit.bor(self.reward.typeBits, rewardType);
 
 	return rewardInfo;
@@ -407,7 +372,6 @@ function QuestInfoMixin:SetAsWaypoint()
 	C_Map.SetUserWaypoint(wayPoint);
 end
 
--- Getters for the most important reward
 function QuestInfoMixin:GetFirstNoneAzeriteType()
 	if (self.reward.typeBits == WQT_REWARDTYPE.none) then
 		return WQT_REWARDTYPE.none;
@@ -454,7 +418,6 @@ end
 
 function QuestInfoMixin:GetRewardTexture()
 	if (self.reward.typeBits == WQT_REWARDTYPE.none) then
-		-- Dark empty texture
 		return "Interface/Garrison/GarrisonMissionUIInfoBoxBackgroundTile";
 	end
 
@@ -481,7 +444,6 @@ function QuestInfoMixin:IsCriteria(forceSingle)
 	local activityBoard = WQT_Utils:GetNewBountyBoard();
 	if (not bountyBoard or not activityBoard) then return false; end
 
-	-- Try only selected
 	if (forceSingle) then
 		if (bountyBoard:IsWorldQuestCriteriaForSelectedBounty(self.questID)) then
 			return true;
@@ -493,7 +455,6 @@ function QuestInfoMixin:IsCriteria(forceSingle)
 		return false;
 	end
 
-	-- Try any of them
 	if (bountyBoard.bounties) then
 		for k, bounty in ipairs(bountyBoard.bounties) do
 			if (C_QuestLog.IsQuestCriteriaForBounty(self.questID, bounty.questID)) then
@@ -594,9 +555,6 @@ function QuestInfoMixin:PassesSearchFilter()
 		or self:GetSearchBestRewardMatch() ~= nil;
 end
 
-----------------------------
--- MIXIN
-----------------------------
 
 local UpdateFlags = {
 	none	= 0;
@@ -652,7 +610,6 @@ function WQT_DataProvider:Init()
 		end,
 		self);
 
-	-- Needed to trigger update in full screen map
 	EventRegistry:RegisterCallback(
 		"MapCanvas.MapSet"
 		,function()
@@ -748,8 +705,6 @@ function WQT_DataProvider:OnUpdate()
 		local updateStart = GetTimePreciseSec();
 		local timeSpent = 0;
 
-		-- Get quests from all the zones in our list
-		-- Only spend a max amount of time on it each frame to prevent extreme stutters when we have a lot of zones
 		local enumZoneQuests = _V:GetZoneQuestsEnum();
 		local matchQuestZone = not self.zoneLoading.isFlightMap and WQT_Utils:GetSetting("general", "zoneQuests") == enumZoneQuests.zone;
 		for zoneID in pairs(self.zoneLoading.remainingZones) do
@@ -772,23 +727,18 @@ function WQT_DataProvider:OnUpdate()
 			end
 		end
 
-		-- Current progress
 		local progress = (self.zoneLoading.numTotal - self.zoneLoading.numRemaining) / self.zoneLoading.numTotal;
 
 		if (self.zoneLoading.numRemaining == 0) then
-			-- We're done getting quests from all the zones. Turn them into quest info for the add-on
-			-- Remove quests we no longer need, add new ones, and update existing in case we didn't have all data yet
 
 			local questForRemove = {};
 			local questsToAdd = {};
-			-- Mark all for removal
 			for addonInfo in self.pool:EnumerateActive() do
 				questForRemove[addonInfo.questID] = addonInfo;
 			end
 
 			local acceptedCount = 0;
 			local updated = 0;
-			-- Go through quests, mark for add if we don't currently have it, otherwise unmark for removal
 			for questID, apiInfo in pairs(self.zoneLoading.questsFound) do
 				if (self.zoneLoading.expansion == 0 or self.zoneLoading.expansion == GetQuestExpansion(questID)) then
 					acceptedCount = acceptedCount + 1;
@@ -797,12 +747,10 @@ function WQT_DataProvider:OnUpdate()
 					else
 						local addonInfo = questForRemove[questID];
 						questForRemove[questID] = nil;
-						-- Just always update these
 						addonInfo:UpdateTimeRemaining();
 						addonInfo:UpdateHasWarbandBonus();
 
 						addonInfo:UpdateTitleAndFaction();
-						-- Quest log update might have been for missing data
 						if (not addonInfo.hasRewardData) then
 							addonInfo:LoadRewards(true);
 						end
@@ -810,7 +758,6 @@ function WQT_DataProvider:OnUpdate()
 							addonInfo:UpdateValidity();
 						end
 						if (addonInfo.alwaysHide and MapUtil.ShouldShowTask(apiInfo.mapID, apiInfo)) then
-							-- Have only encountered this once and not been able to replicate to test if this even works
 							addonInfo.alwaysHide = false;
 							WQT:DebugPrint(string.format("Quest alwaysHide updated (%s)", questID));
 							addonInfo:UpdateValidity();
@@ -819,12 +766,10 @@ function WQT_DataProvider:OnUpdate()
 				end
 			end
 
-			-- Remove everything still marked for removal
 			for questID, addonInfo in pairs(questForRemove) do
 				self.pool:Release(addonInfo);
 			end
 
-			-- Add all new ones
 			for questID, apiInfo in pairs(questsToAdd) do
 				local questInfo = self.pool:Acquire();
 				questInfo:Init(apiInfo.questID, apiInfo);
@@ -870,13 +815,11 @@ function WQT_DataProvider:FilterAndSortQuestList()
 			questInfo.passedFilter = passed;
 		end
 
-		-- Update reward orders in case the filtering for one of the changed
 		questInfo:ParseRewards();
 
 		table.insert(self.processedQuestList, questInfo);
 	end
 
-	-- Apply sorting
 	local sortOption =  WQT.settings.general.sortBy;
 	table.sort(self.processedQuestList, function (a, b) return SortQuestList(a, b, sortOption); end);
 
@@ -918,7 +861,6 @@ function WQT_DataProvider:LoadQuestsInZone(zoneID, isFlightMap)
 	if (not zoneID) then return end
 	self:ClearData();
 
-	-- No update while invisible
 	if (not WorldMapFrame:IsShown()
 		and not (FlightMapFrame and FlightMapFrame:IsShown())) then
 		return;

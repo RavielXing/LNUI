@@ -10,10 +10,7 @@ function KSLValidateIsDropdownButtonIntrinsic(frame)
 	assertsafe(KSLIsDropdownButtonIntrinsic(frame), AssertIntrinsicMessage, frame);
 end
 
---[[
-Finds the previous and next selectable radios and all selections in a single pass.
-This is recursive through the entire menu hierarchy.
-]]--
+
 local function CollectSelectionData(menuDescription)
 	if not menuDescription then
 		return nil, nil, {};
@@ -36,7 +33,6 @@ local function CollectSelectionData(menuDescription)
 
 		local isRadio = description:IsRadio();
 
-		-- Assign the next selectable description after a current selection has been found.
 		if (nextRadio == nil) and (firstSelected ~= nil) and (not selected) and isRadio and description:CanSelect() then
 			nextRadio = description;
 		end
@@ -45,16 +41,12 @@ local function CollectSelectionData(menuDescription)
 			firstSelected = description;
 		end
 
-		--[[
-		Add a previous candidate as long as a current selection has not been found. More efficient to
-		check radio state here than insert into the table needlessly.
-		]]--
+		
 		if isRadio and not firstSelected then
 			table.insert(previousDescriptions, description);
 		end
 	end);
 
-	-- Reverse iterate the previous descriptions for the first candidate.
 	local previousRadio = nil;
 	for index, description in ipairs_reverse(previousDescriptions) do
 		if description:CanSelect() then
@@ -114,7 +106,6 @@ function KSLDropdownButtonMixin:OpenMenu()
 		return;
 	end
 
-	-- Always regenerate the menu. This is important to avoid bugs related to stale menu state.
 	self:GenerateMenu();
 
 	if not self.menuDescription then
@@ -136,7 +127,6 @@ function KSLDropdownButtonMixin:CloseMenu()
 		self.menu = nil;
 	end
 
-	-- Contents of the menu may require an update when the menu is closed. 
 	self:SignalUpdate();
 end
 
@@ -193,20 +183,14 @@ function KSLDropdownButtonMixin:RegisterMenu(menuDescription)
 	end
 
 	if self.menu then
-		--[[
-		The menu is already open. Overwriting the menu description will cause the
-		menu to be reinitialized without closing.
-		]]--
+		
 		self.menu:SetMenuDescription(menuDescription);
 	end
 
 	securecallfunction(self.OnMenuAssigned, self);
 end
 
---[[ 
-Used rarely to restore the dropdown to an uninitialized state. 
-This should generally be ignored in the API.
-]]--
+
 function KSLDropdownButtonMixin:ClearMenuState()
 	self.menuDescription = nil;
 	self.menuGenerator = nil;
@@ -214,35 +198,22 @@ function KSLDropdownButtonMixin:ClearMenuState()
 	self:CloseMenu();
 end
 
---[[
-Returns the menu description that was either explicitly assigned or generated. Will return
-nil if a description was never created.
-]]--
+
 function KSLDropdownButtonMixin:GetMenuDescription()
 	return self.menuDescription;
 end
 
---[[
-Returns the number of visible description elements in the root description. Will return
-false if a description was never created.
-]]--
+
 function KSLDropdownButtonMixin:HasElements()
 	return self.menuDescription and self.menuDescription:HasElements() or false;
 end
 
---[[
-The primary point of menu registration. Expects a generator function with the following signature:
-function(dropdown, rootDescription) ... end
-]]--
+
 function KSLDropdownButtonMixin:SetupMenu(generator)
 	assert(type(generator) == "function", "KSLDropdownButtonMixin:SetupMenu(generator): argument is not a function.");
 	self.menuGenerator = generator;
 		
-	--[[
-	We need to generate the menu immediately if this dropdown is shown else selected options
-	won't be reflected in the dropdown's text. Otherwise, we can defer generation until the 
-	OnShow script is called.
-	]]--
+	
 	if self:IsShown() then
 		self:GenerateMenu();
 	end
@@ -277,21 +248,13 @@ function KSLDropdownButtonMixin:IsMenuOpen()
 end
 
 function KSLDropdownButtonMixin:SignalUpdate()
-	--[[
-	The selection list is routed through the CBR and Update() function to avoid
-	multiple redundant traversals, particularly when the traversal list is quite large
-	such as it is in character customization.
-	]]--
+	
 	local previousRadio, nextRadio, selections = CollectSelectionData(self:GetMenuDescription());
 	self:TriggerEvent(KSLDropdownButtonMixin.Event.OnUpdate, previousRadio, nextRadio, selections);
 	self:UpdateSelections(selections);
 end
 
 function KSLDropdownButtonMixin:OnMenuResponse(menu, description)
-	--[[
-	A response may change the underlying data and require the root or child menus to be regenerated prior
-	to evaluating selected options. Because of the rarity of this scenario, this is opt-in behavior.
-	--]]
 	if self.shouldRegenerateOnResponse then
 		self:GenerateMenu();
 	else
@@ -332,10 +295,7 @@ function KSLDropdownButtonMixin:Update()
 end
 
 function KSLDropdownButtonMixin:UpdateToMenuSelections(menuDescription, selections)
-	--[[
-	Should be implemented by the derivation if it needs to display selections. Some
-	dropdowns have a fixed text and do not need this.
-	]]--
+	
 end
 
 function KSLDropdownButtonMixin:Pick(description, menuInputContext, menuInputButtonName)
@@ -384,16 +344,10 @@ function KSLDropdownButtonMixin:GetSelectionData()
 end
 
 function KSLDropdownButtonMixin:HasStickyFocus()
-	--[[ 
-	Allows controls to retain focus in case a menu option feeds informaton 
-	to a focused editbox at it's current caret position.
-	]]--
+	
 	return self:IsMouseOver() or (self.menu and self.menu:IsMouseOver());
 end
 
--- Routes script calls to a dropdown button and causes the dropdown to respond
--- as if it were actually pressed. If more scripts are required, feel free to add them;
--- they'll only be invoked if the element defines the script for it.
 KSLDropdownButtonProxyMixin = {};
 
 function KSLDropdownButtonProxyMixin:GetRouteSibling()
@@ -414,7 +368,6 @@ function KSLDropdownButtonProxyMixin:OnLeave(...)
 end
 
 function KSLDropdownButtonProxyMixin:OnMouseDown(...)
-	-- Send the OnMouseDown with the first argument replaced.
 	KSLDropdownButtonMixin.OnMouseDown_Intrinsic(self:GetRouteSibling(), select(2, ...));
 end
 

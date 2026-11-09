@@ -1,4 +1,9 @@
+if C_InputInterfaceStyle and C_InputInterfaceStyle.GetCurrentStyle() == Enum.InputDeviceInterfaceType.Gamepad then
+    return        
+end
+
 local _, Addon = ...
+
 
 local framesToHide = {
     "MainActionBar",
@@ -11,7 +16,6 @@ local framesToHide = {
     "MultiBarRight"
 }
 
--- only the classic action bar defines MainMenuBar
 if MainMenuBar then
     framesToHide[#framesToHide + 1] = "MainMenuBar"
     framesToHide[#framesToHide + 1] = "MainMenuBarArtFrame"

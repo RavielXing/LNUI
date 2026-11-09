@@ -1,4 +1,3 @@
----@class AbstractFramework
 local AF = select(2, ...)
 
 local hooksecurefunc = hooksecurefunc
@@ -7,14 +6,10 @@ local STATUS_IDLE = "idle"
 local STATUS_READY = "ready"
 local STATUS_PROCESSING = "processing"
 
----@class AF_OnUpdateExecutor
 local AF_OnUpdateExecutorMixin = {}
 
--- insert tasks to the queue and start processing
----@param tasks table
----@param useKey? boolean if true, table keys will be used as task objects
 function AF_OnUpdateExecutorMixin:Submit(tasks, useKey)
-    self:Hide() -- pause
+    self:Hide() 
     if useKey then
         for k in next, tasks do
             self.queue:push(k)
@@ -28,7 +23,6 @@ function AF_OnUpdateExecutorMixin:Submit(tasks, useKey)
     self:Show()
 end
 
--- will pause the executor, manually call Execute() to resume
 function AF_OnUpdateExecutorMixin:AddTask(task)
     self:Hide()
     self.queue:push(task)
@@ -39,13 +33,11 @@ function AF_OnUpdateExecutorMixin:Pause()
     self:Hide()
 end
 
--- resume processing tasks in the queue
 function AF_OnUpdateExecutorMixin:Execute()
     self.totalTasks = self.queue:size()
     self:Show()
 end
 
--- process all tasks in the queue immediately, bypassing the executor's frame-based
 function AF_OnUpdateExecutorMixin:RunImmediately()
     local task = self.queue:pop()
     while task do
@@ -62,7 +54,6 @@ function AF_OnUpdateExecutorMixin:Clear()
     end
 end
 
----@private
 function AF_OnUpdateExecutorMixin:OnUpdate()
     if self.status == STATUS_READY then
         self.status = STATUS_PROCESSING
@@ -79,43 +70,29 @@ function AF_OnUpdateExecutorMixin:OnUpdate()
         end
 
         if self.queue:size() == 0 then
-            -- all tasks finished
             self:Hide()
             if self.Finish then
                 self:Finish(self.totalTasks)
             end
         else
-            -- still have tasks to process
             self.status = STATUS_READY
         end
     end
 end
 
----@private
--- function AF_OnUpdateExecutorMixin:OnEachTaskFinish()
---     self.status = STATUS_READY
--- end
 
----@private
 function AF_OnUpdateExecutorMixin:OnShow()
     self.status = STATUS_READY
 end
 
----@private
 function AF_OnUpdateExecutorMixin:OnHide()
     if self.status == STATUS_READY and self.queue:size() == 0 then
-        -- all tasks are finished
         self.totalTasks = 0
-        self.queue:clear() -- reset index
+        self.queue:clear() 
     end
     self.status = STATUS_IDLE
 end
 
--- NOTE: This executor is only suitable for non-asynchronous tasks
----@param taskHandler fun(executor: AF_OnUpdateExecutor, task: any, numRemainingTasks: number, numTotalTasks: number)
----@param onFinish? fun(executor: AF_OnUpdateExecutor, numTotalTasks: number) called when all tasks are finished
----@param tasksPerFrame? number tasks per frame, default is 1
----@return AF_OnUpdateExecutor executor
 function AF.BuildOnUpdateExecutor(taskHandler, onFinish, tasksPerFrame)
     local executor = CreateFrame("Frame")
     executor:Hide()
@@ -129,7 +106,6 @@ function AF.BuildOnUpdateExecutor(taskHandler, onFinish, tasksPerFrame)
 
     executor.Run = taskHandler
     executor.Finish = onFinish
-    -- hooksecurefunc(executor, "Run", executor.OnEachTaskFinish)
 
     executor:SetScript("OnUpdate", executor.OnUpdate)
     executor:SetScript("OnShow", executor.OnShow)

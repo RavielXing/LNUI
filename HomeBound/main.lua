@@ -1,15 +1,13 @@
 local _, db = ...
 local hbversion = 2
 
--- 由 电视卫士 于 2026/10/16 为 HomeBound 1.60 版本汉化，免费且随意分享，所有权利属于原作者，请勿用于任何盈利用途
--- 汉化版发布：NGA插件区（https://bbs.nga.cn/read.php?tid=45680796）、新手盒子、网易DD、黑盒工坊
 
 local STAR_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\star"
 local STAR2_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\star2"
 local HORDE_ICON_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\horde"
 local ALLIANCE_ICON_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\alliance"
 local COLLECTED_ICON_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\collected2"
-local DROP_REMINDER_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\cn_excl"	--国服限定
+local DROP_REMINDER_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\cn_excl"	
 local NOTE_ICON_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\note"
 
 local TWITCH_DROP_ITEM_ID = 280523
@@ -1195,7 +1193,7 @@ twitchDropBg:SetTexture(DROP_REMINDER_TEXTURE)
 local twitchDropTitle = twitchDropFrame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 twitchDropTitle:SetFont(STANDARD_TEXT_FONT, 14, "OUTLINE")
 twitchDropTitle:SetPoint("TOP", 19, -8)
-twitchDropTitle:SetText("碧蓝林海秘宝") --国服限定
+twitchDropTitle:SetText("碧蓝林海秘宝") 
 twitchDropTitle:SetTextColor(1, 0.82, 0)
 
 local twitchDropTimer = twitchDropFrame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
@@ -1295,29 +1293,7 @@ local tabDecor = CreateBottomTab("Decor", db.L_TAB1_UNLOCKABLES, "Interface\\Ico
 local tabVendors = CreateBottomTab("Vendors", db.L_TAB2_VENDORS, "Interface\\Icons\\INV_Misc_Bag_10")
 local tabDrops = CreateBottomTab("Drops", db.L_TAB3_DROPS, "Interface\\Icons\\Achievement_Boss_Onyxia") 
 local tabProfessions = CreateBottomTab("Professions", db.L_TAB4_PROFESSIONS, "Interface\\Icons\\Trade_Alchemy")
---[[
-local tabBlueprints = CreateBottomTab("Blueprints", "Blueprints", "Interface\\Icons\\Inv_mechagon_blueprints")
 
-tabBlueprints:SetScript("OnClick", function(self)
-	PlaySound(SOUNDKIT.IG_CHARACTER_INFO_TAB)
-	if C_AddOns and C_AddOns.IsAddOnLoaded("HomeBound_Blueprints") then
-		currentTab = string.lower(self.id)
-		UpdateTabStyles()
-		BuildUI()
-	else
-		wowheadPopupTitle:SetText(db.L_BLUEPRINTS)
-		wowheadPopupEditBox:SetText("https://www.curseforge.com/wow/addons/home-bounds-blueprints")
-		local textWidth = wowheadPopupTitle:GetStringWidth()
-		local newWidth = math.max(350, textWidth + 70)
-		wowheadPopup:SetWidth(newWidth)
-		wowheadPopupEditBox:SetWidth(newWidth - 50)
-		
-		wowheadPopup:Show()
-		wowheadPopupEditBox:SetFocus()
-		wowheadPopupEditBox:HighlightText()
-	end
-end)
-]]-- 国服无法使用外服蓝图代码，暂时隐藏入口
 
 UpdateTabStyles()
 
@@ -1987,10 +1963,8 @@ local function CreateRewardLine(parent, reward, y)
 	end
 	local isComplete = IsRewardComplete(reward)
 	local line = AcquireLine(parent); line:SetPoint("TOPLEFT", 10, y)
-	--local rewardTypeString = reward.type and (reward.type:sub(1,1):upper() .. reward.type:sub(2)) or "Achievement"
 	local typeMap = { quest = "任务", achievement = "成就" }
 	local rewardTypeString = typeMap[reward.type] or "成就"
-	--汉化陷阱…
 	local isFav = IsFavorited(reward)
 	ConfigureLineBase(line, displayName, rewardTypeString, isComplete, reward.icon, isFav, reward)
 	if isQuestLoading then
@@ -2399,7 +2373,7 @@ local function CreateOptionsPanel()
 
 	local twitchCheck = CreateFrame("CheckButton", nil, configFrame, "UICheckButtonTemplate")
 	twitchCheck:SetPoint("TOPLEFT", tomCheck, "BOTTOMLEFT", 0, -10)
-	twitchCheck.Text:SetFont(STANDARD_TEXT_FONT, 14); twitchCheck.Text:SetTextColor(1, 0.82, 0); twitchCheck.Text:SetText("隐藏国服专属活动") --国服限定
+	twitchCheck.Text:SetFont(STANDARD_TEXT_FONT, 14); twitchCheck.Text:SetTextColor(1, 0.82, 0); twitchCheck.Text:SetText("隐藏国服专属活动") 
 	twitchCheck:SetChecked(hb_settings.hideTwitchDrop)
 	twitchCheck:SetScript("OnClick", function(self) 
 		hb_settings.hideTwitchDrop = self:GetChecked() 

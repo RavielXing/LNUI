@@ -1,7 +1,3 @@
--- array: List of objects
--- typeStr: Type to ensure every item is
---
--- Returns a new array with only valid entries
 
 
 function Auctionator.Utilities.VerifyListTypes(list, requiredTypeString)

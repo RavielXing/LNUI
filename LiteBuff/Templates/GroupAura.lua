@@ -1,6 +1,3 @@
-------------------------------------------------------------
--- GroupAura.lua
-------------------------------------------------------------
 
 local UnitExists = UnitExists
 local UnitIsConnected = UnitIsConnected
@@ -23,7 +20,6 @@ local function Button_VerifyUnit(unit)
 	return unit and UnitExists(unit) and UnitIsConnected(unit) and not UnitIsDeadOrGhost(unit) and UnitIsVisible(unit)
 end
 
--- OPTIMIZED: Store raw unit IDs, defer name formatting to tooltip
 local function Button_GetBuffStatus(self, unit)
 	if not Button_VerifyUnit(unit) or (type(self.OnGroupVerifyUnit) == "function" and not self:OnGroupVerifyUnit(unit)) then
 		return
@@ -42,7 +38,7 @@ local function Button_GetBuffStatus(self, unit)
 		end
 	else
 		cache.miss = 1
-		self.missings[unit] = true  -- Store unit ID, not formatted string
+		self.missings[unit] = true  
 	end
 end
 
@@ -73,7 +69,6 @@ local function Button_OnUpdateTimer(self)
 	return status, cache.expires
 end
 
--- Names are formatted only here, on-demand
 local function Button_AddGroupTooltip(self, tooltip)
 	if not addon:IsGrouped() then
 		return
@@ -114,8 +109,6 @@ templates.RegisterTemplate("GROUP_AURA", function(button)
 	button.AddGroupTooltip = Button_AddGroupTooltip
 	button.OnTooltipText = Button_AddGroupTooltip
 	button.OnUpdateTimer = Button_OnUpdateTimer
-	-- 队友光环变化时也刷新（死亡/补buff后能及时更新）
-	-- 40人团里UNIT_AURA很频繁，这里节流到0.5秒一次，避免每次事件都全团扫描
 	button.OnPlayerAura = function(self)
 		local now = GetTime()
 		if not self._nextGroupAuraRefresh or now >= self._nextGroupAuraRefresh then
@@ -124,8 +117,6 @@ templates.RegisterTemplate("GROUP_AURA", function(button)
 		end
 	end
 
-	-- 兜底定时刷新：战斗中可能因secret/事件缺失导致状态不更新，
-	-- 出本/脱战后靠这个2秒一次的周期刷新自动纠正
 	button.OnTick = function(self)
 		if self:GetAttribute("disabled") then return end
 		local now = GetTime()

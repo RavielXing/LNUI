@@ -7,7 +7,6 @@ ADDON.Events:RegisterCallback("loadUI", function()
         button:ClearAllPoints()
         button:SetScale(0.75)
 
-        -- Hide and fix surrounding insets
         MountJournal.BottomLeftInset:Hide()
         MountJournal.LeftInset:SetPoint("BOTTOMLEFT", 4, 26)
         MountJournal.RightInset:SetPoint("BOTTOMLEFT", MountJournal.LeftInset, "BOTTOMRIGHT", 20, 0)

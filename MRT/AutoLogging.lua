@@ -6,24 +6,24 @@ local module = ExRT:New("AutoLogging",ExRT.L.Logging)
 local ELib,L = ExRT.lib,ExRT.L
 
 module.db.minRaidMapID = 2657
-module.db.minPartyMapID = 959	--Since stupid overuse old content for m+
+module.db.minPartyMapID = 959	
 
 module.db.mapsToLog = {}
 module.db.mapsToLog_5ppl = {
-	[1594] = true,	--MOTHERLODE
-	[1208] = true, -- Grimrail Depot
-	[1195] = true, -- Iron Docks
-	[1651] = true, -- Return to Karazhan
-	[657] = true,	-- The Vortex Pinnacle
-	[643] = true,	-- Throne of the Tides
-	[670] = true,	-- Grim Batol
-	[658] = true,	-- Pit of Saron
+	[1594] = true,	
+	[1208] = true, 
+	[1195] = true, 
+	[1651] = true, 
+	[657] = true,	
+	[643] = true,	
+	[670] = true,	
+	[658] = true,	
 }
 module.db.mapsToLog_raid = {
 	[1592] = true,
 }
 
-module.db.mapsSoD = {	--Season of Discovery, Classic
+module.db.mapsSoD = {	
 	[48] = true,
 }
 

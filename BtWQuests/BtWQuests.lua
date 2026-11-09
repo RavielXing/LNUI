@@ -132,7 +132,6 @@ local Settings = SettingsCreate({
         key = "showMapPins",
         onChange = function (_, id, value)
             if value then
-                -- Trigger creation of map pins
                 BtWQuestsFrame:OnEvent("PLAYER_ENTERING_WORLD")
             end
 
@@ -147,7 +146,6 @@ local Settings = SettingsCreate({
         key = "showMapPOIs",
         onChange = function (_, id, value)
             if value then
-                -- Trigger creation of map pins
                 BtWQuestsFrame:OnEvent("PLAYER_ENTERING_WORLD")
             end
 
@@ -163,7 +161,6 @@ local Settings = SettingsCreate({
         key = "showMapTurnIns",
         onChange = function (_, id, value)
             if value then
-                -- Trigger creation of map pins
                 BtWQuestsFrame:OnEvent("PLAYER_ENTERING_WORLD")
             end
 
@@ -225,7 +222,6 @@ local Settings = SettingsCreate({
         saveValue = function (Settings, id, value)
             BtWQuests_Settings.useAccountBoundSettings = value
 
-            -- Clone current characters settings to account bound settings
             if BtWQuests_AccountSettings == nil and value then
                 BtWQuests_AccountSettings = Mixin({}, BtWQuests_Settings)
             end
@@ -264,7 +260,6 @@ function BtWQuestsOptionsMenuMixin:Initialize()
 
     local info = self:CreateInfo();
     info.isNotRadio = true
-    -- info.keepShownOnClick = true
 
     for _,option in ipairs(Settings) do
         if option.visible ~= false then
@@ -705,7 +700,6 @@ function BtWQuestsMixin:DisplayItemList(items, scrollTo)
 
     if type(scrollTo) == "table" and scrollTo.type == "coords" then
         questSelect.Scroll:UpdateScrollChildRect()
-        -- questSelect.Scroll:SetHorizontalScroll(scrollTo.x)
         questSelect.Scroll:SetVerticalScroll(scrollTo.y)
     elseif scrollTo ~= false then
         if scrollToButton then
@@ -730,7 +724,7 @@ function BtWQuestsMixin:DisplayCurrentExpansion(scrollTo)
     end
     expansion:Load()
     local items = expansion:GetItemList(self:GetCharacter(), not categoryHeaders, filterCompleted, filterIgnored)
-    if #items == 0 then -- Somehow selected an empty expansion, probably means all the BtWQuests modules are disabled
+    if #items == 0 then 
         print(format(L["BTWQUESTS_NO_EXPANSION_ERROR"], "BtWQuests: The War Within"))
     end
     self:DisplayItemList(items, scrollTo)
@@ -751,7 +745,6 @@ function BtWQuestsMixin:DisplayCurrentChain(scrollTo, zoom)
     self.ExpansionList:Hide()
     chain:Show();
 
-    -- chain.Scroll:SetCharacter(self:GetCharacter())
     chain.Scroll:SetHideSpoilers(BtWQuests.Settings.hideSpoilers)
     chain.Scroll:SetChain(self:GetChain(), scrollTo, zoom)
 
@@ -766,7 +759,7 @@ function BtWQuestsMixin:DisplayCurrentChain(scrollTo, zoom)
             chain.Tooltip:SetPoint("TOPRIGHT", chain, "TOPLEFT", -5, -3)
         end
     else
-        chain.Tooltip:Hide() -- Just incase it was already visible
+        chain.Tooltip:Hide() 
     end
 
     self:Show();
@@ -781,7 +774,7 @@ function BtWQuestsMixin:UpdateCurrentChain()
             chain.Tooltip:SetOwner(chain, "ANCHOR_PRESERVE")
             chain.Tooltip:SetChain(self:GetChain(), self:GetCharacter())
         else
-            chain.Tooltip:Hide() -- Just incase it was already visible
+            chain.Tooltip:Hide() 
         end
     end
 end
@@ -837,14 +830,12 @@ function BtWQuestsMixin:OnLoad()
 
     if self.NineSlice then
         if select(4, GetBuildInfo()) >= 100000 or select(4, GetBuildInfo()) < 20000 then
-            -- Temp fix for Dragonflight changes
             self.NavBack:SetFrameLevel(510)
             self.NavForward:SetFrameLevel(510)
             self.NavHere:SetFrameLevel(510)
             self.OptionsButton:SetFrameLevel(510)
             self.CharacterDropDown:SetFrameLevel(510)
         elseif self.NineSlice.TopLeftCorner then
-            -- Updated the NineSlice frame for our extra buttons
             self.NineSlice.TopLeftCorner:SetTexture("Interface\\Addons\\BtWQuests\\UI-Frame-Metal")
             self.NineSlice.TopLeftCorner:SetWidth(196)
             self.NineSlice.TopLeftCorner:SetTexCoord(0, 0.3828125, 0, 0.2578125)
@@ -855,7 +846,7 @@ function BtWQuestsMixin:OnLoad()
         end
     end
 
-    self.categoryItemPool = CreateFramePoolCollection()--CreateFramePool("BUTTON", self.Category.Scroll.Child, "BtWQuestsCategoryButtonTemplate");
+    self.categoryItemPool = CreateFramePoolCollection()
 	self.categoryItemPool:CreatePool("BUTTON", self.Category.Scroll.Child, "BtWQuestsCategoryHeaderTemplate");
     self.categoryItemPool:CreatePool("BUTTON", self.Category.Scroll.Child, "BtWQuestsCategoryListItemTemplate");
 	self.categoryItemPool:CreatePool("BUTTON", self.Category.Scroll.Child, "BtWQuestsCategoryGridItemTemplate");
@@ -885,7 +876,7 @@ function BtWQuestsMixin:OnEvent(event, ...)
             BtWQuests_AutoLoad = BtWQuests_AutoLoad or {}
 
             for i=1,GetNumAddOns() do
-                if GetAddOnMetadata(i, "X-BtWQuests") and IsAddOnLoadOnDemand(i) and GetAddOnEnableState((UnitName("player")), i) ~= 0 and select(2, IsAddOnLoadable(i, (UnitName("player")))) ~= "INCOMPATIBLE" then -- One of our child addons
+                if GetAddOnMetadata(i, "X-BtWQuests") and IsAddOnLoadOnDemand(i) and GetAddOnEnableState((UnitName("player")), i) ~= 0 and select(2, IsAddOnLoadable(i, (UnitName("player")))) ~= "INCOMPATIBLE" then 
                     local name, title, notes, loadable, reason, security, newVersion = GetAddOnInfo(i)
                     local id = tonumber(GetAddOnMetadata(name, "X-BtWQuests-Expansion"))
 
@@ -970,7 +961,7 @@ function BtWQuestsMixin:OnEvent(event, ...)
                         if value then
                             LoadAddOn("BtWQuestsEditor")
                         elseif BtWQuestsEditor then
-                            ReloadUI() -- Gotta reload to disable an addon
+                            ReloadUI() 
                         end
                     end
                 }
@@ -997,14 +988,12 @@ function BtWQuestsMixin:OnEvent(event, ...)
             self:UpdateHereButton()
         end
     elseif event == "QUEST_SESSION_JOINED" or event == "QUEST_SESSION_LEFT" then
-        -- Both the current character and party sync are considered "the player"
         if self:GetCharacter():IsPlayer() then
             self.Character = nil;
             self:GetCharacter();
         end
     elseif event == "MODIFIER_STATE_CHANGED" then
         if ... == "LSHIFT" or ... == "RSHIFT" then
-            -- Update tooltips
             local chain = self.Chain
             if chain:IsShown() and BtWQuests.Settings.showChainTooltip then
                 chain.Tooltip:SetOwner(chain, "ANCHOR_PRESERVE")
@@ -1017,8 +1006,6 @@ function BtWQuestsMixin:OnEvent(event, ...)
                 if button.OnEnter then
                     button:OnEnter()
                 end
-                -- tooltip:SetOwner(tooltip, "ANCHOR_PRESERVE")
-                -- tooltip:SetChain(self:GetChain(), self:GetCharacter())
             end
         end
     end
@@ -1069,7 +1056,7 @@ function BtWQuestsMixin:OnShow()
 
         self.navBar:EnableExpansions(BtWQuestsDatabase:HasMultipleExpansion())
 
-        if self:GetExpansion() == nil then -- Not guessed/set an expansion yet
+        if self:GetExpansion() == nil then 
             local expansion = BtWQuestsDatabase:GetLoadedExpansion()
             if expansion then
                 self:SelectExpansion(expansion:GetID(), nil, true)
@@ -1083,7 +1070,6 @@ function BtWQuestsMixin:OnShow()
             end
         end
 
-        -- Quick fix for AddOnSkins issue
         if self.Chain.Scroll.ScrollBar.ThumbTexture and self.Chain.Scroll.ScrollBar.ThumbTexture.Backdrop then
             self.Chain.Scroll.ScrollBar.ThumbTexture.Backdrop:SetFrameLevel(self.Chain.Scroll.ScrollBar.Backdrop:GetFrameLevel())
             self.Category.Scroll.ScrollBar.ThumbTexture.Backdrop:SetFrameLevel(self.Category.Scroll.ScrollBar.Backdrop:GetFrameLevel())
@@ -1142,8 +1128,6 @@ function BtWQuestsMixin:ShowFullSearch()
     self.SearchBox:ShowFullSearch()
 end
 
--- [[ Compatibility functions ]]
--- These functions use the character from BtWQuestsFrame
 function BtWQuests_GetQuestName(id)
     return BtWQuestsDatabase:GetQuestName(id)
 end
@@ -1174,7 +1158,6 @@ function BtWQuests_IsCategoryActive(id)
     return BtWQuestsFrame:GetCharacter():IsCategoryCompleted(id)
 end
 
--- [[ Waypoint ]]
 function BtWQuests_AddWaypoint(mapId, x, y, name)
     if BtWQuests.Settings.useTomTom and TomTom and TomTom.AddWaypoint then
         TomTom:AddWaypoint(mapId, x, y, {
@@ -1189,27 +1172,30 @@ function BtWQuests_ShowMapWithWaypoint(mapId, x, y, name)
 
     if not IsModifiedClick("CHATLINK") then
         ShowUIPanel(WorldMapFrame);
-        if INTERFACE_NUMBER < 90000 then
+        if INTERFACE_NUMBER < 90000 and not WOW_PROJECT_ID == WOW_PROJECT_CAMELOT then
             MaximizeUIPanel(WorldMapFrame);
         end
         WorldMapFrame:SetMapID(mapId);
     end
 end
 
--- [[ Quest To Chain ]]
 function BtWQuests_AddOpenChainMenuItem(owner, rootDescription, questID)
     local item = BtWQuestsDatabase:GetQuestItem(questID, BtWQuestsCharacters:GetPlayer())
     if item then
         rootDescription:CreateDivider()
         rootDescription:CreateTitle(addonName)
         rootDescription:CreateButton(L["BTWQUESTS_OPEN_QUEST_CHAIN"], function()
-            BtWQuestsFrame:SelectCharacter(UnitName("player"), GetRealmName())
+            local name, surname = UnitName("player");
+            if WOW_PROJECT_ID == WOW_PROJECT_CAMELOT then
+                name = name .. " " .. surname
+            end
+            BtWQuestsFrame:Show()
+            BtWQuestsFrame:SelectCharacter(name, GetRealmName())
             BtWQuestsFrame:SelectItem(item.item)
         end)
     end
 end
 
--- [[ Slash Command ]]
 SLASH_BTWQUESTS1 = "/btwquests"
 SLASH_BTWQUESTS2 = "/btwq"
 SlashCmdList["BTWQUESTS"] = function(msg)
@@ -1225,7 +1211,6 @@ SlashCmdList["BTWQUESTS"] = function(msg)
 end
 
 
--- [[ Hyperlink Handling ]]
 
 local function ChatFrame_Filter(self, event, msg, ...)
     msg = msg:gsub("%[btwquests:([^:]+):(%d+):([^:]+):([^%]]+)%]","|c%3|Hgarrmission:btwquests:%1:%2|h[%4]|h|r"):gsub("https://www.btwquests.com/([^/]+)/(%d+)[-%w]*","|cffffff00|Hgarrmission:btwquests:%1:%2|h[%0]|h|r")
@@ -1261,7 +1246,6 @@ for i, event in ipairs(events) do
 	ChatFrame_AddMessageEventFilter(event, ChatFrame_Filter);
 end
 
--- Convert our links to something valid for blizzard to send
 hooksecurefunc("ChatEdit_ParseText", function (editBox, send, parseIfNoSpaces)
     if send == 1 then
         local text = editBox:GetText()

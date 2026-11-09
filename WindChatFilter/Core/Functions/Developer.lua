@@ -13,11 +13,6 @@ local type = type
 
 F.Developer = {}
 
---[[
-    Print pretty
-    -- modified from https://www.cnblogs.com/leezj/p/4230271.html
-    @param {Any} Any Object
-]]
 function F.Developer.Print(object)
 	if type(object) == "table" then
 		local cache = {}
@@ -58,19 +53,11 @@ function F.Developer.Print(object)
 	end
 end
 
---[[
-    Custom Error Handler
-    @param ...string Error Message
-]]
 function F.Developer.ThrowError(...)
 	local message = strjoin(" ", ...)
 	_G.geterrorhandler()(format("%s |cffff3860[ERROR]|r\n%s", W.AddonName, message))
 end
 
---[[
-    Custom Logger [WARNING]
-    @param ...string Message
-]]
 function F.Developer.LogWarning(...)
 	if not W.global or W.global.advanced.logLevel < 2 then
 		return
@@ -80,10 +67,6 @@ function F.Developer.LogWarning(...)
 	print(format("%s |cffffdd57[WARNING]|r %s", W.AddonName, message))
 end
 
---[[
-    Custom Logger [INFO]
-    @param ...string Message
-]]
 function F.Developer.LogInfo(...)
 	if not W.global or W.global.advanced.logLevel < 3 then
 		return
@@ -93,10 +76,6 @@ function F.Developer.LogInfo(...)
 	print(format("%s |cff209cee[INFO]|r %s", W.AddonName, message))
 end
 
---[[
-    Custom Logger [DEBUG]
-    @param ...string Message
-]]
 function F.Developer.LogDebug(...)
 	if not W.global or W.global.advanced.logLevel < 4 then
 		return
@@ -106,10 +85,6 @@ function F.Developer.LogDebug(...)
 	print(format("%s |cff00d1b2[DEBUG]|r %s", W.AddonName, message))
 end
 
---[[
-    Custom Logger Injection
-    @param table Module | string Module Name
-]]
 function F.Developer.InjectLogger(module)
 	if type(module) == "string" then
 		module = W:GetModule(module)

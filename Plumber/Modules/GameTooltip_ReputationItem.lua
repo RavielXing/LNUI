@@ -49,11 +49,11 @@ do
 	local GetMerchantItemInfo = C_MerchantFrame.GetItemInfo;
 
 	local SpellXFaction = {
-		[1320747] = 2710, -- Silvermoon Court Voucher
-		[1320744] = 2696, -- Amani Tribe Voucher
-		[1320745] = 2704, -- Hara'ti Voucher
-		[1320729] = 2699, -- Singularity Voucher
-		[1320749] = 2772, -- Zul'jarra's Forces Voucher
+		[1320747] = 2710, 
+		[1320744] = 2696, 
+		[1320745] = 2704, 
+		[1320729] = 2699, 
+		[1320749] = 2772, 
 	}
 
 	local function AddFactionStatusToTooltip(tooltip, factionID)
@@ -97,8 +97,6 @@ do
 					end
 				end);
 
-				-- 12.1.5: Use "Aqir Research Token" to purchase a spell
-				-- We could use GameTooltipSpellHandler but it will process every spell
 				hooksecurefunc(GameTooltip, "SetMerchantItem", function(tooltip, index)
 					if not self.enabled then return end;
 					if (not index) or (GetMerchantItemID(index ) ~= nil) then return; end

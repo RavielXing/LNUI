@@ -89,7 +89,6 @@ local function onLeave(self)
 	end
 end
 
---------------------------------------------------------------------------------
 
 local onDragStart, updatePosition
 
@@ -185,7 +184,7 @@ do
 
 	function onDragStart(self)
 		self:LockHighlight()
-		self:Raise() --XXX 163
+		self:Raise()
 		self.isMouseDown = true
 		self.icon:UpdateCoord()
 		self:SetScript("OnUpdate", onUpdate)
@@ -234,15 +233,15 @@ local function createButton(name, object, db)
 	button:SetSize(31, 31)
 	button:RegisterForClicks("anyUp")
 	button:RegisterForDrag("LeftButton")
-	button:SetHighlightTexture(136477) --"Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight"
+	button:SetHighlightTexture(136477)
 	if WOW_PROJECT_ID == WOW_PROJECT_MAINLINE then
 		local overlay = button:CreateTexture(nil, "OVERLAY")
 		overlay:SetSize(50, 50)
-		overlay:SetTexture(136430) --"Interface\\Minimap\\MiniMap-TrackingBorder"
+		overlay:SetTexture(136430)
 		overlay:SetPoint("TOPLEFT", button, "TOPLEFT", 0, 0)
 		local background = button:CreateTexture(nil, "BACKGROUND")
 		background:SetSize(24, 24)
-		background:SetTexture(136467) --"Interface\\Minimap\\UI-Minimap-Background"
+		background:SetTexture(136467)
 		background:SetPoint("CENTER", button, "CENTER", 0, 1)
 		local icon = button:CreateTexture(nil, "ARTWORK")
 		icon:SetSize(18, 18)
@@ -253,11 +252,11 @@ local function createButton(name, object, db)
 	else
 		local overlay = button:CreateTexture(nil, "OVERLAY")
 		overlay:SetSize(53, 53)
-		overlay:SetTexture(136430) --"Interface\\Minimap\\MiniMap-TrackingBorder"
+		overlay:SetTexture(136430)
 		overlay:SetPoint("TOPLEFT")
 		local background = button:CreateTexture(nil, "BACKGROUND")
 		background:SetSize(20, 20)
-		background:SetTexture(136467) --"Interface\\Minimap\\UI-Minimap-Background"
+		background:SetTexture(136467)
 		background:SetPoint("TOPLEFT", 7, -5)
 		local icon = button:CreateTexture(nil, "ARTWORK")
 		icon:SetSize(17, 17)
@@ -267,7 +266,7 @@ local function createButton(name, object, db)
 		button.overlay = overlay
 	end
 
-	button:SetToplevel(true) --XXX 163
+	button:SetToplevel(true)
 
 	button.isMouseDown = false
 	local r, g, b = button.icon:GetVertexColor()
@@ -305,7 +304,7 @@ local function createButton(name, object, db)
 			button:Hide()
 		end
 	end
-	lib.callbacks:Fire("LibDBIcon_IconCreated", button, name) -- Fire 'Icon Created' callback
+	lib.callbacks:Fire("LibDBIcon_IconCreated", button, name)
 end
 
 local function check(name)
@@ -535,7 +534,7 @@ for name, button in next, lib.objects do
 	button:SetScript("OnMouseDown", onMouseDown)
 	button:SetScript("OnMouseUp", onMouseUp)
 
-	if not button.fadeOut then -- Upgrade to 39
+	if not button.fadeOut then
 		button.fadeOut = button:CreateAnimationGroup()
 		local animOut = button.fadeOut:CreateAnimation("Alpha")
 		animOut:SetOrder(1)
@@ -546,5 +545,5 @@ for name, button in next, lib.objects do
 		button.fadeOut:SetToFinalAlpha(true)
 	end
 end
-lib:SetButtonRadius(lib.radius) -- Upgrade to 40
+lib:SetButtonRadius(lib.radius)
 end

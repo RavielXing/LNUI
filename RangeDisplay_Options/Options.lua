@@ -12,7 +12,7 @@ local MaxFontSize = 30
 local MinRangeLimit = 0
 local MaxRangeLimit = 200
 
-local lastConfiguredUd -- stupid hack to remember last open config frame
+local lastConfiguredUd 
 local fakeUdForProfiles = {}
 
 local _
@@ -49,14 +49,13 @@ function RangeDisplay:openConfigDialog(ud)
     return
   end
   if Settings then
-    -- TODO: find out how to open to a sub-category...
     Settings.OpenToCategory(self.AppName)
     return
   end
   if ud then
     InterfaceOptionsFrame_OpenToCategory(ud.opts)
   else
-    InterfaceOptionsFrame_OpenToCategory(self.profiles) -- to expand our tree
+    InterfaceOptionsFrame_OpenToCategory(self.profiles) 
     InterfaceOptionsFrame_OpenToCategory(self.opts)
   end
 end
@@ -175,7 +174,6 @@ do
     args = {
       locked = {
         type = 'toggle',
-        -- width = 'full',
         name = L["Locked"],
         desc = L["Lock/Unlock display frame"],
         order = 110,
@@ -186,7 +184,6 @@ do
       },
       mute = {
         type = 'toggle',
-        -- width = 'full',
         name = L["Mute"],
         desc = L["Toggle sound"],
         order = 111,
@@ -207,7 +204,7 @@ do
       args = {
         enabled = {
           type = 'toggle',
-          name = "", -- L["Enabled"],
+          name = "", 
           desc = (not isDefault) and L["Enable this color section"] or nil,
           disabled = (not isDefault) and "isUnitDisabled" or false,
           set = isDefault and dummy or nil,
@@ -219,7 +216,6 @@ do
           type = 'color',
           hasAlpha = true,
           name = L["Color"],
-          --desc = L["Color"],
           set = "setSectionColor",
           get = "getSectionColor",
           width = 'half',
@@ -228,7 +224,6 @@ do
         range = {
           type = 'range',
           name = L["Range limit"],
-          --desc = L["Range limit"],
           min = MinRangeLimit,
           max = MaxRangeLimit,
           set = isDefault and dummy or nil,
@@ -254,7 +249,6 @@ do
           type = 'input',
           name = L["Text"],
           desc = L["The text to display for this section"],
-          -- width = 'half',
           order = 80,
         },
       },
@@ -312,14 +306,12 @@ do
         font = {
           type = "select", dialogControl = 'LSM30_Font',
           name = L["Font"],
-          --desc = L["Font"],
           values = AceGUIWidgetLSMlists.font,
           order = 135,
         },
         fontSize = {
           type = 'range',
           name = L["Font size"],
-          --desc = L["Font size"],
           min = MinFontSize,
           max = MaxFontSize,
           step = 1,
@@ -328,7 +320,6 @@ do
         fontOutline = {
           type = 'select',
           name = L["Font outline"],
-          --desc = L["Font outline"],
           values = FontOutlines,
           order = 150,
         },
@@ -530,7 +521,6 @@ do
     return ACD:AddToBlizOptions(appName, opts.name or name, self.AppName)
   end
 
-  -- BEGIN
 
   self.optionsLoaded = true
 

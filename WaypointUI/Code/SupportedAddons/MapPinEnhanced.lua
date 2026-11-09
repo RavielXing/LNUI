@@ -21,15 +21,6 @@ function SupportedAddons_MapPinEnhanced.GetReferences()
     MPE_DATABASE = MapPinEnhancedDB
 end
 
---[[
-	function NS:GetSets()
-		for set, setContent in pairs(MPE_DATABASE.sets) do
-			for pin, pinContent in pairs(setContent.pins) do
-				-- Pin content
-			end
-		end
-	end
-]]
 
 local function OnAddonLoad()
     local f = CreateFrame("Frame")

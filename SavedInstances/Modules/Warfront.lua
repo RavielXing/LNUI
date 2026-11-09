@@ -1,10 +1,8 @@
 local SI, L = unpack((select(2, ...)))
 local Module = SI:NewModule("Warfront", "AceEvent-3.0", "AceTimer-3.0")
 
--- Lua functions
 local pairs, type = pairs, type
 
--- WoW API / Variables
 local C_ContributionCollector_GetName = C_ContributionCollector.GetName
 local C_ContributionCollector_GetState = C_ContributionCollector.GetState
 local C_QuestLog_IsQuestFlaggedCompleted = C_QuestLog.IsQuestFlaggedCompleted
@@ -13,34 +11,29 @@ local UnitLevel = UnitLevel
 local FONT_COLOR_CODE_CLOSE = FONT_COLOR_CODE_CLOSE
 local NORMAL_FONT_COLOR_CODE = NORMAL_FONT_COLOR_CODE
 
--- Use following macro to get warfront ids
--- /dump C_ContributionCollector.GetManagedContributionsForCreatureID(143709) -- Alliance
--- /dump C_ContributionCollector.GetManagedContributionsForCreatureID(143707) -- Horde
 local warfronts = {
-  -- Arathi Highlands
   {
     Alliance = {
       id = 116,
-      scenario = { 53414, 56136 }, -- Warfront: The Battle for Stromgarde (Alliance)
-      boss = 52847, -- Doom's Howl
+      scenario = { 53414, 56136 }, 
+      boss = 52847, 
     },
     Horde = {
       id = 11,
-      scenario = { 53416, 56137 }, -- Warfront: The Battle for Stromgarde (Horde)
-      boss = 52848, -- The Lion's Roar
+      scenario = { 53416, 56137 }, 
+      boss = 52848, 
     },
   },
-  -- Darkshores
   {
     Alliance = {
       id = 117,
-      scenario = { 53992, 57960 }, -- Warfront: The Battle for Darkshore (Alliance)
-      boss = 54895, -- Ivus the Decayed
+      scenario = { 53992, 57960 }, 
+      boss = 54895, 
     },
     Horde = {
       id = 118,
-      scenario = { 53955, 57959 }, -- Warfront: The Battle for Darkshore (Horde)
-      boss = 54896, -- Ivus the Forest Lord
+      scenario = { 53955, 57959 }, 
+      boss = 54896, 
     },
   },
 }
@@ -87,7 +80,6 @@ function Module:UpdateQuest()
     end
     local curr = tbl[t.Faction]
     if curr then
-      -- faction is not ready on Neutral Pandaren or first login
       t.Warfront[index] = {
         scenario = {},
         boss = C_QuestLog_IsQuestFlaggedCompleted(curr.boss),
@@ -171,19 +163,15 @@ function Module:ShowTooltip(tooltip, columns, showall, preshow)
                       text = completed .. "/" .. length
                     end
                   else
-                    -- old data fallback
                     text = SI.questCheckMark
                   end
                 else
-                  -- old data fallback
                   text = "0/1"
                 end
               end
             end
             local col = columns[toon .. 1]
             if col then
-              -- check if current toon is showing
-              -- don't add columns
               tooltip:SetCell(line, col, text, "CENTER", 4)
             end
           end

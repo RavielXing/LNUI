@@ -1,4 +1,3 @@
--- Core v1.4
 local ADDON, Addon = ...
 
 local Listener = CreateFrame('Frame', ADDON .. 'Listener')

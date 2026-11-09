@@ -1,53 +1,25 @@
---[[
-
-	This file is part of 'Masque', an add-on for World of Warcraft. For bug reports,
-	documentation and license information, please visit https://github.com/SFX-WoW/Masque.
-
-	* File...: Options\Info.lua
-	* Author.: StormFX
-
-	'Installed Skins' Group/Panel
-
-]]
 
 local MASQUE, Core = ...
 
-----------------------------------------
--- Lua API
----
 
 local pairs, tostring = pairs, tostring
 
-----------------------------------------
--- Libraries
----
 
 local LIB_ACR = Core.LIB_ACR
 
-----------------------------------------
--- Internal
----
 
--- @ Masque
 local OLD_VERSION = Core.OLD_VERSION
 
--- @ Locales\enUS
 local L = Core.Locale
 
--- @ Options\Core
 local CRLF = Core.CRLF
 local Setup = Core.Setup
 
-----------------------------------------
--- Locals
----
 
--- Formatted Text
 local UPDATED = "|cff00ff00"..L["Compatible"].."|r"
 local COMPATIBLE = "|cffffff00"..L["Compatible"].."|r"
 local UNKNOWN = "|cff777777"..L["Unknown"].."|r"
 
--- Reusable Header
 local HDR = {
 	type = "header",
 	name = L["Description"],
@@ -56,7 +28,6 @@ local HDR = {
 	dialogControl = "SFX-Header",
 }
 
--- Returns the status and tooltip for a skin based on its API_VERSION setting.
 local function GetStatus(Version)
 	if not Version then
 		return UNKNOWN, L["The status of this skin is unknown."]
@@ -67,11 +38,7 @@ local function GetStatus(Version)
 	end
 end
 
-----------------------------------------
--- Options Builder
----
 
--- Creates a skin info options group.
 local function GetInfoGroup(Skin, Title, Group)
 	local Order = (Group and Skin.Order) or nil
 	local Description = Skin.Description or L["No description available."]
@@ -81,7 +48,6 @@ local function GetInfoGroup(Skin, Title, Group)
 	local Discord = Skin.Discord
 	local Status, Tooltip = GetStatus(Skin.API_VERSION)
 
-	-- Options Group
 	local Info = {
 		type = "group",
 		name = Title,
@@ -116,7 +82,6 @@ local function GetInfoGroup(Skin, Title, Group)
 	local args = Info.args.Info.args
 	Order = 2
 
-	-- Populate the Author field(s).
 	if type(Authors) == "table" then
 		local Count = #Authors
 		if Count > 0 then
@@ -158,7 +123,6 @@ local function GetInfoGroup(Skin, Title, Group)
 		Order = Order + 1
 	end
 
-	-- Discord
 	if type(Discord) == "string" then
 		args.Discord = {
 			type = "input",
@@ -176,7 +140,6 @@ local function GetInfoGroup(Skin, Title, Group)
 		Order = Order + 1
 	end
 
-	-- Populate the Website field(s).
 	if type(Websites) == "table" then
 		local Count = #Websites
 		if Count > 0 then
@@ -216,7 +179,6 @@ local function GetInfoGroup(Skin, Title, Group)
 		Order = Order + 1
 	end
 
-	-- Status
 	args.Status = {
 		type = "input",
 		name = L["Status"],
@@ -229,11 +191,7 @@ local function GetInfoGroup(Skin, Title, Group)
 	return Info
 end
 
-----------------------------------------
--- Setup
----
 
--- Creates/Removes the 'Installed Skins' options group/panel.
 function Setup.Info(self)
 	if not self.OptionsLoaded then return end
 
@@ -271,7 +229,6 @@ function Setup.Info(self)
 		local Skins, SkinList = self.Skins, self.SkinList
 		local args = Options.args
 
-		-- Create the info groups.
 		for SkinID in pairs(SkinList) do
 			local Skin = Skins[SkinID]
 			local Group = Skin.Group

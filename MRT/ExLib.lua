@@ -1,170 +1,3 @@
---[=[
-version 1.0
-
-ExRT.lib.AddShadowComment(self,hide,moduleName,userComment,userFontSize,userOutline)
-ExRT.lib.CreateHoverHighlight(parent[,prefix,drawLayer])
-ExRT.lib.SetAlphas(alpha,...)
-
-ExRT.lib.CreateColorPickButton(parent,width,height,relativePoint,x,y,cR,cG,cB,cA)
-ExRT.lib.CreateGraph(parent,width,height,relativePoint,x,y)
-ExRT.lib.CreateHelpButton(parent,helpPlateArray,isTab)
-
-version 2.0
-
-All functions:
-	:Point(...)		-> SetPoint(...)
-	:Size(...)		-> SetSize(...)
-	:NewPoint(...)		-> ClearAllPoints() + SetPoint(...)
-	:Scale(...)		-> SetScale(...)
-	:OnClick(func)		-> SetScript("OnClick",func)
-	:OnShow(func,disableFirst)  -> SetScript("OnShow",func) && run func if not disabled
-	:Run(func,...)		-> func(self,...)
-	:Shown(bool)		-> SetShown(bool)
-	:OnEnter(func)		-> SetScript("OnEnter",func)
-	:OnLeave(func)		-> SetScript("OnLeave",func)
-	:OnUpdate(func)		-> SetScript("OnUpdate",func)
-
--> ELib:Border(parent,size,colorR,colorG,colorB,colorA,outside,layerCounter)
--> ELib:Button(parent,text,template)
-	:Tooltip(str)		-> [add tooltip]
--> ELib:ButtonIcon(parent,icon,isAtlas)
-	:Tooltip(str)		-> [add tooltip]
-	:IconSize(size)		-> change size of icon to buttonsize+iconsize*2
--> ELib:Check(parent,text,state,template)
-	:Tooltip(str)		-> [add tooltip]
-	:Left([relativeX])	-> [move text to left side], relativeX default 2
-	:TextSize(size)
-	:AddColorState(isBorderInsteadText) -> Add red/green colors for [false: text; true: borders]
-	:TextButton()		-> Set clickable text
--> ELib:DebugBack(parent)
--> ELib:DropDown(parent,width,lines,template)
-	:SetText(str)		-> [set text]
-	:Tooltip(str)		-> [add tooltip]
-	:Size(width)		-> SetWidth(width)
-	:AddText(text)		-> [add text at left side]
-	:AutoText(val[,key])	-> SetText from list, find val on key
--> ELib:DropDownButton(parent,defText,dropDownWidth,lines,template)
-	:Tooltip(str)		-> [add tooltip]
--> ELib:Edit(parent,maxLetters,onlyNum,template)
-	:Text(str)		-> SetText(str)
-	:Tooltip(str)		-> [add tooltip]
-	:OnChange(func)		-> SetScript("OnTextChanged",func)
-	:OnFocus(gained,lost)	-> SetScript("OnFocusGained",gained) SetScript("OnEditFocusLost",lost)
-	:InsideIcon(texture,[size,[offset]])
-	:LeftText(text)		-> Add text at left
-	:TopText(text)		-> Add text at top
-	:BackgroundText(text)	-> Add text inside edit while not in focus
-	:ColorBorder(bool) or :ColorBorder(cR,cG,cB,cA) -> Set colors for border; [true: red; false: default]
-	:ExtraText(text)	-> Add text backgroung after main text
--> ELib:Frame(parent,template)
-	:Texture(texture,layer)	-> create and/or set texture
-	:Texture(cR,cG,cB,cA,layer) -> create and/or set texture
-	:TexturePoint(...)	-> add point to texture
-	:TextureSize(...)	-> set size to texture
--> ELib:Icon(parent,textureIcon,size,isButton)
-	:Icon(texture)		-> SetTexture
--> ELib:ListButton(parent,text,width,lines,template)
-	:Left()			-> [move text to left side]
--> ELib:MultiEdit(parent)
-	:OnChange(func)		-> SetScript("OnTextChanged",func)
-	:Font(...)		-> SetFont(...)
-	:Hyperlinks()		-> enable hyperlinks in text (spells,items,etc)
-	:ToTop()		-> set scroll vaule to min
-	:GetTextHighlight()	-> get highlight positions [start,end]
-	:SetSyntax(syntax)	-> add colored text
--> ELib:OneTab(parent,text,isOld)
--> ELib:Popup(title,template)
--> ELib:Radio(parent,text,checked,template)
--> ELib:ScrollBar(parent,isOld)
-	:Range(min,max)		-> SetMinMaxValues(min,max)
-	:SetTo(value)		-> SetValue(value)
-	:OnChange(func)		-> SetScript("OnValueChanged",func)
-	:UpdateButtons()	-> [update up/down states]
-	:ClickRange(i)		-> [set value range for clicks on buttons]
--> ELib:ScrollCheckList(parent,list)
-	:Update()		-> [update list]
-	:FontSize(size)		-> SetFont(font,size)
--> ELib:ScrollFrame(parent,isOld)
-	:Height(px)		-> [set height]
--> ELib:ScrollList(parent,list)
-	:Update()		-> [update list]
-	:FontSize(size)		-> SetFont(font,size)
--> ELib:ScrollTableList(parent,...)
-				   where ... are width of columns, one always must be 0
-	:Update()		-> [update list]
-	:FontSize(size)		-> SetFont(font,size)
--> ELib:ScrollTabsFrame(parent,...)
--> ELib:Slider(parent,text,isVertical,template)
-	:Range(min,max)		-> SetMinMaxValues(min,max)
-	:SetTo(value)		-> SetValue(value)
-	:OnChange(func)		-> SetScript("OnValueChanged",func)
-	:Size(width)		-> SetWidth(width)
-	:SetObey(bool)		-> SetObeyStepOnDrag(bool)
--> ELib:SliderBox(parent,list)
-	:SetTo(value)		-> [set value from list]
--> ELib:Shadow(parent,size,edgeSize)
--> ELib:ShadowInside(parent,enableBorder,enableLine)
--> ELib:Tabs(parent,template,...)
-	:SetTo(page)		-> [set page]
--> ELib:Text(parent,text,size,template)
-	:Font(...)		-> SetFont(...)
-	:Color(r,g,b)		-> SetTextColor(r,g,b)
-	:Shadow(bool)		-> [false: add shadow; true: remove shadow]
-	:Outline(bool)		-> [false: add outline; true: remove outline]
-	:Left()			-> SetJustifyH("LEFT")
-	:Center()		-> SetJustifyH("CENTER")
-	:Right()		-> SetJustifyH("RIGHT")
-	:Top()			-> SetJustifyV("TOP")
-	:Middle()		-> SetJustifyV("MIDDLE")
-	:Bottom()		-> SetJustifyV("BOTTOM")
-	:FontSize(size)		-> SetFont(font,size)
-	:Tooltip(anchor,isBut)	-> [add tooltip if text is corped]
--> ELib:Texture(parent,texture,layer) or ELib:Texture(parent,cR,cG,cB,cA,layer)
-	:Color(r,g,b,a)		-> SetVertexColor(r,g,b,a)
-	:TexCoord(...)		-> SetTexCoord(...)
-	:Gradient(...)		-> SetGradientAlpha(...)
-	:Atlas(...)		-> SetAtlas(...)
-
-Tooltips:
--> ELib.Tooltip:Hide()
--> ELib.Tooltip:Std(anchorUser)			[based on self.tooltipText]
--> ELib.Tooltip:Link(data,...)			[hyperlinks eg: "item:9999","spell:774"]
--> ELib.Tooltip:Show(anchorUser,title,...)	[where ... - lines of tooltip]
--> ELib.Tooltip:Edit_Show(linkData,link)	[for tooltips in editboxes, simplehtmls]
--> ELib.Tooltip:Edit_Click(linkData,link,button)[click for links in editboxes, simplehtmls]
--> ELib.Tooltip:Add(link,data,enableMultiline,disableTitle)	[additional tooltips; data - table param]
--> ELib.Tooltip:HideAdd()			[hide all additional tooltips]
-
-Templates
-Font		ExRTFontNormal
-Font 		ExRTFontGrayTemplate
-Button		ExRTUIChatDownButtonTemplate
-Frame		ExRTTranslucentFrameTemplate
-Button		ExRTDropDownMenuButtonTemplate
-Button		ExRTDropDownListTemplate
-Button		ExRTDropDownListModernTemplate
-Button		ExRTButtonTransparentTemplate
-Button		ExRTButtonModernTemplate
-Frame		ExRTBWInterfaceFrame
-Button		ExRTTabButtonTransparentTemplate
-Button		ExRTTabButtonTemplate
-Frame		ExRTDialogTemplate
-Frame		ExRTDialogModernTemplate
-Frame		ExRTDropDownMenuTemplate
-Frame		ExRTDropDownMenuModernTemplate
-EditBox		ExRTInputBoxTemplate
-EditBox		ExRTInputBoxModernTemplate
-Slider		ExRTSliderTemplate
-Slider		ExRTSliderModernTemplate
-Slider		ExRTSliderModernVerticalTemplate
-Frame		ExRTTrackingButtonModernTemplate
-CheckButton	ExRTCheckButtonModernTemplate
-Button		ExRTButtonDownModernTemplate
-Button		ExRTButtonUpModernTemplate
-Button		ExRTUIChatDownButtonModernTemplate
-CheckButton	ExRTRadioButtonModernTemplate
-
-]=]
 
 local GlobalAddonName, ExRT = ...
 local isExRT = GlobalAddonName == "MRT"
@@ -174,14 +7,13 @@ local libVersion = 51
 if type(ELib)=='table' and type(ELib.V)=='number' and ELib.V > libVersion then return end
 
 local ELib = {}
-if isExRT then		--Disable global if not ExRT addon, only local usage
+if isExRT then		
 	_G.ELib = ELib
 end
 ExRT.lib = ELib
 
 ELib.V = libVersion
 
--- upvalues
 local type, CreateFrame, GameTooltip = type, CreateFrame, GameTooltip
 
 local Mod = nil
@@ -288,9 +120,6 @@ do
 	ELib.ModObjFuncs = Mod
 end
 
---=======================================================================
---==============================  LOCALS ================================
---=======================================================================
 
 local DEFAULT_FONT = ExRT.F and ExRT.F.defFont or "Interface\\AddOns\\"..GlobalAddonName.."\\media\\skurri.ttf"
 local DEFAULT_BORDER = ExRT.F and ExRT.F.defBorder or "Interface\\AddOns\\"..GlobalAddonName.."\\media\\border.tga"
@@ -347,9 +176,6 @@ end
 local UIDropDownMenu_StartCounting = UIDropDownMenu_StartCounting or ExRT.NULLfunc or function()end
 local UIDropDownMenu_StopCounting = UIDropDownMenu_StopCounting or ExRT.NULLfunc or function()end
 
---=======================================================================
---============================  TEMPLATES ===============================
---=======================================================================
 
 local Templates = {}
 
@@ -358,7 +184,6 @@ function ELib:Template(name,parent)
 		return
 	end
 	local obj = Templates[name](nil,parent)
-	--obj:SetParent(parent or UIParent)
 	return obj
 end
 
@@ -389,7 +214,6 @@ end
 
 if not ExRTFontNormal then
 	local ExRTFontNormal = CreateFont("ExRTFontNormal")
-	--ExRTFontNormal:SetFont(GameFontNormal:GetFont())
 	ExRTFontNormal:CopyFontObject(GameFontNormal)
 	ExRTFontNormal:SetShadowColor(0,0,0)
 	ExRTFontNormal:SetShadowOffset(1,-1)
@@ -402,17 +226,13 @@ if not ExRTFontGrayTemplate then
 	ExRTFontGrayTemplate:SetShadowOffset(1,-1)
 	ExRTFontGrayTemplate:SetTextColor(0.63,0.68,0.69)
 end
---if IsTestBuild() then
---	ExRTFontNormal:SetFont(DEFAULT_FONT,select(2,ExRTFontNormal:GetFont()))
---	ExRTFontGrayTemplate:SetFont(DEFAULT_FONT,select(2,ExRTFontGrayTemplate:GetFont()))
---end
 
 do
 	local ICONS = {
-		[1] = {{0.5,0.5625,0.5,0.625},{1,1,1,.7},{.8,0,0,1}},			--close
-		[2] = {{0.1875,0.25,0.5,0.625},{1,1,1,.7},{0.9,0.75,0,1}},		--home
-		[3] = {{0.25,0.3125,0.5,0.625},{1,1,1,.7},0,{1,1,1,1},{.3,.3,.3,.7}},	--arrow-down
-		[4] = {{0.3125,0.375,0.5,0.625},{1,1,1,.7},0,{1,1,1,1},{.3,.3,.3,.7}},	--arrow-up
+		[1] = {{0.5,0.5625,0.5,0.625},{1,1,1,.7},{.8,0,0,1}},			
+		[2] = {{0.1875,0.25,0.5,0.625},{1,1,1,.7},{0.9,0.75,0,1}},		
+		[3] = {{0.25,0.3125,0.5,0.625},{1,1,1,.7},0,{1,1,1,1},{.3,.3,.3,.7}},	
+		[4] = {{0.3125,0.375,0.5,0.625},{1,1,1,.7},0,{1,1,1,1},{.3,.3,.3,.7}},	
 		["blocks"] = {{0.1875,0.25,0.875,1},{1,1,1,.7},{0.9,0.75,0,1}},
 	}
 	function Templates:GUIcons(id,parent)
@@ -1251,7 +1071,6 @@ do
 		self.Middle:SetTexture("Interface\\Common\\Common-Input-Border")
 		self.Middle:SetTexCoord(0.0625,0.9375,0,0.625)
 
-		--self:SetFontObject("ChatFontNormal") 
 		self:SetFontObject("GameFontWhite") 
 
 		self:SetScript("OnEscapePressed",OnEscapePressed)
@@ -1271,7 +1090,6 @@ do
 		self.Background:SetPoint("TOPLEFT")
 		self.Background:SetPoint("BOTTOMRIGHT")
 
-		--self:SetFontObject("ChatFontNormal")
 		self:SetFontObject("GameFontWhite") 
 
 		self:SetTextInsets(4, 4, 0, 0)
@@ -1590,9 +1408,6 @@ function Templates:ExRTRadioButtonModernTemplate(parent)
 	return self
 end
 
---=======================================================================
---=============================  WIDGETS ================================
---=======================================================================
 
 function ELib.AddShadowComment(self,hide,moduleName,userComment,userFontSize,userOutline)
 	if self.moduleNameString then
@@ -1904,7 +1719,6 @@ do
 		end
 		self:SetOrientation(isVertical and "VERTICAL" or "HORIZONTAL")
 		self:SetValueStep(1)
-		--self:SetObeyStepOnDrag(true)
 
 		self.isVertical = isVertical
 
@@ -2289,7 +2103,6 @@ do
 		ExRT.F.LinkItem(nil,link)
 	end
 
-	--- additional tooltips
 
 	local additionalTooltips = {}
 	local additionalTooltipBackdrop = {bgFile="Interface/Buttons/WHITE8X8",edgeFile="Interface/Tooltips/UI-Tooltip-Border",tile=false,edgeSize=14,insets={left=2.5,right=2.5,top=2.5,bottom=2.5}}
@@ -2386,7 +2199,6 @@ do
 		end
 	end
 
-	-- Old
 	function ELib.AdditionalTooltip(...)
 		Tooltip:Add(...)
 	end
@@ -2445,7 +2257,6 @@ do
 
 		self.ButtonState = false
 	end
-	--PanelTemplates_SelectTab
 	local function TabFrame_SelectTab(self)
 		self.Left:Hide()
 		self.Middle:Hide()
@@ -2453,7 +2264,6 @@ do
 
 		self:Disable()
 		local offsetX = self.Icon and 8 or 0
-		--self:SetDisabledFontObject(GameFontHighlightSmall)
 		self.Text:SetPoint("CENTER", self, "CENTER", offsetX, -2)
 
 		self.LeftDisabled:Show()
@@ -2462,7 +2272,6 @@ do
 
 		self.ButtonState = true
 	end
-	--PanelTemplates_DeselectTab
 	local function TabFrame_ResizeTab(self, padding, absoluteSize, minWidth, maxWidth, absoluteTextSize)
 		local buttonMiddle = self.Middle
 		local buttonMiddleDisabled = self.MiddleDisabled
@@ -2486,7 +2295,6 @@ do
 			tabText:SetWidth(0)
 			textWidth = tabText:GetWidth()
 		end
-		-- If there's an absolute size specified then use it
 		if ( absoluteSize ) then
 			if ( absoluteSize < sideWidths) then
 				width = 1
@@ -2497,13 +2305,11 @@ do
 			end
 			tabText:SetWidth(width)
 		else
-			-- Otherwise try to use padding
 			if ( padding ) then
 				width = textWidth + padding
 			else
 				width = textWidth + 24
 			end
-			-- If greater than the maxWidth then cap it
 			if ( maxWidth and width > maxWidth ) then
 				if ( padding ) then
 					width = maxWidth + padding
@@ -2539,7 +2345,6 @@ do
 			highlightTexture:SetWidth(tabWidth)
 		end
 	end
-	--PanelTemplates_TabResize
 	local function TabFrame_SetTabIcon(self,icon)
 		if not icon then
 			self.Icon = nil
@@ -2672,7 +2477,6 @@ do
 		template = template == 0 and "ExRTTabButtonTransparentTemplate" or template or "ExRTTabButtonTemplate"
 
 		local self = CreateFrame("Frame",nil,parent, BackdropTemplateMixin and "BackdropTemplate")
-		--self:SetBackdrop({bgFile = "Interface/DialogFrame/UI-DialogBox-Background", edgeFile = "Interface/Tooltips/UI-Tooltip-Border",tile = true, tileSize = 16, edgeSize = 16, insets = { left = 5, right = 5, top = 5, bottom = 5 }})
 		self:SetBackdropColor(0,0,0,0.5)
 
 		self.resizeFunc = TabFrame_ResizeTab
@@ -2968,7 +2772,6 @@ do
 	end
 	local function Widget_AddBackgroundText(self,text)
 		if not self.backgroundText then
-			--self.backgroundText = ELib:Text(self,"",12,"ChatFontNormal"):Point("LEFT",2,0):Point("RIGHT",-2,0):Color(.5,.5,.5)
 			self.backgroundText = ELib:Text(self,"",12,"GameFontWhite"):Point("LEFT",2,0):Point("RIGHT",-2,0):Color(.5,.5,.5)
 		end
 		self.backText = text
@@ -2993,7 +2796,6 @@ do
 	end
 	local function Widget_AddExtraText(self,text)
 		if not self.extraText then
-			--self.extraText = ELib:Text(self,"",10,"ChatFontNormal"):Point("RIGHT",-2,0):Point("TOP",self,0,0):Point("BOTTOM",self,0,0):Color(.5,.5,.5):Left()
 			self.extraText = ELib:Text(self,"",10,"GameFontWhite"):Point("RIGHT",-2,0):Point("TOP",self,0,0):Point("BOTTOM",self,0,0):Color(.5,.5,.5):Left()
 			self.extraTextFunc = ModExtraText_Func
 			self:extraTextFunc()
@@ -3045,7 +2847,6 @@ do
 		local self = ELib:Template(template,parent) or CreateFrame("EditBox",nil,parent,template or (BackdropTemplateMixin and "BackdropTemplate"))
 		if not template then
 			local GameFontNormal_Font = GameFontNormal:GetFont()
-			--self:SetFont(GameFontNormal_Font,12,"")
 			self:SetFontObject(ExRTFontNormal)
 			self:SetTextColor(1,1,1,1)
 			self:SetBackdrop({bgFile = "Interface\\Buttons\\WHITE8X8",edgeFile = DEFAULT_BORDER,edgeSize = 8,tileSize = 0,insets = {left = 2.5,right = 2.5,top = 2.5,bottom = 2.5}})
@@ -3093,7 +2894,6 @@ do
 	local function Widget_SetSize(self,width,height)
 		self:SetSize(width,height)
 		self.content:SetWidth(width-16-(self.isModern and 4 or 0))
-		--self.ScrollBar:Size(16,height)
 
 		if self.isModern and height < 65 then
 			self.ScrollBar.IsThumbSmalled = true
@@ -3318,7 +3118,6 @@ do
 	end
 	local function Widget_Tooltip(self,text)
 		self.tooltip = self:GetText()
-		--if self.tooltip == "" or not self.tooltip then self.tooltip = " " end
 		if self.tooltip == "" or not self.tooltip then 
 			self.tooltip = text 
 		else
@@ -3752,7 +3551,7 @@ do
 		local self = CreateFrame("Button",nil,parent,"MainHelpPlateButton")
 		self:SetPoint("CENTER",parent,"TOPLEFT",0,0) 
 		self:SetScale(0.8)
-		local interfaceStrata = nil-- InterfaceOptionsFrame:GetFrameStrata()
+		local interfaceStrata = nil
 		interfaceStrata = "FULLSCREEN_DIALOG"
 		self:SetFrameStrata(interfaceStrata)
 		if interfaceStrata == "FULLSCREEN" or interfaceStrata == "FULLSCREEN_DIALOG" or interfaceStrata == "TOOLTIP" then
@@ -3890,7 +3689,6 @@ do
 		self.poins = nil
 	end
 	local function ScrollListMouseWheel(self,delta)
-		-- This function isnt called, cuz wheel cause scrollframe wheel event
 		if delta > 0 then
 			self.Frame.ScrollBar.buttonUP:Click("LeftButton")
 		else
@@ -3990,7 +3788,6 @@ do
 					hoverFrame:SetAllPoints(textObj)
 					hoverFrame.index = j
 					hoverFrame.parent = textObj
-					--hoverFrame:EnableMouse(false)
 				end
 			end
 			for j=1,#self.T do
@@ -4811,13 +4608,12 @@ do
 			button.checkButton:SetPoint("LEFT",-7,0)
 			button.checkButton:SetScale(.6)
 
-			button.radioButton = CreateFrame("CheckButton",nil,button)	-- Do not used in blizzard style
+			button.radioButton = CreateFrame("CheckButton",nil,button)	
 		end
 		button.checkButton:SetScript("OnClick",CheckButtonClick)
 		button.checkButton:SetScript("OnEnter",CheckButtonOnEnter)
 		button.checkButton:SetScript("OnLeave",CheckButtonOnLeave)
 		button.checkButton:Hide()
-		--button.radioButton:SetScript("OnClick",CheckButtonClick)
 		button.radioButton:Hide()
 
 		button.Level = level
@@ -4946,7 +4742,7 @@ function ELib.ScrollDropDown:Reload(level)
 						button:SetEnabled(true)
 					end
 
-					if data.slider then	-- {func = onChangedFunc, val = currVal, min = currMin, max = currMax}
+					if data.slider then	
 						if button.slider_create then button:slider_create() end
 						button.slider:SetMinMaxValues(data.slider.min,data.slider.max)
 						button.slider:SetValueStep(data.slider.step or 1)
@@ -4994,7 +4790,7 @@ function ELib.ScrollDropDown:Reload(level)
 					end
 
 					button.subMenu = data.subMenu
-					button.Lines = data.Lines --Max lines for second level
+					button.Lines = data.Lines 
 
 					button.data = data
 
@@ -5216,7 +5012,6 @@ function ELib.DropDownCloseIfOpened()
 	end
 end
 
----> End Scroll Drop Down
 
 
 do
@@ -5269,11 +5064,9 @@ do
 end
 
 
---- Graph
 do
 	local Graph_DefColors = {
 		{r = .65, g = .73, b = 0, a = 1},
-		--{r = .65, g = 0, b = .8, a = 1},
 		{r = .55, g = .55, b = .55, a = 1},
 		{r = .82, g = .2, b = .2, a = 1},
 		{r = .50, g = .20, b = .82, a = 1},
@@ -5642,10 +5435,10 @@ do
 
 		local result = GraphReload_BuildNodes(self,minX,minY,maxX,maxY,0.02)
 		if not result then
-			result = GraphReload_BuildNodes(self,minX,minY,maxX,maxY,0.04)			--Lower x step
+			result = GraphReload_BuildNodes(self,minX,minY,maxX,maxY,0.04)			
 		end
 		if not result then
-			result = GraphReload_BuildNodes(self,minX,minY,maxX,maxY,0.08,true)		--Stop using dots
+			result = GraphReload_BuildNodes(self,minX,minY,maxX,maxY,0.08,true)		
 		end
 		if not result then
 			print("|cffff0000Method Raid Tools:|r Graph probably shows incorrect")
@@ -5695,7 +5488,7 @@ do
 					end
 					GameTooltip:SetOwner(self, "ANCHOR_LEFT",x,_posY)
 					GameTooltip:SetText(xText or Round(X))
-					GameTooltip:AddLine((main.name and main.name..": " or "")..(yText or Round(Y)))--,main.r or Graph_DefColors[main.color_count] and Graph_DefColors[main.color_count].r,main.g or Graph_DefColors[main.color_count] and Graph_DefColors[main.color_count].g,main.b or Graph_DefColors[main.color_count] and Graph_DefColors[main.color_count].b)
+					GameTooltip:AddLine((main.name and main.name..": " or "")..(yText or Round(Y)))
 					if comment then
 						GameTooltip:AddLine(comment)
 					end
@@ -5789,7 +5582,6 @@ do
 		if isLeave == "LEAVE" then
 			if self.selectingTexture then
 				return "SELECTING"
-				--self.selectingTexture:Hide()
 			end
 			self.mouseDowned = nil
 			return
@@ -5976,7 +5768,6 @@ do
 		self.isLines = true
 		self.tooltipsData = {}
 		self.Reload = GraphReload
-		--self:SetScript("OnUpdate",GraphOnUpdate)
 		self:SetScript("OnEnter",GraphOnEnter)
 		self:SetScript("OnLeave",GraphOnLeave)
 
@@ -6105,11 +5896,11 @@ do
 
 	local Widget_AddSyntax
 	do
-		local LUA_COLOR1 = "f92672" --lua
-		local LUA_COLOR2 = "e6db74" --string
-		local LUA_COLOR3 = "75715e" --comment
-		local LUA_COLOR4 = "5dffed" -- ()=.
-		local LUA_COLOR5 = "ae81ff" --numbers
+		local LUA_COLOR1 = "f92672" 
+		local LUA_COLOR2 = "e6db74" 
+		local LUA_COLOR3 = "75715e" 
+		local LUA_COLOR4 = "5dffed" 
+		local LUA_COLOR5 = "ae81ff" 
 
 		local lua_str = {
 			["function"] = true,
@@ -6286,10 +6077,7 @@ do
 			end
 			local len = #(text:match("[^\n]*$") or "") + 1
 
-			--local hl_s,hl_e = self.EditBox:GetTextHighlight()
-			--local hl = hl_e - hl_s
 
-			--self.posText:SetText(line..":"..len..(hl > 0 and ":"..hl or ""))
 			self.posText:SetText(line..":"..len)
 		end
 
@@ -6326,7 +6114,7 @@ do
 
 		return self
 	end
-	function ELib.CreateMultilineEditBox(parent,width,height,relativePoint,x,y)	--Old
+	function ELib.CreateMultilineEditBox(parent,width,height,relativePoint,x,y)	
 		return ELib:MultiEdit(parent):Size(width,height):Point(relativePoint or "TOPLEFT",x,y)
 	end
 
@@ -7026,7 +6814,6 @@ do
 				subTop = subTop + BUTTON_HEIGHT + 5
 			elseif type(subNow) == "table" and subNow.isSubData then
 				widthNow = 0
-				--subTop = subTop + BUTTON_HEIGHT + 5
 				local sub_uid = subNow.uid or subNow.name
 				local expandHeight, expandWidth = 0
 				if self.stateExpand[sub_uid] then

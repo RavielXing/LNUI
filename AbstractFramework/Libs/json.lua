@@ -1,19 +1,9 @@
----------------------------------------------------------------------
--- https://github.com/hjson/hjson-lua
--- compatible with WoW Lua
--- edit by enderneko
--- 2025-04-15
----------------------------------------------------------------------
 local MAJOR_VERSION = "AF_JSON"
 local MINOR_VERSION = 1
 if not LibStub then error(MAJOR_VERSION .. " requires LibStub.") end
 local lib, oldversion = LibStub:NewLibrary(MAJOR_VERSION, MINOR_VERSION)
 if not lib then return end
 
----------------------------------------------------------------------
--- json encoder
----------------------------------------------------------------------
--- MIT License - Copyright (c) 2023 V (alis.is)
 local escape_char_map = {
     ["\\"] = "\\\\",
     ['"'] = '\\"',
@@ -44,7 +34,6 @@ end
 local function encodeNil(val) return "null" end
 
 local function encodeNumber(val)
-    -- Check for NaN, -inf and inf
     if val ~= val or val <= -math.huge or val >= math.huge then
         error("unexpected number value '" .. tostring(val) .. "'")
     end
@@ -129,7 +118,7 @@ function JsonEncoder:new(options)
             keySeparator = ": "
         end
 
-        local keysetMap = {} -- stringified key (sk) is key for real key
+        local keysetMap = {} 
         local keyset = {}
         local n = 0
 
@@ -215,10 +204,6 @@ end
 
 
 
----------------------------------------------------------------------
--- hjson encoder
----------------------------------------------------------------------
--- MIT License - Copyright (c) 2023 V (alis.is)
 local escape_char_map = {
     ["\\"] = "\\\\",
     ['"'] = '\\"',
@@ -229,7 +214,7 @@ local escape_char_map = {
     ["\t"] = "\\t"
 }
 
-local COMMONRANGE = "\127-\159" -- // TODO: add unicode escape sequences
+local COMMONRANGE = "\127-\159" 
 
 local function containsSequences(s, sequences)
     for _, v in ipairs(sequences) do if s:find(v) then return true end end
@@ -354,11 +339,9 @@ function HjsonEncoder:new(options)
             return "null"
         elseif _type == "string" then
             if not key or #key == 0 then return '""' end
-            -- Check if we can insert this name without quotes
             if needsEscapeName(key) then
                 return '"' .. key:gsub('[%z\1-\31\\"]', escapeChar) .. '"'
             else
-                -- return without quotes
                 return key
             end
         end
@@ -396,7 +379,6 @@ function HjsonEncoder:new(options)
         local separator = newlineIndent
         local keySeparator = ": "
 
-        -- stringified key (sk) is key in keysetMap pointing to original non stringified key key
         local keysetMap = {}
         local keyset = {}
         local n = 0
@@ -483,10 +465,6 @@ end
 
 
 
----------------------------------------------------------------------
--- decoder
----------------------------------------------------------------------
--- MIT License - Copyright (c) 2023 V (alis.is)
 local DEFAULT_MAX_DEPTH = 1000
 
 local WHITESPACE = " \t\n\r"
@@ -531,7 +509,7 @@ local HjsonDecoder = {}
 function HjsonDecoder:new(options)
     if type(options) ~= "table" then
         options = {
-            strict = type(options) == "boolean" and options or true, -- for backward compatibility
+            strict = type(options) == "boolean" and options or true, 
         }
     end
 
@@ -545,7 +523,6 @@ function HjsonDecoder:new(options)
     local memo = {}
 
     local function getEol(s, _end)
-        -- skip until eol
         while true do
             local ch = charAt(s, _end)
             if ch == "\r" or ch == "\n" or ch == "" then
@@ -558,9 +535,7 @@ function HjsonDecoder:new(options)
     local function getNext(s, _end)
         local ch
         while true do
-            -- Use a slice to prevent IndexError from being raised
             ch = charAt(s, _end)
-            -- Skip whitespace
             while WHITESPACE:find(ch, 1, true) do
                 if ch == "" then
                     return ch, _end
@@ -569,7 +544,6 @@ function HjsonDecoder:new(options)
                 ch = charAt(s, _end)
             end
 
-            -- Hjson allows comments
             local ch2 = charAt(s, _end + 1)
             if ch == "#" or ch == "/" and ch2 == "/" then
                 _end = getEol(s, _end)
@@ -604,7 +578,6 @@ function HjsonDecoder:new(options)
     end
 
     local function codepointToUtf8(n, s, _end)
-        -- http://scripts.sil.org/cms/scripts/page.php?site_id=nrsi&id=iws-appendixa
         local f = math.floor
         if n <= 0x7f then
             return string.char(n)
@@ -619,14 +592,9 @@ function HjsonDecoder:new(options)
     end
 
     local function parseString(s, _end)
-        --[[
-            Scan the string s for a JSON string. End is the index of the
-            character in s after the quote that started the JSON string.
-        ]]
         local chunks = ""
         local begin = _end - 1
 
-        -- callers make sure that string starts with " or '
         local exitCh = charAt(s, begin)
         local function scan_string()
             local content, terminator = s:match('(.-)([\'"\\%z\001-\031])', _end)
@@ -638,16 +606,16 @@ function HjsonDecoder:new(options)
             chunks = chunks .. content
 
             if terminator == exitCh then
-                return true -- break
+                return true 
             elseif terminator == '"' or terminator == "'" then
                 chunks = chunks .. terminator
-                return -- continue
+                return 
             elseif terminator ~= "\\" then
                 if options.strict then
                     decodeError(s, begin, "Invalid control character " .. terminator)
                 else
                     chunks = chunks .. terminator
-                    return -- continue
+                    return 
                 end
             end
 
@@ -664,7 +632,6 @@ function HjsonDecoder:new(options)
                 chars = BACKSLASH[esc]
                 _end = _end + 1
             else
-                -- Unicode escape sequence
                 local msg = "Invalid \\uXXXX escape sequence"
                 esc = s:sub(_end + 1, _end + 4)
                 if #esc ~= 4 or not esc:find("%x%x%x%x") then
@@ -689,11 +656,9 @@ function HjsonDecoder:new(options)
     end
 
     local function parseMultilineString(s, _end)
-        -- Scan multiline string
         local string = ""
         local triple = 0
 
-        -- we are at ''' - get indent
         local indent = 0
         while true do
             local ch = charAt(s, _end - indent - 1)
@@ -703,14 +668,12 @@ function HjsonDecoder:new(options)
             indent = indent + 1
         end
 
-        -- skip white/to (newline)
         _end = skipIndent(s, _end + 3, -1)
         local ch = charAt(s, _end)
         if ch == "\n" then
             _end = skipIndent(s, _end + 1, indent)
         end
 
-        -- When parsing multiline string values, we must look for ' characters
         local function scan_mlstring()
             ch = charAt(s, _end)
             if ch == "" then
@@ -753,7 +716,6 @@ function HjsonDecoder:new(options)
     end
 
     local function parsePrimitive(s, _end)
-        -- Scan s until eol. return string, True, False or nil
         local chf, begin = getNext(s, _end)
         _end = begin
         if PUNCTUATOR:find(chf, 1, true) then
@@ -781,7 +743,6 @@ function HjsonDecoder:new(options)
                 elseif chf == "f" and trimmed_range == "false" then
                     return false, _end
                 elseif chf == "-" or chf >= "0" and chf <= "9" then
-                    -- NUMBER_RE = re.compile(r'[\t ]*(-?(?:0|[1-9]\d*))(\.\d+)?([eE][-+]?\d+)?[\t ]*')
                     integer = s:match("^[\t ]*(-?[1-9]%d*)", begin) or s:match("^[\t ]*(-?0)", begin)
                     if integer then
                         frac = s:match("^(%.%d+)", begin + #integer) or ""
@@ -887,7 +848,6 @@ function HjsonDecoder:new(options)
         local ch
         ch, _end = getNext(s, _end)
 
-        -- Trivial empty object
         if not is_object_without_braces and ch == "}" then
             if type(options.object_pairs_hook) == "function" then
                 local result = options.object_pairs_hook(pairs)
@@ -954,7 +914,6 @@ function HjsonDecoder:new(options)
         if ch == "" then
             decodeError(s, _end, "End of input while parsing an array (did you forget a closing ']'?)")
         end
-        -- Look-ahead for trivial empty array
         if ch == "]" then
             return values, _end + 1
         end
@@ -1032,7 +991,6 @@ function HjsonDecoder:new(options)
         return result, _end
     end
 
-    -- Finally create and return instance of decoder
     local hd = {
         get_next = getNext,
         scan_once = scan_once,
@@ -1045,10 +1003,6 @@ function HjsonDecoder:new(options)
 end
 
 function HjsonDecoder:decode(s)
-    --[[
-        Returns the Lua representation of ``s`` (a ``ascii`` or ``utf-8`` string
-        instance containing a JSON document)
-    ]]
     local ch
     local obj, _end = self:raw_decode(s)
     ch, _end = self.get_next(s, _end)
@@ -1069,7 +1023,6 @@ function HjsonDecoder:raw_decode(s, idx)
         decodeError(s, idx, "Expecting value")
     end
 
-    -- Strip UTF-8 bom
     if (#s > idx) then
         local b1, b2, b3 = s:byte(1, 3)
         if b1 == 0xfe and b2 == 0xff then
@@ -1087,7 +1040,6 @@ function HjsonDecoder:raw_decode(s, idx)
     if ch == "{" or ch == "[" then
         return self.scan_once(s, idx)
     else
-        -- assume we have a root object without braces
         local status, result, _end = pcall(self.scan_object_once, s, idx)
         if status then
             return result, _end

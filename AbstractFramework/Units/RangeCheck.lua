@@ -1,4 +1,3 @@
----@class AbstractFramework
 local AF = select(2, ...)
 
 local UnitClassBase = UnitClassBase
@@ -7,8 +6,8 @@ local UnitInRange = UnitInRange
 local UnitCanAssist = UnitCanAssist
 local UnitCanAttack = UnitCanAttack
 local UnitCanCooperate = UnitCanCooperate
-local IsSpellInRange = C_Spell.IsSpellInRange -- or IsSpellInRange
-local IsItemInRange = C_Item.IsItemInRange -- or IsItemInRange
+local IsSpellInRange = C_Spell.IsSpellInRange 
+local IsItemInRange = C_Item.IsItemInRange 
 local CheckInteractDistance = CheckInteractDistance
 local UnitIsDead = UnitIsDead
 local IsSpellKnownOrOverridesKnown = IsSpellKnownOrOverridesKnown
@@ -18,12 +17,7 @@ local function IsSpellKnown(spellId)
     return IsSpellKnownOrOverridesKnown(spellId) or IsSpellBookKnown(spellId)
 end
 
--- local GetSpellTabInfo = GetSpellTabInfo
--- local GetNumSpellTabs = GetNumSpellTabs
--- local GetSpellBookItemName = GetSpellBookItemName
--- local BOOKTYPE_SPELL = BOOKTYPE_SPELL
 
----@type function
 local UnitInSamePhase
 if AF.isRetail then
     UnitInSamePhase = function(unit)
@@ -36,25 +30,18 @@ end
 local playerClass = UnitClassBase("player")
 
 local friendSpells = {
-    -- ["DEATHKNIGHT"] = 47541,
-    -- ["DEMONHUNTER"] = ,
-    ["DRUID"] = (AF.isWrath or AF.isVanilla) and 5185 or 8936, -- 治疗之触 / 愈合
-    -- FIXME: [361469 活化烈焰] 会被英雄天赋 [431443 时序烈焰] 替代，但它而且有问题
-    -- IsSpellInRange 始终返回 nil
-    ["EVOKER"] = 355913, -- 翡翠之花
-    -- ["HUNTER"] = 136,
-    ["MAGE"] = 1459, -- 奥术智慧 / 奥术光辉
-    ["MONK"] = 116670, -- 活血术
-    ["PALADIN"] = AF.isRetail and 19750 or 635, -- 圣光闪现 / 圣光术
-    ["PRIEST"] = (AF.isWrath or AF.isVanilla) and 2050 or 2061, -- 次级治疗术 / 快速治疗
-    -- ["ROGUE"] = AF.isWrath and 57934,
-    ["SHAMAN"] = AF.isRetail and 8004 or 331, -- 治疗之涌 / 治疗波
-    ["WARLOCK"] = 5697, -- 无尽呼吸
-    -- ["WARRIOR"] = 3411,
+    ["DRUID"] = (AF.isWrath or AF.isVanilla) and 5185 or 8936, 
+    ["EVOKER"] = 355913, 
+    ["MAGE"] = 1459, 
+    ["MONK"] = 116670, 
+    ["PALADIN"] = AF.isRetail and 19750 or 635, 
+    ["PRIEST"] = (AF.isWrath or AF.isVanilla) and 2050 or 2061, 
+    ["SHAMAN"] = AF.isRetail and 8004 or 331, 
+    ["WARLOCK"] = 5697, 
 }
 
 local deadSpells = {
-    ["EVOKER"] = 361227, -- resurrection range, need separately for evoker
+    ["EVOKER"] = 361227, 
 }
 
 local petSpells = {
@@ -62,77 +49,39 @@ local petSpells = {
 }
 
 local harmSpells = {
-    ["DEATHKNIGHT"] = 47541, -- 凋零缠绕
-    ["DEMONHUNTER"] = 185123, -- 投掷利刃
-    ["DRUID"] = 5176, -- 愤怒
-    -- FIXME: [361469 活化烈焰] 会被英雄天赋 [431443 时序烈焰] 替代，但它而且有问题
-    -- IsSpellInRange 始终返回 nil
-    ["EVOKER"] = 362969, -- 碧蓝打击
-    ["HUNTER"] = 75, -- 自动射击
-    ["MAGE"] = AF.isRetail and 116 or 133, -- 寒冰箭 / 火球术
-    ["MONK"] = 117952, -- 碎玉闪电
-    ["PALADIN"] = 20271, -- 审判
-    ["PRIEST"] = AF.isRetail and 589 or 585, -- 暗言术：痛 / 惩击
-    ["ROGUE"] = 1752, -- 影袭
-    ["SHAMAN"] = AF.isRetail and 188196 or 403, -- 闪电箭
-    ["WARLOCK"] = 234153, -- 吸取生命
-    ["WARRIOR"] = 355, -- 嘲讽
+    ["DEATHKNIGHT"] = 47541, 
+    ["DEMONHUNTER"] = 185123, 
+    ["DRUID"] = 5176, 
+    ["EVOKER"] = 362969, 
+    ["HUNTER"] = 75, 
+    ["MAGE"] = AF.isRetail and 116 or 133, 
+    ["MONK"] = 117952, 
+    ["PALADIN"] = 20271, 
+    ["PRIEST"] = AF.isRetail and 589 or 585, 
+    ["ROGUE"] = 1752, 
+    ["SHAMAN"] = AF.isRetail and 188196 or 403, 
+    ["WARLOCK"] = 234153, 
+    ["WARRIOR"] = 355, 
 }
 
--- local friendItems = {
---     ["DEATHKNIGHT"] = 34471,
---     ["DEMONHUNTER"] = 34471,
---     ["DRUID"] = 34471,
---     ["EVOKER"] = 1180, -- 30y
---     ["HUNTER"] = 34471,
---     ["MAGE"] = 34471,
---     ["MONK"] = 34471,
---     ["PALADIN"] = 34471,
---     ["PRIEST"] = 34471,
---     ["ROGUE"] = 34471,
---     ["SHAMAN"] = 34471,
---     ["WARLOCK"] = 34471,
---     ["WARRIOR"] = 34471,
--- }
 
 local harmItems = {
-    ["DEATHKNIGHT"] = 28767, -- 40y
-    ["DEMONHUNTER"] = 28767, -- 40y
-    ["DRUID"] = 28767, -- 40y
-    ["EVOKER"] = 24268, -- 25y
-    ["HUNTER"] = 28767, -- 40y
-    ["MAGE"] = 28767, -- 40y
-    ["MONK"] = 28767, -- 40y
-    ["PALADIN"] = 835, -- 30y
-    ["PRIEST"] = 28767, -- 40y
-    ["ROGUE"] = 28767, -- 40y
-    ["SHAMAN"] = 28767, -- 40y
-    ["WARLOCK"] = 28767, -- 40y
-    ["WARRIOR"] = 28767, -- 40y
+    ["DEATHKNIGHT"] = 28767, 
+    ["DEMONHUNTER"] = 28767, 
+    ["DRUID"] = 28767, 
+    ["EVOKER"] = 24268, 
+    ["HUNTER"] = 28767, 
+    ["MAGE"] = 28767, 
+    ["MONK"] = 28767, 
+    ["PALADIN"] = 835, 
+    ["PRIEST"] = 28767, 
+    ["ROGUE"] = 28767, 
+    ["SHAMAN"] = 28767, 
+    ["WARLOCK"] = 28767, 
+    ["WARRIOR"] = 28767, 
 }
 
--- local FindSpellIndex
--- if C_SpellBook and C_SpellBook.FindSpellBookSlotForSpell then
---     FindSpellIndex = function(spellName)
---         if not spellName or spellName == "" then return end
---         return C_SpellBook.FindSpellBookSlotForSpell(spellName)
---     end
--- else
---     local function GetNumSpells()
---         local _, _, offset, numSpells = GetSpellTabInfo(GetNumSpellTabs())
---         return offset + numSpells
---     end
 
---     FindSpellIndex = function(spellName)
---         if not spellName or spellName == "" then return end
---         for i = 1, GetNumSpells() do
---             local spell = GetSpellBookItemName(i, BOOKTYPE_SPELL)
---             if spell == spellName then
---                 return i
---             end
---         end
---     end
--- end
 
 local rc = CreateFrame("Frame")
 rc:RegisterEvent("SPELLS_CHANGED")
@@ -148,7 +97,6 @@ local function LoadSpellName(spellID, callback)
         local spell = Spell:CreateFromSpellID(spellID)
         spell:ContinueOnSpellLoad(function()
             callback(spell:GetSpellName())
-            -- print("Loaded spell for range check:", spellID, spell:GetSpellName())
         end)
     else
         callback(nil)
@@ -186,8 +134,6 @@ function AF.IsInRange(unit, check)
         return true
 
     elseif not check and AF.UnitInGroup(unit) then
-        -- NOTE: UnitInRange only works with group players/pets
-        --! but not available for PLAYER PET when SOLO
         local inRange, checked = UnitInRange(unit)
         if not checked then
             return AF.IsInRange(unit, true)
@@ -195,7 +141,7 @@ function AF.IsInRange(unit, check)
         return inRange
 
     else
-        if UnitCanAssist("player", unit) then -- or UnitCanCooperate("player", unit)
+        if UnitCanAssist("player", unit) then 
             if not (UnitIsConnected(unit) and UnitInSamePhase(unit)) then
                 return false
             end
@@ -214,13 +160,12 @@ function AF.IsInRange(unit, check)
             end
 
             if UnitIsUnit(unit, "pet") and spell_pet then
-                -- no spell_friend, use spell_pet
                 return IsSpellInRange(spell_pet, unit)
             end
 
         elseif UnitCanAttack("player", unit) then
             if UnitIsDead(unit) then
-                return CheckInteractDistance(unit, 4) -- 28 yards
+                return CheckInteractDistance(unit, 4) 
             elseif spell_harm then
                 return IsSpellInRange(spell_harm, unit)
             end
@@ -228,16 +173,13 @@ function AF.IsInRange(unit, check)
         end
 
         if not InCombatLockdown() then
-            return CheckInteractDistance(unit, 4) -- 28 yards
+            return CheckInteractDistance(unit, 4) 
         end
 
         return true
     end
 end
 
----------------------------------------------------------------------
--- RangeCheck debug
----------------------------------------------------------------------
 local debug = AF.CreateBorderedFrame(AF.UIParent, "AFRangeCheckDebug")
 debug:SetPoint("LEFT", 300, 0)
 debug:Hide()

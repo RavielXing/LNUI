@@ -199,8 +199,6 @@ function TimerBar:Start(value, minValue, maxValue)
     self:FadeIn()
 end
 
--- the latency indicator in the castbar is meant to tell you when you can
--- safely cast a spell, so we
 function TimerBar:GetLatency()
     local _, _, latencyHome, latencyWorld = GetNetStats()
 
@@ -267,14 +265,12 @@ function TimerBar:FadeOut()
 end
 
 function TimerBar:Layout()
-    -- place the bar
     self:ClearAllPoints()
     self:SetPoint("TOPLEFT", self:GetParent(), "TOPLEFT", self.padding, -self.padding)
     self:SetPoint("BOTTOMRIGHT", self:GetParent(), "BOTTOMRIGHT", -self.padding, self.padding)
 
     local margin, iconSize
 
-    -- show/hide the border
     if self.showBorder then
         self.border:Show()
         margin = 5
@@ -283,12 +279,10 @@ function TimerBar:Layout()
         margin = 0
     end
 
-    -- place the background
     self.background:ClearAllPoints()
     self.background:SetPoint("TOPLEFT", self, "TOPLEFT", margin, -margin)
     self.background:SetPoint("BOTTOMRIGHT", self, "BOTTOMRIGHT", -margin, margin)
 
-    -- place the icon
     iconSize = self.showIcon and self.background:GetHeight() or 0
 
     self.icon:ClearAllPoints()
@@ -297,33 +291,28 @@ function TimerBar:Layout()
     self.icon:SetPoint("TOPRIGHT", self.background, "TOPLEFT", iconSize, 0)
     self.icon:SetPoint("BOTTOMRIGHT", self.background, "BOTTOMRIGHT", iconSize, 0)
 
-    -- adjust icon display
     if self.showIcon then
         self.icon:Show()
     else
         self.icon:Hide()
     end
 
-    -- place the latency bar
     self.latencyBar:ClearAllPoints()
     self.latencyBar:SetPoint("TOPRIGHT", self.background, "TOPRIGHT")
     self.latencyBar:SetPoint("BOTTOMRIGHT", self.background, "BOTTOMRIGHT")
 
-    -- adjust latency bar display
     if self.showLatency then
         self.latencyBar:Show()
     else
         self.latencyBar:Hide()
     end
 
-    -- place the statusbar
     self.statusBar:ClearAllPoints()
     self.statusBar:SetPoint("TOPLEFT", self.background, "TOPLEFT", iconSize, 0)
     self.statusBar:SetPoint("BOTTOMLEFT", self.background, "BOTTOMLEFT", iconSize, 0)
     self.statusBar:SetPoint("TOPRIGHT", self.background, "TOPRIGHT", 0, 0)
     self.statusBar:SetPoint("BOTTOMRIGHT", self.background, "BOTTOMRIGHT", 0, 0)
 
-    -- place statusbar text
     if self.showLabel and self.showText then
         self.statusBar.label:SetJustifyH("LEFT")
         self.statusBar.label:ClearAllPoints()
@@ -353,7 +342,6 @@ function TimerBar:Layout()
         self.statusBar.text:Hide()
     end
 
-    -- place statusbar spark
     if self.showSpark then
         self.statusBar.spark:Show()
     else
@@ -361,5 +349,4 @@ function TimerBar:Layout()
     end
 end
 
--- exports
 _G.DominosTimerBarMixin = TimerBar

@@ -1,4 +1,3 @@
---Add a search box to the AddonList
 
 local _, addon = ...
 
@@ -62,14 +61,3 @@ function AddonDataProvider:FindIndexByName(name)
 
 end
 
---[[
-local function ScrollToAddOnName(name)
-	local index = AddonDataProvider:FindIndexByName(name);
-	if index then
-		local alignment = ScrollBoxConstants.AlignBegin;
-		local noInterpolation = true;
-		AddonList.ScrollBox:ScrollToElementDataIndex(index, alignment, noInterpolation);
-		return true
-	end
-end
---]]

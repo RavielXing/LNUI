@@ -222,12 +222,6 @@ local function OnHyperlinkCapture(item)
 		return
 	end
 
-	--[[
-	if list.category == "exception" and quality ~= 0 and quality ~= 1 then
-		UIErrorsFrame:AddMessage(L["must be gray or white items"], 1, 0, 0)
-		return
-	end
-	--]]
 
 	if list.category == "exception" and quality ~= 0 and quality ~= 1 and quality ~= 3 then
     	UIErrorsFrame:AddMessage(L["must be gray, white, or blue items"], 1, 0, 0)
@@ -308,7 +302,6 @@ local function ChatFrame_OnHyperlinkShow_hook(link)
 		OnHyperlinkCapture(link)
 	end
 end
--- 11.2.7
 if ChatFrameMixin then
     for i = 1, (Constants.ChatFrameConstants.MaxChatWindows or 10) do
         local chatFrame = _G["ChatFrame" .. i]

@@ -1,9 +1,3 @@
-------------------------------------------------------------
--- WeaponEnchant.lua
---
--- Abin
--- 2012/1/26
-------------------------------------------------------------
 
 local ipairs = ipairs
 local RegisterStateDriver = RegisterStateDriver
@@ -22,9 +16,6 @@ local templates = addon.templates
 
 local VALID_SLOTS = { [16] = 2, [17] = 5, [18] = 8 }
 
--------------------------------------
--- Weapon temp-enchant scanning
--------------------------------------
 
 local function DisableEventFrame(frame)
 	if frame then
@@ -55,7 +46,6 @@ local function GetRegExp(text)
 	return gsub(gsub(gsub(gsub(text, "%(", "%%("), "%)", "%%)"), "%%s", "(.+)"), "%%d", "(%%d+)")
 end
 
--- Temporary enchant info patterns in invntory item tooltip text
 local PATTERNS = { GetRegExp(ITEM_ENCHANT_TIME_LEFT_HOURS), GetRegExp(ITEM_ENCHANT_TIME_LEFT_MIN), GetRegExp(ITEM_ENCHANT_TIME_LEFT_SEC) }
 
 local function GetWeaponTempEnchant(slot)

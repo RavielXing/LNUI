@@ -1,6 +1,3 @@
--------------------------------------------------------------------------------
----------------------------------- NAMESPACE ----------------------------------
--------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 
 local Addon = LibStub('AceAddon-3.0'):NewAddon(ADDON_NAME, 'AceBucket-3.0',
@@ -17,9 +14,6 @@ ns.maps = {}
 
 _G[ADDON_NAME] = Addon
 
--------------------------------------------------------------------------------
------------------------------------ HELPERS -----------------------------------
--------------------------------------------------------------------------------
 
 local DropdownMenu = LibDD:Create_UIDropDownMenu(ADDON_NAME .. 'DropdownMenu')
 DropdownMenu.displayMode = 'MENU'
@@ -50,9 +44,7 @@ local function InitializeDropdownMenu(level, mapID, coord)
         }, level)
 
         if select(2, C_AddOns.IsAddOnLoaded('TomTom')) then
-            -- Add spacer before TomTom section
             LibDD:UIDropDownMenu_AddButton(spacer, level)
-            -- Add waypoint to TomoTom for single node
             LibDD:UIDropDownMenu_AddButton({
                 text = L['context_menu_add_tomtom'],
                 notCheckable = 1,
@@ -61,7 +53,6 @@ local function InitializeDropdownMenu(level, mapID, coord)
                     TomTom:SetClosestWaypoint(false)
                 end
             }, level)
-            -- Add waypoints to TomTom for entire group
             for i, group in pairs(node.group) do
                 if group ~= ns.groups.MISC then
                     LibDD:UIDropDownMenu_AddButton({
@@ -74,7 +65,6 @@ local function InitializeDropdownMenu(level, mapID, coord)
                     }, level)
                 end
             end
-            -- Add waypoints to TomTom for node fgroup (focus group)
             if node.fgroup then
                 LibDD:UIDropDownMenu_AddButton({
                     text = L['context_menu_add_focus_group_tomtom'],
@@ -85,7 +75,6 @@ local function InitializeDropdownMenu(level, mapID, coord)
                     end
                 }, level)
             end
-            -- Add spacer after TomTom section
             LibDD:UIDropDownMenu_AddButton(spacer, level)
         end
 
@@ -117,9 +106,6 @@ local function InitializeDropdownMenu(level, mapID, coord)
     end
 end
 
--------------------------------------------------------------------------------
----------------------------------- CALLBACKS ----------------------------------
--------------------------------------------------------------------------------
 
 function Addon:OnEnter(mapID, coord)
     local map = ns.maps[mapID]
@@ -131,12 +117,9 @@ function Addon:OnEnter(mapID, coord)
         GameTooltip:SetOwner(self, 'ANCHOR_RIGHT')
     end
 
-    -- items do not appear to have their info loaded consistently when the map is
-    -- prepared, so we prepare the node's assets again here before rendering
     node:Prepare()
     map:SetFocus(node, coord, true, true)
 
-    -- Rendering in the next frame appears to help asset name issues
     C_Timer.After(0, function()
         node:Render(GameTooltip, map:CanFocus(node))
         ns.MinimapDataProvider:RefreshAllData()
@@ -191,7 +174,6 @@ function Addon:OnInitialize()
         self:ScheduleTimer('RegisterWithHandyNotes', 1)
         C_Timer.After(1, function() ns.PreloadSecretNPCs(true) end)
 
-        -- Query localized expansion title
         if not ns.expansion then
             error('Expansion not set: ' .. ADDON_NAME)
         end
@@ -200,24 +182,17 @@ function Addon:OnInitialize()
         ns.options.name = ('%02d - '):format(ns.expansion) .. expansion_name
     end)
 
-    -- Add global groups to settings panel
     ns.CreateGlobalGroupOptions()
 
-    -- Update calendar events
     ns.UpdateActiveCalendarEvents()
 
-    -- Hook all BLizzard map pins for appending rewards to tooltips
     ns.HookAllPOIS()
 
-    -- Add quick-toggle menu button to top-right corner of world map
     local template = ADDON_NAME .. 'WorldMapOptionsButtonTemplate'
     ns.world_map_button = LibStub('Krowi_WorldMapButtons-1.4'):Add(template,
         'DROPDOWNTOGGLEBUTTON')
 end
 
--------------------------------------------------------------------------------
-------------------------------------- MAIN ------------------------------------
--------------------------------------------------------------------------------
 
 function Addon:RegisterWithHandyNotes()
     do
@@ -226,13 +201,13 @@ function Addon:RegisterWithHandyNotes()
             if not nodes then return nil end
             if minimap and ns:GetOpt('hide_minimap') then return nil end
             local coord, node = next(nodes, precoord)
-            while coord do -- Have we reached the end of this zone?
+            while coord do 
                 if node and (force or map:IsNodeEnabled(node, coord, minimap)) then
                     local icon, scale, alpha =
                         node:GetDisplayInfo(map.id, minimap)
                     return coord, nil, icon, scale, alpha
                 end
-                coord, node = next(nodes, coord) -- Get next node
+                coord, node = next(nodes, coord) 
             end
             return nil, nil, nil, nil
         end
@@ -251,7 +226,6 @@ function Addon:RegisterWithHandyNotes()
                 return iter, map.nodes, nil
             end
 
-            -- mapID not handled by this plugin
             return iter, nil, nil
         end
     end
@@ -260,21 +234,19 @@ function Addon:RegisterWithHandyNotes()
 
     HandyNotes:RegisterPluginDB(ADDON_NAME, self, ns.options)
 
-    -- Refresh in any cases where node status may have changed
     self:RegisterBucketEvent({
-        'BAG_UPDATE_DELAYED', -- looted an item
-        'CRITERIA_EARNED', -- new achievement criteria earned
-        'CRITERIA_UPDATE', -- criteria progress
-        'LOOT_CLOSED', -- loot window closed
-        'PLAYER_MONEY', -- player earned gold
-        'PLAYER_REGEN_ENABLED', -- exited combat
-        'QUEST_TURNED_IN', -- complete button pressed or WQ completed
-        'SHOW_LOOT_TOAST_UPGRADE', -- special loot obtained w/ upgrades
-        'SHOW_LOOT_TOAST', -- special loot obtained
-        'ZONE_CHANGED_NEW_AREA' -- player entered new zone
+        'BAG_UPDATE_DELAYED', 
+        'CRITERIA_EARNED', 
+        'CRITERIA_UPDATE', 
+        'LOOT_CLOSED', 
+        'PLAYER_MONEY', 
+        'PLAYER_REGEN_ENABLED', 
+        'QUEST_TURNED_IN', 
+        'SHOW_LOOT_TOAST_UPGRADE', 
+        'SHOW_LOOT_TOAST', 
+        'ZONE_CHANGED_NEW_AREA' 
     }, 2, 'Refresh')
 
-    -- Also refresh whenever the size of the world map frame changes
     hooksecurefunc(WorldMapFrame, 'OnFrameSizeChanged', function(...)
         if self.world_map_maximized ~= WorldMapFrame:IsMaximized() then
             self.world_map_maximized = WorldMapFrame:IsMaximized()
@@ -301,7 +273,6 @@ function Addon:RefreshImmediate()
     self:ScheduleTimerRefresh()
 end
 
--- Refresh at the next yellow boundary so scale-2.5 updates without polling.
 function Addon:ScheduleTimerRefresh()
     if self._timerRefreshTimer then
         self:CancelTimer(self._timerRefreshTimer)
@@ -322,7 +293,6 @@ function Addon:ScheduleTimerRefresh()
         end
     end
 
-    -- retry shortly when no zone data is loaded yet (startup order)
     self._timerRefreshTimer = self:ScheduleTimer(function()
         self._timerRefreshTimer = nil
         self:Refresh()

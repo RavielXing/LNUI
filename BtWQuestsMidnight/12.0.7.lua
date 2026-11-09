@@ -45,10 +45,10 @@ Database:AddChain(Chain.LegacyOfTheAmani, {
     items = {
         {
             variations = {
-                { -- The Preparations Are Complete
+                { 
                     type = "quest",
                     id = 92897,
-                    restrictions = { -- The Preparations Are Complete
+                    restrictions = { 
                         type = "quest",
                         id = 92897,
                         status = { "active", "completed", },
@@ -64,7 +64,7 @@ Database:AddChain(Chain.LegacyOfTheAmani, {
                 1, 
             },
         },
-        { -- Hagar's Invitation
+        { 
             type = "quest",
             id = 92895,
             x = 0,
@@ -72,7 +72,7 @@ Database:AddChain(Chain.LegacyOfTheAmani, {
                 1, 
             },
         },
-        { -- History Lesson
+        { 
             type = "quest",
             id = 92899,
             x = 0,
@@ -80,7 +80,7 @@ Database:AddChain(Chain.LegacyOfTheAmani, {
                 1, 
             },
         },
-        { -- A Favor for Kinduru
+        { 
             type = "quest",
             id = 92900,
             x = 0,
@@ -88,7 +88,7 @@ Database:AddChain(Chain.LegacyOfTheAmani, {
                 1, 
             },
         },
-        { -- Revisionist History
+        { 
             type = "quest",
             id = 92901,
             x = 0,
@@ -96,7 +96,7 @@ Database:AddChain(Chain.LegacyOfTheAmani, {
                 1, 
             },
         },
-        { -- Return to Zul'Aman
+        { 
             type = "quest",
             id = 92904,
             x = 0,
@@ -104,7 +104,7 @@ Database:AddChain(Chain.LegacyOfTheAmani, {
                 1, 
             },
         },
-        { -- Amani Answers
+        { 
             type = "quest",
             id = 92907,
             x = 0,
@@ -112,7 +112,7 @@ Database:AddChain(Chain.LegacyOfTheAmani, {
                 1, 
             },
         },
-        { -- The Tablets of Numazon
+        { 
             type = "quest",
             id = 92955,
             x = 0,
@@ -120,7 +120,7 @@ Database:AddChain(Chain.LegacyOfTheAmani, {
                 1, 2, 
             },
         },
-        { -- There's the Rub
+        { 
             type = "quest",
             id = 92957,
             x = -1,
@@ -128,14 +128,14 @@ Database:AddChain(Chain.LegacyOfTheAmani, {
                 2, 
             },
         },
-        { -- Brain Drain
+        { 
             type = "quest",
             id = 92958,
             connections = {
                 1, 
             },
         },
-        { -- Mission to Maisara
+        { 
             type = "quest",
             id = 92952,
             x = 0,
@@ -143,7 +143,7 @@ Database:AddChain(Chain.LegacyOfTheAmani, {
                 1, 2, 
             },
         },
-        { -- Memories of Malacrass
+        { 
             type = "quest",
             id = 92953,
             x = -1,
@@ -151,14 +151,14 @@ Database:AddChain(Chain.LegacyOfTheAmani, {
                 2, 
             },
         },
-        { -- Digging Deeper
+        { 
             type = "quest",
             id = 92951,
             connections = {
                 1, 
             },
         },
-        { -- Maisara Caverns: Master of Souls
+        { 
             type = "quest",
             id = 92954,
             x = 0,
@@ -166,7 +166,7 @@ Database:AddChain(Chain.LegacyOfTheAmani, {
                 1, 
             },
         },
-        { -- The Serpent Shrine
+        { 
             type = "quest",
             id = 93010,
             x = 0,
@@ -174,7 +174,7 @@ Database:AddChain(Chain.LegacyOfTheAmani, {
                 1, 
             },
         },
-        { -- Legacy of the Amani
+        { 
             type = "quest",
             id = 93011,
             x = 0,
@@ -182,7 +182,7 @@ Database:AddChain(Chain.LegacyOfTheAmani, {
                 1, 
             },
         },
-        { -- Dead End
+        { 
             type = "quest",
             id = 93012,
             x = 0,
@@ -358,20 +358,4 @@ BtWQuestsDatabase:AddExpansionItems(EXPANSION_ID, {
         type = "chain",
         id = Chain.LegacyOfTheAmani,
     },
-    -- {
-    --     type = "chain",
-    --     id = Chain.AnIslandOfFangs,
-    -- },
-    -- {
-    --     type = "chain",
-    --     id = Chain.GhostsOfThePast,
-    -- },
-    -- {
-    --     type = "chain",
-    --     id = Chain.OriginalSin,
-    -- },
-    -- {
-    --     type = "chain",
-    --     id = Chain.TheBattleForAtalUtek,
-    -- },
 })

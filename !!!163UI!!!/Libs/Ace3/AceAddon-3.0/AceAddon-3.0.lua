@@ -1,14 +1,14 @@
 local MAJOR, MINOR = "AceAddon-3.0", 99913
 local AceAddon, oldminor = LibStub:NewLibrary(MAJOR, MINOR)
 
-if not AceAddon then return end -- No Upgrade needed.
+if not AceAddon then return end
 
-AceAddon.frame = AceAddon.frame or CreateFrame("Frame", "AceAddon30Frame") -- Our very own frame
-AceAddon.addons = AceAddon.addons or {} -- addons in general
-AceAddon.statuses = AceAddon.statuses or {} -- statuses of addon.
-AceAddon.initializequeue = AceAddon.initializequeue or {} -- addons that are new and not initialized
-AceAddon.enablequeue = AceAddon.enablequeue or {} -- addons that are initialized and waiting to be enabled
-AceAddon.embeds = AceAddon.embeds or setmetatable({}, {__index = function(tbl, key) tbl[key] = {} return tbl[key] end }) -- contains a list of libraries embedded in an addon
+AceAddon.frame = AceAddon.frame or CreateFrame("Frame", "AceAddon30Frame")
+AceAddon.addons = AceAddon.addons or {}
+AceAddon.statuses = AceAddon.statuses or {}
+AceAddon.initializequeue = AceAddon.initializequeue or {}
+AceAddon.enablequeue = AceAddon.enablequeue or {}
+AceAddon.embeds = AceAddon.embeds or setmetatable({}, {__index = function(tbl, key) tbl[key] = {} return tbl[key] end })
 
 local tinsert, tconcat, tremove = table.insert, table.concat, table.remove
 local fmt, tostring = string.format, tostring
@@ -74,7 +74,7 @@ function AceAddon:NewAddon(objectorname, ...)
 	object.modules = {}
 	object.orderedModules = {}
 	object.defaultModuleLibraries = {}
-	Embed( object ) -- embed NewModule, GetModule methods
+	Embed( object )
 	self:EmbedLibraries(object, select(i,...))
 
 	tinsert(self.initializequeue, object)
@@ -147,10 +147,10 @@ function NewModule(self, name, prototype, ...)
 	if type(prototype) == "table" then
 		local mt = getmetatable(module)
 		mt.__index = prototype
-		setmetatable(module, mt)  -- More of a Base class type feel.
+		setmetatable(module, mt)
 	end
 
-	safecall(self.OnModuleCreated, self, module) -- Was in Ace2 and I think it could be a cool thing to have handy.
+	safecall(self.OnModuleCreated, self, module)
 	self.modules[name] = module
 	tinsert(self.orderedModules, module)
 
@@ -283,7 +283,7 @@ function AceAddon:EnableAddon(addon)
 			self:EnableAddon(modules[i])
 		end
 	end
-	return self.statuses[addon.name] -- return true if we're disabled
+	return self.statuses[addon.name]
 end
 
 function AceAddon:DisableAddon(addon)
@@ -307,7 +307,7 @@ function AceAddon:DisableAddon(addon)
 		end
 	end
 
-	return not self.statuses[addon.name] -- return true if we're disabled
+	return not self.statuses[addon.name]
 end
 
 function AceAddon:IterateAddons() return pairs(self.addons) end
@@ -335,7 +335,7 @@ local function onEvent(this, event, arg1)
 			tinsert(AceAddon.enablequeue, addon)
 		end
 
-		if U1IsBundleLoading and U1IsBundleLoading() and event == "ADDON_LOADED" then return end --XXX 163 U1Loading
+		if U1IsBundleLoading and U1IsBundleLoading() and event == "ADDON_LOADED" then return end
 
 		if IsLoggedIn() then
 			while(#AceAddon.enablequeue > 0) do

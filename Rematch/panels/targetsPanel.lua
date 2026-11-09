@@ -5,11 +5,10 @@ local settings = rematch.settings
 rematch.targetsPanel = rematch.frame.TargetsPanel
 rematch.frame:Register("targetsPanel")
 
-local targetList = {} -- ordered list of all headerIDs and teamIDs to display
+local targetList = {} 
 
 rematch.events:Register(rematch.targetsPanel,"PLAYER_LOGIN",function(self)
     self.Top.SearchBox.Instructions:SetText(L["Search Targets"])
-    -- setup autoScrollBox
     self.List:Setup({
         allData = targetList,
         normalTemplate = "RematchNormalTeamListButtonTemplate",
@@ -35,31 +34,26 @@ rematch.events:Register(rematch.targetsPanel,"PLAYER_LOGIN",function(self)
     })
 end)
 
--- fills otable with recent targets and notable npcs, used for targetList here and dialog's TeamPicker)
 function rematch.targetsPanel:PopulateTargetList(otable)
-    -- if this list isn't populated yet, then fill it with headers and notable npcIDs (only recent targets ever change)
     local headerID
     if #otable==0 then
         tinsert(otable,"header:Recent Targets")
-        tinsert(otable,"placeholder:0") -- only one placeholder ever in otable: "No recent targets"
+        tinsert(otable,"placeholder:0") 
         for _,info in ipairs(rematch.targetData.notableTargets) do
-            if headerID~=info[1] then -- new header found
+            if headerID~=info[1] then 
                 tinsert(otable,"header:"..info[1])
                 headerID = info[1]
             end
             tinsert(otable,"target:"..info[2])
         end
     end
-    -- update recent targets without recreating whole list
-    -- first remove previous recent targets
     local index = 2
     while not self:IsHeader(otable[index]) do
-        index = index + 1 -- find the index of the header after recent targets
+        index = index + 1 
     end
     for i=index-1,2,-1 do
-        tremove(otable,i) -- remove everything before the second header and after recent targets header
+        tremove(otable,i) 
     end
-    -- then add current recent targets
     local history = rematch.targetInfo:GetTargetHistory()
     if #history==0 then
         tinsert(otable,2,"placeholder:0")
@@ -85,11 +79,10 @@ end
 
 function rematch.targetsPanel:REMATCH_TARGET_CHANGED()
     if UnitExists("target") then
-        self:Update() -- recent targets has changed
+        self:Update() 
     end
 end
 
---[[ autoscrollbox functions ]]
 
 function rematch.targetsPanel:FillNormal(targetID)
     self:Fill(targetID)
@@ -115,19 +108,16 @@ function rematch.targetsPanel:IsPlaceholder(id)
     return type(id)=="string" and id:match("^placeholder:") and true or false
 end
 
--- target search skips recent targets because if the player has less than 3 recents, selecting targets shifts stuff down
--- (if there's demand this can be an option to enable recent search hits)
 local skipRecent = true
 function rematch.targetsPanel:SearchHit(mask,data)
     if data=="header:Recent Targets" then
         skipRecent = true
     elseif rematch.targetsPanel:IsHeader(data) then
         skipRecent = false
-        if rematch.utils:match(mask,rematch.targetInfo:GetHeaderName(data)) then -- only searching name if a header
+        if rematch.utils:match(mask,rematch.targetInfo:GetHeaderName(data)) then 
             return true
         end
     elseif skipRecent then
-        -- do nothing if skipping
     elseif not rematch.targetsPanel:IsPlaceholder(data) then
         local npcID = rematch.targetInfo:GetNpcID(data)
         if rematch.utils:match(mask,rematch.targetInfo:GetNpcName(npcID)) then
@@ -135,7 +125,6 @@ function rematch.targetsPanel:SearchHit(mask,data)
         elseif rematch.utils:match(mask,rematch.targetInfo:GetQuestName(npcID)) then
             return true
         end
-        -- search for pets that contain the name
         local pets = rematch.targetInfo:GetNpcPets(npcID)
         for _,petID in ipairs(pets) do
             local petInfo = rematch.petInfo:Fetch(petID)
@@ -143,7 +132,6 @@ function rematch.targetsPanel:SearchHit(mask,data)
                 return true
             end
         end
-        -- search for team names
         if rematch.savedTargets[npcID] then
             for _,teamID in ipairs(rematch.savedTargets[npcID]) do
                 local team = rematch.savedTeams[teamID]
@@ -153,10 +141,9 @@ function rematch.targetsPanel:SearchHit(mask,data)
             end
         end
     end
-    return false -- if reached here, not a search hit
+    return false 
 end
 
---[[ list button script handlers ]]
 
 function rematch.targetsPanel.List:HeaderOnClick(button)
     if button~="RightButton" then
@@ -165,9 +152,8 @@ function rematch.targetsPanel.List:HeaderOnClick(button)
     end
 end
 
--- click of target list button
 function rematch.targetsPanel.List:TeamOnClick(button)
-    if button=="RightButton" and not self.noPickup then -- if right-clicking a target, show menu
+    if button=="RightButton" and not self.noPickup then 
         rematch.dialog:Hide()
         rematch.menus:Show("TargetMenu",self,self.targetID,"cursor")
     else

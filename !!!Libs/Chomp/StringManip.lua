@@ -9,10 +9,10 @@ local DECODE_PATTERN = "~(%x%x)"
 local ESCAPE_CHAR = "~"
 local ESCAPE_BYTE = string.byte(ESCAPE_CHAR)
 local SAFE_BYTES = {
-	[10] = true, -- newline
-	[92] = true, -- backslash
-	[124] = true, -- pipe
-	[126] = true, -- tilde
+	[10] = true, 
+	[92] = true, 
+	[124] = true, 
+	[126] = true, 
 }
 
 local function DecodeSafeByte(b)
@@ -273,28 +273,18 @@ function Internal.EncodeQuotedPrintable(text, restrictBinary)
 
 		text = text:gsub("\239\191[\190\191]", EncodeStringToQuotedPrintable)
 
-		-- 2-4-byte leading bytes without enough continuation bytes.
 		text = text:gsub("[\194-\244]%f[^\128-\191\194-\244]", EncodeCharToQuotedPrintable)
-		-- 3-4-byte leading bytes without enough continuation bytes.
 		text = text:gsub("[\224-\244][\128-\191]%f[^\128-\191]", EncodeStringToQuotedPrintable)
-		-- 4-byte leading bytes without enough continuation bytes.
 		text = text:gsub("[\240-\244][\128-\191][\128-\191]%f[^\128-\191]", EncodeStringToQuotedPrintable)
 
-		-- Continuation bytes without leading bytes.
 		text = text:gsub("%f[\128-\191\194-\244][\128-\191]+", EncodeStringToQuotedPrintable)
 
-		-- 2-byte character with too many continuation bytes
 		text = text:gsub("([\194-\223][\128-\191])([\128-\191]+)", EncodeTooManyContinuations)
-		-- 3-byte character with too many continuation bytes
 		text = text:gsub("([\224-\239][\128-\191][\128-\191])([\128-\191]+)", EncodeTooManyContinuations)
-		-- 4-byte character with too many continuation bytes
 		text = text:gsub("([\240-\244][\128-\191][\128-\191][\128-\191])([\128-\191]+)", EncodeTooManyContinuations)
 	else
-		-- Binary-restricted messages don't permit UI escape sequences.
 		text = text:gsub("|", EncodeCharToQuotedPrintable)
-		-- They're also picky about backslashes -- ex. \\n (literal \n) fails.
 		text = text:gsub("\\", EncodeCharToQuotedPrintable)
-		-- Newlines are truly necessary but not permitted.
 		text = text:gsub("\010", EncodeCharToQuotedPrintable)
 	end
 
@@ -306,53 +296,36 @@ function Chomp.EncodeQuotedPrintable(text)
 		error("Chomp.EncodeQuotedPrintable: text: expected string, got " .. type(text), 2)
 	end
 
-	-- First, the quoted-printable escape character.
 	text = text:gsub(ESCAPE_CHAR, EncodeCharToQuotedPrintable)
 
-	-- Logged messages don't permit UI escape sequences.
 	text = text:gsub("|", EncodeCharToQuotedPrintable)
-	-- They're also picky about backslashes -- ex. \\n (literal \n) fails.
 	text = text:gsub("\\", EncodeCharToQuotedPrintable)
-	-- Some characters are considered abusive-by-default by Blizzard.
 	text = text:gsub("\229\141[\141\144]", EncodeStringToQuotedPrintable)
-	-- ASCII control characters. \009 and \127 are allowed for some reason.
 	text = text:gsub("[%z\001-\008\010-\031]", EncodeCharToQuotedPrintable)
 
-	-- Bytes not used in UTF-8 ever.
 	text = text:gsub("[\192\193\245-\255]", EncodeCharToQuotedPrintable)
 
-	-- Multiple leading bytes.
 	text = text:gsub("[\194-\244]+[\194-\244]", function(s)
 		return (s:gsub(".", EncodeCharToQuotedPrintable, #s - 1))
 	end)
 
-	--- Unicode 11.0.0, Table 3-7 malformed UTF-8 byte sequences.
 	text = text:gsub("\224[\128-\159][\128-\191]", EncodeStringToQuotedPrintable)
 	text = text:gsub("\240[\128-\143][\128-\191][\128-\191]", EncodeStringToQuotedPrintable)
 	text = text:gsub("\244[\143-\191][\128-\191][\128-\191]", EncodeStringToQuotedPrintable)
 
-	-- UTF-16 reserved codepoints
 	text = text:gsub("\237\158[\154-\191]", EncodeStringToQuotedPrintable)
 	text = text:gsub("\237[\159-\191][\128-\191]", EncodeStringToQuotedPrintable)
 
-	-- Unicode invalid codepoints
 	text = text:gsub("\239\191[\190\191]", EncodeStringToQuotedPrintable)
 
-	-- 2-4-byte leading bytes without enough continuation bytes.
 	text = text:gsub("[\194-\244]%f[^\128-\191\194-\244]", EncodeCharToQuotedPrintable)
-	-- 3-4-byte leading bytes without enough continuation bytes.
 	text = text:gsub("[\224-\244][\128-\191]%f[^\128-\191]", EncodeStringToQuotedPrintable)
-	-- 4-byte leading bytes without enough continuation bytes.
 	text = text:gsub("[\240-\244][\128-\191][\128-\191]%f[^\128-\191]", EncodeStringToQuotedPrintable)
 
-	-- Continuation bytes without leading bytes.
 	text = text:gsub("%f[\128-\191\194-\244][\128-\191]+", EncodeStringToQuotedPrintable)
 
-	-- 2-byte character with too many continuation bytes
 	text = text:gsub("([\194-\223][\128-\191])([\128-\191]+)", EncodeTooManyContinuations)
-	-- 3-byte character with too many continuation bytes
 	text = text:gsub("([\224-\239][\128-\191][\128-\191])([\128-\191]+)", EncodeTooManyContinuations)
-	-- 4-byte character with too many continuation bytes
 	text = text:gsub("([\240-\244][\128-\191][\128-\191][\128-\191])([\128-\191]+)", EncodeTooManyContinuations)
 
 	return text

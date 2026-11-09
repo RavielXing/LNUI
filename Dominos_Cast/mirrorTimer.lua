@@ -12,8 +12,6 @@ local MirrorTimerColors = {
     FEIGNDEATH = { r = 1.00, g = 0.70, b = 0.00 },
 }
 
----@param id number
----@return table mirrorTimer
 function MirrorTimer:New(id, ...)
     local mirrorTimer = MirrorTimer.proto.New(self, 'mirrorTimer' .. id, ...)
 
@@ -28,7 +26,6 @@ function MirrorTimer:GetDisplayName()
     return L.MirrorTimerDisplayName:format(self.timerID)
 end
 
----@return table defaults
 function MirrorTimer:GetDefaults()
     return {
         point = 'TOP',
@@ -79,14 +76,10 @@ MirrorTimer:Extend('OnRelease', function(self)
     LSM.UnregisterAllCallbacks(self)
 end)
 
----@param key string
----@return any value
 function MirrorTimer:GetProperty(key)
     return self.props[key]
 end
 
----@param key string
----@param value any
 function MirrorTimer:SetProperty(key, value)
     local prev = self.props[key]
 
@@ -100,17 +93,14 @@ function MirrorTimer:SetProperty(key, value)
     end
 end
 
----@param fontID any
 function MirrorTimer:font_update(fontID)
     self.timer:SetFont(fontID)
 end
 
----@param textureID any
 function MirrorTimer:texture_update(textureID)
     self.timer:SetTexture(textureID)
 end
 
----@param event string
 function MirrorTimer:OnEvent(event, ...)
     local func = self[event]
     if func then
@@ -130,34 +120,28 @@ function MirrorTimer:LibSharedMedia_Registered(event, mediaType, key)
     end
 end
 
----@return number width
 function MirrorTimer:GetDesiredWidth()
     return self.sets.w or 200
 end
 
----@param width number
 function MirrorTimer:SetDesiredWidth(width)
     self.sets.w = tonumber(width)
     self:Layout()
 end
 
----@return number height
 function MirrorTimer:GetDesiredHeight()
     return self.sets.h or 20
 end
 
----@param height number
 function MirrorTimer:SetDesiredHeight(height)
     self.sets.h = tonumber(height)
     self:Layout()
 end
 
----@return any fontID
 function MirrorTimer:GetFontID()
     return self.sets.font or LSM:GetDefault(LSM.MediaType.FONT)
 end
 
----@param fontID any
 function MirrorTimer:SetFontID(fontID)
     self.sets.font = fontID
     self:SetProperty('font', self:GetFontID())
@@ -165,12 +149,10 @@ function MirrorTimer:SetFontID(fontID)
     return self
 end
 
----@return any textureID
 function MirrorTimer:GetTextureID()
     return self.sets.texture or LSM:GetDefault(LSM.MediaType.STATUSBAR)
 end
 
----@param textureID any
 function MirrorTimer:SetTextureID(textureID)
     self.sets.texture = textureID
     self:SetProperty('texture', self:GetTextureID())
@@ -178,14 +160,10 @@ function MirrorTimer:SetTextureID(textureID)
     return self
 end
 
----@param part string
----@return boolean enabled
 function MirrorTimer:Displaying(part)
     return self.sets.display[part]
 end
 
----@param part string
----@param enable boolean
 function MirrorTimer:SetDisplay(part, enable)
     self.sets.display[part] = enable
     self:Layout()
@@ -202,12 +180,6 @@ function MirrorTimer:Layout()
     self.timer:SetShowIcon(false)
 end
 
----@param timerName string
----@param value number
----@param maxValue number
----@param scale number
----@param paused number
----@param timerLabel string
 function MirrorTimer:Start(timerName, value, maxValue, scale, paused, timerLabel)
     if not (self.timerName == nil or self.timerName == timerName) then
         return false
@@ -307,7 +279,6 @@ MirrorTimer.contextMenu = Dominos.Frame.contextMenu:Extend {
     }
 }
 
--- show a timer while the menu is open, so there is something to style
 function MirrorTimer:OnMenuShown()
     self:Start('BREATH', random(20, 60) * 1000, 60000, -1, 1, BREATH_LABEL)
 end
@@ -316,5 +287,4 @@ function MirrorTimer:OnMenuHidden()
     self:Update()
 end
 
---[[ exports ]]
 Addon.MirrorTimer = MirrorTimer

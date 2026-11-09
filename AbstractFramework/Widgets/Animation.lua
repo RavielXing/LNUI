@@ -1,17 +1,10 @@
----@class AbstractFramework
 local AF = select(2, ...)
 
 local next = next
 local abs, min, max = math.abs, math.min, math.max
 
------------------------------------------------------------------------------
---                        manager based animations                         --
------------------------------------------------------------------------------
 local ANIMATION_INTERVAL = 0.02
 
----------------------------------------------------------------------
--- alpha - inspired by ElvUI
----------------------------------------------------------------------
 local FADEFRAMES, FADEMANAGER = {}, CreateFrame("FRAME")
 
 local function Fading(_, elapsed)
@@ -23,14 +16,14 @@ local function Fading(_, elapsed)
         for frame, info in next, FADEFRAMES do
             if frame:IsVisible() then
                 info.fadeTimer = (info.fadeTimer or 0) + (elapsed + ANIMATION_INTERVAL)
-            else -- faster for hidden frames
+            else 
                 info.fadeTimer = info.timeToFade + 1
             end
 
             if info.fadeTimer < info.timeToFade then
                 if info.mode == "IN" then
                     frame:SetAlpha((info.fadeTimer / info.timeToFade) * info.diffAlpha + info.startAlpha)
-                else -- OUT
+                else 
                     frame:SetAlpha(((info.timeToFade - info.fadeTimer) / info.timeToFade) * info.diffAlpha + info.endAlpha)
                 end
             else
@@ -68,9 +61,6 @@ local function FrameFade(frame, info)
     end
 end
 
----@param timeToFade number|nil default is 0.25
----@param startAlpha number|nil default is current alpha
----@param endAlpha number|nil default is 1
 function AF.FrameFadeIn(frame, timeToFade, startAlpha, endAlpha)
     if frame._fade then
         frame._fade.fadeTimer = nil
@@ -92,10 +82,6 @@ function AF.FrameFadeIn(frame, timeToFade, startAlpha, endAlpha)
     end
 end
 
----@param timeToFade number|nil default is 0.25
----@param startAlpha number|nil default is current alpha
----@param endAlpha number|nil default is 0
----@param hideAfterFade boolean|nil
 function AF.FrameFadeOut(frame, timeToFade, startAlpha, endAlpha, hideAfterFade)
     if frame._fade then
         frame._fade.fadeTimer = nil
@@ -117,8 +103,6 @@ function AF.FrameFadeOut(frame, timeToFade, startAlpha, endAlpha, hideAfterFade)
     end
 end
 
----@param timeToFade number|nil default is 0.25
----@param targetAlpha number target alpha value (0~1)
 function AF.FrameFadeTo(frame, timeToFade, targetAlpha)
     if frame._fade then
         frame._fade.fadeTimer = nil
@@ -145,9 +129,6 @@ function AF.FrameFadeTo(frame, timeToFade, targetAlpha)
     end
 end
 
----------------------------------------------------------------------
--- continual fade in and out
----------------------------------------------------------------------
 local CONTINUAL_FADEFRAMES, CONTINUAL_FADEMANAGER = {}, CreateFrame("FRAME")
 
 local function ContinualFading(_, elapsed)
@@ -205,9 +186,6 @@ local function FrameFadeInOut(frame, info)
     CONTINUAL_FADEMANAGER:SetScript("OnUpdate", ContinualFading)
 end
 
----@param timeToFade number|nil default is 0.25
----@param holdTime number|nil default is 0.5
----@param startFromCurrentAlpha boolean|nil if true, start from current alpha, otherwise start from 0, default is false
 function AF.FrameFadeInOut(frame, timeToFade, holdTime, startFromCurrentAlpha)
     if frame._continualFade then
         frame._continualFade.fadeTimer = nil
@@ -225,9 +203,6 @@ function AF.FrameFadeInOut(frame, timeToFade, holdTime, startFromCurrentAlpha)
     FrameFadeInOut(frame, info)
 end
 
----------------------------------------------------------------------
--- zoom
----------------------------------------------------------------------
 local ZOOMFRAMES, ZOOMMANAGER = {}, CreateFrame("FRAME")
 
 local function Zooming(_, elapsed)
@@ -239,7 +214,7 @@ local function Zooming(_, elapsed)
         for frame, info in next, ZOOMFRAMES do
             if frame:IsVisible() then
                 info.zoomTimer = (info.zoomTimer or 0) + (elapsed + ANIMATION_INTERVAL)
-            else -- faster for hidden frames
+            else 
                 info.zoomTimer = info.timeToZoom + 1
             end
 
@@ -251,7 +226,6 @@ local function Zooming(_, elapsed)
                 end
             else
                 frame:SetScale(info.endScale)
-                -- NOTE: remove from ZOOMFRAMES
                 if frame and ZOOMFRAMES[frame] then
                     if frame._zoom then
                         frame._zoom.zoomTimer = nil
@@ -335,9 +309,6 @@ function AF.FrameZoomTo(frame, timeToZoom, endScale)
     end
 end
 
----------------------------------------------------------------------
--- size
----------------------------------------------------------------------
 local SIZEFRAMES, SIZEMANAGER = {}, CreateFrame("FRAME")
 
 local function Sizing(_, elapsed)
@@ -349,7 +320,7 @@ local function Sizing(_, elapsed)
         for frame, info in next, SIZEFRAMES do
             if frame:IsVisible() then
                 info.sizeTimer = (info.sizeTimer or 0) + (elapsed + ANIMATION_INTERVAL)
-            else -- faster for hidden frames
+            else 
                 info.sizeTimer = info.timeToSize + 1
             end
 
@@ -361,7 +332,6 @@ local function Sizing(_, elapsed)
                 frame:SetSize(currentWidth, currentHeight)
             else
                 frame:SetSize(info.endWidth, info.endHeight)
-                -- NOTE: remove from SIZEFRAMES
                 if frame and SIZEFRAMES[frame] then
                     if frame._size then
                         frame._size.sizeTimer = nil
@@ -402,11 +372,6 @@ local function FixZero(n)
     return n
 end
 
----@param timeToSize number|nil default is 0.25
----@param startWidth number|nil default is current width
----@param startHeight number|nil default is current height
----@param endWidth number|nil default is current width
----@param endHeight number|nil default is current height
 function AF.FrameResizeTo(frame, timeToSize, startWidth, startHeight, endWidth, endHeight, hideAfterResize)
     if frame._size then
         frame._size.sizeTimer = nil
@@ -428,25 +393,16 @@ function AF.FrameResizeTo(frame, timeToSize, startWidth, startHeight, endWidth, 
     end
 end
 
----@param timeToSize number|nil default is 0.25
----@param startWidth number|nil default is current width
----@param endWidth number|nil default is current width
 function AF.FrameResizeWidth(frame, timeToSize, startWidth, endWidth, hideAfterResize)
     local currentHeight = frame:GetHeight()
     AF.FrameResizeTo(frame, timeToSize, startWidth, currentHeight, endWidth, currentHeight, hideAfterResize)
 end
 
----@param timeToSize number|nil default is 0.25
----@param startHeight number|nil default is current height
----@param endHeight number|nil default is current height
 function AF.FrameResizeHeight(frame, timeToSize, startHeight, endHeight, hideAfterResize)
     local currentWidth = frame:GetWidth()
     AF.FrameResizeTo(frame, timeToSize, currentWidth, startHeight, currentWidth, endHeight, hideAfterResize)
 end
 
----------------------------------------------------------------------
--- flash (optimization of UIFrameFlash & UIFrameFlashStop)
----------------------------------------------------------------------
 local FLASHFRAMES, FLASHMANAGER = {}, CreateFrame("FRAME")
 local FlashTimers = {}
 local FlashTimerRefCount = {}
@@ -457,7 +413,6 @@ local function Flashing(_, elapsed)
     if FLASHMANAGER.timer > ANIMATION_INTERVAL then
         FLASHMANAGER.timer = 0
 
-        -- Update timers for all synced frames
         for syncId, timer in next, FlashTimers do
             FlashTimers[syncId] = timer + (elapsed + ANIMATION_INTERVAL)
         end
@@ -470,7 +425,6 @@ local function Flashing(_, elapsed)
             if info.flashTimer < info.flashDuration or info.flashDuration == -1 then
                 flashTime = info.flashTimer
 
-                -- Use sync timer if syncId is set
                 if info.syncId then
                     flashTime = FlashTimers[info.syncId] or flashTime
                 end
@@ -495,7 +449,6 @@ local function Flashing(_, elapsed)
                     if not frame:IsProtected() then frame:Hide() end
                 end
 
-                -- NOTE: remove from FLASHFRAMES and cleanup sync
                 if frame and FLASHFRAMES[frame] then
                     if info.syncId then
                         FlashTimerRefCount[info.syncId] = FlashTimerRefCount[info.syncId] - 1
@@ -531,16 +484,8 @@ local function FrameFlash(frame, info)
     end
 end
 
----@param fadeInTime number|nil time it takes to fade in, default is 0.5
----@param fadeOutTime number|nil time it takes to fade out, default is fadeInTime
----@param flashDuration number|nil how long to keep flashing, -1 means forever, default is -1
----@param showWhenDone boolean|nil show the frame when flash ends
----@param flashInHoldTime number|nil how long to hold the faded in state
----@param flashOutHoldTime number|nil how long to hold the faded out state
----@param syncId string|nil synchronization id for multiple frames
 function AF.FrameFlashStart(frame, fadeInTime, fadeOutTime, flashDuration, showWhenDone, flashInHoldTime, flashOutHoldTime, syncId)
     if frame._flash then
-        -- Clean up old sync if exists
         if frame._flash.syncId then
             FlashTimerRefCount[frame._flash.syncId] = FlashTimerRefCount[frame._flash.syncId] - 1
             if FlashTimerRefCount[frame._flash.syncId] <= 0 then
@@ -562,7 +507,6 @@ function AF.FrameFlashStart(frame, fadeInTime, fadeOutTime, flashDuration, showW
     frame._flash.flashOutHoldTime = flashOutHoldTime or 0
     frame._flash.syncId = syncId
 
-    -- Setup sync timer if syncId is provided
     if syncId then
         if not FlashTimers[syncId] then
             FlashTimers[syncId] = 0
@@ -574,10 +518,8 @@ function AF.FrameFlashStart(frame, fadeInTime, fadeOutTime, flashDuration, showW
     FrameFlash(frame, frame._flash)
 end
 
----@param forceVisible boolean|nil if true, show the frame when stopping flash, if false, hide the frame, if nil, show or hide according to showWhenDone
 function AF.FrameFlashStop(frame, forceVisible)
     if frame._flash then
-        -- Clean up sync if exists
         if frame._flash.syncId then
             FlashTimerRefCount[frame._flash.syncId] = FlashTimerRefCount[frame._flash.syncId] - 1
             if FlashTimerRefCount[frame._flash.syncId] <= 0 then
@@ -614,12 +556,6 @@ end
 
 
 
------------------------------------------------------------------------------
---                         self managed animations                         --
------------------------------------------------------------------------------
----------------------------------------------------------------------
--- fade-in/out
----------------------------------------------------------------------
 local fade_in_out = {
     FadeIn = function(region)
         if not region.fadeIn:IsPlaying() then
@@ -655,8 +591,6 @@ local fade_in_out = {
     end
 }
 
--- add serveral methods to region for fade-in-out animation
--- methods: FadeIn, FadeOut, ShowNow, HideNow, SetFadeDuration
 function AF.CreateFadeInOutAnimation(region, duration, noHide)
     duration = duration or 0.25
 
@@ -670,7 +604,6 @@ function AF.CreateFadeInOutAnimation(region, duration, noHide)
         region[k] = v
     end
 
-    -- in -----------------------------------------------------------
     local in_a = in_ag:CreateAnimation("Alpha")
     in_ag.alpha = in_a
     in_a:SetFromAlpha(0)
@@ -685,9 +618,7 @@ function AF.CreateFadeInOutAnimation(region, duration, noHide)
     in_ag:SetScript("OnFinished", function()
         region:SetAlpha(1)
     end)
-    -----------------------------------------------------------------
 
-    -- out ----------------------------------------------------------
     local out_a = out_ag:CreateAnimation("Alpha")
     out_ag.alpha = out_a
     out_a:SetFromAlpha(1)
@@ -705,24 +636,14 @@ function AF.CreateFadeInOutAnimation(region, duration, noHide)
             region:Hide()
         end
     end)
-    -----------------------------------------------------------------
 end
 
--- function AF.SetFadeInOutAnimationDuration(region, duration)
---     if not (duration and region.fadeIn and region.fadeOut) then return end
 
---     region.fadeIn.alpha:SetDuration(duration)
---     region.fadeOut.alpha:SetDuration(duration)
--- end
 
----------------------------------------------------------------------
--- continual fade-in-out
----------------------------------------------------------------------
 local function FadeInOut(region)
     region.fade:Restart()
 end
 
--- add a "FadeInOut" method to region, which plays fade in and out animation continually with a delay between them
 function AF.CreateContinualFadeInOutAnimation(region, duration, delay)
     duration = duration or 0.25
     delay = delay or 1
@@ -732,16 +653,13 @@ function AF.CreateContinualFadeInOutAnimation(region, duration, delay)
     local ag = region:CreateAnimationGroup()
     region.fade = ag
 
-    -- in -----------------------------------------------------------
     local in_a = ag:CreateAnimation("Alpha")
     ag.fadeIn = in_a
     in_a:SetOrder(1)
     in_a:SetFromAlpha(0)
     in_a:SetToAlpha(1)
     in_a:SetDuration(duration)
-    -----------------------------------------------------------------
 
-    -- out ----------------------------------------------------------
     local out_a = ag:CreateAnimation("Alpha")
     ag.fadeOut = out_a
     out_a:SetOrder(2)
@@ -749,7 +667,6 @@ function AF.CreateContinualFadeInOutAnimation(region, duration, delay)
     out_a:SetFromAlpha(1)
     out_a:SetToAlpha(0)
     out_a:SetDuration(duration)
-    -----------------------------------------------------------------
 
     ag:SetScript("OnPlay", function()
         region:Show()
@@ -759,12 +676,6 @@ function AF.CreateContinualFadeInOutAnimation(region, duration, delay)
     end)
 end
 
----------------------------------------------------------------------
--- blink
----------------------------------------------------------------------
----@param region Region will create a animation group: region.blink
----@param duration number|nil default is 0.5
----@param hook "scripts"|"functions"|nil determine whether to hook OnShow/OnHide scripts or Show/Hide functions, default is play immediately
 function AF.CreateBlinkAnimation(region, duration, hook)
     local blink = region:CreateAnimationGroup()
     region.blink = blink
@@ -777,7 +688,7 @@ function AF.CreateBlinkAnimation(region, duration, hook)
 
     blink:SetLooping("BOUNCE")
 
-    if hook == "scripts" or hook == true then -- true for backward compatibility
+    if hook == "scripts" or hook == true then 
         region:HookScript("OnShow", function()
             blink:Restart()
         end)
@@ -796,18 +707,6 @@ function AF.CreateBlinkAnimation(region, duration, hook)
     end
 end
 
----------------------------------------------------------------------
--- resize with animation
----------------------------------------------------------------------
----@param frame Frame
----@param targetWidth? number
----@param targetHeight? number
----@param frequency? number default 0.015
----@param onStart? function called when animation starts
----@param onFinish? function called when animation ends
----@param onChange? function called when size changes, with currentWidth and currentHeight as parameters
----@param steps? number total steps to final size, default 7
----@param anchorPoint? string TOPLEFT|TOPRIGHT|BOTTOMLEFT|BOTTOMRIGHT
 function AF.AnimatedResize(frame, targetWidth, targetHeight, frequency, steps, onStart, onFinish, onChange, anchorPoint)
     if frame._animatedResizeTimer then
         frame._animatedResizeTimer:Cancel()
@@ -818,7 +717,6 @@ function AF.AnimatedResize(frame, targetWidth, targetHeight, frequency, steps, o
     steps = steps or 7
 
     if anchorPoint then
-        -- anchorPoint is only for those frames of which the direct parent is UIParent
         assert(frame:GetParent() == AF.UIParent)
         local left = AF.Round(frame:GetLeft())
         local right = AF.Round(frame:GetRight())

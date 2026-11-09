@@ -19,38 +19,29 @@ addon.mixins = {};
 local _L = addon.loca;
 local _playerFaction = UnitFactionGroup("Player");
 
-------------------------
--- PUBLIC
-------------------------
 WQT_REWARDTYPE = FlagsUtil.MakeFlags(
-	"weapon",		--1
-	"equipment",	--2
-	"conduit",		--4
-	"relic",		--8
-	"anima",		--16
-	"artifact",		--32
-	"spell",		--64
-	"item",			--128
-	"currency",		--256
-	"gold",			--512
-	"honor",		--1024
-	"reputation",	--2048
-	"xp",			--4096
-	"missing"		--8192
+	"weapon",		
+	"equipment",	
+	"conduit",		
+	"relic",		
+	"anima",		
+	"artifact",		
+	"spell",		
+	"item",			
+	"currency",		
+	"gold",			
+	"honor",		
+	"reputation",	
+	"xp",			
+	"missing"		
 );
 WQT_REWARDTYPE.none = 0;
--- Combos
 WQT_REWARDTYPE.gear = bit.bor(WQT_REWARDTYPE.weapon, WQT_REWARDTYPE.equipment);
 
 WQT_CallbackRegistry = CreateFromMixins(CallbackRegistryMixin);
 WQT_CallbackRegistry:SetUndefinedEventsAllowed(true);
 WQT_CallbackRegistry:OnLoad();
 
-------------------------
--- SHARED
-------------------------
-
--- Directly available so it's usable in xml
 _V.PanelIDEnum = EnumUtil.MakeEnum("Quests", "Settings");
 
 local enumListAnchorType = {
@@ -160,30 +151,29 @@ function _V:GetZoneQuestsEnum()
 	return enumZoneQuests;
 end
 
--- Not where they should be. Count them as invalid. Thanks Blizzard
 local buggedQuestIDs =  {
-	[66004] = 2022	-- Galgresh
-	,[66356] = 2023	-- Irontree
-	,[69849] = 2022	-- Enraged Steamburst Elemental
-	,[69850] = 2025	-- Woolfang
-	,[69858] = 2024	-- Blightfur
-	,[69861] = 2024	-- Trilvarus Loreweaver
-	,[69865] = 2023	-- Scaleseeker Mezeri
-	,[69882] = 2025	-- Lord Epochbrgi
-	,[69951] = 2022	-- Bouldron
-	,[69953] = 2022	-- Karantun
-	,[69954] = 2022	-- Infernum
-	,[69956] = 2022	-- Grizzlerock
-	,[69960] = 2022	-- Gravlion
-	,[69961] = 2022	-- Frozion
-	,[69964] = 2025	-- Craggravated Elemental
-	,[69969] = 2022	-- Voraazka
-	,[69970] = 2022	-- Kain Firebrand
-	,[69972] = 2022	-- Zurgaz Corebreaker
-	,[69973] = 2022	-- Rouen Icewind
-	,[69975] = 1978	-- Neela Firebane
-	,[72128] = 2022	-- Enkine the Voracious
-	,[74441] = 2023	-- Eaglemaster Niraak
+	[66004] = 2022	
+	,[66356] = 2023	
+	,[69849] = 2022	
+	,[69850] = 2025	
+	,[69858] = 2024	
+	,[69861] = 2024	
+	,[69865] = 2023	
+	,[69882] = 2025	
+	,[69951] = 2022	
+	,[69953] = 2022	
+	,[69954] = 2022	
+	,[69956] = 2022	
+	,[69960] = 2022	
+	,[69961] = 2022	
+	,[69964] = 2025	
+	,[69969] = 2022	
+	,[69970] = 2022	
+	,[69972] = 2022	
+	,[69973] = 2022	
+	,[69975] = 1978	
+	,[72128] = 2022	
+	,[74441] = 2023	
 }
 function _V:GetBuggedQuestMapID(questID)
 	return buggedQuestIDs[questID];
@@ -192,11 +182,11 @@ end
 local enumTimeRemaining = {
 	none		= 0;
 	expired		= 1;
-	critical	= 2; -- <15m
-	short		= 3; -- 1h
-	medium		= 4; -- 24h
-	long		= 5; -- 3d
-	veryLong	= 6; -- >3d
+	critical	= 2; 
+	short		= 3; 
+	medium		= 4; 
+	long		= 5; 
+	veryLong	= 6; 
 }
 function _V:GetTimeRemainingEnum()
 	return enumTimeRemaining;
@@ -224,88 +214,81 @@ function _V:GetAbriviationNumbers()
 	return abriviationNumbers;
 end
 
-local factionFallbackData = { ["expansion"] = 0 ,["playerFaction"] = nil ,["texture"] = 131071, ["name"]=_L:Get("NO_FACTION") } -- No faction
+local factionFallbackData = { ["expansion"] = 0 ,["playerFaction"] = nil ,["texture"] = 131071, ["name"]=_L:Get("NO_FACTION") } 
 local factionData = {
-	[67] = 		{ ["expansion"] = LE_EXPANSION_CLASSIC, ["texture"] = 2203914, ["playerFaction"] = "Horde" }; -- Horde
-	[469] = 	{ ["expansion"] = LE_EXPANSION_CLASSIC, ["texture"] = 2203912, ["playerFaction"] = "Alliance" }; -- Alliance
-	[609] = 	{ ["expansion"] = LE_EXPANSION_CLASSIC, ["texture"] = 1396983 }; -- Cenarion Circle - Call of the Scarab
-	[910] = 	{ ["expansion"] = LE_EXPANSION_CLASSIC, ["texture"] = 236232 }; -- Brood of Nozdormu - Call of the Scarab
-	[1106] = 	{ ["expansion"] = LE_EXPANSION_CLASSIC, ["texture"] = 236690 }; -- Argent Crusade
+	[67] = 		{ ["expansion"] = LE_EXPANSION_CLASSIC, ["texture"] = 2203914, ["playerFaction"] = "Horde" }; 
+	[469] = 	{ ["expansion"] = LE_EXPANSION_CLASSIC, ["texture"] = 2203912, ["playerFaction"] = "Alliance" }; 
+	[609] = 	{ ["expansion"] = LE_EXPANSION_CLASSIC, ["texture"] = 1396983 }; 
+	[910] = 	{ ["expansion"] = LE_EXPANSION_CLASSIC, ["texture"] = 236232 }; 
+	[1106] = 	{ ["expansion"] = LE_EXPANSION_CLASSIC, ["texture"] = 236690 }; 
 
-	[1445] = 	{ ["expansion"] = LE_EXPANSION_WARLORDS_OF_DRAENOR, ["texture"] = 133283 }; -- Draenor Frostwolf Orcs
-	[1515] = 	{ ["expansion"] = LE_EXPANSION_WARLORDS_OF_DRAENOR, ["texture"] = 1002596 }; -- Dreanor Arakkoa Outcasts
-	[1731] = 	{ ["expansion"] = LE_EXPANSION_WARLORDS_OF_DRAENOR, ["texture"] = 1048727 }; -- Dreanor Council of Exarchs
-	[1681] = 	{ ["expansion"] = LE_EXPANSION_WARLORDS_OF_DRAENOR, ["texture"] = 1042727 }; -- Dreanor Vol'jin's Spear
-	[1682] = 	{ ["expansion"] = LE_EXPANSION_WARLORDS_OF_DRAENOR, ["texture"] = 1042294 }; -- Dreanor Wrynn's Vanguard
-	-- Legion
-	[1090] = 	{ ["expansion"] = LE_EXPANSION_LEGION, ["texture"] = 1394955 }; -- Kirin Tor
-	[1828] = 	{ ["expansion"] = LE_EXPANSION_LEGION, ["texture"] = 1394954 }; -- Highmountain Tribes
-	[1859] = 	{ ["expansion"] = LE_EXPANSION_LEGION, ["texture"] = 1394956 }; -- Nightfallen
-	[1883] = 	{ ["expansion"] = LE_EXPANSION_LEGION, ["texture"] = 1394953 }; -- Dreamweavers
-	[1894] = 	{ ["expansion"] = LE_EXPANSION_LEGION, ["texture"] = 1394958 }; -- Wardens
-	[1900] = 	{ ["expansion"] = LE_EXPANSION_LEGION, ["texture"] = 1394952 }; -- Court of Farnodis
+	[1445] = 	{ ["expansion"] = LE_EXPANSION_WARLORDS_OF_DRAENOR, ["texture"] = 133283 }; 
+	[1515] = 	{ ["expansion"] = LE_EXPANSION_WARLORDS_OF_DRAENOR, ["texture"] = 1002596 }; 
+	[1731] = 	{ ["expansion"] = LE_EXPANSION_WARLORDS_OF_DRAENOR, ["texture"] = 1048727 }; 
+	[1681] = 	{ ["expansion"] = LE_EXPANSION_WARLORDS_OF_DRAENOR, ["texture"] = 1042727 }; 
+	[1682] = 	{ ["expansion"] = LE_EXPANSION_WARLORDS_OF_DRAENOR, ["texture"] = 1042294 }; 
+	[1090] = 	{ ["expansion"] = LE_EXPANSION_LEGION, ["texture"] = 1394955 }; 
+	[1828] = 	{ ["expansion"] = LE_EXPANSION_LEGION, ["texture"] = 1394954 }; 
+	[1859] = 	{ ["expansion"] = LE_EXPANSION_LEGION, ["texture"] = 1394956 }; 
+	[1883] = 	{ ["expansion"] = LE_EXPANSION_LEGION, ["texture"] = 1394953 }; 
+	[1894] = 	{ ["expansion"] = LE_EXPANSION_LEGION, ["texture"] = 1394958 }; 
+	[1900] = 	{ ["expansion"] = LE_EXPANSION_LEGION, ["texture"] = 1394952 }; 
 
-	[1948] = 	{ ["expansion"] = LE_EXPANSION_LEGION, ["texture"] = 1394957 }; -- Valarjar
-	[2045] = 	{ ["expansion"] = LE_EXPANSION_LEGION, ["texture"] = 1708498 }; -- Legionfall
-	[2165] = 	{ ["expansion"] = LE_EXPANSION_LEGION, ["texture"] = 1708497 }; -- Army of the Light
-	[2170] = 	{ ["expansion"] = LE_EXPANSION_LEGION, ["texture"] = 1708496 }; -- Argussian Reach
-	-- BFA
-	[2103] = 	{ ["expansion"] = LE_EXPANSION_BATTLE_FOR_AZEROTH, ["texture"] = 2065579, ["playerFaction"] = "Horde" }; -- Zandalari Empire
-	[2156] = 	{ ["expansion"] = LE_EXPANSION_BATTLE_FOR_AZEROTH, ["texture"] = 2065575, ["playerFaction"] = "Horde" }; -- Talanji's Expedition
-	[2157] = 	{ ["expansion"] = LE_EXPANSION_BATTLE_FOR_AZEROTH, ["texture"] = 2065571, ["playerFaction"] = "Horde" }; -- The Honorbound
-	[2158] = 	{ ["expansion"] = LE_EXPANSION_BATTLE_FOR_AZEROTH, ["texture"] = 2032599, ["playerFaction"] = "Horde" }; -- Voldunai
-	[2159] = 	{ ["expansion"] = LE_EXPANSION_BATTLE_FOR_AZEROTH, ["texture"] = 2065569, ["playerFaction"] = "Alliance" }; -- 7th Legion
-	[2160] = 	{ ["expansion"] = LE_EXPANSION_BATTLE_FOR_AZEROTH, ["texture"] = 2065573, ["playerFaction"] = "Alliance" }; -- Proudmoore Admirality
-	[2161] = 	{ ["expansion"] = LE_EXPANSION_BATTLE_FOR_AZEROTH, ["texture"] = 2032594, ["playerFaction"] = "Alliance" }; -- Order of Embers
-	[2162] = 	{ ["expansion"] = LE_EXPANSION_BATTLE_FOR_AZEROTH, ["texture"] = 2032596, ["playerFaction"] = "Alliance" }; -- Storm's Wake
-	[2163] = 	{ ["expansion"] = LE_EXPANSION_BATTLE_FOR_AZEROTH, ["texture"] = 2032598 }; -- Tortollan Seekers
-	[2164] = 	{ ["expansion"] = LE_EXPANSION_BATTLE_FOR_AZEROTH, ["texture"] = 2032592 }; -- Champions of Azeroth
-	[2391] = 	{ ["expansion"] = LE_EXPANSION_BATTLE_FOR_AZEROTH, ["texture"] = 2909316 }; -- Rustbolt
-	[2373] = 	{ ["expansion"] = LE_EXPANSION_BATTLE_FOR_AZEROTH, ["texture"] = 2821782, ["playerFaction"] = "Horde" }; -- Unshackled
-	[2400] = 	{ ["expansion"] = LE_EXPANSION_BATTLE_FOR_AZEROTH, ["texture"] = 2909045, ["playerFaction"] = "Alliance" }; -- Waveblade Ankoan
-	[2417] = 	{ ["expansion"] = LE_EXPANSION_BATTLE_FOR_AZEROTH, ["texture"] = 3196264 }; -- Uldum Accord
-	[2415] = 	{ ["expansion"] = LE_EXPANSION_BATTLE_FOR_AZEROTH, ["texture"] = 3196265 }; -- Rajani
-	-- Shadowlands
-	[2407] =	{ ["expansion"] = LE_EXPANSION_SHADOWLANDS, ["texture"] = 3257748 }; -- The Ascended
-	[2410] =	{ ["expansion"] = LE_EXPANSION_SHADOWLANDS, ["texture"] = 3641396 }; -- The Undying Army
-	[2413] =	{ ["expansion"] = LE_EXPANSION_SHADOWLANDS, ["texture"] = 3257751 }; -- Court of Harvesters
-	[2465] =	{ ["expansion"] = LE_EXPANSION_SHADOWLANDS, ["texture"] = 3641394 }; -- The Wild Hunt
-	[2432] =	{ ["expansion"] = LE_EXPANSION_SHADOWLANDS, ["texture"] = 3729461 }; -- Ve'nari
-	[2470] =	{ ["expansion"] = LE_EXPANSION_SHADOWLANDS, ["texture"] = 4083292 }; -- Korthia
-	[2472] =	{ ["expansion"] = LE_EXPANSION_SHADOWLANDS, ["texture"] = 4067928 }; -- Korthia Codex
-	[2478] =	{ ["expansion"] = LE_EXPANSION_SHADOWLANDS, ["texture"] = 4226232 }; -- Zereth Mortis
-	-- LE_EXPANSION_DRAGONFLIGHT
-	[2523] =	{ ["expansion"] = LE_EXPANSION_DRAGONFLIGHT, ["texture"] = 4528811 }; -- Dark Talons
-	[2507] =	{ ["expansion"] = LE_EXPANSION_DRAGONFLIGHT, ["texture"] = 4687628 }; -- Dragonscale Expedition
-	[2574] =	{ ["expansion"] = LE_EXPANSION_DRAGONFLIGHT, ["texture"] = 5244643 }; -- Dream Wardens
-	[2511] =	{ ["expansion"] = LE_EXPANSION_DRAGONFLIGHT, ["texture"] = 4687629 }; -- Iskaara Tuskarr
-	[2564] =	{ ["expansion"] = LE_EXPANSION_DRAGONFLIGHT, ["texture"] = 5140835 }; -- Loamm Niffen
-	[2503] =	{ ["expansion"] = LE_EXPANSION_DRAGONFLIGHT, ["texture"] = 4687627 }; -- Maruuk Centaur
-	[2510] =	{ ["expansion"] = LE_EXPANSION_DRAGONFLIGHT, ["texture"] = 4687630 }; -- Valdrakken Accord
-	[2524] =	{ ["expansion"] = LE_EXPANSION_DRAGONFLIGHT, ["texture"] = 4528812 }; -- Obsidian Warders
-	[2517] =	{ ["expansion"] = LE_EXPANSION_DRAGONFLIGHT, ["texture"] = 4640487 }; -- Wrathion
-	[2518] =	{ ["expansion"] = LE_EXPANSION_DRAGONFLIGHT, ["texture"] = 4640488 }; -- Sabellian
-	-- LE_EXPANSION_WAR_WITHIN
-	[2570] =	{ ["expansion"] = LE_EXPANSION_WAR_WITHIN, ["texture"] = 5891368 }; -- Hallowfall Arathi
-	[2594] =	{ ["expansion"] = LE_EXPANSION_WAR_WITHIN, ["texture"] = 6029027 }; -- The Assembly of the Deeps
-	[2590] =	{ ["expansion"] = LE_EXPANSION_WAR_WITHIN, ["texture"] = 6029029 }; -- Council of Dornogal
-	[2600] =	{ ["expansion"] = LE_EXPANSION_WAR_WITHIN, ["texture"] = 5891370 }; -- The Severed Threads
-	[2653] =	{ ["expansion"] = LE_EXPANSION_WAR_WITHIN, ["texture"] = 6351805 }; -- The Cartels of Undermine
-	[2673] =	{ ["expansion"] = LE_EXPANSION_WAR_WITHIN, ["texture"] = 6439627 }; -- Bilgewater
-	[2669] =	{ ["expansion"] = LE_EXPANSION_WAR_WITHIN, ["texture"] = 6439629 }; -- Darkfuse
-	[2675] =	{ ["expansion"] = LE_EXPANSION_WAR_WITHIN, ["texture"] = 6439628 }; -- Blackwater
-	[2677] =	{ ["expansion"] = LE_EXPANSION_WAR_WITHIN, ["texture"] = 6439630 }; -- Steamwheedle
-	[2671] =	{ ["expansion"] = LE_EXPANSION_WAR_WITHIN, ["texture"] = 6439631 }; -- Venture Co.
-	[2658] =	{ ["expansion"] = LE_EXPANSION_WAR_WITHIN, ["texture"] = 6937966 }; -- K'aresh Trust
-	-- LE_EXPANSION_MIDNIGHT
-	[2696] =	{ ["expansion"] = LE_EXPANSION_MIDNIGHT, ["texture"] = 7505698 }; -- Amani Tribe
-	[2699] =	{ ["expansion"] = LE_EXPANSION_MIDNIGHT, ["texture"] = 7505702 }; -- The Singularity
-	[2704] =	{ ["expansion"] = LE_EXPANSION_MIDNIGHT, ["texture"] = 7505704 }; -- Hara'ti
-	[2710] =	{ ["expansion"] = LE_EXPANSION_MIDNIGHT, ["texture"] = 7505700 }; -- Silvermoon Court
-	[2772] =	{ ["expansion"] = LE_EXPANSION_MIDNIGHT, ["texture"] = 7903180 }; -- Zul'jarra's Forces
+	[1948] = 	{ ["expansion"] = LE_EXPANSION_LEGION, ["texture"] = 1394957 }; 
+	[2045] = 	{ ["expansion"] = LE_EXPANSION_LEGION, ["texture"] = 1708498 }; 
+	[2165] = 	{ ["expansion"] = LE_EXPANSION_LEGION, ["texture"] = 1708497 }; 
+	[2170] = 	{ ["expansion"] = LE_EXPANSION_LEGION, ["texture"] = 1708496 }; 
+	[2103] = 	{ ["expansion"] = LE_EXPANSION_BATTLE_FOR_AZEROTH, ["texture"] = 2065579, ["playerFaction"] = "Horde" }; 
+	[2156] = 	{ ["expansion"] = LE_EXPANSION_BATTLE_FOR_AZEROTH, ["texture"] = 2065575, ["playerFaction"] = "Horde" }; 
+	[2157] = 	{ ["expansion"] = LE_EXPANSION_BATTLE_FOR_AZEROTH, ["texture"] = 2065571, ["playerFaction"] = "Horde" }; 
+	[2158] = 	{ ["expansion"] = LE_EXPANSION_BATTLE_FOR_AZEROTH, ["texture"] = 2032599, ["playerFaction"] = "Horde" }; 
+	[2159] = 	{ ["expansion"] = LE_EXPANSION_BATTLE_FOR_AZEROTH, ["texture"] = 2065569, ["playerFaction"] = "Alliance" }; 
+	[2160] = 	{ ["expansion"] = LE_EXPANSION_BATTLE_FOR_AZEROTH, ["texture"] = 2065573, ["playerFaction"] = "Alliance" }; 
+	[2161] = 	{ ["expansion"] = LE_EXPANSION_BATTLE_FOR_AZEROTH, ["texture"] = 2032594, ["playerFaction"] = "Alliance" }; 
+	[2162] = 	{ ["expansion"] = LE_EXPANSION_BATTLE_FOR_AZEROTH, ["texture"] = 2032596, ["playerFaction"] = "Alliance" }; 
+	[2163] = 	{ ["expansion"] = LE_EXPANSION_BATTLE_FOR_AZEROTH, ["texture"] = 2032598 }; 
+	[2164] = 	{ ["expansion"] = LE_EXPANSION_BATTLE_FOR_AZEROTH, ["texture"] = 2032592 }; 
+	[2391] = 	{ ["expansion"] = LE_EXPANSION_BATTLE_FOR_AZEROTH, ["texture"] = 2909316 }; 
+	[2373] = 	{ ["expansion"] = LE_EXPANSION_BATTLE_FOR_AZEROTH, ["texture"] = 2821782, ["playerFaction"] = "Horde" }; 
+	[2400] = 	{ ["expansion"] = LE_EXPANSION_BATTLE_FOR_AZEROTH, ["texture"] = 2909045, ["playerFaction"] = "Alliance" }; 
+	[2417] = 	{ ["expansion"] = LE_EXPANSION_BATTLE_FOR_AZEROTH, ["texture"] = 3196264 }; 
+	[2415] = 	{ ["expansion"] = LE_EXPANSION_BATTLE_FOR_AZEROTH, ["texture"] = 3196265 }; 
+	[2407] =	{ ["expansion"] = LE_EXPANSION_SHADOWLANDS, ["texture"] = 3257748 }; 
+	[2410] =	{ ["expansion"] = LE_EXPANSION_SHADOWLANDS, ["texture"] = 3641396 }; 
+	[2413] =	{ ["expansion"] = LE_EXPANSION_SHADOWLANDS, ["texture"] = 3257751 }; 
+	[2465] =	{ ["expansion"] = LE_EXPANSION_SHADOWLANDS, ["texture"] = 3641394 }; 
+	[2432] =	{ ["expansion"] = LE_EXPANSION_SHADOWLANDS, ["texture"] = 3729461 }; 
+	[2470] =	{ ["expansion"] = LE_EXPANSION_SHADOWLANDS, ["texture"] = 4083292 }; 
+	[2472] =	{ ["expansion"] = LE_EXPANSION_SHADOWLANDS, ["texture"] = 4067928 }; 
+	[2478] =	{ ["expansion"] = LE_EXPANSION_SHADOWLANDS, ["texture"] = 4226232 }; 
+	[2523] =	{ ["expansion"] = LE_EXPANSION_DRAGONFLIGHT, ["texture"] = 4528811 }; 
+	[2507] =	{ ["expansion"] = LE_EXPANSION_DRAGONFLIGHT, ["texture"] = 4687628 }; 
+	[2574] =	{ ["expansion"] = LE_EXPANSION_DRAGONFLIGHT, ["texture"] = 5244643 }; 
+	[2511] =	{ ["expansion"] = LE_EXPANSION_DRAGONFLIGHT, ["texture"] = 4687629 }; 
+	[2564] =	{ ["expansion"] = LE_EXPANSION_DRAGONFLIGHT, ["texture"] = 5140835 }; 
+	[2503] =	{ ["expansion"] = LE_EXPANSION_DRAGONFLIGHT, ["texture"] = 4687627 }; 
+	[2510] =	{ ["expansion"] = LE_EXPANSION_DRAGONFLIGHT, ["texture"] = 4687630 }; 
+	[2524] =	{ ["expansion"] = LE_EXPANSION_DRAGONFLIGHT, ["texture"] = 4528812 }; 
+	[2517] =	{ ["expansion"] = LE_EXPANSION_DRAGONFLIGHT, ["texture"] = 4640487 }; 
+	[2518] =	{ ["expansion"] = LE_EXPANSION_DRAGONFLIGHT, ["texture"] = 4640488 }; 
+	[2570] =	{ ["expansion"] = LE_EXPANSION_WAR_WITHIN, ["texture"] = 5891368 }; 
+	[2594] =	{ ["expansion"] = LE_EXPANSION_WAR_WITHIN, ["texture"] = 6029027 }; 
+	[2590] =	{ ["expansion"] = LE_EXPANSION_WAR_WITHIN, ["texture"] = 6029029 }; 
+	[2600] =	{ ["expansion"] = LE_EXPANSION_WAR_WITHIN, ["texture"] = 5891370 }; 
+	[2653] =	{ ["expansion"] = LE_EXPANSION_WAR_WITHIN, ["texture"] = 6351805 }; 
+	[2673] =	{ ["expansion"] = LE_EXPANSION_WAR_WITHIN, ["texture"] = 6439627 }; 
+	[2669] =	{ ["expansion"] = LE_EXPANSION_WAR_WITHIN, ["texture"] = 6439629 }; 
+	[2675] =	{ ["expansion"] = LE_EXPANSION_WAR_WITHIN, ["texture"] = 6439628 }; 
+	[2677] =	{ ["expansion"] = LE_EXPANSION_WAR_WITHIN, ["texture"] = 6439630 }; 
+	[2671] =	{ ["expansion"] = LE_EXPANSION_WAR_WITHIN, ["texture"] = 6439631 }; 
+	[2658] =	{ ["expansion"] = LE_EXPANSION_WAR_WITHIN, ["texture"] = 6937966 }; 
+	[2696] =	{ ["expansion"] = LE_EXPANSION_MIDNIGHT, ["texture"] = 7505698 }; 
+	[2699] =	{ ["expansion"] = LE_EXPANSION_MIDNIGHT, ["texture"] = 7505702 }; 
+	[2704] =	{ ["expansion"] = LE_EXPANSION_MIDNIGHT, ["texture"] = 7505704 }; 
+	[2710] =	{ ["expansion"] = LE_EXPANSION_MIDNIGHT, ["texture"] = 7505700 }; 
+	[2772] =	{ ["expansion"] = LE_EXPANSION_MIDNIGHT, ["texture"] = 7903180 }; 
 }
 
--- Add localized faction names
 for k, v in pairs(factionData) do
 	local info = C_Reputation.GetFactionDataByID(k);
 	if(info) then
@@ -315,12 +298,10 @@ end
 
 function _V:GetFactionData(factionID)
 	if (not factionID) then
-		-- No faction
 		return factionFallbackData;
 	end;
 
 	if (not factionData[factionID]) then
-		-- Add new faction in case it's not in our data yet
 		local data = C_Reputation.GetFactionDataByID(factionID);
 		factionData[factionID] = { ["expansion"] = 0,["faction"] = nil ,["texture"] = 1103069, ["unknown"] = true, ["name"] = data and data.name or "Unknown Faction" };
 		WQT:DebugPrint("Added new faction", factionData[factionID].name);
@@ -383,7 +364,6 @@ do
 					return orderA < orderB;
 				end
 
-				-- Compare localized labels
 				local labelA = list[a].label;
 				local labelB = list[b].label;
 				if (labelA ~= labelB) then
@@ -392,7 +372,6 @@ do
 					end
 					return labelA < labelB;
 				end
-				-- Failsafe
 				return tostring(a) < tostring(b);
 			end)
 		end
@@ -454,7 +433,6 @@ do
 			local func = function(questInfo, tagInfo) return tagInfo and tagInfo.worldQuestType == Enum.QuestTagType.PvP; end;
 			filterData:RegisterFilter(type, id, label, func, FILTER_TAG_OLD_CONTENT, 99);
 		end
-		-- Entry for every faction we care about
 		for id, data in pairs(factionData) do
 			filterData:RegisterFilter(type, id, data.name, nil, data.expansion);
 		end
@@ -523,7 +501,6 @@ do
 			local func = function(questInfo, tagInfo) return tagInfo and tagInfo.worldQuestType == Enum.QuestTagType.Prey; end;
 			filterData:RegisterFilter(type, id, label, func);
 		end
-		-- old content
 		do
 			local id = "Invasion";
 			local label = _L:Get("TYPE_INVASION");
@@ -590,7 +567,6 @@ do
 			local manualSortOrder = 99;
 			filterData:RegisterFilter(type, id, label, func, nil, manualSortOrder);
 		end
-		-- old content
 		do
 			local id = "Relic";
 			local label = RELICSLOT;
@@ -617,7 +593,6 @@ do
 		end
 	end
 
-	-- Alphabetical sort all filters
 	for k, filterType in filterData:EnumerateFilterTypes() do
 		filterData:SortFilterType(filterType);
 	end
@@ -653,23 +628,23 @@ do
 end
 
 local rewardTypeAtlases = {
-	[WQT_REWARDTYPE.weapon] = {["texture"] =  "Interface/MINIMAP/POIIcons", ["scale"] = 1, ["l"] = 0.211, ["r"] = 0.277, ["t"] = 0.246, ["b"] = 0.277}; -- Weapon
-	[WQT_REWARDTYPE.equipment] = {["texture"] =  "Interface/MINIMAP/POIIcons", ["scale"] = 1, ["l"] = 0.847, ["r"] = 0.91, ["t"] = 0.459, ["b"] = 0.49}; -- Armor
-	[WQT_REWARDTYPE.relic] = {["texture"] = "poi-scrapper", ["scale"] = 1}; -- Relic
-	[WQT_REWARDTYPE.artifact] = {["texture"] = "AzeriteReady", ["scale"] = 1.3}; -- Azerite
-	[WQT_REWARDTYPE.item] = {["texture"] = "Banker", ["scale"] = 1.1}; -- Item
-	[WQT_REWARDTYPE.gold] = {["texture"] = "Auctioneer", ["scale"] = 1}; -- Gold
-	[WQT_REWARDTYPE.currency] = {["texture"] =  "Interface/MINIMAP/POIIcons", ["scale"] = 1, ["l"] = 0.4921875, ["r"] = 0.55859375, ["t"] = 0.0390625, ["b"] = 0.068359375, ["color"] = CreateColor(0.7, 0.52, 0.43)}; -- Resources
-	[WQT_REWARDTYPE.honor] = {["texture"] = _playerFaction == "Alliance" and "poi-alliance" or "poi-horde", ["scale"] = 1}; -- Honor
-	[WQT_REWARDTYPE.reputation] = {["texture"] = "QuestRepeatableTurnin", ["scale"] = 1.2}; -- Rep
-	[WQT_REWARDTYPE.xp] = {["texture"] = "poi-door-arrow-up", ["scale"] = .9}; -- xp
-	[WQT_REWARDTYPE.spell] = {["texture"] = "Banker", ["scale"] = 1.1};  -- spell acts like item
-	[WQT_REWARDTYPE.anima] = {["texture"] =  "AncientMana", ["scale"] = 1.5}; -- Anima
+	[WQT_REWARDTYPE.weapon] = {["texture"] =  "Interface/MINIMAP/POIIcons", ["scale"] = 1, ["l"] = 0.211, ["r"] = 0.277, ["t"] = 0.246, ["b"] = 0.277}; 
+	[WQT_REWARDTYPE.equipment] = {["texture"] =  "Interface/MINIMAP/POIIcons", ["scale"] = 1, ["l"] = 0.847, ["r"] = 0.91, ["t"] = 0.459, ["b"] = 0.49}; 
+	[WQT_REWARDTYPE.relic] = {["texture"] = "poi-scrapper", ["scale"] = 1}; 
+	[WQT_REWARDTYPE.artifact] = {["texture"] = "AzeriteReady", ["scale"] = 1.3}; 
+	[WQT_REWARDTYPE.item] = {["texture"] = "Banker", ["scale"] = 1.1}; 
+	[WQT_REWARDTYPE.gold] = {["texture"] = "Auctioneer", ["scale"] = 1}; 
+	[WQT_REWARDTYPE.currency] = {["texture"] =  "Interface/MINIMAP/POIIcons", ["scale"] = 1, ["l"] = 0.4921875, ["r"] = 0.55859375, ["t"] = 0.0390625, ["b"] = 0.068359375, ["color"] = CreateColor(0.7, 0.52, 0.43)}; 
+	[WQT_REWARDTYPE.honor] = {["texture"] = _playerFaction == "Alliance" and "poi-alliance" or "poi-horde", ["scale"] = 1}; 
+	[WQT_REWARDTYPE.reputation] = {["texture"] = "QuestRepeatableTurnin", ["scale"] = 1.2}; 
+	[WQT_REWARDTYPE.xp] = {["texture"] = "poi-door-arrow-up", ["scale"] = .9}; 
+	[WQT_REWARDTYPE.spell] = {["texture"] = "Banker", ["scale"] = 1.1};  
+	[WQT_REWARDTYPE.anima] = {["texture"] =  "AncientMana", ["scale"] = 1.5}; 
 	[WQT_REWARDTYPE.conduit] = {
 		[CONDUIT_TYPE_POTENCY] = {["texture"] =  "soulbinds_tree_conduit_icon_attack", ["scale"] = 1.15};
 		[CONDUIT_TYPE_ENDURANCE] = {["texture"] =  "soulbinds_tree_conduit_icon_protect", ["scale"] = 1.15};
 		[CONDUIT_TYPE_FINESSE] = {["texture"] =  "soulbinds_tree_conduit_icon_utility", ["scale"] = 1.15};
-	}; -- conduits
+	}; 
 }
 function _V:GetRewardIconAtlas(rewardType, subType)
 	local t = rewardTypeAtlases[rewardType];
@@ -851,7 +826,6 @@ function mapDatabase:SetPinClusterData(zoneID, childZoneID, pinClusterData, xOve
 	childData.y = yOverride or childData.y;
 end
 
--- Temp mapID enum purely for readability
 local enumZoneIDs =
 {
 	Azeroth = 947,
@@ -923,19 +897,17 @@ local enumZoneIDs =
 	EasternKingdoms = 13,
 }
 
--- Add Azeroth as no expansion to get all sub zones
 mapDatabase:SetMapExpansion(enumZoneIDs.Azeroth, LE_EXPANSION_CLASSIC);
--- Then change just azeroth to no expansion to avoid it ever getting scanned
 mapDatabase:SetMapExpansion(enumZoneIDs.Azeroth, excludeExpansionID, excludeChildren);
 
-do  -- Wrath of the Lich King
+do
 	local expansion = LE_EXPANSION_WRATH_OF_THE_LICH_KING;
 	mapDatabase:SetMapExpansion(enumZoneIDs.Northrend, expansion);
 
 	mapDatabase:AddFlightMap(enumZoneIDs.NorthrendFlightmap, expansion);
 end
 
-do  -- Pandaria
+do  
 	local expansion = LE_EXPANSION_MISTS_OF_PANDARIA;
 	mapDatabase:SetMapExpansion(enumZoneIDs.Pandaria, expansion);
 	mapDatabase:SetMapExpansion(enumZoneIDs.ValleyOfEternalBlossom, expansion);
@@ -943,14 +915,14 @@ do  -- Pandaria
 	mapDatabase:AddFlightMap(enumZoneIDs.PandariaFlightmap, expansion);
 end
 
-do  -- Warlords of Draenor
+do  
 	local expansion = LE_EXPANSION_WARLORDS_OF_DRAENOR;
 	mapDatabase:SetMapExpansion(enumZoneIDs.Draenor, expansion);
 
 	mapDatabase:AddFlightMap(enumZoneIDs.DraenorFlightmap, expansion);
 end
 
-do  -- Legion
+do  
 	local expansion = LE_EXPANSION_LEGION;
 	mapDatabase:SetMapExpansion(enumZoneIDs.BrokenIsles, expansion);
 
@@ -966,7 +938,7 @@ do  -- Legion
 	mapDatabase:AddChildToMap(enumZoneIDs.Argus,		enumZoneIDs.Eredath,		0.62,	0.26,	not isChildZone, CreatePinBoundry(0.50, 0.75, 0.17, 0.40));
 end
 
-do  -- Battle for Azeroth
+do  
 	local expansion = LE_EXPANSION_BATTLE_FOR_AZEROTH;
 	mapDatabase:SetMapExpansion(enumZoneIDs.Zandalar,					expansion);
 	mapDatabase:SetMapExpansion(enumZoneIDs.Kultiras,					expansion);
@@ -987,7 +959,7 @@ do  -- Battle for Azeroth
 	mapDatabase:AddChildToMap(enumZoneIDs.Nazjatar, enumZoneIDs.Kultiras,					0.77, 0.75);
 end
 
-do  -- Shadowlands
+do  
 	local expansion = LE_EXPANSION_SHADOWLANDS;
 	mapDatabase:SetMapExpansion(enumZoneIDs.Shadowlands, expansion);
 
@@ -997,7 +969,7 @@ do  -- Shadowlands
 	mapDatabase:AddChildToMap(enumZoneIDs.Shadowlands, enumZoneIDs.ZerethMortis,	0.86, 0.80, not isChildZone, CreatePinCircle(0.09, -90, 270));
 end
 
-do  -- Dragonflight
+do  
 	local expansion = LE_EXPANSION_DRAGONFLIGHT;
 	mapDatabase:SetMapExpansion(enumZoneIDs.DragonIsles, expansion);
 
@@ -1013,7 +985,7 @@ do  -- Dragonflight
 	mapDatabase:AddChildToMap(enumZoneIDs.ZaralekCavern,	enumZoneIDs.ForgbiddenReach,	0.88, 0.84);
 end
 
-do  -- War Within
+do  
 	local expansion = LE_EXPANSION_WAR_WITHIN;
 	mapDatabase:SetMapExpansion(enumZoneIDs.KhazAlgar, expansion);
 
@@ -1026,7 +998,7 @@ do  -- War Within
 	mapDatabase:AddChildToMap(enumZoneIDs.KhazAlgar,	enumZoneIDs.Karesh,		0.178,	0.195,	not isChildZone, CreatePinCircle(0.09, -90, 300));
 end
 
-do  -- Midnight
+do  
 	local expansion = LE_EXPANSION_MIDNIGHT;
 	mapDatabase:SetMapExpansion(enumZoneIDs.QuelThalas, expansion);
 
@@ -1090,8 +1062,6 @@ local filterToOfficialCvar = {
 	["Armor"]		= { "worldQuestFilterEquipment" };
 	["Reputation"]	= { "worldQuestFilterReputation" };
 	["Anima"]		= { "worldQuestFilterAnima" };
-	-- worldQuestFilterResources
-	-- worldQuestFilterProfessionMaterials
 }
 function _V:IsRelevantOfficialCvar(cvar)
 	for _, officalFilters in pairs(filterToOfficialCvar) do
@@ -1210,7 +1180,6 @@ local defaultSettings = {
 		};
 
 		["pin"] = {
-			-- Mini icons
 			typeIcon = true;
 			favoriteIcon = true;
 			numRewardIcons = 0;
@@ -1256,7 +1225,7 @@ if (filtersCategory) then
 	for k, filterType in _V:EnumerateFilterTypes() do
 		if (not filtersCategory[filterType]) then
 			filtersCategory[filterType] = {
-				["flags"] = {}, -- Table in table because legacy
+				["flags"] = {}, 
 			};
 		end
 

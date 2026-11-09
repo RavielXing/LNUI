@@ -23,12 +23,10 @@ function UIFont_CustomFont.RefreshFontList()
     wipe(fonts.names)
     wipe(fonts.paths)
 
-    -- Always add the default game font first
     local gameFontPath = GameFontNormal:GetFont()
     tinsert(fonts.names, "Game Font")
     tinsert(fonts.paths, gameFontPath)
 
-    -- Populate LibSharedMedia fonts
     if GetLibSharedMedia() then
         local lsmFonts = {}
         for name, path in pairs(LibSharedMedia:HashTable("font")) do

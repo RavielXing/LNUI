@@ -9,7 +9,6 @@ for i=0, 9 do for j=0, 9 do n2s_float[i+j/10] = format("%.1f", i+j/10) end end
 _empty_table = {};
 _temp_table = {};
 
----复制数据,如果不提供toTable则新建一个
 function u1copy(fromTable, toTable)
     toTable = toTable or {}
     if not fromTable then return end
@@ -30,7 +29,6 @@ function deepmix(targetTable, dataTable)
     end
 end
 
----删除数组里的元素
 function tremovedata(t, data)
     for i=#t,1,-1 do
         if t[i]==data then
@@ -39,7 +37,6 @@ function tremovedata(t, data)
     end
 end
 
----增加数据保证不重复, 如果插入了返回true
 function tinsertdata(array, data)
     for i=1,#array do
         if(array[i]==data) then return end
@@ -48,7 +45,6 @@ function tinsertdata(array, data)
     return true;
 end
 
---- table1 has all table2 keys and values are same
 function tcovers(table1, table2)
     for k,v in pairs(table2) do
         if v ~= table1[k] then
@@ -58,11 +54,9 @@ function tcovers(table1, table2)
     return true
 end
 
---将一个字符串中的正则特殊字符换掉
 function escape_pattern(str)
     return str:gsub("%%", "%%%%"):gsub("%-","%%-"):gsub("%+","%%+"):gsub("%.","%%."):gsub("%[", "%%["):gsub("%]", "%%]"):gsub("%(", "%%("):gsub("%)", "%%)");
 end
---忽略大小写的gsub
 function nocase(s)
     return string.gsub(escape_pattern(s), "%a", function (c)
         return string.format("[%s%s]", string.lower(c),
@@ -102,9 +96,6 @@ function SetOrHookScript(target,eventName,func)
 	end
 end
 
---[[
-	 xpcall safecall implementation
-]]
 local xpcall = xpcall
 
 local function errorhandler(err)
@@ -146,13 +137,11 @@ function safecall(func, ...)
     return Dispatchers[select("#", ...)](func, ...)
 end
 
----固定位数,相当于%02d里的02,基本不需要调用,通过n2s即可
 function n2s_pad(str, length)
     length = length - #str
     if length > 0 then return n2s_pad_cache[length]..str else return str end
 end
 local n2s_02d = {} for i=0, 100 do n2s_02d[i]=format("%02d", i) end
----快速转换数字到字符串的
 function n2s(n, pad, useceil)
     if n >= 0 then
         if n <= 100 then
@@ -182,11 +171,10 @@ function n2s(n, pad, useceil)
             return format("%d", n)
         end
     else
-        return ""..n --overflow
+        return ""..n
     end
 end
 
----小数转换，与n2s区别是为了少一次判断，另外只节省1/4的效率, 100以下的一位小数会很快
 function f2s(n, radius)
     radius = radius or 0
     if n>=0 and n<=100 and radius<=1 then
@@ -246,7 +234,6 @@ core.frame:SetScript("OnUpdate", function(self)
         runOnNextKeyCount = 0;
     end
     if runOnNextCount > 0 then
-        --通过oldCount可以解决func里继续runOnNextFrame的
         local oldCount = runOnNextCount
         for i=1, oldCount do
             local v = runOnNextFrame[i];
@@ -256,7 +243,6 @@ core.frame:SetScript("OnUpdate", function(self)
             wipe(v);
         end
         runOnNextCount = runOnNextCount - oldCount;
-        --将后面新加的复制到列表前面
         for i=1, runOnNextCount do
             u1copy(runOnNextFrame[i+runOnNextCount], runOnNextFrame[i]);
             wipe(runOnNextFrame[i+runOnNextCount]);
@@ -264,9 +250,7 @@ core.frame:SetScript("OnUpdate", function(self)
     end
 end)
 
----下一帧调用的功能, 用于某些hook的时候要保证在过程之后运行的情况
 function RunOnNextFrame(func, ...)
-    --assert(type(func)=="function", "Parameter must be function.")
     runOnNextCount = runOnNextCount+1;
     local data=runOnNextFrame[runOnNextCount];
     if(not data)then
@@ -287,8 +271,6 @@ function RunOnNextFrameKeyCancel(key)
     runOnNextKey[key] = nil;
 end
 
----简单的时间分发机制
---@param addon 具有addon:EVENT的对象.
 local CoreDispatchEventFunc;
 function CoreDispatchEvent(frame, addon)
     frame.addon = addon or frame;
@@ -298,7 +280,6 @@ function CoreDispatchEvent(frame, addon)
             func(self.addon, event, ...);
         else
             func = self.addon.DEFAULT_EVENT;
-            --assert(type(func)=="function", "没有事件["..event.."]的处理函数.");
             if(type(func)~="function") then
                 print("No function for ["..event.."]");
                 return
@@ -333,7 +314,6 @@ function CoreUnregisterAllEvents(obj)
     end
 end
 function CoreFireEvent(event, ...)
-    --debug("event fired", event);
     local reg = eventRegistration[event];
     if(reg)then
         for i=1, #reg do
@@ -343,7 +323,6 @@ function CoreFireEvent(event, ...)
     end
 end
 
---在某个插件存在时调用，如果不存在，则等其加载
 function CoreDependCall(addon, func, ...)
     local func = type(func) == "function" and func or _G[func];
     local func = type(func) == "function" and func or _G[func];
@@ -360,7 +339,6 @@ function CoreDependCall(addon, func, ...)
     end
 end
 
---离开战斗后调用的函数，不支持参数
 local leaveCombatCalls = {}
 function CoreLeaveCombatCall(key, message, func)
     local func = type(func) == "function" and func or _G[func];
@@ -373,10 +351,8 @@ function CoreLeaveCombatCall(key, message, func)
     end
 end
 
----CoreOnEvent("VARIABLE_LOADED", func(event, ...) return "REMOVE!" end);
----callback return true to remove.
 local eventFuncs = {}
-local eventBucket, checkBucket = {}, false --eventBucket[event] = { {[1]=func, [2]=interval, [3]=timeLeft, [4]=needEndCall,}, ...}
+local eventBucket, checkBucket = {}, false
 core.frame:RegisterEvent("PLAYER_REGEN_ENABLED")
 core.frame:SetScript("OnEvent", function(self, event, ...)
     if event=="PLAYER_REGEN_ENABLED" then
@@ -402,10 +378,9 @@ core.frame:SetScript("OnEvent", function(self, event, ...)
             local timer = v[3]
             if timer == nil then
                 safecall(v[1], event)
-                v[3] = v[2] --重置timer为interval
-                --v[4] = nil 这个不需要运行，必然是nil
+                v[3] = v[2]
             else
-                v[4] = 1 --表示有未调用的，将在时间到后执行
+                v[4] = 1
             end
         end
     end
@@ -422,7 +397,7 @@ CoreScheduleTimer(true, 0.2, function()
                     if v[4] then
                         safecall(v[1], event);
                         v[4] = nil;
-                        timer = v[2]; --继续保护
+                        timer = v[2];
                     else
                         timer = nil
                     end
@@ -433,7 +408,6 @@ CoreScheduleTimer(true, 0.2, function()
     end
 end)
 
---第三个参数是为了利用模拟事件机制，在!!!163UI!!!以外调用时需添加
 function CoreOnEvent(event, func, frame)
     if frame then
         if type(frame)=="table" then
@@ -456,8 +430,6 @@ function CoreOnEvent(event, func, frame)
     tinsert(eventTable, func);
 end
 
----注册一个最大调用间隔为interval的事件，暂时没有反注册机制
---而且，注意func只能接受一个参数event,不能接受其他的
 function CoreOnEventBucket(event, interval, func)
     if(not core.frame:IsEventRegistered(event)) then
         core.frame:RegisterEvent(event);
@@ -498,7 +470,6 @@ function CoreHideOnPetBattle(frame)
     petBattleHideFrames[frame] = true
 end
 
----转换为浏览器地址
 function EncodeURL(obj)
     local currentIndex = 1;
     local charArray = {}
@@ -514,7 +485,6 @@ function EncodeURL(obj)
     return converchar;
 end
 
---不需要恢复的非安全Hook
 function CoreRawHook(obj, name, func, isscript)
     if type(obj) == "string" then name, func, isscript, obj = obj, name, func, _G end
     if DEBUG_MODE and not isscript and name:find("^On") then print(L["忘记设置isscript了？"], name) end
@@ -535,11 +505,6 @@ function CoreRawHook(obj, name, func, isscript)
     end
 end
 CoreGlobalHooks = {}
---注意，如果在Cfg里执行togglehook那么会导致cpu占用被算到!!!163UI!!!上
---可以重复hook和togglehook, self是一个用来保存hook指针的对象
---当需要把一个操作屏蔽时, disable里调用hook(nil, name, noop);
---然后enable里调用unhook(nil, name), 保证重复hook不会丢失origin
---存在store._copies[name]说明unhook了, 可以rehook
 function hook(store, name, func)
     assert(type(_G[name])=="function", "Bad arg1, string function name expected")
     assert(type(func)=="function", "Bad arg2, function expected")
@@ -548,7 +513,7 @@ function hook(store, name, func)
 
     store._origins = store._origins or {}
     store._hooks = store._hooks or {}
-    store._copies = store._copies or {} --hook的备份
+    store._copies = store._copies or {}
 
     if not store._origins[name] then
         store._origins[name] = _G[name]
@@ -559,40 +524,30 @@ function hook(store, name, func)
 end
 function unhook(store, name)
     store = store or CoreGlobalHooks;
-    if not store._origins or not store._origins[name] then return end --尚未hook过
-    if store._copies and store._copies[name] then return end --不能重复的unhook, 会导致hook丢失
+    if not store._origins or not store._origins[name] then return end
+    if store._copies and store._copies[name] then return end
     store._copies[name] = store._hooks[name];
     store._hooks[name] = store._origins[name];
 end
 function rehook(store, name, func)
     store = store or CoreGlobalHooks;
     if not store._origins or not store._origins[name] then
-        --尚未hook过
         if(func)then hook(store, name, func) end
         return
     end
-    if not store._copies or not store._copies[name] then return end --尚未unhook过
+    if not store._copies or not store._copies[name] then return end
     store._hooks[name] = store._copies[name]
     store._copies[name] = nil;
 end
 function togglehook(store, name, func, tohook)
     if tohook then rehook(store, name, func) else unhook(store, name) end
 end
----secure和script共用的hook方法
---@param hooktype hooksecurefunc/HookScript
---@param store 用来保存hook的信息以便unhook
---@param object hooksecure(object) or object:HookScript里的object
---@param name 全局函数名或ScriptHandler名
---@param func 要hook的函数
---@param tohook 是否hook
 function toggleposthook(hooktype, store, object, name, func, tohook)
     assert(type(store)=="table", "para #1 store must be a table.")
     if object == nil then object = "NIL" end
     store[object] = store[object] or {}
     if not store[object][name] then
-        --只在第一次进行具体的hook操作
         store[object][name] = {func, tohook }
-        --所有的都是
         local func = function(...) if(store[object][name][2]) then store[object][name][1](...) end end
         if hooktype =="hooksecurefunc" then
             if object == "NIL" then
@@ -616,7 +571,6 @@ function CoreCall(funcName, ...)
     return func and func(...);
 end
 
---- 自动判断是SetScript还是HookScript，如果提供keep参数，则会防止SetScript冲掉原来的Hook
 function CoreHookScript(frame, scriptName, func, keep)
     if( frame:GetScript(scriptName) ) then
         frame:HookScript(scriptName, func);
@@ -652,7 +606,6 @@ local function createEnumAndHookClosure(creationFuncHook)
         end)
     end
 end
---- @param creationFuncHook function(obj, frameType, template) 新创建对象时会调用此方法
 function CoreUIHookPoolCollection(poolCollection, creationFuncHook)
     local enumAndHook = createEnumAndHookClosure(creationFuncHook)
     for poolKey, pool in pairs(poolCollection.pools) do
@@ -673,9 +626,6 @@ function CoreUIHookPool(pool, creationFuncHook)
     enumAndHook(pool, "includeInactive")
 end
 
---[[------------------------------------------------------------
- TimeCache
----------------------------------------------------------------]]
 do
     local tcache = {}
     local tcache_expires = {}
@@ -740,22 +690,9 @@ do
     end)
 end
 
---[[
-hooksecurefunc(Minimap, "SetBlipTexture", function(self, ...) self._blipTexture = ... end)
-function CoreIsTextureExists(name)
-    local old = Minimap._blipTexture or "interface\\minimap\\objecticons"
-    local status = pcall(Minimap.SetBlipTexture, Minimap, name)
-    Minimap:SetBlipTexture(old)
-    return status
-end
---]]
 
 core.frame.tex = core.frame:CreateTexture()
 function CoreIsTextureExists(picAddOn, name)
-    -- 图片已内置在本插件自己的 Images 目录（不再依赖独立的 !!!163UI.pics!!! 图片包），
-    -- 因此不再用 GetAddOnInfo(picAddOn) 判断目录是否存在，
-    -- 改为按注册信息显式控制：
-    --   pics = 1（或 >0）才展示图片；nopic = 1 或未写任何标记则不展示
     local info = U1GetAddonInfo(name)
     if not (info and info.registered) then return false end
     if info.nopic then return false end
@@ -771,7 +708,6 @@ function CoreEncodeHTML(s, keepColor)
 end
 
 function CoreIsFrameIntersects(frame1, frame2)
-    --左下角为0, bottom > top 不向交
     if frame1:GetLeft() == nil or frame1:GetTop() == nil then return false end
     if frame2:GetLeft() == nil or frame2:GetTop() == nil then return false end
 
@@ -783,10 +719,7 @@ function CoreIsFrameIntersects(frame1, frame2)
     );
 end
 
---[[------------------------------------------------------------
-自定义荣誉称号
----------------------------------------------------------------]]
-core.funcs = {} --for Donators
+core.funcs = {}
 U1STAFF={
     ["加冰的茉莉茶-伊森利恩"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r", ["加冰的橙汁-伊森利恩"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r", ["加冰的可乐-伊森利恩"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r", ["加冰的鲜橙多-伊森利恩"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r", ["加冰的喜茶-伊森利恩"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r", ["加冰的龙井茶-伊森利恩"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r", ["加冰的二锅头-末日行者"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r", ["加冰的酸梅汁-末日行者"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r", ["加冰的雪碧-末日行者"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r", ["加冰的牛奶-末日行者"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r", ["加冰的苹果汁-末日行者"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r", ["加冰的柚子茶-末日行者"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r", ["加冰的竹叶青-雷霆之王"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r", ["加冰的玉米汁-雷霆之王"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r", ["加冰的雪碧-雷霆之王"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r", ["加冰的酒鬼酒-雷霆之王"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r", ["加冰的茅台-雷霆之王"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r", ["加冰的优酪乳-雷霆之王"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r", ["加冰的红牛-雷霆之王"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r", ["加冰的柠檬汁-伊森利恩"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r",
     ["乌梅-伊森利恩"]="|cFFFFFF00★|r|cffff5900大|r|cffffb300哥|r|cfff0ff00的|r|cff96ff00小|r|cff3cff00芙|r|cff00ffd2蝶|r|cFFFFFF00★|r", ["雨淇-伊森利恩"]="|cFFFFFF00★|r|cffff5900大|r|cffffb300哥|r|cfff0ff00的|r|cff96ff00小|r|cff3cff00芙|r|cff00ffd2蝶|r|cFFFFFF00★|r", ["芙蝶-金色平原"]="|cFFFFFF00★|r|cffff5900大|r|cffffb300哥|r|cfff0ff00的|r|cff96ff00小|r|cff3cff00芙|r|cff00ffd2蝶|r|cFFFFFF00★|r", ["糖不甜-金色平原"]="|cFFFFFF00★|r|cffff5900大|r|cffffb300哥|r|cfff0ff00的|r|cff96ff00小|r|cff3cff00芙|r|cff00ffd2蝶|r|cFFFFFF00★|r", ["心动过缓-金色平原"]="|cFFFFFF00★|r|cffff5900黑|r|cffffb300手|r|cfff0ff00专|r|cff96ff00业|cff3cff00户|r|cFFFFFF00★|r", ["咸蛋黄-伊森利恩"]="|cFFFFFF00★|r|cffff5900黑|r|cffffb300手|r|cfff0ff00专|r|cff96ff00业|cff3cff00户|r|cFFFFFF00★|r",
@@ -814,7 +747,6 @@ U1STAFF={
     ["青胤-血环"]="|cFFFFFF00★|r|cffff5900飞|r|cffffb300机|r|cfff0ff00头|r|cFFFFFF00★|r", ["青胤-血环"]="|cFFFFFF00★|r|cffff5900飞|r|cffffb300机|r|cfff0ff00头|r|cFFFFFF00★|r",
 }
 
---抖音主播名单
 U1STAFFDY={
     ["斜月如霜-伊森利恩"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00just one|r|cFFFFFF00★|r",
     ["冰曦乄格格-死亡之翼"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00格格 yoyobart（抖音号：15646843）|r|cFFFFFF00★|r", ["格格乄孜萱-死亡之翼"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00格格 yoyobart（抖音号：15646843）|r|cFFFFFF00★|r", ["喜欢吃蔬菜-死亡之翼"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00格格 yoyobart（抖音号：15646843）|r|cFFFFFF00★|r",
@@ -851,7 +783,6 @@ U1STAFFDY={
     ["杀杀孩-无尽之海"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00YoLi|r|cFFFFFF00★|r",
 }
 
---B站主播名单
 U1STAFFBZ={
     ["胖尔萨斯-迦拉克隆"]="|cFFFFFF00★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00魔兽海川|r|cFFFFFF00★|r",
     ["戚家军-无尽之海"]="|cFFFFFF00★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00武僧戚家军|r|cFFFFFF00★|r",
@@ -861,7 +792,6 @@ U1STAFFBZ={
     ["光之尘曦-凤凰之神"]="|cFFFFFF00★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00诶哟-北风嘛|r|cFFFFFF00★|r", ["乜芝麻的烧饼-末日行者"]="|cFFFFFF00★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00诶哟-北风嘛|r|cFFFFFF00★|r", ["真的不会法斯-罗宁"]="|cFFFFFF00★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00诶哟-北风嘛|r|cFFFFFF00★|r", ["神奇皮卡丘-凤凰之神"]="|cFFFFFF00★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00诶哟-北风嘛|r|cFFFFFF00★|r", ["潇潇北风-凤凰之神"]="|cFFFFFF00★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00诶哟-北风嘛|r|cFFFFFF00★|r", ["丷池寒枫丷-凤凰之神"]="|cFFFFFF00★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00诶哟-北风嘛|r|cFFFFFF00★|r", ["落叶蘸秋风-格瑞姆巴托"]="|cFFFFFF00★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00诶哟-北风嘛|r|cFFFFFF00★|r", ["從未被超越-罗宁"]="|cFFFFFF00★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00诶哟-北风嘛|r|cFFFFFF00★|r", ["真的不会木诗-布兰卡德"]="|cFFFFFF00★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00诶哟-北风嘛|r|cFFFFFF00★|r",
 }
 
---斗鱼主播名单
 U1STAFFDYZ={
 	["昭昭素月明-燃烧之刃"]="|cFFFFFF00★|r|cffff5900斗|r|cffffb300鱼|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00无虞zzz|r|cFFFFFF00★|r", ["岁岁不知春-白银之手"]="|cFFFFFF00★|r|cffff5900斗|r|cffffb300鱼|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00无虞zzz|r|cFFFFFF00★|r",
 	["小天真-伊森利恩"]="|cFFFFFF00★|r|cffff5900斗|r|cffffb300鱼|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00小天真么么哒（魔兽世界第一大美女）|r|cFFFFFF00★|r",
@@ -872,7 +802,6 @@ U1STAFFDYZ={
 function U1AddDonatorTitle(self, partOrFullName, returnOnly)
     if self._ChangingByAbyUI then return end
     if partOrFullName then
-        --12.1副本等受限环境中名字可能是secret string，任何字符串操作都会报错
         if issecretvalue and issecretvalue(partOrFullName) then return end
         local okFind, hasDash = pcall(string.find, partOrFullName, "%-")
         if not okFind then return end
@@ -880,7 +809,7 @@ function U1AddDonatorTitle(self, partOrFullName, returnOnly)
             partOrFullName = partOrFullName .. "-" .. GetRealmName()
         end
         local aby = U1GetDonatorTitles(partOrFullName)
-        if aby then self:AddLine(aby, 0.1,0.8,0.98) end  --显示颜色
+        if aby then self:AddLine(aby, 0.1,0.8,0.98) end
         if not self.fadeOut then self._ChangingByAbyUI = 1 self:Show() self._ChangingByAbyUI = nil end
     end
 end
@@ -888,14 +817,12 @@ end
 RunOnNextFrame(function()
     CoreRegisterEvent("INIT_COMPLETED", { INIT_COMPLETED = function()
         CoreScheduleTimer(false, 1, function()
-            --【修改1】修复副本中secret value报错：用pcall包裹TooltipUtil.GetDisplayedUnit
             TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Unit, function(tip, tData)
-                -- 12.0副本中unit可能为secret value，TooltipUtil.GetDisplayedUnit内部调用UnitName会报错
                 local ok, _, unit = pcall(TooltipUtil.GetDisplayedUnit, tip)
                 if not ok or not unit then return end
                 if issecretvalue and issecretvalue(unit) then return end
                 local ok2, isPlayer = pcall(UnitIsPlayer, unit)
-                if not ok2 or not isPlayer then return end --or not self:IsVisible()
+                if not ok2 or not isPlayer then return end
                 U1AddDonatorTitle(tip, U1UnitFullName(unit))
             end)
             hooksecurefunc(GameTooltip, "Show", function(self)
@@ -912,7 +839,7 @@ RunOnNextFrame(function()
 end)
 
 local debugFrame = CreateFrame("Frame")
-local fpsStartTime, fpsCount, fpsTotalCount, fpsTotalTime = nil, 0, 0, 0 --战斗帧数统计
+local fpsStartTime, fpsCount, fpsTotalCount, fpsTotalTime = nil, 0, 0, 0
 debugFrame:SetScript("OnUpdate", function(self)
     if fpsStartTime then fpsCount = fpsCount + 1 end
 end)
@@ -937,12 +864,10 @@ debugFrame:SetScript("OnEvent", function(self, event, ...)
     end
 end)
 
---将一个数字保存进cvar里.只支持整数
 function CoreSetParaParam(cvar, data, start, len)
     local c = GetCVar(cvar)
     local p = c:find("%.")
     local frac = strsub(c, p + 1);
-    --如果前面位数不够则补零，比如从第3位开始，但是只有1位，则补一个0
     if frac:len() < start - 1 then
         frac = frac..strrep("0", start - 1 - frac:len());
     end
@@ -954,14 +879,12 @@ function CoreGetParaParam(cvar, start, len)
     local p = c:find("%.")
     if not p then return 0 end
     local frac = strsub(c, p + 1);
-    --如果前面位数不够则补零，比如从第3位开始，但是只有1位，则补一个0
     if frac:len() < start + len - 1 then
         frac = frac..strrep("0", start + len - 1 - frac:len());
     end
     return tonumber(strsub(frac, start, start + len - 1));
 end
 
---- 此方法是为了防止战斗中初次调用时，会无法设置
 function CoreUIGetUIPanelWindowInfo(frame, name)
 	if ( not frame:GetAttribute("UIPanelLayout-defined") ) then
 	    local info = UIPanelWindows[frame:GetName()];
@@ -976,8 +899,6 @@ function CoreUIGetUIPanelWindowInfo(frame, name)
 	return frame:GetAttribute("UIPanelLayout-"..name);
 end
 
------------- from RunSecond --------------
---防止战斗中初次调用时，会无法设置
 if CoreUIGetUIPanelWindowInfo then
     for k, v in pairs(UIPanelWindows) do
         if _G[k] then CoreUIGetUIPanelWindowInfo(_G[k], "area"); end
@@ -985,7 +906,6 @@ if CoreUIGetUIPanelWindowInfo then
 end
 
 
--- 避免误操作关闭taint的插件
 if(StaticPopupDialogs) then
     StaticPopupDialogs["ADDON_ACTION_FORBIDDEN"].OnAccept = function() end
 end
@@ -995,10 +915,6 @@ hooksecurefunc("AddonTooltip_Update", function(owner)
 	if title then AddonTooltip:AddLine(L["目录"] .. ": " .. name) end
 end)
 
---[[------------------------------------------------------------
-Addon Support
----------------------------------------------------------------]]
---用来检查数据的版本
 function U1CheckVersionedData(data, version)
     if data and data._build and data._version then
         local c1, c2 = strsplit(".", (GetBuildInfo()))
@@ -1014,7 +930,6 @@ function U1SaveVersionedData(data, version)
     data._version = version
 end
 
---【修改2】修复副本中secret value报错：用pcall包裹UnitName
 function U1UnitFullName(unit)
     local ok, name, realm = pcall(UnitName, unit)
     if not ok or not name then return nil end

@@ -1,7 +1,3 @@
---[[
-    BtWQuestsCharacters handles storing information about the users characters like completed quests and reputation
-    The data is saved as a list in BtWQuests_Characters
-]]
 
 local function ArrayContains(a, item)
     for i=1,#a do
@@ -88,7 +84,7 @@ local GetFactionDataByIndex = C_Reputation and C_Reputation.GetFactionDataByInde
     };
 end;
 
-local BtWQuestsCharactersMap = {} -- Map from name-realm to Character Mixin
+local BtWQuestsCharactersMap = {} 
 
 local ClassMap = {}
 for classID=1,30 do
@@ -127,6 +123,9 @@ function BtWQuestsCharactersCharacterMixin:GetName()
 end
 function BtWQuestsCharactersCharacterMixin:GetDisplayName()
     local name, realm = self:GetFullName();
+    if WOW_PROJECT_ID == WOW_PROJECT_CAMELOT then
+        return name
+    end
     return string.format("%s-%s", name, realm);
 end
 function BtWQuestsCharactersCharacterMixin:GetRealm()
@@ -177,7 +176,6 @@ function BtWQuestsCharactersCharacterMixin:AtmostLevel(level)
     return self:GetLevel() <= level
 end
 
--- @TODO Should probably just get character related info
 function BtWQuestsCharactersCharacterMixin:GetFactionInfoByID(factionID)
     local name
     local tbl = GetFactionDataByID(factionID) or {}
@@ -498,12 +496,7 @@ function BtWQuestsCharactersCharacterMixin:GetAchievementInfo(achievementID)
 
     return id, name, points, completed, month, day, year, description, flags, icon, rewardText, isGuild, wasEarnedByMe, earnedBy;
 
-    -- local achievement = (self.t.achievements or {})[achievementID]
-    -- if achievement then
-    --     return unpack(achievement)
-    -- end
 
-    -- return GetAchievementInfo(achievementId)
 end
 function BtWQuestsCharactersCharacterMixin:GetAchievementCriteriaInfo(achievementID, criteriaIndex)
     local criteriaString, criteriaType, completed, quantity, reqQuantity,
@@ -533,13 +526,7 @@ function BtWQuestsCharactersCharacterMixin:GetAchievementCriteriaInfo(achievemen
     return criteriaString, criteriaType, completed, quantity, reqQuantity,
     charName, flags, assetID, quantityString, criteriaID, eligible;
 
-    -- local achievement = (self.t.achievements or {})[achievementId];
-    -- if achievement then
-    --     local criteria = achievement.criterias[criteriaIndex]
-    --     return unpack(criteria or {})
-    -- end
 
-    -- return GetAchievementCriteriaInfo(achievementId, criteriaIndex)
 end
 function BtWQuestsCharactersCharacterMixin:GetAchievementCriteriaInfoByID(achievementID, criteriaID)
     local criteriaString, criteriaType, completed, quantity, reqQuantity,
@@ -579,8 +566,6 @@ function BtWQuestsCharactersCharacterMixin:IsWarModeDesired()
     return self.t.warMode or false;
 end
 function BtWQuestsCharactersCharacterMixin:GetWarModeRewardBonus()
-    -- Only one faction can get an increase war mode bonus, if we arent the players faction
-    -- and the player has over the default warmode bonus then we have the default
     if self:IsFaction(select(2, UnitFactionGroup("player"))) then
         return C_PvP.GetWarModeRewardBonus()
     else
@@ -617,10 +602,18 @@ function BtWQuestsCharactersPlayerMixin:IsPlayer()
     return true
 end
 function BtWQuestsCharactersPlayerMixin:GetFullName()
-    return UnitName("player"), GetRealmName()
+    local name, surname = UnitName("player");
+    if WOW_PROJECT_ID == WOW_PROJECT_CAMELOT then
+        name = name .. " " .. surname
+    end
+    return name, GetRealmName()
 end
 function BtWQuestsCharactersPlayerMixin:GetName()
-    return UnitName("player")
+    local name, surname = UnitName("player");
+    if WOW_PROJECT_ID == WOW_PROJECT_CAMELOT then
+        name = name .. " " .. surname
+    end
+    return name
 end
 function BtWQuestsCharactersPlayerMixin:GetRealm()
     return GetRealmName()
@@ -846,7 +839,6 @@ local function BtWQuestsCharactersUpdateMap()
     BtWQuests_CharactersMap = {}
     for i=#BtWQuests_Characters,1,-1 do
         local character = BtWQuests_Characters[i]
-        -- Remove any character missing a name or realm, this is to fix an issue caused by setting these values only on logout
         if not character.name or not character.realm then
             BtWQuests_Characters[i] = nil
         else
@@ -911,7 +903,10 @@ function BtWQuestsCharacters:GetCharacter(name, realm)
     end
 
     if BtWQuestsCharactersMap[key] == nil then
-        local playerName = UnitName("player")
+        local playerName, playerSurname = UnitName("player");
+        if WOW_PROJECT_ID == WOW_PROJECT_CAMELOT then
+            playerName = playerName .. " " .. playerSurname
+        end
         local playerRealm = GetRealmName()
         local playerKey = playerName .. "-" .. playerRealm
 
@@ -920,7 +915,6 @@ function BtWQuestsCharacters:GetCharacter(name, realm)
         elseif key == "-warband" then
             BtWQuestsCharactersMap[key] = BtWQuests_CreateWarband(BtWQuests_CharactersMap[playerKey])
         elseif playerKey == key then
-            -- Insert player in to data if they are missing. This generally happens before OnEvent is called which will fill any missing details
             if not BtWQuests_CharactersMap[key] then
                 BtWQuests_CharactersMap[key] = {}
                 table.insert(BtWQuests_Characters, BtWQuests_CharactersMap[key])
@@ -954,7 +948,12 @@ function BtWQuestsCharacters:GetPlayer()
     if C_QuestSession and C_QuestSession.HasJoined() then
         return self:GetCharacter("-partysync")
     else
-        return self:GetCharacter(UnitName("player"), GetRealmName())
+        local name, surname = UnitName("player");
+        if WOW_PROJECT_ID == WOW_PROJECT_CAMELOT then
+            name = name .. " " .. surname
+        end
+        
+        return self:GetCharacter(name, GetRealmName())
     end
 end
 
@@ -969,7 +968,6 @@ local function GetFactions(tbl)
     wipe(tbl);
     local numEntries = GetNumFactions();
     for i=1,numEntries do
-        -- local name, _, standing, barMin, barMax, barValue, _, _, _, _, _, _, _, factionID = GetFactionInfo(i);
         local factionData = GetFactionDataByIndex(i);
         if factionData and factionData.factionID ~= nil then
             local data = temp[factionData.factionID] or {};
@@ -1111,7 +1109,11 @@ local function GetSkills(tbl)
     return tbl;
 end
 function BtWQuestsCharacters:OnEvent(event, ...)
-    local name = UnitName("player");
+    local name, surname = UnitName("player");
+    if WOW_PROJECT_ID == WOW_PROJECT_CAMELOT then
+        name = name .. " " .. surname
+    end
+
     local realm = GetRealmName();
     if not name or not realm then
         return;
@@ -1131,7 +1133,6 @@ function BtWQuestsCharacters:OnEvent(event, ...)
     character.name = name;
     character.realm = realm;
 
-    -- Some of these dont work during logout or even leaving world so they update with different events
     if event == "ACHIEVEMENT_EARNED" or event == "PLAYER_ENTERING_WORLD" then
         character.achievements = GetAchievements(character.achievements, self.achievements or {});
     end

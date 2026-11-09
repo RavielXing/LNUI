@@ -13,12 +13,9 @@ setmetatable(UUI, {__call = function() return _G[U1_FRAME_NAME] end})
 
 UUI.DropDownItems = U1_QuickMenus or {}
 
---[[------------------------------------------------------------
-配置常量
----------------------------------------------------------------]]
 UUI.URL = "https://github.com/aby-ui/repo-base";
-UUI.DEFAULT_ICON = "Interface\\HelpFrame\\HelpIcon-CharacterStuck" --"Interface\\HelpFrame\\HelpIcon-KnowledgeBase"  --"Interface\\Icons\\INV_Misc_QuestionMark" --[[Interface\ICONS\INV_Egg_07]]
-UUI.PICS_ADDON = "!!!163UI!!!\\Images" -- 插件图片放在本插件自己的 Images 目录
+UUI.DEFAULT_ICON = "Interface\\HelpFrame\\HelpIcon-CharacterStuck"
+UUI.PICS_ADDON = "!!!163UI!!!\\Images"
 
 UUI.MAX_COL = 5
 UUI.BUTTON_W = 192
@@ -26,7 +23,7 @@ UUI.BUTTON_H = 48
 UUI.ICON_W = 38
 UUI.CHECK_W = 26;
 UUI.BUTTON_OFFSET = 10
-UUI.BUTTON_P = 10;  --中央按钮间隔
+UUI.BUTTON_P = 10;
 UUI.CENTER_COLS = 2;
 UUI.CENTER_TEXT_LEFT = UUI.ICON_W + 8
 
@@ -46,9 +43,6 @@ WW:Font("U1FCenterTextMid", U1.CN and ChatFontNormal or GameFontNormal, U1.CN an
 WW:Font("U1FCenterTextTiny", U1.CN and ChatFontNormal or GameFontNormal, U1.CN and 11 or 9):SetShadowOffset(1,-2):un();
 WW:Font("U1FTextTinyOUTLINE", ChatFontNormal, 11):SetFontFlags("OUTLINE"):un();
 
---[[------------------------------------------------------------
-不属于任何区域的函数
----------------------------------------------------------------]]
 function UUI.Tex(name)
     return "Interface\\AddOns\\"..U1Name.."\\Textures\\"..name
 end
@@ -56,7 +50,6 @@ end
 local dropDownFuncCheck = function(self, arg1, arg2, on) CtlRegularSaveValue(self, on and 1 or nil, arg1) end
 local dropDownFuncAddon = function(self, arg1, arg2, on) U1ToggleAddon(arg1, on) end
 
----把Config统一转换成info, 只支持check
 function UUI.TransCfgToDropDown(path, info)
     local path, flagAlways = strsplit(",", path)
     local pos = path:find("/");
@@ -82,7 +75,6 @@ function UUI.TransCfgToDropDown(path, info)
         if addon == U1Name:lower() and (path=="sortmem" or path=="english") and not UUI():IsVisible() then return end
 
         info = info or LibDD:UIDropDownMenu_CreateInfo()
-        --info.tooltipOnButton = 1;
         info.isNotRadio = nil;
         info.keepShownOnClick = true;
         info.notCheckable = nil;
@@ -109,7 +101,6 @@ function UUI.TransCfgToDropDown(path, info)
     LibDD:UIDropDownMenu_AddButton(info);
 end
 
----根据Cols修改界面元素
 UUI.changeWithCols = {}
 function UUI.AddChangeWithCols(obj, func)
     UUI.changeWithCols[obj] = func;
@@ -127,12 +118,8 @@ function UUI.AddChangeWithColsButton(obj, ...)
 end
 function UUI.ChangeWithCols()
     for k, v in pairs(UUI.changeWithCols) do v(UUI().center.cols, k) end
-    --RunOnNextFrame(CoreCall, "U1_MMBUpdateUI")
 end
 
----重载界面按钮闪烁
---@param from checkBox从哪里开始移动
---@param enable checkBox的状态
 function UUI.ReloadFlash(from, enable)
     local f = UUI();
     if(next(U1GetReloadList()))then
@@ -159,7 +146,6 @@ function UUI.ReloadFlashRefresh()
     end
 end
 
----将主面板显示在最上层, 如果raise是false则显示在最下层
 function UUI.Raise(raise)
     if(U1ProfileFrame and U1ProfileFrame:IsVisible()) then U1ProfileFrame:Hide() end
     if(U1ChangeLogFrame and U1ChangeLogFrame:IsVisible()) then U1ChangeLogFrame:Hide() end
@@ -181,7 +167,6 @@ function UUI.Raise(raise)
     end
 end
 
----设置移动本层时可以移动主框架
 function UUI.MainStartMoving() UUI():StartMoving() end
 function UUI.MainStopMoving() UUI():StopMovingOrSizing() end
 function UUI.MakeMove(frame)
@@ -192,15 +177,12 @@ function UUI.MakeMove(frame)
     frame:HookScript("OnMouseDown", UUI.Raise)
 end
 
----点击启用/关闭插件的CheckButton
 function UUI.ClickAddonCheckBox(self, name, enable, subgroup)
-    if(not subgroup and U1GetSelectedAddon()~=name) then U1SelectAddon(name, true) end --不然点了以后会因为AddonLoaded滚动到顶上
+    if(not subgroup and U1GetSelectedAddon()~=name) then U1SelectAddon(name, true) end
     local deepToggleChildren = IsControlKeyDown()
     if enable and not C_AddOns.IsAddOnLoaded(name) then
-        --当真正加载时，打开全部子插件, 除非按CTRL或ALT
         deepToggleChildren = not (IsControlKeyDown() or IsAltKeyDown())
         if deepToggleChildren then
-            --dummy的仅当一个子插件都没开的时候才全开
             local info = U1GetAddonInfo(name)
             if info and info.dummy then
                 local hasOne
@@ -212,7 +194,6 @@ function UUI.ClickAddonCheckBox(self, name, enable, subgroup)
         end
     end
 
-    -- 冲突插件先提示
     local info = U1GetAddonInfo(name)
     if info and self:GetChecked() then
         if info.loadConfirm then
@@ -222,7 +203,6 @@ function UUI.ClickAddonCheckBox(self, name, enable, subgroup)
         local other_loaded = {}
         for _, other in ipairs(info.conflicts or info.weakConflicts or _empty_table) do
             if C_AddOns.IsAddOnLoaded(other) then
-                --U1DisableAddOn(other)
                 tinsert(other_loaded, other)
             end
         end
@@ -236,7 +216,6 @@ function UUI.ClickAddonCheckBox(self, name, enable, subgroup)
             StaticPopup_Show(info.weakConflicts and "163UIUI_WEAK_CONFLICT_CONFIRM" or "163UIUI_CONFLICT_CONFIRM", table.concat(other_loaded, "\n"), nil, {self, name})
             return
         end
-        --if #other_loaded > 0 then U1EnableAddOn(name) return ReloadUI() end
     end
 
     local needReload = U1ToggleAddon(name, enable, nil, deepToggleChildren);
@@ -247,7 +226,6 @@ function UUI.ClickAddonCheckBox(self, name, enable, subgroup)
     UUI.Center.Refresh();
 end
 
----根据cols重新设置合适的宽度
 function UUI.SizeFitCols()
     local main = UUI();
     main:SetWidth(UUI.CalcWidth(main.center.cols));
@@ -255,7 +233,7 @@ function UUI.SizeFitCols()
     local minH = UUI.TOP_HEIGHT + (UUI.BUTTON_H + UUI.BUTTON_OFFSET) * 3 + 110
     local maxW = UUI.CalcWidth(UUI.MAX_COL)
     local maxH = UUI.TOP_HEIGHT + (UUI.BUTTON_H + UUI.BUTTON_OFFSET) * 15 + 105
-    if UIParent.SetResizeBounds then --abyui10
+    if UIParent.SetResizeBounds then
         main:SetResizeBounds(minW, minH, maxW, maxH)
     else
         main:SetMinResize(minW, minH)
@@ -272,7 +250,7 @@ end
 function UUI.getAddonStatus(parent, loaded, enabled, reason, lod, protected)
     local status, reasonInfo
     if loaded then
-        lod = lod and protected or nil --已加载的不关心是否按需载入
+        lod = lod and protected or nil
         if(not enabled) then
             status = L["已加载,重启后停用"]
         else
@@ -298,12 +276,11 @@ function UUI.SetAddonTooltipChild(addonName, tip)
     local info = U1GetAddonInfo(addonName);
     if (info.dummy and U1IsAddonEnabled(addonName)) or C_AddOns.IsAddOnLoaded(addonName) then
         for subName, subInfo in U1IterateAllAddons() do
-            if subInfo.parent == addonName then --and not subInfo.hide then
+            if subInfo.parent == addonName then
                 if (C_AddOns.IsAddOnLoaded(subName))then
                     local mem = GetAddOnMemoryUsage(subName);
                     mem = mem > 1000 and format("%.2f MB", mem/1000) or format("%.0f KB", mem)
                     tip:AddDoubleLine(UUI.formatTip(L["子插件"],U1GetAddonTitle(subName)), mem, 1,1,1)
-                    --TODO: 支持多级？
                 end
             end
         end
@@ -327,7 +304,6 @@ function UUI.SetAddonTooltip(addonName, tip)
         tip:AddLine(info.title or info.name)
     end
 
-    --if(info.name ~= info.title)then tip:AddDoubleLine(" ", info.name, 1, 1, 1, 1, 1, 1); end
 
     if info.parent then
         if(info.author)then
@@ -337,7 +313,6 @@ function UUI.SetAddonTooltip(addonName, tip)
                 tip:AddLine(UUI.formatTip(L["作者"], info.author), 1, 1, 1, true);
             end
         end
-        --if(info.author or info.modifier)then tip:AddLine("向原作者与修改者们致敬!", 1, 1, 0.5, true) end
 
         if(info.desc) then
             tip:AddLine(" ")
@@ -426,7 +401,6 @@ do
             last_tag = tag
             wipe(order)
 
-            -- addon list of current tag
             for addon, info in U1IterateAllAddons() do
                 if(C_AddOns.IsAddOnLoaded(addon) and U1AddonHasTag(addon, tag)) then
                     tinsert(order, addon)
@@ -434,16 +408,13 @@ do
             end
         end
 
-        -- get mem usage
         for _, name in ipairs(order) do
             local mem = GetAddOnMemoryUsage(name)
             addons[name] = mem
         end
 
-        -- sort
         table.sort(order, mem_sort)
 
-        -- display
         GameTooltip:SetOwner(self, 'ANCHOR_LEFT', 5, 0)
         local tag_name = select(3, U1GetTagInfoByName(tag))
         GameTooltip:AddLine(tag_name)
@@ -466,9 +437,6 @@ UUI.Left.TagButton_OnLeave = function(self)
     GameTooltip:Hide()
 end
 
---[[------------------------------------------------------------
-左侧面板
----------------------------------------------------------------]]
 function UUI.Left.Create(main)
     local left = main:Frame(nil, nil, "left"):TL(0, -UUI.TOP_HEIGHT-1):BR(main, "BL", UUI.LEFT_WIDTH, 0);
 
@@ -491,26 +459,23 @@ function UUI.Left.Create(main)
     left.btnSingle:SetScript('OnClick', UUI.Left.ButtonOnClick)
     left.btnSingle:SetScript('OnEnter', UUI.Left.TagButton_OnEnter)
     left.btnSingle:SetScript('OnLeave', UUI.Left.TagButton_OnLeave)
-    --CoreUIDesaturateTexture(left.btnSingle:GetDisabledTexture());
 
     local scroll = CoreUICreateHybridStep1(nil, left(), nil, nil, nil, "LINE")
     UUI.MakeMove(scroll);
     left.scroll = scroll;
-    WW(scroll):TL(3, -65):BR(0, 75):SetSize(110, 100):un() --不设置尺寸会有问题
+    WW(scroll):TL(3, -65):BR(0, 75):SetSize(110, 100):un()
 
     scroll.creator = UUI.Left.ScrollHybridCreator
     scroll.updateFunc = UUI.Left.ScrollHybridUpdater
     scroll.getNumFunc = function() return U1GetNumTags() end
 
-    --自定义的滚动按钮
     scroll.noScrollBar = true;
-    scroll.scrollBar.IsVisible = function() return 1 end --骗过 HybridScrollFrameScrollButton_OnClick
+    scroll.scrollBar.IsVisible = function() return 1 end
     scroll.scrollUp = UUI.Left.CreateScrollButton(scroll, 1):BOTTOM(scroll, 'TOP', 0, 1)
     scroll.scrollDown = UUI.Left.CreateScrollButton(scroll, -1):TOP(scroll, 'BOTTOM', 0, -0)
 
     CoreUICreateHybridStep2(scroll, 0, 0, "TOPLEFT", "TOPLEFT", 2)
 
-    --滚动边缘的阴影
     WW:Frame(nil, scroll):ALL()
     :Texture(nil, "OVERLAY", UUI.Tex'UI2-shade-dark-deeper'):SetTexRotate(180):TL(0,1):BR(scroll, "TR", 0, -4):up()
     :Texture(nil, "OVERLAY", UUI.Tex'UI2-shade-dark-deeper'):BL(0,-2):TR(scroll, "BR", 0, 8):up()
@@ -533,7 +498,7 @@ function UUI.Left.CreateScrollButton(scroll, direction)
     btn:GetDisabledTexture():SetDesaturated(1)
     btn:GetDisabledTexture():SetVertexColor(.75, .75, .75);
     btn.direction = direction
-    btn.parent = scroll; --使用 HybridScrollFrameScrollButton_OnClick 必须 parent是scroll, 而且是MouseDown
+    btn.parent = scroll;
     btn:RegisterForClicks("LeftButtonUp", "LeftButtonDown");
     btn:SetScript('OnClick', HybridScrollFrameScrollButton_OnClick)
 
@@ -563,7 +528,6 @@ end
 function UUI.Left.ScrollHybridUpdater(self, button, index)
     local name, num, caption, special = U1GetTagInfo(index);
     button:SetText(caption)
-    --button:SetNormalFontObject(special and U1ButtonNormalFontSpecial or U1ButtonNormalFontNormal);
     button.tag = name;
 
     if (button.tag == U1GetSelectedTag()) then
@@ -575,7 +539,6 @@ function UUI.Left.ScrollHybridUpdater(self, button, index)
     end
 end
 
----实现拖动按钮滚动左侧标签的效果
 function UUI.Left.ScrollOnUpdateDrag(self)
     local y = select(2, GetCursorPosition());
     self.scrollBar:SetValue(self.scrollBar:GetValue() + y - self.dragging);
@@ -602,14 +565,9 @@ function UUI.Left.ButtonOnClick(self)
     U1SelectTag(self.tag);
 end
 
---[[------------------------------------------------------------
-顶部操作按钮
----------------------------------------------------------------]]
 function UUI.Top.Create(main)
-    --左上角LOGO及文字
-    main:CreateTexture():Key("logo"):SetTexture(UUI.Tex"UI2-logo"):TL(-50, 75):Size(128):un()  --左上角LOGO位置及大小
-    -- main:CreateTexture():Key("logo"):SetTexture(UUI.Tex"aitocar"):TL(-265, -70):Size(256):un()  --主窗口，雪白的黑牛鸿蒙智行推荐展示栏
-    main:Frame("Frame"):Key("logofc"):TL(-54-18, 88+15):Size(170):SetAlpha(0.5):CreateTexture():ALL():Key("logof"):SetTexture("Interface\\UnitPowerBarAlt\\Atramedes_Circular_Flash"):SetBlendMode("ADD"):SetAlpha(0):up():un()--左上角光晕位置及大小，鼠标移到LOGO上才闪烁
+    main:CreateTexture():Key("logo"):SetTexture(UUI.Tex"UI2-logo"):TL(-50, 75):Size(128):un()
+    main:Frame("Frame"):Key("logofc"):TL(-54-18, 88+15):Size(170):SetAlpha(0.5):CreateTexture():ALL():Key("logof"):SetTexture("Interface\\UnitPowerBarAlt\\Atramedes_Circular_Flash"):SetBlendMode("ADD"):SetAlpha(0):up():un()
     main:Button():TL(-50, 75):Size(128)
     :RegisterForDrag("LeftButton")
     :SetScript("OnDragStart", UUI.MainStartMoving)
@@ -619,21 +577,17 @@ function UUI.Top.Create(main)
     :SetScript("OnEnter", function(self) UICoreFrameFlash(self:GetParent().logofc.logof, 1, .8, -1, nil, 0, 0) end)
     :SetScript("OnLeave", function(self) UICoreFrameFlashStop(self:GetParent().logofc.logof); self:GetParent().logofc.logof:SetAlpha(0) end)
     :un() --LNui，粉丝榜按钮（覆盖整个LOGO，点击打开粉丝榜，鼠标悬停LOGO时光晕闪烁）
-    -- 原：UICoreFrameFlash(main.logofc.logof, 1 , .8, -1, nil, 0, 0) --一直闪烁，已改为鼠标悬停时闪烁
 
     main:Texture(nil, nil, UUI.Tex'UI2-text', 0,1,0,0.5):TL(74, -7):Size(256,32):un()
-    local url = main:Button():Size(1, 1):TL(180, -11):Texture(nil, nil, UUI.Tex'UI2-text', 0,180/256,0.5,1):ALL():ToTexture("Normal"):up():un() --LN
+    local url = main:Button():Size(1, 1):TL(180, -11):Texture(nil, nil, UUI.Tex'UI2-text', 0,180/256,0.5,1):ALL():ToTexture("Normal"):up():un()
     url:SetScript("OnClick", function() CoreUIChatEdit_Insert(UUI.URL, true) end)
     UUI.MakeMove(url)
 
-    --右上角关闭按钮
     main.btnClose = main:Button(nil, "UIPanelCloseButton"):Size(30):TR(5, 5)
     :SetScript("OnClick", function(self) self:GetParent():Hide() end)
     :un()
-    --关闭按钮的边框
     main:Texture(nil, nil, "Interface\\Buttons\\UI-CheckBox-Up"):TL(main.btnClose,1,0):BR(main.btnClose,-1,-1):un()
 
-    --主界面的按钮
     main.setting = TplPanelButton(main,nil, UUI.PANEL_BUTTON_HEIGHT):Set3Fonts(UUI.FONT_PANEL_BUTTON)
     :SetScript("OnClick", function()
         LibDD:CloseDropDownMenus(1);
@@ -655,7 +609,6 @@ function UUI.Top.Create(main)
     UUI.AddChangeWithColsButton(main.setting, L["爱不易设置"], L["设置"])
 
     do
-        --音量调整按钮
         main.setting.soundPanel = WW:Frame(nil, UIParent, "BackdropTemplate"):Size(60,175):TL(DropDownList1, "TR", -3, 0):SetFrameStrata("FULLSCREEN_DIALOG"):Hide()
         :Backdrop("Interface\\Tooltips\\UI-Tooltip-Background", "Interface\\Tooltips\\UI-Tooltip-Border", 16, {5,5,5,4}, 16)
         :SetBackdropBorderColor(TOOLTIP_DEFAULT_COLOR.r, TOOLTIP_DEFAULT_COLOR.g, TOOLTIP_DEFAULT_COLOR.b)
@@ -670,7 +623,7 @@ function UUI.Top.Create(main)
         :SetScript("OnShow", function(self) self:SetValue(100-GetCVar("Sound_MasterVolume")*100) end)
         :un()
         soundSlider.func = function(self, v) SetCVar("Sound_MasterVolume",v/100) PlaySound(SOUNDKIT.IG_MAINMENU_OPEN, "MASTER", true) end
-        soundSlider.parent = DropDownList1; --StopCounting
+        soundSlider.parent = DropDownList1;
         DropDownList1:HookScript("OnHide", function() main.setting.soundPanel:Hide() end)
         soundSlider.HandlesGlobalMouseEvent = function(self, button, event)
             return self:IsShown() and (self:IsMouseOver() or self:GetParent():IsMouseOver())
@@ -695,11 +648,6 @@ function UUI.Top.Create(main)
     local hint = TplGlowHint(main.reload, "$parentReloadHint", 240):Key("hint"):BOTTOM("$parent", "TOP", 0, 20):Hide():un()
     hint.text:SetText(L["请双击按钮（防止误操作）"]);
 
-    --main.collect = TplPanelButton(main,nil, UUI.PANEL_BUTTON_HEIGHT):Set3Fonts(UUI.FONT_PANEL_BUTTON)
-    --:SetText(L["回收内存"])
-    --:SetScript("OnClick", function(self) collectgarbage(); UpdateAddOnMemoryUsage(); U1SortAddons() end)
-    --:un()
-    --CoreUIEnableTooltip(main.collect, L["释放内存"], L["强制回收空闲的内存, 除了确定插件内存的稳定值外, 并没有太大用处."])
 
     main.collect = TplPanelButton(main,nil, UUI.PANEL_BUTTON_HEIGHT):Set3Fonts(UUI.FONT_PANEL_BUTTON)
     :SetScript("OnClick", function(self) U1SelectAddon("163UI_MoreOptions") UUI.Right.TabChange(1) end)
@@ -718,7 +666,7 @@ function UUI.Top.Create(main)
     CoreUIEnableTooltip(main.profile, L["方案管理"], L["将已启用的插件列表等保存为方案，例如任务模式、副本模式等，亦可以在多个角色之间共用。"])
     UUI.AddChangeWithColsButton(main.profile, L["方案管理"], L["方案"])
 
-    main.changelog = TplPanelButton(main,nil, UUI.PANEL_BUTTON_HEIGHT):Set3Fonts(UUI.FONT_PANEL_BUTTON) --更新说明功能功能
+    main.changelog = TplPanelButton(main,nil, UUI.PANEL_BUTTON_HEIGHT):Set3Fonts(UUI.FONT_PANEL_BUTTON)
     :SetScript("OnMouseUp", function(self)
         if U1ChangeLogFrame then
             CoreUIShowOrHide(U1ChangeLogFrame, not U1ChangeLogFrame:IsVisible())
@@ -728,14 +676,14 @@ function UUI.Top.Create(main)
     CoreUIEnableTooltip(main.changelog, L["更新记录"], L["点击查看老农整合包更新内容。"])
     UUI.AddChangeWithColsButton(main.changelog, L["更新记录"], L["更新"])
 
-    local lnuiReleaseLinkDialog = "163UIUI_Release_Link_Dialog" --可以随便定义，发布地址功能
+    local lnuiReleaseLinkDialog = "163UIUI_Release_Link_Dialog"
     StaticPopupDialogs[lnuiReleaseLinkDialog] = {
-        text = "|cffff0000老农|r|cff00ccff整合包|r-发布地址\n按 |cff00ff00Ctrl+C|r 复制", --可以随便定义
+        text = "|cffff0000老农|r|cff00ccff整合包|r-发布地址\n按 |cff00ff00Ctrl+C|r 复制",
         button1 = DONE,
         hasEditBox = 1,
         OnShow = function(self)
             local editBox = self:GetEditBox()
-            editBox:SetText("https://nga.178.com/read.php?tid=3632086") --可以随便定义
+            editBox:SetText("https://nga.178.com/read.php?tid=3632086")
             editBox:HighlightText()
             editBox:SetScript("OnKeyDown", function(_, key)
             if key == "C" and IsControlKeyDown() then
@@ -763,36 +711,7 @@ function UUI.Top.Create(main)
 
     -- local lnuiReleaseLinkDialog = "163UIUI_Release_Link_zhinan" --可以随便定义，发布地址功能
     -- StaticPopupDialogs[lnuiReleaseLinkDialog] = {
-        -- text = "|cff19CCF9插件指南视频由  抖音主播：鲨鱼辣椒（魔兽世界） 倾情制作|r（按 |cff00ff00Ctrl+C|r 复制链接）", --可以随便定义
-        -- button1 = DONE,
-        -- hasEditBox = 1,
-        -- OnShow = function(self)
-            -- local editBox = self:GetEditBox()
-            -- editBox:SetText("https://space.bilibili.com/559926/") --可以随便定义
-            -- editBox:HighlightText()
-            -- editBox:SetScript("OnKeyDown", function(_, key)
-            -- if key == "C" and IsControlKeyDown() then
-                -- C_Timer.After(.1, function()
-                    -- editBox:GetParent():Hide()
-                    -- UIErrorsFrame:AddMessage("|cff00ff00已复制，请在浏览器里打开|r")
-                -- end)
-            -- end
-        -- end)
-    -- end,
-        -- EditBoxOnEnterPressed = function(self)
-            -- self:GetParent():Hide()
-        -- end,
-        -- EditBoxOnEscapePressed = StaticPopup_StandardEditBoxOnEscapePressed,
-        -- editBoxWidth = 230,
-        -- timeout = 0,
-        -- hideOnEscape = 1,
-    -- }
-    -- main.zhinan = TplPanelButton(main,nil, UUI.PANEL_BUTTON_HEIGHT):Set3Fonts(UUI.FONT_PANEL_BUTTON)
-    -- :SetScript("OnMouseUp", function(self)
         -- StaticPopup_Show(lnuiReleaseLinkDialog)
-    -- end)
-    -- CoreUIEnableTooltip(main.zhinan, "插件指南", "点击查看老农整合包插件指南视频。")
-    -- UUI.AddChangeWithColsButton(main.zhinan, "插件指南", "指南")
 
     CoreUIAnchor(main,"TOPRIGHT","TOPRIGHT",-28-20,-12,"RIGHT", "LEFT",-8,0, main.setting, main.collect, main.profile, main.reload, main.changelog, main.lnui);--lnui，, 指南参数main.zhinan
 end
@@ -801,7 +720,7 @@ function UUI.Top.ToggleQuickSettingDropDown(self)
     GameTooltip:Hide()
     if not self._inited then
         self._inited = true
-        LibDD:UIDropDownMenu_Initialize(UUI().setting.drop, UUI.Top.QuickSettingDropDownMenuInitialize, "MENU"); -- taint here
+        LibDD:UIDropDownMenu_Initialize(UUI().setting.drop, UUI.Top.QuickSettingDropDownMenuInitialize, "MENU");
         self.HandlesGlobalMouseEvent = function(_, buttonID, event) return event == "GLOBAL_MOUSE_DOWN" and buttonID == "LeftButton" end
     end
     LibDD:ToggleDropDownMenu(1, nil, UUI().setting.drop, self, 0, 0)
@@ -809,7 +728,6 @@ function UUI.Top.ToggleQuickSettingDropDown(self)
 end
 
 function UUI.Top.QuickSettingDropDownMenuInitialize(frame, level, menuList)
-    --UIDropDownMenu_SetAnchor(main.setting.drop, 0, 0, "TOPRIGHT", main.setting.dropbutton, "BOTTOMRIGHT")
     frame.point = "TOPRIGHT"; frame.relativePoint = "BOTTOMRIGHT";
     local info = LibDD:UIDropDownMenu_CreateInfo();
     info.isNotRadio = 1; info.notCheckable = 1; info.isTitle = 1; info.justifyH = "CENTER"; info.text = L["爱不易快捷设置"];
@@ -832,7 +750,6 @@ function UUI.Top.ReloadOnEnter(self)
         local i=0
         table.wipe(tmp)
 
-        -- remember disabled addons, Disable is prior
         for k,v in pairs(reloadList) do
             local name, type = strsplit("/", k)
             tmp[name] = type
@@ -842,7 +759,7 @@ function UUI.Top.ReloadOnEnter(self)
             local info = U1GetAddonInfo(name);
             while info.parent do
                 info = U1GetAddonInfo(info.parent)
-                type = "config" --disabling sub shows 'Config - <parent>'
+                type = "config"
             end
             name = info.name:lower()
             if tmp[name] ~= 1 then
@@ -858,13 +775,9 @@ function UUI.Top.ReloadOnEnter(self)
             end
         end
         GameTooltip:Show();
-        --GameTooltip:AddLine("|cFFFFFF00双击|r按钮重载界面"); --不要了
     end
 end
 
---[[------------------------------------------------------------
-中央区域
----------------------------------------------------------------]]
 function UUI.Center.Create(main)
     local center = main:Frame(nil,"BackdropTemplate","center"):TL(UUI.LEFT_WIDTH+11, -(UUI.TOP_HEIGHT+10+24+10)):BR(-UUI.RIGHT_WIDTH-9, 12):Backdrop("Interface\\GLUES\\COMMON\\Glue-Tooltip-Background")
     local tl = CoreUIDrawBorder(center, 1, "U1T_InnerBorder", 16, UUI.Tex'UI2-border-inner-corner', 16, true)
@@ -873,7 +786,7 @@ function UUI.Center.Create(main)
     UUI.MakeMove(scroll);
     center.scroll = scroll;
     WW(scroll):TL(UUI.BUTTON_P+2,-UUI.BUTTON_P-2):BR(-23, 41):un();
-    scroll:SetSize(409,325) --不设置大小无法显示scrollChild，无法创建多行按钮
+    scroll:SetSize(409,325)
     scroll.scrollBar.doNotHide = 1
 
     center:Texture(nil, "BORDER", UUI.Tex'UI2-scroll-end'):Size(32):TR():up()
@@ -882,12 +795,11 @@ function UUI.Center.Create(main)
 
     WW(scroll.scrollBar):TL(scroll, "TR", 1, -9):BL(scroll, "BR", 1, -21)
     :AddFrameLevel(1)
-    :un() --否则无法滚动
+    :un()
 
     WW(scroll.scrollUp):TOP(0,17):Size(18,17):un();
     WW(scroll.scrollDown):BOTTOM(0,-17):Size(18,17):un();
 
-    --WW(scroll):CreateTexture():SetTexture(1,1,1):ALL()
     scroll.creator = UUI.Center.ScrollHybridCreator;
     scroll.updateFunc = UUI.Center.ScrollHybridUpdater;
     function scroll:getNumFunc()
@@ -896,14 +808,13 @@ function UUI.Center.Create(main)
     center.cols = UUI.CENTER_COLS
     CoreUICreateHybridStep2(scroll, 0, 0, "TOPLEFT", "TOPLEFT", UUI.BUTTON_OFFSET)
 
-    --底部背景
     local l = center:Texture(nil, "BORDER", UUI.Tex'UI2-bg-bottom-end'):BL(2,-24):SetSize(16, 64)
     local r = center:Texture(nil, "BORDER", UUI.Tex'UI2-bg-bottom-end'):BR(-21,-24):SetSize(16, 64):SetTexRotate("H")
     center:CreateTexture(nil, "BORDER", 'U1T_BottomMid'):Size(16,64):TL(l, "TR"):BR(r, "BL"):up()
     center:Frame():CreateTexture(nil, "OVERLAY"):SetTexture(UUI.Tex'UI2-shade-dark-deeper'):ALL():up():SetHeight(32):BL(l,"TL"):BR(r,"TR"):AddFrameLevel(2, center)
 
     StaticPopupDialogs["163UIUI_LOAD_ALL_CONFIRM"] = {preferredIndex = 3,
-        text = LOCALE_zhCN and "您确认吗？不建议您加载全部插件\n\n老农整合了非常多的优秀插件，但玩家一般用不到全部功能。建议您在默认方案的基础上选择几个自己需要的，不然会显得有点杂乱。" or "您確認嗎？不建議您加載全部插件\n\n老農整合了非常多的優秀插件，但玩家一般用不到全部功能。建議您在默認方案的基礎上選擇幾個自己需要的，不然會顯得有點雜亂。", --LN
+        text = LOCALE_zhCN and "您确认吗？不建议您加载全部插件\n\n老农整合了非常多的优秀插件，但玩家一般用不到全部功能。建议您在默认方案的基础上选择几个自己需要的，不然会显得有点杂乱。" or "您確認嗎？不建議您加載全部插件\n\n老農整合了非常多的優秀插件，但玩家一般用不到全部功能。建議您在默認方案的基礎上選擇幾個自己需要的，不然會顯得有點雜亂。",
         button1 = YES,
         button2 = CANCEL,
         OnAccept = function(self, data)
@@ -935,11 +846,10 @@ function UUI.Center.Create(main)
         OnCancel = function(self, data)
             data[1]:SetChecked(false)
         end,
-        --OnHide = ConfirmOnCancel, --OnCancel完了会执行OnHide
         hideOnEscape = 1, timeout = 0, exclusive = 1, whileDead = 1,
     }
     StaticPopupDialogs["163UIUI_WEAK_CONFLICT_CONFIRM"] = {preferredIndex = 3,
-        text = LOCALE_zhCN and "此插件与以下在功能上有重迭：\n\n%1$s\n\n同时开启它们可能导致问题，建议只开一个。你确定要同时加载本插件吗？" or "此插件與以下在功能上有重疊：\n\n%1$s\n\n同時開啟它們可能導致問題，建議只開一個。你確定要同時加載本插件嗎？",
+        text = LOCALE_zhCN and "此插件与以下在功能上有重叠：\n\n%1$s\n\n同时开启它们可能导致问题，建议只开一个。你确定要同时加载本插件吗？" or "此插件與以下在功能上有重疊：\n\n%1$s\n\n同時開啟它們可能導致問題，建議只開一個。你確定要同時加載本插件嗎？",
         button1 = YES,
         button2 = CANCEL,
         OnAccept = function(self, data)
@@ -1028,7 +938,6 @@ end
 function UUI.Center.Resize(self)
     CoreUICreateHybridButtonsOnSizeChanged(self);
     UUI.SizeFitCols();
-    --CoreScheduleBucket("Timer_UUI.Center.ScrollToAddon", 0.2, UUI.Center.ScrollToAddon)
 end
 
 function UUI.Center.Refresh()
@@ -1039,8 +948,7 @@ function UUI.Center.ButtonOnClick(self)
     local f = UUI()
     if(self.addonName == U1GetSelectedAddon() and (f.right:IsVisible() and f.right.addonName==self.addonName))then
         U1SelectAddon(nil, true);
-        UUI.Center.Refresh();  --为了显示selected边框
-        --f.right:Hide(); --TODO:
+        UUI.Center.Refresh();
     else
         U1SelectAddon(self.addonName);
     end
@@ -1082,18 +990,17 @@ function UUI.Center.CheckOnLeave(self)
     WW(btn):On("Leave"):UnlockHighlight():un()
 end
 
---创建一行之中的其中一列的单个按钮
+UUI.CENTER_BTN_TEX_RIGHT = 182 / 256
+
 function UUI.Center.ScrollCreateOnButton(lineButton)
     local b = lineButton:Button():Size(UUI.BUTTON_W, UUI.BUTTON_H);
     b:SetMotionScriptsWhileDisabled(true);
-    --b.tooltipAnchorPoint = "ANCHOR_TOPLEFT"; --改为直接显示在右侧
     CoreUIEnableTooltip(b);
     b:SetScript("OnEnter", UUI.Center.ButtonOnEnter);
     b:SetScript("OnClick", UUI.Center.ButtonOnClick);
     b:SetScript("OnLeave", UUI.Center.ButtonOnLeave);
-    b.UpdateTooltip = UUI.Center.ButtonUpdateTooltip; --无法换行了
+    b.UpdateTooltip = UUI.Center.ButtonUpdateTooltip;
 
-    --如果直接贴texture则高光效果不同
     local icon = b:Frame():Key("icon"):Size(UUI.ICON_W):TL(4, -6)--lnui，图标位置
     :Texture():Key("tex"):ALL():SetTexture("Interface\\Buttons\\Button-Backpack-Up"):up()
     :un();
@@ -1109,9 +1016,8 @@ function UUI.Center.ScrollCreateOnButton(lineButton)
 
     b:CreateFontString():Key("text2"):LEFT(UUI.CENTER_TEXT_LEFT, -9):RIGHT(check, "LEFT", 2, 0):SetJustifyH("LEFT"):SetFontObject(U1FCenterTextTiny):SetMaxLines(1):un()
 
-    b:Texture(nil, "BACKGROUND", UUI.Tex"UI2-center-btn", 0,.75,0,.1875):ToTexture("Normal"):ALL():un() --0,192/256,0/256,48/256
-    --b:Texture(nil, "BACKGROUND", UUI.Tex"UI2-center-btn", 0,.75,.375,.5625):ToTexture("Pushed"):ALL():un() --0,192/256,96/256,144/256
-    b:Texture(nil, "HIGHLIGHT", UUI.Tex"UI2-center-btn", 0,.75,.2175,.275):ToTexture("Highlight", "ADD"):ALL():SetAlpha(.4):un() --0,192/256,48/256,96/256
+    b:Texture(nil, "BACKGROUND", UUI.Tex"UI2-center-btn", 0,UUI.CENTER_BTN_TEX_RIGHT,0,.1875):ToTexture("Normal"):ALL():un()
+    b:Texture(nil, "HIGHLIGHT", UUI.Tex"UI2-center-btn", 0,UUI.CENTER_BTN_TEX_RIGHT,.2175,.275):ToTexture("Highlight", "ADD"):ALL():SetAlpha(.4):un()
 
     return b:un();
 end
@@ -1155,8 +1061,6 @@ function UUI.Center.ScrollUpdateOneButton(b, idx)
             or DataBroker:GetDataObjectByName('Broker_'..addonName)
             if(dataobj and dataobj.icon) then
                 info.icon = dataobj.icon
-            -- else
-            --     info.icon = false
             end
         end
     end
@@ -1176,11 +1080,9 @@ function UUI.Center.ScrollUpdateOneButton(b, idx)
 
         CoreUIEnableOrDisable(b.check, not info.protected and not U1IsAddonCombatLockdown(addonName));
         b.check:SetChecked(U1IsAddonEnabled(addonName));
-        --b.text1:SetText(U1GetAddonTitle(addonName));
 
         b.text1:SetShadowOffset(2, -2)
 
-        --更好的区分未启用，已加载
         local enabled = U1IsAddonEnabled(addonName)
         local loaded = C_AddOns.IsAddOnLoaded(addonName)
         if loaded or (info.dummy and enabled) or (false and info.lod and enabled) then
@@ -1209,13 +1111,12 @@ function UUI.Center.ScrollUpdateOneButton(b, idx)
             end
         end
 
-        --选中插件
         if(addonName==U1GetSelectedAddon())then
             b.text1:SetTextColor(1, .96, .63)
-            b:GetNormalTexture():SetTexCoord(0,.75,.375,.5625)
+            b:GetNormalTexture():SetTexCoord(0,UUI.CENTER_BTN_TEX_RIGHT,.375,.5625)
             CoreUIUndesaturateTexture(b:GetNormalTexture());
         else
-            b:GetNormalTexture():SetTexCoord(0,.75,0,.185) --.1875少一点防止白边
+            b:GetNormalTexture():SetTexCoord(0,UUI.CENTER_BTN_TEX_RIGHT,0,.185)
         end
     else
         b:Disable();
@@ -1223,15 +1124,13 @@ function UUI.Center.ScrollUpdateOneButton(b, idx)
         b.icon.tex:SetVertexColor(.3,.3,.3)
         b.check:Hide()
 
-        --b.text1:SetText(U1GetAddonTitle(addonName));
         b.text1:SetTextColor(.5, .5, .5, .5);
-        b:GetNormalTexture():SetTexCoord(0,.75,0,.185)
+        b:GetNormalTexture():SetTexCoord(0,UUI.CENTER_BTN_TEX_RIGHT,0,.185)
         b:GetNormalTexture():SetVertexColor(.3,.3,.3)
         CoreUIDesaturateTexture(b:GetNormalTexture())
         CoreUIDesaturateTexture(b.icon.tex);
     end
 
-    --搜索的高亮显示，拼音没办法
     local text = UUI().search:GetSearchText()
     local title = U1GetAddonTitle(addonName)
     local showText2 = false
@@ -1254,7 +1153,7 @@ function UUI.Center.ScrollUpdateOneButton(b, idx)
     b.text1:SetPoint("LEFT", UUI.CENTER_TEXT_LEFT, showText2 and 6 or 1)
 
     local txt = b.text1
-    txt.r, txt.g, txt.b, txt.a = txt:GetTextColor() --处理鼠标悬停文字高亮后的恢复
+    txt.r, txt.g, txt.b, txt.a = txt:GetTextColor()
     if (addonId or info.dummy) and b:IsMouseOver() then b.text1:SetTextColor(1, .96, .63) end
 
     if info.temporarilyForceDisable then
@@ -1301,7 +1200,6 @@ end
 
 UUI.addonToLoad, UUI.loadTimer = {}, nil
 function UUI.LoadAddons(deepToggleChildren)
-    --if InCombatLockdown() then return end
     local used = 0;
     while (used < 0.2) do
         local name = table.remove(UUI.addonToLoad, 1);
@@ -1322,7 +1220,7 @@ end
 
 function UUI.Center.BtnLoadAllOnClick(self)
     if UUI.loadTimer then return end
-    local deepToggleChildren = true --IsControlKeyDown()
+    local deepToggleChildren = true
     table.wipe(UUI.addonToLoad)
     local names = {}
     for i=1, U1GetNumCurrentAddOns() do names[i] = U1GetCurrentAddOnInfo(i) end
@@ -1337,7 +1235,6 @@ function UUI.Center.BtnLoadAllOnClick(self)
                 end
             end
         else
-            --按住Ctrl全部加载的时候，已加载的也处理孩子
             if deepToggleChildren then
                 U1ToggleChildren(name, true, nil, true)
             end
@@ -1355,7 +1252,6 @@ function UUI.Center.BtnDisAllOnClick(self)
         if U1IsAddonEnabled(name) and not info.protected and name~=strlower(U1Name) then
             U1ToggleAddon(name, false, nil, deepToggleChildren)
         else
-            --按住Ctrl全部关闭的时候，已关闭的也处理孩子
             if deepToggleChildren then
                 U1ToggleChildren(name, false, nil, true)
             end
@@ -1366,9 +1262,6 @@ function UUI.Center.BtnDisAllOnClick(self)
     UUI.Right.ADDON_SELECTED();
 end
 
---[[------------------------------------------------------------
-右侧区域
----------------------------------------------------------------]]
 function UUI.Right.Create(main)
     local right = main:Frame(nil,"BackdropTemplate","right"):TL(main,"TR", -UUI.RIGHT_WIDTH, -(UUI.TOP_HEIGHT+10+24+10)):BR(-12, 12):Backdrop("Interface\\GLUES\\COMMON\\Glue-Tooltip-Background")
     local l = right:Texture(nil, "BORDER", UUI.Tex'UI2-chain-end'):Size(16,16):TL(-10,0)
@@ -1384,7 +1277,6 @@ function UUI.Right.Create(main)
         if name then UUI.SetAddonTooltip(name, tip) end
     end, true)
 
-    -- -------------- 右侧分页页签, 创建一个可伸缩边框，去掉上边框 --------------
     local _,_,_,_,_,_,t = CoreUIDrawBorder(right, 1, "U1T_InnerBorder", 16, UUI.Tex'UI2-border-inner-corner', 16, true)  t:Hide()
     local topw = UUI.RIGHT_WIDTH-44
     right.tabBottom = right:Texture(nil, "BORDER", UUI.Tex'UI2-border-right-top'):Size(topw,16):TR(-18,1)
@@ -1409,12 +1301,11 @@ function UUI.Right.Create(main)
     :CreateTexture(nil, "BORDER", 'U1T_ScrollMid'):Size(32):TL("$parent", "TR", -32, -32):BR(0, 32):up()
 
     local scroll = WW:ScrollFrame(tostring(right).."Scroll", right, "MinimalScrollFrameTemplate"):Key("scroll"):Size(UUI.RIGHT_WIDTH-33,100):TL(2,-5):BR(-22,5)
-    :CreateTexture(nil,"BACKGROUND"):Key("wm"):SetTexture(U1.CN and UUI.Tex'UI2-watermark' or nil):SetAlpha(0.125):Size(1, 1):BL(5, 0):up() --LN
+    :CreateTexture(nil,"BACKGROUND"):Key("wm"):SetTexture(U1.CN and UUI.Tex'UI2-watermark' or nil):SetAlpha(0.125):Size(1, 1):BL(5, 0):up()
     :un();
-    --WW(scroll):CreateTexture():SetTexture(1,1,1):ALL()
     scroll.scrollBarHideable = nil
     _G[scroll.ScrollBar:GetName().."Track"]:SetAlpha(0.3)
-    scroll.scrollBar = scroll.ScrollBar --for CoreUIScrollSavePos
+    scroll.scrollBar = scroll.ScrollBar
     WW(scroll.scrollBar):TL(scroll, "TR", 0, -16):BL(scroll, "BR", 0, 15)
 
     local scrollUp = _G[scroll.ScrollBar:GetName().."ScrollUpButton"]
@@ -1434,23 +1325,19 @@ function UUI.Right.CreatePageDesc(right)
     local pageDesc = WW:Frame(nil, scroll):Size(scroll:GetWidth(), 10):un(); right.pageDesc = pageDesc
     local font = (U1.CN and ChatFontNormal or GameFontNormal):GetFont()
     WW:SimpleHTML(nil, right):Key("html"):TL(5, -5):Size(scroll:GetWidth()-10, 10)
-    :SetFont("P" ,font,U1.CN and 13 or 12,""):SetTextColor("P",0.81, 0.65, 0.48):SetSpacing("P",5) --cfa67f
+    :SetFont("P" ,font,U1.CN and 13 or 12,""):SetTextColor("P",0.81, 0.65, 0.48):SetSpacing("P",5)
     :SetFont("H1",font,U1.CN and 14 or 13,""):SetTextColor("H1",.9,.9,.7):SetSpacing("H1",5)
     :SetFont("H2",font,U1.CN and 13 or 12,""):SetTextColor("H2",.9,.9,.7):SetSpacing("H2",4)
     :SetFont("H3",font,U1.CN and 12 or 11,""):SetTextColor("H3",.9,.9,.7):SetSpacing("H3",3):SetIndentedWordWrap("H3",true)
     :un();
 
-    --右侧说明的图片窗
-    local factor = 1 --(scroll:GetWidth()-12)/200
+    local factor = 1
     WW:Frame(nil, pageDesc):Key("pics"):Size(200*factor, 128*factor):TL("$parent", "TL", 8+(scroll:GetWidth()-12-200)/2, -4-6)
     :CreateTexture():Key("tex"):ALL():up()
     :CreateFontString():Key("caption"):SetFontObject(U1FTextTinyOUTLINE):SetTextColor(1,.96,.63,0.5):TL(0,-3):up()
-    --边框
     local border = WW:Frame(nil, pageDesc.pics, "BackdropTemplate"):Key("border"):TL(-2, 2):BR(2,-2):Backdrop(nil,UUI.Tex'TuiBlank',1):SetBackdropBorderColor(.3,.3,.3):un()
-    --外边框
     local outset = -2 WW:Frame(nil, border, "BackdropTemplate"):TL(-3 - outset, 3 + outset):BR(3 + outset, -3 - outset):Backdrop(nil,UUI.Tex'TuiBlank',1):SetBackdropBorderColor(.3,.3,.3,.5):un()
 
-    --图片翻页按钮
     local function pageButtonOnClick(self)
         local pics = self:GetParent();
         local isprev = self== pics.prev
@@ -1463,8 +1350,6 @@ function UUI.Right.CreatePageDesc(right)
     end
     local function pageButtonCreate(btn)
         btn:SetScript("OnClick", pageButtonOnClick)
-        --btn:SetScript("OnEnable", btn.Show) --为了能拖动, 会导致 /dump GetFrameCPUUsage(UUI().right.scroll) 很高
-        --btn:SetScript("OnDisable", btn.Hide)
         UUI.MakeMove(btn)
     end
     WW:Button(nil, pageDesc.pics):Key("prev"):TL():BR(-pageDesc.pics:GetWidth()/2,0):CreateTexture():SetTexture("Interface\\BUTTONS\\UI-SpellbookIcon-PrevPage-Up"):SetTexCoord(0.3,0.65,0.28,0.75):Size(20,20):LEFT(5,0):ToTexture("Highlight"):up():un()
@@ -1472,7 +1357,6 @@ function UUI.Right.CreatePageDesc(right)
     pageButtonCreate(pageDesc.pics.prev)
     pageButtonCreate(pageDesc.pics.next)
 
-    --底部圆点
     local dots = WW:Frame(nil, pageDesc.pics):Key("dots"):TOP(border, "BOTTOM", 0, -3):Size(120, 10):un();
     dots.texs = {}
     function dots:UpdateDots(selected)
@@ -1485,10 +1369,9 @@ function UUI.Right.CreatePageDesc(right)
             end
         end
 
-        --设置图片
         local pics = self:GetParent()
         local picsInfos = pics.picsInfos
-        local showCaption = true --插件集的时候显示子插件名
+        local showCaption = true
         if type(picsInfos)=="string" then
             table.wipe(_temp_table)
             _temp_table[1]=picsInfos
@@ -1499,7 +1382,6 @@ function UUI.Right.CreatePageDesc(right)
             local path, num, width = strsplit(",", pic) num = tonumber(num) width = tonumber(width)
             if selected <= num then
                 pics.tex:SetTexture("Interface\\AddOns\\"..UUI.PICS_ADDON.."\\"..path)
-                -- 单张图片直接显示整图；多张横条图仍按 200 宽逐帧裁切
                 if num and num > 1 then
                     pics.tex:SetTexCoord(200*(selected-1)/width,200*(selected)/width,0,1)
                 else
@@ -1521,7 +1403,6 @@ function UUI.Right.CreatePageDesc(right)
         dots:UpdateDots(1);
     end
 
-    --UUI.Right.SetPics(UUI.Tex'_help', 5, 8129);
 end
 
 function UUI.Right.SetHtmlUpdateLog(tmp, log)
@@ -1537,7 +1418,6 @@ end
 function UUI.Right.SetHTML(right, name)
     if not name and right.tagName==UUI.DEFAULT_TAG then name=U1Name end
 
-    --如果没有name则使用right.tagName显示标签的说明，主要是为了在选择标签时不至于太卡
     if not name then
         local _,num,caption,order,desc = U1GetTagInfoByName(right.tagName)
         if right.tagName=="CLASS" then caption = L["TAG_CLASS"] end
@@ -1602,7 +1482,6 @@ function UUI.Right.SetHTML(right, name)
                 for i=1, MAX_CHANGES_ALL do
                     local change = U1_CHANGES[i]
                     if not change then break end
-                    --if #tmp > 0 then table.insert(tmp, "<H3><BR/></H3>") end
                     table.insert(tmp, format(L["<H2 align='center'>|cff7f7fff◆ %s ◆|r</H2>"], change.time))
                     for k, v in pairs(change) do
                         if k~="time" then
@@ -1618,10 +1497,10 @@ function UUI.Right.SetHTML(right, name)
                     for k, v in pairs(change) do
                         if k~="time" then
                             v.parent = v.parent or strlower((U1GetAddonInfo(k) or _empty_table).parent or "_NIL")
-                            local justthis = strlower(k)==strlower(name) --是当期插件还是子插件
+                            local justthis = strlower(k)==strlower(name)
                             if justthis or v.parent==strlower(name) then
                                 v.title = U1GetAddonInfo(k) and U1GetAddonInfo(k).title or k
-                                table.insert(tmp, format(L["<H2>|cff7f7fff◇ %s%s ◇|r</H2>"], change.time:gsub(L[".*年(.*) %d+:%d+"], "%1"), justthis and "" or " - "..v.title)) --◇
+                                table.insert(tmp, format(L["<H2>|cff7f7fff◇ %s%s ◇|r</H2>"], change.time:gsub(L[".*年(.*) %d+:%d+"], "%1"), justthis and "" or " - "..v.title))
                                 UUI.Right.SetHtmlUpdateLog(tmp, v)
                                 i=i+1; if i> MAX_CHANGES_SINGLE then break end
                             end
@@ -1637,17 +1516,12 @@ function UUI.Right.SetHTML(right, name)
 
         end
 
-        --right.html:SetHeight(1)
-        --print(format(text, author, modifier, desc, changes:gsub("<H3>%- </H3>","")))
         right.html:SetText(format(text, author, modifier, tags, desc, changes:gsub("<H3>%- </H3>","")));
     end
 end
 
----插件是否有设置项
 function UUI.Right.IsAddonHasCfg(name, info)
-    --有配置项或之前计算过子插件则返回
     if #info > 0 or info._hasCfg then return true end
-    --检索子插件
     for k, v in U1IterateAllAddons() do
         if(v.parent == name and not v.hide) then
             info._hasCfg = true
@@ -1658,16 +1532,12 @@ function UUI.Right.IsAddonHasCfg(name, info)
     return false
 end
 
---@param name 插件名，如果是nil则自动获取selected
 function UUI.Right.ADDON_SELECTED(name)
     if not UUI():IsVisible() then return end
     local right = UUI().right
     name = name or U1GetSelectedAddon()
 
-    --如果没有选择任何addon， 则显示更新日志
     if(not name)then
-        --TODO: 显示TAB的说明
-        --print(U1GetSelectedTag())
         right.hasCfg = nil;
         right.addonName = nil;
         right.tagName = U1GetSelectedTag();
@@ -1685,14 +1555,14 @@ function UUI.Right.ADDON_SELECTED(name)
             right.check.icon:Hide();
         end
         right.check:SetText(U1GetAddonTitle(name));
-        right.check:EnableOrDisable(info.installed or info.dummy); --包括文字都disable
+        right.check:EnableOrDisable(info.installed or info.dummy);
         if(info.protected or U1IsAddonCombatLockdown(name)) then
-            right.check:Disable(); --只Disable选择框
+            right.check:Disable();
         end
         right.check:SetChecked(U1IsAddonEnabled(name));
 
         right.hasCfg = UUI.Right.IsAddonHasCfg(name, info)
-        right.check.text:SetWidth(UUI.RIGHT_WIDTH - (right.hasCfg and 163 or 113)); --有Cfg的少个标签所以-163
+        right.check.text:SetWidth(UUI.RIGHT_WIDTH - (right.hasCfg and 163 or 113));
 
         UUI.Right.TabChange(right.selectedTab or 1)
     end
@@ -1709,13 +1579,11 @@ end
 function UUI.Right.SetPics(numPics, picsInfos)
     local pics = UUI().right.pageDesc.pics;
     pics.picsInfos = picsInfos
-    --图片的设置在UpdateDots中，CreateDots之后会调用
     pics.dots:CreateDots(numPics);
     pics.prev:Hide()
     CoreUIShowOrHide(pics.next, numPics>1);
 end
 
----如果选中标签，则name是nil，靠right.tagName来区分
 function UUI.Right.TabChange(state, name, saveLast)
     local right = UUI().right
     name = name or right.addonName
@@ -1731,7 +1599,7 @@ function UUI.Right.TabChange(state, name, saveLast)
     right.tabBottom:SetTexCoord(texL,texL+(UUI.RIGHT_WIDTH-44)/512,0,1)
     if saveLast then right.selectedTab = state end
 
-    for _, v in ipairs(right.tabs) do CoreUIEnableOrDisable(v, v:GetID()~=state) end --放在后面是为了state = 2时
+    for _, v in ipairs(right.tabs) do CoreUIEnableOrDisable(v, v:GetID()~=state) end
 
     right.html:SetParent(right.pageDesc)
     right.html:ClearAllPoints()
@@ -1739,13 +1607,12 @@ function UUI.Right.TabChange(state, name, saveLast)
 
     if(state==1) then
         right.pageDesc:Hide();
-        right.pageCfg:Hide() --先隐藏，防止闪动
+        right.pageCfg:Hide()
         CoreScheduleBucket("ShowPage", 0.1, UUI.Right.ShowPageBucket, name)
     else
         right.pageCfg:Hide();
         right.pageDesc:Show();
         UUI.Right.SetHTML(right, name)
-        --RunOnNextFrame(function() right.pageDesc.html:SetHeight(select(4, right.pageDesc.html:GetBoundsRect()) + 10) end)
         right.scroll:SetScrollChild(right.pageDesc);
         right.scroll.scrollBar:SetValue(0);
 
@@ -1790,9 +1657,6 @@ function UUI.Right.TabChange(state, name, saveLast)
     end
 end
 
---[[------------------------------------------------------------
-更新面板
----------------------------------------------------------------]]
 function UUI.CreateChangeLog()
     local U1ChangeLogFrame = U1ChangeLogFrame;
     if U1ChangeLogFrame == nil then
@@ -1802,7 +1666,7 @@ function UUI.CreateChangeLog()
         :un();
         scroll.scrollBarHideable = nil
         _G[scroll.ScrollBar:GetName().."Track"]:SetAlpha(0.3)
-        scroll.scrollBar = scroll.ScrollBar --for CoreUIScrollSavePos
+        scroll.scrollBar = scroll.ScrollBar
         WW(scroll.scrollBar):TL(scroll, "TR", 0, -16):BL(scroll, "BR", 0, 15)
         local scrollUp = _G[scroll.ScrollBar:GetName().."ScrollUpButton"]
         local scrollDown = _G[scroll.ScrollBar:GetName().."ScrollDownButton"]
@@ -1824,10 +1688,6 @@ function UUI.CreateChangeLog()
     end
 end
 
---[[------------------------------------------------------------
-脚本
----------------------------------------------------------------]]
----更新内存使用信息，处理缩放拖拽
 function UUI.OnUpdate(self, elapsed)
     if(self.sizing) then
         local delta = GetCursorPosition()-self.initx
@@ -1851,16 +1711,6 @@ function UUI.OnUpdate(self, elapsed)
         end
     end
 
-    --[[ --only update when change option or show
-    self.timer = self.timer + elapsed;
-    if(self.timer > 3) then
-        self.timer = 0;
-        if not U1DB.sortByName then
-            UpdateAddOnMemoryUsage()
-            UUI.Center.Refresh();
-        end
-    end
-    ]]
 end
 
 function UUI.OnSizeChanged(self)
@@ -1868,13 +1718,11 @@ function UUI.OnSizeChanged(self)
 end
 
 function UUI.OnShow(self)
-    --self:SetSize(840, 465)
-    --打开就更新内存情况太卡，但是不更新又无法显示占用内存，所以等一秒
     if not U1DB.sortByName then UpdateAddOnMemoryUsage(); end
     CoreScheduleTimer(false, 1, UpdateAddOnMemoryUsage);
-    self.left:SetWidth(UUI.LEFT_WIDTH); --没有这句就会出问题！
+    self.left:SetWidth(UUI.LEFT_WIDTH);
 
-    U1UpdateTags(); --为什么要在这里UpdateTags? 因为除此之外只有一个事件在Update了
+    U1UpdateTags();
     UUI.Center.Resize(self.center);
     UUI.ChangeWithCols();
     self:SetFrameStrata("MEDIUM");
@@ -1882,7 +1730,7 @@ function UUI.OnShow(self)
     self.search.onTextChanged(self.search)
     CoreUIShowOrHide(self.search.hint, U1DBG and U1DBG.hintSearch == nil)
 
-    if self.mmbct then self.mmbct:Show(); end --CoreCall("U1_MMBOnFrameShow"); --在Container的OnShow中调用，这里只需要强制显示一下
+    if self.mmbct then self.mmbct:Show(); end
     
     if self:GetLeft() > GetScreenWidth() - UUI.BORDER_WIDTH
             or self:GetBottom() > GetScreenHeight() - UUI.BORDER_WIDTH
@@ -1908,12 +1756,10 @@ end
 
 function UUI:ADDON_SELECTED(name)
     local main = UUI();
-    --右侧的操作在右侧事件
     UUI.Center.Refresh();
     if(name) then
         UUI.Center.ScrollToAddon(name);
     else
-        --换了tag滚动到最上, 如果是点自己关闭了选择, 通过noevent不触发这里
         main.center.scroll.scrollBar:SetValue(0);
     end
     UUI.Right.ADDON_SELECTED(name);
@@ -1926,7 +1772,6 @@ function UUI:DB_LOADED()
     end
     main.center.cols = U1DB.cols or UUI.CENTER_COLS;
     UUI.Center.Resize(main.center)
-    --UIDropDownMenu_Initialize(UUI().setting.drop, UUI.Top.QuickSettingDropDownMenuInitialize, "MENU"); --taint here
     main.setting.drop:Hide()
     UUI.DB_LOADED = nil
 end
@@ -1938,7 +1783,7 @@ function UUI.CreateUI()
     CoreUIMakeMovable(main)
     CoreHookScript(main, "OnMouseDown", UUI.Raise)
 
-    CoreCall("U1MMB_CreateContainer") --必须尽早提前调用
+    CoreCall("U1MMB_CreateContainer")
 
     local tl = CoreUIDrawBorder(main, UUI.BORDER_WIDTH, "U1T_OuterBorder", 32, UUI.Tex'UI2-border-outter-corner', 32, nil)
     tl:SetAlpha(0)
@@ -1947,27 +1792,23 @@ function UUI.CreateUI()
 
     local left = UUI.Left.Create(main)
 
-    main:Texture(nil, "BORDER", UUI.Tex'UI2-corner'):SetTexRotate(90):TR(11,11):Size(64):SetVertexColor(.4,.4,.4)--:SetAlpha(0.4)
-    main:Texture(nil, "BORDER", UUI.Tex'UI2-corner'):SetTexRotate(180):BR(11,-11):Size(64):SetVertexColor(.4,.4,.4)--:SetAlpha(0.4)
-    main:Texture(nil, "BORDER", UUI.Tex'UI2-corner'):SetTexRotate(-90):BL(-11,-11):Size(64):SetVertexColor(.4,.4,.4)--:SetAlpha(0.4)
+    main:Texture(nil, "BORDER", UUI.Tex'UI2-corner'):SetTexRotate(90):TR(11,11):Size(64):SetVertexColor(.4,.4,.4)
+    main:Texture(nil, "BORDER", UUI.Tex'UI2-corner'):SetTexRotate(180):BR(11,-11):Size(64):SetVertexColor(.4,.4,.4)
+    main:Texture(nil, "BORDER", UUI.Tex'UI2-corner'):SetTexRotate(-90):BL(-11,-11):Size(64):SetVertexColor(.4,.4,.4)
     main:Texture(nil, "BACKGROUND", UUI.Tex'UI2-curve'):SetTexRotate(0):TL(-3,9):Size(256,64):SetAlpha(1):SetVertexColor(.7,.7,.7)
     main:Texture(nil, "BORDER", UUI.Tex'UI2-curve'):SetTexRotate("H"):TR(0,-8):Size(256,64):SetAlpha(1):SetVertexColor(.7,.7,.7)
-    --左面板和中面板中间的高光
     left:CreateTexture(nil, "BACKGROUND"):SetTexture(UUI.Tex'UI2-shade-dark-deep'):SetWidth(32):SetTexRotate(90):TR(0,0):BR()
     left:CreateTexture(nil, "BACKGROUND"):SetTexture(UUI.Tex'UI2-shade-light'):SetWidth(32):SetTexRotate(-90):TL("$parent","TR",1,0):BR(32,0)
     left:CreateTexture(nil, "BACKGROUND"):SetTexture(UUI.Tex'UI2-line-carve'):SetWidth(8):SetTexRotate(-90):TL("$parent","TR",0,0):BR(8,0)
 
-    --底边阴影
     main:CreateTexture(nil, "BORDER"):SetTexture(UUI.Tex'UI2-shade-dark'):SetHeight(32):SetTexRotate(180):BL():BR()
 
-    --做面板和上面板之间的高光
     main:CreateTexture(nil, "BORDER"):SetTexture(UUI.Tex'UI2-shade-dark'):SetHeight(32):SetTexRotate(180):BL("$parent","TL",0,-UUI.TOP_HEIGHT):BR("$parent","TR",0,-UUI.TOP_HEIGHT)
     main:CreateTexture(nil, "BORDER"):SetTexture(UUI.Tex'UI2-shade-light'):SetHeight(32):TL(0, -UUI.TOP_HEIGHT-1):TR(0, -UUI.TOP_HEIGHT)
     main:CreateTexture(nil, "BORDER"):SetTexture(UUI.Tex'UI2-line-carve'):SetHeight(8):TL(0, -UUI.TOP_HEIGHT):TR(0, -UUI.TOP_HEIGHT)
 
     main:SetResizable(true);
 
-    --缩放按钮
     main:Texture(nil, nil, "Interface\\BUTTONS\\UI-AutoCastableOverlay", 0.619, 0.760, 0.612, 0.762):Size(14):BR(UUI.BORDER_WIDTH-2, -UUI.BORDER_WIDTH+2)
     local resizeButton = CoreUICreateResizeButton(main(),"BOTTOMRIGHT","BOTTOM", UUI.BORDER_WIDTH-1, -UUI.BORDER_WIDTH+1, 14)
     resizeButton:GetNormalTexture():SetAlpha(0)
@@ -1984,10 +1825,8 @@ function UUI.CreateUI()
         UUI.Center.ScrollToAddon();
     end)
 
-    --背景不随UI缩放
     main.BG = CoreUIDrawBG(main, "U1T_OuterBG", 0, true)
 
-    ---- 搜索框
     local search = CoreUICreateSearchBox(U1_FRAME_NAME.."AddonSearchBox", main, 300, 24)
     :Key("search"):TL(UUI.LEFT_WIDTH+15, -(UUI.TOP_HEIGHT+10)):TR(-UUI.RIGHT_WIDTH-10,10):SetAlpha(1):un()
     search.tooltipAnchorPoint = "ANCHOR_TOP"
@@ -2007,7 +1846,6 @@ function UUI.CreateUI()
         if(U1GetSelectedAddon()) then
             CoreCall("CtlSearchPage", self:GetParent().right.scroll:GetScrollChild(), self:GetSearchText())
             if self:GetParent().right.pageDesc:IsVisible() then
-                -- update addon desc highlight
                 UUI.Right.SetHTML(self:GetParent().right, U1GetSelectedAddon())
             end
         end
@@ -2019,22 +1857,14 @@ function UUI.CreateUI()
         end
     end
 
-    --搜索提示
-    -- local f = TplGlowHint(search, "$parentHint", 320):Key("hint"):BOTTOM("$parent", "TOP", -30, 12)
-    -- f.text:SetText(L["这里可以输入汉字或者拼音，例如'|cffffd200对比|r'或者'|cffffd200Grid|r'。不但能查询插件名称，还能查询插件的选项呢！试试输入'|cffffd200对比|r'，然后选|cffffd200\"鼠标提示\"|r插件，选项里就会显示：\n|cffffd200\"是否自动|r|cff00d200对比|r|cffffd200装备\"|r。\n\n让一切功能手到擒来，现在就试试吧！"]);
-    -- f.close:HookScript("OnClick", function() if U1DBG then U1DBG.hintSearch = 1 end end)
 
-    --右侧面板
     UUI.Right.Create(main)
 
-    --中央面板
     UUI.Center.Create(main)
 
     UUI.Top.Create(main)
 
-    --scripts
     main:SetClampedToScreen(false)
-    --main:SetClampRectInsets(-UUI.BORDER_WIDTH, UUI.BORDER_WIDTH, UUI.BORDER_WIDTH, -UUI.BORDER_WIDTH);
 
     main.animCheck = main:CheckButton(nil, "UICheckButtonTemplate"):SetFrameStrata("TOOLTIP"):Size(24):BR():Hide():EnableMouse(false):un()
     main.animCheck.anim = WW(main.animCheck):CreateAnimationGroup()
@@ -2068,15 +1898,11 @@ function UUI.CreateUI()
             UUI.Center.Refresh()
             UUI.Right.ADDON_SELECTED()
         end
-        --CoreUIEnableOrDisable(self.btnLoadAll, not InCombatLockdown())
-        --CoreUIEnableOrDisable(self.btnDisAll, not InCombatLockdown())
     end
     function main:PLAYER_REGEN_DISABLED(event)
-        --事件触发时仍然是安全的，所以延迟0.1秒
         CoreScheduleTimer(false, 0.1, self.PLAYER_REGEN_ENABLED, self)
     end
 
-    --游戏菜单图标
     WW:Button(nil, GameMenuFrame):Key("btn163"):TL("$parent", "TR", -35, 45):Size(90, 90)  --lnui，，logo位置和光圈大小
     :AddFrameLevel(2, GameMenuFrame)
     :SetScript("OnClick", UUI.ToggleUI)
@@ -2090,12 +1916,11 @@ function UUI.CreateUI()
     :un()
     CoreUIEnableTooltip(GameMenuFrame.btn163, L["爱不易"], L["点击爱不易标志开启插件控制中心\n \nCtrl点击小地图图标可以收集/还原"])
 
-    CoreUIEnableTooltip(AddonListDisableAllButton, LOCALE_zhCN and "提示" or "提示", LOCALE_zhCN and "点全部禁用插件后，重新加载UI可彻底禁用所有插件，可用于确认是插件问题还是暴雪界面问题。\n\n然后|cffff0000只|r选中'!!!控制台和基本库'|cffff0000这一个|r插件(一般排第一个)，再重新加载UI，可恢复全部禁用之前的状态。" or "點全部禁用插件後，重新加載UI可徹底禁用所有插件，可用於確認是插件問題還是暴雪界面問題。\n\n然後|cffff0000只|r選中'!!!控製臺和基本庫'|cffff0000這一個|r插件(一般排第一個)，再重新加載UI，可恢復全部禁用之前的狀態。") --LN
+    CoreUIEnableTooltip(AddonListDisableAllButton, LOCALE_zhCN and "提示" or "提示", LOCALE_zhCN and "点全部禁用插件后，重新加载UI可彻底禁用所有插件，可用于确认是插件问题还是暴雪界面问题。\n\n然后|cffff0000只|r选中'!!!控制台和基本库'|cffff0000这一个|r插件(一般排第一个)，再重新加载UI，可恢复全部禁用之前的状态。" or "點全部禁用插件後，重新加載UI可徹底禁用所有插件，可用於確認是插件問題還是暴雪界面問題。\n\n然後|cffff0000只|r選中'!!!控製臺和基本庫'|cffff0000這一個|r插件(一般排第一個)，再重新加載UI，可恢復全部禁用之前的狀態。")
 
     UUI.CreateChangeLog();
 end
 
----必须在DB创建之后调用
 function U1_CreateMinimapButton()
 
     local ldb = LibStub("LibDataBroker-1.1"):NewDataObject(U1Name, {
@@ -2187,8 +2012,6 @@ if DEBUG_MODE then
         WW:Run(function(name)
             U1_FRAME_NAME = name;
             UUI.CreateUI()
-        --if U1DB then U1DB.lastSearch = nil end
-        --U1SelectTag(UUI.DEFAULT_TAG)
         end)
     end
     if IsLoggedIn() then get():Show() else CoreOnEvent("PLAYER_ENTERING_WORLD", function() get():Show() return 1 end) end

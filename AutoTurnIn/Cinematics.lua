@@ -1,3 +1,6 @@
+local _, ptable = ...
+local L = ptable.L
+
 function AutoTurnIn:CinematickHooks()
     self:RegisterEvent("CINEMATIC_START")
     self:RegisterEvent("PLAY_MOVIE")
@@ -14,7 +17,7 @@ function AutoTurnIn:CINEMATIC_START()
             return
         end
         CinematicFrame_CancelCinematic()
-        self:Print("cinematic skipped")
+        self:Print(L["cinematic skipped"])
     end
 end
 
@@ -27,13 +30,14 @@ function AutoTurnIn:PLAY_MOVIE(...)
         end
         AutoTurnIn.db.skippedMovieId = movieId
         GameMovieFinished()
-        self:Print("movie skipped. Replay avaialbe with /au replay")
+        self:Print(L["movie skipped. Replay avaialbe with /au replay"])
     end
 end
 
-function AutoTurnIn:DEPRECATED_CinematickHooks()
-    self:Print("CinematickHooks HOOKED")
 
+function AutoTurnIn:DEPRECATED_CinematickHooks()
+    self:Print(L["CinematickHooks HOOKED"])
+   
     CinematicFrame:HookScript("OnShow", function()
         if ((AutoTurnIn.db.profile.skip_cinematics == 2 and IsInInstance()) or AutoTurnIn.db.profile.skip_cinematics == 3)
         	and CinematicFrame:IsShown()

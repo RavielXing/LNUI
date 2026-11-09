@@ -4,11 +4,11 @@ local C = rematch.constants
 local settings = rematch.settings
 rematch.winrecord = {}
 
-local playerForfeit -- true when the player forfeits a match
+local playerForfeit 
 
 rematch.events:Register(rematch.winrecord,"PLAYER_LOGIN",function(self)
-    self:Update() -- register/unregister based on settings
-    hooksecurefunc(C_PetBattles,"ForfeitGame",function() playerForfeit=true end) -- watch for player forfeiting match
+    self:Update() 
+    hooksecurefunc(C_PetBattles,"ForfeitGame",function() playerForfeit=true end) 
 end)
 
 function rematch.winrecord:Update()
@@ -43,22 +43,20 @@ function rematch.winrecord:PET_BATTLE_FINAL_ROUND(winner)
         if not team.winrecord then
             team.winrecord = {}
         end
-        -- when the player doesn't win (and even if opponent forfeits) winner appears to be 2.
-        -- if player didn't win, see why they didn't win (could be a draw, could be one side forfeit)
         if winner~=Enum.BattlePetOwner.Ally then
             local allyAlive = teamAlive(Enum.BattlePetOwner.Ally)
             local enemyAlive = teamAlive(Enum.BattlePetOwner.Enemy)
 
-            if allyAlive and enemyAlive then -- if both teams alive, someone forfeit tsk tsk
+            if allyAlive and enemyAlive then 
                 if playerForfeit then
-                    winner = Enum.BattlePetOwner.Enemy -- player forfeit match in progress, mark as loss
+                    winner = Enum.BattlePetOwner.Enemy 
                 else
-                    winner = Enum.BattlePetOwner.Ally -- opponent likely forfeit match in progress, mark as win
+                    winner = Enum.BattlePetOwner.Ally 
                 end
             elseif not allyAlive and not enemyAlive then
-                winner = nil -- both teams dead, it was a draw
+                winner = nil 
             else
-                winner = Enum.BattlePetOwner.Enemy -- any other reason mark as a loss
+                winner = Enum.BattlePetOwner.Enemy 
             end
         end
 

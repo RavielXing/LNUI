@@ -1,6 +1,4 @@
----@class Data
 local Data = select(2, ...)
----@class BattleGroundEnemies
 local BattleGroundEnemies = BattleGroundEnemies
 local L = Data.L
 local GetArenaOpponentIndex = BattleGroundEnemies.GetArenaOpponentIndex
@@ -11,21 +9,13 @@ local CreateFrame = CreateFrame
 local BackdropTemplateMixin = BackdropTemplateMixin
 local GetTime = GetTime
 
--- DR-specific debug prints (always on for now)
--- local function DRPrint(...)
---   print("|cff00ccff[BGE-DR]|r", ...)
--- end
 
--- C_SpellDiminish availability (added in Midnight)
 local hasSpellDiminishAPI = C_SpellDiminish and C_SpellDiminish.GetSpellDiminishCategoryInfo
 local hasSpellDiminishEnums = Enum and Enum.SpellDiminishCategory
 
--- Map Enum.SpellDiminishCategory values to stable string keys for saved variables / filtering
 local categoryEnumToKey = {}
--- local categoryKeyToEnum = {}
-local categoryKeyToInfo = {} -- populated at load time
+local categoryKeyToInfo = {} 
 
--- Hardcoded fallback data in case API calls fail at load time
 local fallbackCategoryData = {
   { key = "root", name = "Root", enum = 0 },
   { key = "taunt", name = "Taunt", enum = 1 },
@@ -50,8 +40,6 @@ if hasSpellDiminishEnums then
   }
   for _, entry in ipairs(enumTable) do
     categoryEnumToKey[entry.enum] = entry.key
-    -- categoryKeyToEnum[entry.key] = entry.enum
-    -- Get localized name and icon from Blizzard API
     local info = hasSpellDiminishAPI and C_SpellDiminish.GetSpellDiminishCategoryInfo(entry.enum)
     if info then
       categoryKeyToInfo[entry.key] = {
@@ -63,49 +51,35 @@ if hasSpellDiminishEnums then
   end
 end
 
--- Fill in any missing categories with fallback data
 for _, fb in ipairs(fallbackCategoryData) do
   if not categoryKeyToInfo[fb.key] then
     categoryEnumToKey[fb.enum] = fb.key
-    -- categoryKeyToEnum[fb.key] = fb.enum
     categoryKeyToInfo[fb.key] = {
       name = fb.name,
-      icon = nil, -- no icon available without API
+      icon = nil, 
       category = fb.enum,
     }
   end
 end
 
--- LoC API fallback: map locType strings to our DR category keys
--- Note: locType is the CC mechanic type, NOT the DR category — these are separate systems.
--- STUN locType = "breaks on damage" (Sap, Gouge) = Incap DR (not Stun DR)
--- STUN_MECHANIC locType = hard stun (Kidney Shot, etc.) = Stun DR
--- FEAR locType = horror (Mortal Coil) = Incap DR (not Disorient DR)
--- FEAR_MECHANIC locType = actual fear = Disorient DR
--- PACIFYSILENCE locType = Cyclone (cannot attack or cast) = Disorient DR
--- CYCLONE is NOT a valid locType — Cyclone returns PACIFYSILENCE
 local locTypeToDRCategory = {
-  STUN = "incap", -- breaks on damage (Sap, Gouge)
-  STUN_MECHANIC = "stun", -- hard stun (Kidney Shot, Cheap Shot)
-  FEAR = "incap", -- horror (Mortal Coil)
-  FEAR_MECHANIC = "disorient", -- actual fear (Warlock Fear, Psychic Scream)
+  STUN = "incap", 
+  STUN_MECHANIC = "stun", 
+  FEAR = "incap", 
+  FEAR_MECHANIC = "disorient", 
   CHARM = "disorient",
-  PACIFYSILENCE = "disorient", -- Cyclone, Hex
-  CONFUSE = "incap", -- best-guess: Polymorph=incap, Blind=disorient (ambiguous)
+  PACIFYSILENCE = "disorient", 
+  CONFUSE = "incap", 
   ROOT = "root",
   SILENCE = "silence",
   DISARM = "disarm",
 }
 
--- Filter list values for the settings multiselect: key = category key string, value = localized name
 local filterListValues = {}
 for key, info in pairs(categoryKeyToInfo) do
   filterListValues[key] = info.name
 end
 
----------------------------------------------------------------------------
--- Settings
----------------------------------------------------------------------------
 
 local generalDefaults = {
   Filtering_Enabled = false,
@@ -210,7 +184,6 @@ local options = function(location)
       order = 5,
       args = (function()
         local args = Data.AddCooldownSettings(location.Cooldown)
-        -- Spacer before DR Count toggle
         args.ShowDRCountSpacer = {
           type = "description",
           name = " ",
@@ -230,13 +203,10 @@ local options = function(location)
   }
 end
 
----------------------------------------------------------------------------
--- DR state colors (2-state: Midnight rules — 2 applications then immune)
----------------------------------------------------------------------------
 
 local dRstates = {
-  [1] = { 0, 1, 0, 1 }, -- green  (1st CC ended — next will be half duration)
-  [2] = { 1, 0, 0, 1 }, -- red    (immune)
+  [1] = { 0, 1, 0, 1 }, 
+  [2] = { 1, 0, 0, 1 }, 
 }
 
 local function updateStatusCounter(drFrame, status)
@@ -276,9 +246,6 @@ local function drFrameUpdateStatusText(drFrame)
   updateStatusCounter(drFrame, status)
 end
 
----------------------------------------------------------------------------
--- Module registration
----------------------------------------------------------------------------
 
 local flags = {
   HasDynamicSize = true,
@@ -304,9 +271,6 @@ local dRTracking = BattleGroundEnemies:NewButtonModule({
   attachSettingsToButton = false,
 })
 
----------------------------------------------------------------------------
--- Frame creation & setup (ported from OG DR.lua, adapted for C_SpellDiminish)
----------------------------------------------------------------------------
 
 local function createArenaDrRegions(drFrame)
   drFrame.ArenaCountdown = MyCreateFontString(drFrame)
@@ -393,7 +357,6 @@ local function createNewDrFrame(playerButton, container)
   drFrame.ApplyChildFrameSettings = function(self)
     self.Cooldown:ApplyCooldownSettings(container.config.Cooldown, true, { 0, 0, 0, 0.5 })
     self:SetDisplayType()
-    -- Update status counter visibility based on setting
     if self.input and self.input.arenaSource then
       applyArenaDrFrameSettings(self)
       copyArenaDrDisplay(self, self.input.arenaSource)
@@ -428,7 +391,6 @@ local function createNewDrFrame(playerButton, container)
   drFrame.Icon = drFrame:CreateTexture(nil, "BORDER", nil, -1)
   drFrame.Icon:SetAllPoints()
 
-  -- Status counter text (e.g. "1/2", "2/2") at the top of the icon
   drFrame.StatusBG = CreateFrame("Frame", nil, drFrame, BackdropTemplateMixin and "BackdropTemplate")
   drFrame.StatusBG:SetBackdrop({ bgFile = "Interface/Buttons/WHITE8X8" })
   drFrame.StatusBG:SetBackdropColor(0, 0, 0, 0.8)
@@ -459,7 +421,6 @@ local function setupDrFrame(container, drFrame, drDetails)
   end
   drFrame:SetStatus()
 
-  -- Icon: prefer Blizzard's category icon, fall back to LoC-provided icon
   local icon
   local catInfo = categoryKeyToInfo[drDetails.drCat]
   if catInfo and catInfo.icon then
@@ -469,8 +430,6 @@ local function setupDrFrame(container, drFrame, drDetails)
   end
   drFrame.Icon:SetTexture(icon)
 
-  -- Cooldown: startTime/duration may be secret values from arena opponents.
-  -- SetCooldown accepts secrets via InsecureSecretArguments.
   if drDetails.startTime and drDetails.duration then
     if issecretvalue and (issecretvalue(drDetails.duration) or issecretvalue(drDetails.startTime)) then
       drFrame.Cooldown:SetCooldown(drDetails.startTime, drDetails.duration)
@@ -480,16 +439,12 @@ local function setupDrFrame(container, drFrame, drDetails)
   end
 end
 
----------------------------------------------------------------------------
--- LoC polling fallback (used only if C_SpellDiminish doesn't fire for BG units)
----------------------------------------------------------------------------
 
 local function pollLoCForUnit(container, unitToken)
   if not C_LossOfControl or not C_LossOfControl.GetActiveLossOfControlDataByUnit then
     return
   end
 
-  -- Track which categories are active THIS poll
   container.locActiveCategories = container.locActiveCategories or {}
   local seenThisPoll = {}
   local index = 1
@@ -503,23 +458,17 @@ local function pollLoCForUnit(container, unitToken)
       break
     end
 
-    -- Skip generic entries with no spell info
-    -- 12.0: spellID can be a secret value in PvP — truthiness works, comparison does not
     if data.spellID then
       local catKey = data.locType and not issecretvalue(data.locType) and locTypeToDRCategory[data.locType]
       if catKey and not seenThisPoll[catKey] then
         seenThisPoll[catKey] = true
 
-        -- Check filtering
         local config = container.config
         if config and (not config.Filtering_Enabled or config.Filtering_Filterlist[catKey]) then
           local input = container:FindInputByAttribute("drCat", catKey)
 
           if not container.locActiveCategories[catKey] then
-            -- Category just appeared (was not active last poll)
             if not input then
-              -- First CC in this category
-              -- DRPrint("DR 1/2:", unitToken, catKey, "spellID=" .. data.spellID)
               container:NewInput({
                 drCat = catKey,
                 status = 1,
@@ -529,37 +478,24 @@ local function pollLoCForUnit(container, unitToken)
               })
               container:Display()
             else
-              -- Re-CC: same category, already tracked → increment status
               if input.status < 2 then
                 input.status = input.status + 1
                 input.startTime = GetTime()
                 input.duration = 16
-                -- DRPrint("DR " .. input.status .. "/2:", unitToken, catKey, "spellID=" .. data.spellID)
                 container:Display()
               end
             end
           end
-          -- else: category was already active last poll, CC is still ongoing — do nothing
         end
       end
     end
     index = index + 1
   end
 
-  -- Mark categories that ended (were active last poll, not seen this poll)
-  -- for catKey, _ in pairs(container.locActiveCategories) do
-  --   if not seenThisPoll[catKey] then
-  --     -- DRPrint("CC ENDED:", unitToken, catKey)
-  --   end
-  -- end
 
-  -- Update active categories for next poll
   container.locActiveCategories = seenThisPoll
 end
 
----------------------------------------------------------------------------
--- AttachToPlayerButton
----------------------------------------------------------------------------
 
 function dRTracking:AttachToPlayerButton(playerButton)
   local container = BattleGroundEnemies:NewContainer(playerButton, createNewDrFrame, setupDrFrame)
@@ -589,7 +525,6 @@ function dRTracking:AttachToPlayerButton(playerButton)
     else
       self:SetAlpha(0)
     end
-    -- Keep the refresh running while the source pool is empty or unavailable.
     self:Show()
   end
 
@@ -625,23 +560,15 @@ function dRTracking:AttachToPlayerButton(playerButton)
     self:UpdateArenaDisplay()
   end
 
-  -- Whether C_SpellDiminish events have ever fired for this button (to decide fallback)
   container.diminishEventReceived = false
   container.locFallbackActive = false
   container.locPollElapsed = 0
 
-  ---------------------------------------------------------------------------
-  -- Primary: C_SpellDiminish event handler
-  -- Dispatched from Main.lua when UNIT_SPELL_DIMINISH_CATEGORY_STATE_UPDATED fires
-  ---------------------------------------------------------------------------
   function container:DiminishStateUpdated(_, stateInfo)
     if not self.config or (IsRetail and GetArenaOpponentIndex(playerButton)) then
       return
     end
 
-    -- 12.0.0: stateInfo fields are secret values for arena opponents (SecretPayloads = true).
-    -- Addon code is tainted, so SecretArguments APIs reject secret values from us.
-    -- Bail out when category is secret — LoC polling fallback handles arena DR instead.
     local category = stateInfo.category
     if issecretvalue and issecretvalue(category) then
       return
@@ -654,15 +581,12 @@ function dRTracking:AttachToPlayerButton(playerButton)
 
     self.diminishEventReceived = true
 
-    -- Category filtering
     if self.config.Filtering_Enabled and not self.config.Filtering_Filterlist[catKey] then
       return
     end
 
     local input, inputIdx = self:FindInputByAttribute("drCat", catKey)
 
-    -- Resolve boolean fields: may be secret for arena opponents.
-    -- When secret, default isImmune=false, showCountdown=true (show the DR timer).
     local isImmune = stateInfo.isImmune
     local showCountdown = stateInfo.showCountdown
     if issecretvalue then
@@ -675,7 +599,6 @@ function dRTracking:AttachToPlayerButton(playerButton)
     end
 
     if isImmune then
-      -- Target is immune
       if not input then
         input = self:NewInput({ drCat = catKey })
       end
@@ -683,7 +606,6 @@ function dRTracking:AttachToPlayerButton(playerButton)
       input.startTime = stateInfo.startTime
       input.duration = stateInfo.duration
     elseif showCountdown then
-      -- DR active but not immune (half duration next)
       if not input then
         input = self:NewInput({ drCat = catKey })
       end
@@ -691,7 +613,6 @@ function dRTracking:AttachToPlayerButton(playerButton)
       input.startTime = stateInfo.startTime
       input.duration = stateInfo.duration
     else
-      -- DR reset / no longer active
       if input and inputIdx then
         self:RemoveFromInput(inputIdx)
         self:Display()
@@ -702,9 +623,6 @@ function dRTracking:AttachToPlayerButton(playerButton)
     self:Display()
   end
 
-  ---------------------------------------------------------------------------
-  -- LoC polling fallback — dispatched from UpdateAll() every 0.1s via PeriodicUpdate event
-  ---------------------------------------------------------------------------
   function container:PeriodicUpdate(unitID)
     if (IsRetail and GetArenaOpponentIndex(playerButton)) then
       return
@@ -712,10 +630,6 @@ function dRTracking:AttachToPlayerButton(playerButton)
     if self.diminishEventReceived then
       return
     end
-    -- BG fallback path produces no usable data (C_LossOfControl returns
-    -- no spellID for enemy units in BGs, same restriction story as
-    -- C_SpellDiminish). Skip the ~300/s poll storm. DR still polls in
-    -- arena / world PvP.
     if BattleGroundEnemies.states.real.isInBattleground then
       return
     end
@@ -723,17 +637,10 @@ function dRTracking:AttachToPlayerButton(playerButton)
     pollLoCForUnit(self, unitID)
   end
 
-  ---------------------------------------------------------------------------
-  -- UnitDied — clear all DR icons
-  ---------------------------------------------------------------------------
   function container:UnitDied()
     self:Reset()
   end
 
-  ---------------------------------------------------------------------------
-  -- Test mode
-  ---------------------------------------------------------------------------
-  -- Only use categories that have icons (PvP-relevant ones)
   local testCategories = {}
   for key, info in pairs(categoryKeyToInfo) do
     if info.icon then
@@ -741,7 +648,7 @@ function dRTracking:AttachToPlayerButton(playerButton)
     end
   end
 
-  local TEST_MAX_ICONS = 3 -- realistic max simultaneous DRs per enemy
+  local TEST_MAX_ICONS = 3 
 
   function container:OnTestmodeEnabled()
     self:Disable()
@@ -768,11 +675,9 @@ function dRTracking:AttachToPlayerButton(playerButton)
       return
     end
 
-    -- Pick a random category, simulate a DR state update
     local catKey = testCategories[math.random(1, #testCategories)]
     local input, inputIdx = self:FindInputByAttribute("drCat", catKey)
     if input then
-      -- Cycle: 1 -> 2, 2 -> remove (expired)
       if input.status >= 2 then
         if inputIdx then
           self:RemoveFromInput(inputIdx)
@@ -783,7 +688,6 @@ function dRTracking:AttachToPlayerButton(playerButton)
         input.duration = 16
       end
     else
-      -- Cap simultaneous icons to keep test mode realistic
       if #self.inputs < TEST_MAX_ICONS then
         self:NewInput({
           drCat = catKey,
@@ -796,9 +700,6 @@ function dRTracking:AttachToPlayerButton(playerButton)
     self:Display()
   end
 
-  ---------------------------------------------------------------------------
-  -- ApplyAllSettings
-  ---------------------------------------------------------------------------
   function container:ApplyAllSettings()
     if not self.config then
       return

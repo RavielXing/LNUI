@@ -1,0 +1,8 @@
+<Bindings>
+    <Binding name="MEETINGSTONE_TOGGLE" category="BINDING_HEADER_MEETINGSTONEFOEHN" header="MEETINGSTONE">
+        local addon = LibStub('AceAddon-3.0'):GetAddon('MeetingStone', true)
+        if addon then
+            addon:Toggle()
+        end
+    </Binding>
+</Bindings>

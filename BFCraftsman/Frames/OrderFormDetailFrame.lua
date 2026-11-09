@@ -1,16 +1,11 @@
----@class BFC
 local BFC = select(2, ...)
 local L = BFC.L
----@type AbstractFramework
 local AF = _G.AbstractFramework
 
 local detailFrame
 local checkTimer
 local FRAME_HEIGHT = 210
 
----------------------------------------------------------------------
--- send chat msg
----------------------------------------------------------------------
 local SendChatMessage = SendChatMessage
 local GetTradeSkillDisplayName = C_TradeSkillUI.GetTradeSkillDisplayName
 local GetRecipeInfo = C_TradeSkillUI.GetRecipeInfo
@@ -46,33 +41,13 @@ local function SendTemplateWhisper()
     SendChatMessage("[" .. L["BFC"] ..  "] " .. msg, "WHISPER", nil, BFC_DB.list[detailFrame.id].name)
 end
 
----------------------------------------------------------------------
--- CHAT_MSG_SYSTEM
----------------------------------------------------------------------
--- local ERR_CHAT_PLAYER_NOT_FOUND_S = ERR_CHAT_PLAYER_NOT_FOUND_S
--- local PLAYER_OFFLINE = PLAYER_OFFLINE
 
--- local function CHAT_MSG_SYSTEM(_, _, msg)
---     if not BFC_DB.list[detailFrame.id] then return end
---     local name = BFC_DB.list[detailFrame.id].name
---     local msg1 = ERR_CHAT_PLAYER_NOT_FOUND_S:format(name)
---     local msg2 = ERR_CHAT_PLAYER_NOT_FOUND_S:format(AF.ToShortName(name))
---     if msg == msg1 or msg == msg2 then
---         if checkTimer then checkTimer:Cancel() end
---         detailFrame.sendWhisperButton:SetText(PLAYER_OFFLINE)
---         detailFrame.sendWhisperButton:SetColor("red")
---     end
--- end
 
----------------------------------------------------------------------
--- crafter list
----------------------------------------------------------------------
 local function GetCraftersOnMyServer(t)
     if not t then return end
     local craftersOnMyServer = {}
     for _, crafter in pairs(t) do
-        if AF.IsConnectedRealm(crafter[1]) then -- and (crafter[3] == AF.player.faction or not crafter[3]) then
-            -- NOTE: same realm, same faction, or no faction (old data)
+        if AF.IsConnectedRealm(crafter[1]) then 
             tinsert(craftersOnMyServer, crafter)
         end
     end
@@ -90,12 +65,6 @@ local crafterPanePool = AF.CreateObjectPool(function()
     b:SetOnClick(function()
         local t = BFC_DB.list[detailFrame.id]
         if t then
-            -- for k, v in ProfessionsCustomerOrdersFrame.Form.OrderRecipientDropdown:GetMenuDescription():EnumerateElementDescriptions() do
-            --     if k == 3 then
-            --         ProfessionsCustomerOrdersFrame.Form.OrderRecipientDropdown:Pick(v, 0)
-            --         break
-            --     end
-            -- end
             ProfessionsCustomerOrdersFrame.Form.OrderRecipientDropdown:Increment()
             ProfessionsCustomerOrdersFrame.Form.OrderRecipientDropdown:Increment()
             ProfessionsCustomerOrdersFrame.Form.OrderRecipientTarget:SetText(f.name)
@@ -157,9 +126,6 @@ local function ShowCrafters(crafters)
     end)
 end
 
----------------------------------------------------------------------
--- create
----------------------------------------------------------------------
 local function CreateDetailFrame()
     detailFrame = AF.CreateHeaderedFrame(BFCOrderFormListFrame, "BFCOrderFormListDetailFrame", L["Details"], 170, FRAME_HEIGHT)
     AF.SetPoint(detailFrame, "TOPLEFT", BFCOrderFormListFrame, "TOPRIGHT", 5, 0)
@@ -169,22 +135,18 @@ local function CreateDetailFrame()
     detailFrame:SetOnHide(function()
         detailFrame:Hide()
         AF.SetHeight(detailFrame, FRAME_HEIGHT)
-        -- detailFrame:UnregisterEvent("CHAT_MSG_SYSTEM")
     end)
 
-    -- name editbox
     local nameEditBox = AF.CreateEditBox(detailFrame, nil, nil, 20)
     AF.SetPoint(nameEditBox, "TOPLEFT", detailFrame, 5, -5)
     AF.SetPoint(nameEditBox, "TOPRIGHT", detailFrame, -5, -5)
     nameEditBox:SetNotUserChangable(true)
 
-    -- tagline
     local taglineEditBox = AF.CreateScrollEditBox(detailFrame, nil, nil, nil, 100)
     AF.SetPoint(taglineEditBox, "TOPLEFT", nameEditBox, "BOTTOMLEFT", 0, -5)
     AF.SetPoint(taglineEditBox, "TOPRIGHT", nameEditBox, "BOTTOMRIGHT", 0, -5)
     taglineEditBox:SetNotUserChangable(true)
 
-    -- send whisper button
     local sendWhisperButton = AF.CreateButton(detailFrame, L["Send Whisper"], {"static", "sheet_cell_highlight"}, nil, 20)
     detailFrame.sendWhisperButton = sendWhisperButton
     AF.SetPoint(sendWhisperButton, "TOPLEFT", taglineEditBox, "BOTTOMLEFT", 0, -5)
@@ -195,7 +157,6 @@ local function CreateDetailFrame()
         end
     end)
 
-    -- template whisper button
     local templateWhisperButton = AF.CreateButton(detailFrame, L["Template Whisper"], {"static", "sheet_cell_highlight"}, nil, 20)
     detailFrame.templateWhisperButton = templateWhisperButton
     AF.SetPoint(templateWhisperButton, "TOPLEFT", sendWhisperButton, "BOTTOMLEFT", 0, -5)
@@ -214,7 +175,6 @@ local function CreateDetailFrame()
             end
         end, 5)
 
-        -- send
         SendTemplateWhisper()
     end)
 
@@ -227,7 +187,6 @@ local function CreateDetailFrame()
         end
     end
 
-    -- check button
     local checkButton = AF.CreateButton(detailFrame, L["Can Craft?"], "yellow", nil, 20)
     detailFrame.checkButton = checkButton
     AF.SetPoint(checkButton, "TOPLEFT", templateWhisperButton, "BOTTOMLEFT", 0, -5)
@@ -250,14 +209,12 @@ local function CreateDetailFrame()
         BFC.CheckCanCraft(detailFrame.id, detailFrame.recipeID)
     end)
 
-    -- separator
     local separator = AF.CreateSeparator(detailFrame, nil, 1)
     detailFrame.separator = separator
     separator:Hide()
     AF.SetPoint(separator, "TOPLEFT", checkButton, "BOTTOMLEFT", 0, -5)
     AF.SetPoint(separator, "TOPRIGHT", checkButton, "BOTTOMRIGHT", 0, -5)
 
-    -- load
     function detailFrame:Load(id)
         if checkTimer then checkTimer:Cancel() end
         detailFrame.isChecking = nil
@@ -294,16 +251,12 @@ local function CreateDetailFrame()
             templateWhisperButton:SetEnabled(false)
         end
 
-        -- detailFrame:RegisterEvent("CHAT_MSG_SYSTEM")
         C_Timer.After(0.25, function()
             ShowCrafters(detailFrame.crafters)
         end)
     end
 end
 
----------------------------------------------------------------------
--- comm
----------------------------------------------------------------------
 function BFC.NotifyCanCraft(id, recipeID, crafters)
     if not (detailFrame and detailFrame.id == id) then return end
     if checkTimer then checkTimer:Cancel() end
@@ -328,9 +281,6 @@ function BFC.NotifyCanCraft(id, recipeID, crafters)
     end
 end
 
----------------------------------------------------------------------
--- show
----------------------------------------------------------------------
 function BFC.ShowOrderFormDetailFrame(id)
     if not detailFrame then
         CreateDetailFrame()

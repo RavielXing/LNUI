@@ -58,7 +58,6 @@ ADDON.Events:RegisterCallback("OnLogin", function()
         ADDON.Events:TriggerEvent("OnMountUp", activeMount, true)
     end
 
-    -- can be triggered by anyone surrounding you for mounting up and down
     ADDON.Events:RegisterFrameEventAndCallback("COMPANION_UPDATE", function(_, type)
         if type == "MOUNT" and activeMount then
             local _,_,_, isActive = C_MountJournal.GetMountInfoByID(activeMount)
@@ -71,7 +70,7 @@ ADDON.Events:RegisterCallback("OnLogin", function()
     end)
 
     ADDON.Events:RegisterFrameEventAndCallback("UNIT_SPELLCAST_START", function(_, unit, _, spellId)
-        if InCombatLockdown() -- no use case for now in combat
+        if InCombatLockdown() 
             or (unit ~= "player" and unit ~= "target")
         then
             return
@@ -122,13 +121,12 @@ ADDON.Events:RegisterCallback("OnLogin", function()
 
     ADDON.Events:RegisterFrameEventAndCallback("NEW_MOUNT_ADDED", function(_, ...)
         local param1, param2, param3 = ...
-        C_Timer.After(1, function() -- mount infos are not properly updated in current frame
+        C_Timer.After(1, function() 
             ADDON:FilterMounts()
             ADDON.Events:TriggerEvent("OnNewMount", param1, param2, param3)
         end)
     end, 'external events')
 
-    -- on unpacking mount
     hooksecurefunc(C_MountJournal, "ClearFanfare", function(mountId)
         ADDON:FilterMounts()
         ADDON.Events:TriggerEvent("OnNewMount", mountId)

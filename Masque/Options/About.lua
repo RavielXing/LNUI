@@ -1,45 +1,20 @@
---[[
-
-	This file is part of 'Masque', an add-on for World of Warcraft. For bug reports,
-	documentation and license information, please visit https://github.com/SFX-WoW/Masque.
-
-	* File...: Options\About.lua
-	* Author.: StormFX
-
-	'About Masque' Group/Panel
-
-]]
 
 local _, Core = ...
 
-----------------------------------------
--- Lua API
----
 
 local table_concat, tostring = table.concat, tostring
 
-----------------------------------------
--- Internal
----
 
--- @ Options\Core
 local Setup = Core.Setup
 
-----------------------------------------
--- Supporters
----
 
---local COLOR_1 = "|cffff8000" -- Legendary
-local COLOR_2 = "|cffa335ee" -- Epic
-local COLOR_3 = "|cff0070dd" -- Rare
+local COLOR_2 = "|cffa335ee" 
+local COLOR_3 = "|cff0070dd" 
 
 local Supporters = {
-	-- [1]
-	-- [2]
 	COLOR_2.."ElectricPulse|r",
 	COLOR_2.."Qissi|r",
 	COLOR_2.."SandTrout|r",
-	-- [3]
 	COLOR_3.."Aevari|r",
 	COLOR_3.."Amenitra|r",
 	COLOR_3.."Mayron|r",
@@ -47,16 +22,10 @@ local Supporters = {
 	COLOR_3.."Stormseer|r",
 }
 
-----------------------------------------
--- Setup
----
 
--- Creates the 'About Masque' options group/panel.
 function Setup.About(self)
-	-- @ Locales\enUS
 	local L = self.Locale
 
-	-- @ Masque
 	local CRLF = Core.CRLF
 
 	local Desc = L["Masque is a skinning engine for button-based add-ons."].." "..
@@ -124,7 +93,6 @@ function Setup.About(self)
 	local Order = 4
 	local Count
 
-	-- Populate the Author fields.
 	Count = #Authors
 	if Count > 0 then
 		for i = 1, Count do
@@ -148,7 +116,6 @@ function Setup.About(self)
 		Order = Order + 1
 	end
 
-	-- Populate the Discord field.
 	args.Discord = {
 		type = "input",
 		name = L["Discord"],
@@ -165,7 +132,6 @@ function Setup.About(self)
 	}
 	Order = Order + 1
 
-	-- Populate the Website fields.
 	Count = #Websites
 	if Count > 0 then
 		for i = 1, Count do
@@ -188,7 +154,6 @@ function Setup.About(self)
 		Order = Order + 1
 	end
 
-	-- Populate the Supporters field.
 	args.Supporters = {
 		type = "input",
 		name = L["Supporters"],
@@ -200,6 +165,5 @@ function Setup.About(self)
 
 	self.Options.args.Core.args.About = Options
 
-	-- GC
 	Setup.About = nil
 end

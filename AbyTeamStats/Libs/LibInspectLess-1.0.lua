@@ -22,7 +22,7 @@ lib.events = lib.events or  LibStub("CallbackHandler-1.0"):New(lib)
 lib.frame = lib.frame or CreateFrame("Frame", MAJOR.."_Frame")
 
 LibInspectLessInterval = 0.5
-LibInspectLessTimeout = 1.0 --观察超时的间隔
+LibInspectLessTimeout = 1.0 
 LibInspectLessDebug = false
 
 SlashCmdList["INSPECTLESS"] = function(msg)
@@ -40,12 +40,12 @@ SLASH_INSPECTLESS1 = "/inspectless";
 SLASH_INSPECTLESS2 = "/lil";
 SLASH_INSPECTLESS3 = "/libinspectless";
 
-local waiting = 0 --两次观察之间间隔
-local timeout = 0 --观察无返回结果
+local waiting = 0 
+local timeout = 0 
 local BlockingAllForNextManual = false
 local ManualCalling = false
 local ShowResumeMessage = false
-local InspectLessLastGUID = nil  --上次的观察人员，如果上次的观察和目前的不一样，间隔到了将自动观察, 如果一样，应该判断是否READY，如果已经READY了，最好再发一次READY消息
+local InspectLessLastGUID = nil  
 local InspectOtherRealmWarned = false
 
 function lib:debug(msg, r, g, b)
@@ -60,7 +60,6 @@ f:SetScript("OnEvent", function(self, event, ...)
 	return lib[event](lib, ...)
 end)
 
---用来触发 InspectLess_Next 的Updater, 用来控制观察间隔
 f:SetScript("OnUpdate", function(self,elapsed)
 	if timeout > 0 then
 		timeout = timeout - elapsed
@@ -68,12 +67,11 @@ f:SetScript("OnUpdate", function(self,elapsed)
 			InspectLessLastGUID = nil
 			lib.unit = nil
 			lib.guid = nil
-			if elapsed < LibInspectLessTimeout then --登录的第一个时间很长
+			if elapsed < LibInspectLessTimeout then 
 				lib:debug("timeout, fire InspectLess_Next");
 				lib.events:Fire("InspectLess_Next", false, true)
 			end
 		end
-		--waiting和timeout都是在真正触发NotifyInspect之后设置的，由于timeout比waiting大，所以timeout的时候waiting肯定是0
 	end
 
 	if waiting > 0 then
@@ -94,15 +92,11 @@ f:SetScript("OnUpdate", function(self,elapsed)
 	end
 end)
 
--- 修复：不再直接hook全局NotifyInspect和ClearInspectPlayer
--- 改为提供SafeNotifyInspect方法供插件调用
--- 这样可以避免污染全局函数，防止taint传播到ActionButton
 
 lib.origins = lib.origins or {}
 lib.origins["NotifyInspect"] = NotifyInspect
 lib.origins["ClearInspectPlayer"] = ClearInspectPlayer
 
--- 安全的观察函数，供插件调用（替代直接调用NotifyInspect）
 function lib:SafeNotifyInspect(unit, isManual)
 	local pass = false
 	isManual = isManual or false
@@ -156,17 +150,14 @@ function lib:SafeNotifyInspect(unit, isManual)
 	return false
 end
 
--- 为了兼容旧代码，仍然提供IsNotBlocking等方法
 function lib:IsNotBlocking()
 	return waiting <=0 and not BlockingAllForNextManual
 end
 
--- 手动设置ManualCalling标志（供兼容使用）
 function lib:SetManualCalling(manual)
 	ManualCalling = manual
 end
 
--- 兼容旧API：直接调用NotifyInspect（不推荐，会绕过频率限制）
 function lib:NotifyInspect(unit)
 	return self:SafeNotifyInspect(unit, false)
 end
@@ -180,7 +171,6 @@ local CoreScheduleBucket = CoreScheduleBucket or function(t,o,a,i)
 	return tt
 end
 
---循环检查玩家的装备是否已经获取到
 function lib.CheckInspectItems(guid)
 	local unit = lib:FindUnit(guid)
 	if unit then
@@ -206,19 +196,17 @@ function lib:INSPECT_READY(guid)
 	self.ready = true
 	self:debug("fired InspectReady "..guid);
 	self.events:Fire("InspectLess_InspectReady", lib:FindUnit(guid), guid, lib.done);
-	if after40300 then lib.CheckInspectItems(guid) end --4.3幻化的问题
+	if after40300 then lib.CheckInspectItems(guid) end 
 end
 
 function lib:ADDON_LOADED(addon)
 	if addon=="Blizzard_InspectUI" then
 		f:UnregisterEvent("ADDON_LOADED");
-		-- 修复：使用hooksecurefunc安全地hook，避免污染
 		if InspectPaperDollFrame_SetLevel then
 			hooksecurefunc("InspectPaperDollFrame_SetLevel", function()
 				if InspectFrame.unit then
 					local _, class = UnitClass(InspectFrame.unit);
 					if class and RAID_CLASS_COLORS[class] then
-						-- 原始函数已经由hooksecurefunc调用，这里不需要额外操作
 					end
 				end
 			end)

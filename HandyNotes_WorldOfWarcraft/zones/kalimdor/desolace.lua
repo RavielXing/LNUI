@@ -1,6 +1,3 @@
--------------------------------------------------------------------------------
----------------------------------- NAMESPACE ----------------------------------
--------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 local L = ns.locale
 
@@ -8,23 +5,17 @@ local Safari = ns.node.Safari
 
 local POI = ns.poi.POI
 
--------------------------------------------------------------------------------
-------------------------------------- MAP -------------------------------------
--------------------------------------------------------------------------------
 
 local map = ns.Map({id = 66, settings = true})
 local wickedgrotto = ns.Map({id = 67, settings = true, secret = true})
 local foulspore = ns.Map({id = 68, settings = true, secret = true})
 
--------------------------------------------------------------------------------
------------------------------------- SAFARI -----------------------------------
--------------------------------------------------------------------------------
 
-map.nodes[29206256] = Safari.AmethystShaleHatchling({note = L['in_cave']}) -- Amethyst Shale Hatchling
+map.nodes[29206256] = Safari.AmethystShaleHatchling({note = L['in_cave']}) 
 
 wickedgrotto.nodes[28302985] = Safari.AmethystShaleHatchling({
     note = L['in_cave']
-}) -- Amethyst Shale Hatchling
+}) 
 
 foulspore.nodes[45264885] = Safari.AmethystShaleHatchling({
     pois = {
@@ -34,7 +25,7 @@ foulspore.nodes[45264885] = Safari.AmethystShaleHatchling({
             46865528, 46867776, 50076170, 53296491, 56506973
         })
     }
-}) -- Amethyst Shale Hatchling
+}) 
 
 map.nodes[64602340] = Safari.DesertSpider({
     pois = {
@@ -58,11 +49,11 @@ map.nodes[64602340] = Safari.DesertSpider({
             78802140, 80201720
         })
     }
-}) -- Desert Spider
+}) 
 
 map.nodes[53004340] = Safari.ElfinRabbit({
     pois = {POI({49005160, 53004340, 54404640, 55005080, 56003780, 57604040})}
-}) -- Elfin Rabbit
+}) 
 
 map.nodes[57004940] = Safari.ForestMoth({
     pois = {
@@ -76,7 +67,7 @@ map.nodes[57004940] = Safari.ForestMoth({
             61204780, 61806020, 62003840, 62405540, 64604160, 65205200, 66005180
         })
     }
-}) -- Forest Moth
+}) 
 
 map.nodes[50806360] = Safari.HornyToad({
     pois = {
@@ -115,7 +106,7 @@ map.nodes[50806360] = Safari.HornyToad({
             78002560, 78802140, 78802160, 80201720
         })
     }
-}) -- Horny Toad
+}) 
 
 map.nodes[52405880] = Safari.Rat({
     pois = {
@@ -124,7 +115,7 @@ map.nodes[52405880] = Safari.Rat({
             73003600, 74202200, 75403520
         })
     }
-}) -- Rat
+}) 
 
 map.nodes[55605280] = Safari.RedTailedChipmunk({
     pois = {
@@ -137,7 +128,7 @@ map.nodes[55605280] = Safari.RedTailedChipmunk({
             62805340, 63205580, 65405400, 65804300
         })
     }
-}) -- Red-Tailed Chipmunk
+}) 
 
 map.nodes[51405780] = Safari.Roach({
     pois = {
@@ -146,7 +137,7 @@ map.nodes[51405780] = Safari.Roach({
             73003600, 74202200, 75403520
         })
     }
-}) -- Roach
+}) 
 
 map.nodes[63809220] = Safari.RockViper({
     pois = {
@@ -188,7 +179,7 @@ map.nodes[63809220] = Safari.RockViper({
             78802120, 80201700
         })
     }
-}) -- Rock Viper
+}) 
 
 map.nodes[64004400] = Safari.SmallFrog({
     pois = {
@@ -199,7 +190,7 @@ map.nodes[64004400] = Safari.SmallFrog({
             64404660, 64804600, 65404100, 65803680, 66003960, 66604080, 66604940
         })
     }
-}) -- Small Frog
+}) 
 
 map.nodes[67807340] = Safari.StoneArmadillo({
     pois = {
@@ -226,9 +217,9 @@ map.nodes[67807340] = Safari.StoneArmadillo({
             72203220, 72204580, 72806140, 73006200, 73404480, 73604480
         })
     }
-}) -- Stone Armadillo
+}) 
 
-map.nodes[28916256] = Safari.TopazShaleHatchling({note = L['in_cave']}) -- Topaz Shale Hatchling
+map.nodes[28916256] = Safari.TopazShaleHatchling({note = L['in_cave']}) 
 wickedgrotto.nodes[28005140] = Safari.TopazShaleHatchling({
     pois = {
         POI({
@@ -241,11 +232,8 @@ wickedgrotto.nodes[28005140] = Safari.TopazShaleHatchling({
             78404600, 79805120
         })
     }
-}) -- Topaz Shale Hatchling
+}) 
 
--------------------------------------------------------------------------------
--------------------------- THE SCAVENGER ACHIEVEMENT --------------------------
--------------------------------------------------------------------------------
 
 map.nodes[21807080] = ns.node.ScavengerPool(3875)
 map.nodes[25007410] = ns.node.ScavengerPool(3875)

@@ -1,7 +1,3 @@
---[[
-Copyright (c) 2009-2016, Hendrik "Nevcairiel" Leppkes < h.leppkes@gmail.com >
-All rights reserved.
-]]
 
 local Mapster = LibStub("AceAddon-3.0"):GetAddon("Mapster")
 local L = LibStub("AceLocale-3.0"):GetLocale("Mapster")
@@ -10,7 +6,6 @@ local MODNAME = "BattleMap"
 local BattleMap = Mapster:NewModule(MODNAME, "AceEvent-3.0")
 local FogClear
 
--- Make sure to get the global before FogClear loads and overwrites it
 local GetNumMapOverlays = GetNumMapOverlays
 
 local db

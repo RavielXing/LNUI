@@ -2,7 +2,7 @@ local _, addon = ...
 local API = addon.API;
 local L = addon.L;
 local CallbackRegistry = addon.CallbackRegistry;
-local LandingPageUtil = addon.LandingPageUtil; ---@class LandingPageUtil
+local LandingPageUtil = addon.LandingPageUtil; 
 
 local ipairs = ipairs;
 local GetCurrencyInfo = C_CurrencyInfo.GetCurrencyInfo;
@@ -19,7 +19,7 @@ local Def = {
 	CanCustomize = addon.IS_RETAIL,
 };
 
-local CurrentExpansionResources = {}; ---@type ResourceListEntry[]
+local CurrentExpansionResources = {}; 
 local MainFrame;
 
 
@@ -34,7 +34,7 @@ local function GetResourcesQuantity(data)
 	return 0
 end
 
-local CurrencyButtonMixin = {}; -- Name, Quantity, Icon
+local CurrencyButtonMixin = {}; 
 do
 	function CurrencyButtonMixin:TrySetName(name)
 		if self.Name then
@@ -62,9 +62,6 @@ do
 		self:SetShownAsMinor(isMinor);
 	end
 
-	---Allow right-click to use an item via SAB
-	---@param usableItemID number?
-	---@param criteriaFunc function?
 	function CurrencyButtonMixin:SetUsableAction(usableItemID, criteriaFunc)
 		self.usableItemID = usableItemID;
 		self.criteriaFunc = criteriaFunc;
@@ -155,14 +152,11 @@ do
 	end
 
 	function CurrencyButtonMixin:SetupActionButton()
-		-- Release the SAB so a previously acquired one doesn't stay usable after criteria are no longer met
 		if not self:HasUsableAction() then
 			self:ReleaseActionButton();
 			return;
 		end
 
-		-- When entering combat, PlayerIsInCombat turns true earlier than InCombatLockdown
-		-- We need this additional check so the tooltip will no longer show <...Use Item> on PLAYER_IN_COMBAT_CHANGED
 		if PlayerIsInCombat() then return; end
 
 		local propagateMouseMotion = true;
@@ -228,8 +222,6 @@ do
 		if self:SetupActionButton() then
 			local shouldRefreshTooltip;
 
-			-- Show item name if the usable item is not the base item.
-			-- Refresh the tooltip if the name is not received.
 			if self.itemID ~= self.usableItemID then
 				local itemName = API.GetColorizedItemName(self.usableItemID);
 				if itemName then
@@ -253,7 +245,6 @@ do
 				self.UpdateTooltip = self.OnEnter;
 			end
 
-			-- We don't show item cooldown or cast bar for now until we need it.
 		end
 
 		self:ShowTooltip();
@@ -336,7 +327,6 @@ local function CreateMiniEntry(parent)
 	f.Icon = f:CreateTexture(nil, "ARTWORK");
 	f.Icon:SetSize(20, 20);
 	f.Icon:SetPoint("LEFT", f, "LEFT", Def.MiniEntrySidePadding, 0);
-	--f.Icon:SetTexCoord(6/64, 58/64, 6/64, 58/64);
 
 	f.breakupLargeNumbers = true;
 	f.Count:SetPoint("RIGHT", f, "RIGHT", -Def.MiniEntrySidePadding, 0);
@@ -364,11 +354,11 @@ end
 
 
 local ListManager = {};
-do	-- ManagerFrame / ManagerEntry
+do	
 	ListManager.ignoredCurrencyDBKey = "LandingPage_Resource_IgnoreCurrency";
 	ListManager.ignoredItemDBKey = "LandingPage_Resource_IgnoreItem";
-	ListManager.customOrderDBKey = "LandingPage_Resource_CustomOrder"; -- Unused
-	ListManager.customEntryDBKey = "LandingPage_Resource_CustomEntry"; -- Unused
+	ListManager.customOrderDBKey = "LandingPage_Resource_CustomOrder"; 
+	ListManager.customEntryDBKey = "LandingPage_Resource_CustomEntry"; 
 
 	local ManagerFrame;
 
@@ -468,7 +458,6 @@ do	-- ManagerFrame / ManagerEntry
 		self:OnStateChanged();
 	end
 
-	---Call this after setting an item/currency or toggling Ignored
 	function ManagerEntryMixin:OnStateChanged()
 		self:UpdateVisual();
 		self:UpdateEyeButton();
@@ -490,11 +479,10 @@ do	-- ManagerFrame / ManagerEntry
 		self.Background:SetTexCoord(l/512, r/512, t/512, b/512);
 	end
 
-	---Shelve the "Delete Entry" idea for now
 	local function DeleteButton_UpdateVisual(self)
-		if self.parentEntryMarkedDeleted then -- Undo
+		if self.parentEntryMarkedDeleted then 
 			self.Icon:SetTexCoord(144/512, 192/512, 64/512, 112/512);
-		else -- X
+		else 
 			self.Icon:SetTexCoord(96/512, 144/512, 64/512, 112/512);
 		end
 
@@ -590,13 +578,11 @@ do	-- ManagerFrame / ManagerEntry
 		f.Background:SetPoint("BOTTOMRIGHT", relativeTo, "BOTTOMRIGHT", -8, 8);
 		f.Background:SetColorTexture(0.067, 0.040, 0.024);
 
-		-- Header
 		local categoryButtonHeight = 36;
 		local categoryButtonOffsetY = 16;
 		local categoryButton = LandingPageUtil.CreateListCategoryButton(f, L["Resources"]);
 		categoryButton:SetPoint("TOP", f, "TOP", 0, -categoryButtonOffsetY);
 
-		-- Footer: Save and Cancel buttons
 		local redButtonOffsetY = 18;
 		local redButtonGap = 8;
 		local redbuttonWidth = 0.5 * (Def.ButtonWidth - redButtonGap);
@@ -654,11 +640,9 @@ do	-- ManagerFrame / ManagerEntry
 
 		ScrollView:AddTemplate("ManagerEntry", EntryButton_Create, EntryButton_OnAcquired, EntryButton_OnRemoved);
 
-		-- Exit if tab changes
 		addon.CallbackRegistry:Register("LandingPage_TabChanged", self.Cancel, self);
 	end
 
-	---Convert a `[id] = ignored` table to a list of ignored IDs.
 	local function SavePendingChanges(savedUnderDBKey, pendingTbl)
 		local idList = addon.GetDBValue(savedUnderDBKey) or {};
 		local ignoredID = {};
@@ -787,7 +771,6 @@ do	-- ManagerFrame / ManagerEntry
 		end
 	end
 
-	---@return boolean ignored `True` if the currency is truly ignored
 	function ListManager:IsCurrencyIgnored(currencyID)
 		if not self.ignoredCurrency then
 			self:LoadIgnoreList();
@@ -795,7 +778,6 @@ do	-- ManagerFrame / ManagerEntry
 		return self.ignoredCurrency[currencyID];
 	end
 
-	---@return boolean ignored `True` if the item is truly ignored
 	function ListManager:IsItemIgnored(itemID)
 		if not self.ignoredItem then
 			self:LoadIgnoreList();
@@ -803,7 +785,6 @@ do	-- ManagerFrame / ManagerEntry
 		return self.ignoredItem[itemID];
 	end
 
-	---@return boolean ignored `True` if the item is ignored either permanently or temporarily (before clicking Save)
 	function ListManager:IsCurrencyFlaggedIgnored(currencyID)
 		if self.pendingIgnoredCurrency[currencyID] ~= nil then
 			return self.pendingIgnoredCurrency[currencyID];
@@ -812,7 +793,6 @@ do	-- ManagerFrame / ManagerEntry
 		end
 	end
 
-	---@return boolean ignored `True` if the item is ignored either permanently or temporarily (before clicking Save)
 	function ListManager:IsItemFlaggedIgnored(itemID)
 		if self.pendingIgnoredItem[itemID] ~= nil then
 			return self.pendingIgnoredItem[itemID];
@@ -846,7 +826,6 @@ do	-- ManagerFrame / ManagerEntry
 		local customOrder = addon.GetDBValue(self.customOrderDBKey);
 
 		if not (customEntry or customOrder) then
-			-- Use the default list if the user changed nothing
 			self.resouceList = CurrentExpansionResources;
 		else
 			local tbl = {};
@@ -888,7 +867,6 @@ do	-- ManagerFrame / ManagerEntry
 				end
 			end
 
-			-- Merge two table into a list
 			for _, entry in pairs(trackedCurrency) do
 				n = n + 1;
 				tbl[n] = entry;
@@ -926,7 +904,6 @@ end
 local CurrencyListMixin = {};
 do
 	function CurrencyListMixin:OnLoad()
-		--Called once when frame is created
 		self:OnSizeChanged();
 	end
 
@@ -1014,7 +991,7 @@ do
 		for _, v in ipairs(ListManager:GetResourceList()) do
 			valid = true;
 			if v.hidden then
-				valid = false;      --for transition between WoW content updates
+				valid = false;      
 			elseif v.shownInDelves then
 				valid = API.IsInDelves();
 			elseif v.conditionFunc then
@@ -1115,7 +1092,6 @@ do
 						};
 
 						if isLeftCol then
-							-- Reset bottom so the button on the right col has the same top.
 							bottom = offsetY;
 						end
 
@@ -1327,7 +1303,6 @@ function LandingPageUtil.CreateResourceList(parent)
 	ScrollView:AddTemplate("HeaderTitle", HeaderTitle_Create);
 
 
-	--Simple Reputation List
 	local function RepBar_Create()
 		local obj = LandingPageUtil.CreateStatusBar(ScrollView);
 		obj:SetPaddingH(8);

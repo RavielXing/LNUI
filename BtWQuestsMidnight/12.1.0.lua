@@ -70,10 +70,10 @@ Database:AddChain(Chain.LegacyOfTheAmani, {
     items = {
         {
             variations = {
-                { -- The Preparations Are Complete
+                { 
                     type = "quest",
                     id = 92897,
-                    restrictions = { -- The Preparations Are Complete
+                    restrictions = { 
                         type = "quest",
                         id = 92897,
                         status = { "active", "completed", },
@@ -89,7 +89,7 @@ Database:AddChain(Chain.LegacyOfTheAmani, {
                 1, 
             },
         },
-        { -- Hagar's Invitation
+        { 
             type = "quest",
             id = 92895,
             x = 0,
@@ -97,7 +97,7 @@ Database:AddChain(Chain.LegacyOfTheAmani, {
                 1, 
             },
         },
-        { -- History Lesson
+        { 
             type = "quest",
             id = 92899,
             x = 0,
@@ -105,7 +105,7 @@ Database:AddChain(Chain.LegacyOfTheAmani, {
                 1, 
             },
         },
-        { -- A Favor for Kinduru
+        { 
             type = "quest",
             id = 92900,
             x = 0,
@@ -113,7 +113,7 @@ Database:AddChain(Chain.LegacyOfTheAmani, {
                 1, 
             },
         },
-        { -- Revisionist History
+        { 
             type = "quest",
             id = 92901,
             x = 0,
@@ -121,7 +121,7 @@ Database:AddChain(Chain.LegacyOfTheAmani, {
                 1, 
             },
         },
-        { -- Return to Zul'Aman
+        { 
             type = "quest",
             id = 92904,
             x = 0,
@@ -129,7 +129,7 @@ Database:AddChain(Chain.LegacyOfTheAmani, {
                 1, 
             },
         },
-        { -- Amani Answers
+        { 
             type = "quest",
             id = 92907,
             x = 0,
@@ -137,7 +137,7 @@ Database:AddChain(Chain.LegacyOfTheAmani, {
                 1, 
             },
         },
-        { -- The Tablets of Numazon
+        { 
             type = "quest",
             id = 92955,
             x = 0,
@@ -145,7 +145,7 @@ Database:AddChain(Chain.LegacyOfTheAmani, {
                 1, 2, 
             },
         },
-        { -- There's the Rub
+        { 
             type = "quest",
             id = 92957,
             x = -1,
@@ -153,14 +153,14 @@ Database:AddChain(Chain.LegacyOfTheAmani, {
                 2, 
             },
         },
-        { -- Brain Drain
+        { 
             type = "quest",
             id = 92958,
             connections = {
                 1, 
             },
         },
-        { -- Mission to Maisara
+        { 
             type = "quest",
             id = 92952,
             x = 0,
@@ -168,7 +168,7 @@ Database:AddChain(Chain.LegacyOfTheAmani, {
                 1, 2, 
             },
         },
-        { -- Memories of Malacrass
+        { 
             type = "quest",
             id = 92953,
             x = -1,
@@ -176,14 +176,14 @@ Database:AddChain(Chain.LegacyOfTheAmani, {
                 2, 
             },
         },
-        { -- Digging Deeper
+        { 
             type = "quest",
             id = 92951,
             connections = {
                 1, 
             },
         },
-        { -- Maisara Caverns: Master of Souls
+        { 
             type = "quest",
             id = 92954,
             x = 0,
@@ -191,7 +191,7 @@ Database:AddChain(Chain.LegacyOfTheAmani, {
                 1, 
             },
         },
-        { -- The Serpent Shrine
+        { 
             type = "quest",
             id = 93010,
             x = 0,
@@ -199,7 +199,7 @@ Database:AddChain(Chain.LegacyOfTheAmani, {
                 1, 
             },
         },
-        { -- Legacy of the Amani
+        { 
             type = "quest",
             id = 93011,
             x = 0,
@@ -207,7 +207,7 @@ Database:AddChain(Chain.LegacyOfTheAmani, {
                 1, 
             },
         },
-        { -- Dead End
+        { 
             type = "quest",
             id = 93012,
             x = 0,
@@ -249,10 +249,10 @@ Database:AddChain(Chain.AnIslandOfFangs, {
     items = {
         {
             variations = {
-                { -- Return to Amani'Zar
+                { 
                     type = "quest",
                     id = 98218,
-                    restrictions = { -- Return to Amani'Zar
+                    restrictions = { 
                         type = "quest",
                         id = 98218,
                         status = { "active", "completed", },
@@ -268,7 +268,7 @@ Database:AddChain(Chain.AnIslandOfFangs, {
                 1, 
             },
         },
-        { -- A Call for Aid
+        { 
             type = "quest",
             id = 92916,
             x = 0,
@@ -276,7 +276,7 @@ Database:AddChain(Chain.AnIslandOfFangs, {
                 1, 2, 
             },
         },
-        { -- Saving Those Bound
+        { 
             type = "quest",
             id = 92917,
             x = -1,
@@ -284,14 +284,14 @@ Database:AddChain(Chain.AnIslandOfFangs, {
                 2, 
             },
         },
-        { -- All Bark, All Bite
+        { 
             type = "quest",
             id = 92919,
             connections = {
                 1, 
             },
         },
-        { -- Severing the Serpent's Head
+        { 
             type = "quest",
             id = 93265,
             x = 0,
@@ -299,7 +299,7 @@ Database:AddChain(Chain.AnIslandOfFangs, {
                 1, 
             },
         },
-        { -- To the Skybridge
+        { 
             type = "quest",
             id = 92921,
             x = 0,
@@ -307,7 +307,7 @@ Database:AddChain(Chain.AnIslandOfFangs, {
                 1, 2, 
             },
         },
-        { -- It Just Had to Be...
+        { 
             type = "quest",
             id = 93263,
             x = -1,
@@ -315,14 +315,14 @@ Database:AddChain(Chain.AnIslandOfFangs, {
                 2, 
             },
         },
-        { -- Drumming Up the Troops
+        { 
             type = "quest",
             id = 93266,
             connections = {
                 1, 
             },
         },
-        { -- Down With the Skies
+        { 
             type = "quest",
             id = 92920,
             x = 0,
@@ -330,7 +330,7 @@ Database:AddChain(Chain.AnIslandOfFangs, {
                 1, 
             },
         },
-        { -- What Lies Beyond the Fog
+        { 
             type = "quest",
             id = 92924,
             x = 0,
@@ -338,7 +338,7 @@ Database:AddChain(Chain.AnIslandOfFangs, {
                 1, 
             },
         },
-        { -- The Children of Ula'tek
+        { 
             type = "quest",
             id = 95804,
             x = 0,
@@ -346,7 +346,7 @@ Database:AddChain(Chain.AnIslandOfFangs, {
                 1, 2, 
             },
         },
-        { -- Situation Normal, All Snaked Up
+        { 
             type = "quest",
             id = 93019,
             x = -1,
@@ -354,14 +354,14 @@ Database:AddChain(Chain.AnIslandOfFangs, {
                 2, 3, 
             },
         },
-        { -- The Serpent's Tail
+        { 
             type = "quest",
             id = 95564,
             connections = {
                 1, 2, 
             },
         },
-        { -- Them That Were Lost
+        { 
             type = "quest",
             id = 93018,
             x = -1,
@@ -369,14 +369,14 @@ Database:AddChain(Chain.AnIslandOfFangs, {
                 2, 
             },
         },
-        { -- Fire, the Only Way to Be Sure
+        { 
             type = "quest",
             id = 93022,
             connections = {
                 1, 
             },
         },
-        { -- Death of Furies
+        { 
             type = "quest",
             id = 93023,
             x = 0,
@@ -384,7 +384,7 @@ Database:AddChain(Chain.AnIslandOfFangs, {
                 1, 
             },
         },
-        { -- Come With Me
+        { 
             type = "quest",
             id = 93024,
             x = 0,
@@ -437,7 +437,7 @@ Database:AddChain(Chain.GhostsOfThePast, {
                 1, 
             },
         },
-        { -- Words to Hear
+        { 
             type = "quest",
             id = 93454,
             x = 0,
@@ -445,7 +445,7 @@ Database:AddChain(Chain.GhostsOfThePast, {
                 1, 
             },
         },
-        { -- The Glint of History
+        { 
             type = "quest",
             id = 92925,
             x = 0,
@@ -453,7 +453,7 @@ Database:AddChain(Chain.GhostsOfThePast, {
                 1, 
             },
         },
-        { -- Echoed Steps
+        { 
             type = "quest",
             id = 92927,
             x = 0,
@@ -461,7 +461,7 @@ Database:AddChain(Chain.GhostsOfThePast, {
                 1, 2, 
             },
         },
-        { -- What Was Buried
+        { 
             type = "quest",
             id = 92928,
             x = -1,
@@ -469,14 +469,14 @@ Database:AddChain(Chain.GhostsOfThePast, {
                 2, 
             },
         },
-        { -- Lurking in the Dark
+        { 
             type = "quest",
             id = 92929,
             connections = {
                 1, 
             },
         },
-        { -- Written by the Victors
+        { 
             type = "quest",
             id = 92930,
             x = 0,
@@ -534,7 +534,7 @@ Database:AddChain(Chain.OriginalSin, {
                 1, 
             },
         },
-        { -- Delay the Venom
+        { 
             type = "quest",
             id = 92931,
             x = 0,
@@ -542,7 +542,7 @@ Database:AddChain(Chain.OriginalSin, {
                 1, 2, 
             },
         },
-        { -- Clear the Swamp
+        { 
             type = "quest",
             id = 92932,
             x = -1,
@@ -550,14 +550,14 @@ Database:AddChain(Chain.OriginalSin, {
                 2, 3, 
             },
         },
-        { -- Haunted Shore
+        { 
             type = "quest",
             id = 92933,
             connections = {
                 1, 2, 
             },
         },
-        { -- Site of Terror
+        { 
             type = "quest",
             id = 92938,
             x = -1,
@@ -565,14 +565,14 @@ Database:AddChain(Chain.OriginalSin, {
                 2, 
             },
         },
-        { -- Broken Spears
+        { 
             type = "quest",
             id = 93063,
             connections = {
                 1, 
             },
         },
-        { -- Awe of She
+        { 
             type = "quest",
             id = 93064,
             x = 0,
@@ -580,7 +580,7 @@ Database:AddChain(Chain.OriginalSin, {
                 1, 2, 
             },
         },
-        { -- Fuel the Calling
+        { 
             type = "quest",
             id = 92934,
             x = -1,
@@ -588,14 +588,14 @@ Database:AddChain(Chain.OriginalSin, {
                 2, 
             },
         },
-        { -- Pushed to the Brink
+        { 
             type = "quest",
             id = 92935,
             connections = {
                 1, 
             },
         },
-        { -- The Summoning of Ula'tek
+        { 
             type = "quest",
             id = 92936,
             x = 0,
@@ -603,7 +603,7 @@ Database:AddChain(Chain.OriginalSin, {
                 1, 
             },
         },
-        { -- Awakened Evil
+        { 
             type = "quest",
             id = 92937,
             x = 0,
@@ -666,7 +666,7 @@ Database:AddChain(Chain.TheBattleForAtalUtek, {
                 1, 
             },
         },
-        { -- The Vaults of Atal'Utek: Altar of Fangs
+        { 
             type = "quest",
             id = 93417,
             x = 0,
@@ -674,7 +674,7 @@ Database:AddChain(Chain.TheBattleForAtalUtek, {
                 1, 
             },
         },
-        { -- Nature of Her Wounds
+        { 
             type = "quest",
             id = 93419,
             x = 0,
@@ -682,7 +682,7 @@ Database:AddChain(Chain.TheBattleForAtalUtek, {
                 1, 
             },
         },
-        { -- The Venomous Abyss
+        { 
             type = "quest",
             id = 93418,
             x = 0,
@@ -690,7 +690,7 @@ Database:AddChain(Chain.TheBattleForAtalUtek, {
                 1, 
             },
         },
-        { -- Lor'themar's Judgement
+        { 
             type = "quest",
             id = 93420,
             x = 0,
@@ -784,7 +784,7 @@ Database:AddChain(Chain.StrangeFriendsInOddPlaces, {
                 1, 
             },
         },
-        { -- Dealing with Pests
+        { 
             type = "quest",
             id = 93387,
             x = 0,
@@ -792,7 +792,7 @@ Database:AddChain(Chain.StrangeFriendsInOddPlaces, {
                 1, 2, 
             },
         },
-        { -- Unusual Alchemy
+        { 
             type = "quest",
             id = 93388,
             x = -1,
@@ -800,14 +800,14 @@ Database:AddChain(Chain.StrangeFriendsInOddPlaces, {
                 2, 
             },
         },
-        { -- Rocksblood
+        { 
             type = "quest",
             id = 93389,
             connections = {
                 1, 
             },
         },
-        { -- Acceptable Apprentice
+        { 
             type = "quest",
             id = 93390,
             x = 0,
@@ -815,7 +815,7 @@ Database:AddChain(Chain.StrangeFriendsInOddPlaces, {
                 1, 
             },
         },
-        { -- Make it Stinky
+        { 
             type = "quest",
             id = 93391,
             x = 0,
@@ -823,7 +823,7 @@ Database:AddChain(Chain.StrangeFriendsInOddPlaces, {
                 1, 
             },
         },
-        { -- Recovering Memories
+        { 
             type = "quest",
             id = 93392,
             x = 0,
@@ -831,7 +831,7 @@ Database:AddChain(Chain.StrangeFriendsInOddPlaces, {
                 1, 
             },
         },
-        { -- A Little Kindness
+        { 
             type = "quest",
             id = 93393,
             x = 0,
@@ -873,7 +873,7 @@ Database:AddChain(Chain.TokkasCrew, {
                 1, 
             },
         },
-        { -- Venom Fishing: Proof is in the Ooze
+        { 
             type = "quest",
             id = 96110,
             x = 0,
@@ -881,7 +881,7 @@ Database:AddChain(Chain.TokkasCrew, {
                 1, 
             },
         },
-        { -- Venom Fishing: My Second-Best
+        { 
             type = "quest",
             id = 98343,
             x = 0,
@@ -891,10 +891,10 @@ Database:AddChain(Chain.TokkasCrew, {
         },
         {
             variations = {
-                { -- A Request from the Captain
+                { 
                     type = "quest",
                     id = 98414,
-                    restrictions = { -- A Request from the Captain
+                    restrictions = { 
                         type = "quest",
                         id = 98414,
                         status = { "active", "completed", },
@@ -910,7 +910,7 @@ Database:AddChain(Chain.TokkasCrew, {
                 1, 
             },
         },
-        { -- Venom Fishing: Shell of Yourself
+        { 
             type = "quest",
             id = 96111,
             x = 0,
@@ -1005,7 +1005,7 @@ Database:AddChain(Chain.BoneDeep, {
                 1, 2, 3, 
             },
         },
-        { -- Bones of My Soul
+        { 
             type = "quest",
             id = 94031,
             x = -2,
@@ -1013,21 +1013,21 @@ Database:AddChain(Chain.BoneDeep, {
                 3, 
             },
         },
-        { -- Meat for the Bones
+        { 
             type = "quest",
             id = 94035,
             connections = {
                 2, 
             },
         },
-        { -- One Final Prisoner
+        { 
             type = "quest",
             id = 94036,
             connections = {
                 1, 
             },
         },
-        { -- Meat and Bone and Soul
+        { 
             type = "quest",
             id = 94040,
             x = 0,
@@ -1064,7 +1064,7 @@ Database:AddChain(Chain.TheHonoredMedjai, {
                 1, 
             },
         },
-        { -- The Med'jai Medallion
+        { 
             type = "quest",
             id = 95521,
             x = 0,
@@ -1072,7 +1072,7 @@ Database:AddChain(Chain.TheHonoredMedjai, {
                 1, 
             },
         },
-        { -- Guardians of Death, Guardians in Stone
+        { 
             type = "quest",
             id = 95522,
             x = 0,
@@ -1080,7 +1080,7 @@ Database:AddChain(Chain.TheHonoredMedjai, {
                 1, 2, 
             },
         },
-        { -- Worthy of the Past
+        { 
             type = "quest",
             id = 95523,
             x = -1,
@@ -1088,14 +1088,14 @@ Database:AddChain(Chain.TheHonoredMedjai, {
                 2, 
             },
         },
-        { -- The Unremembered
+        { 
             type = "quest",
             id = 95524,
             connections = {
                 1, 
             },
         },
-        { -- An Ancient Foe
+        { 
             type = "quest",
             id = 95954,
             x = 0,
@@ -1103,7 +1103,7 @@ Database:AddChain(Chain.TheHonoredMedjai, {
                 1, 
             },
         },
-        { -- A Worthy Vigil
+        { 
             type = "quest",
             id = 95525,
             x = 0,
@@ -1140,7 +1140,7 @@ Database:AddChain(Chain.DontBeAfrayed, {
                 1, 
             },
         },
-        { -- Ghosts of the Ring
+        { 
             type = "quest",
             id = 93841,
             x = 0,
@@ -1148,7 +1148,7 @@ Database:AddChain(Chain.DontBeAfrayed, {
                 1, 2, 
             },
         },
-        { -- Bloom and Fade
+        { 
             type = "quest",
             id = 93842,
             x = -1,
@@ -1156,14 +1156,14 @@ Database:AddChain(Chain.DontBeAfrayed, {
                 2, 
             },
         },
-        { -- Ectoplasmic Extractions
+        { 
             type = "quest",
             id = 93843,
             connections = {
                 1, 
             },
         },
-        { -- Ectoplasmic Emporium
+        { 
             type = "quest",
             id = 93849,
             x = 0,
@@ -1171,7 +1171,7 @@ Database:AddChain(Chain.DontBeAfrayed, {
                 1, 
             },
         },
-        { -- Communing with Ghosts
+        { 
             type = "quest",
             id = 93851,
             x = 0,
@@ -1179,7 +1179,7 @@ Database:AddChain(Chain.DontBeAfrayed, {
                 1, 
             },
         },
-        { -- Untethering the Two
+        { 
             type = "quest",
             id = 93906,
             x = 0,
@@ -1216,7 +1216,7 @@ Database:AddChain(Chain.ABondOfBrothers, {
                 1, 
             },
         },
-        { -- A Bond of Brothers
+        { 
             type = "quest",
             id = 94936,
             x = 0,
@@ -1224,7 +1224,7 @@ Database:AddChain(Chain.ABondOfBrothers, {
                 1, 
             },
         },
-        { -- Too Quiet on the Northern Front
+        { 
             type = "quest",
             id = 94937,
             x = 0,
@@ -1232,7 +1232,7 @@ Database:AddChain(Chain.ABondOfBrothers, {
                 1, 
             },
         },
-        { -- Saving Recruit Jabat
+        { 
             type = "quest",
             id = 94941,
             x = 0,
@@ -1269,7 +1269,7 @@ Database:AddChain(Chain.TheTroublesOfMlurkkrMire, {
                 1, 
             },
         },
-        { -- Trouble in the Swamp
+        { 
             type = "quest",
             id = 93449,
             x = 0,
@@ -1277,7 +1277,7 @@ Database:AddChain(Chain.TheTroublesOfMlurkkrMire, {
                 1, 2, 
             },
         },
-        { -- Slithering in the Mire
+        { 
             type = "quest",
             id = 93199,
             x = -1,
@@ -1285,14 +1285,14 @@ Database:AddChain(Chain.TheTroublesOfMlurkkrMire, {
                 2, 
             },
         },
-        { -- Fried Eggs
+        { 
             type = "quest",
             id = 93229,
             connections = {
                 1, 
             },
         },
-        { -- The Search for Wa'kani
+        { 
             type = "quest",
             id = 93576,
             x = 0,
@@ -1300,7 +1300,7 @@ Database:AddChain(Chain.TheTroublesOfMlurkkrMire, {
                 1, 
             },
         },
-        { -- Ophidia the Broodmother
+        { 
             type = "quest",
             id = 94447,
             x = 0,
@@ -1308,7 +1308,7 @@ Database:AddChain(Chain.TheTroublesOfMlurkkrMire, {
                 1, 2, 3, 
             },
         },
-        { -- Savagery Among the Ruins
+        { 
             type = "quest",
             id = 93233,
             x = -2,
@@ -1316,21 +1316,21 @@ Database:AddChain(Chain.TheTroublesOfMlurkkrMire, {
                 3, 
             },
         },
-        { -- Trinket Trading
+        { 
             type = "quest",
             id = 93339,
             connections = {
                 2, 
             },
         },
-        { -- Scouts in the Swamp
+        { 
             type = "quest",
             id = 93239,
             connections = {
                 1, 
             },
         },
-        { -- The Shadow Shard
+        { 
             type = "quest",
             id = 93340,
             x = 0,
@@ -1367,7 +1367,7 @@ Database:AddChain(Chain.SomethinBadInside, {
                 1, 
             },
         },
-        { -- Somethin's Not Right
+        { 
             type = "quest",
             id = 96089,
             x = 0,
@@ -1375,7 +1375,7 @@ Database:AddChain(Chain.SomethinBadInside, {
                 1, 
             },
         },
-        { -- Venemetic
+        { 
             type = "quest",
             id = 96090,
             x = 0,
@@ -1383,7 +1383,7 @@ Database:AddChain(Chain.SomethinBadInside, {
                 1, 
             },
         },
-        { -- Get the Balance Right
+        { 
             type = "quest",
             id = 96091,
             x = 0,
@@ -1391,7 +1391,7 @@ Database:AddChain(Chain.SomethinBadInside, {
                 1, 
             },
         },
-        { -- That Fool, Ruma
+        { 
             type = "quest",
             id = 96092,
             x = 0,
@@ -1399,7 +1399,7 @@ Database:AddChain(Chain.SomethinBadInside, {
                 1, 
             },
         },
-        { -- It's a Satchel, Not a Bag
+        { 
             type = "quest",
             id = 96093,
             x = 0,
@@ -1407,7 +1407,7 @@ Database:AddChain(Chain.SomethinBadInside, {
                 1, 
             },
         },
-        { -- To the Forum
+        { 
             type = "quest",
             id = 96094,
             x = 0,
@@ -1415,7 +1415,7 @@ Database:AddChain(Chain.SomethinBadInside, {
                 1, 2, 
             },
         },
-        { -- Sampling the Local Wildlife
+        { 
             type = "quest",
             id = 96095,
             x = -1,
@@ -1423,14 +1423,14 @@ Database:AddChain(Chain.SomethinBadInside, {
                 2, 
             },
         },
-        { -- Scout Team Seven
+        { 
             type = "quest",
             id = 96096,
             connections = {
                 1, 
             },
         },
-        { -- What the Scouts Saw
+        { 
             type = "quest",
             id = 96097,
             x = 0,
@@ -1438,7 +1438,7 @@ Database:AddChain(Chain.SomethinBadInside, {
                 1, 
             },
         },
-        { -- The Final Reagents
+        { 
             type = "quest",
             id = 96098,
             x = 0,
@@ -1446,7 +1446,7 @@ Database:AddChain(Chain.SomethinBadInside, {
                 1, 
             },
         },
-        { -- La'una's Fate
+        { 
             type = "quest",
             id = 96099,
             x = 0,
@@ -1483,7 +1483,7 @@ Database:AddChain(Chain.LivingLegend, {
                 1, 
             },
         },
-        { -- Living Legend
+        { 
             type = "quest",
             id = 96523,
             x = 0,
@@ -1491,7 +1491,7 @@ Database:AddChain(Chain.LivingLegend, {
                 1, 
             },
         },
-        { -- Last Resort
+        { 
             type = "quest",
             id = 96539,
             x = 0,
@@ -1499,7 +1499,7 @@ Database:AddChain(Chain.LivingLegend, {
                 1, 
             },
         },
-        { -- Strong Hands
+        { 
             type = "quest",
             id = 96540,
             x = 0,
@@ -1507,7 +1507,7 @@ Database:AddChain(Chain.LivingLegend, {
                 1, 
             },
         },
-        { -- Strong Mind
+        { 
             type = "quest",
             id = 96541,
             x = 0,
@@ -1515,7 +1515,7 @@ Database:AddChain(Chain.LivingLegend, {
                 1, 
             },
         },
-        { -- Root of Survival
+        { 
             type = "quest",
             id = 96543,
             x = 0,
@@ -1523,7 +1523,7 @@ Database:AddChain(Chain.LivingLegend, {
                 1, 
             },
         },
-        { -- Bravely Burning
+        { 
             type = "quest",
             id = 96544,
             x = 0,
@@ -1531,7 +1531,7 @@ Database:AddChain(Chain.LivingLegend, {
                 1, 
             },
         },
-        { -- Strong Voice
+        { 
             type = "quest",
             id = 96545,
             x = 0,
@@ -1539,7 +1539,7 @@ Database:AddChain(Chain.LivingLegend, {
                 1, 
             },
         },
-        { -- Strong Heart
+        { 
             type = "quest",
             id = 96546,
             x = 0,
@@ -1570,10 +1570,10 @@ Database:AddChain(Chain.TheMonstersMother, {
     items = {
         {
             variations = {
-                { -- Gone Dark
+                { 
                     type = "quest",
                     id = 96439,
-                    restrictions = { -- Gone Dark
+                    restrictions = { 
                         type = "quest",
                         id = 96439,
                         status = { "active", "completed", },
@@ -1589,7 +1589,7 @@ Database:AddChain(Chain.TheMonstersMother, {
                 1, 
             },
         },
-        { -- Sideways
+        { 
             type = "quest",
             id = 96450,
             x = 0,
@@ -1597,7 +1597,7 @@ Database:AddChain(Chain.TheMonstersMother, {
                 1, 
             },
         },
-        { -- A Child of Ula'tek
+        { 
             type = "quest",
             id = 96451,
             x = 0,
@@ -1605,7 +1605,7 @@ Database:AddChain(Chain.TheMonstersMother, {
                 1, 
             },
         },
-        { -- Nothing Must Remain
+        { 
             type = "quest",
             id = 96457,
             x = 0,
@@ -1613,7 +1613,7 @@ Database:AddChain(Chain.TheMonstersMother, {
                 1, 
             },
         },
-        { -- Last Promise
+        { 
             type = "quest",
             id = 96458,
             x = 0,
@@ -1621,7 +1621,7 @@ Database:AddChain(Chain.TheMonstersMother, {
     }
 })
 Database:AddChain(Chain.Chain01, {
-    name = { -- Into the Vaults of Atal'Utek
+    name = { 
         type = "quest",
         id = 98388,
     },
@@ -1654,7 +1654,7 @@ Database:AddChain(Chain.Chain01, {
                 1, 
             },
         },
-        { -- Into the Vaults of Atal'Utek
+        { 
             type = "quest",
             id = 98388,
             x = 0,
@@ -1662,7 +1662,7 @@ Database:AddChain(Chain.Chain01, {
                 1, 2, 
             },
         },
-        { -- Vaults of Atal'Utek: One Coin Too Many
+        { 
             type = "quest",
             id = 97640,
             x = -1,
@@ -1670,11 +1670,11 @@ Database:AddChain(Chain.Chain01, {
                 2, 
             },
         },
-        { -- Vaults of Atal'Utek: A Toxic Tour
+        { 
             type = "quest",
             id = 98515,
         },
-        { -- Vaults of Atal'Utek: The Altar of Corrosion
+        { 
             type = "quest",
             id = 98428,
             x = -1,
@@ -1732,12 +1732,6 @@ Database:AddCategory(CATEGORY_ID, {
             type = "chain",
             id = Chain.TheBattleForAtalUtek,
         },
---[==[@debug@
-        {
-            type = "chain",
-            id = Chain.TheCallOfTheVoid,
-        },
---@end-debug@]==]
         {
             type = "chain",
             id = Chain.StrangeFriendsInOddPlaces,
@@ -1786,20 +1780,6 @@ Database:AddCategory(CATEGORY_ID, {
             type = "chain",
             id = Chain.Chain01,
         },
---[==[@debug@
-        {
-            type = "chain",
-            id = Chain.OtherAlliance,
-        },
-        {
-            type = "chain",
-            id = Chain.OtherHorde,
-        },
-        {
-            type = "chain",
-            id = Chain.OtherBoth,
-        },
---@end-debug@]==]
     },
 })
 

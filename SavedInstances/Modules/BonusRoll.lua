@@ -1,19 +1,17 @@
 local SI, L = unpack((select(2, ...)))
 local Module = SI:NewModule("BonusRoll", "AceEvent-3.0")
 
-local BonusFrame -- Frame attached to BonusRollFrame
-local MAX_BONUS_ROLL_RECORD_LIMIT = 25 -- the max cap of bonus roll records
-local BONUS_ROLL_REQUIRED_CURRENCY = 1580 -- bonus roll currency of current expansion
+local BonusFrame 
+local MAX_BONUS_ROLL_RECORD_LIMIT = 25 
+local BONUS_ROLL_REQUIRED_CURRENCY = 1580 
 local ignoreItem = {
-  [163827] = true, -- Quartermaster's Coin, obtained when failing a bonus roll in pvp
+  [163827] = true, 
 }
 
--- Lua functions
 local _G = _G
 local ipairs, pairs, select, sort, strsplit = ipairs, pairs, select, sort, strsplit
 local time, tinsert, tonumber, tostring = time, tinsert, tonumber, tostring
 
--- WoW API / Variables
 local C_Item_GetItemInfoInstant = C_Item.GetItemInfoInstant
 local CreateFrame = CreateFrame
 local GetDifficultyInfo = GetDifficultyInfo
@@ -68,25 +66,22 @@ end
 hooksecurefunc("BonusRollFrame_StartBonusRoll", BonusRollShow)
 
 function Module:OnEnable()
-  BonusRollShow() -- catch roll-on-load
+  BonusRollShow() 
   self:RegisterEvent("BONUS_ROLL_RESULT")
   self:RegisterEvent("CHAT_MSG_MONSTER_YELL")
 end
 
 function Module:CHAT_MSG_MONSTER_YELL(event, msg, bossname)
-  -- cheapest possible outdoor boss detection for players lacking a proper boss mod
-  -- should work for sha and nalak, oon and gal report a related mob
   local t = SI.db.Toons[SI.thisToon]
   local now = time()
   if bossname and t then
-    bossname = tostring(bossname) -- for safety
+    bossname = tostring(bossname) 
     local diff = select(4, GetInstanceInfo())
     if diff and #diff > 0 then
       bossname = bossname .. ": " .. diff
     end
     t.lastbossyell = bossname
     t.lastbossyelltime = now
-    -- SI:Debug("CHAT_MSG_MONSTER_YELL: "..tostring(bossname));
   end
 end
 
@@ -106,11 +101,10 @@ function Module:BONUS_ROLL_RESULT(event, rewardType, rewardLink, rewardQuantity,
   end
   if not rewardType then
     return
-  end -- sometimes get a bogus message, ignore it
+  end 
   t.BonusRoll = t.BonusRoll or {}
   local now = time()
   local bossname
-  -- Mythic+ Dungeon Roll
   if GetBonusRollEncounterJournalLinkDifficulty() == DifficultyUtil_ID_DungeonChallenge then
     local name, _, difficultyID, difficultyName = GetInstanceInfo()
     if difficultyID == DifficultyUtil_ID_DungeonChallenge then
@@ -136,14 +130,13 @@ function Module:BONUS_ROLL_RESULT(event, rewardType, rewardLink, rewardQuantity,
   if not bossname then
     bossname = t.lastboss
     if now > (t.lastbosstime or 0) + 3 * 60 then
-      -- user rolled before lastboss was updated, ignore the stale one. Roll timeout is 3 min.
       bossname = nil
     end
     if not bossname and t.lastbossyell and now < (t.lastbossyelltime or 0) + 10 * 60 then
-      bossname = t.lastbossyell -- yell fallback
+      bossname = t.lastbossyell 
     end
     if not bossname then
-      bossname = GetSubZoneText() or GetRealZoneText() -- zone fallback
+      bossname = GetSubZoneText() or GetRealZoneText() 
     end
   end
   local roll = {
@@ -198,13 +191,10 @@ function SI:BossRecord(toon, bossname, difficultyID, soft)
     return
   end
   local now = time()
-  -- boss mods can often detect completion before ENCOUNTER_END
-  -- also some world bosses never send ENCOUNTER_END
-  -- enough timeout to prevent overwriting, but short enough to prevent cross-boss contamination
   if soft and soft == false and (not bossname or now <= (t.lastbosstime or 0) + 120) then
     return
   end
-  bossname = tostring(bossname) -- for safety
+  bossname = tostring(bossname) 
   local difficultyName = GetDifficultyInfo(difficultyID)
   if difficultyName and #difficultyName > 0 then
     bossname = bossname .. ": " .. difficultyName

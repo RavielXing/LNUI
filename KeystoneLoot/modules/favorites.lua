@@ -50,14 +50,14 @@ Favorites.TIER_NAME    = {
 local OTHER_SLOT       = 14;
 
 local CATALYST_SLOTS   = {
-    [0] = true, -- Head
-    [2] = true, -- Shoulder
-    [3] = true, -- Back
-    [4] = true, -- Chest
-    [5] = true, -- Wrist
-    [6] = true, -- Hands
-    [8] = true, -- Legs
-    [9] = true, -- Feet
+    [0] = true, 
+    [2] = true, 
+    [3] = true, 
+    [4] = true, 
+    [5] = true, 
+    [6] = true, 
+    [8] = true, 
+    [9] = true, 
 };
 
 local TIER_SLOT_RULE   = {
@@ -128,8 +128,6 @@ local function SplitOutsideParens(str, delimiter)
     return result;
 end
 
--- v1: KeystoneLoot:v1,specId:item1:item2[,specId:item3]
--- Returns: importedItems[specId] = { { itemId, tier, bonusIds }, ... }
 local function ParseV1(dataStr)
     local importedItems = {};
 
@@ -157,8 +155,6 @@ local function ParseV1(dataStr)
     return importedItems;
 end
 
--- v2: KeystoneLoot:v2,specId:item1(tier,b1,b2):item2(tier)[,specId:item3(tier)]
--- Returns: importedItems[specId] = { { itemId, tier, bonusIds }, ... }
 local function ParseV2(dataStr)
     local importedItems = {};
 
@@ -207,9 +203,6 @@ local function ParseV2(dataStr)
     return importedItems;
 end
 
--- v3: KeystoneLoot:v3,<base64(compress(json))>
--- JSON: { ["<specId>"] = { { itemId=, tier=, bonusIds={}, gems={}, enchant= }, ... } }
--- Returns: importedItems[specId] = { { itemId, tier, bonusIds, gems, enchant }, ... }
 local function ParseV3(dataStr)
     local importedItems = {};
 
@@ -255,7 +248,6 @@ local function ParseV3(dataStr)
     return importedItems;
 end
 
--- Ordered by preference: newest version first
 local VERSIONS = {
     { prefix = "KeystoneLoot:v3", Parse = ParseV3 },
     { prefix = "KeystoneLoot:v2", Parse = ParseV2 },
@@ -271,8 +263,6 @@ local function DetectVersion(importStr)
         end
     end
 
-    -- Looks like a KeystoneLoot string but no known version matched,
-    -- so it was created by a newer addon build.
     if (string.match(dataStr, "^KeystoneLoot:v%d+")) then
         return nil, nil, true;
     end
@@ -289,7 +279,6 @@ function Favorites:Init()
         DB:Set("favorites", favorites);
     end
 
-    -- Reset selected character to current on each login
     DB:Set("ui.selectedCharacterKey", characterKey);
 end
 
@@ -362,7 +351,6 @@ function Favorites:Add(sourceId, specId, itemId, tier, bonusIds, gems, enchant, 
 
     characterKey = characterKey or Character:GetSelectedKey();
 
-    -- Resolve specId = 0 to all valid specs for this item/class
     if (specId == 0) then
         local info = Character:ParseKey(characterKey);
         local classId = info and info.classId;
@@ -372,7 +360,6 @@ function Favorites:Add(sourceId, specId, itemId, tier, bonusIds, gems, enchant, 
         end
 
         if (KeystoneLoot.CatalystDatabase[itemId]) then
-            -- Catalyst: add for all specs of the class
             for index = 1, C_SpecializationInfo.GetNumSpecializationsForClassID(classId) do
                 local resolvedSpecId = GetSpecializationInfoForClassID(classId, index);
                 self:Add(sourceId, resolvedSpecId, itemId, tier, bonusIds, gems, enchant, characterKey);
@@ -383,7 +370,6 @@ function Favorites:Add(sourceId, specId, itemId, tier, bonusIds, gems, enchant, 
 
         local item = KeystoneLoot.ItemDatabase[itemId];
         if (item and item.classes[classId]) then
-            -- Regular item: add only for specs that can use it
             for _, resolvedSpecId in ipairs(item.classes[classId]) do
                 self:Add(sourceId, resolvedSpecId, itemId, tier, bonusIds, gems, enchant, characterKey);
             end
@@ -396,7 +382,6 @@ function Favorites:Add(sourceId, specId, itemId, tier, bonusIds, gems, enchant, 
 
     local favorites = DB:Get("favorites") or {};
 
-    -- Initialize structure if needed
     if (not favorites[characterKey]) then
         favorites[characterKey] = {};
     end
@@ -409,7 +394,6 @@ function Favorites:Add(sourceId, specId, itemId, tier, bonusIds, gems, enchant, 
         favorites[characterKey][sourceId][specId] = {};
     end
 
-    -- Add item
     favorites[characterKey][sourceId][specId][itemId] = {
         tier     = tier,
         bonusIds = bonusIds,
@@ -417,7 +401,6 @@ function Favorites:Add(sourceId, specId, itemId, tier, bonusIds, gems, enchant, 
         enchant  = enchant,
     };
 
-    -- Save to DB
     DB:Set("favorites", favorites);
 
     FireEvent("FAVORITE_ADDED", characterKey, itemId, specId, tier);
@@ -440,7 +423,6 @@ function Favorites:Remove(itemId, specId, characterKey)
     local removed = false;
 
     if (specId == 0) then
-        -- Remove for all specs
         for _, sourceData in pairs(favorites[characterKey]) do
             for _, specData in pairs(sourceData) do
                 if (specData[itemId]) then
@@ -450,7 +432,6 @@ function Favorites:Remove(itemId, specId, characterKey)
             end
         end
     else
-        -- Remove for specific spec
         for _, sourceData in pairs(favorites[characterKey]) do
             if (sourceData[specId] and sourceData[specId][itemId]) then
                 sourceData[specId][itemId] = nil;
@@ -461,7 +442,6 @@ function Favorites:Remove(itemId, specId, characterKey)
     end
 
     if (removed) then
-        -- Save to DB
         DB:Set("favorites", favorites);
 
         FireEvent("FAVORITE_REMOVED", characterKey, itemId, specId);
@@ -807,7 +787,6 @@ function Favorites:Export(characterKey)
 
     for _, sourceData in pairs(favorites[characterKey]) do
         for specId, specData in pairs(sourceData) do
-            -- JSON object keys are strings; ParseV3 turns them back via tonumber
             local specKey = tostring(specId);
 
             for itemId, itemInfo in pairs(specData) do
@@ -867,7 +846,6 @@ function Favorites:Import(importStr, overwrite, characterKey)
 
     local classId = info.classId;
 
-    -- Build valid spec lookup for this character's class
     local validSpecs = {};
     for index = 1, C_SpecializationInfo.GetNumSpecializationsForClassID(classId) do
         local specId = GetSpecializationInfoForClassID(classId, index);
@@ -876,18 +854,15 @@ function Favorites:Import(importStr, overwrite, characterKey)
 
     local favorites = DB:Get("favorites") or {};
 
-    -- Overwrite if requested
     if (overwrite) then
         favorites[characterKey] = {};
     end
 
-    -- Track skipped specs due to class mismatch
     local skippedSpecs    = false;
     local totalImported   = 0;
     local skippedExisting = 0;
     local importedSpecId;
 
-    -- Import items
     for specId, itemList in pairs(importedItems) do
         if (validSpecs[specId]) then
             for _, itemData in ipairs(itemList) do
