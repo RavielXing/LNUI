@@ -1,3 +1,4 @@
+-- Show how many to-be-donated items you have on the bottom right of PlayerChoiceFrame
 
 local _, addon = ...
 
@@ -7,19 +8,20 @@ local TimerFrame;
 
 
 local PlayerChoiceXCurrency = {
-	[838] = {1, 212493},    
-	[841] = {0, 3090},      
+	--[choiceID] = {type, id}     --type: 0(currency) 1(item)
+	[838] = {1, 212493},    --
+	[841] = {0, 3090},      --Flame-Blessed Iron (Siren Isle Command Map)
 };
 
-do  
-	local RadiantEcho = {1, 246771};    
+do  --Radian Echo
+	local RadiantEcho = {1, 246771};    --Worldsoul Memory
 	local ChoiceIDs = {827, 829, 830, 831, 832, 833, 854, 855};
 	for _, choiceID in ipairs(ChoiceIDs) do
 		PlayerChoiceXCurrency[choiceID] = RadiantEcho;
 	end
 end
 
-do  
+do  --Latent Arcana
 	local Runestone = {1, 242241};
 	local ChoiceIDs = {890, 897, 896, 905, 910};
 	for _, choiceID in ipairs(ChoiceIDs) do
@@ -53,6 +55,7 @@ local function UpdateChoiceCurrency()
 
 	local choiceID = f.choiceInfo.choiceID;
 	local itemType, tokenInfo;
+	--print(choiceID)   --debug
 	if PlayerChoiceXCurrency[choiceID] then
 		itemType = 0;
 		tokenInfo = PlayerChoiceXCurrency[choiceID];
@@ -68,7 +71,7 @@ local function UpdateChoiceCurrency()
 		if not TokenDisplay then
 			TokenDisplay = addon.CreateTokenDisplay(f);
 		end
-		TokenDisplay:DisplayCurrencyOnFrame(tokenInfo, f, "BOTTOM"); 
+		TokenDisplay:DisplayCurrencyOnFrame(tokenInfo, f, "BOTTOM"); --BOTTOMRIGHT
 	else
 		HideWigets();
 	end

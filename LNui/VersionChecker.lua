@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 613
+    local version = 616
     local minVersion = 1.0
 
     local function InitDB()
@@ -230,32 +230,15 @@
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
 
-        content:SetText([[|cff19CCF9[2026年11月10日更新内容][613版]：|r
-1.新增：自装插件与老农整合包整合的插件冲突检测功能
-2.老农工具箱(LNui)升级到20261108
-3.客人订单助手(DFCN_PatronOffers)升级到1.96
-4.AFK屏保(AFKS)升级到1.12.1
-5.背包增强插件(Baganator)升级到846
-6.游戏界面移动(BlizzMove)升级到3.8.8
-7.任务指南(BtWQuests)升级到2.68.0
-8.全职业天赋汇总(MurlokExport) 升级到20261109.043322
-9.姓名板助手(Platynator)升级到542
-10.任务导航线(WaypointUI)升级到1.7.5
-11.Cell团队框架(Cell)升级到317_MiliUI
-12.冷却管理器(Coolinator)升级到170
-13.多米诺动作条(Dominos)升级到11.5.3
-14.地图标记(HandyNotes)各模块升级到170
-15.老农聊天条(LNuiChat)升级到20261109
-16.拍卖小助手(Auctionator)升级到343
-17.自动交接任务(AutoTurnIn)升级到12.0.6
-18.大米路线规划(MythicDungeonTools)升级到6.3.32
-19.密语管理(WhisperPop)升级到5.51
-20.库文件(!!!Libs)升级到20261108
-21.坐骑收集日志(MCL)升级到3.14.1
-22.技能栏保存(Myslot)升级到6.3.0
-23.背包物品同步(Syndicator)升级到290
-24.集合石(MeetingStoneFoehn)升级到2.0.0
-|cff959697  -- Interface\AddOns里，如有 MeetingStone 文件夹，请删除。|r
+        content:SetText([[|cff19CCF9[2026年11月13日更新内容][616版]：|r
+1.自动交接任务(AutoTurnIn)完善解决任务列表卡进度的污染问题
+2.鼠标提示增强(TipTac)升级到26.11.11
+3.大米计时增强(AngryKeystones)升级到0.33.2
+4.背包增强插件(Baganator)升级到847
+5.冷却管理器(Coolinator)升级到171
+6.客人订单助手(DFCN_PatronOffers)修复制造列别对CanIMogIt不生效问题
+7.集合石(MeetingStoneFoehn)升级到2.0.2
+|cff959697  -- 新增“老农粉丝队伍”专属流光效果，让互助更有爱|r
 
 |cffFF7D00温馨提示：更多历史更新，可通过[|r |cff19CCF9老|cffffb300农|cffD56AFF插|cffFF6BED件|cffFF2AA5中|cff96ff00心|r |CFFFFFFFF-|r |cffFFD100更新记录|r |cffFF7D00]查看。|r]])
 

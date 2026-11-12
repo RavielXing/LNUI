@@ -22,6 +22,13 @@ local ChatFrame_AddMessageEventFilter = ChatFrame_AddMessageEventFilter
 local LNicon = "|TInterface/AddOns/LNuiChat/Media/Emotion/laonong:20|t"
 local CreateColor, C_ColorUtil_WrapTextInColor = CreateColor, C_ColorUtil and C_ColorUtil.WrapTextInColor
 
+-- 功能门控：客户端检测与开关集中由 LNuiChatCompat 管理（详见 LNuiCompat.lua），
+-- 本文件只通过按钮配置的 feature 字段与社区列表入口查询，不做客户端类型判断。
+local Compat = _G.LNuiChatCompat
+local function FeatureAvailable(featureId)
+    return not Compat or Compat:IsFeatureAvailable(featureId)
+end
+
 local function SafeChatFrameOpenChat(text)
     if ChatFrame_OpenChat then
         C_Timer.After(0, function()
@@ -337,7 +344,7 @@ local ALL_BUTTONS = {
         else print(LNicon .. "|cff19CCF9[老农聊天条]:|r 备忘笔记模块未加载！") end
     end, tooltip="左键：历史聊天\n右键：备忘笔记"},
     {key="emote", text="表", func=function() if LNuiChatEmote then LNuiChatEmote.Toggle() end end, rightFunc=function() if _G.LNuiChatEmoteSearch then _G.LNuiChatEmoteSearch.Toggle() end end, tooltip="左键：表情图标\n右键：表情动作"},
-    {key="stats", text="属", isStats=true, func=function()
+    {key="stats", text="属", isStats=true, feature="StatsReport", func=function()
         if _G.LNuiChat_StatsReport then _G.LNuiChat_StatsReport.InsertToCurrentChat() end
     end, rightFunc=function()
         if _G.LNuiChat_StatsReport then _G.LNuiChat_StatsReport.Report("PARTY") end
@@ -545,7 +552,14 @@ function ChannelBar:SetButtonVisible(key, show)
     self:ScheduleRebuild()
 end
 
-function ChannelBar:GetAllButtonConfigs() return ALL_BUTTONS end
+function ChannelBar:GetAllButtonConfigs()
+    -- 过滤掉当前客户端不可用的功能按钮（正式服全量返回，行为不变）
+    local list = {}
+    for _, cfg in ipairs(ALL_BUTTONS) do
+        if FeatureAvailable(cfg.feature) then list[#list + 1] = cfg end
+    end
+    return list
+end
 function ChannelBar:GetButtonVisibility() return GetDB().visible end
 
 function ChannelBar:UpdateColors()
@@ -1259,6 +1273,15 @@ local function AttachJoinedCommunityStreams()
 end
 
 local function RefreshCommunityInfoList()
+    -- 无限服上社区（C_Club）体系不存在：整体降级为无社区按钮（集中门控见 LNuiCompat.lua）
+    if not FeatureAvailable("CommunityButtons") then
+        if #communityInfoList > 0 then
+            wipe(communityInfoList)
+            return true
+        end
+        return false
+    end
+
     local newList = {}
     local globalDB = _G.LNuiChatDB and _G.LNuiChatDB.global or {}
     local communityEnabled = globalDB.communityButtonsEnabled
@@ -1749,7 +1772,7 @@ function ChannelBar:Rebuild()
 
     for _, key in ipairs(order) do
         local cfg = GetCfgByKey(key)
-        if cfg and IsVisible(cfg.key) then
+        if cfg and IsVisible(cfg.key) and FeatureAvailable(cfg.feature) then
             if worldVisible and key == "world" and not communityInserted then
                 for _, info in ipairs(communityInfoList) do
                     local cbtn = CreateButton(info, prev)

@@ -1,5 +1,10 @@
 BuildEnv(...)
 
+-- 被标记玩家提醒：队伍里有名单上的人时只在本机提醒，不发聊天频道。
+-- 每行是“区域,项目ID,角色GUID后缀,通缉等级,备注”。项目ID等于当前WOW_PROJECT_ID才生效（1是正式服）；
+-- GUID后缀是Player-服务器-后面那段十六进制，改名转服都不变，比名字可靠；通缉等级小于3才提醒。
+-- 数据从NGA风纪区封神榜帖（tid=26097056）抽取，跟原有条目合并去重，只留国服正式服。
+-- 备注只留警告类型，举报人、审核人、曾用名都去掉了，对提醒没用，也免得牵扯第三方姓名。
 local roster = {
     "CN,1,01CA505E,0,致命妖妖-主宰之剑",
     "CN,1,0294C311,1,Hasanmage-无尽之海/@nickname:哈三",
@@ -63,6 +68,7 @@ local roster = {
     "CN,1,0E40071B,1,小仙女爱晚睡-克尔苏加德/仙女/@nga-tid:27892682",
 }
 
+-- 加载时解析一遍，滤掉区域、项目、等级不符的，剩下的按GUID后缀建表，查人时只查表。
 local wantedByGUID = {}
 do
     local region, projectID = GetCurrentRegionName(), WOW_PROJECT_ID
@@ -74,6 +80,7 @@ do
     end
 end
 
+-- 本次上线已经提醒过的，免得每次队伍变动都刷一遍。
 local notified = {}
 
 local function CheckGroupMembers()
@@ -83,6 +90,7 @@ local function CheckGroupMembers()
         return
     end
 
+    -- 名单里有自己时别提醒自己；取不到就当空，不比较。
     local myGUID = UnitGUID('player')
     if issecretvalue and issecretvalue(myGUID) then
         myGUID = nil
@@ -92,6 +100,7 @@ local function CheckGroupMembers()
         local unit = prefix .. i
         if UnitExists(unit) then
             local guid = UnitGUID(unit)
+            -- 受限环境（副本、战斗）里可能是secret，读不到就跳过。先判secret再判真假，对secret判真假本身就会报错。
             if not (issecretvalue and issecretvalue(guid)) and guid then
                 local suffix = guid:match('^Player%-.-%-(%x+)$')
                 local remark = suffix and wantedByGUID[suffix]
@@ -104,6 +113,8 @@ local function CheckGroupMembers()
                     end
 
                     local text = format('%s  %s', name or UNKNOWN or '?', remark)
+                    -- 只在本机提醒：屏幕中间的红字加本地聊天框一行，不发给别人。
+                    -- 12.1里RaidNotice_AddMessage只是兼容层补的，转调的就是RaidWarningUtil.AddMessage。
                     RaidWarningUtil.AddMessage('集合石提醒: ' .. text, ChatTypeInfo['RAID_WARNING'])
                     DEFAULT_CHAT_FRAME:AddMessage('|cffffd100集合石提醒:|r ' .. text)
                 end
@@ -112,6 +123,7 @@ local function CheckGroupMembers()
     end
 end
 
+-- 队伍变动经常一连触发好几次，合成一帧跑一次。
 local pending = false
 local watcher = CreateFrame('Frame')
 watcher:SetScript('OnEvent', function()

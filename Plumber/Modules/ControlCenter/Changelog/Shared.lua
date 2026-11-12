@@ -1,3 +1,6 @@
+-- DO NOT BOTHER TO TRANSLATE
+-- DO NOT BOTHER TO TRANSLATE
+-- DO NOT BOTHER TO TRANSLATE
 
 
 local _, addon = ...
@@ -5,6 +8,43 @@ local L = addon.L;
 local changelogs = addon.ControlCenter.changelogs;
 
 changelogs[10907] = {
+	{
+		type = "date",
+		versionText = "1.9.7 b-c",
+		timestamp = 1793800000,
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "Plumber Drawer Macro: You can now drag other macros into the Drawer.";
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "Break Time Reminder: It no longer treats house interiors and neighborhoods as \"instances\" and postpones the reminder.";
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "Tooltip, Reputation Tokens: This module now supports Aqir Research Tokens, showing your renown progress on the vendor tooltip.";
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "Auctionator and Loot UI: The price info should appear on the Loot UI's item tooltip.";
+	},
+
+	{
+		type = "br",
+	},
+	{
+		type = "br",
+	},
+
 	{
 		type = "date",
 		versionText = "1.9.7",
@@ -72,7 +112,7 @@ changelogs[10907] = {
 	{
 		type = "p",
 		bullet = true,
-		textGetter = "GetMerchantPriceWarningForChangelog", 
+		textGetter = "GetMerchantPriceWarningForChangelog", -- See MerchantPrice.lua
 	},
 };
 
@@ -2413,10 +2453,31 @@ changelogs[10804] = {
 		type = "br",
 	},
 
+	--{
+	--	type = "h1",
+	--	text = "Decor Catalog: Extend Search Results",
+	--	dbKey = "Housing_CatalogSearch",
+	--},
 
+	--{
+	--	type = "Checkbox",
+	--	dbKey = "Housing_CatalogSearch",
+	--},
 
+	--{
+	--	type = "p",
+	--	bullet = true,
+	--	text = "Enhances the search box on the decor catalog and storage Tab, allowing you to find items by achievement, vendor, zone, or currency.",
+	--},
 
+	--{
+	--	type = "img",
+	--	dbKey = "Housing_CatalogSearch",
+	--},
 
+	--{
+	--	type = "br",
+	--},
 
 	{
 		type = "h1",
@@ -2503,7 +2564,73 @@ changelogs[10803] = {
 		type = "br",
 	},
 
+	--[[
+	{
+		type = "h1",
+		text = "Extend Search Results",
+		dbKey = "CraftSearchExtended",
+	},
 
+	{
+		type = "Checkbox",
+		dbKey = "CraftSearchExtended",
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "For Alchemy and Inscription: you can now find housing pigment recipes by searching dye colors.",
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "Press Enter to select the first match.",
+	},
+
+	{
+		type = "img",
+		dbKey = "CraftSearchExtended",
+	},
+
+	{
+		type = "br",
+	},
+	--]]
+
+	--[[
+	{
+		type = "h1",
+		text = "Tooltip: Dye Pigment",
+		dbKey = "TooltipDyeDeez",
+	},
+
+	{
+		type = "Checkbox",
+		dbKey = "TooltipDyeDeez",
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "Display the dye color names on housing pigment's tooltip.",
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "You can press Alt to show or hide this info.",
+	},
+
+	{
+		type = "img",
+		dbKey = "TooltipDyeDeez",
+	},
+
+	{
+		type = "br",
+	},
+	--]]
 
 	{
 		type = "h1",
@@ -2539,3 +2666,265 @@ changelogs[10803] = {
 };
 
 
+--[[
+changelogs[10802] = {
+	{
+		type = "date",
+		versionText = "1.8.2",
+		timestamp = 1764900000,
+	},
+
+	{
+		type = "h1",
+		text = "Decor Editor: Object Name and Duplicate",
+		dbKey = "Housing_DecorHover",
+	},
+
+	{
+		type = "Checkbox",
+		dbKey = "Housing_DecorHover",
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "This module only functions in Decorate Mode.",
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "Hover the cursor over a decor to display its name and its item count in storage.",
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "While a decor is hovered, press the ALT key to place another instance of this object if there is at least one left in storage.",
+	},
+
+	{
+		type = "img",
+		dbKey = "Housing_DecorHover",
+	},
+
+	{
+		type = "br",
+	},
+
+	{
+		type = "h1",
+		text = "Plumber Macros",
+	},
+
+	{
+		type = "p",
+		text = "Create a new macro then enter the following |cffd7c0a3#plumber:command|r in the command editbox.",
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "|cffd7c0a3#plumber:home|r\nUse this macro to teleport to your house.",
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "|cffd7c0a3#plumber:torch|r\nToggle Cave Spelunker's Torch while you are in housing zones.",
+	},
+
+	{
+		type = "img",
+		dbKey = "Housing_Macro",
+	},
+
+	{
+		type = "br",
+	},
+
+	{
+		type = "h1",
+		text = MISCELLANEOUS,
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "Settings Panel: If a module has a movable widget, clicking the module settings will minimize the module list to avoid blocking other UI elements.",
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "Settings Panel: Added an option to increase the font size for release notes.",
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "Decor Catalog: Banana For Scale: Updated the banana to its HD version.",
+	},
+};
+
+
+changelogs[10801] = {
+	{
+		type = "date",
+		versionText = "1.8.1",
+		timestamp = 1764700000,
+	},
+
+	{
+		type = "h1",
+		text = L["Settings Panel"],
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "The Settings Panel has been redesigned, and you are looking at it right now. Hopefully, the new search box and categorization can help you find the features you need.",
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "A checkbox may appear on the release note, allowing you to conveniently enable or disable a new feature.",
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "You can now use slash command |cffd7c0a3/plumber|r to toggle the Settings Panel.",
+	},
+
+	{
+		type = "br",
+	},
+
+	{
+		type = "tocVersionCheck",
+		minimumTocVersion = 110207,
+		breakpoint = false,
+	},
+
+	{
+		type = "h1",
+		text = L["ModuleName DecorModelScaleRef"],
+		dbKey = "DecorModelScaleRef",
+	},
+
+
+	{
+		type = "Checkbox",
+		dbKey = "DecorModelScaleRef",
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "Add a size reference (a banana) to the decor preview window, allowing you to gauge the size of the objects. You can show/hide the banana at any time.",
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "Allow you to change the camera pitch by holding down the Left Button and moving vertically.",
+	},
+
+	{
+		type = "img",
+		dbKey = "DecorModelScaleRef",
+	},
+};
+
+
+changelogs[10800] = {
+	{
+		type = "date",
+		versionText = "1.8.0",
+		timestamp = 1763400000,
+	},
+
+	{
+		type = "h1",
+		text = L["ModuleName InstanceDifficulty"],
+		dbKey = "InstanceDifficulty",
+	},
+
+	{
+		type = "Checkbox",
+		dbKey = "InstanceDifficulty",
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "Show a Difficulty Selector when you are at the entrance of a raid or dungeon.",
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "Show the current difficulty and lockout info at the top of the screen when you enter an instance.",
+	},
+
+	{
+		type = "img",
+		dbKey = "InstanceDifficulty",
+	},
+
+	{
+		type = "br",
+	},
+
+	{
+		type = "h1",
+		text = L["ModuleName TooltipTransmogEnsemble"],
+		dbKey = "TooltipTransmogEnsemble",
+	},
+
+	{
+		type = "Checkbox",
+		dbKey = "TooltipTransmogEnsemble",
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "Show the number of collectable appearances from an Ensemble.",
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "Fixed the issue where the tooltip says \"Already known,\" but you can still use it to unlock new appearances.",
+	},
+
+	{
+		type = "img",
+		dbKey = "TooltipTransmogEnsemble",
+	},
+
+	{
+		type = "br",
+	},
+
+	{
+		type = "h1",
+		text = MISCELLANEOUS,
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "WoW Anniversary: This module has been re-enabled. You can summon the corresponding mount easily during the Mount Maniac event.",
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "Loot Window, Link Item: You can link an item in chat by Shift + clicking an item in Manual Loot mode.",
+	},
+};
+--]]

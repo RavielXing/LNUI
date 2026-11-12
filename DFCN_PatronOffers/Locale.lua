@@ -175,6 +175,7 @@ if locale == "zhCN" then
 	L["Custom Materials"] = "自选材料："
 	L["Enabled"] = "|cff66DD66启用|r"
 elseif locale == "zhTW" then
+	--This text has been translated by AI:DeepSeek
 	L["Order Name"] = "訂單名稱"
 	L["Est. Profit"] = "預估利潤"
 	L["Order Reward"] = "訂單獎勵"
@@ -348,6 +349,7 @@ elseif locale == "zhTW" then
 	L["Custom Materials"] = "自選材料："
 	L["Enabled"] = "|cff66DD66啟用|r"
 else
+	--This text has been translated by AI:DeepSeek
 	L["Order Name"] = "Order Name"
 	L["Est. Profit"] = "Est. Profit"
 	L["Order Reward"] = "Reward"

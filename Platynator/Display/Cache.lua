@@ -1,18 +1,21 @@
+---@class addonTablePlatynator
 local addonTable = select(2, ...)
 
 local GetOtherTanks = addonTable.Display.Utilities.GetOtherTanks
 local IsTank = addonTable.Display.Utilities.IsTankRole
 local GetRangeChecker = addonTable.Display.Utilities.GetRangeSpell
 
+local InParty = UnitIsPlayerControlledOrGroupMember or UnitInParty
 local function IsInCombatWith(unit)
   return UnitAffectingCombat(unit) and
     (
-      UnitIsFriend("player", unit) and UnitInParty(unit) == true or
+      UnitIsFriend("player", unit) and InParty(unit) or
       addonTable.Cache:Get(unit, "threat").situation ~= nil or
       UnitInParty(unit .. "target") == true
     )
 end
 
+-- For clients other than Midnight
 if not C_Secrets.HasSecretRestrictions() then
   local frame = CreateFrame("Frame")
   frame:SetScript("OnEvent", function()
@@ -52,6 +55,7 @@ local getter = {
     else
       new, state = {cast = {UnitCastingInfo(unit)}, channel = {UnitChannelInfo(unit)}, interrupted = nil}, true
     end
+    -- Using approximated milliseconds to avoid rounding errors breaking the time comparison
     if oldState and oldState.interrupted and math.ceil(GetTime()*1000) - math.floor(oldState.interrupted.time) < addonTable.Config.Get(addonTable.Config.Options.CAST_INTERRUPTED_TIMEOUT) * 1000 and next(new.cast) == nil and next(new.channel) == nil then
       new.interrupted = oldState.interrupted
     end
@@ -173,8 +177,20 @@ function addonTable.Display.CacheMixin:OnLoad()
   self.registeredCallbacks = {}
 
   self.monitoring = {
+    --[[
+    ["nameplate1"] = {
+      cast = false,
+      threat = false,
+    },
+    ]]
   }
   self.state = {
+    --[[
+    ["nameplate1"] = {
+      cast = {cast = {}, channel = {}, interrupter = nil},
+      threat = nil,
+    },
+    ]]
   }
   self.monitoringOrder = {}
   self.step = 1
@@ -221,7 +237,7 @@ end
 
 function addonTable.Display.CacheMixin:RemoveUnit(unit, removed)
   self.monitoring[unit] = nil
-  if removed then
+  if removed then -- Reinstantiating
     self.state[unit] = nil
   end
   self.registeredCallbacks[unit] = nil
@@ -277,7 +293,7 @@ function addonTable.Display.CacheMixin:UpdateMouseover()
         self.MouseoverMonitor:Cancel()
         self.MouseoverMonitor = nil
         self:UpdateMouseover()
-        if IsMouseButtonDown() then
+        if IsMouseButtonDown() then -- Holding down the mouse button will remove the mouseover unit temporarily
           self:RegisterEvent("GLOBAL_MOUSE_UP")
         end
       end

@@ -1,3 +1,4 @@
+-- Extend search results (custom keywords)
 
 
 local _, addon = ...
@@ -18,7 +19,7 @@ local MODULE_ENABLED = false;
 local MainFrame;
 
 local Def = {
-	UIMinWidth = 240,   
+	UIMinWidth = 240,   --274
 	UIMinHeight = 40,
 	UIMaxHeight = 100,
 
@@ -31,7 +32,7 @@ local Def = {
 
 
 local ProfessionModule = {};
-do  
+do  --ProfessionModule
 	local NameRecipeIDList_Alchemy;
 	local NameRecipeIDList_Inscription;
 
@@ -111,12 +112,12 @@ do
 end
 
 
-do  
+do  --Deprecated Global API Overwrite
 	local function GetFilteredRecipeIDs_New()
 		local info = GetChildProfessionInfo();
 		if info and info.profession and ProfessionModule[info.profession] then
 			local tbl = GetFilteredRecipeIDs_Old() or {};
-			local text = GetRecipeItemNameFilter(); 
+			local text = GetRecipeItemNameFilter(); --already lowercased
 			ProfessionModule[info.profession](tbl, text)
 
 			return tbl
@@ -125,6 +126,7 @@ do
 		end
 	end
 
+	--C_TradeSkillUI.GetFilteredRecipeIDs = GetFilteredRecipeIDs_New;
 end
 
 
@@ -133,10 +135,11 @@ local function OpenToRecipe(recipeID)
 	if recipeInfo then
 		C_TradeSkillUI.SetRecipeItemNameFilter(recipeInfo.name);
 		C_Timer.After(0, function()
-			C_TradeSkillUI.OpenRecipe(recipeID);    
+			C_TradeSkillUI.OpenRecipe(recipeID);    --This API find recipe on the Filtered list!
 		end);
 	end
 
+	--ProfessionsUtil.OpenProfessionFrameToRecipe(recipeID);  --Taint after clicking Minimize button
 end
 
 
@@ -157,6 +160,7 @@ do
 	end
 
 	function RecipeListButtonMixin:UpdateVisual()
+		--PROFESSION_RECIPE_COLOR
 		if self:IsMouseMotionFocus() then
 			self.Label:SetTextColor(1, 1, 1);
 		else
@@ -224,7 +228,7 @@ do
 		local info = GetChildProfessionInfo();
 		if info and info.profession and ProfessionModule[info.profession] then
 			local recipeIDs = {};
-			local text = GetRecipeItemNameFilter(); 
+			local text = GetRecipeItemNameFilter(); --already lowercased
 			if strlenutf8(text) > 1 then
 				ProfessionModule[info.profession](recipeIDs, text);
 				if #recipeIDs > 0 then
@@ -306,7 +310,7 @@ do
 			if f:IsVisible() then
 				self:ClearAllPoints();
 				self.hasStickyFocus = f.HasStickyFocus ~= nil;
-				if self.hasStickyFocus then 
+				if self.hasStickyFocus then --MinimizedSearchBox
 					self:SetPoint("BOTTOMRIGHT", f, "TOPRIGHT", f.plumberMenuOffsetX, 4);
 				else
 					self:SetPoint("BOTTOMLEFT", f, "TOPLEFT", f.plumberMenuOffsetX, 4);
@@ -426,7 +430,7 @@ local function Blizzard_Professions_OnLoaded(ProfessionsFrame)
 	local CraftingPage = ProfessionsFrame.CraftingPage;
 
 	HookSearchBox(CraftingPage.RecipeList.SearchBox, -3);
-	HookSearchBox(CraftingPage.MinimizedSearchBox, -38);    
+	HookSearchBox(CraftingPage.MinimizedSearchBox, -38);    --Avoide Maximize/Close buttons
 
 	MainFrame:SetParent(CraftingPage);
 	MainFrame:SetFrameStrata("HIGH");
@@ -435,7 +439,7 @@ end
 
 
 
-do  
+do  --Module Registry
 	local DummyOwner = {};
 
 	local function EnabledModule(state)

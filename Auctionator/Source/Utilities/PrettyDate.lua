@@ -8,9 +8,13 @@ function Auctionator.Utilities.PrettyDate(when)
     return AUCTIONATOR_L_TODAY
 
   elseif GetLocale() == "koKR" then
+    -- Korean date format
+    -- Prints, for 25th February 2020, "2020.02.25 [Tuesday]"
     return date("%Y.%m.%d", when) .. " [" .. weekDay .. "]"
 
   else
+    -- Default (English) date format
+    -- Prints, for 25th February 2020, "Tuesday, February 25"
     return
       weekDay ..  ", " ..
       Auctionator.Locales.Apply("MONTH_"..tostring(details.month)) ..

@@ -1,5 +1,19 @@
+--- @class LibAsync : table
+--- @field GetHandler fun(self, config: LibAsyncConfig | nil) : LibAsyncHandler
+--- @field Await fun(self, register: fun(resolve: function)): any, any
 
+--- @class LibAsyncConfig
+--- @field type "everyFrame" The type of handler to create.
+--- @field maxTime number The maximum time in milliseconds to spend on a single update.
+--- @field maxTimeCombat number The maximum time in milliseconds to spend on a single update while in dungeon combat.
+--- @field errorHandler fun(msg: string, stacktrace?: string, name?: string) The error handler to use when a coroutine errors.
 
+--- @class LibAsyncHandler
+--- @field size number
+--- @field frame table
+--- @field update table
+--- @field CancelAsync fun(self, name: string)
+--- @field Async fun(self, func: function, name: string, singleton: boolean)
 
 local LibAsync
 
@@ -31,6 +45,9 @@ local function returnError(message)
   return message
 end
 
+--- Suspend the current LibAsync task until resolve is called.
+--- @param register fun(resolve: function)
+--- @return any ...
 function LibAsync:Await(register)
   if type(register) ~= "function" then
     error("LibAsync:Await requires a function.", 2)
@@ -42,12 +59,14 @@ function LibAsync:Await(register)
   return unpack(result, 2, result.n)
 end
 
+---@format disable
 local bytetoB64 = {
   [0] = "a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p",
         "q", "r", "s", "t", "u", "v", "w", "x", "y", "z", "A", "B", "C", "D", "E", "F",
         "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V",
         "W", "X", "Y", "Z", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "(", ")"
 }
+---@format enable
 
 local function getUniqueId(length)
   local s = {}
@@ -57,6 +76,8 @@ local function getUniqueId(length)
   return table.concat(s)
 end
 
+--- @param config LibAsyncConfig
+--- @return LibAsyncHandler
 local function createHandler(config)
   local handler = {}
   handler.frame = CreateFrame("Frame")
@@ -104,19 +125,22 @@ local function createHandler(config)
     end
   end
 
+  -- Setup frame
   handler.frame:Hide();
   if config.type == "everyFrame" then
     handler.frame:SetScript("OnUpdate", function(self, elapsed)
-      local start = debugprofilestop();
+      local start = debugprofilestop(); --in ms
       local hasData = true;
       elapsed = elapsed * 1000;
       local maxExecutionTime = ((InCombatLockdown() and IsInInstance()) and config.maxTimeCombat or config.maxTime)
 
       while (debugprofilestop() - start < max(0.5, maxExecutionTime - elapsed) and hasData) do
         hasData = false;
+        -- Resume all coroutines
         for name, func in pairs(handler.update) do
           if not waiting[func] then
             hasData = true;
+            -- Resume or remove
             if coroutine.status(func) ~= "dead" then
               local ok, yielded, register
               local args = resumeArgs[func]
@@ -128,6 +152,8 @@ local function createHandler(config)
               end
 
               if not ok then
+                -- default error handler only takes msg
+                -- we add debugstack and name to custom error handlers
                 config.errorHandler(yielded, debugstack(func), name)
                 handler:CancelAsync(name)
               elseif coroutine.status(func) == "dead" then
@@ -165,6 +191,7 @@ local function createHandler(config)
   return handler
 end
 
+--- @type LibAsyncConfig
 local defaultHandlerConfig = {
   type = "everyFrame",
   maxTime = 40,
@@ -172,6 +199,8 @@ local defaultHandlerConfig = {
   errorHandler = geterrorhandler(),
 }
 
+--- @param config LibAsyncConfig | nil
+--- @return LibAsyncHandler
 function LibAsync:GetHandler(config)
   config = config or defaultHandlerConfig
   return createHandler(config)

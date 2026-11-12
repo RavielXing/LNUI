@@ -418,7 +418,8 @@ function _M.WQT_CallingsBoardDisplayMixin:OnClick()
 	end
 	
 	if (openDetails) then
-		QuestMapFrame_OpenToQuestDetails(self.calling.questID);
+		-- lnui: 走 securecall，避免插件的 taint 顺着“打开任务详情”这条暴雪 Lua 调用进入追踪器更新链
+		WQT_Utils:SecureCall(QuestMapFrame_OpenToQuestDetails, self.calling.questID);
 	else
 		local mapID = GetQuestUiMapID(self.calling.questID, true);
 		if ( mapID ~= 0 ) then

@@ -1,5 +1,7 @@
 local addonName, core = ...
 
+-- Searches the Auction House for an item by name, the way its own search bar does, across every
+-- category. Returns false when the Auction House is not open.
 function core:SearchAuctionHouse(name)
 	if not (name and AuctionHouseFrame and AuctionHouseFrame:IsVisible()) then
 		return false
@@ -10,6 +12,9 @@ function core:SearchAuctionHouse(name)
 	return true
 end
 
+-- A panel docked to the right of the Auction House with what the current spec should buy.
+-- Closed with its close button it leaves a small toggle on the Auction House's edge instead,
+-- and the choice is kept in MurlokExportConfig.HideAuctionHousePanel.
 MurlokExportAuctionHouseMixin = {}
 function MurlokExportAuctionHouseMixin:OnLoad()
 	ButtonFrameTemplate_HidePortrait(self)
@@ -22,6 +27,9 @@ function MurlokExportAuctionHouseMixin:OnLoad()
 		self:Update()
 	end)
 	self:RegisterEvent("BAG_UPDATE_DELAYED")
+	-- Attach waits for our own ADDON_LOADED: the toggle is created after this frame, and when
+	-- another addon has already loaded the Auction House UI, ContinueOnAddOnLoaded would call
+	-- back right here, before the toggle exists.
 	self:RegisterEvent("ADDON_LOADED")
 end
 
@@ -38,6 +46,7 @@ function MurlokExportAuctionHouseMixin:Attach()
 	self:Update()
 end
 
+-- Shown when Gorloc Consumables has data for the current spec, unless the player closed it.
 function MurlokExportAuctionHouseMixin:Update()
 	local _, specId = core:GetPlayerClassSpecHero()
 	local available = specId ~= nil and self.List:SetSpec(specId)
@@ -52,9 +61,11 @@ end
 function MurlokExportAuctionHouseMixin:OnEvent(event, ...)
 	if event == "ADDON_LOADED" and ... == addonName then
 		self:UnregisterEvent("ADDON_LOADED")
+		-- the Auction House UI loads on demand, the first time one is opened
 		EventUtil.ContinueOnAddOnLoaded("Blizzard_AuctionHouseUI", function()
 			self:Attach()
 		end)
+	-- after a purchase, or anything else that changes what is in the bags
 	elseif event == "BAG_UPDATE_DELAYED" and self:IsVisible() then
 		self.List.ScrollBox:ForEachFrame(function(frame)
 			if frame.UpdateCount then
@@ -64,6 +75,8 @@ function MurlokExportAuctionHouseMixin:OnEvent(event, ...)
 	end
 end
 
+-- A side tab like the quest log's (LargeSideTabButtonTemplate), which brings its own hover,
+-- click sound and tooltip. It is only shown while the panel is closed, so never selected.
 MurlokExportAuctionHouseToggleMixin = {}
 function MurlokExportAuctionHouseToggleMixin:OnLoad()
 	self.Icon:SetTexture(core:Artwork("MurlokExport_Tab"))

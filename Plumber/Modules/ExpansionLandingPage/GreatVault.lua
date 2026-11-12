@@ -48,6 +48,7 @@ do
 	local WORLD_MAX_LEVEL = addon.WeeklyRewardsConstant.GreatVaultWorldActivityMaxLevel;
 
 	local ActivityMaxLevels = {
+		-- [TEMPFIX] Hardcode Delves level because GetNextActivitiesIncrease return false
 		[196] = WORLD_MAX_LEVEL,
 		[197] = WORLD_MAX_LEVEL,
 		[198] = WORLD_MAX_LEVEL,
@@ -132,9 +133,9 @@ end
 local GreatVaultFrameMixin = {};
 do
 	local Layout = {
-		Enum.WeeklyRewardChestThresholdType.Raid,           
-		Enum.WeeklyRewardChestThresholdType.Activities,     
-		Enum.WeeklyRewardChestThresholdType.World,          
+		Enum.WeeklyRewardChestThresholdType.Raid,           --RAIDS
+		Enum.WeeklyRewardChestThresholdType.Activities,     --DUNGEONS
+		Enum.WeeklyRewardChestThresholdType.World,          --WORLD
 	};
 
 	local DynamicEvents = {
@@ -177,6 +178,8 @@ do
 						end
 
 						if itemLink then
+							--itemLink is "" when the reward is not earned
+							--can be "[]" when the data isn't fully loaded
 							itemLevel = GetDetailedItemLevelInfo(itemLink);
 						end
 
@@ -195,6 +198,7 @@ do
 							button.progressDelta = progressDelta;
 						end
 					else
+						--No activityInfo. It shouldn't have reached here.
 						button:SetLockedState();
 						button.Text:SetText("0/0");
 						button.progressDelta = 0;
@@ -315,6 +319,7 @@ function LandingPageUtil.CreateGreatVaultFrame(parent)
 			tooltip:SetOwner(self, "ANCHOR_RIGHT", 0, 0);
 			API.DisplayDelvesGreatVaultTooltip(self, tooltip, self.col, self.info.level, self.info.id, self.progressDelta);
 			if API.AddGreatVaultWorldProgressToTooltip(tooltip, self.info.threshold) then
+				--Use new Blizzard API instead of our local AddRecentDelvesRecordsToTooltip()
 				tooltip:Show();
 			end
 		else
@@ -368,6 +373,7 @@ function LandingPageUtil.CreateGreatVaultFrame(parent)
 	Highlight.Texture:SetBlendMode("ADD");
 
 
+	--Notify player of unclaimed chest
 	local ClaimChestAlert = CreateFrame("Button", nil, f);
 	f.ClaimChestAlert = ClaimChestAlert;
 	ClaimChestAlert:Hide();

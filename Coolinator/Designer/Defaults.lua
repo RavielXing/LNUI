@@ -1,3 +1,4 @@
+---@class addonTableCoolinator
 local addonTable = select(2, ...)
 
 local function GetColor(rgb, a)
@@ -84,7 +85,7 @@ local castBarTexts = {
     visible = true,
     showFractions = false,
     widthLimit = 0.4,
-    display = {"elapsed", "total"}, 
+    display = {"elapsed", "total"}, -- elapsed/remaining and total, with total being optional
   }
 }
 
@@ -103,7 +104,7 @@ local spellBarTexts = {
     visible = true,
     showFractions = false,
     widthLimit = 0.4,
-    display = {"remaining"}, 
+    display = {"remaining"}, -- elapsed/remaining and total, with total being optional
   }
 }
 
@@ -118,7 +119,7 @@ local auraStacksTexts = {
     visible = true,
     showFractions = false,
     widthLimit = 0.4,
-    display = {"remaining"}, 
+    display = {"remaining"}, -- elapsed/remaining and total, with total being optional
   }
 }
 
@@ -451,7 +452,7 @@ addonTable.Designer.Defaults = {
     ["stagger"] = {
       kind = "bar",
       resource = {kind = "class", resource = "stagger", options = {multiplier = 1.5}},
-      width = 2, 
+      width = 2, --0, -- widest of the entries just above or just below in the layout
       height = 0.65,
       scale = 1.5,
       alpha = 1,

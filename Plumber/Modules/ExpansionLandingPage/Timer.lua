@@ -9,7 +9,7 @@ local SecondsToTime = API.SecondsToTime;
 local SecondsToClock = API.SecondsToClock;
 
 
-do  
+do  --TimerFrame
 	local TimerFrameMixin = {};
 
 	function TimerFrameMixin:SetTimeGetter(getterFunc)
@@ -25,6 +25,7 @@ do
 	end
 
 	function TimerFrameMixin:SetShownThreshold(thresholdSeconds)
+		--Show frame if seconds < threshold (countdown mode)
 		self.thresholdSeconds = thresholdSeconds;
 	end
 
@@ -89,18 +90,22 @@ do
 	local DisplayTimeMethods = {};
 	do
 		function DisplayTimeMethods.SimpleText(self)
+			--1 hours, 2 mins, 8 seconds
 			self.Text:SetText(self:WrapTextInColor(SecondsToTime(self.seconds, true, true)));
 		end
 
 		function DisplayTimeMethods.SimpleClock(self)
+			--1:02:08
 			self.Text:SetText(self:WrapTextInColor(SecondsToClock(self.seconds)));
 		end
 
 		function DisplayTimeMethods.FormattedText(self)
+			--Label: 1 hours, 2 mins, 8 seconds
 			self.Text:SetText(format(self.timeTextFormat, self:WrapTextInColor(SecondsToTime(self.seconds, true, true))));
 		end
 
 		function DisplayTimeMethods.FormattedClock(self)
+			--Label: 1:02:08
 			self.Text:SetText(format(self.timeTextFormat, self:WrapTextInColor(SecondsToClock(self.seconds))));
 		end
 	end
@@ -125,6 +130,7 @@ do
 	end
 
 	function TimerFrameMixin:DisplayTime()
+		--Override
 	end
 
 	function TimerFrameMixin:OnShow()

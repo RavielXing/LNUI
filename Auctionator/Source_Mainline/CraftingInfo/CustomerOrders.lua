@@ -1,3 +1,4 @@
+-- Add a info to the tradeskill frame for reagent prices
 local addedFunctionality = false
 function Auctionator.CraftingInfo.InitializeCustomerOrdersFrame()
   if addedFunctionality then

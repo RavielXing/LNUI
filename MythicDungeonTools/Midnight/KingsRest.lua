@@ -13,7 +13,7 @@ MDT.mapInfo[dungeonIndex] = {
 
 MDT:RegisterDungeonLocation(dungeonIndex, {
   zoneIds = { 862, 1004 },
-  subzoneAreaIDs = { 9404 },
+  subzoneAreaIDs = { 9404 }, -- Atal'Dazar
 })
 
 MDT.dungeonTotalCount[dungeonIndex] = { normal = 608 }

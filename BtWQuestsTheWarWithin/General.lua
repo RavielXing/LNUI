@@ -1,4 +1,3 @@
-local IsAddOnLoaded = IsAddOnLoaded or C_AddOns.IsAddOnLoaded
 local BtWQuests = BtWQuests
 local Database = BtWQuests.Database
 local EXPANSION_ID = BtWQuests.Constant.Expansions.TheWarWithin
@@ -894,7 +893,7 @@ Database:AddChain(Chain.Chapter05, {
     },
 })
 Database:AddChain(Chain.ToKillAQueen, {
-    name = { 
+    name = { -- To Kill a Queen
         type = "quest",
         id = 82141,
     },

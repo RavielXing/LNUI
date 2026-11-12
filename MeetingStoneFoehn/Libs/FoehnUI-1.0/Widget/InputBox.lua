@@ -1,3 +1,10 @@
+-- 输入框。普通框、搜索框、数字框是同一个类：搜索框和数字框只是在构造时打开对应的那一套行为，
+-- 名字（SearchBox、NumericBox）留着给业务按原来的叫法取。
+--   普通：没字时显示灰色提示，回车/Esc收焦点，左侧可挂一个标签。
+--   搜索：左边放大镜、右边清除钮，提示默认“搜索”，框藏起来时清空。
+--   数字：只收数字，按上下限夹住，滚轮按步长加减，值变了发OnValueChanged。
+-- 发给业务的回调（SetCallback）：OnTextChanged(userInput)、OnEditFocusGained、OnEditFocusLost、OnValueChanged(number)、OnMinMaxChanged(min, max)。
+-- 脚本都挂同名方法，业务另外HookScript('OnTextChanged'/'OnMouseWheel')也照样生效。
 local UI = LibStub('FoehnUI-1.0')
 
 local floor, max, min, tostring, type, error = math.floor, math.max, math.min, tostring, type, error
@@ -29,6 +36,7 @@ local function AddBorderPiece(box, left, right)
 end
 
 function InputBox:Constructor()
+    -- 输入框回老UI：仍用Common-Input-Border原边框。
     if false then
         local bg = self:CreateTexture(nil, 'BACKGROUND')
         bg:SetAllPoints()
@@ -91,6 +99,7 @@ function InputBox:Constructor()
     self:SetScript('OnDisable', self.OnDisable)
 end
 
+-- nil当空串：EditBox:SetText(nil)会报错，业务有拿可能为nil的存档值直接填的。
 function InputBox:SetText(text)
     if text == nil then
         text = ''
@@ -98,6 +107,7 @@ function InputBox:SetText(text)
     return self:SuperCall('SetText', text)
 end
 
+-- 没字时显示的灰色提示。
 function InputBox:SetPrompt(text)
     self.Prompt:SetText(text)
 end
@@ -106,6 +116,7 @@ function InputBox:GetPrompt()
     return (self.Prompt:GetText())
 end
 
+-- 框外的标签，默认在左边，anchor给'RIGHT'放右边。传空就藏起来。
 function InputBox:SetLabel(text, anchor, spacing)
     local label = self.Label
     if not text or text == '' then
@@ -146,6 +157,7 @@ function InputBox:OnEditFocusGained()
     self:Fire('OnEditFocusGained')
 end
 
+-- 数字框失焦只按上下限把值夹一遍，不发OnEditFocusLost（一直是这样，设置页的范围框靠它回填）。
 function InputBox:OnEditFocusLost()
     if self.numeric then
         return self:OnNumberChanged()
@@ -157,6 +169,7 @@ function InputBox:OnEditFocusLost()
     self:Fire('OnEditFocusLost')
 end
 
+-- 灰掉时提示字和输入字一起变暗；提示没显示（框里有字）时不动字体。
 function InputBox:OnDisable()
     if self.Prompt:IsShown() then
         self.Prompt:SetAlpha(0.5)
@@ -171,6 +184,7 @@ function InputBox:OnEnable()
     end
 end
 
+-- 搜索框
 
 local function ClearOnEnter(button)
     button:GetNormalTexture():SetAlpha(CLEAR_HOVER_ALPHA)
@@ -180,6 +194,7 @@ local function ClearOnLeave(button)
     button:GetNormalTexture():SetAlpha(CLEAR_IDLE_ALPHA)
 end
 
+-- 按下时图标往右下沉一像素，松开回原位。
 local function ClearOnMouseDown(button)
     if button:IsEnabled() then
         button:GetNormalTexture():SetPoint('TOPLEFT', 1, -1)
@@ -205,6 +220,7 @@ function InputBox:EnableSearchStyle()
     clear:SetSize(CLEAR_SIZE, CLEAR_SIZE)
     clear:SetPoint('RIGHT', -3, 0)
     clear:SetNormalTexture(CLEAR_ICON)
+    -- 只留左上一个点，按下时挪它就能整体下沉。
     clear:GetNormalTexture():ClearAllPoints()
     ClearOnLeave(clear)
     ClearOnMouseUp(clear)
@@ -231,6 +247,7 @@ function InputBox:DimSearchIcon()
     self.ClearButton:Hide()
 end
 
+-- 点清除钮：清空、收焦点，放大镜和清除钮复位。
 function InputBox:Clear()
     PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
     self:SetText('')
@@ -238,11 +255,14 @@ function InputBox:Clear()
     self:OnEditFocusLost()
 end
 
+-- 面板关掉时清空（会发OnTextChanged，业务按空串重新过滤）。
+-- 放大镜和清除钮也一起复位：框里有字时失焦它们是亮着的，只清字的话下次打开就是空框配着亮图标和叉。
 function InputBox:OnSearchHide()
     self:SetText('')
     self:DimSearchIcon()
 end
 
+-- 数字框
 
 function InputBox:EnableNumeric()
     self.numeric = true
@@ -269,6 +289,7 @@ function InputBox:SetMinMaxValues(minValue, maxValue)
     end
     self.minValue = floor(minValue)
     self.maxValue = floor(maxValue)
+    -- 比上限多留一位：打满位数时才夹（见OnNumberChanged），多出的那一位用来认出“已经打满了”。
     self:SetMaxBytes(#tostring(self.maxValue) + 1)
     self:OnNumberChanged()
     self:Fire('OnMinMaxChanged', minValue, maxValue)
@@ -278,6 +299,8 @@ function InputBox:SetValueStep(step)
     self.step = step
 end
 
+-- 玩家打字时先不夹：打“15”要先经过“1”，下限是10的话一按1就被改成10了。打满位数、失焦、代码设值时才夹。
+-- 夹了会再进一次这里（SetNumber改了字），值变的通知由那一次发。
 function InputBox:OnNumberChanged(userInput)
     local value = self:GetNumber()
     local full = #self:GetText() == self:GetMaxBytes() - 1
@@ -293,6 +316,7 @@ function InputBox:OnMouseWheel(delta)
     end
 end
 
+-- 按原来的名字取
 
 local SearchBox = UI:NewClass('SearchBox', InputBox)
 
@@ -316,6 +340,8 @@ function SearchBox:Constructor()
     end
 end
 
+-- 原生模式用暴雪自己的搜索框外观，避免Common-Input-Border拉伸后边缘发虚。
+-- 搜索词：去掉首尾空白再转小写。只敲了空格当没搜，“显示 ”跟“显示”一样。设置页、黑白名单都按它筛。
 local function GetSearchQuery(box)
     return ((box:GetText() or ''):match('^%s*(.-)%s*$')):lower()
 end

@@ -1,9 +1,14 @@
 local _, MDT = ...
 
+--- AddOn / WeakAura creators can use MythicDungeonToolsAPI to retrieve data from MDT.
 
 do
   local dungeonCountCache = {}
 
+  --- Usage: local count, maxCountNormal = MythicDungeonToolsAPI:GetEnemyForces(npcId)
+  --- Prefers to find the npc in the current dungeon of the player
+  --- @param npcId number | any
+  --- @return number | nil, number | nil, number | nil, number | nil
   function MDT:GetEnemyForces(npcId)
     if not npcId or issecretvalue(npcId) then return end
     npcId = tonumber(npcId)

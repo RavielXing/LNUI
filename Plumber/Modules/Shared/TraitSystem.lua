@@ -97,9 +97,9 @@ do
 		self.maxRanks = entryInfo.maxRanks;
 
 		if self.entryType ~= 0 then
-			if entryInfo.type == 1 then 
+			if entryInfo.type == 1 then --SpendSquare
 				self:SetSquare();
-			elseif entryInfo.type == 2 then 
+			elseif entryInfo.type == 2 then --SpendCircle
 				self:SetCircle();
 			end
 		end
@@ -135,6 +135,7 @@ do
 	end
 
 	function NodeButtonMixin:SetVisualState(visualState)
+		--0:Disabled  1:Yellow  2:Green
 
 		self.visualState = visualState;
 		local disabled = visualState == 0;
@@ -218,7 +219,7 @@ do
 
 			self.entryID = entryID;
 
-			if nodeInfo.type == 2 and (not self.isFlyoutButton) then  
+			if nodeInfo.type == 2 and (not self.isFlyoutButton) then  --Enum.TraitNodeType.Selection
 				self:SetHex();
 				self.entryIDs = nodeInfo.entryIDs;
 			else
@@ -230,9 +231,9 @@ do
 			self.maxRanks = entryInfo.maxRanks;
 
 			if self.entryType ~= 0 then
-				if entryInfo.type == 1 then 
+				if entryInfo.type == 1 then --SpendSquare
 					self:SetSquare();
-				elseif entryInfo.type == 2 then 
+				elseif entryInfo.type == 2 then --SpendCircle
 					self:SetCircle();
 				end
 			end
@@ -440,6 +441,7 @@ do
 		local currentRank = nodeInfo.currentRank or 0;
 		local ranksPurchased = nodeInfo.ranksPurchased or 0;
 
+		--Bonus Ranks
 		local increasedRanks = nodeInfo.entryIDToRanksIncreased and nodeInfo.entryIDToRanksIncreased[self.entryID] or 0;
 		if self.isFlyoutButton then
 			if nodeInfo.entryIDsWithCommittedRanks then
@@ -466,7 +468,7 @@ do
 		description = AddLine(description, " ");
 		description = API.ConvertTooltipInfoToOneString(description, "GetTraitEntry", activeEntryID, currentRank);
 
-		local nextEntryInfo = nodeInfo.nextEntry;  
+		local nextEntryInfo = nodeInfo.nextEntry;  --(self.maxRanks and self.maxRanks > 1) and self.entryType ~= 1 and self.entryID; --self.nodeInfo.nextEntry;  --debug
 		if nextEntryInfo and currentRank > 0 then
 			description = AddLine(description, " ");
 			description = AddLine(description, TALENT_BUTTON_TOOLTIP_NEXT_RANK);
@@ -522,6 +524,7 @@ do
 					self.ownerFrame:TryPurchaseSelectionNodeByIndex(self.nodeID, self.entryChoiceIndex);
 					self.ownerFrame:CloseNodeFlyout();
 				elseif self:IsSelectionNode() then
+					--self.ownerFrame:TryPurchaseSelectionNodeByIndex(self.nodeID);
 					return;
 				else
 					self.ownerFrame:TryPurchaseRank(self.nodeID);
@@ -588,6 +591,7 @@ do
 		end
 
 		local function SortFunc(a, b)
+			-- Currently sort by posY, displays vertical layout horizontally
 			if nodePos[a][2] ~= nodePos[b][2] then
 				return nodePos[a][2] < nodePos[b][2];
 			end
@@ -654,6 +658,7 @@ do
 			f:SetAlpha(1);
 			f:Show();
 
+			--nodeButton:OnFocused();
 		end
 	end
 
@@ -893,7 +898,9 @@ do
 		self:UnregisterEvent("TRAIT_CONFIG_UPDATED");
 		self:UnregisterEvent("CONFIG_COMMIT_FAILED");
 		if self.commitResult == 1 then
+			--addon.CallbackRegistry:Trigger("TraitSystem.CommitSucceeded", configID);
 		elseif self.commitResult == 0 then
+			--addon.CallbackRegistry:Trigger("TraitSystem.CommitFailed", configID);
 		end
 		self.commitResult = nil;
 	end
@@ -1031,6 +1038,7 @@ function API.HasAnyPurchasableTraitInSystem(systemID)
 	local nodeIDs = C_Traits.GetTreeNodes(treeID);
 	for _nodeIndex, nodeID in ipairs(nodeIDs) do
 		local nodeCosts = C_Traits.GetNodeCost(configID, nodeID);
+		-- Assume only 1 type of currency is needed
 		local canAffordNode = (not nodeCosts) or (#nodeCosts == 0) or (unspentCurrency >= nodeCosts[1].amount);
 		if canAffordNode then
 			local nodeInfo = C_Traits.GetNodeInfo(configID, nodeID);

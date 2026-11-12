@@ -11,7 +11,7 @@ MDT.mapInfo[dungeonIndex] = {
 };
 MDT:RegisterDungeonLocation(dungeonIndex, {
   zoneIds = { 2437, 2501 },
-  subzoneAreaIDs = { 16199 },
+  subzoneAreaIDs = { 16199 }, -- Maisara Deeps
 })
 
 MDT.dungeonMaps[dungeonIndex] = {

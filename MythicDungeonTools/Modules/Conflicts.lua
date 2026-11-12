@@ -1,6 +1,9 @@
 local _, MDT = ...
 local L = MDT.L
 
+-- In DungeonTools case the AddOn has not been updated in over a year and has caused many users to be
+-- confused about MDT not working. This will prompt users to remove the abandoned AddOn and prevent them
+-- from opening up a broken instance.
 
 local candidates = {
   ["DungeonTools"] = {
@@ -20,7 +23,7 @@ local candidates = {
   },
   ["MDTGuide"] = {
     name = "MDTGuide",
-    version = 123,
+    version = 209, --latest version that causes issues
     detected = false,
     onDetect = function()
 
@@ -36,13 +39,13 @@ local candidates = {
   },
   ["ChatCopyPaste"] = {
     name = "ChatCopyPaste",
-    version = 122,
+    version = 122, --latest version that causes issues
     detected = false,
     onDetect = function()
 
     end,
   },
-  ["MDT_Legacy"] = {
+  ["MDT_Legacy"] = { -- we dont want to have old versions of this messing with map versions
     name = "MDT_Legacy",
     version = 112,
     detected = false,
@@ -71,6 +74,7 @@ local conflictCheckFrame = CreateFrame("Frame")
 conflictCheckFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
 conflictCheckFrame:SetScript("OnEvent", function(self, event, ...)
   if event == "PLAYER_ENTERING_WORLD" then
+    -- fire onDetect for all candidates that have been detected
     for _, candidate in pairs(candidates) do
       if candidate.detected then
         candidate.onDetect()
@@ -88,6 +92,7 @@ function MDT:CheckAddonConflicts()
     local candidate = candidates[name]
     if loaded and candidate then
       if candidate.version then
+        ---@diagnostic disable-next-line: redundant-parameter
         local version = C_AddOns.GetAddOnMetadata(i, "Version"):gsub("%.", "")
         local versionNum = tonumber(version)
         candidate.detected = versionNum ~= nil and versionNum <= candidate.version
@@ -107,6 +112,7 @@ end
 
 function MDT:ShowConflictFrame()
   local labelText = L["conflictPrompt"]
+  -- add all conflicting addons to the text in red color
   for _, candidate in pairs(candidates) do
     if candidate.detected then
       local updateNote = "\n- |cFFFF0000"..candidate.name.."|r"

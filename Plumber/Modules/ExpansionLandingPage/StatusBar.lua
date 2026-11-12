@@ -38,6 +38,47 @@ do
 
 		self.FillSurface:SetShown(fillWidth >= 6);
 
+		--[[
+		if a <= 0 then
+			self.FillLeft:Hide();
+			self.FillCenter:Hide();
+			self.FillRight:Hide();
+			self.FillSurface:Hide();
+		else
+			self.FillSurface:SetShown(a < 1);
+			if fillWidth > 6 then
+				self.FillLeft:Show();
+				self.FillCenter:Show();
+				self.FillLeft:SetTexCoord(0, 12/512, 18/512, 30/512);
+				self.FillLeft:SetWidth(6);
+				self.FillCenter:SetTexCoord(12/512, 256 * a/512, 18/512, 30/512);
+				self.FillCenter:SetWidth(fillWidth - 6);
+			else
+				self.FillLeft:Show();
+				self.FillCenter:Hide();
+				self.FillLeft:SetWidth(fillWidth);
+				self.FillLeft:SetTexCoord(0, 256 * a/512, 18/512, 30/512);
+			end
+
+			if fillWidth > (width - 6) then
+				self.FillRight:Show();
+				self.FillRight:SetWidth(6 - width + fillWidth);
+				self.FillRight:SetTexCoord(244/512, 256 * a/512, 18/512, 30/512);
+				self.FillCenter:SetTexCoord(12/512, 244/512, 18/512, 30/512);
+				self.FillCenter:ClearAllPoints();
+				self.FillCenter:SetPoint("TOPLEFT", self.FillLeft, "TOPRIGHT", 0, 0);
+				self.FillCenter:SetPoint("BOTTOMRIGHT", self.FillRight, "BOTTOMLEFT", 0, 0);
+			else
+				self.FillRight:Hide();
+				if fillWidth > 6 then
+					self.FillCenter:ClearAllPoints();
+					self.FillCenter:SetPoint("TOPLEFT", self.FillLeft, "TOPRIGHT", 0, 0);
+					self.FillCenter:SetPoint("BOTTOMLEFT", self.FillLeft, "BOTTOMRIGHT", 0, 0);
+					self.FillCenter:SetHeight(6);
+				end
+			end
+		end
+		--]]
 	end
 
 	function StatusBarMixin:UpdateVisual()
@@ -87,14 +128,19 @@ do
 			if progress.level then
 				local r, g, b;
 				if progress.level < 0 then
+					--Below Neutral
 					r, g, b = 203/255, 99/255, 95/255;
 				elseif progress.level < 1 then
+					--Neutral
 					r, g, b = 184/255, 159/255, 92/255;
 				elseif progress.level < 3 then
+					--Friendly, Honored
 					r, g, b = 118/255, 177/255, 125/255;
 				elseif progress.level < 4 then
+					--Revered
 					r, g, b = 92/255, 179/255, 149/255;
 				else
+					--Exalted
 					r, g, b = 92/255, 179/255, 178/255;
 				end
 				self.RightText:SetTextColor(r, g, b);

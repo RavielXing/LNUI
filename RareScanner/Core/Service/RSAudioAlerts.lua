@@ -1,16 +1,25 @@
+-----------------------------------------------------------------------
+-- AddOn namespace.
+-----------------------------------------------------------------------
 local LibStub = _G.LibStub
 local ADDON_NAME, private = ...
 
 local RSAudioAlerts = private.NewLib("RareScannerAudioAlerts")
 
+-- RareScanner database libraries
 local RSConfigDB = private.ImportLib("RareScannerConfigDB")
 
+-- RareScanner internal libraries
 local RSConstants = private.ImportLib("RareScannerConstants")
 
+---============================================================================
+-- Audio alerts options
+---============================================================================
 
 local lastPlayedSoundTimer
 
 local function PlaySound(soundFile)
+	-- Avoids overlaping audio alerts
 	if (lastPlayedSoundTimer and debugprofilestop() <= (lastPlayedSoundTimer + 900)) then
 		return
 	end

@@ -2,10 +2,21 @@ local _, MDT = ...
 local UI = MDT.UI or {}
 MDT.UI = UI
 
+---Click semantics of the pull list, matching the pull buttons MDT had before the kit.
+---The selection keeps click order; its last entry is the anchor for shift ranges.
+---Shift and Ctrl right-clicks never change the selection: the list owner handles those chords.
+---@class MDT.UI.SelectionMath
 local Selection = {}
 UI.Selection = Selection
 
+---@class MDT.UI.ClickMods
+---@field shift boolean?
+---@field ctrl boolean?
+---@field button "LeftButton"|"RightButton"?
 
+---@param selection integer[]
+---@param index integer
+---@return boolean
 function Selection.Contains(selection, index)
   for _, entry in ipairs(selection) do
     if entry == index then return true end
@@ -19,6 +30,10 @@ local function copy(selection)
   return result
 end
 
+---@param selection integer[] current selection, not mutated
+---@param index integer clicked row
+---@param mods MDT.UI.ClickMods
+---@return integer[] newSelection
 function Selection.Click(selection, index, mods)
   if mods.button == "RightButton" then
     if mods.shift or mods.ctrl or Selection.Contains(selection, index) then return copy(selection) end

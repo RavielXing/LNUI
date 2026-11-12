@@ -1,9 +1,13 @@
+-- 列表的数据这一半：数据源、过滤、排序、选中、变化令牌。不碰任何frame，摆行归Engine。
+-- 热路径（每次刷新都跑的过滤和排序）不新建表、不拼字符串、不现做闭包：缓冲表在InitModel里一次建好，
+-- 比较器是文件级函数，排序前把这一轮要比的东西放进文件级变量里。
 local UI = LibStub('FoehnUI-1.0')
 local Model = UI:NewMixin('ListModel')
 
 local type, tostring, select, error, wipe, sort, format =
       type, tostring, select, error, wipe, table.sort, string.format
 
+-- 过滤参数最多4个（业务最多传3个），存在固定字段里，不每次打包成表。
 local MAX_FILTER_ARGS = 4
 
 local function NewWeakKeyTable()
@@ -13,6 +17,8 @@ end
 function Model:InitModel()
     self.filterBuffer = {}
     self.filterBufferCount = 0
+    -- 排序键分两列存：primary是当前列排序函数的返回值，secondary是条目自己的BaseSortHandler（第二排序键）。
+    -- 不拼成一个串：比的时候先比primary，相等再比secondary，顺序跟拼串一样，但一个字节都不用新建。
     self.sortPrimary = NewWeakKeyTable()
     self.sortSecondary = NewWeakKeyTable()
     self.sortPin = NewWeakKeyTable()
@@ -21,6 +27,7 @@ function Model:InitModel()
     self.updateRuns, self.updateSkips = 0, 0
 end
 
+-- 数据源
 function Model:SetItemList(list)
     self.itemList = list
     self:InvalidateSortKeys()
@@ -31,6 +38,7 @@ function Model:GetItemList()
     return self.itemList
 end
 
+-- 有过滤结果时只查过滤结果：下标越界（数据变短、选中项还没清）时宁可给nil，也不拿原表里本该被过滤掉的那条。
 function Model:GetItem(index)
     local filtered = self.filterList
     if filtered then
@@ -49,6 +57,7 @@ function Model:GetItemCount()
     return list and #list or 0
 end
 
+-- 清的是调用方的表本身（跟旧库一样）。
 function Model:Clear()
     local list = self.itemList
     if not list then
@@ -58,6 +67,7 @@ function Model:Clear()
     self:Refresh()
 end
 
+-- 过滤：单槽，结果不缓存（过滤器读的开关很多是直接写存档再Refresh的，没有可靠的失效点）
 function Model:RegisterFilter(fn)
     if type(fn) == 'function' then
         self.filter = fn
@@ -68,6 +78,7 @@ function Model:UnregisterFilter()
     self.filter = nil
 end
 
+-- 单槽，要叠加的调用方先取出原来那个，自己串起来。
 function Model:GetFilter()
     return self.filter
 end
@@ -109,9 +120,11 @@ function Model:HasFilterArgs()
     return self.filterText or (self.filterArgCount and self.filterArgCount > 0)
 end
 
+-- 留着同名空方法：业务改完过滤开关都会调它；结果本来就不缓存，没什么要作废的。
 function Model:InvalidateFilter()
 end
 
+-- 刷新时通过self:UpdateFilter()调（不直接调本函数），业务可以在实例上包一层（浏览页的过滤轮次）。
 function Model:UpdateFilter()
     local filter, list = self.filter, self.itemList
     if not filter or not list or not self:HasFilterArgs() then
@@ -126,6 +139,7 @@ function Model:UpdateFilter()
     for i = 1, #list do
         local item = list[i]
         local keep
+        -- 参数个数照实传，过滤器里的select('#', ...)看到的跟调用方给的一样。
         if argc == 0 then
             keep = filter(item, text)
         elseif argc == 1 then
@@ -149,8 +163,12 @@ function Model:UpdateFilter()
     self.filterList = out
 end
 
+-- 排序：原地排调用方的表（浏览页排的就是LfgService的活动表本体）
+-- 比较器要读的东西，排序前填好、排完清掉。排序不会重入（比较器里不调业务代码），所以文件级变量够用。
 local cmpPrimary, cmpSecondary, cmpPin
 
+-- 第二键只有一边有时，没有的那边算小：跟旧库拼串排序一致（没有第二键时旧库的键是有第二键那边的前缀，前缀小），
+-- 也保证比较器是严格弱序（之前两边算“相等”，等价关系不传递，table.sort排出来的顺序不确定）。
 local function LessThan(pa, pb, sa, sb)
     if pa ~= pb then
         return pa < pb
@@ -175,6 +193,7 @@ local function CompareDesc(a, b)
     return LessThan(cmpPrimary[b], cmpPrimary[a], cmpSecondary[b], cmpSecondary[a])
 end
 
+-- 置顶档不进排序键：小的档永远在上，同档再按当前列和升降序。降序时不会把钉住的翻到底下。
 local function ComparePinnedAsc(a, b)
     local pa, pb = cmpPin[a], cmpPin[b]
     if pa ~= pb then
@@ -197,6 +216,7 @@ local function ReadPin(item)
     return type(pin) == 'number' and pin or 1
 end
 
+-- 排序函数给的是数就按数比，是串就按串比；nil按'nil'这个串算（跟旧库把值tostring后再比一致）。
 local function NormalizePrimary(value)
     if type(value) == 'number' or type(value) == 'string' then
         return value
@@ -245,6 +265,7 @@ function Model:Sort()
         local isTable = type(item) == 'table'
         local getRevision = isTable and item.GetRevision
         local revision = getRevision and getRevision(item)
+        -- 条目报了版本号且没变就沿用上次的键；没报版本号的每次都重算。
         if not revision or revisions[item] ~= revision then
             if revision then
                 revisions[item] = revision
@@ -268,6 +289,7 @@ function Model:Sort()
         end
     end
 
+    -- 同一列有的给数有的给串时，数换成定宽串再一起按串比（跟旧库的拼串排序结果一致）。业务的列都不会这样，只是兜底。
     if numbers and strings then
         for i = 1, #list do
             local item = list[i]
@@ -289,6 +311,7 @@ function Model:Sort()
     cmpPrimary, cmpSecondary, cmpPin = nil, nil, nil
 end
 
+-- 选中：NONE（默认，全是空操作）和RADIO（单选）。方法在类上，不拷到实例上，实例上挂的钩子不会被冲掉。
 function Model:SetSelectMode(mode)
     mode = type(mode) == 'string' and mode:upper() or mode
     if mode ~= 'NONE' and mode ~= 'RADIO' then
@@ -346,6 +369,8 @@ function Model:SetSelectedItem(item)
     self:SetSelected(nil)
 end
 
+-- 排序、过滤让选中的条目换了下标：摆行之前把下标对上，摆行时SetChecked直接画对行。
+-- 通知照发（跟SetSelected一样），但不Refresh：这一轮刷新本来就在跑。找不到就不动，留给刷新后的那一步清掉。
 function Model:RelocateSelection()
     local item = self.selectedItem
     if self.selectMode ~= 'RADIO' or not item then
@@ -363,12 +388,14 @@ function Model:RelocateSelection()
     end
 end
 
+-- 每轮刷新完：选中的条目还在就留着，不在了就清掉（走SetSelected，业务挂在它上面的钩子照样收到）。
 function Model:ReselectAfterRefresh()
     if self.selectMode == 'RADIO' and self.selectedItem then
         self:SetSelectedItem(self.selectedItem)
     end
 end
 
+-- 变化令牌：令牌没变就整轮不跑。Refresh()会把记下的令牌作废，所以强制刷新拦不住。
 function Model:SetChangeTokenFunc(fn)
     self.changeTokenFunc = fn
     self.lastChangeToken = nil
@@ -382,6 +409,7 @@ function Model:GetChangeToken()
     return self:GetItemCount()
 end
 
+-- 上一轮真跑时记下的令牌。业务想自己先判一下"要不要Refresh"时读它，别读字段。
 function Model:GetLastChangeToken()
     return self.lastChangeToken
 end
@@ -390,6 +418,7 @@ function Model:GetUpdateStats()
     return self.updateRuns, self.updateSkips
 end
 
+-- 回调是单槽的（LibClass的SetCallback一个名字只存一个函数）。要叠加的调用方先取出原来那个，自己串起来。
 function Model:GetCallback(name)
     local events = self.events
     return events and events[name]

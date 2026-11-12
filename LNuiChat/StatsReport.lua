@@ -5,6 +5,18 @@
 local addonName = ...
 local _, classFile = UnitClass("player")
 
+-- 功能门控：客户端检测与开关集中由 LNuiCompat 管理（详见 LNuiCompat.lua），
+-- 本文件只在对外接口处查询，不做任何客户端类型判断。
+local Compat = _G.LNuiChatCompat
+local function FeatureAvailable()
+    return not Compat or Compat:IsFeatureAvailable("StatsReport")
+end
+local function PrintUnavailable()
+    local reason = Compat and Compat.GetFeatureReason and Compat:GetFeatureReason("StatsReport")
+    print("|TInterface/AddOns/LNuiChat/Media/Emotion/laonong:20|t|cff19CCF9[老农聊天条]:|r |cffff7d7d属性通报功能在当前客户端不可用|r"
+        .. (reason and ("（" .. reason .. "）") or ""))
+end
+
 -- ==========================================
 -- 常量与配置
 -- ==========================================
@@ -332,12 +344,15 @@ end
 
 _G.LNuiChat_StatsReport = {
     Report = function(channel)
+        if not FeatureAvailable() then PrintUnavailable() return end
         SendStatsReport(channel or "SAY")
     end,
     GetReportString = function()
+        if not FeatureAvailable() then return nil end
         return BuildStatsReport()
     end,
     InsertToCurrentChat = function()
+        if not FeatureAvailable() then PrintUnavailable() return end
         InsertToCurrentChat()
     end,
 }

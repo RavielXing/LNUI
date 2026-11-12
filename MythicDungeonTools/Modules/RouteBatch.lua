@@ -2,13 +2,17 @@ local _, MDT = ...
 local L = MDT.L
 local UI = MDT.UI
 
+-- One string can carry many routes: { routeBatch = BATCH_VERSION, routes = { route, ... } }.
+-- Older MDT versions read it as an invalid route, since the wrapper has no text or value.
 local BATCH_VERSION = 1
 local INDENT = 22
 local LIST_HEIGHT = 280
 local DUNGEON_ICON_SIZE = 16
+-- Inline texture coordinates are in pixels of a stated size; only their ratio matters.
 local ZOOMED_MARKUP = {}
 for index, coord in ipairs(UI.Icon.ZOOMED_COORDS) do ZOOMED_MARKUP[index] = math.floor(coord * 1000 + 0.5) end
 
+---The dungeon's name after its icon, zoomed like MDT's dungeon buttons.
 local function dungeonTitle(dungeonIdx, name)
   local z = ZOOMED_MARKUP
   return ("|T%s:%d:%d:0:0:1000:1000:%d:%d:%d:%d|t %s"):format(MDT:GetDungeonIcon(dungeonIdx), DUNGEON_ICON_SIZE,
@@ -21,8 +25,10 @@ local function initializeDB()
   db = db or MDT:GetDB()
 end
 
+-- The routes picked for a batch export stay picked until the next reload, also across seasons.
 local batchSelection = setmetatable({}, { __mode = "k" })
 
+---A route worth sharing has an enemy in a pull or something drawn on the map.
 local function hasContent(preset)
   if type(preset) ~= "table" or type(preset.value) ~= "table" or type(preset.value.pulls) ~= "table" then return false end
   for _, pull in pairs(preset.value.pulls) do
@@ -38,6 +44,7 @@ local function isListedDungeon(dungeonIdx)
   return type(name) == "string" and not name:find(">", 1, true)
 end
 
+---Dungeons of the newest season first, then older seasons, then dungeons in no season.
 local function dungeonOrder()
   local order, seen = {}, {}
   for _, dungeons in ipairs(MDT.dungeonSelectionToIndex) do
@@ -73,13 +80,22 @@ local function uniqueName(presets, name)
   return name.." "..number
 end
 
+---@class MDT.RouteGroup
+---@field dungeonIdx integer
+---@field name string
+---@field routes table[] presets in the order of the route list
 
+---The dungeons of the season selected in MDT's title bar, as a set.
 local function currentSeasonDungeons()
   local set = {}
   for _, dungeonIdx in ipairs(MDT.dungeonSelectionToIndex[db.selectedDungeonList] or {}) do set[dungeonIdx] = true end
   return set
 end
 
+---The player's routes that pass `include`, grouped by dungeon, newest season first.
+---@param currentSeason boolean? only dungeons of the season selected in MDT
+---@param include fun(preset: table, index: integer): boolean
+---@return MDT.RouteGroup[]
 local function routeGroups(currentSeason, include)
   initializeDB()
   local groups = {}
@@ -98,16 +114,25 @@ local function routeGroups(currentSeason, include)
   return groups
 end
 
+---The player's routes with content, grouped by dungeon, newest season first.
+---@param currentSeason boolean? only dungeons of the season selected in MDT
+---@return MDT.RouteGroup[]
 function MDT:GetShareableRouteGroups(currentSeason)
   return routeGroups(currentSeason, hasContent)
 end
 
+---Every route of the season selected in MDT except the default route and <New Preset>, grouped by dungeon.
+---@return MDT.RouteGroup[]
 function MDT:GetDeletableRouteGroups()
   return routeGroups(true, function(preset, index)
     return index > 1 and type(preset) == "table" and preset.value ~= 0
   end)
 end
 
+---A copy of the route as an export carries it. The route itself gets a uid and an author first, so importing the
+---string again finds it.
+---@param preset table
+---@return table
 function MDT:GetRouteExportData(preset)
   initializeDB()
   MDT:SetUniqueID(preset)
@@ -118,6 +143,9 @@ function MDT:GetRouteExportData(preset)
   return data
 end
 
+---One route exports as a plain route string, so it still works everywhere a route string does.
+---@param presets table[]
+---@return string
 function MDT:ExportRouteString(presets)
   if #presets == 1 then return MDT:TableToString(MDT:GetRouteExportData(presets[1])) end
   local routes = {}
@@ -125,6 +153,11 @@ function MDT:ExportRouteString(presets)
   return MDT:TableToString({ routeBatch = BATCH_VERSION, routes = routes })
 end
 
+---Reads a route string or a batch string.
+---@param text string
+---@return table[]? routes routes with a valid shape; their dungeon can still be unknown
+---@return string? problem when there are no routes
+---@return boolean? isBatch
 function MDT:DecodeRouteString(text)
   local data = type(text) == "string" and MDT:StringToTable(strtrim(text)) or nil
   if type(data) == "string" then return nil, data end
@@ -142,17 +175,23 @@ function MDT:DecodeRouteString(text)
   return routes, nil, true
 end
 
+---Whether this MDT has the route's dungeon.
+---@param route table
 function MDT:IsRouteDungeonKnown(route)
   initializeDB()
   local dungeonIdx = route.value.currentDungeonIdx
   return isListedDungeon(dungeonIdx) and type(db.presets[dungeonIdx]) == "table"
 end
 
+---The route this player already has with the same uid, if any.
+---@param route table
+---@return integer? index, table? preset
 function MDT:FindMatchingRoute(route)
   initializeDB()
   return findByUID(db.presets[route.value.currentDungeonIdx], route.uid)
 end
 
+---Shows a route as the current one, switching dungeon when needed.
 local function showRoute(dungeonIdx, preset)
   local presets = db.presets[dungeonIdx]
   for index, candidate in ipairs(presets) do
@@ -167,9 +206,14 @@ local function showRoute(dungeonIdx, preset)
   end
 end
 
+---Adds routes without asking. A route with a matching uid replaces that route when `overwrite` is set and is added as
+---a copy otherwise. Shows the imported route of the current dungeon, or else the first imported route.
+---@param entries {route: table, overwrite: boolean?}[] routes of known dungeons
+---@return integer count
 function MDT:ImportRouteBatch(entries)
   initializeDB()
   local imported = {}
+  -- New routes are added in the batch's own order.
   local nextIndex = {}
   for _, entry in ipairs(entries) do
     local preset = CopyTable(entry.route)
@@ -200,9 +244,14 @@ function MDT:ImportRouteBatch(entries)
   return #imported
 end
 
+---Lists the routes of a batch with a checkbox each; routes the player already has get an Overwrite checkbox, preset from
+---"Always overwrite matching routes on import".
+---@param routes table[]
+---@param onDone fun(imported: table<string, boolean>)? runs once when the dialog closes, with the uids of the imported routes as the string carried them
 function MDT:OpenRouteBatchImportDialog(routes, onDone)
   initializeDB()
   MDT:HideAllDialogs()
+  -- A route listed twice would overwrite itself; the first one stays.
   local unique, seenUIDs = {}, {}
   for _, route in ipairs(routes) do
     if not (route.uid and seenUIDs[route.uid]) then unique[#unique + 1] = route end
@@ -303,10 +352,17 @@ function MDT:OpenRouteBatchImportDialog(routes, onDone)
   })
 end
 
+---A search box and a scrolling list of routes grouped by dungeon, with a checkbox for each route and each dungeon.
+---@param content MDT.UI.Control
+---@param groups MDT.RouteGroup[]
+---@param picked table<table, true?> the picked presets; the list reads and writes it
+---@param onPick fun() runs after the player picks or clears routes
+---@return fun(): table[] selected the picked presets in list order
 local function buildRoutePicker(content, groups, picked, onPick)
   local routeBoxes, groupBoxes, routeLines, shown = {}, {}, {}, {}
   local query = ""
 
+  ---Whether the route's name, dungeon or creator contains the search text.
   local function matches(group, preset)
     if query == "" then return true end
     local creator = type(preset.createdBy) == "table" and preset.createdBy.name or ""
@@ -365,6 +421,7 @@ local function buildRoutePicker(content, groups, picked, onPick)
   for _, group in ipairs(groups) do
     groupBoxes[group] = UI.Checkbox(scroll.content, {
       id = "dungeon"..group.dungeonIdx, label = dungeonTitle(group.dungeonIdx, group.name),
+      -- Picks or clears the routes of this dungeon that the search shows.
       onChange = function(value)
         for _, preset in ipairs(group.routes) do
           if shown[preset] then picked[preset] = value or nil end
@@ -389,12 +446,17 @@ local function buildRoutePicker(content, groups, picked, onPick)
   return selected
 end
 
+---Builds the Multiple Routes tab of the export dialog: routes grouped by dungeon, and a button that creates one string
+---for all picked routes.
+---@param content MDT.UI.Control
+---@param dialog table the export dialog
 function MDT:BuildMultipleRoutesExport(content, dialog)
   local groups = MDT:GetShareableRouteGroups(true)
   if #groups == 0 then
     UI.Text(content, { id = "noRoutes", text = L["routeBatchNoRoutes"], color = "text.secondary" })
     return
   end
+  -- Without a pick in this season, the current route starts picked.
   local available, anyPicked = {}, false
   for _, group in ipairs(groups) do
     for _, preset in ipairs(group.routes) do
@@ -412,6 +474,7 @@ function MDT:BuildMultipleRoutesExport(content, dialog)
   end
   selected = buildRoutePicker(content, groups, batchSelection, function()
     updateCount()
+    -- A string made before the picks changed would leave routes out or carry extra ones.
     output:SetValue("")
     output:SetLabel(L["Export string"])
     MDT.copyHelper:SmartHide()
@@ -449,6 +512,8 @@ function MDT:BuildMultipleRoutesExport(content, dialog)
   updateCount()
 end
 
+---Lists the routes of the season selected in MDT to pick several and delete them at once.
+---@param preset table? starts picked: the route whose menu opened the list
 function MDT:OpenDeleteRoutesDialog(preset)
   initializeDB()
   MDT:HideAllDialogs()
@@ -487,6 +552,7 @@ function MDT:OpenDeleteRoutesDialog(preset)
   })
 end
 
+-- Route sharing for other addons, reached through MythicDungeonToolsAPI. Routes are identified by uid.
 
 local function routeInfo(route, dungeonName)
   local pulls = type(route.value.pulls) == "table" and #route.value.pulls or 0
@@ -498,6 +564,8 @@ local function routeInfo(route, dungeonName)
   }
 end
 
+---@return table[] {uid, name, dungeonIdx, dungeonName, dungeonIcon, pulls, author?, authorClass?, currentSeason} newest season first;
+---currentSeason marks routes of the season selected in MDT
 function MDT:API_GetShareableRoutes()
   initializeDB()
   local list, season = {}, currentSeasonDungeons()
@@ -512,6 +580,8 @@ function MDT:API_GetShareableRoutes()
   return list
 end
 
+---@param uids string|string[]
+---@return string? export a route string for one uid, a batch string for several; nil when none is found
 function MDT:API_ExportRoutes(uids)
   initializeDB()
   if type(uids) == "string" then uids = { uids } end
@@ -530,6 +600,9 @@ function MDT:API_ExportRoutes(uids)
   return MDT:ExportRouteString(presets)
 end
 
+---@param text string
+---@return table[]? routes {uid?, name, dungeonIdx, dungeonName?, dungeonIcon, pulls, author?, authorClass?, known}
+---@return string? problem
 function MDT:API_DecodeRoutes(text)
   local routes, problem = MDT:DecodeRouteString(text)
   if not routes then return nil, problem end
@@ -559,6 +632,10 @@ local function deepEqual(a, b)
   return true
 end
 
+---Whether two route or batch strings carry the same routes, ignoring the MDT version that exported them.
+---@param textA string
+---@param textB string
+---@return boolean
 function MDT:API_AreRouteStringsEqual(textA, textB)
   local routesA, routesB = MDT:DecodeRouteString(textA), MDT:DecodeRouteString(textB)
   if not routesA or not routesB or #routesA ~= #routesB then return false end
@@ -568,6 +645,11 @@ function MDT:API_AreRouteStringsEqual(textA, textB)
   return true
 end
 
+---Opens MDT with the batch import list for every route in the strings.
+---@param texts string|string[] route or batch strings
+---@param callback fun(imported: table<string, boolean>)? runs once when the list closes, with the uids of the imported routes
+---@return boolean opened
+---@return string? problem
 function MDT:API_ImportRoutes(texts, callback)
   if InCombatLockdown() then return false, L["Cannot import while in combat"] end
   if type(texts) == "string" then texts = { texts } end
@@ -582,6 +664,7 @@ function MDT:API_ImportRoutes(texts, callback)
     end
   end
   if #routes == 0 then return false, lastProblem or L["Invalid import string"] end
+  -- The window would not open; the callback could never run.
   if not MDT:IsCompatibleVersion() then return false, L["incompatibleVersionError"] end
   if MDT:CheckAddonConflicts() then return false, L["routeBatchAddonConflict"] end
   MDT:Async(function()

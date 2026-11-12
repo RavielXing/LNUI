@@ -1,6 +1,6 @@
 local _, addon = ...
 local API = addon.API;
-local LandingPageUtil = addon.LandingPageUtil; 
+local LandingPageUtil = addon.LandingPageUtil; ---@class LandingPageUtil
 
 
 local VisualInfoGetter = {};
@@ -21,6 +21,7 @@ end
 
 local WidgetDisplayMixin = {};
 do
+	--Our widget is not driven by UPDATE_UI_WIDGET
 
 	function WidgetDisplayMixin:SetWidgetSetID(widgetSetID)
 		self.widgetSetID = widgetSetID;
@@ -29,6 +30,17 @@ do
 		local primaryWidgetID;
 
 		for _, widget in ipairs(widgets) do
+			--debug
+			--[[
+			local widgetTypeName;
+			for k, v in pairs(Enum.UIWidgetVisualizationType) do
+				if widget.widgetType == v then
+					widgetTypeName = k;
+					break
+				end
+			end
+			print(widget.widgetID, widget.widgetType, widgetTypeName);
+			--]]
 
 			if VisualInfoGetter[widget.widgetType] then
 				primaryWidgetID = widget.widgetID;

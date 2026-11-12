@@ -10,24 +10,24 @@ local GetItemCount = C_Item.GetItemCount;
 local OBJECT_NAME = L["GameObject Rich Soil"];
 
 local SupportedMap = {
-	[2512] = true,	
-	[2395] = true,  
-	[2413] = true,  
-	[2437] = true,  
-	[2536] = true,  
+	[2512] = true,	--The Coiled Isle
+	[2395] = true,  --Eversong Woods
+	[2413] = true,  --Harandar
+	[2437] = true,  --Zul'Aman
+	[2536] = true,  --Atal'Aman
 };
 
 local ItemNameColor = {r = 1, g = 0.82, b = 0};
 
 local QuickSlotData = {
 	buttons = {
-		{itemID = 237500, spellID = 1224758, actionType = "item", overrideColor = ItemNameColor},   
-		{itemID = 237499, spellID = 1224759, actionType = "item", overrideColor = ItemNameColor},   
-		{itemID = 237498, spellID = 1224738, actionType = "item", overrideColor = ItemNameColor},   
-		{itemID = 237497, spellID = 1223244, actionType = "item", overrideColor = ItemNameColor},   
+		{itemID = 237500, spellID = 1224758, actionType = "item", overrideColor = ItemNameColor},   --Primal
+		{itemID = 237499, spellID = 1224759, actionType = "item", overrideColor = ItemNameColor},   --Wild
+		{itemID = 237498, spellID = 1224738, actionType = "item", overrideColor = ItemNameColor},   --Glowing
+		{itemID = 237497, spellID = 1223244, actionType = "item", overrideColor = ItemNameColor},   --Resilient Seed
 	},
 	systemName = "ResilientSeeds",
-	spellcastType = 2,      
+	spellcastType = 2,      --Channel
 };
 
 

@@ -44,6 +44,7 @@ end
 function AuctionatorPostingHistoryProviderMixin:SetItem(dbKey)
   self:Reset()
 
+  -- Reset columns
   self.onSearchStarted()
 
   local entries = Auctionator.PostingHistory:GetPriceHistory(dbKey)

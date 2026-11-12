@@ -1,18 +1,26 @@
+-- AddOn namespace.
+-----------------------------------------------------------------------
 local ADDON_NAME, private = ...
 local LibStub = _G.LibStub
 
 local RSContainerDB = private.NewLib("RareScannerContainerDB")
 
+-- RareScanner database libraries
 local RSMapDB = private.ImportLib("RareScannerMapDB")
 local RSProfessionDB = private.ImportLib("RareScannerProfessionDB")
 
+-- Locales
 local AL = LibStub("AceLocale-3.0"):GetLocale("RareScanner");
 
+-- RareScanner libraries
 local RSLogger = private.ImportLib("RareScannerLogger")
 local RSUtils = private.ImportLib("RareScannerUtils")
 local RSConstants = private.ImportLib("RareScannerConstants")
 local RSTimeUtils = private.ImportLib("RareScannerTimeUtils")
 
+---============================================================================
+-- Opened containers database
+---============================================================================
 
 function RSContainerDB.InitContainerOpenedDB()
 	if (not private.dbchar.containers_opened) then
@@ -56,6 +64,9 @@ function RSContainerDB.DeleteContainerOpened(containerID)
 	end
 end
 
+---============================================================================
+-- Times opened database
+---============================================================================
 
 local previousOpenedGuids = {}
 
@@ -75,6 +86,7 @@ function RSContainerDB.IncreaseTimesOpened(containerGUID)
 		private.dbglobal.container_counters = {}
 	end
 	
+	-- Avoid registering the same open twice
 	if (previousOpenedGuids[containerGUID]) then
 		return
 	end
@@ -95,6 +107,10 @@ function RSContainerDB.GetTimesOpened(containerID)
 	return private.dbglobal.container_counters[containerID] or 0
 end
 
+---============================================================================
+-- Container internal database
+----- Stores containers information included with the addon
+---============================================================================
 
 function RSContainerDB.GetAllInternalContainerInfo()
 	return private.CONTAINER_INFO
@@ -128,6 +144,7 @@ function RSContainerDB.GetInternalContainerInfoByMapID(containerID, mapID)
 				end
 			end
 			
+			-- Then check if there is a matching subMapID in the database
 			for internalMapID, zoneInfo in pairs (RSContainerDB.GetInternalContainerInfo(containerID).zoneID) do
 				if (RSMapDB.IsMapInParentMap(mapID, internalMapID)) then
 					local containerInfo = {}
@@ -172,11 +189,13 @@ function RSContainerDB.GetInternalContainerCoordinates(containerID, mapID)
 end
 
 function RSContainerDB.GetBestInternalContainerCoordinates(containerID, mapID)
+	-- Locates players coordinates based in the mapID where it was found
 	local playerMapPosition = C_Map.GetPlayerMapPosition(mapID, "player")
 	local playerx, playery
 	if (playerMapPosition) then
 		playerx, playery = playerMapPosition:GetXY()
 		
+		-- Locates players coordinates based in the best map
 		if (not playerx or not playery) then
 			local playerMapID = C_Map.GetBestMapForUnit("player")
 			playerMapPosition = C_Map.GetPlayerMapPosition(playerMapID, "player")
@@ -187,6 +206,7 @@ function RSContainerDB.GetBestInternalContainerCoordinates(containerID, mapID)
 		end
 	end
 	
+	-- Locates closest container coordinates to the players
 	if (playerx and playery) then
 		local overlay = RSContainerDB.GetInternalContainerOverlay(containerID, mapID)
 		if (overlay) then
@@ -203,6 +223,7 @@ function RSContainerDB.GetBestInternalContainerCoordinates(containerID, mapID)
 				end
 			end
 			
+			-- Get the smallest
 			if (RSUtils.GetTableLength(distances) > 0) then
 				local minDistance = min(unpack(distances))
 				return coords[minDistance].x, coords[minDistance].y
@@ -210,9 +231,11 @@ function RSContainerDB.GetBestInternalContainerCoordinates(containerID, mapID)
 		end
 	end
 	
+	-- Locates internal coordinates
 	local x, y = RSContainerDB.GetInternalContainerCoordinates(containerID, mapID)
 	if (x and y) then
 		return x, y
+	-- Otherwise returns players coordinates
 	else
 		return playerx, playery
 	end
@@ -278,6 +301,10 @@ function RSContainerDB.IsDisabledEvent(containerID)
 	return false
 end
 
+---============================================================================
+-- Container Loot internal database
+----- Stores Container loot included with the addon
+---============================================================================
 
 function RSContainerDB.GetContainerLootChance(containerID)
 	if (containerID and private.CONTAINER_LOOT_CHANCE) then
@@ -307,6 +334,10 @@ function RSContainerDB.GetInteralContainerLoot(containerID)
 	return nil
 end
 
+---============================================================================
+-- Container Loot database
+----- Stores Container loot found while playing
+---============================================================================
 
 function RSContainerDB.InitContainerLootFoundDB()
 	if (not private.dbglobal.containers_loot) then
@@ -338,11 +369,13 @@ function RSContainerDB.AddItemToContainerLootFound(containerID, itemID)
 			private.dbglobal.containers_loot[containerID] = {}
 		end
 
+		-- If its in the internal database ignore it
 		local internalLoot = RSContainerDB.GetInteralContainerLoot(containerID)
 		if (internalLoot and RSUtils.Contains(internalLoot, itemID)) then
 			return
 		end
 
+		-- If its not in the loot found DB adds it
 		if (not RSUtils.Contains(private.dbglobal.containers_loot[containerID], itemID)) then
 			tinsert(private.dbglobal.containers_loot[containerID], itemID)
 			RSLogger:PrintDebugMessage(string.format("AddItemToContainerLootFound[%s]: Añadido nuevo loot [%s]", containerID, itemID))
@@ -356,6 +389,10 @@ function RSContainerDB.RemoveContainerLootFound(containerID)
 	end
 end
 
+---============================================================================
+-- Container quest IDs database
+----- Stores Containers hidden quest IDs
+---============================================================================
 
 function RSContainerDB.InitContainerQuestIdFoundDB()
 	if (RSConstants.DEBUG_MODE and not private.dbglobal.container_quest_ids) then
@@ -394,6 +431,10 @@ function RSContainerDB.RemoveContainerQuestIdFound(containerID)
 	end
 end
 
+---============================================================================
+-- Containers names database
+----- Stores names of containers included with the addon
+---============================================================================
 
 function RSContainerDB.InitContainerNamesDB()
 	if (not private.dbglobal.object_names) then
@@ -417,6 +458,7 @@ end
 
 function RSContainerDB.GetContainerName(containerID)
 	if (containerID) then
+		-- Fix for Small Somnut showing as Magical Bloom
 		if (containerID == 408719) then
 			private.dbglobal.object_names[GetLocale()][containerID] = AL[string.format("CONTAINER_%s", containerID)]
 			return AL[string.format("CONTAINER_%s", containerID)]
@@ -634,7 +676,9 @@ function RSContainerDB.GetActiveContainerIDsWithNamesByMapID(mapID, includeSubma
 		for _, containerID in ipairs(containerIDs) do
 			local containerInfo = RSContainerDB.GetInternalContainerInfo(containerID)
 			if (containerInfo and containerInfo.prof and not RSProfessionDB.HasPlayerProfession(containerInfo.prof)) then
+				-- Wrong profession
 			elseif (RSContainerDB.IsDisabledEvent(containerID)) then
+				-- World event disabled
 			else
 				local containerName = RSContainerDB.GetContainerName(containerID)
 				if (containerName) then
@@ -651,6 +695,11 @@ function RSContainerDB.GetActiveContainerIDsWithNamesByMapID(mapID, includeSubma
 	return containerIDsWithNames
 end
 
+---============================================================================
+-- Reseteable containers database
+---- Stores containers that in theory cannot be opened again, but that they are
+---- detected again
+---============================================================================
 
 function RSContainerDB.InitReseteableContainersDB()
 	if (not private.dbglobal.containers_reseteable) then
@@ -668,6 +717,9 @@ function RSContainerDB.SetContainerReseteable(containerID)
 	end
 end
 
+---============================================================================
+-- Containers with multi spawn spots
+---============================================================================
 
 function RSContainerDB.IsRepeatable(containerID)
 	local containerInfo = RSContainerDB.GetInternalContainerInfo(containerID)
@@ -678,10 +730,15 @@ function RSContainerDB.IsRepeatable(containerID)
 	return false
 end
 
+---============================================================================
+-- Containers with pre-events
+----- Obtains the latest containerID in a chain of pre-events
+---============================================================================
 
 function RSContainerDB.GetFinalContainerID(containerPreEventID)
 	local containerID = tonumber(containerPreEventID)
 	
+	-- Container with pre-event
 	while (RSConstants.CONTAINERS_WITH_PRE_EVENT[containerID]) do
 		containerID = RSConstants.CONTAINERS_WITH_PRE_EVENT[containerID]
 	end

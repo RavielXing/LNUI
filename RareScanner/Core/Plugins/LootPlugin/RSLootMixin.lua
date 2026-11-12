@@ -1,17 +1,23 @@
+-----------------------------------------------------------------------
+-- AddOn namespace.
+-----------------------------------------------------------------------
 local LibStub = _G.LibStub
 local ADDON_NAME, private = ...
 
+-- Locales
 local AL = LibStub("AceLocale-3.0"):GetLocale("RareScanner");
 
+-- RareScanner database libraries
 local RSNpcDB = private.ImportLib("RareScannerNpcDB")
 local RSGeneralDB = private.ImportLib("RareScannerGeneralDB")
 local RSConfigDB = private.ImportLib("RareScannerConfigDB")
 
+-- RareScanner general libraries
 local RSConstants = private.ImportLib("RareScannerConstants")
 local RSLogger = private.ImportLib("RareScannerLogger")
 local RSUtils = private.ImportLib("RareScannerUtils")
 
-local RSLoot = private.ImportLib("RareScannerLoot")
+-- RareScanner services
 local RSLootTooltip = private.ImportLib("RareScannerLootTooltip")
 
 
@@ -44,8 +50,9 @@ function RSLootMixin:OnEnter()
 		toolTip:SetHyperlink(self.itemLink)
 		toolTip:SetParent(self)
 	
-		RSLootTooltip.AddRareScannerInformation(toolTip, itemLink, self.itemID, itemClassID, itemSubClassID)
-		
+		-- Adds extra information
+		RSLootTooltip.AddRareScannerInformation(toolTip, itemLink, self.itemID, itemClassID, itemSubClassID, self.dropChance)
+
 		toolTip:Show()
 		self:RegisterEvent("MODIFIER_STATE_CHANGED")
 
@@ -63,16 +70,20 @@ function RSLootMixin:OnMouseDown(button)
 	RSLootTooltip.HandleInputEvents(button, self.itemLink, self.itemClassID, self.itemSubClassID, self.itemID)
 end
 
-function RSLootMixin:AddItem(itemID, numActive)
+function RSLootMixin:AddItem(itemID, numActive, dropChance, isUpgrade)
 	local itemLink, _, _, iconFileDataID, itemClassID, itemSubClassID = RSGeneralDB.GetItemInfo(itemID)
 
+	-- Set item icon
 	self.Icon:SetTexture(iconFileDataID)
 	self.itemID = itemID
 	self.itemLink = itemLink
 	self.itemClassID = itemClassID
 	self.itemSubClassID = itemSubClassID
+	self.dropChance = dropChance
+	self.Upgrade:SetShown(isUpgrade)
 	self:Show()
 
+	-- Add frame and position icons
 	local colNum = numActive
 	local rowNum = floor(numActive/RSConfigDB.GetNumItemsPerRow())
 	if (floor(numActive%RSConfigDB.GetNumItemsPerRow()) == 0) then
@@ -85,6 +96,7 @@ function RSLootMixin:AddItem(itemID, numActive)
 	end
 	self:SetPoint("TOPLEFT", (self:GetWidth() * (colNum - 1)), -(self:GetHeight() * rowNum))
 
+	-- Recenter parent
 	local maxWidth
 	if (numActive < RSConfigDB.GetNumItemsPerRow()) then
 		maxWidth = numActive

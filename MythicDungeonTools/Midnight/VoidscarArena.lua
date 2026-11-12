@@ -12,7 +12,7 @@ MDT.mapInfo[dungeonIndex] = {
 
 MDT:RegisterDungeonLocation(dungeonIndex, {
   zoneIds = { 2405, 2444, 2572, 2573, 2574 },
-  subzoneAreaIDs = { 15959 },
+  subzoneAreaIDs = { 15959 }, -- Slayer's Rise
 })
 
 MDT.dungeonMaps[dungeonIndex] = {

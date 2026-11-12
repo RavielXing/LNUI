@@ -22,6 +22,13 @@ local math = math
 -- 图标路径常量
 local LN_ICON = "|TInterface/AddOns/LNuiChat/Media/Emotion/laonong:20|t|cff19CCF9[老农聊天条]:|r "
 
+-- 功能门控：客户端检测与开关集中由 LNuiChatCompat 管理（详见 LNuiCompat.lua），
+-- 本文件只对不可用功能的设置项做禁用提示，不做客户端类型判断。
+local Compat = _G.LNuiChatCompat
+local function FeatureAvailable(featureId)
+    return not Compat or Compat:IsFeatureAvailable(featureId)
+end
+
 local function Print(msg)
     print(LN_ICON .. msg)
 end
@@ -231,8 +238,11 @@ function _G.LNuiChatSettings_Update()
     end
 
     if panel.timestampCopyCheck then
-        local timestampCopyEnabled = globalDB.timestampCopyEnabled
-        if timestampCopyEnabled == nil then timestampCopyEnabled = true end
+        local timestampCopyEnabled = false
+        if FeatureAvailable("TimestampCopy") then
+            timestampCopyEnabled = globalDB.timestampCopyEnabled
+            if timestampCopyEnabled == nil then timestampCopyEnabled = true end
+        end
         panel.timestampCopyCheck:SetChecked(timestampCopyEnabled)
     end
 
@@ -263,8 +273,11 @@ function _G.LNuiChatSettings_Update()
     end
 
     if panel.communityCheck then
-        local communityEnabled = globalDB.communityButtonsEnabled
-        if communityEnabled == nil then communityEnabled = false end
+        local communityEnabled = false
+        if FeatureAvailable("CommunityButtons") then
+            communityEnabled = globalDB.communityButtonsEnabled
+            if communityEnabled == nil then communityEnabled = false end
+        end
         panel.communityCheck:SetChecked(communityEnabled)
     end
 end
@@ -386,6 +399,13 @@ local function CreatePanel()
         timestampCopyLbl:SetText("启用时间戳点击复制功能")
 
         timestampCopyCheck:SetChecked(globalDB.timestampCopyEnabled)
+
+        -- 无限服上该功能整体降级：禁用复选框并给出提示（正式服不受影响）
+        if not FeatureAvailable("TimestampCopy") then
+            timestampCopyCheck:Disable()
+            timestampCopyCheck:SetChecked(false)
+            timestampCopyLbl:SetText("启用时间戳点击复制功能（当前客户端不可用）")
+        end
 
         timestampCopyCheck:SetScript("OnClick", function(self)
             local enabled = self:GetChecked()
@@ -712,13 +732,10 @@ local function CreatePanel()
         stickyCheck:SetChecked(stickyEnabled)
 
         local function ApplyWhisperSticky(enabled)
-            if enabled then
-                ChatTypeInfo["WHISPER"].sticky = 1
-                ChatTypeInfo["BN_WHISPER"].sticky = 1
-            else
-                ChatTypeInfo["WHISPER"].sticky = 0
-                ChatTypeInfo["BN_WHISPER"].sticky = 0
-            end
+            -- 无限服可能不存在战网密语类型（BN_WHISPER）：逐项安全设置，避免 nil 索引报错
+            local sticky = enabled and 1 or 0
+            if ChatTypeInfo and ChatTypeInfo["WHISPER"] then ChatTypeInfo["WHISPER"].sticky = sticky end
+            if ChatTypeInfo and ChatTypeInfo["BN_WHISPER"] then ChatTypeInfo["BN_WHISPER"].sticky = sticky end
         end
 
         ApplyWhisperSticky(stickyEnabled)
@@ -883,6 +900,13 @@ local function CreatePanel()
         communityLbl:SetText("启用社区频道快捷按钮（默认关闭）")
 
         communityCheck:SetChecked(GetGlobalDB().communityButtonsEnabled)
+
+        -- 无限服上社区（C_Club）体系不存在：禁用复选框并给出提示（正式服不受影响）
+        if not FeatureAvailable("CommunityButtons") then
+            communityCheck:Disable()
+            communityCheck:SetChecked(false)
+            communityLbl:SetText("启用社区频道快捷按钮（当前客户端不可用）")
+        end
 
         communityCheck:SetScript("OnClick", function(self)
             local enabled = self:GetChecked()

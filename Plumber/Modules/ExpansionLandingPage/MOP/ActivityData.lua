@@ -1,3 +1,4 @@
+--https://warcraft.wiki.gg/wiki/Mists_of_Pandaria_daily_quests
 
 local _, addon = ...
 local API = addon.API;
@@ -26,7 +27,7 @@ local GetFactionInfoByID = GetFactionInfoByID;
 
 
 local SortedActivity = {};
-local DAILY_QUEST = "Interface/AddOns/Plumber/Art/ExpansionLandingPage/Icons/DailyQuestAvailable.png";  
+local DAILY_QUEST = "Interface/AddOns/Plumber/Art/ExpansionLandingPage/Icons/DailyQuestAvailable.png";  --"QuestNormal"
 
 
 local function ShownIfOnQuest(questID)
@@ -42,13 +43,15 @@ local function SetCategoryCollapsed(categoryID, isCollapsed)
 end
 
 local QuestPools = {};
-do  
+do  --QuestPools (Random quests from pool)
 	QuestPools.Anglers = {
+		--3 quests plus up to 3 rare fish quests
 		30613, 30754, 30588, 30658, 30586, 30753, 30678, 30763, 30698, 30584, 30700, 30701, 30585, 30598,
 		31443, 31446, 31444,
 	};
 
 	QuestPools.Tillers = {
+		--Completing 1 quest flags 5 quests as completed
 		31672, 31942, 31673, 31941, 31670, 31669, 31674, 31675, 31943, 31671,
 		32642, 32643, 32647, 32648, 32645, 32646, 32649, 32650, 32942, 32943, 32653, 32657, 32658, 32659,
 		30337, 30335, 30334, 30336, 30333,
@@ -118,7 +121,7 @@ end
 
 
 local QuestSets = {};
-do  
+do  --QuestSets (One set of quest per day. Detecting a quest to find the active set)
 	QuestSets.Klaxxi = {
 		{31267, 31268, 31024, 31270, 31269, 31271, 31272},
 		{31231, 31235, 31238, 31232, 31233, 31234, 31237, 31677},
@@ -173,6 +176,7 @@ do
 	end
 
 	function QuestUnlockConditions.AddKlaxxiParagonToTooltip(tooltip)
+		--Only show locked npc
 		local text, _, completed;
 		local noHeader = true;
 		for i = 1, 10 do
@@ -321,7 +325,8 @@ local function GetOverrideCategory(category)
 	end
 end
 
-local ActivityData = {  
+local ActivityData = {  --Constant
+	--questsPerDay: number of quests each day from the questPool. Need to add the # from questSet
 	{isHeader = true, name = "The Klaxxi", factionID = 1337, categoryID = 1337, uiMapID = 422, questsPerDay = 1, questPool = QuestPools.Klaxxi, questSet = QuestSets.Klaxxi, tooltipSetter = QuestUnlockConditions.AddKlaxxiParagonToTooltip},
 	{isHeader = true, name = "The August Celestials", factionID = 1341, categoryID = 1341, uiMapID = 390, categoryDataGetter = CategoryDataGetter_AugustCelestials, tooltip = L["Quest Hub Instruction Celestials"]},
 	{isHeader = true, name = "Shado-Pan", factionID = 1270, categoryID = 1270, uiMapID = 388, fixedQuestsPerDay = 5, questPool = QuestPools.ShadowPan, questSet = QuestSets.ShadowPan,},
@@ -362,7 +367,7 @@ local function CreateQuestCounter(questPool, numCompleted, questsPerDay, tooltip
 
 	tbl.localizedName = string.format("%s: %s/%s", L["Completed"], numCompleted, questsPerDay);
 	tbl.completed = completed;
-	tbl.dataIndex = 128;    
+	tbl.dataIndex = 128;    --At bottom
 	tbl.sortToTop = true;
 	tbl.alwaysShown = true;
 	tbl.ignoredInQuestCount = true;
@@ -486,11 +491,12 @@ end
 local InProgressQuestIconFile = {
 	[Enum.QuestClassification.Normal] = 	"Interface/AddOns/Plumber/Art/ExpansionLandingPage/Icons/InProgressRed.png",
 	[Enum.QuestClassification.Questline] = 	"Interface/AddOns/Plumber/Art/ExpansionLandingPage/Icons/InProgressBlue.png",
-	[Enum.QuestClassification.Recurring] =	"Interface/AddOns/Plumber/Art/ExpansionLandingPage/Icons/InProgressBlue.png",   
+	[Enum.QuestClassification.Recurring] =	"Interface/AddOns/Plumber/Art/ExpansionLandingPage/Icons/InProgressBlue.png",   --5
 	[Enum.QuestClassification.Meta] = 		"Interface/AddOns/Plumber/Art/ExpansionLandingPage/Icons/InProgressBlue.png",
 };
 
 local function InitQuestData(info)
+	--Most quests are daily
 
 	info.isOnQuest = IsOnQuest(info.questID);
 
@@ -505,6 +511,20 @@ local function InitQuestData(info)
 	end
 end
 
+--[[
+local EL = CreateFrame("Frame");
+EL:RegisterEvent("QUEST_ACCEPTED");
+EL:RegisterEvent("QUEST_TURNED_IN");
+EL:RegisterEvent("PLAYER_ENTERING_WORLD");
+EL:SetScript("OnEvent", function(self, event, ...)
+	if event == "QUEST_ACCEPTED" or event == "QUEST_TURNED_IN" then
+		GetQuestPoolProgress(QuestPools.Tillers);
+	elseif event == "PLAYER_ENTERING_WORLD" then
+		GetQuestPoolProgress(QuestPools.Tillers);
+		GetQuestGroupTotal(QuestPools.Tillers);
+	end
+end);
+--]]
 
 
 
@@ -564,6 +584,7 @@ local ItemNames = {};
 
 
 function ActivityUtil.GetActivityName(dataIndex)
+	--2nd arg: isLocalized
 	local v = SortedActivity[dataIndex];
 	if v then
 		if v.localizedName then
@@ -782,7 +803,7 @@ do
 	addon.CallbackRegistry:RegisterSettingCallback("LandingPage_Activity_HideCompleted", ActivityUtil.SetHideCompleted);
 end
 
-do	
+do	-- Manage Mode
 	function ActivityUtil.IsManageModeSupported()
 		return false;
 	end

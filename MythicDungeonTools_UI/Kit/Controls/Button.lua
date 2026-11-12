@@ -53,6 +53,24 @@ end
 local Methods = {}
 function Methods:GetText() return self.kitProps.text end
 
+---@class MDT.UI.ButtonSpec : MDT.UI.CommonSpec
+---@field text string?
+---@field icon (string|number)?
+---@field iconSize number?
+---@field iconColor (MDT.UI.Color|false)? tints the icon; defaults to the skin's text color; false keeps the texture's own colors (spell and ability icons)
+---@field iconCoords number[]?
+---@field variant MDT.UI.Variant? default "default"
+---@field font MDT.UI.FontRole?
+---@field justify "LEFT"|"CENTER"|"RIGHT"? default "CENTER"
+---@field chevron boolean?
+---@field selected boolean?
+---@field disabled boolean?
+---@field textColor MDT.UI.Color? overrides the skin's text color (pull colors, class colors)
+---@field menu (MDT.UI.MenuItem[]|fun(): MDT.UI.MenuItem[])? opens a kit menu below the button on click
+---@field onMenuClose fun()?
+---@field onClick fun(self: MDT.UI.Control, mouseButton: string)?
+---@field onRightClick fun(self: MDT.UI.Control)?
+---@field onDragStart fun(self: MDT.UI.Control)? left-button drag; macro and spell icons pick themselves up here
 UI.Define({
   name = "Button", frameType = "Button", mixins = { UI.Mixins.Skinned, Methods },
   props = {
@@ -108,6 +126,10 @@ UI.Define({
 
 local CLOSE_SIZE, CLOSE_ICON_SIZE = 24, 17
 
+---The one close button: MethodInternal's cross in a square window button, as on the main window.
+---@param parent table
+---@param spec {onClick: fun(), tooltip: string?}
+---@return MDT.UI.Control
 function UI.CloseButton(parent, spec)
   return UI.Button(parent, {
     variant = "window", icon = MDT:GetIconPath("close"), iconSize = CLOSE_ICON_SIZE,

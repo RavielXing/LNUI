@@ -1,4 +1,5 @@
 local function HasItemLevel(itemKey)
+  -- Check for 0 is to avoid filtering issues with glitchy AH APIs.
   return itemKey.itemLevel ~= nil and itemKey.itemLevel ~= 0
 end
 
@@ -17,9 +18,11 @@ end
 function Auctionator.Search.Filters.ItemLevelMixin:ItemLevelCheck(itemKey)
   return
     (
+      --Minimum item level check
       self.limits.min == nil or
       self.limits.min <= itemKey.itemLevel
     ) and (
+      --Maximum item level check
       self.limits.max == nil or
       self.limits.max >= itemKey.itemLevel
     )

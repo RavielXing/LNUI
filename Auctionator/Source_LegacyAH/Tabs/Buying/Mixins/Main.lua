@@ -132,6 +132,8 @@ function AuctionatorBuyFrameMixinForSelling:ReceiveEvent(eventName, eventData, .
     self.HistoryPrices.RealmHistoryDataProvider:SetItemLink(eventData.itemLink)
     self.HistoryPrices.PostingHistoryDataProvider:SetItemLink(eventData.itemLink)
   elseif eventName == Auctionator.Selling.Events.StartFakeBuyLoading then
+    -- Used so that it is clear something is loading, even if the search can't
+    -- be sent yet.
     self.HistoryPrices.RealmHistoryDataProvider:SetItemLink(eventData.itemLink)
     self.HistoryPrices.PostingHistoryDataProvider:SetItemLink(eventData.itemLink)
     self.CurrentPrices.SearchDataProvider:SetQuery(eventData.itemLink, function() end)

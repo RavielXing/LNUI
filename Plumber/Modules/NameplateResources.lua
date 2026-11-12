@@ -61,6 +61,7 @@ function EL:ProcessUnits()
 			self.unitQueue[unit] = false;
 			local widgetSetID = UnitWidgetSet(unit);
 			if widgetSetID then
+				--print(widgetSetID, UnitName(unit))
 				if WidgetSetInfo[widgetSetID] then
 					self:SetupNameplateWidget(unit, WidgetSetInfo[widgetSetID]);
 				end
@@ -188,7 +189,7 @@ local function EnableModule(state)
 		if not ZoneTriggerModule then
 			local module = API.CreateZoneTriggeredModule("hallowfall");
 			ZoneTriggerModule = module;
-			module:SetValidZones(2215);     
+			module:SetValidZones(2215);     --Hallowfall
 
 			local function OnEnterZoneCallback(mapID)
 				EL:EnableModule(true);
@@ -234,16 +235,16 @@ local function AddWidgetInfo(widgetSets, info)
 	end
 end
 
-do  
+do  --Keyflame
 	local Keyflame = {
-		837,    
-		838,    
-		839,    
-		846,    
-		847,    
-		848,    
-		849,    
-		850,    
+		837,    --Fungal Field
+		838,    --Whirring Field
+		839,    --Light's Blooming
+		846,    --Stillstone Pond
+		847,    --Torchlight Mine
+		848,    --Duskrise Acreage
+		849,    --Faded Shore
+		850,    --Bleak Sand
 
 		989,
 		990,
@@ -264,10 +265,10 @@ do
 	AddWidgetInfo(Keyflame, widgetInfo);
 end
 
-do  
+do  --Croakit
 	WidgetSetInfo[1082] = {
 		type = "item",
-		id = 211474,    
+		id = 211474,    --Shadowblind Grouper
 		position = "bottom",
 		requiredWidgetID = 5616,
 	};

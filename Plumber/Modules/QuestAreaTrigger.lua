@@ -44,7 +44,7 @@ do
 		end
 	end
 	EL:SetScript("OnEvent", EL.OnEvent);
-	EL:RegisterEvent("PLAYER_ENTERING_WORLD");  
+	EL:RegisterEvent("PLAYER_ENTERING_WORLD");  --debug
 
 	function EL:OnQuestBlobStateChanged(questID, isInside)
 		if questID and QuestCallbacks[questID] then

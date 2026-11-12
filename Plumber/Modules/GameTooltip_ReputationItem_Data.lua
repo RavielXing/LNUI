@@ -1,9 +1,13 @@
+--Look up SpellEffect. Effect = 103 (Reputation), EffectMiscValue_0 is the factionID
+--Note: these items can go into your bags. There are other items that auto consumed on pickup (See spell 1221237)
+--https://wago.tools/db2/SpellEffect?filter%5BEffect%5D=103&page=1
 
 
 local _, addon = ...
 
 local SpellFaction = {};
 local FactionChildren = {
+	--[parentFactionID] = {factionID1, factionID2, ...},
 };
 
 local GetItemSpell = C_Item.GetItemSpell;
@@ -18,7 +22,7 @@ local function GetFactionGrantedByItem(itemID)
 	if spellID and SpellFaction[spellID] then
 		local factionID = SpellFaction[spellID];
 		if FactionChildren[factionID] then
-			factionID = FactionChildren[factionID]; 
+			factionID = FactionChildren[factionID]; --table
 		end
 		ItemFaction[itemID] = factionID;
 		return factionID
@@ -27,7 +31,7 @@ end
 addon.GetFactionGrantedByItem = GetFactionGrantedByItem;
 
 
-FactionChildren[1834] = {   
+FactionChildren[1834] = {   --Legion (Insignia of Broken Shores)
 	2170,
 	2045,
 	1900,
@@ -479,5 +483,5 @@ SpellFaction = {
 
 
 
-SpellFaction[1221237] = 2600;       
-SpellFaction[1257179] = 1834;       
+SpellFaction[1221237] = 2600;       --Severed Threads
+SpellFaction[1257179] = 1834;       --Insignia of Broken Shores

@@ -1,3 +1,4 @@
+-- TalkingHeadFrame Revamp: Less intrudingIsWorldQuest
 
 local _, addon = ...
 local API = addon.API;
@@ -25,12 +26,13 @@ local GetCurrentLineInfo = C_TalkingHead.GetCurrentLineInfo;
 local IsWorldQuest = C_QuestLog.IsWorldQuest;
 local IsQuestTask = C_QuestLog.IsQuestTask;
 local IsInInstance = IsInInstance;
+--local SetPortraitTextureFromCreatureDisplayID = SetPortraitTextureFromCreatureDisplayID;
 
 local DB;
 
 local PVP_CREATURE_DISPLAYID = {
 	[108418] = true,
-	[118482] = true,    
+	[118482] = true,    --Ruffious
 };
 
 local DEFAULT_FRAME_STRATA = "FULLSCREEN";
@@ -42,11 +44,17 @@ NewTalkingHead:SetFrameStrata(DEFAULT_FRAME_STRATA);
 NewTalkingHead:SetFrameLevel(980);
 NewTalkingHead:SetSize(TEXT_WIDTH, 32);
 
+--[[cause taint "UIParentBottomManagedFrameTemplate"
+NewTalkingHead.layoutIndex = 1208;
+NewTalkingHead.hideWhenActionBarIsOverriden = false;
+NewTalkingHead.align = "center";
+--]]
 
 addon.TalkingHead = NewTalkingHead;
 
 
 local function SetFontShadow(fontString)
+	--Game Bug: Shadow is removed upon SetAlphaGradient
 	fontString:SetShadowColor(0, 0, 0, 1);
 	fontString:SetShadowOffset(1, -1);
 end
@@ -136,6 +144,7 @@ function NewTalkingHead:FadeInText(speakerName, text, voiceoverDuration, hideNam
 
 	if not hideName then
 		local speechFormat;
+		--print(displayInfo, speakerName);    --debug
 		if displayInfo and PVP_CREATURE_DISPLAYID[displayInfo] then
 			speechFormat = SPEECH_FORMAT_PVP;
 		else
@@ -216,7 +225,7 @@ function NewTalkingHead:SetFontHeightByPercentage(percentage)
 	local style, gray;
 	if DB.TalkingHead_TextOutline then
 		style = "OUTLINE";
-		gray = 0.898;   
+		gray = 0.898;   --VERY_LIGHT_GRAY_COLOR
 	else
 		style = "";
 		gray = 1;
@@ -264,6 +273,11 @@ function NewTalkingHead:Init()
 	self.Background:SetSize(128, 32);
 	self.Background:SetPoint("CENTER", self, "TOP", 0, 0);
 
+	--[[
+	self.Portrait = self:CreateTexture(nil, "BACKGROUND", nil, -1);
+	self.Portrait:SetSize(115, 115);
+	self.Portrait:SetPoint("CENTER", self, "CENTER", 0, -6);
+	--]]
 
 	self:OnSettingsChanged();
 
@@ -331,6 +345,7 @@ function NewTalkingHead:DisableTalkingHead()
 end
 
 function NewTalkingHead:TryDisable()
+	--Disable if not used in any other modules
 	if not DB then DB = PlumberDB end;
 	if DB.TalkingHead_MasterSwitch then return end;
 
@@ -345,6 +360,7 @@ function NewTalkingHead:OnTalkingHeadRequested()
 
 	local displayInfo, cameraID, vo, duration, lineNumber, numLines, name, text, isNewTalkingHead, textureKit = GetCurrentLineInfo();
 
+	--print(name, displayInfo, vo, duration)  --Debug
 
 	if displayInfo and displayInfo ~= 0 and duration then
 		local success, voHandle = PlaySound(vo, "Talking Head", true, true);
@@ -353,6 +369,7 @@ function NewTalkingHead:OnTalkingHeadRequested()
 			self.voHandle = voHandle;
 		end
 
+		--lineNumber start from 0
 		local isFinalLine = lineNumber and numLines and (lineNumber + 1 == numLines);
 
 		if self.shouldMuteLine then
@@ -368,11 +385,12 @@ function NewTalkingHead:OnTalkingHeadRequested()
 			return
 		end
 
-		duration = duration - FADE_OUT_AFTER_FINISH;  
+		duration = duration - FADE_OUT_AFTER_FINISH;  --reserved for fade-out between line
 		local hideName = (lineNumber ~= 0) and (name and name == self.lastName);
 		self.lastName = name;
 
 		self:FadeInText(name, text, duration, hideName, isFinalLine, displayInfo);
+		--SetPortraitTextureFromCreatureDisplayID(self.Portrait, displayInfo);
 	end
 end
 
@@ -395,6 +413,8 @@ function NewTalkingHead:CloseImmediately()
 end
 
 local function ShouldMuteText(questID)
+	--Sometimes TALKINGHEAD_REQUESTED fires before QUEST_ACCEPTED, and we won't be able to mute it
+	--Sira Moonwarden's WQ returns wrong type?
 	return questID and (IsWorldQuest(questID) or IsQuestTask(questID))
 end
 
@@ -404,6 +424,7 @@ function NewTalkingHead:OnEvent(event, ...)
 	if event == "TALKINGHEAD_REQUESTED" then
 		self:OnTalkingHeadRequested();
 	elseif event == "TALKINGHEAD_CLOSE" then
+		--This event will triggered automatically, not closed by the user
 		self:OnTalkingHeadClose();
 	elseif event == "SOUNDKIT_FINISHED" then
 		self:UnregisterEvent(event);
@@ -474,6 +495,7 @@ function NewTalkingHead:OnSettingsChanged()
 	end
 end
 
+---- Edit Mode
 function NewTalkingHead:EnterEditMode()
 	if not self.enabled then return end;
 
@@ -669,7 +691,9 @@ function NewTalkingHead:OnDragStop()
 
 	self:ClearAllPoints();
 
+	--Convert anchor and save position
 	if math.abs(uiCenter - centerX) <= 48 then
+		--Snap to centeral line
 		self:SetPoint("TOP", UIParent, "BOTTOM", 0, top);
 		DB.TalkingHead_PositionX = -1;
 
@@ -703,6 +727,8 @@ local function MuteDelay_OnUpdate(self, elapsed)
 end
 
 function NewTalkingHead:MuteNextLine(duration)
+	--Sound is still played, just no text
+	--Doesn't always work when you accept multiple WQ at the same location
 	if not MuteDelay then
 		MuteDelay = CreateFrame("Frame");
 	end

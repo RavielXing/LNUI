@@ -19,6 +19,8 @@ function AuctionatorItemKeyCellTemplateMixin:Populate(rowData, index)
 end
 
 function AuctionatorItemKeyCellTemplateMixin:OnEnter()
+  -- Process itemLink directly (as bug in Blizz code prevents potions with a
+  -- quality rating having their tooltip show)
   if self.rowData.itemLink and not Auctionator.Utilities.IsPetLink(self.rowData.itemLink) then
     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
     GameTooltip:SetHyperlink(self.rowData.itemLink)

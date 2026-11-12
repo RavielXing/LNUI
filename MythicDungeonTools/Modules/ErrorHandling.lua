@@ -3,10 +3,12 @@ local L = MDT.L
 local UI = MDT.UI
 local tinsert = table.insert
 
+-- handle most mdt errors internally and provide an easy way for users to report these errors
 
 local caughtErrors = {}
 
 function MDT:GetLockdownState()
+  -- Same order as MethodInternalAdmin's effective addon restrictions.
   local states = {}
   local unavailable = false
   for _, name in ipairs({ "Map", "Chat", "Combat", "Encounter", "ChallengeMode", "PvPMatch" }) do
@@ -32,6 +34,7 @@ local function getDiagnostics(omitRoute)
     exportOK, presetExport = pcall(function() return MDT:TableToString(MDT:GetCurrentPreset()) end)
     if not exportOK or type(presetExport) ~= "string" then presetExport = "Unavailable: "..tostring(presetExport) end
   end
+  ---@diagnostic disable-next-line: redundant-parameter
   local addonVersion = C_AddOns.GetAddOnMetadata(MDT.AddonName, "Version")
   local locale = GetLocale()
   local dateString = date("%d/%m/%y %H:%M:%S")
@@ -70,6 +73,7 @@ end
 local hasShown = false
 local errorButtonShown = false
 
+---The main window while it is shown, else the UI root, so a report raised with the window closed is still visible.
 local function visibleParent()
   local main = MDT.main_frame
   return main and main:IsShown() and main or MDT.UI.Root
@@ -159,6 +163,7 @@ local function onError(msg, stackTrace, name, omitRoute)
   numError = numError + 1
   local funcName = name or currentFunc
   local e = funcName..": "..msg
+  -- return early on duplicate errors
   for _, error in pairs(caughtErrors) do
     if error.message == e then
       error.count = error.count + 1
@@ -174,14 +179,18 @@ local function onError(msg, stackTrace, name, omitRoute)
   MDT.errorTimer = C_Timer.NewTimer(0.5, function()
     MDT:DisplayErrors(true)
   end)
+  --if spam erroring then show errors early otherwise risk error display never showing
   if numError > 100 then
     MDT:DisplayErrors(true)
   end
   return false
 end
 
+-- Errors inside the UI kit's frame scripts and callbacks land in the same report.
 UI.SetErrorHandler(function(message, stack) onError(message, stack, "UI") end)
 
+--accessible function for errors in coroutines
+-- omitRoute suppresses route export for the combined report if any error requests it.
 function MDT:OnError(msg, stackTrace, name, omitRoute)
   onError(msg, stackTrace, name, omitRoute)
 end
@@ -191,6 +200,7 @@ function MDT:GetErrors()
 end
 
 function MDT:RegisterErrorHandledFunctions()
+  --register all functions except the ones that have to run as coroutines
   local blacklisted = {
     ["DungeonEnemies_UpdateSelected"] = true,
     ["DungeonEnemies_UpdateEnemiesAsync"] = true,
@@ -221,9 +231,11 @@ function MDT:RegisterErrorHandledFunctions()
       if type(func) == "function" and not blacklisted[funcName] then
         table[funcName] = function(...)
           currentFunc = funcName
+          -- n keeps returns after a nil, such as `nil, problem`
           local results = packResults(xpcall(func, onError, ...))
           if not results[1] then
             if addTrace then
+              --add stackTrace to the latest error
               caughtErrors[#caughtErrors].stackTrace = currentFunc..":\n"..debugstack()
             end
             return

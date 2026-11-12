@@ -1,3 +1,4 @@
+-- Tex coords for Interface\MoneyFrame\UI-MoneyIcons
 local TextureType = {
 	File = 1,
 	Atlas = 2,
@@ -129,7 +130,7 @@ end
 
 AuctionatorRetailImportMoneyDisplayFrameMixin = {};
 
-local DENOMINATION_DISPLAY_WIDTH = 36;
+local DENOMINATION_DISPLAY_WIDTH = 36; -- Space for two characters and an anchor offset.
 
 function AuctionatorRetailImportMoneyDisplayFrameMixin:OnLoad()
 	self.CopperDisplay:SetShowsZeroAmount(true);

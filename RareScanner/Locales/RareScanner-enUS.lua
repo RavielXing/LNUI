@@ -1,3 +1,4 @@
+-- Locale
 local AceLocale = LibStub:GetLibrary("AceLocale-3.0");
 local AL = AceLocale:NewLocale("RareScanner", "enUS", true, true);
 
@@ -1787,8 +1788,6 @@ AL["ENABLE_PING"] = "Ping target"
 AL["ENABLE_PING_DESC"] = "Adds a /ping command to the button macro so that clicking it also pings the targeted rare NPC."
 AL["ENABLE_SCAN_CHAT"] = "Search for rare NPCs through chat messages"
 AL["ENABLE_SCAN_CHAT_DESC"] = "When this is activated you will be warned visually and with a sound everytime a rare NPC yells or a chat message related with a rare NPCs is detected."
-AL["ENABLE_SCAN_CLASS_SKILLS"] = "Search for entities through class and racial tracking abilities"
-AL["ENABLE_SCAN_CLASS_SKILLS_DESC"] = "When this is activated the addon will be able to track NPCs, containers and treasures scanning for the minimap blips provided by active tracking abilities (such as Hunter trackings, Druid Track Humanoids, or Dwarf Find Treasure)."
 AL["ENABLE_SCAN_CONTAINERS"] = "Search for treasures or chests"
 AL["ENABLE_SCAN_CONTAINERS_DESC"] = "When this is activated you will be warned visually and with a sound everytime a treasure or chest shows up in your minimap"
 AL["ENABLE_SCAN_EVENTS"] = "Search for events"
@@ -1801,6 +1800,8 @@ AL["ENABLE_SCAN_MACRO"] = "Create a macro to manually scan nearby NPCs"
 AL["ENABLE_SCAN_MACRO_CREATED"] = "The macro with name [%s] and icon [%s] has been created. Add it to your action bars."
 AL["ENABLE_SCAN_MACRO_DESC"] = "When this is activated the addon will create a macro that you can spam to scan for nearby NPCs. Macros are limited to 255 characters, for this reason the macro will take into account only non filtered NPCs that cannot be tracked with vignettes in the player's map. In a map where there are too many NPCs (and therefore the names take up more than 255 characters) it will only take into account the ones that are closest. If there are too many NPCs it won't be able to cover all of them. Taking all this into account, you should filter every rare NPC that you don't care about to reduce the list. Also, it's important to highlight that custom NPCs without map or coordinates won't be taken into account either."
 AL["ENABLE_SCAN_MACRO_ERROR"] = "You have reached the limit of allowed macros."
+AL["ENABLE_SCAN_MACRO_GLOW"] = "Highlight the macro when a rare is nearby"
+AL["ENABLE_SCAN_MACRO_GLOW_DESC"] = "When this is activated the macro button in your action bars will glow when there might actually be a rare within target range."
 AL["ENABLE_SCAN_MACRO_PER_CHAR"] = "Create macro only for the current character"
 AL["ENABLE_SCAN_MACRO_PER_CHAR_DESC"] = "When this is activated the macro will be created for the current character instead of sharing it account-wide with all characters."
 AL["ENABLE_SCAN_ON_PET_BATTLE"] = "Enable the scanner while in pet battle"
@@ -3840,13 +3841,14 @@ AL["ZONE_943"] = "%s (Warfront)"
 AL["ZONES_FILTER"] = "Zone filters"
 AL["ZONES_FILTERS_SEARCH_DESC"] = "Type the name of the zone to filter the list below"
 
+	-- CONTINENT names
 	AL["ZONES_CONTINENT_LIST"] = {
-		[9999] = "Class Halls"; 
-		[9998] = "Darkmoon Island"; 
-		[9997] = "Dungeons/Scenarios"; 
-		[9996] = "Raids"; 
-		[9995] = "Unknown"; 
-		[9994] = "Expedition islands"; 
-		[9993] = "Delves"; 
+		[9999] = "Class Halls"; --Class Halls
+		[9998] = "Darkmoon Island"; --Darkmoon Island
+		[9997] = "Dungeons/Scenarios"; --Dungeons/Scenarios
+		[9996] = "Raids"; --Raids
+		[9995] = "Unknown"; --Unknown
+		[9994] = "Expedition islands"; --Expedition islands
+		[9993] = "Delves"; --Delves
 	}
 end

@@ -1,5 +1,7 @@
 MCL_GUIDE_ACHIEVEMENT_DATA = MCL_GUIDE_ACHIEVEMENT_DATA or {}
 
+-- achievementId → mount reward data
+-- Keyed by achievementId for easy lookup from GetAchievementInfo()
 MCL_GUIDE_ACHIEVEMENT_DATA.byAchievement = {
 	[614] = { itemId = 44223, name = "For the Alliance!", reward = "Mount: Black War Bear", points = 20, faction = "Horde", desc = "Slay the leaders of the Horde." },
 	[619] = { itemId = 44224, name = "For the Horde!", reward = "Mount: Black War Bear", points = 20, faction = "Alliance", desc = "Slay the leaders of the Alliance." },

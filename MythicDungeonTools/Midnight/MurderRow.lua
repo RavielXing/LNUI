@@ -12,7 +12,7 @@ MDT.mapInfo[dungeonIndex] = {
 
 MDT:RegisterDungeonLocation(dungeonIndex, {
   zoneIds = { 2393, 2433, 2434, 2435 },
-  subzoneAreaIDs = { 16082 },
+  subzoneAreaIDs = { 16082 }, -- Murder Row
 })
 
 MDT.dungeonMaps[dungeonIndex] = {

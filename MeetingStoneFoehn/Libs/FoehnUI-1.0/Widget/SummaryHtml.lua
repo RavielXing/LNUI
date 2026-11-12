@@ -1,3 +1,5 @@
+-- 一段可以带标题、链接的富文本（列表刷新遮罩上的说明文字用它）。
+-- 链接写成|Hurl:网址|h…|h：指上去提示“点击复制”，点了弹复制网址框；别的类型原样发给业务（OnHyperlinkClick/OnHyperlinkEnter）。
 local UI = LibStub('FoehnUI-1.0')
 
 local SummaryHtml = UI:NewClass('SummaryHtml', 'SimpleHTML')
@@ -10,6 +12,7 @@ local FONTS = {
 }
 local URL_HINT = '点击复制'
 
+-- 'url:https://…' → 'url', 'https://…'。类型统一小写，冒号后面整段都是数据（网址里自己也带冒号）。
 local function SplitLink(link)
     local linkType, data = link:match('^([^:]+):(.+)$')
     if linkType then
@@ -44,6 +47,7 @@ local function OnHyperlinkEnter(self, link)
     end
 end
 
+-- 宽度变了SimpleHTML不会自己重排，按新宽度再设一遍字。
 local function OnSizeChanged(self)
     self:SetText(self.text)
 end
@@ -59,6 +63,7 @@ function SummaryHtml:Constructor()
     self:SetScript('OnSizeChanged', OnSizeChanged)
 end
 
+-- SimpleHTML没有GetText，设的时候自己记一份。
 function SummaryHtml:GetText()
     return self.text
 end

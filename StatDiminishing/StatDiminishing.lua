@@ -1,28 +1,73 @@
 local ADDON_NAME = ...
 
+-------------------------------------------------------------
+-- StatDiminishing
+-- 一、属性递减模块:角色面板悬停属性时显示当前的递减档位与惩罚
+-- 二、速度模块:角色面板补一行移速,外加屏幕上的速度悬浮窗
+-- 三、属性悬浮窗:屏幕上常驻一块小窗,显示选中的几项属性(战斗和大秘境里也能看)
+-- 四、设置面板:各模块的开关(走/sd config或整合包入口)
+-------------------------------------------------------------
 
+-------------------------------------------------------------
+-- 默认设置
+-- 整合包要改默认值,改这一块就够了,别的地方不用动
+-------------------------------------------------------------
 local DEFAULTS = {
-	enabled = true,				
-	paneSpeed = true,			
-	speedModule = false,		
+	enabled = true,				-- 插件总开关
+	paneSpeed = true,			-- 角色面板"强化属性"里显示移速
+	speedModule = false,		-- 速度模块总开关
 	hud = {
-		show = true,			
-		move = true,			
-		glide = true,			
-		scale = 1.2,			
-		r = 1, g = 0.5, b = 0,	
-		outline = true,			
-		point = "CENTER",		
+		show = true,			-- 显示速度悬浮窗
+		move = true,			-- 悬浮窗里显示移速
+		glide = true,			-- 悬浮窗里显示驭空术速度(只在滑翔时顶掉移速那行)
+		scale = 1.2,			-- 整体缩放
+		r = 1, g = 0.5, b = 0,	-- 文字颜色
+		outline = true,			-- 文字描边
+		point = "CENTER",		-- 位置:锚点、相对锚点、偏移
 		relPoint = "CENTER",
 		x = 0,
 		y = -170,
-		locked = true,			
+		locked = true,			-- 锁定位置(解锁后可直接拖)
+	},
+	attrModule = false,		-- 属性悬浮窗模块总开关
+	specMode = "shared",	-- 属性悬浮窗样式:"shared"所有专精共用下面这套,"perSpec"每个专精一套
+	-- 位置和锁定整个角色一份(拖一次所有专精通用);其余是"样式",每专精一套时各存一份
+	-- 往这里加"样式"键时要同步加进STYLE_KEYS(属性悬浮窗存档那段),不然这个键会变成整个角色一份、不跟专精走
+	attrHud = {
+		showDr = true,			-- 7项副属性行尾显示递减档位
+		scale = 1.2,			-- 整体缩放
+		bgAlpha = 0,			-- 背景透明度
+		outline = true,			-- 文字描边
+		locked = true,			-- 锁定位置(解锁后可直接拖)
+		point = "CENTER",		-- 位置:锚点、相对锚点、偏移
+		relPoint = "CENTER",
+		x = 280,
+		y = 0,
+		-- 顺序就是悬浮窗里的顺序;on=显示,mode=value数值/pct百分比/both两者
+		rows = {
+			{ id = "primary",     on = true,  mode = "value", r = 1, g = 1, b = 1 },
+			{ id = "stamina",     on = false, mode = "value", r = 1, g = 1, b = 1 },
+			{ id = "armor",       on = false, mode = "value", r = 1, g = 1, b = 1 },
+			{ id = "crit",        on = true,  mode = "pct",   r = 1, g = 1, b = 1 },
+			{ id = "haste",       on = true,  mode = "pct",   r = 1, g = 1, b = 1 },
+			{ id = "mastery",     on = true,  mode = "pct",   r = 1, g = 1, b = 1 },
+			{ id = "versatility", on = true,  mode = "pct",   r = 1, g = 1, b = 1 },
+			{ id = "leech",       on = false, mode = "pct",   r = 1, g = 1, b = 1 },
+			{ id = "avoidance",   on = false, mode = "pct",   r = 1, g = 1, b = 1 },
+			{ id = "speed",       on = false, mode = "pct",   r = 1, g = 1, b = 1 },
+			{ id = "block",       on = false, mode = "pct",   r = 1, g = 1, b = 1 },
+			{ id = "parry",       on = false, mode = "pct",   r = 1, g = 1, b = 1 },
+			{ id = "dodge",       on = false, mode = "pct",   r = 1, g = 1, b = 1 },
+			{ id = "movespeed",   on = false, mode = "pct",   r = 1, g = 1, b = 1 },
+		},
 	},
 }
 
-local locale = GetLocale()
+-------------------------------------------------------------
+-- 公共:本地化、配置读写
+-------------------------------------------------------------
 local L
-if locale == "zhCN" then
+if GetLocale() == "zhCN" then
 	L = {
 		pctLabel0   = "0% 递减",
 		pctLabelFmt = "-%d%% 递减",
@@ -31,17 +76,17 @@ if locale == "zhCN" then
 		cmdOff      = "|cffff0000StatDiminishing: 已关闭|r",
 		cmdOnNow    = "StatDiminishing: 当前已开启",
 		cmdOffNow   = "StatDiminishing: 当前已关闭",
-		cmdUsage    = "用法:/sd切换开关||on开||off关||status查状态||config开速度模块设置",
-		move        = "移动速度",
+		cmdUsage    = "用法:/sd切换开关||on开||off关||status查状态||config开属性统计设置",
+		move        = "移速",
 		glide       = "驭空术速度",
-		title       = "速度模块设置",
+		title       = "属性统计设置",
 		addonName   = "属性溢出提示",
 		speedOn     = "启用速度模块",
 		sectionPane = "角色面板",
-		paneSpeed   = "在强化属性里显示移动速度",
+		paneSpeed   = "在强化属性里显示移速",
 		sectionHud  = "速度悬浮窗",
 		hudShow     = "显示速度悬浮窗",
-		hudMove     = "显示移动速度",
+		hudMove     = "显示移速",
 		hudGlide    = "显示驭空术速度",
 		hudScale    = "整体缩放",
 		hudColor    = "文字颜色",
@@ -50,8 +95,35 @@ if locale == "zhCN" then
 		hudReset    = "重置位置",
 		openConfig  = "打开设置",
 		close       = "关闭",
+		attrOn      = "启用属性悬浮窗",
+		attrShowDr  = "显示递减档位",
+		sectionAttrList = "显示属性",
+		attrPickOwned = "一键选择当前非0属性",
+		attrPickBusy = "StatDiminishing: 战斗中取不到属性值,稍后再点",
+		sectionAttrLook = "属性悬浮窗外观",
+		attrAllOn   = "全部启用",
+		attrAllOff  = "全部关闭",
+		attrReset   = "恢复默认",
+		attrResetConfirm = "再点一次确认",
+		attrBgAlpha = "背景透明度",
+		modeValue   = "数值",
+		modePct     = "百分比",
+		modeBoth    = "两者",
+		attrDrFmt   = "· 档%d %s",
+		attrPrimary = "主属性",
+		attrStamina = "耐力",
+		attrArmor   = "护甲",
+		attrBlock   = "格挡",
+		attrParry   = "招架",
+		attrDodge   = "躲闪",
+		specTitle   = "专精样式",
+		specShared  = "全角色统一样式",
+		specShowTip = "勾选后本专精显示悬浮窗",
+		specActive  = "当前专精",
+		specEditTip = "点击后下面的设置改的是这个专精的样式",
+		specSharedTip = "统一样式下所有专精共用下面这套设置;取消勾选\"全角色统一样式\"后才能按专精分开改",
 	}
-elseif locale == "zhTW" then
+elseif GetLocale() == "zhTW" then
 	L = {
 		pctLabel0   = "0% 遞減",
 		pctLabelFmt = "-%d%% 遞減",
@@ -60,17 +132,17 @@ elseif locale == "zhTW" then
 		cmdOff      = "|cffff0000StatDiminishing: 已關閉|r",
 		cmdOnNow    = "StatDiminishing: 目前為開啟",
 		cmdOffNow   = "StatDiminishing: 目前為關閉",
-		cmdUsage    = "用法:/sd切換開關||on開||off關||status查狀態||config開速度模組設定",
-		move        = "移動速度",
+		cmdUsage    = "用法:/sd切換開關||on開||off關||status查狀態||config開屬性統計設定",
+		move        = "移速",
 		glide       = "飛龍騎術速度",
-		title       = "速度模組設定",
+		title       = "屬性統計設定",
 		addonName   = "屬性溢出提示",
 		speedOn     = "啟用速度模組",
 		sectionPane = "角色資訊",
-		paneSpeed   = "在強化屬性裡顯示移動速度",
+		paneSpeed   = "在強化屬性裡顯示移速",
 		sectionHud  = "速度浮動視窗",
 		hudShow     = "顯示速度浮動視窗",
-		hudMove     = "顯示移動速度",
+		hudMove     = "顯示移速",
 		hudGlide    = "顯示飛龍騎術速度",
 		hudScale    = "整體縮放",
 		hudColor    = "文字顏色",
@@ -79,6 +151,33 @@ elseif locale == "zhTW" then
 		hudReset    = "重設位置",
 		openConfig  = "開啟設定",
 		close       = "關閉",
+		attrOn      = "啟用屬性浮動視窗",
+		attrShowDr  = "顯示遞減檔位",
+		sectionAttrList = "顯示屬性",
+		attrPickOwned = "一鍵選擇目前非0屬性",
+		attrPickBusy = "StatDiminishing: 戰鬥中取不到屬性值,稍後再點",
+		sectionAttrLook = "屬性浮動視窗外觀",
+		attrAllOn   = "全部啟用",
+		attrAllOff  = "全部關閉",
+		attrReset   = "恢復預設",
+		attrResetConfirm = "再點一次確認",
+		attrBgAlpha = "背景透明度",
+		modeValue   = "數值",
+		modePct     = "百分比",
+		modeBoth    = "兩者",
+		attrDrFmt   = "· 檔%d %s",
+		attrPrimary = "主屬性",
+		attrStamina = "耐力",
+		attrArmor   = "護甲",
+		attrBlock   = "格擋",
+		attrParry   = "招架",
+		attrDodge   = "閃躲",
+		specTitle   = "專精樣式",
+		specShared  = "全角色統一樣式",
+		specShowTip = "勾選後本專精顯示浮動視窗",
+		specActive  = "目前專精",
+		specEditTip = "點擊後下面的設定改的是這個專精的樣式",
+		specSharedTip = "統一樣式下所有專精共用下面這套設定;取消勾選\"全角色統一樣式\"後才能按專精分開改",
 	}
 else
 	L = {
@@ -90,9 +189,9 @@ else
 		cmdOnNow    = "StatDiminishing: currently enabled",
 		cmdOffNow   = "StatDiminishing: currently disabled",
 		cmdUsage    = "Usage: /sd toggle | on | off | status | config",
-		move        = "Movement Speed",
+		move        = STAT_MOVEMENT_SPEED or "Movement Speed",
 		glide       = "Skyriding Speed",
-		title       = "Speed Module",
+		title       = "Stat Settings",
 		addonName   = "StatDiminishing",
 		speedOn     = "Enable speed module",
 		sectionPane = "Character info",
@@ -108,33 +207,138 @@ else
 		hudReset    = "Reset position",
 		openConfig  = "Open settings",
 		close       = "Close",
+		attrOn      = "Enable stat window",
+		attrShowDr  = "Show DR bracket",
+		sectionAttrList = "Stats",
+		attrPickOwned = "Select non-zero stats",
+		attrPickBusy = "StatDiminishing: stats are unavailable in combat, try again later",
+		sectionAttrLook = "Stat window look",
+		attrAllOn   = "Show all",
+		attrAllOff  = "Hide all",
+		attrReset   = "Defaults",
+		attrResetConfirm = "Click again",
+		attrBgAlpha = "Background opacity",
+		modeValue   = "Value",
+		modePct     = "Percent",
+		modeBoth    = "Both",
+		attrDrFmt   = "· B%d %s",
+		attrPrimary = "Primary stat",
+		attrStamina = "Stamina",
+		attrArmor   = "Armor",
+		attrBlock   = "Block",
+		attrParry   = "Parry",
+		attrDodge   = "Dodge",
+		specTitle   = "Spec styles",
+		specShared  = "Same style for all specs",
+		specShowTip = "Check to show the stat window in this spec",
+		specActive  = "Current spec",
+		specEditTip = "Click to edit this spec's style below",
+		specSharedTip = "All specs share the settings below. Uncheck \"Same style for all specs\" to edit each spec separately.",
 	}
 end
 
 
-StatDiminishingDB = type(StatDiminishingDB) == "table" and StatDiminishingDB or {}
+-------------------------------------------------------------
+-- 存档:设置按角色存在StatDiminishingCharDB里
+-- 老版本存在账号表StatDiminishingDB里(所有角色共用一份)。每个角色第一次加载时从老表抄一份,
+-- 抄完记schema;老表只读不写,降级回老版本时它还是原样
+-------------------------------------------------------------
+local function CopyTable(source)
+	local copy = {}
+	for key, value in pairs(source) do
+		copy[key] = type(value) == "table" and CopyTable(value) or value
+	end
+	return copy
+end
+
+-- 存档到自己的ADDON_LOADED才载入。在那之前读写到的只是一张临时表,
+-- 载入时会被整张换掉,所以迁移必须等载入之后:不然临时表先记上schema,真存档是空的时候老设置就再也抄不过来了
+local savedLoaded = false
+local checkedDB
+
+local MigrateCharDB
+do
+	local CHAR_SCHEMA = 1
+	-- 从老表抄的字段;老表没有的不抄,读的时候自然落到DEFAULTS
+	local MIGRATE_KEYS = { "enabled", "speedModule", "paneSpeed", "hud", "attrModule", "attrHud" }
+
+	MigrateCharDB = function(db)
+		if db.schema then return end
+		local old = StatDiminishingDB
+		if type(old) == "table" then
+			for _, key in ipairs(MIGRATE_KEYS) do
+				local value = old[key]
+				if type(value) == "table" then
+					db[key] = CopyTable(value)
+				elseif value ~= nil then
+					db[key] = value
+				end
+			end
+		end
+		db.schema = CHAR_SCHEMA
+	end
+end
+
+local function DB()
+	local db = StatDiminishingCharDB
+	if type(db) ~= "table" then
+		db = {}
+		StatDiminishingCharDB = db
+	end
+	-- 换了一张表(存档刚载入)才查一次;有schema就是迁移过了,重复登录、/reload都不会再抄
+	if savedLoaded and db ~= checkedDB then
+		MigrateCharDB(db)
+		checkedDB = db
+	end
+	return db
+end
+
+-- 自己的ADDON_LOADED到了就调:从这一刻起存档是真的
+local function OnSavedLoaded()
+	savedLoaded = true
+	DB()
+end
+
+-- 这个框体建得最早,ADDON_LOADED先到它这儿,别的模块读设置时已经迁移完了
+do
+	local store = CreateFrame("Frame")
+	store:RegisterEvent("ADDON_LOADED")
+	store:SetScript("OnEvent", function(self, _, name)
+		if name ~= ADDON_NAME then return end
+		OnSavedLoaded()
+		self:UnregisterEvent("ADDON_LOADED")
+	end)
+end
 
 local function GetOpt(key)
-	local value = StatDiminishingDB[key]
+	local value = DB()[key]
 	if value == nil then return DEFAULTS[key] end
 	return value
 end
 
 local function SetOpt(key, value)
-	StatDiminishingDB[key] = value
+	DB()[key] = value
 end
 
 local function Enabled()
 	return GetOpt("enabled") and true or false
 end
 
-local function DB()
-	return StatDiminishingDB
+-- 是不是secret值(老客户端没有issecretvalue就都不是);全文统一用它判断
+local function IsSecret(value)
+	return issecretvalue and issecretvalue(value) or false
 end
 
+-- 速度模块插在角色面板那行的提示函数,定义在下面;
+-- 属性递减模块要认得出它,别把"移速"当成"速度"那一行
 local RowOnEnter
 
+-------------------------------------------------------------
+-- 一、属性递减模块
+-------------------------------------------------------------
+-- 换算系数不再手抄:运行时问GetCombatRatingBonusForCombatRatingValue(见GetTrueRating)
 
+-- 三属性递减档位:10%以内不扣,往上按20%/40%/60%扣,有效值49%封顶
 local BRACKETS_TERT = {
 	{ size = 10,   penalty = 0 },
 	{ size = 5,    penalty = 0.2 },
@@ -184,126 +388,139 @@ for _, statId in ipairs(STAT_ORDER) do
 	end
 end
 
-local progressBar = nil
-local progressBarBG = nil
+-- 递减条:提示里"递减档位"下面那条细条
+-- 长度不量提示框宽度,靠锚点:左边挂在空白行上,右边挂在提示框右边缘,
+-- 跟暴雪GameTooltip_AddStatusBar是同一个挂法;提示框怎么重排、什么时候重排,条都跟着走。
+-- 宽度不能量:精通提示每0.2秒原地重建一次(暴雪给它设了UpdateTooltip),
+-- 重建拼到一半量到的宽度比拼完的窄,条会在同一个提示里自己变短。
+-- 条挂在提示框底下、提示框清空时藏起来,也跟暴雪插进提示框的那些小框体一个做法。
+local barHolder = nil
+local barFill = nil
 local barShownTooltips = {}
+-- 当前这个提示认定的是哪项属性(属性变了刷新时直接用它)
 local shownStatId
 
-local function GetProgressBar()
-	if not progressBar then
-		progressBar = CreateFrame("StatusBar", nil, UIParent)
-		progressBar:SetHeight(4)
-		progressBar:SetWidth(100)
-		progressBar:SetStatusBarTexture("Interface\\Buttons\\WHITE8X8")
-		progressBarBG = progressBar:CreateTexture(nil, "BACKGROUND")
-		progressBarBG:SetTexture("Interface\\Buttons\\WHITE8X8")
-		progressBarBG:SetColorTexture(0.5, 0.5, 0.5, 0.8)
-		progressBarBG:SetHeight(2)
-		progressBarBG:SetPoint("TOPLEFT", progressBar, "TOPLEFT", 0, -1)
-		progressBarBG:SetPoint("TOPRIGHT", progressBar, "TOPRIGHT", 0, -1)
-		progressBar:Hide()
+local function GetBarHolder()
+	if not barHolder then
+		barHolder = CreateFrame("Frame", nil, GameTooltip)
+		barHolder:SetHeight(4)
+		local background = barHolder:CreateTexture(nil, "BACKGROUND")
+		background:SetColorTexture(0.5, 0.5, 0.5, 0.8)
+		background:SetHeight(2)
+		background:SetPoint("TOPLEFT", barHolder, "TOPLEFT", 0, -1)
+		background:SetPoint("TOPRIGHT", barHolder, "TOPRIGHT", 0, -1)
+		barHolder:Hide()
 	end
-	return progressBar
+	return barHolder
 end
 
+local function GetBarFill()
+	if not barFill then
+		barFill = CreateFrame("StatusBar", nil, GetBarHolder())
+		barFill:SetAllPoints(GetBarHolder())
+		barFill:SetStatusBarTexture("Interface\\Buttons\\WHITE8X8")
+	end
+	return barFill
+end
+
+local function HideBar()
+	if barHolder then barHolder:Hide() end
+end
+
+-- 惩罚分档上色:0绿,10%黄,20%橙,30%橙红,40%及以上红
 local function PenaltyColor(penalty)
-	if penalty <= 0 then return 0, 1 end
-	if penalty < 0.15 then return 0.5, 1 end
-	if penalty < 0.25 then return 1, 1 end
-	return 1, 0.3
+	if penalty < 0.05 then return 0, 1, 0 end
+	if penalty < 0.15 then return 1, 1, 0 end
+	if penalty < 0.25 then return 1, 0.6, 0 end
+	if penalty < 0.35 then return 1, 0.35, 0 end
+	return 1, 0.15, 0.15
 end
 
+-- 就认"递减档位"这一行,顺便当"这提示处理过了"的标记
 local function FindDrLine(tooltip)
 	for i = 1, tooltip:NumLines() do
 		local left = _G["GameTooltipTextLeft"..i]
 		local text = left and left:GetText()
-		if text and not issecretvalue(text) and text == L.drBracket then return i end
+		-- 战斗/副本里tooltip的文字可能是secret,直接比会报错(attempt to compare a secret string value)
+		if text and not IsSecret(text) and text == L.drBracket then return i end
 	end
 end
 
+-- 条只画当前档位内的进度(每档独立一条):跨档时从0重新长是预期的,
+-- 不是把几档拼成一根。宽度靠锚点跟提示框走,跟画法无关。
+local function SetBarFill(bracketRating, bracketMax, r, g, b)
+	local fill = GetBarFill()
+	fill:SetMinMaxValues(0, bracketMax > 0 and bracketMax or 1)
+	fill:SetValue(bracketRating)
+	fill:SetStatusBarColor(r, g, b)
+	fill:Show()
+end
+
 local function ShowInfo(tooltip, bracketRating, bracketMax, pctLabel, bracketPenalty)
-	local r, g = PenaltyColor(bracketPenalty)
+	local r, g, b = PenaltyColor(bracketPenalty)
 	local valueText = bracketRating .. " / " .. bracketMax .. " (" .. pctLabel .. ")"
 
 	local drLineIndex = FindDrLine(tooltip)
 	if not drLineIndex then
-		tooltip:AddDoubleLine(L.drBracket, valueText, r, g, 0, r, g, 0)
+		tooltip:AddDoubleLine(L.drBracket, valueText, r, g, b, r, g, b)
 		tooltip:AddLine(" ")
 		drLineIndex = tooltip:NumLines() - 1
 	else
+		-- 属性变了就原地改数值,不重复加行,也不把玩家正在看的提示关掉
 		local left = _G["GameTooltipTextLeft"..drLineIndex]
 		local right = _G["GameTooltipTextRight"..drLineIndex]
-		if left then left:SetTextColor(r, g, 0) end
+		if left then left:SetTextColor(r, g, b) end
 		if right then
 			right:SetText(valueText)
-			right:SetTextColor(r, g, 0)
+			right:SetTextColor(r, g, b)
 		end
 	end
+	barShownTooltips[tooltip] = true
 
 	local blankLine = _G["GameTooltipTextLeft"..(drLineIndex + 1)]
-
-	local ratio = 0
-	if bracketMax and bracketMax > 0 then
-		ratio = math.max(0, math.min(1, bracketRating / bracketMax))
+	if not blankLine then
+		HideBar()
+		return
 	end
 
-	local bar = GetProgressBar()
-	bar:SetFrameStrata(tooltip:GetFrameStrata())
-	bar:SetFrameLevel(tooltip:GetFrameLevel() + 1)
-	bar:SetMinMaxValues(0, 1)
-	bar:SetValue(ratio)
-	bar:SetStatusBarColor(r, g, 0)
-	bar:SetHeight(4)
-
-	if blankLine then
-		bar:ClearAllPoints()
-		bar:SetPoint("TOPLEFT", blankLine, "TOPLEFT", 0, -5)
-	end
-
-	if not barShownTooltips[tooltip] then
-		barShownTooltips[tooltip] = true
-		bar:SetWidth(100)
-		C_Timer.After(0, function()
-			if tooltip:IsShown() then
-				local w = tooltip:GetWidth()
-				if w and w > 50 then
-					bar:SetWidth(w - 24)
-				end
-				bar:Show()
-				if progressBarBG then progressBarBG:Show() end
-			end
-		end)
-	else
-		local w = tooltip:GetWidth()
-		if w and w > 50 then
-			bar:SetWidth(w - 24)
-		end
-		if tooltip:IsShown() then bar:Show() end
-	end
+	local holder = GetBarHolder()
+	holder:ClearAllPoints()
+	-- 右边距14,长度跟按提示框宽度减24算出来的一样(左边是文字的10像素内边距)
+	holder:SetPoint("LEFT", blankLine, "LEFT", 0, -1)
+	holder:SetPoint("RIGHT", tooltip, "RIGHT", -14, 0)
+	SetBarFill(bracketRating, bracketMax, r, g, b)
+	holder:Show()
 end
 
-GameTooltip:HookScript("OnHide", function()
+-- 提示框清空(换内容/原地重建)和隐藏时都把条收起来,下一次真画到这个提示上才再出来
+local function ClearBar()
 	barShownTooltips[GameTooltip] = nil
 	shownStatId = nil
-	if progressBar then progressBar:Hide() end
-end)
+	HideBar()
+end
+GameTooltip:HookScript("OnHide", ClearBar)
+GameTooltip:HookScript("OnTooltipCleared", ClearBar)
 local function GetTrueRating(statId)
 	local rating = GetCombatRating(statId)
-	if not rating or (issecretvalue and issecretvalue(rating)) then
+	if not rating or IsSecret(rating) then
 		return
 	end
 	local info = STATS[statId]
 	local brackets = info.tert and BRACKETS_TERT or BRACKETS
+	-- 换算系数直接问暴雪要:1点评级在任何等级都落在第一档以内(旧表里1级速度也才1.31%),不受递减影响
+	-- 拿不到(没有这个API、返回0、或者受限场景给了secret)就整行不显示
 	local bonus = GetCombatRatingBonusForCombatRatingValue and GetCombatRatingBonusForCombatRatingValue(statId, 1)
-	if not bonus or (issecretvalue and issecretvalue(bonus)) or bonus == 0 then return end
+	if not bonus or IsSecret(bonus) or bonus == 0 then return end
 	local conv = 1 / bonus
 
 	local percent = rating / conv
 	local bracketRating, bracketMax, bracketPenalty = 0, 0, 0
+	local bracketIndex
 	local trueRating = 0
 
-	for _, b in ipairs(brackets) do
+	for i, b in ipairs(brackets) do
 		if percent < b.size then
+			bracketIndex = i
 			bracketRating = math.floor(0.5 + percent * conv)
 			bracketMax = math.floor(0.5 + b.size * conv)
 			bracketPenalty = b.penalty
@@ -315,10 +532,13 @@ local function GetTrueRating(statId)
 		end
 	end
 
+	-- 档位表最后一档开到99999,正常走不出去;真走出去了就当拿不到数
+	if not bracketIndex then return end
 	trueRating = math.floor(0.5 + 100 * trueRating) / 100
 	local pctLabel = bracketPenalty > 0 and string.format(L.pctLabelFmt, bracketPenalty * 100) or L.pctLabel0
 
-	return trueRating, bracketRating, bracketMax, pctLabel, bracketPenalty
+	-- 第6个(第几档)给属性悬浮窗用
+	return trueRating, bracketRating, bracketMax, pctLabel, bracketPenalty, bracketIndex
 end
 
 local function IsBadSource(tooltip)
@@ -328,11 +548,14 @@ local function IsBadSource(tooltip)
 	return name:find("Merchant") or name:find("Profession") or name:find("Container") or name:find("Bank")
 end
 
+-- 速度模块自己插的"移速"那行不算属性行
 local function IsOwnPaneRow(owner)
 	return RowOnEnter and owner.onEnterFunc == RowOnEnter
 end
 
+-- 后备判据:角色面板的属性行/专精行才有这些字段,普通法术/技能tooltip的owner没有
 local function IsStatRow(owner)
+	-- tooltip可能是暴雪拿secret值拼出来的字符串,只能判真假不能比较(哪怕是跟nil比)
 	return (owner.onEnterFunc or owner.tooltip or owner.tooltip2) and true or false
 end
 
@@ -340,9 +563,12 @@ local function StartsWith(text, prefix)
 	return text:sub(1, #prefix) == prefix
 end
 
+-- 后备判据:认第一行是哪个属性;skipId跳过另一条路管的那项(精通走OnTooltipSetSpell,得单独处理)
+-- 只认开头:暴雪的属性行是"高亮色码+属性名"开头(PaperDollFrame_SetCritChance那几处拼法),
+-- 精通那条路第一行是专精精通的法术名,本身就以属性名开头;两种都拿暴雪自己的全局拼,不数字节
 local function FindStatId(skipId)
 	local text = GameTooltipTextLeft1 and GameTooltipTextLeft1:GetText()
-	if not text or issecretvalue(text) then return end
+	if not text or IsSecret(text) then return end
 
 	text = text:gsub("^%s+", "")
 	local code = HIGHLIGHT_FONT_COLOR_CODE
@@ -357,6 +583,7 @@ local function FindStatId(skipId)
 	end
 end
 
+-- 重算并写回去;拿不到数(secret)时GetTrueRating返回nil,那就啥也不干
 local function ApplyStat(tooltip, statId)
 	local trueRating, bracketRating, bracketMax, pctLabel, bracketPenalty = GetTrueRating(statId)
 	if trueRating then
@@ -364,6 +591,12 @@ local function ApplyStat(tooltip, statId)
 	end
 end
 
+-------------------------------------------------------------
+-- 属性行判定:结构判据首选,文字匹配只当后备
+-- 结构判据:暴雪刷新属性面板时按名字调PaperDollFrame_SetXxx给帧写值
+-- (PAPERDOLL_STATINFO里的updateFunc是闭包,运行时才查全局),挂在后面就知道"哪个帧是哪个属性"
+-- 这一段只写插件自己的表,不往暴雪的帧上写字段
+-------------------------------------------------------------
 local STAT_SETTERS = {
 	PaperDollFrame_SetCritChance  = CR_CRIT_SPELL,
 	PaperDollFrame_SetHaste       = CR_HASTE_SPELL,
@@ -373,11 +606,12 @@ local STAT_SETTERS = {
 	PaperDollFrame_SetAvoidance   = CR_AVOIDANCE,
 	PaperDollFrame_SetSpeed       = CR_SPEED,
 }
-local PROBE_STATINFO_KEYS = { "CRITCHANCE", "HASTE", "MASTERY", "VERSATILITY", "LIFESTEAL", "AVOIDANCE", "SPEED" }
 
+-- expect:上一次PaperDollFrame_UpdateStats刷出来的"帧 -> 属性";claimed:这一轮哪些属性在面板上有正主
 local expect, expectNext, claimed = {}, {}, {}
 local probeHooks, probeUpdates = 0, 0
 
+-- 刷完被放回池子的帧(最后预取的那一个),它身上的记录作废;池子不认识就当还在用
 local function IsReleased(frame)
 	local pool = CharacterStatsPane and CharacterStatsPane.statsFramePool
 	if not (pool and pool.IsActive) then return false end
@@ -385,8 +619,11 @@ local function IsReleased(frame)
 	return ok and not active
 end
 
+-- 暴雪的面板函数没加载就等下次再挂(每次判定和打印探针时都会再试)
 local function HookStatFrames()
 	if probeHooks > 0 or type(PaperDollFrame_UpdateStats) ~= "function" then return end
+	-- 暴雪的每个updateFunc都会调它:属性为0被hideAt藏掉的帧会原样挪给下一项(比如速度为0时坦克的躲闪行),
+	-- 先把上一项的记录抹掉,下面7个setter的后挂再写上自己的;只防复用,不计进hooks=x/8
 	if type(PaperDollFrame_SetLabelAndText) == "function" then
 		hooksecurefunc("PaperDollFrame_SetLabelAndText", function(statFrame) expectNext[statFrame] = nil end)
 	end
@@ -397,6 +634,7 @@ local function HookStatFrames()
 		end
 	end
 	hooksecurefunc("PaperDollFrame_UpdateStats", function()
+		-- 先算右边:这一轮记的表上位,上一轮的清空了留着下轮用
 		expect, expectNext = expectNext, wipe(expect)
 		wipe(claimed)
 		for frame, statId in pairs(expect) do
@@ -412,6 +650,10 @@ local function HookStatFrames()
 end
 HookStatFrames()
 
+-- 这个提示归哪项属性管,nil就是不归我们管
+-- 结构判据说了算;它说不上话(这一行不在expect里)才轮到文字:
+--   面板还没刷新过(expect是空的),或者这项属性的setter被别的插件整个换掉、挂不上了
+-- 文字认出来的属性要是这一轮已经有正主,这一行就是别的插件仿的,不认
 local function ResolveStatId(tooltip, skipId)
 	local owner = tooltip:GetOwner()
 	if not owner or IsOwnPaneRow(owner) then return end
@@ -428,6 +670,10 @@ local function ResolveStatId(tooltip, skipId)
 	return statId
 end
 
+-------------------------------------------------------------
+-- 探针:只记数、不改行为;拿结构判据对后备那套文字匹配,看结构判据失效那天后备还接不接得住
+-- 用法:/run StatDiminishing_Probe() 打印;/run StatDiminishing_Probe(true) 清零
+-------------------------------------------------------------
 local probe = {}
 
 local function ResetProbe()
@@ -436,10 +682,11 @@ local function ResetProbe()
 end
 ResetProbe()
 
+-- 第一行原文;把|换成||,打印出来能看到颜色码本身
 local function ProbeLine1()
 	local text = GameTooltipTextLeft1 and GameTooltipTextLeft1:GetText()
 	if not text then return "nil" end
-	if issecretvalue(text) then return "<secret>" end
+	if IsSecret(text) then return "<secret>" end
 	return (text:gsub("|", "||"))
 end
 
@@ -448,6 +695,7 @@ local function ProbeRecord(tooltip, skipId)
 	local owner = tooltip:GetOwner()
 	if not owner then return end
 	local expected = expect[owner]
+	-- 后备那套单独再跑一遍,不带claimed过滤,看它自己的本事
 	local statId
 	if not IsOwnPaneRow(owner) and not IsBadSource(tooltip) and IsStatRow(owner) then
 		statId = FindStatId(skipId)
@@ -462,38 +710,44 @@ local function ProbeRecord(tooltip, skipId)
 		if statId == expected then
 			probe.agree = probe.agree + 1
 		elseif expected ~= skipId then
+			-- 结构上是属性行,后备没认出来(或认错了)
 			probe.miss = probe.miss + 1
 			probe.lastMiss = format("want=%d got=%s line1=%s", expected, tostring(statId), ProbeLine1())
 		end
 	elseif probeUpdates > 0 then
+		-- 后备认出来了,结构上却不是这一轮刷出来的属性行
 		probe.stray = probe.stray + 1
 		local name = owner.GetName and owner:GetName()
 		probe.lastStray = format("got=%d owner=%s line1=%s", statId, tostring(name), ProbeLine1())
 	end
 end
 
-function StatDiminishing_Probe(reset)
-	HookStatFrames()
-	if reset then
-		ResetProbe()
-		print("StatDiminishing probe: reset")
-		return
-	end
-	local names = 0
-	for _ in pairs(STAT_NAMES) do names = names + 1 end
-	local infos = 0
-	if type(PAPERDOLL_STATINFO) == "table" then
-		for _, key in ipairs(PROBE_STATINFO_KEYS) do
-			if PAPERDOLL_STATINFO[key] then infos = infos + 1 end
+do
+	local PROBE_STATINFO_KEYS = { "CRITCHANCE", "HASTE", "MASTERY", "VERSATILITY", "LIFESTEAL", "AVOIDANCE", "SPEED" }
+
+	function StatDiminishing_Probe(reset)
+		HookStatFrames()
+		if reset then
+			ResetProbe()
+			print("StatDiminishing probe: reset")
+			return
 		end
+		local names = 0
+		for _ in pairs(STAT_NAMES) do names = names + 1 end
+		local infos = 0
+		if type(PAPERDOLL_STATINFO) == "table" then
+			for _, key in ipairs(PROBE_STATINFO_KEYS) do
+				if PAPERDOLL_STATINFO[key] then infos = infos + 1 end
+			end
+		end
+		local pool = CharacterStatsPane and CharacterStatsPane.statsFramePool
+		print(format("StatDiminishing probe: hooks=%d/8 updates=%d names=%d/7 statinfo=%d/7 pool=%s",
+			probeHooks, probeUpdates, names, infos, pool and "yes" or "no"))
+		print(format("  paneHits=%d expectHits=%d agree=%d miss=%d stray=%d",
+			probe.paneHits, probe.expectHits, probe.agree, probe.miss, probe.stray))
+		if probe.lastMiss then print("  lastMiss: " .. probe.lastMiss) end
+		if probe.lastStray then print("  lastStray: " .. probe.lastStray) end
 	end
-	local pool = CharacterStatsPane and CharacterStatsPane.statsFramePool
-	print(format("StatDiminishing probe: hooks=%d/8 updates=%d names=%d/7 statinfo=%d/7 pool=%s",
-		probeHooks, probeUpdates, names, infos, pool and "yes" or "no"))
-	print(format("  paneHits=%d expectHits=%d agree=%d miss=%d stray=%d",
-		probe.paneHits, probe.expectHits, probe.agree, probe.miss, probe.stray))
-	if probe.lastMiss then print("  lastMiss: " .. probe.lastMiss) end
-	if probe.lastStray then print("  lastStray: " .. probe.lastStray) end
 end
 
 local function ProcessTooltip(tooltip, skipId)
@@ -506,9 +760,11 @@ local function ProcessTooltip(tooltip, skipId)
 		shownStatId = statId
 		ApplyStat(tooltip, statId)
 	end
+	-- 探针只记数,它出错也不能连累上面的正经活
 	pcall(ProbeRecord, tooltip, skipId)
 end
 
+-- 精通是OnTooltipSetSpell触发的,别的属性是OnShow
 GameTooltip:HookScript("OnShow", function(tooltip) ProcessTooltip(tooltip, CR_MASTERY) end)
 if TooltipDataProcessor and Enum.TooltipDataType and Enum.TooltipDataType.Spell then
 	TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Spell, function(tooltip)
@@ -516,35 +772,42 @@ if TooltipDataProcessor and Enum.TooltipDataType and Enum.TooltipDataType.Spell 
 	end)
 end
 
+-- 属性变了就刷新那一行;只碰自己加过行的提示,不认识的别动
 local function RefreshDrInfo()
 	if not Enabled() then
-		if progressBar then progressBar:Hide() end
+		HideBar()
 		return
 	end
 	if not GameTooltip:IsShown() then return end
-	if not barShownTooltips[GameTooltip] then return end 
+	if not barShownTooltips[GameTooltip] then return end -- 没给这提示加过行,别管
 	if not FindDrLine(GameTooltip) then return end
 
+	-- 用显示时认定的那项,不从owner重新认:暴雪刷新面板会把帧全放回池子再取,刷完同一个帧可能换了属性,提示却还是刚才那项
 	if shownStatId then
 		ApplyStat(GameTooltip, shownStatId)
 	end
 end
 
-local events = CreateFrame("Frame")
-events:RegisterEvent("COMBAT_RATING_UPDATE")
-events:RegisterUnitEvent("UNIT_STATS", "player")
-events:RegisterEvent("PLAYER_LEVEL_UP")
-events:SetScript("OnEvent", function(_, event)
-	RefreshDrInfo()
-end)
+do
+	local events = CreateFrame("Frame")
+	events:RegisterEvent("COMBAT_RATING_UPDATE")
+	-- 只要player的,省掉OnEvent里那次过滤
+	events:RegisterUnitEvent("UNIT_STATS", "player")
+	events:RegisterEvent("PLAYER_LEVEL_UP")
+	events:SetScript("OnEvent", function(_, event)
+		RefreshDrInfo()
+	end)
+end
 
+-- 给整合包用的总开关,不装整合包就用/sd
 function StatDiminishing_SetEnabled(on)
 	SetOpt("enabled", on and true or false)
 	if not Enabled() then
-		if progressBar then progressBar:Hide() end
+		HideBar()
 	elseif GameTooltip:IsShown() then
 		RefreshDrInfo()
 	end
+	-- RefreshFeatures定义在下面;文件中途加载出错时它不存在,判空保住/sd不报错
 	if StatDiminishing_RefreshFeatures then StatDiminishing_RefreshFeatures() end
 end
 
@@ -570,13 +833,21 @@ SlashCmdList["STATDIMINISHING"] = function(msg)
 end
 
 
+-------------------------------------------------------------
+-- 二、速度模块
+-- 角色面板"强化属性"最后补一行移速,外加屏幕上的速度悬浮窗
+-- 12.x战斗和副本里GetUnitSpeed返回的是secret值,不能拿来做运算也不能拼接,
+-- 所以数字一律交给AbbreviateNumbers转成字符串,再原样塞给FontString(思路来自NGA的飞飞125)
+-------------------------------------------------------------
 local BASE_SPEED = BASE_MOVEMENT_SPEED or 7
 
+-- AbbreviateNumbers的档位:7码/秒当100%,保留一位小数
 local SPEED_PERCENT_1 = {
 	breakpointData = {
 		{ breakpoint = 0, abbreviation = "%", significandDivisor = 0.006999, fractionDivisor = 10, abbreviationIsGlobal = false },
 	},
 }
+-- 驭空术给的本来就是百分比数字(65~100),不用换算
 local SPEED_PERCENT_0 = {
 	breakpointData = {
 		{ breakpoint = 0, abbreviation = "%", significandDivisor = 1, fractionDivisor = 1, abbreviationIsGlobal = false },
@@ -584,13 +855,6 @@ local SPEED_PERCENT_0 = {
 }
 
 local HUD_WIDTH, HUD_HEIGHT = 150, 26
-
-local HUD_BACKDROP = {
-	bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
-	edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
-	tile = true, tileSize = 16, edgeSize = 12,
-	insets = { left = 2, right = 2, top = 2, bottom = 2 },
-}
 
 function StatDiminishing_GetSpeedOpt(key)
 	local hud = DB().hud
@@ -606,10 +870,7 @@ function StatDiminishing_SetSpeedOpt(key, value)
 	db.hud[key] = value
 end
 
-local function IsSecret(value)
-	return issecretvalue and issecretvalue(value) or false
-end
-
+-- 速度模块的总开关,默认值看上面的DEFAULTS
 function StatDiminishing_IsSpeedOn()
 	return GetOpt("speedModule") and true or false
 end
@@ -619,10 +880,12 @@ function StatDiminishing_SetSpeedOn(on)
 	StatDiminishing_RefreshFeatures()
 end
 
+-- 模块开关之外,插件本身的总开关(/sd或163UI那行)也算数
 function StatDiminishing_IsSpeedRunning()
 	return StatDiminishing_IsSpeedOn() and Enabled()
 end
 
+-- secret的值只能原样转成字符串,不能参与运算;普通值就自己算
 local function SpeedText(value, opts, toPercent)
 	if IsSecret(value) then
 		if AbbreviateNumbers then return AbbreviateNumbers(value, opts) end
@@ -633,6 +896,11 @@ local function SpeedText(value, opts, toPercent)
 	return format("%.0f%%", value)
 end
 
+-------------------------------------------------------------
+-- 速度悬浮窗
+-- 外面这层只管拖动和位置,缩放挂在里面的content上,
+-- 这样放大缩小时是围着框体中心来的,跟拖动位置无关
+-------------------------------------------------------------
 local hud = CreateFrame("Frame", "StatDiminishingSpeedHud", UIParent)
 hud:SetSize(HUD_WIDTH, HUD_HEIGHT)
 hud:SetFrameStrata("MEDIUM")
@@ -648,19 +916,28 @@ local FONT_PATH, FONT_SIZE = GameFontHighlight:GetFont()
 FONT_PATH = FONT_PATH or STANDARD_TEXT_FONT
 FONT_SIZE = FONT_SIZE or 12
 
-local measure = content:CreateFontString(nil, "BACKGROUND")
-measure:SetFont(FONT_PATH, FONT_SIZE, "")
-measure:SetText("   ")
-local TEXT_GAP = measure:GetStringWidth()
+local TEXT_GAP, OUTLINE_SHIFT
+do
+	-- 三格空格的宽度,量一次就够
+	local measure = content:CreateFontString(nil, "BACKGROUND")
+	measure:SetFont(FONT_PATH, FONT_SIZE, "")
+	measure:SetText("   ")
+	TEXT_GAP = measure:GetStringWidth()
 
-measure:SetText("移动")
-measure:SetFont(FONT_PATH, FONT_SIZE, "")
-local plainWidth = measure:GetStringWidth()
-measure:SetFont(FONT_PATH, FONT_SIZE, "OUTLINE")
-local OUTLINE_SHIFT = (measure:GetStringWidth() - plainWidth) / 4
-if OUTLINE_SHIFT <= 0 then OUTLINE_SHIFT = 0.4 end
-measure:SetText("")
+	-- 带描边的字串,宽度里会把描边那几像素算进去,居中挂就会把整串字往左压一点,
+	-- 结果描边只出现在左边,看着像投影;补偏移不能补满(补满就换右边冒出来),
+	-- 取宽度差的四分之一正好落在中间
+	measure:SetText("移动")
+	measure:SetFont(FONT_PATH, FONT_SIZE, "")
+	local plainWidth = measure:GetStringWidth()
+	measure:SetFont(FONT_PATH, FONT_SIZE, "OUTLINE")
+	OUTLINE_SHIFT = (measure:GetStringWidth() - plainWidth) / 4
+	if OUTLINE_SHIFT <= 0 then OUTLINE_SHIFT = 0.4 end
+	measure:SetText("")
+end
 
+-- 描边走暴雪自己的OUTLINE:同一串字、同一个字号再画一份压在下层,
+-- 它的填充被正本盖住,只漏出暴雪渲染的那圈描边;锚点取正文中心所以不会偏
 local function NewText(previous)
 	local text = content:CreateFontString(nil, "OVERLAY")
 	if previous then
@@ -683,6 +960,7 @@ local glideValue = NewText(glideLabel)
 local allTexts = { moveLabel, moveValue, glideLabel, glideValue }
 local outlineOn = true
 
+-- 只改颜色,不动别的(色板拖动时只走这一支)
 local function ApplyColor()
 	local r, g, b = StatDiminishing_GetSpeedOpt("r"), StatDiminishing_GetSpeedOpt("g"), StatDiminishing_GetSpeedOpt("b")
 	for _, text in ipairs(allTexts) do
@@ -691,7 +969,9 @@ local function ApplyColor()
 	end
 end
 
+-- 描边开关和描边层的偏移(字体的OUTLINE标志在NewText里设过一次就不动了)
 local function ApplyStyle()
+	-- outlineShift是调试用的隐藏键,不在DEFAULTS里也不进设置面板
 	local shift = tonumber(StatDiminishing_GetSpeedOpt("outlineShift")) or OUTLINE_SHIFT
 	outlineOn = StatDiminishing_GetSpeedOpt("outline") and true or false
 	ApplyColor()
@@ -710,28 +990,41 @@ local function SetTextShown(text, shown)
 	text.outline:SetShown(shown and outlineOn)
 end
 
+-- 位置原样存暴雪的锚点,不做任何换算
 local function ApplyPosition()
 	hud:ClearAllPoints()
 	hud:SetPoint(StatDiminishing_GetSpeedOpt("point"), UIParent, StatDiminishing_GetSpeedOpt("relPoint"),
 		StatDiminishing_GetSpeedOpt("x"), StatDiminishing_GetSpeedOpt("y"))
 end
 
+-- 缩放挂在居中的content上:不管外面这层挂在哪,放大缩小都是围着框体中心走
 local function ApplyScale()
 	content:SetScale(StatDiminishing_GetSpeedOpt("scale"))
 end
 
-local function ApplyLocked()
-	if StatDiminishing_GetSpeedOpt("locked") then
-		content:SetBackdrop(nil)
-		content:EnableMouse(false)
-	else
-		content:SetBackdrop(HUD_BACKDROP)
-		content:SetBackdropColor(0, 0, 0, 0.45)
-		content:SetBackdropBorderColor(1, 1, 1, 0.6)
-		content:EnableMouse(true)
+local ApplyLocked
+do
+	local HUD_BACKDROP = {
+		bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
+		edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+		tile = true, tileSize = 16, edgeSize = 12,
+		insets = { left = 2, right = 2, top = 2, bottom = 2 },
+	}
+
+	ApplyLocked = function()
+		if StatDiminishing_GetSpeedOpt("locked") then
+			content:SetBackdrop(nil)
+			content:EnableMouse(false)
+		else
+			content:SetBackdrop(HUD_BACKDROP)
+			content:SetBackdropColor(0, 0, 0, 0.45)
+			content:SetBackdropBorderColor(1, 1, 1, 0.6)
+			content:EnableMouse(true)
+		end
 	end
 end
 
+-- 鼠标挂在content上(它是缩放过的,点了跟着缩放走),真正移动的是外面那层
 content:RegisterForDrag("LeftButton")
 
 content:SetScript("OnDragStart", function()
@@ -741,6 +1034,7 @@ end)
 
 content:SetScript("OnDragStop", function()
 	hud:StopMovingOrSizing()
+	-- 原样存暴雪的锚点,不做任何换算
 	local point, _, relPoint, x, y = hud:GetPoint()
 	if point then
 		StatDiminishing_SetSpeedOpt("point", point)
@@ -751,6 +1045,7 @@ content:SetScript("OnDragStop", function()
 end)
 
 
+-- 注意:文本可能是secret字符串,拿到之后除了SetText什么都别做
 local currentLine
 local function UpdateSpeedHud()
 	if not StatDiminishing_IsSpeedRunning() or not StatDiminishing_GetSpeedOpt("show") then
@@ -764,8 +1059,9 @@ local function UpdateSpeedHud()
 		isGliding, _, forwardSpeed = C_PlayerInfo.GetGlidingInfo()
 	end
 
+	-- 驭空术飞着的时候只看驭空术速度,地面速度那行让位
 	local gliding = false
-	if not (issecretvalue and issecretvalue(isGliding)) then
+	if not IsSecret(isGliding) then
 		gliding = isGliding and true or false
 	end
 	local line
@@ -799,14 +1095,24 @@ local function UpdateSpeedHud()
 	end
 end
 
-local ticker = CreateFrame("Frame")
-local elapsed = 0
-ticker:SetScript("OnUpdate", function(_, delta)
-	elapsed = elapsed + delta
-	if elapsed < 0.15 then return end
-	elapsed = 0
+-- 节拍器不挂在hud底下:hud一藏OnUpdate就停,落地后没人把它叫醒
+-- 常驻跑,UpdateSpeedHud自己在不该显示的时候早退
+do
+	local ticker = CreateFrame("Frame")
+	local elapsed = 0
+	ticker:SetScript("OnUpdate", function(_, delta)
+		elapsed = elapsed + delta
+		if elapsed < 0.15 then return end
+		elapsed = 0
+		UpdateSpeedHud()
+	end)
+end
+
+-- 显示哪一行的开关/描边变了:忘掉上次画的是哪行,整行重画(设置面板调这个)
+local function RedrawSpeedHud()
+	currentLine = nil
 	UpdateSpeedHud()
-end)
+end
 
 function StatDiminishing_RefreshSpeedHud()
 	ApplyStyle()
@@ -817,11 +1123,17 @@ function StatDiminishing_RefreshSpeedHud()
 	UpdateSpeedHud()
 end
 
+-------------------------------------------------------------
+-- 角色面板"强化属性"最后那行移速
+-------------------------------------------------------------
+-- 暴雪自己留了MOVESPEED的定义但没往分类里放,不过它的算法要在暴雪那边跑才安全,
+-- 我们这边自己写一份:只转字符串不做运算,插到强化属性最后
 local ROW_STAT = "DSM_MOVESPEED"
 
+-- 标题用自己的L.move:暴雪的STAT_MOVEMENT_SPEED中文是"移动速度",改不了
 RowOnEnter = function(self)
 	GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-	GameTooltip:SetText(format(PAPERDOLLFRAME_TOOLTIP_FORMAT, STAT_MOVEMENT_SPEED))
+	GameTooltip:SetText(format(PAPERDOLLFRAME_TOOLTIP_FORMAT, L.move))
 	GameTooltip:AddLine(SpeedText(select(2, GetUnitSpeed("player")), SPEED_PERCENT_1, true))
 	GameTooltip:Show()
 end
@@ -831,12 +1143,14 @@ local function RowUpdate(statFrame, unit)
 		statFrame:Hide()
 		return
 	end
-	PaperDollFrame_SetLabelAndText(statFrame, STAT_MOVEMENT_SPEED, SpeedText(select(2, GetUnitSpeed(unit)), SPEED_PERCENT_1, true), false, 0)
+	-- 这里不能判断text是真是假,它可能是secret字符串
+	PaperDollFrame_SetLabelAndText(statFrame, L.move, SpeedText(select(2, GetUnitSpeed(unit)), SPEED_PERCENT_1, true), false, 0)
 	statFrame.onEnterFunc = RowOnEnter
 	statFrame.UpdateTooltip = RowOnEnter
 	statFrame:Show()
 end
 
+-- 这两张表要等暴雪的界面文件加载完才有,没有就等下一个事件再试
 local function RegisterPaneStat()
 	if type(PAPERDOLL_STATINFO) ~= "table" then return false end
 	if not PAPERDOLL_STATINFO[ROW_STAT] then
@@ -860,6 +1174,7 @@ local function GetEnhancementStats()
 	end
 end
 
+-- 返回true表示列表被改过
 local function SyncPaneRow()
 	local stats = GetEnhancementStats()
 	if not stats then return false end
@@ -881,14 +1196,25 @@ local function SyncPaneRow()
 	return false
 end
 
+-- 面板开着的时候改开关才需要重建;战斗和副本里属性值是secret,这时候不去碰暴雪的刷新
+-- 被战斗/secret挡回去时记paneDirty,脱战只在记过的时候补刷一次
+local paneDirty = false
 local function RefreshStatsPane()
 	if not (PaperDollFrame_UpdateStats and CharacterStatsPane and CharacterStatsPane.statsFramePool) then return end
 	if not (CharacterFrame and CharacterFrame:IsShown()) then return end
-	if InCombatLockdown and InCombatLockdown() then return end
-	if issecretvalue and GetUnitSpeed then
-		local _, runSpeed = GetUnitSpeed("player")
-		if runSpeed and issecretvalue(runSpeed) then return end
+	if InCombatLockdown and InCombatLockdown() then
+		paneDirty = true
+		return
 	end
+	-- 副本/团本这种受限环境即使不在战斗也可能返回secret,这时候让暴雪自己刷
+	if GetUnitSpeed then
+		local _, runSpeed = GetUnitSpeed("player")
+		if IsSecret(runSpeed) then
+			paneDirty = true
+			return
+		end
+	end
+	paneDirty = false
 	PaperDollFrame_UpdateStats()
 end
 
@@ -902,45 +1228,614 @@ local function TryInject()
 end
 
 function StatDiminishing_SetPaneSpeed(on)
-	DB().paneSpeed = on and true or false
+	SetOpt("paneSpeed", on and true or false)
 	if SyncPaneRow() then
 		RefreshStatsPane()
 	end
 end
 
+-- 模块/插件总开关变了以后重新对一遍(不动存档,存档只由玩家改设置时写)
 function StatDiminishing_RefreshFeatures()
 	if SyncPaneRow() then RefreshStatsPane() end
 	StatDiminishing_RefreshSpeedHud()
+	-- 属性悬浮窗在后面,也跟着插件总开关走
+	if StatDiminishing_RefreshAttrHud then StatDiminishing_RefreshAttrHud() end
 	if StatDiminishing_UpdateOptionsGating then StatDiminishing_UpdateOptionsGating() end
 end
 
-local watcher = CreateFrame("Frame")
-watcher:RegisterEvent("PLAYER_LOGIN")
-watcher:RegisterEvent("PLAYER_ENTERING_WORLD")
-watcher:RegisterEvent("ADDON_LOADED")
-watcher:RegisterEvent("PLAYER_REGEN_ENABLED")
-watcher:RegisterEvent("PLAYER_IS_GLIDING_CHANGED")
-watcher:SetScript("OnEvent", function(self, event, arg1)
-	if event == "PLAYER_LOGIN" then
-		StatDiminishing_RefreshSpeedHud()
-	elseif event == "ADDON_LOADED" then
-		if arg1 == ADDON_NAME then
-			if type(StatDiminishingDB) ~= "table" then StatDiminishingDB = {} end
+do
+	local watcher = CreateFrame("Frame")
+	watcher:RegisterEvent("PLAYER_LOGIN")
+	watcher:RegisterEvent("PLAYER_ENTERING_WORLD")
+	watcher:RegisterEvent("ADDON_LOADED")
+	watcher:RegisterEvent("PLAYER_REGEN_ENABLED")
+	watcher:RegisterEvent("PLAYER_IS_GLIDING_CHANGED")
+	watcher:SetScript("OnEvent", function(self, event, arg1)
+		if event == "PLAYER_LOGIN" then
 			StatDiminishing_RefreshSpeedHud()
+		elseif event == "ADDON_LOADED" then
+			-- 只认自己的:别的插件加载时也刷一次的话,会把拖到一半的悬浮窗拉回存档位置
+			if arg1 == ADDON_NAME then
+				-- 存档到这一刻才载入(迁移一般已经在最前面那个框体里做完了,这里再叫一次不会重复做)
+				OnSavedLoaded()
+				StatDiminishing_RefreshSpeedHud()
+			end
+		elseif event == "PLAYER_IS_GLIDING_CHANGED" then
+			-- 起飞/落地那一下立刻换行,不用等节拍器
+			UpdateSpeedHud()
+			return
+		elseif event == "PLAYER_REGEN_ENABLED" then
+			-- 战斗中被挡回去过才补刷;没挡过就不碰暴雪的面板
+			if paneDirty then
+				paneDirty = false
+				RefreshStatsPane()
+			end
+			return
 		end
-	elseif event == "PLAYER_IS_GLIDING_CHANGED" then
-		UpdateSpeedHud()
-		return
-	elseif event == "PLAYER_REGEN_ENABLED" then
-		RefreshStatsPane()
-		return
+		TryInject()
+	end)
+end
+
+
+-------------------------------------------------------------
+-- 三、属性悬浮窗
+-- 屏幕上一块常驻小窗,一行一项属性;显示哪些、什么顺序、什么颜色都在设置面板里配
+-- 战斗/副本里属性接口给的是secret值:只能显示不能算,所以
+--   数字一律交给BreakUpLargeNumbers/format/AbbreviateNumbers转成字符串原样SetText,
+--   递减档位要比较才知道,这时候整段不显示
+-------------------------------------------------------------
+local ATTR_PAD, ATTR_GAP = 8, 14
+local ATTR_LINE_H = FONT_SIZE + 4
+
+-- 当前专精:专精ID(专精样式存档的键)和主属性
+-- 主属性取法跟暴雪角色面板一样(PaperDollFrame里按专精挑主属性那段)
+-- 还没正式选专精(新角色的初始专精)时activeSpecID是nil:用共用样式、窗照常显示
+-- activeRole是专精职责("TANK"/"HEALER"/"DAMAGER"),只给"一键选择"判断招架/躲闪用;
+-- 初始专精、拿不到或是secret时是nil,一律当非坦克
+local activeSpecID, primaryIndex, activeRole
+local function UpdateActiveSpec()
+	activeSpecID, primaryIndex, activeRole = nil, nil, nil
+	local info = C_SpecializationInfo
+	if not (info and info.GetSpecialization and info.GetSpecializationInfo) then return end
+	local spec = info.GetSpecialization()
+	if IsSecret(spec) or type(spec) ~= "number" then return end
+	local specID, _, _, _, role, index = info.GetSpecializationInfo(spec, false, false, nil, UnitSex("player"))
+	if not IsSecret(index) and type(index) == "number" then
+		primaryIndex = index
 	end
-	TryInject()
+	-- 初始专精的序号排在本职业正式专精后面,跟暴雪IsInitialSpec同一个判法
+	local count = GetNumSpecializations and GetNumSpecializations() or 0
+	if IsSecret(specID) or IsSecret(count) or type(specID) ~= "number" or type(count) ~= "number" then return end
+	if specID > 0 and spec >= 1 and spec <= count then
+		activeSpecID = specID
+		if not IsSecret(role) and type(role) == "string" then activeRole = role end
+	end
+end
+
+-- 暴击跟暴雪角色面板一个取法:法术(各系取最小)、远程、近战三个里取最大。
+-- 受限场景里比不了大小,就沿用上一次能比的时候选中的那个来源
+local critSource, critSchool = "melee", 2
+local function CritPercent()
+	local melee = GetCritChance()
+	if IsSecret(melee) then
+		if critSource == "spell" then return GetSpellCritChance(critSchool) end
+		if critSource == "ranged" then return GetRangedCritChance() end
+		return melee
+	end
+	local school, spell = 2, GetSpellCritChance(2)
+	for i = 3, MAX_SPELL_SCHOOLS or 7 do
+		local chance = GetSpellCritChance(i)
+		if IsSecret(chance) or IsSecret(spell) then return melee end
+		if chance < spell then school, spell = i, chance end
+	end
+	local ranged = GetRangedCritChance()
+	if IsSecret(spell) or IsSecret(ranged) then return melee end
+	if spell >= ranged and spell >= melee then
+		critSource, critSchool = "spell", school
+		return spell
+	elseif ranged >= melee then
+		critSource = "ranged"
+		return ranged
+	end
+	critSource = "melee"
+	return melee
+end
+
+-- 全能跟角色面板一样是"评级给的+别的来源给的"两项相加;
+-- 受限场景两个secret加不了,只显示评级那部分,第二个返回值告诉调用方"这是残缺的"
+local function VersatilityPercent()
+	local fromRating = GetCombatRatingBonus(CR_VERSATILITY_DAMAGE_DONE)
+	local extra = GetVersatilityBonus(CR_VERSATILITY_DAMAGE_DONE)
+	if IsSecret(fromRating) or IsSecret(extra) then return fromRating, true end
+	return fromRating + extra
+end
+
+local function RatingGetter(statId)
+	return function() return GetCombatRating(statId) end
+end
+
+local function RunSpeed()
+	return (select(2, GetUnitSpeed("player")))
+end
+
+local MODES_ALL = { "value", "pct", "both" }
+local MODES_VALUE = { "value" }
+
+-- 每项属性怎么取数;cr是递减模块认的那个评级(只有那7项有递减)
+-- name先用暴雪自己的全局字符串(客户端什么语言就显示什么),没有才用L里的
+-- "一键选择非0属性"默认看value();pick="pct"改看百分比,pick="tankPct"只在坦克专精时看百分比(非坦克一律不勾)
+-- 加属性要同步加进DEFAULTS.attrHud.rows:设置面板的属性列表按它的条数建控件
+local ATTR_DEFS = {
+	primary = { name = function()
+			return primaryIndex and _G["SPELL_STAT" .. primaryIndex .. "_NAME"] or L.attrPrimary
+		end,
+		value = function()
+			if not primaryIndex then return end
+			return (select(2, UnitStat("player", primaryIndex)))
+		end,
+		modes = MODES_VALUE, big = true },
+	stamina = { name = function() return _G["SPELL_STAT" .. (LE_UNIT_STAT_STAMINA or 3) .. "_NAME"] or L.attrStamina end,
+		value = function() return (select(2, UnitStat("player", LE_UNIT_STAT_STAMINA or 3))) end,
+		modes = MODES_VALUE, big = true },
+	armor = { name = function() return STAT_ARMOR or L.attrArmor end,
+		value = function() return (select(2, UnitArmor("player"))) end,
+		modes = MODES_VALUE, big = true },
+	crit = { name = function() return STAT_CRITICAL_STRIKE end, cr = CR_CRIT_SPELL,
+		value = RatingGetter(CR_CRIT_SPELL), pct = CritPercent, modes = MODES_ALL },
+	haste = { name = function() return STAT_HASTE end, cr = CR_HASTE_SPELL,
+		value = RatingGetter(CR_HASTE_SPELL), pct = GetHaste, modes = MODES_ALL },
+	mastery = { name = function() return STAT_MASTERY end, cr = CR_MASTERY,
+		value = RatingGetter(CR_MASTERY), pct = function() return (GetMasteryEffect()) end, modes = MODES_ALL },
+	versatility = { name = function() return STAT_VERSATILITY end, cr = CR_VERSATILITY_DAMAGE_DONE,
+		value = RatingGetter(CR_VERSATILITY_DAMAGE_DONE), pct = VersatilityPercent, modes = MODES_ALL },
+	leech = { name = function() return STAT_LIFESTEAL end, cr = CR_LIFESTEAL,
+		value = RatingGetter(CR_LIFESTEAL), pct = GetLifesteal, modes = MODES_ALL },
+	avoidance = { name = function() return STAT_AVOIDANCE end, cr = CR_AVOIDANCE,
+		value = RatingGetter(CR_AVOIDANCE), pct = GetAvoidance, modes = MODES_ALL },
+	speed = { name = function() return STAT_SPEED end, cr = CR_SPEED,
+		value = RatingGetter(CR_SPEED), pct = GetSpeed, modes = MODES_ALL },
+	block = { name = function() return STAT_BLOCK or L.attrBlock end,
+		value = RatingGetter(CR_BLOCK), pct = GetBlockChance, modes = MODES_ALL, pick = "pct" },
+	parry = { name = function() return STAT_PARRY or L.attrParry end,
+		value = RatingGetter(CR_PARRY), pct = GetParryChance, modes = MODES_ALL, pick = "tankPct" },
+	dodge = { name = function() return STAT_DODGE or L.attrDodge end,
+		value = RatingGetter(CR_DODGE), pct = GetDodgeChance, modes = MODES_ALL, pick = "tankPct" },
+	movespeed = { name = function() return L.move end,
+		-- noPick:"一键选择非0属性"不碰这项(移速永远是7,按规则会永远被勾上)
+		value = RunSpeed, pct = RunSpeed, modes = MODES_ALL, speed = true, noPick = true },
+}
+for _, def in pairs(ATTR_DEFS) do
+	def.modeSet = {}
+	for _, mode in ipairs(def.modes) do def.modeSet[mode] = true end
+end
+
+-------------------------------------------------------------
+-- 属性悬浮窗的存档分两块:
+--   attrHud:共用样式,外加位置和锁定(位置/锁定整个角色一份,拖一次所有专精通用)
+--   specs[专精ID]:{show = 这个专精显不显示悬浮窗,attrHud = 这个专精自己的样式}
+-- "样式"就是STYLE_KEYS这几项加上属性列表rows;每专精一套时专精那份只存样式,不存位置
+-------------------------------------------------------------
+-- 列表按id合并:认识的修好、缺的补在后面、不认识的原样留着不显示
+-- base是拿来补的那份:共用样式拿DEFAULTS的,专精样式拿共用样式的
+local function NormalizeRows(saved, base)
+	local baseRows = {}
+	for _, row in ipairs(base) do baseRows[row.id] = row end
+
+	local rows, seen = {}, {}
+	if type(saved) == "table" then
+		for _, row in ipairs(saved) do
+			if type(row) == "table" and type(row.id) == "string" and not seen[row.id] then
+				seen[row.id] = true
+				local def, default = ATTR_DEFS[row.id], baseRows[row.id]
+				if def and default then
+					if type(row.on) ~= "boolean" then row.on = default.on end
+					if not def.modeSet[row.mode] then row.mode = default.mode end
+					for _, key in ipairs({ "r", "g", "b" }) do
+						if type(row[key]) ~= "number" then row[key] = default[key] end
+					end
+				end
+				tinsert(rows, row)
+			end
+		end
+	end
+	for _, row in ipairs(base) do
+		if not seen[row.id] then tinsert(rows, CopyTable(row)) end
+	end
+	return rows
+end
+
+-- 共用那份:第一次用、存档换了(登录载入)都会重新对一遍;字段类型不对就回默认
+local function NormalizeAttr(saved)
+	if type(saved) ~= "table" then return CopyTable(DEFAULTS.attrHud) end
+	for key, value in pairs(DEFAULTS.attrHud) do
+		if key ~= "rows" and type(saved[key]) ~= type(value) then saved[key] = value end
+	end
+	saved.rows = NormalizeRows(saved.rows, DEFAULTS.attrHud.rows)
+	return saved
+end
+
+-- 专精那份缺了就整份抄共用样式(别让人一切过去看到的是默认值),坏了的字段也按共用样式补
+local NormalizeStyle
+do
+	local STYLE_KEYS = { "showDr", "scale", "bgAlpha", "outline" }
+
+	local function CopyStyle(source)
+		local style = {}
+		for _, key in ipairs(STYLE_KEYS) do style[key] = source[key] end
+		style.rows = CopyTable(source.rows)
+		return style
+	end
+
+	NormalizeStyle = function(saved, shared)
+		if type(saved) ~= "table" then return CopyStyle(shared) end
+		for _, key in ipairs(STYLE_KEYS) do
+			if type(saved[key]) ~= type(shared[key]) then saved[key] = shared[key] end
+		end
+		saved.rows = NormalizeRows(saved.rows, shared.rows)
+		return saved
+	end
+end
+
+local attrChecked
+local function AttrDB()
+	local db = DB()
+	if not attrChecked or db.attrHud ~= attrChecked then
+		db.attrHud = NormalizeAttr(db.attrHud)
+		attrChecked = db.attrHud
+	end
+	return db.attrHud
+end
+
+local function IsPerSpec()
+	return GetOpt("specMode") == "perSpec"
+end
+
+-- 只读:这个专精要不要显示悬浮窗;没存过就是要。跟统一不统一样式无关
+local function SpecShown(specID)
+	if not specID then return true end
+	local specs = DB().specs
+	local entry = type(specs) == "table" and specs[specID]
+	return not (type(entry) == "table" and entry.show == false)
+end
+
+local function SpecEntry(specID)
+	local db = DB()
+	if type(db.specs) ~= "table" then db.specs = {} end
+	local entry = db.specs[specID]
+	if type(entry) ~= "table" then
+		entry = {}
+		db.specs[specID] = entry
+	end
+	return entry
+end
+
+-- 对过的专精样式记一下,不用每次都对;弱键,存档整张换掉以后旧表自己就没了
+local SpecStyle
+do
+	local styleChecked = setmetatable({}, { __mode = "k" })
+	SpecStyle = function(specID)
+		local shared = AttrDB()
+		local entry = SpecEntry(specID)
+		local style = entry.attrHud
+		if type(style) ~= "table" or not styleChecked[style] then
+			style = NormalizeStyle(style, shared)
+			entry.attrHud = style
+			styleChecked[style] = true
+		end
+		return style
+	end
+end
+
+-- 某个专精眼下用哪套样式:统一样式时都是共用那份;没有专精(初始专精)也用共用那份
+local function StyleFor(specID)
+	if specID and IsPerSpec() then return SpecStyle(specID) end
+	return AttrDB()
+end
+
+local function ActiveStyle()
+	return StyleFor(activeSpecID)
+end
+
+-- 本职业正式专精的个数;拿不到就当0
+local function SpecCount()
+	local count = GetNumSpecializations and GetNumSpecializations() or 0
+	if IsSecret(count) or type(count) ~= "number" then return 0 end
+	return count
+end
+
+-- 第几个专精的ID/名字/图标;拿不到返回nil
+local function SpecInfo(index)
+	local info = C_SpecializationInfo
+	if not (info and info.GetSpecializationInfo) then return end
+	local specID, name, _, icon = info.GetSpecializationInfo(index, false, false, nil, UnitSex("player"))
+	if IsSecret(specID) or type(specID) ~= "number" or specID <= 0 then return end
+	return specID, name, icon
+end
+
+-- 切"统一/每专精":切到每专精时,还没有自己那套的专精都拿现在的共用样式抄一份;
+-- 切回统一时专精那些留着不删,下次再切过去还是原样
+local function SetSpecMode(mode)
+	if mode == "perSpec" then
+		for index = 1, SpecCount() do
+			local specID = SpecInfo(index)
+			if specID then SpecStyle(specID) end
+		end
+	else
+		mode = "shared"
+	end
+	SetOpt("specMode", mode)
+end
+
+local function IsAttrOn()
+	return GetOpt("attrModule") and true or false
+end
+
+local function IsAttrRunning()
+	return IsAttrOn() and Enabled()
+end
+
+local attrHud = CreateFrame("Frame", "StatDiminishingAttrHud", UIParent)
+attrHud:SetFrameStrata("MEDIUM")
+attrHud:SetClampedToScreen(true)
+attrHud:SetMovable(true)
+attrHud:Hide()
+
+local attrContent = CreateFrame("Frame", nil, attrHud, "BackdropTemplate")
+attrContent:SetPoint("CENTER", attrHud, "CENTER", 0, 0)
+attrContent:SetBackdrop({
+	bgFile = "Interface\\Buttons\\WHITE8X8",
+	edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+	tile = false, edgeSize = 12,
+	insets = { left = 2, right = 2, top = 2, bottom = 2 },
+})
+attrContent:RegisterForDrag("LeftButton")
+
+-- 量宽度用的,只量设置里的固定样例,不量实时数值(实时数值可能是secret)
+local attrMeasure = attrContent:CreateFontString(nil, "BACKGROUND")
+attrMeasure:Hide()
+
+-- 一行两个字串:左边名称,右边数值(右对齐);行对象建好就一直复用
+local attrLines = {}
+-- 当前显示的行,按顺序:{ def, mode, color... }
+local attrShown = {}
+
+local function GetAttrLine(index)
+	local line = attrLines[index]
+	if not line then
+		line = {}
+		line.label = attrContent:CreateFontString(nil, "OVERLAY")
+		line.label:SetPoint("TOPLEFT", attrContent, "TOPLEFT", ATTR_PAD, -(ATTR_PAD + (index - 1) * ATTR_LINE_H))
+		line.label:SetJustifyH("LEFT")
+		line.value = attrContent:CreateFontString(nil, "OVERLAY")
+		line.value:SetPoint("TOPRIGHT", attrContent, "TOPRIGHT", -ATTR_PAD, -(ATTR_PAD + (index - 1) * ATTR_LINE_H))
+		line.value:SetJustifyH("RIGHT")
+		attrLines[index] = line
+	end
+	return line
+end
+
+-- 数值列宽度按设置量一次:给每种显示方式一个"最宽的样子"
+local function SampleText(def, mode, showDr)
+	local value = def.speed and "88.8" or (def.big and "8,888,888" or "88,888")
+	local pct = def.speed and "888.8%" or "88.88%*"
+	local text
+	if mode == "value" then text = value
+	elseif mode == "pct" then text = pct
+	else text = value .. " (" .. pct .. ")" end
+	if showDr and def.cr then text = text .. " " .. format(L.attrDrFmt, 8, "-88%") end
+	return text
+end
+
+local function ApplyAttrPosition()
+	local a = AttrDB()
+	attrHud:ClearAllPoints()
+	attrHud:SetPoint(a.point, UIParent, a.relPoint, a.x, a.y)
+end
+
+local function ApplyAttrLocked()
+	local locked = AttrDB().locked
+	attrContent:SetBackdropBorderColor(1, 1, 1, locked and 0 or 0.6)
+	attrContent:EnableMouse(not locked)
+end
+
+-- 缩放和背景是样式,跟当前专精走;锁定是角色级的
+local function ApplyAttrLook()
+	local style = ActiveStyle()
+	attrContent:SetScale(style.scale)
+	attrContent:SetBackdropColor(0, 0, 0, style.bgAlpha)
+	ApplyAttrLocked()
+end
+
+attrContent:SetScript("OnDragStart", function()
+	if AttrDB().locked then return end
+	attrHud:StartMoving()
 end)
 
+attrContent:SetScript("OnDragStop", function()
+	attrHud:StopMovingOrSizing()
+	local point, _, relPoint, x, y = attrHud:GetPoint()
+	if point then
+		local a = AttrDB()
+		a.point, a.relPoint, a.x, a.y = point, relPoint, x, y
+	end
+end)
 
+-- 递减那一小段:档位序号+惩罚,颜色跟提示里的递减条一样
+local function DrSuffix(def)
+	local trueRating, _, _, _, penalty, bracketIndex = GetTrueRating(def.cr)
+	if not trueRating then return "" end
+	local r, g, b = PenaltyColor(penalty)
+	local penaltyText = penalty > 0 and format("-%d%%", math.floor(penalty * 100 + 0.5)) or "0%"
+	return format(" |cff%02x%02x%02x%s|r", r * 255, g * 255, b * 255, format(L.attrDrFmt, bracketIndex, penaltyText))
+end
+
+local function ValueText(def, value)
+	if value == nil then return "--" end
+	if def.speed then return format("%.1f", value) end
+	return BreakUpLargeNumbers(value)
+end
+
+local function PercentText(def, pct, partial)
+	if pct == nil then return "--" end
+	if def.speed then return SpeedText(pct, SPEED_PERCENT_1, true) end
+	if partial then return format("%.2f%%*", pct) end
+	return format("%.2f%%", pct)
+end
+
+-- 一行的数:非secret时跟上次比,没变就不碰;secret比不了,每拍照设
+local function UpdateAttrLine(line)
+	local item = line.item
+	local def, mode = item.def, item.mode
+	local wantValue = mode ~= "pct" or (item.showDr and def.cr)
+	local value = wantValue and def.value() or nil
+	local pct, partial
+	if mode ~= "value" then pct, partial = def.pct() end
+
+	local secret = IsSecret(value) or IsSecret(pct)
+	if not secret then
+		if line.fresh and value == line.lastValue and pct == line.lastPct then return end
+		line.lastValue, line.lastPct, line.fresh = value, pct, true
+	else
+		line.fresh = false
+	end
+
+	local text
+	if mode == "value" then
+		text = ValueText(def, value)
+	elseif mode == "pct" then
+		text = PercentText(def, pct, partial)
+	else
+		text = ValueText(def, value) .. " (" .. PercentText(def, pct, partial) .. ")"
+	end
+	if item.showDr and def.cr and not secret then
+		text = text .. DrSuffix(def)
+	end
+	line.value:SetText(text)
+end
+
+local function UpdateAttrHud()
+	for i = 1, #attrShown do
+		UpdateAttrLine(attrLines[i])
+	end
+end
+
+-- 设置变了、换专精了才走这里:重排行、量宽度、上颜色;每拍只走上面的UpdateAttrHud
+-- 只读存档和设置里的固定样例,不碰实时数值,战斗里换专精走这里也安全
+local function LayoutAttrHud()
+	local style = ActiveStyle()
+	wipe(attrShown)
+	-- 模块总开关优先;开着的时候再看当前专精要不要显示
+	if IsAttrRunning() and SpecShown(activeSpecID) then
+		for _, row in ipairs(style.rows) do
+			local def = ATTR_DEFS[row.id]
+			if def and row.on then
+				local mode = def.modeSet[row.mode] and row.mode or def.modes[1]
+				tinsert(attrShown, { def = def, mode = mode, showDr = style.showDr, r = row.r, g = row.g, b = row.b })
+			end
+		end
+	end
+	if #attrShown == 0 then
+		attrHud:Hide()
+		return
+	end
+
+	local flags = style.outline and "OUTLINE" or ""
+	attrMeasure:SetFont(FONT_PATH, FONT_SIZE, flags)
+	local labelWidth, valueWidth = 0, 0
+	for i, item in ipairs(attrShown) do
+		local line = GetAttrLine(i)
+		line.item = item
+		line.fresh = false
+		line.label:SetFont(FONT_PATH, FONT_SIZE, flags)
+		line.value:SetFont(FONT_PATH, FONT_SIZE, flags)
+		line.label:SetTextColor(item.r, item.g, item.b)
+		line.value:SetTextColor(item.r, item.g, item.b)
+		line.label:SetText(item.def.name())
+		line.value:SetText("")
+		line.label:Show()
+		line.value:Show()
+		labelWidth = math.max(labelWidth, line.label:GetStringWidth())
+		attrMeasure:SetText(SampleText(item.def, item.mode, item.showDr))
+		valueWidth = math.max(valueWidth, attrMeasure:GetStringWidth())
+	end
+	for i = #attrShown + 1, #attrLines do
+		attrLines[i].item = nil
+		attrLines[i].label:Hide()
+		attrLines[i].value:Hide()
+	end
+	attrMeasure:SetText("")
+
+	local width = math.ceil(ATTR_PAD * 2 + labelWidth + ATTR_GAP + valueWidth)
+	local height = ATTR_PAD * 2 + #attrShown * ATTR_LINE_H - 4
+	attrHud:SetSize(width, height)
+	attrContent:SetSize(width, height)
+	ApplyAttrLook()
+	UpdateAttrHud()
+	attrHud:Show()
+end
+
+-- 只在显示的时候跑:窗一藏OnUpdate就停
+do
+	local attrElapsed = 0
+	attrHud:SetScript("OnUpdate", function(_, delta)
+		attrElapsed = attrElapsed + delta
+		if attrElapsed < 0.2 then return end
+		attrElapsed = 0
+		UpdateAttrHud()
+	end)
+end
+
+-- 只重排、不动位置:位置只有拖动、"重置位置"和登录/读条那几个事件会摆
+-- 刷新路径摆位置的话,解锁拖动时碰上换专精/勾选,窗会被拉回存档位置
+function StatDiminishing_RefreshAttrHud()
+	LayoutAttrHud()
+end
+
+function StatDiminishing_SetAttrOn(on)
+	SetOpt("attrModule", on and true or false)
+	StatDiminishing_RefreshAttrHud()
+	if StatDiminishing_UpdateOptionsGating then StatDiminishing_UpdateOptionsGating() end
+end
+
+-- 设置面板开着时换了专精,面板要跟着跳(面板在后面,建好了才有)
+local OnSpecSwitched
+
+do
+	local attrEvents = CreateFrame("Frame")
+	attrEvents:RegisterEvent("ADDON_LOADED")
+	attrEvents:RegisterEvent("PLAYER_LOGIN")
+	attrEvents:RegisterEvent("PLAYER_ENTERING_WORLD")
+	attrEvents:RegisterUnitEvent("PLAYER_SPECIALIZATION_CHANGED", "player")
+	-- 只在真换专精时发;上面那个改天赋也会发。两个都听,换没换靠比专精ID,不靠事件名
+	attrEvents:RegisterEvent("ACTIVE_PLAYER_SPECIALIZATION_CHANGED")
+	-- 升级以后1%要多少评级会变,递减档位得重算(平时只在评级变了才重算)
+	attrEvents:RegisterEvent("PLAYER_LEVEL_UP")
+	attrEvents:SetScript("OnEvent", function(_, event, arg1)
+		if event == "ADDON_LOADED" then
+			-- 别的插件加载时不刷:会把拖到一半的窗拉回存档位置
+			if arg1 ~= ADDON_NAME then return end
+			OnSavedLoaded()
+		end
+		-- 存档载入、登录、过读条时按存档摆位置(读条时拖不了窗);换专精、改天赋、升级不摆
+		if event == "ADDON_LOADED" or event == "PLAYER_LOGIN" or event == "PLAYER_ENTERING_WORLD" then
+			ApplyAttrPosition()
+		end
+		local before = activeSpecID
+		UpdateActiveSpec()
+		StatDiminishing_RefreshAttrHud()
+		if before ~= activeSpecID and OnSpecSwitched then OnSpecSwitched() end
+	end)
+end
+
+
+-------------------------------------------------------------
+-- 四、设置面板
+-- 左栏是速度模块,右栏是属性悬浮窗
+-- 全部用暴雪自带控件,不依赖任何库;点关闭或者按Esc都能关
+-------------------------------------------------------------
 local frame = CreateFrame("Frame", "StatDiminishingOptionsFrame", UIParent, "BackdropTemplate")
-frame:SetSize(400, 470)
+-- 右栏顶上有专精样式那块,高度按它的行数留的
+frame:SetSize(860, 690)
 frame:SetPoint("CENTER")
 frame:SetFrameStrata("DIALOG")
 frame:SetToplevel(true)
@@ -950,42 +1845,64 @@ frame:EnableMouse(true)
 frame:RegisterForDrag("LeftButton")
 frame:SetScript("OnDragStart", frame.StartMoving)
 frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
+-- 背景换成纯白块再染深灰:暴雪那张石头图带纹理和半透明,直接染还透
 frame:SetBackdrop({
-	bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background",
+	bgFile = "Interface\\Buttons\\WHITE8X8",
 	edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",
-	tile = true, tileSize = 32, edgeSize = 32,
+	edgeSize = 32,
 	insets = { left = 11, right = 12, top = 12, bottom = 11 },
 })
+frame:SetBackdropColor(0.1, 0.1, 0.1, 1)
 frame:Hide()
 tinsert(UISpecialFrames, "StatDiminishingOptionsFrame")
 
-local title = frame:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
-title:SetPoint("TOP", 0, -16)
-title:SetText(L.title)
+do
+	local title = frame:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
+	title:SetPoint("TOP", 0, -16)
+	title:SetText(L.title)
 
-local close = CreateFrame("Button", nil, frame, "UIPanelCloseButton")
-close:SetPoint("TOPRIGHT", -6, -6)
+	local close = CreateFrame("Button", nil, frame, "UIPanelCloseButton")
+	close:SetPoint("TOPRIGHT", -6, -6)
+
+	-- 两栏中间一条竖线
+	local divider = frame:CreateTexture(nil, "ARTWORK")
+	divider:SetColorTexture(1, 1, 1, 0.12)
+	divider:SetWidth(1)
+	divider:SetPoint("TOP", frame, "TOPLEFT", 432, -50)
+	divider:SetPoint("BOTTOM", frame, "BOTTOMLEFT", 432, 50)
+end
 
 local refreshers = {}
 local gated = {}
-local lastRow
+-- 左右两栏各自往下排
+local columns = { left = { x = 26 }, right = { x = 460 } }
+local column = columns.left
 
+-- 速度模块两层灰:level1跟速度模块总开关,level2再跟悬浮窗自己的开关
+-- 属性悬浮窗一层:level "attr" 跟属性悬浮窗模块总开关
 local function Gate(level, row, interactive)
 	tinsert(gated, { level = level, row = row, widget = interactive })
 end
 
 local function UpdateGated()
-	local moduleOn = StatDiminishing_IsSpeedRunning and StatDiminishing_IsSpeedRunning()
+	local moduleOn = StatDiminishing_IsSpeedRunning()
 	local hudOn = moduleOn and StatDiminishing_GetSpeedOpt("show") and true or false
+	local attrOn = IsAttrRunning()
 	for _, item in ipairs(gated) do
-		local on = (item.level == 2) and hudOn or moduleOn
-		item.row:SetAlpha(on and 1 or 0.4)
+		local on
+		if item.level == "attr" then
+			on = attrOn
+		else
+			on = (item.level == 2) and hudOn or moduleOn
+		end
+		if item.row then item.row:SetAlpha(on and 1 or 0.4) end
 		if item.widget then
 			if on then item.widget:Enable() else item.widget:Disable() end
 		end
 	end
 end
 
+-- 插件总开关(/sd、163UI那行)变了以后,面板上的灰化也要跟着变
 function StatDiminishing_UpdateOptionsGating()
 	UpdateGated()
 end
@@ -993,12 +1910,12 @@ end
 local function NextRow(gap)
 	local row = CreateFrame("Frame", nil, frame)
 	row:SetSize(348, 24)
-	if lastRow then
-		row:SetPoint("TOPLEFT", lastRow, "BOTTOMLEFT", 0, -(gap or 6))
+	if column.last then
+		row:SetPoint("TOPLEFT", column.last, "BOTTOMLEFT", 0, -(gap or 6))
 	else
-		row:SetPoint("TOPLEFT", frame, "TOPLEFT", 26, -50)
+		row:SetPoint("TOPLEFT", frame, "TOPLEFT", column.x, -50)
 	end
-	lastRow = row
+	column.last = row
 	return row
 end
 
@@ -1009,23 +1926,33 @@ local function Section(text, level)
 	fontString:SetPoint("LEFT", row, "LEFT", 2, 0)
 	fontString:SetTextColor(1, 0.82, 0)
 	fontString:SetText(text)
+	return row
 end
 
-local function MakeCheck(text, getter, setter, level)
+local function SetupCheckTextures(check)
+	check:SetNormalTexture("Interface\\Buttons\\UI-CheckBox-Up")
+	check:SetPushedTexture("Interface\\Buttons\\UI-CheckBox-Down")
+	check:SetHighlightTexture("Interface\\Buttons\\UI-CheckBox-Highlight", "ADD")
+	check:SetCheckedTexture("Interface\\Buttons\\UI-CheckBox-Check")
+end
+
+-- maxHit:可点区域往右最多伸多少;默认300(整行都能点),右边紧挨着别的控件时传个小的,免得把它们盖住
+local function MakeCheck(text, getter, setter, level, maxHit)
 	local row = NextRow()
 	local check = CreateFrame("CheckButton", nil, row)
 	if level then Gate(level, row, check) end
 	check:SetSize(24, 24)
 	check:SetPoint("LEFT", row, "LEFT", 0, 0)
-	check:SetNormalTexture("Interface\\Buttons\\UI-CheckBox-Up")
-	check:SetPushedTexture("Interface\\Buttons\\UI-CheckBox-Down")
-	check:SetHighlightTexture("Interface\\Buttons\\UI-CheckBox-Highlight", "ADD")
-	check:SetCheckedTexture("Interface\\Buttons\\UI-CheckBox-Check")
-	check:SetHitRectInsets(0, -300, 0, 0)
+	SetupCheckTextures(check)
 	local label = check:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
 	label:SetPoint("LEFT", check, "RIGHT", 4, 0)
 	check:SetFontString(label)
 	check:SetText(text)
+	if maxHit then
+		check:SetHitRectInsets(0, -math.min(label:GetStringWidth() + 4, maxHit), 0, 0)
+	else
+		check:SetHitRectInsets(0, -300, 0, 0)
+	end
 	check:SetScript("OnClick", function(self)
 		setter(self:GetChecked() and true or false)
 	end)
@@ -1072,6 +1999,29 @@ local function MakeSlider(text, min, max, decimals, getter, setter, formatText, 
 	end)
 end
 
+-- 取色器是全局共用的:层级改在它身上,关的时候得还回去,不然别的插件和暴雪自己打开时也跟着变
+-- apply(r,g,b):拖色板时和取消时都会调(取消时传回打开前的颜色)
+local function OpenColorPicker(oldR, oldG, oldB, apply)
+	if not (ColorPickerFrame and ColorPickerFrame.SetupColorPickerAndShow) then return end
+	if not ColorPickerFrame.sdOriginalStrata then
+		ColorPickerFrame.sdOriginalStrata = ColorPickerFrame:GetFrameStrata()
+		ColorPickerFrame:HookScript("OnHide", function(self)
+			self:SetFrameStrata(self.sdOriginalStrata)
+		end)
+	end
+	ColorPickerFrame:SetFrameStrata("FULLSCREEN_DIALOG")
+	ColorPickerFrame:SetupColorPickerAndShow({
+		r = oldR, g = oldG, b = oldB,
+		hasOpacity = false,
+		swatchFunc = function()
+			apply(ColorPickerFrame:GetColorRGB())
+		end,
+		cancelFunc = function()
+			apply(oldR, oldG, oldB)
+		end,
+	})
+end
+
 local function MakeColorRow(text, keyR, keyG, keyB, level)
 	local row = NextRow()
 	local label = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
@@ -1091,50 +2041,30 @@ local function MakeColorRow(text, keyR, keyG, keyB, level)
 	end
 
 	swatch:SetScript("OnClick", function()
-		if not (ColorPickerFrame and ColorPickerFrame.SetupColorPickerAndShow) then return end
 		local oldR, oldG, oldB = StatDiminishing_GetSpeedOpt(keyR), StatDiminishing_GetSpeedOpt(keyG), StatDiminishing_GetSpeedOpt(keyB)
-		if not ColorPickerFrame.sdOriginalStrata then
-			ColorPickerFrame.sdOriginalStrata = ColorPickerFrame:GetFrameStrata()
-			ColorPickerFrame:HookScript("OnHide", function(self)
-				self:SetFrameStrata(self.sdOriginalStrata)
-			end)
-		end
-		ColorPickerFrame:SetFrameStrata("FULLSCREEN_DIALOG")
-		ColorPickerFrame:SetupColorPickerAndShow({
-			r = oldR, g = oldG, b = oldB,
-			hasOpacity = false,
-			swatchFunc = function()
-				local r, g, b = ColorPickerFrame:GetColorRGB()
-				StatDiminishing_SetSpeedOpt(keyR, r)
-				StatDiminishing_SetSpeedOpt(keyG, g)
-				StatDiminishing_SetSpeedOpt(keyB, b)
-				UpdateSwatch()
-				ApplyColor()
-			end,
-			cancelFunc = function()
-				StatDiminishing_SetSpeedOpt(keyR, oldR)
-				StatDiminishing_SetSpeedOpt(keyG, oldG)
-				StatDiminishing_SetSpeedOpt(keyB, oldB)
-				UpdateSwatch()
-				ApplyColor()
-			end,
-		})
+		OpenColorPicker(oldR, oldG, oldB, function(r, g, b)
+			StatDiminishing_SetSpeedOpt(keyR, r)
+			StatDiminishing_SetSpeedOpt(keyG, g)
+			StatDiminishing_SetSpeedOpt(keyB, b)
+			UpdateSwatch()
+			ApplyColor()
+		end)
 	end)
 	tinsert(refreshers, UpdateSwatch)
 end
 
 MakeCheck(L.speedOn, function()
-	return StatDiminishing_IsSpeedOn and StatDiminishing_IsSpeedOn()
+	return StatDiminishing_IsSpeedOn()
 end, function(value)
-	if StatDiminishing_SetSpeedOn then StatDiminishing_SetSpeedOn(value) end
+	StatDiminishing_SetSpeedOn(value)
 	UpdateGated()
 end)
 
 Section(L.sectionPane)
 MakeCheck(L.paneSpeed, function()
-	return StatDiminishing_ShouldShowPaneSpeed and StatDiminishing_ShouldShowPaneSpeed()
+	return StatDiminishing_ShouldShowPaneSpeed()
 end, function(value)
-	if StatDiminishing_SetPaneSpeed then StatDiminishing_SetPaneSpeed(value) end
+	StatDiminishing_SetPaneSpeed(value)
 end, 1)
 
 Section(L.sectionHud)
@@ -1142,23 +2072,20 @@ MakeCheck(L.hudShow, function()
 	return StatDiminishing_GetSpeedOpt("show")
 end, function(value)
 	StatDiminishing_SetSpeedOpt("show", value)
-	currentLine = nil
-	UpdateSpeedHud()
+	RedrawSpeedHud()
 	UpdateGated()
 end, 1)
 MakeCheck(L.hudMove, function()
 	return StatDiminishing_GetSpeedOpt("move")
 end, function(value)
 	StatDiminishing_SetSpeedOpt("move", value)
-	currentLine = nil
-	UpdateSpeedHud()
+	RedrawSpeedHud()
 end, 2)
 MakeCheck(L.hudGlide, function()
 	return StatDiminishing_GetSpeedOpt("glide")
 end, function(value)
 	StatDiminishing_SetSpeedOpt("glide", value)
-	currentLine = nil
-	UpdateSpeedHud()
+	RedrawSpeedHud()
 end, 2)
 
 MakeSlider(L.hudScale, 0.5, 2, 2, function()
@@ -1176,8 +2103,7 @@ MakeCheck(L.hudOutline, function()
 end, function(value)
 	StatDiminishing_SetSpeedOpt("outline", value)
 	ApplyStyle()
-	currentLine = nil
-	UpdateSpeedHud()
+	RedrawSpeedHud()
 end, 2)
 
 MakeCheck(L.hudLocked, function()
@@ -1203,20 +2129,504 @@ do
 	end)
 end
 
-local closeButton = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
-closeButton:SetSize(100, 22)
-closeButton:SetPoint("BOTTOMRIGHT", -24, 16)
-closeButton:SetText(L.close)
-closeButton:SetScript("OnClick", function() frame:Hide() end)
+-------------------------------------------------------------
+-- 右栏:属性悬浮窗
+-------------------------------------------------------------
+column = columns.right
 
-function StatDiminishing_OpenConfig()
+-- 面板正在编辑哪个专精的样式:每次打开面板、换了专精都跳到当前专精;不存档
+-- 统一样式时不管选中谁,改的都是共用那份
+local editSpecID
+local function EditStyle()
+	return StyleFor(editSpecID)
+end
+
+-- 改完一处要把整个面板重新读一遍的时候用(选了别的专精、切了统一/每专精、换了专精)
+local function RefreshPanel()
 	for _, refresh in ipairs(refreshers) do
 		refresh()
 	end
 	UpdateGated()
+end
+
+-- 这两个勾选框右边就是专精样式那块,可点区域只到字为止
+MakeCheck(L.attrOn, IsAttrOn, function(value)
+	StatDiminishing_SetAttrOn(value)
+	UpdateGated()
+end, nil, 120)
+-- 递减档位也算样式:统一时改共用那份,每专精时改选中的那个专精
+MakeCheck(L.attrShowDr, function()
+	return EditStyle().showDr
+end, function(value)
+	EditStyle().showDr = value
+	StatDiminishing_RefreshAttrHud()
+end, "attr", 120)
+
+-------------------------------------------------------------
+-- 专精样式:右栏顶上、上面两个勾选框右边那块
+-- 小标题 / 专精列表(2~3个一列,4个2x2;每项=图标+名字+行尾"本专精显示悬浮窗"勾选框) / 全角色统一样式
+-- 两个状态分开标:正在编辑的那项铺一层暗金底(只在每专精一套时有),当前专精名字是绿的
+-------------------------------------------------------------
+do
+	local SPEC_BLOCK_W, SPEC_TITLE_H, SPEC_BTN_H, SPEC_BTN_GAP = 222, 18, 22, 2
+	local specBlock = CreateFrame("Frame", nil, frame)
+	specBlock:SetPoint("TOPLEFT", frame, "TOPLEFT", 612, -48)
+	specBlock:SetSize(SPEC_BLOCK_W, SPEC_TITLE_H + 3 * (SPEC_BTN_H + SPEC_BTN_GAP) + 26)
+	Gate("attr", specBlock)
+
+	do
+		local specTitle = specBlock:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
+		specTitle:SetPoint("TOPLEFT", specBlock, "TOPLEFT", 2, -2)
+		specTitle:SetTextColor(1, 0.82, 0)
+		specTitle:SetText(L.specTitle)
+	end
+
+	local function HideTooltip()
+		GameTooltip:Hide()
+	end
+
+	local specButtons = {}
+	for i = 1, 4 do
+		local button = CreateFrame("Button", nil, specBlock)
+		button:SetHeight(SPEC_BTN_H)
+		button:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight", "ADD")
+		local selected = button:CreateTexture(nil, "BACKGROUND")
+		selected:SetAllPoints(true)
+		selected:SetColorTexture(1, 0.82, 0, 0.22)
+		selected:Hide()
+		button.selected = selected
+
+		local icon = button:CreateTexture(nil, "ARTWORK")
+		icon:SetSize(18, 18)
+		icon:SetPoint("LEFT", button, "LEFT", 2, 0)
+		button.icon = icon
+
+		local check = CreateFrame("CheckButton", nil, button)
+		check:SetSize(22, 22)
+		check:SetPoint("RIGHT", button, "RIGHT", 0, 0)
+		SetupCheckTextures(check)
+		button.check = check
+
+		local name = button:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+		name:SetPoint("LEFT", icon, "RIGHT", 4, 0)
+		name:SetPoint("RIGHT", check, "LEFT", -2, 0)
+		name:SetJustifyH("LEFT")
+		name:SetWordWrap(false)
+		button.name = name
+
+		-- 点名字/图标 = 选中它来编辑;点勾选框只管显不显示,不改选中
+		button:SetScript("OnClick", function(self)
+			if not self.specID then return end
+			editSpecID = self.specID
+			RefreshPanel()
+		end)
+		button:SetScript("OnEnter", function(self)
+			if not self.specID then return end
+			GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+			GameTooltip:SetText(self.name:GetText() or "")
+			if self.specID == activeSpecID then GameTooltip:AddLine(L.specActive, 0.25, 1, 0.25) end
+			if IsPerSpec() then
+				GameTooltip:AddLine(L.specEditTip, 1, 1, 1, true)
+			else
+				GameTooltip:AddLine(L.specSharedTip, 1, 1, 1, true)
+			end
+			GameTooltip:Show()
+		end)
+		button:SetScript("OnLeave", HideTooltip)
+
+		check:SetScript("OnClick", function(self)
+			if not button.specID then return end
+			SpecEntry(button.specID).show = self:GetChecked() and true or false
+			StatDiminishing_RefreshAttrHud()
+		end)
+		check:SetScript("OnEnter", function(self)
+			GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+			GameTooltip:SetText(L.specShowTip, 1, 1, 1, 1, true)
+			GameTooltip:Show()
+		end)
+		check:SetScript("OnLeave", HideTooltip)
+
+		Gate("attr", nil, button)
+		Gate("attr", nil, check)
+		specButtons[i] = button
+	end
+
+	local specUnify = CreateFrame("CheckButton", nil, specBlock)
+	specUnify:SetSize(24, 24)
+	SetupCheckTextures(specUnify)
+	do
+		local label = specUnify:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+		label:SetPoint("LEFT", specUnify, "RIGHT", 4, 0)
+		specUnify:SetFontString(label)
+		specUnify:SetText(L.specShared)
+		specUnify:SetHitRectInsets(0, -math.min(label:GetStringWidth() + 4, SPEC_BLOCK_W - 24), 0, 0)
+	end
+	specUnify:SetScript("OnClick", function(self)
+		SetSpecMode(self:GetChecked() and "shared" or "perSpec")
+		StatDiminishing_RefreshAttrHud()
+		RefreshPanel()
+	end)
+	Gate("attr", nil, specUnify)
+
+	-- 专精个数一个角色是定死的,不过面板建的时候专精信息可能还没到,所以每次刷新现排
+	local function RefreshSpecBlock()
+		local count = math.min(SpecCount(), #specButtons)
+		local grid = count == 4
+		local width = grid and (SPEC_BLOCK_W - 4) / 2 or SPEC_BLOCK_W
+		local perSpec = IsPerSpec()
+		local lines = 0
+		for i, button in ipairs(specButtons) do
+			local specID, name, icon
+			if i <= count then specID, name, icon = SpecInfo(i) end
+			button.specID = specID
+			if specID then
+				local col, line = 0, i - 1
+				if grid then col, line = (i - 1) % 2, floor((i - 1) / 2) end
+				lines = math.max(lines, line + 1)
+				button:ClearAllPoints()
+				button:SetPoint("TOPLEFT", specBlock, "TOPLEFT", col * (width + 4), -(SPEC_TITLE_H + line * (SPEC_BTN_H + SPEC_BTN_GAP)))
+				button:SetWidth(width)
+				button.icon:SetTexture(icon)
+				button.name:SetText(name or "")
+				if specID == activeSpecID then
+					button.name:SetTextColor(0.25, 1, 0.25)
+				else
+					button.name:SetTextColor(1, 1, 1)
+				end
+				button.selected:SetShown(perSpec and specID == editSpecID)
+				button.check:SetChecked(SpecShown(specID))
+				button:Show()
+			else
+				button:Hide()
+			end
+		end
+		specUnify:ClearAllPoints()
+		specUnify:SetPoint("TOPLEFT", specBlock, "TOPLEFT", 0, -(SPEC_TITLE_H + lines * (SPEC_BTN_H + SPEC_BTN_GAP) + 2))
+		specUnify:SetChecked(not perSpec)
+	end
+	tinsert(refreshers, RefreshSpecBlock)
+
+	-- 换了专精:面板开着就把选中项跳到新专精,整页按新专精重读
+	OnSpecSwitched = function()
+		if not frame:IsShown() then return end
+		editSpecID = activeSpecID
+		RefreshPanel()
+	end
+end
+
+-- 左边两行后面垫一块空白,让下面的属性列表从专精样式那块底下开始
+do
+	local spacer = NextRow()
+	spacer:SetHeight(54)
+end
+
+-- 属性列表:一行一项,勾选/色块/名称/显示方式/上移下移;放不下就滚动
+local ATTR_ROW_H, ATTR_ROWS_VISIBLE = 24, 9
+local attrListWidgets = {}
+local RefreshAttrList
+
+-- 列表标题,右边是"一键选择当前非0属性"
+-- 大于0勾上,否则取消:一般看数值模式那个数;格挡看百分比;招架/躲闪只有坦克专精才看百分比,非坦克直接取消
+-- 只改正在编辑的那套样式里的勾选,颜色/顺序/显示方式不碰
+-- 战斗/副本里数值是secret比不了大小,只要有一项取不到就整次不做,免得勾出一半
+do
+	local row = Section(L.sectionAttrList, "attr")
+
+	local function PickOwned()
+		local owned = {}
+		for id, def in pairs(ATTR_DEFS) do
+			if not def.noPick then
+				local value
+				if def.pick == "tankPct" and activeRole ~= "TANK" then
+					value = 0
+				elseif def.pick then
+					value = def.pct()
+				else
+					value = def.value()
+				end
+				if IsSecret(value) or type(value) ~= "number" then
+					print(L.attrPickBusy)
+					return
+				end
+				owned[id] = value > 0
+			end
+		end
+		for _, entry in ipairs(EditStyle().rows) do
+			local on = owned[entry.id]
+			if on ~= nil then entry.on = on end
+		end
+		RefreshAttrList()
+		StatDiminishing_RefreshAttrHud()
+	end
+
+	local pick = CreateFrame("Button", nil, row, "UIPanelButtonTemplate")
+	pick:SetText(L.attrPickOwned)
+	pick:SetSize(math.max(110, (pick:GetTextWidth() or 0) + 24), 22)
+	-- 跟下面的列表(宽370)右边对齐
+	pick:SetPoint("RIGHT", row, "LEFT", 370, 0)
+	pick:SetScript("OnClick", PickOwned)
+	Gate("attr", nil, pick)
+end
+
+-- 列表里能看见的(认识的)那几项在存档数组里的位置
+local function KnownRowSlots()
+	local slots = {}
+	for i, row in ipairs(EditStyle().rows) do
+		if ATTR_DEFS[row.id] then tinsert(slots, i) end
+	end
+	return slots
+end
+
+local function MoveAttrRow(entry, delta)
+	local rows = EditStyle().rows
+	local slots = KnownRowSlots()
+	for k, i in ipairs(slots) do
+		if rows[i] == entry then
+			local j = slots[k + delta]
+			if j then rows[i], rows[j] = rows[j], rows[i] end
+			break
+		end
+	end
+	RefreshAttrList()
+	StatDiminishing_RefreshAttrHud()
+end
+
+do
+	local MODE_TEXT = { value = L.modeValue, pct = L.modePct, both = L.modeBoth }
+
+	local holder = NextRow()
+	holder:SetSize(370, ATTR_ROW_H * ATTR_ROWS_VISIBLE)
+	Gate("attr", holder)
+
+	local scroll = CreateFrame("ScrollFrame", "StatDiminishingAttrListScroll", holder, "UIPanelScrollFrameTemplate")
+	scroll:SetPoint("TOPLEFT", holder, "TOPLEFT", 0, 0)
+	scroll:SetPoint("BOTTOMRIGHT", holder, "BOTTOMRIGHT", -24, 0)
+	local child = CreateFrame("Frame", nil, scroll)
+	child:SetSize(346, ATTR_ROW_H * #DEFAULTS.attrHud.rows)
+	scroll:SetScrollChild(child)
+
+	for index = 1, #DEFAULTS.attrHud.rows do
+		local widget = {}
+		local row = CreateFrame("Frame", nil, child)
+		row:SetSize(346, ATTR_ROW_H)
+		row:SetPoint("TOPLEFT", child, "TOPLEFT", 0, -(index - 1) * ATTR_ROW_H)
+		widget.row = row
+
+		local check = CreateFrame("CheckButton", nil, row)
+		widget.check = check
+		check:SetSize(22, 22)
+		check:SetPoint("LEFT", row, "LEFT", 0, 0)
+		SetupCheckTextures(check)
+		check:SetScript("OnClick", function(self)
+			if not widget.entry then return end
+			widget.entry.on = self:GetChecked() and true or false
+			StatDiminishing_RefreshAttrHud()
+		end)
+		Gate("attr", nil, check)
+
+		local swatch = CreateFrame("Button", nil, row)
+		swatch:SetSize(14, 14)
+		swatch:SetPoint("LEFT", check, "RIGHT", 4, 0)
+		swatch:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight", "ADD")
+		local swatchTexture = swatch:CreateTexture(nil, "ARTWORK")
+		swatchTexture:SetAllPoints(true)
+		widget.swatchTexture = swatchTexture
+		swatch:SetScript("OnClick", function()
+			local entry = widget.entry
+			if not entry then return end
+			OpenColorPicker(entry.r, entry.g, entry.b, function(r, g, b)
+				entry.r, entry.g, entry.b = r, g, b
+				swatchTexture:SetColorTexture(r, g, b, 1)
+				StatDiminishing_RefreshAttrHud()
+			end)
+		end)
+		Gate("attr", nil, swatch)
+
+		local name = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+		name:SetPoint("LEFT", swatch, "RIGHT", 8, 0)
+		name:SetWidth(104)
+		name:SetJustifyH("LEFT")
+		name:SetWordWrap(false)
+		widget.name = name
+
+		-- 只有一种显示方式的(主属性/耐力/护甲)不给下拉,直接写"数值"
+		local fixedMode = row:CreateFontString(nil, "ARTWORK", "GameFontDisable")
+		fixedMode:SetPoint("LEFT", row, "LEFT", 168, 0)
+		fixedMode:SetText(L.modeValue)
+		widget.fixedMode = fixedMode
+
+		local dropdown = CreateFrame("DropdownButton", nil, row, "WowStyle1DropdownTemplate")
+		dropdown:SetWidth(100)
+		dropdown:SetPoint("LEFT", row, "LEFT", 160, 0)
+		dropdown:SetupMenu(function(_, rootDescription)
+			local entry = widget.entry
+			local def = entry and ATTR_DEFS[entry.id]
+			if not def then return end
+			local function IsSelected(mode) return widget.entry and widget.entry.mode == mode end
+			local function SetSelected(mode)
+				if not widget.entry then return end
+				widget.entry.mode = mode
+				StatDiminishing_RefreshAttrHud()
+			end
+			for _, mode in ipairs(def.modes) do
+				rootDescription:CreateRadio(MODE_TEXT[mode], IsSelected, SetSelected, mode)
+			end
+		end)
+		widget.dropdown = dropdown
+		Gate("attr", nil, dropdown)
+
+		local function Arrow(direction, anchorX)
+			local button = CreateFrame("Button", nil, row)
+			button:SetSize(20, 20)
+			button:SetPoint("LEFT", row, "LEFT", anchorX, 0)
+			local base = "Interface\\Buttons\\UI-ScrollBar-Scroll" .. direction .. "Button-"
+			button:SetNormalTexture(base .. "Up")
+			button:SetPushedTexture(base .. "Down")
+			button:SetDisabledTexture(base .. "Disabled")
+			button:SetHighlightTexture(base .. "Highlight", "ADD")
+			return button
+		end
+		widget.up = Arrow("Up", 270)
+		widget.down = Arrow("Down", 292)
+		widget.up:SetScript("OnClick", function() if widget.entry then MoveAttrRow(widget.entry, -1) end end)
+		widget.down:SetScript("OnClick", function() if widget.entry then MoveAttrRow(widget.entry, 1) end end)
+
+		attrListWidgets[index] = widget
+	end
+
+	RefreshAttrList = function()
+		local rows = EditStyle().rows
+		local slots = KnownRowSlots()
+		child:SetHeight(math.max(1, #slots) * ATTR_ROW_H)
+		for index, widget in ipairs(attrListWidgets) do
+			local slot = slots[index]
+			local entry = slot and rows[slot]
+			widget.entry = entry
+			if entry then
+				local def = ATTR_DEFS[entry.id]
+				widget.row:Show()
+				widget.check:SetChecked(entry.on)
+				widget.swatchTexture:SetColorTexture(entry.r, entry.g, entry.b, 1)
+				widget.name:SetText(entry.id == "primary" and L.attrPrimary or def.name())
+				local single = #def.modes == 1
+				widget.fixedMode:SetShown(single)
+				widget.dropdown:SetShown(not single)
+				if not single then widget.dropdown:GenerateMenu() end
+				widget.up:SetEnabled(index > 1)
+				widget.down:SetEnabled(index < #slots)
+			else
+				widget.row:Hide()
+			end
+		end
+	end
+	tinsert(refreshers, RefreshAttrList)
+end
+
+do
+	local row = NextRow(8)
+	Gate("attr", row)
+	local function SmallButton(text, x, onClick)
+		local button = CreateFrame("Button", nil, row, "UIPanelButtonTemplate")
+		button:SetSize(104, 22)
+		button:SetPoint("LEFT", row, "LEFT", x, 0)
+		button:SetText(text)
+		button:SetScript("OnClick", onClick)
+		Gate("attr", nil, button)
+		return button
+	end
+	local function SetAll(on)
+		for _, entry in ipairs(EditStyle().rows) do
+			if ATTR_DEFS[entry.id] then entry.on = on end
+		end
+		RefreshAttrList()
+		StatDiminishing_RefreshAttrHud()
+	end
+	SmallButton(L.attrAllOn, 0, function() SetAll(true) end)
+	SmallButton(L.attrAllOff, 110, function() SetAll(false) end)
+	-- 恢复默认要点两下:第一下按钮变成"再点一次确认",3秒内再点才真恢复
+	local armed = 0
+	local reset
+	reset = SmallButton(L.attrReset, 220, function()
+		if reset.armed then
+			reset.armed = nil
+			reset:SetText(L.attrReset)
+			EditStyle().rows = CopyTable(DEFAULTS.attrHud.rows)
+			RefreshAttrList()
+			StatDiminishing_RefreshAttrHud()
+			return
+		end
+		armed = armed + 1
+		local token = armed
+		reset.armed = true
+		reset:SetText(L.attrResetConfirm)
+		C_Timer.After(3, function()
+			if reset.armed and armed == token then
+				reset.armed = nil
+				reset:SetText(L.attrReset)
+			end
+		end)
+	end)
+end
+
+Section(L.sectionAttrLook, "attr")
+-- 缩放/背景/描边是样式(跟着编辑的那套走);锁定和重置位置是角色级的
+MakeSlider(L.hudScale, 0.5, 2, 2, function()
+	return EditStyle().scale
+end, function(value)
+	EditStyle().scale = value
+	ApplyAttrLook()
+end, function(value)
+	return format("%d%%", value * 100)
+end, "attr")
+MakeSlider(L.attrBgAlpha, 0, 1, 2, function()
+	return EditStyle().bgAlpha
+end, function(value)
+	EditStyle().bgAlpha = value
+	ApplyAttrLook()
+end, function(value)
+	return format("%d%%", value * 100)
+end, "attr")
+MakeCheck(L.hudOutline, function()
+	return EditStyle().outline
+end, function(value)
+	EditStyle().outline = value
+	StatDiminishing_RefreshAttrHud()
+end, "attr")
+MakeCheck(L.hudLocked, function()
+	return AttrDB().locked
+end, function(value)
+	AttrDB().locked = value
+	ApplyAttrLocked()
+end, "attr")
+do
+	local row = NextRow()
+	local reset = CreateFrame("Button", nil, row, "UIPanelButtonTemplate")
+	Gate("attr", row, reset)
+	reset:SetSize(110, 22)
+	reset:SetPoint("LEFT", row, "LEFT", 4, 0)
+	reset:SetText(L.hudReset)
+	reset:SetScript("OnClick", function()
+		local a, default = AttrDB(), DEFAULTS.attrHud
+		a.point, a.relPoint, a.x, a.y = default.point, default.relPoint, default.x, default.y
+		ApplyAttrPosition()
+	end)
+end
+
+do
+	local closeButton = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
+	closeButton:SetSize(100, 22)
+	closeButton:SetPoint("BOTTOMRIGHT", -24, 16)
+	closeButton:SetText(L.close)
+	closeButton:SetScript("OnClick", function() frame:Hide() end)
+end
+
+function StatDiminishing_OpenConfig()
+	editSpecID = activeSpecID
+	RefreshPanel()
 	frame:Show()
 end
 
+-- 插件里没人调,给宏/别的插件用的全局接口,别删
 function StatDiminishing_ToggleConfig()
 	if frame:IsShown() then
 		frame:Hide()
@@ -1225,6 +2635,12 @@ function StatDiminishing_ToggleConfig()
 	end
 end
 
+-------------------------------------------------------------
+-- 暴雪设置界面里的入口
+-- 面板是独立弹窗(固定尺寸+自带背景和关闭按钮), 挂进设置画布会被SetAllPoints拉变形,
+-- 所以这里只放个按钮,点了还是开原来那个面板
+-- Settings来自Blizzard_Settings_Shared, 万一它比插件晚加载就等它的ADDON_LOADED
+-------------------------------------------------------------
 local function RegisterBlizzardOptions()
 	if not (Settings and Settings.RegisterCanvasLayoutCategory) then return false end
 

@@ -1,4 +1,8 @@
 
+--[[
+
+
+--]]
 
 local MAJOR, MINOR = "LibModule-1.0", 2
 local Module, oldminor = LibStub:NewLibrary(MAJOR, MINOR)
@@ -13,6 +17,9 @@ local type, xpcall, assert, loadstring = type, xpcall, assert, loadstring
 local setmetatable, rawset, error = setmetatable, rawset, error
 local geterrorhandler = geterrorhandler
 
+--[[
+     xpcall safecall implementation
+]]
 
 local function errorhandler(err)
     return geterrorhandler()(err)
@@ -101,7 +108,7 @@ function Module:NewModule(objectorname, ...)
         end
     end
     
-    safecall(self.OnModuleCreated, self, module)
+    safecall(self.OnModuleCreated, self, module) -- Was in Ace2 and I think it could be a cool thing to have handy.
     self.modules[name] = module
     tinsert(self.orderedModules, module)
     
@@ -117,6 +124,7 @@ function Module:ShowModule(name, ...)
         error(([[Cannot show module '%s' (is not uiobject)]]):format(name), 2)
     end
     if(name == "MainPanel") then
+        -- Just for MainPanel
         module:Hide()
         module:Show()
         return
@@ -137,6 +145,7 @@ function Module:HideModule(name)
         error(([[Cannot hide module '%s' (is not uiobject)]]):format(name), 2)
     end
     if(name == "MainPanel") then
+        -- Just for MainPanel
         module:Hide()
         return
     end
@@ -152,8 +161,10 @@ function Module:ToggleModule(name, ...)
         error(([[Cannot toggle module '%s' (is not uiobject)]]):format(name), 2)
     end
     if module:IsShown() then
+        -- HideUIPanel(module)
         self:HideModule(name)
     else
+        -- ShowUIPanel(module)
         self:ShowModule(name, ...)
     end
 end

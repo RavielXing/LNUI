@@ -1,3 +1,4 @@
+--- For modifying Blizzard frames that are load-on-demand.
 
 
 local _, addon = ...
@@ -7,21 +8,30 @@ addon.BlizzardFrameUtil = BlizzardFrameUtil;
 
 
 local FrameToAddon = {
+	-- [frameName] = addonName,
 
+	-- HuntTable
 	CovenantMissionFrame = "Blizzard_GarrisonUI",
 
+	-- Housing_Macro, SourceAchievementLink, CatalogSearch(Retired)
 	HousingDashboardFrame = "Blizzard_HousingDashboard",
 
+	-- CatalogSearch(Retired)
 	HouseEditorFrame = "Blizzard_HouseEditor",
 
+	-- CatalystUI, StaticPopup_Confirm
 	ItemInteractionFrame = "Blizzard_ItemInteractionUI",
 
+	-- SourceAchievementLink
 	MountJournal = "Blizzard_Collections",
 
-	ProfessionsBookFrame = "Blizzard_ProfessionsBook", 
+	-- ProfessionsBook
+	ProfessionsBookFrame = "Blizzard_ProfessionsBook", -- Features a [Bootstrap] in TOC
 
+	-- CraftSearchExtended(Retired)
 	ProfessionsFrame = "Blizzard_Professions",
 
+	-- OutfitSelect, TransmogRestorePending
 	TransmogFrame = "Blizzard_Transmog",
 };
 
@@ -57,6 +67,9 @@ function BlizzardFrameUtil:CheckQueue()
 	end
 end
 
+---Process a load-on-demand Blizzard Frame with a function
+---@param frameName string The name of the Blizzard Frame
+---@param modifierFunc function The frame will be sent into this function
 function BlizzardFrameUtil:AddFrameModifier(frameName, modifierFunc)
 	local addonName = FrameToAddon[frameName];
 	if not addonName then return; end
@@ -78,6 +91,9 @@ function BlizzardFrameUtil:AddFrameModifier(frameName, modifierFunc)
 	end
 end
 
+---Remove a frame modifierFunc
+---@param frameName string The name of the Blizzard Frame
+---@param modifierFunc function The modifier to be removed
 function BlizzardFrameUtil:RemoveFrameModifier(frameName, modifierFunc)
 	local addonName = FrameToAddon[frameName];
 	if not (addonName and AddonCallbacks[addonName]) then return; end

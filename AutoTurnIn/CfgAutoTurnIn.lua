@@ -45,20 +45,28 @@ U1RegisterAddon("AutoTurnIn", {
     }
 });
 
-local WatchFrame = WatchFrame or QuestWatchFrame or ObjectiveTrackerFrame;
-if WatchFrame.BlocksFrame == nil then
-	WatchFrame.BlocksFrame = {  };
-	local QuestHeader = CreateFrame('FRAME', nil, WatchFrame);
-	QuestHeader:SetPoint("TOPLEFT", 0, 12);
-	QuestHeader:SetPoint("TOPRIGHT", 0, 12);
-	QuestHeader:SetHeight(24);
-	WatchFrame.BlocksFrame.QuestHeader = QuestHeader;
-end
-local QuestHeader = WatchFrame.BlocksFrame.QuestHeader;
+-- =============================================================================
+-- 【taint 安全约定，勿破坏】
+-- 绝不能把任何框体挂进暴雪的目标追踪器（ObjectiveTrackerFrame），也不能往它的
+-- Lua 表里写字段（旧代码写过 ObjectiveTrackerFrame.BlocksFrame）。
+--
+-- 12.1.x 的目标追踪器每次排版（LayoutContents）都会调用 ShouldShowMawBuffs()，
+-- 而它内部直接调用 C_UnitAuras.GetAuraDataByIndex("player", 1, "MAW")。
+-- 一旦追踪器的执行被插件污染，这个调用就会反复抛出
+--   GetAuraDataByIndex(): Auras cannot be accessed when secret while tainted by '...'
+-- 排版在 LayoutContents 里中断，任务进度不再刷新（WoWUIBugs #882）。
+--
+-- 所以这里只把按钮挂在 UIParent 上，再用 SetPoint 锚到追踪器头部：
+-- 锚定只是"我的框体跟随它"的单向关系，不写入追踪器、不在它的框体树里创建东西。
+-- =============================================================================
+local trackerFrame = ObjectiveTrackerFrame
+local trackerAnchor = (trackerFrame and (trackerFrame.Header or trackerFrame)) or UIParent
 
-local checkbox = CreateFrame("CheckButton", "AutoTurnInTrackerQuickSwitch", WatchFrame, "UICheckButtonTemplate");
+local checkbox = CreateFrame("CheckButton", "AutoTurnInTrackerQuickSwitch", UIParent, "UICheckButtonTemplate");
 checkbox:SetChecked(false)
-checkbox:SetParent(QuestHeader)
+checkbox:SetFrameStrata("MEDIUM")
+checkbox:SetFrameLevel(10)
+checkbox:SetClampedToScreen(true)
 checkbox:RegisterForClicks("AnyUp")
 checkbox:SetWidth(22);
 checkbox:SetHeight(22);
@@ -68,11 +76,54 @@ if checkbox.text == nil then
 	checkbox.text:SetPoint("LEFT", checkbox, "RIGHT", 0, 0);
 end
 checkbox.text:SetText("自动交接")
-checkbox:SetPoint("BOTTOMRIGHT", QuestHeader, "BOTTOMRIGHT", -160, -15);
+
+local function PlaceQuickSwitch(anchor, offsetX, offsetY)
+	checkbox:ClearAllPoints()
+	if anchor == UIParent then
+		-- 兜底：追踪器不存在时贴屏幕右上角，不要把按钮丢到屏幕右下角。
+		checkbox:SetPoint("TOPRIGHT", UIParent, "TOPRIGHT", -20, -140)
+	else
+		checkbox:SetPoint("BOTTOMRIGHT", anchor, "BOTTOMRIGHT", offsetX, offsetY)
+	end
+end
+
+-- 快速开关相对追踪器头部的位置：X 越负越靠左，Y 越大越靠上（Y 每 +1 = 往上 1px）。
+-- 标题行高 24px、按钮 22px：Y=0 按钮底边与标题行底边齐平，Y=2 正好填满标题行，Y=4 略高出标题行。
+-- 想再微调只改下面这两个数。
+local QUICK_SWITCH_X, QUICK_SWITCH_Y = -160, 4
+PlaceQuickSwitch(trackerAnchor, QUICK_SWITCH_X, QUICK_SWITCH_Y);
+
+-- 旧版按钮是追踪器的子框体，追踪器隐藏时按钮自动跟着隐藏。
+-- 现在挂在 UIParent 上，需要自己跟随可见性：只读 IsVisible()，不写入追踪器。
+if trackerFrame then
+	checkbox:Hide()
+	local function SyncQuickSwitchVisibility()
+		local visible = trackerFrame:IsVisible()
+		if issecretvalue and issecretvalue(visible) then
+			-- 读不到就当作可见，避免把入口按钮永久藏起来
+			visible = true
+		end
+		checkbox:SetShown(visible and true or false)
+	end
+	SyncQuickSwitchVisibility()
+	local trackerWatcher = CreateFrame("Frame")
+	checkbox.trackerWatcher = trackerWatcher
+	local trackerPollElapsed = 0
+	trackerWatcher:SetScript("OnUpdate", function(_, elapsed)
+		trackerPollElapsed = trackerPollElapsed + elapsed
+		if trackerPollElapsed < 0.5 then
+			return
+		end
+		trackerPollElapsed = 0
+		SyncQuickSwitchVisibility()
+	end)
+end
+
 CoreDependCall("!KalielsTracker", function()
 	checkbox.text:SetText("自")
-	checkbox:SetPoint("BOTTOMRIGHT", QuestHeader, "BOTTOMRIGHT", -125, 2)
+	PlaceQuickSwitch(trackerAnchor, -125, QUICK_SWITCH_Y)
 end)
+
 checkbox:SetScript("OnClick", function(self, button)
 	if( not IsAddOnLoaded("AutoTurnIn") ) then U1LoadAddOn("AutoTurnIn") end
 	if( not IsAddOnLoaded("AutoTurnIn") ) then U1Message("请安装AutoTurnIn插件") return end

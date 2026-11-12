@@ -1,7 +1,7 @@
 local _, addon = ...
 local L = addon.L;
 local API = addon.API;
-local LootUI = addon.LootUI; 
+local LootUI = addon.LootUI; ---@class LootUISystem
 local Def = LootUI.Defination;
 local Formatter = LootUI.Formatter;
 local MainFrame = LootUI.MainFrame;
@@ -104,6 +104,7 @@ function MainFrame:EnableHeaderWidgets(state)
 end
 
 
+-- Background
 do
 	function MainFrame:SetBackgroundAlpha(alpha)
 		if self.BackgroundFrame then
@@ -157,6 +158,8 @@ do
 		end
 	end
 
+	-- Show dots on the bottom if the items can't be displayed in one page.
+	-- "Page" only serves as a visual indicator. The user can't change pages manually.
 	function MainFrame:SetMaxPage(page)
 		self.paginationPool:ReleaseAll();
 		if page and page > 1 then
@@ -176,6 +179,7 @@ do
 end
 
 
+-- Frame Position
 do
 	function MainFrame:LoadPosition()
 		self:ClearAllPoints();
@@ -206,6 +210,7 @@ do
 end
 
 
+-- ItemFrame
 do
 	function MainFrame:LayoutActiveFrames(fixedFrameWidth)
 		if not self.activeFrames then
@@ -274,6 +279,7 @@ do
 		end
 	end
 
+	---@return LootUI_ItemFrame
 	function MainFrame:AcquireItemFrame()
 		local f = self.itemFramePool:Acquire();
 		f.Text:SetWidth(Formatter.NAME_WIDTH);
@@ -297,6 +303,7 @@ do
 		if self.activeFrames then
 			for i, itemFrame in ipairs(self.activeFrames) do
 				if itemFrame.data.slotIndex == slotIndex then
+					--itemFrame:Hide();
 					itemFrame:EnableMouseScript();
 					itemFrame:PlaySlideOutAnimation();
 					itemFrame.hasItem = nil;
@@ -323,6 +330,7 @@ do
 		if self.activeFrames then
 			for i, itemFrame in ipairs(self.activeFrames) do
 				if itemFrame.UpdateItemCount then
+					-- MoneyFrame could be an activeFrame without this method
 					itemFrame:UpdateItemCount();
 				end
 			end
@@ -331,6 +339,7 @@ do
 end
 
 
+-- TryHide
 do
 	local function OnUpdate_FadeOut(self, elapsed)
 		self.alpha = self.alpha - 4*elapsed;
@@ -367,9 +376,11 @@ do
 end
 
 
+-- Dynamic Frame Strata
 do
 	function MainFrame:UpdateFrameStrata()
 		if C_PlayerInteractionManager.IsInteractingWithNpcOfType(40) then
+			--Lower frame strata when using Scrapping Machine so our window appear behind bag UI
 			self:SetFrameStrata("LOW");
 		else
 			if self.inEditMode then
@@ -398,6 +409,9 @@ do
 	end
 
 	function MainFrame:SetFocused(state)
+		--Mouse Motion will be propagated to frames below
+		--If the user mouse down on our frames (e.g. move camera), the game triggers OnLeave so we do a IsMouseOver check
+		--if (not state) and (not self:IsMouseOver()) then
 		if not state then
 			self.isFocused = false;
 		else
@@ -429,6 +443,7 @@ do
 end
 
 
+-- Widget Scripts
 do
 	function MainFrame:OnShow()
 		self:UpdateFrameStrata();
@@ -441,7 +456,7 @@ do
 		if self.manualMode then
 			CloseLoot();
 		end
-		if self:IsShown() then return end;  
+		if self:IsShown() then return end;  --Due to hiding UIParent
 		self:ReleaseAll();
 		self.isFocused = false;
 		self.manualMode = nil;
@@ -499,8 +514,9 @@ do
 end
 
 
+-- Loot Display
 do
-	local AUTO_HIDE_DELAY = 3.0; 
+	local AUTO_HIDE_DELAY = 3.0; -- Determined by the number of items. From 2.0s to 3.0s
 
 	local MergeSimilarItems = LootUI.MergeSimilarItems;
 
@@ -632,7 +648,7 @@ do
 
 	function MainFrame:DisplayLootResult()
 		local overflowWarning;
-		local anyNotification;  
+		local anyNotification;  --Other Plumber module may use this as notification (e.g. auto-selected trait)
 
 		local lootQueue = LootUI.GetLootQueue();
 
@@ -650,6 +666,7 @@ do
 
 		self:SetManualMode(false);
 
+		--Merge Data
 		local numQueued = #lootQueue;
 
 		if numQueued > 1 then
@@ -712,6 +729,8 @@ do
 		local numTotal = numQueued + numExisting;
 		self:SetMaxPage(math.ceil(numTotal / Def.MAX_ITEM_PER_PAGE));
 
+		-- Don't update if we are switching pages
+		-- Unless currently displayed items change
 		if self.isUpdatingPage and not updateExisting then
 			return;
 		end
@@ -734,7 +753,7 @@ do
 			LootUI.WipeLootQueue();
 		end
 
-		local enableState = Def.AUTO_LOOT_ENABLE_TOOLTIP and 2 or 0; 
+		local enableState = Def.AUTO_LOOT_ENABLE_TOOLTIP and 2 or 0; ---@type ItemFrameInteractionState
 
 		for i, data in ipairs(lootThisPage) do
 			if data.slotType == Def.SLOT_TYPE_MONEY then
@@ -831,6 +850,7 @@ do
 	function MainFrame:DisplayPendingLoot()
 		local lootList = LootUI.GetSortedLootList();
 		if not lootList then return; end
+		--loots have been sorted so the key is no longer slotIndex
 
 		self:SetManualMode(true);
 
@@ -1018,6 +1038,7 @@ do
 end
 
 
+-- LootFrame Mode
 do
 	function MainFrame:SetManualMode(state)
 		state = state == true;
@@ -1058,7 +1079,9 @@ do
 end
 
 
+-- Loot Pickup
 do
+	---Used by clicking "Take All" to loot items from top to bottom
 	function MainFrame:LootAllItemsSorted()
 		if self.activeFrames then
 			local slotIndex;

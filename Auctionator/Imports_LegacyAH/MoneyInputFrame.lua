@@ -144,12 +144,14 @@ function AuctionatorRetailImportMoneyInputFrame_SetCompact(frame, width, expandO
 
 	local frameName = frame:GetName();
 	local coinFrame;
+	-- silver
 	coinFrame = CreateFrame("Frame", frameName.."FixedSilver", frame, "FixedCoinFrameTemplate");
 	coinFrame:SetPoint("LEFT", goldFrame, "RIGHT", 2, 0);
 	coinFrame.texture:SetTexture("Interface\\MoneyFrame\\UI-MoneyIcons");
 	coinFrame.texture:SetTexCoord(0.25, 0.5, 0, 1);
 	coinFrame.label:SetText(SILVER_AMOUNT_SYMBOL);
 	frame.fixedSilver = coinFrame;
+	-- copper
 	coinFrame = CreateFrame("Frame", frameName.."FixedCopper", frame, "FixedCoinFrameTemplate");
 	coinFrame:SetPoint("LEFT", frame.fixedSilver, "RIGHT", 2, 0);
 	coinFrame.texture:SetTexture("Interface\\MoneyFrame\\UI-MoneyIcons");
@@ -158,6 +160,7 @@ function AuctionatorRetailImportMoneyInputFrame_SetCompact(frame, width, expandO
 	frame.fixedCopper = coinFrame;
 end
 
+-- Used to set the frames before the moneyframe when tabbing through
 function AuctionatorRetailImportMoneyInputFrame_SetPreviousFocus(moneyFrame, focus)
 	moneyFrame.previousFocus = focus;
 end
@@ -278,6 +281,7 @@ function AuctionatorRetailImportLargeMoneyInputFrameMixin:OnLoad()
 		self.GoldBox.nextEditBox = self.SilverBox;
 		self.SilverBox.previousEditBox = self.GoldBox;
 		self.SilverBox.nextEditBox = self.CopperBox;
+    ---XXX: Bugfix, had Gold instead of Silver in the following line
 		self.CopperBox.previousEditBox = self.SilverBox;
 		self.CopperBox.nextEditBox = self.nextEditBox;
 	end

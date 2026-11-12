@@ -1074,7 +1074,7 @@ Database:AddChain(Chain.Fore, {
         },
         {
             type = "chain",
-            id = Chain.UndermineAwaits, 
+            id = Chain.UndermineAwaits, -- Or Renown 3
         },
     },
     active = {
@@ -1324,7 +1324,7 @@ Database:AddChain(Chain.ThePerfectWedding, {
         },
         {
             type = "chain",
-            id = Chain.UndermineAwaits, 
+            id = Chain.UndermineAwaits, -- Or Renown 3
         },
     },
     active = {
@@ -1426,7 +1426,7 @@ Database:AddChain(Chain.CopyrightInfringement, {
         },
         {
             type = "chain",
-            id = Chain.UndermineAwaits, 
+            id = Chain.UndermineAwaits, -- Or Renown 3
         },
     },
     active = {

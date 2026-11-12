@@ -1,3 +1,4 @@
+-- Exact search terms
 Auctionator.Search.Filters.ExactMixin = {}
 
 function Auctionator.Search.Filters.ExactMixin:Init(filterTracker, browseResult, match)

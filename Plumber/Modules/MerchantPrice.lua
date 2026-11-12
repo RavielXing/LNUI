@@ -77,6 +77,7 @@ end
 local InvisibleContainer = {};
 do
 	InvisibleContainer.objects = {
+		--[GlobalName] = OriginalParent
 		["MerchantMoneyInset"] = MERCHANT_FRAME,
 		["MerchantMoneyBg"] = MERCHANT_FRAME,
 		["MerchantExtraCurrencyInset"] = MERCHANT_FRAME,
@@ -177,7 +178,7 @@ function Controller:OnUpdate(elapsed)
 	end
 end
 
-function Controller:UpdateMoneyChange() 
+function Controller:UpdateMoneyChange() --Unused
 	if self.playerCopper and self.moneyDirty then
 		self.moneyDirty = nil;
 
@@ -191,7 +192,7 @@ function Controller:UpdateShopUI()
 	if not ShopUI:IsVisible() then return end;
 
 	local merchantMode = ShopUI.selectedTab == 1;
-	local buybackMode = ShopUI.selectedTab == 2;    
+	local buybackMode = ShopUI.selectedTab == 2;    --1 Buy, 2 Buyback
 
 	self.buybackMode = buybackMode;
 
@@ -205,6 +206,7 @@ function Controller:UpdateShopUI()
 		end
 	end
 
+	--self:UpdateMoneyChange();
 end
 
 function Controller:SetupTokenDisplay()
@@ -217,6 +219,153 @@ function Controller:SetupTokenDisplay()
 	end
 end
 
+--[[    --Old Method: gets index from Blizzard API but doesn't work well with other vendor filter addons
+function Controller:UpdateMerchantInfo()
+	local itemsPerPage = self:GetMaxItemsPerPage();
+	if itemsPerPage ~= self.lastItemsPerPage then
+		self.lastItemsPerPage = itemsPerPage;
+		InvisibleContainer:HideObjects();
+	end
+	InvisibleContainer:HideBlizzardMerchantTokens();
+
+	local page = ShopUI.page;
+
+	local name, texture, price, stackCount, numAvailable, isPurchasable, isUsable, extendedCost, currencyID, spellID;
+	local numCost;
+	local itemTexture, itemValue, itemLink;
+	local id, currencyType;
+	local priceFrame;
+
+	local numMerchantItems = GetMerchantNumItems();
+	local fromIndex = (page - 1) * itemsPerPage;
+	local merchantButton;
+	local anyGold;
+	local altCurreny;
+	local hasAnyContextToken = false;
+	local slotIndexList = {};
+
+	local playerMoney = GetMoney();
+
+	local buttonIndex = 0;
+	local numPages = ceil(numMerchantItems / itemsPerPage);
+
+	local numItemsThisPage;
+
+	if page < numPages then
+		numItemsThisPage = itemsPerPage;
+	else
+		numItemsThisPage = numMerchantItems - (numPages - 1) * itemsPerPage;
+	end
+
+	for buttonIndex = numItemsThisPage + 1, itemsPerPage do
+		priceFrame = VendorItemPriceFrame[buttonIndex];
+		if priceFrame then
+			priceFrame:Hide();
+		end
+	end
+
+	for i = fromIndex + 1, fromIndex + numItemsThisPage do
+		buttonIndex = buttonIndex + 1;
+		merchantButton = _G["MerchantItem"..buttonIndex];
+
+		if merchantButton then
+			price, extendedCost = GetMerchantItemPrice(i);
+
+			priceFrame = VendorItemPriceFrame[buttonIndex];
+			if not priceFrame then
+				priceFrame = addon.CreatePriceDisplay(merchantButton);
+				VendorItemPriceFrame[buttonIndex] = priceFrame;
+				priceFrame:SetPoint("BOTTOMLEFT", merchantButton, "BOTTOMLEFT", PRICE_FRAME_OFFSET_X, 0);
+			end
+
+			if price and price > 0 then
+				anyGold = true;
+			end
+
+			local requiredCurrency;
+
+			if extendedCost then
+				numCost = GetMerchantItemCostInfo(i);
+				requiredCurrency = {};
+
+				for n = 1, numCost do
+					itemTexture, itemValue, itemLink = GetMerchantItemCostItem(i, n);
+
+					if itemLink then
+						id = match(itemLink, "currency:(%d+)");
+						if id then
+							currencyType = 0;
+						else
+							id = match(itemLink, "item:(%d+)");
+							if id then
+								currencyType = 1;
+							end
+						end
+
+						if id and currencyType then
+							id = tonumber(id);
+
+							if not altCurreny then
+								altCurreny = {};
+							end
+
+							if id and not altCurreny[id] then
+								altCurreny[id] = currencyType;
+
+								if (not hasAnyContextToken) and IsItemContextToken(id) then
+									hasAnyContextToken = true;
+								end
+							end
+
+							requiredCurrency[n] = {currencyType, id, itemValue, itemTexture, itemLink, i, n};
+						end
+					else
+						self:RequestUpdate(0.2);
+					end
+				end
+			else
+				numCost = 0;
+			end
+
+			slotIndexList[buttonIndex] = {i, numCost};
+
+			priceFrame:SetFrameOwner(merchantButton, "BOTTOMLEFT", PRICE_FRAME_OFFSET_X, 0, "MEDIUM");
+			priceFrame:SetMoneyAndAltCurrency(price, requiredCurrency, playerMoney);
+			priceFrame:Show();
+		end
+	end
+
+	self:SetupTokenDisplay();
+
+	if anyGold or not altCurreny then
+		TokenDisplay:ShowMoneyFrame(true);
+	else
+		TokenDisplay:ShowMoneyFrame(false);
+	end
+
+	local tokens = {};
+	if altCurreny then
+		TokenDisplay.MoneyFrame:SetSimplified(true);
+
+		local n = 0;
+
+		for id, currencyType in pairs(altCurreny) do
+			n = n + 1;
+			tokens[n] = {currencyType, id};
+		end
+
+		tsort(tokens, SortFunc_CurrencyType);
+	else
+		TokenDisplay.MoneyFrame:SetSimplified(false);
+	end
+
+	if not self.otherTabShown then
+		if not TokenDisplay:DisplayMerchantPriceOnFrame(tokens, ShopUI, -5, 6, hasAnyContextToken and slotIndexList or nil) then
+			self:RequestUpdate(0.2);
+		end
+	end
+end
+--]]
 
 function Controller:UpdateMerchantInfo()
 	local itemsPerPage = self:GetMaxItemsPerPage();
@@ -271,6 +420,7 @@ function Controller:UpdateMerchantInfo()
 
 					for n = 1, numCost do
 						itemTexture, itemValue, itemLink = GetMerchantItemCostItem(itemIndex, n);
+						--uncached item's link may be nil
 
 						if itemLink then
 							id = match(itemLink, "currency:(%d+)");
@@ -291,6 +441,7 @@ function Controller:UpdateMerchantInfo()
 								end
 
 								if id and not altCurreny[id] then
+									--assume itemID and currencyID don't accidently overlap
 									altCurreny[id] = currencyType;
 
 									if (not hasAnyContextToken) and IsItemContextToken(id) then
@@ -341,6 +492,7 @@ function Controller:UpdateMerchantInfo()
 		TokenDisplay.MoneyFrame:SetSimplified(false);
 	end
 
+	--TokenDisplay:DisplayCurrencyOnFrame(tokens, ShopUI, "BOTTOMLEFT", 4, 6);
 	if not self.otherTabShown then
 		if not TokenDisplay:DisplayMerchantPriceOnFrame(tokens, ShopUI, -5, 6, hasAnyContextToken and slotIndexList or nil) then
 			self:RequestUpdate(0.2);
@@ -467,6 +619,8 @@ local function PanelTemplates_SelectTab_Callback(tab)
 	end
 end
 
+--- Don't show this module at all if a conflicting is found.
+--- 1. Krowi_ExtendedVendorUI: Essentially does the same thing (display tokens).
 local function GetConflictingAddOnName()
 	local addOnNames = {"Krowi_ExtendedVendorUI"};
 	for _, name in ipairs(addOnNames) do
@@ -494,14 +648,19 @@ function Controller:EnableModule(state)
 				hooksecurefunc("MerchantFrame_Update", MerchantFrame_Update_Callback);
 
 				if C_AddOns.IsAddOnLoaded("Scrap") then
+					--Scrap (lib SecureTabs-2.0) create a overlay on the stock UI to "hide" default objects
 					hooksecurefunc("PanelTemplates_SelectTab", PanelTemplates_SelectTab_Callback);
 				end
 			end
 
 
+			--Disable our PriceFrame when detecting addons that show more items per page
 			local noChangeItemPrice;
 
 			local conflictAddons = {
+				--"Krowi_ExtendedVendorUI",
+				--"ElvUI_WindTools",
+				--"EnhanceQoL",
 			};
 
 			for _, name in ipairs(conflictAddons) do
@@ -535,12 +694,13 @@ function Controller:EnableModule(state)
 end
 
 
-do  
+do  --For some Merchant UI addon users we only update the token frame
 	function Controller:GetShopPage()
 		return ShopUI.page or 1
 	end
 
 	function Controller:GetMaxItemsPerPage()
+		--Some addons may change this global
 		return _G.MERCHANT_ITEMS_PER_PAGE or MERCHANT_ITEMS_PER_PAGE;
 	end
 end
@@ -548,6 +708,7 @@ end
 
 function addon.GetMerchantPriceWarningForChangelog()
 	if DoesConflictingAddOnExist() then
+		-- We don't localize changelogs
 		return "Merchant Price: This module is disabled if you have \"Krowi\'s Extended Vendor UI\" because it has similar functionality.";
 	end
 end
@@ -571,7 +732,7 @@ do
 		description = addon.L["ModuleDescription MerchantPrice"],
 		descriptionFunc = GetModuleConflictWarning,
 		toggleFunc = EnableModule,
-		getOverrideState = function() if DoesConflictingAddOnExist() then return false end end, 
+		getOverrideState = function() if DoesConflictingAddOnExist() then return false end end, -- Shown as always OFF
 		categoryID = 1,
 		uiOrder = 6,
 		moduleAddedTime = 1719566000,
@@ -589,3 +750,37 @@ end
 
 
 
+--[[
+function Debug_ShowCurrentMerchantItemList()
+	SetMerchantFilter(1);   --All
+
+	local numMerchantItems = GetMerchantNumItems();
+
+	local currencyID;
+	local itemID;
+	local output, lineText;
+	local numCost, itemTexture, itemValue, itemLink, currencyName;
+
+	for i = 1, numMerchantItems do
+		local info = C_MerchantFrame.GetItemInfo(i);
+		itemID = GetMerchantItemID(i);
+		numCost = GetMerchantItemCostInfo(i);
+
+		for n = 1, numCost do
+			itemTexture, itemValue, itemLink, currencyName = GetMerchantItemCostItem(i, n);
+			currencyID = info.currencyID or string.match(itemLink, "currency:(%d+)");
+		end
+
+		currencyID = currencyID or "";
+		lineText = strjoin(", ", info.name, itemID, info.price, currencyID);
+
+		if i == 1 then
+			output = lineText;
+		else
+			output = output .. "\n" .. lineText;
+		end
+	end
+
+	API.PrintTextToClipboard(output);
+end
+--]]

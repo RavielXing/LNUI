@@ -46,7 +46,33 @@ if display and display.HeaderText then
     end
 end
 
-U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年11月10日更新内容][613版]：|r
+U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年11月13日更新内容][616版]：|r
+1.自动交接任务(AutoTurnIn)完善解决任务列表卡进度的污染问题
+2.鼠标提示增强(TipTac)升级到26.11.11
+3.大米计时增强(AngryKeystones)升级到0.33.2
+4.背包增强插件(Baganator)升级到847
+5.冷却管理器(Coolinator)升级到171
+6.客人订单助手(DFCN_PatronOffers)修复制造列别对CanIMogIt不生效问题
+7.集合石(MeetingStoneFoehn)升级到2.0.2
+|cff959697  -- 新增“老农粉丝队伍”专属流光效果，让互助更有爱|r
+
+|cff19CCF9[2026年11月12日更新内容][615版]：|r
+1.属性统计提示(StatDiminishing)升级到1.8
+|cff959697  -- 新增在画面中显示角色属性数值功能。|r
+2.世界任务增强(WorldQuestTab)完善解决任务列表卡进度的污染问题
+3.老农聊天条(LNuiChat)升级到20261111
+4.客人订单助手(DFCN_PatronOffers)升级到1.97
+5.拍卖小助手(Auctionator)升级到345
+6.集合石(MeetingStoneFoehn)升级到2.0.1
+7.全职业天赋汇总(MurlokExport) 升级到20261111.043734
+8.大米路线规划(MythicDungeonTools)升级到6.3.33
+9.姓名板助手(Platynator)升级到544
+10.便捷小工具插件(Plumber)升级到1.9.7-d
+11.稀有精英探测(RareScanner)升级到12.1.5.6
+12.密语管理(WhisperPop)升级到5.5
+13.坐骑收集日志(MCL)升级到3.14.2
+
+|cff19CCF9[2026年11月10日更新内容][613、614版]：|r
 1.新增：自装插件与老农整合包整合的插件冲突检测功能
 2.老农工具箱(LNui)升级到20261108
 3.客人订单助手(DFCN_PatronOffers)升级到1.96

@@ -1,3 +1,4 @@
+---@class addonTableCoolinator
 local addonTable = select(2, ...)
 
 addonTable.Display.AbilityStatusBarMixin = CreateFromMixins(addonTable.Display.BaseDurationStatusBarMixin)

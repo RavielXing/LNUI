@@ -1,17 +1,26 @@
+-----------------------------------------------------------------------
+-- AddOn namespace.
+-----------------------------------------------------------------------
 local ADDON_NAME, private = ...
 
 local RSEventDB = private.NewLib("RareScannerEventDB")
 
+-- RareScanner database libraries
 local RSMapDB = private.ImportLib("RareScannerMapDB")
 local RSProfessionDB = private.ImportLib("RareScannerProfessionDB")
 
+-- Locales
 local AL = LibStub("AceLocale-3.0"):GetLocale("RareScanner");
 
+-- RareScanner libraries
 local RSLogger = private.ImportLib("RareScannerLogger")
 local RSConstants = private.ImportLib("RareScannerConstants")
 local RSUtils = private.ImportLib("RareScannerUtils")
 local RSTimeUtils = private.ImportLib("RareScannerTimeUtils")
 
+---============================================================================
+-- Completed events database
+---============================================================================
 
 function RSEventDB.InitEventCompletedDB()
 	if (not private.dbchar.events_completed) then
@@ -55,6 +64,10 @@ function RSEventDB.DeleteEventCompleted(eventID)
 	end
 end
 
+---============================================================================
+-- Event internal database
+----- Stores events information included with the addon
+---============================================================================
 
 function RSEventDB.GetAllInternalEventInfo()
 	return private.EVENT_INFO
@@ -156,6 +169,10 @@ function RSEventDB.IsDisabledEvent(eventID)
 	return false
 end
 
+---============================================================================
+-- Event quest IDs database
+----- Stores Events hidden quest IDs
+---============================================================================
 
 function RSEventDB.InitEventQuestIdFoundDB()
 	if (RSConstants.DEBUG_MODE and not private.dbglobal.event_quest_ids) then
@@ -194,6 +211,10 @@ function RSEventDB.RemoveEventQuestIdFound(eventID)
 	end
 end
 
+---============================================================================
+-- Events names database
+----- Stores names of events included with the addon
+---============================================================================
 
 function RSEventDB.InitEventNamesDB()
 	if (not private.dbglobal.event_names) then
@@ -243,7 +264,9 @@ function RSEventDB.GetActiveEventIDsWithNamesByMapID(mapID, includeSubmaps)
 		for _, eventID in ipairs(eventIDs) do
 			local eventInfo = RSEventDB.GetInternalEventInfo(eventID)
 			if (eventInfo and eventInfo.prof and not RSProfessionDB.HasPlayerProfession(eventInfo.prof)) then
+				-- Wrong profession
 			elseif (RSEventDB.IsDisabledEvent(eventID)) then
+				-- World event disabled
 			else
 				local eventName = RSEventDB.GetEventName(eventID)
 				if (eventName) then

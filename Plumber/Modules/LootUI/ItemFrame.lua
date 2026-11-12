@@ -1,7 +1,7 @@
 local _, addon = ...
 local L = addon.L;
 local API = addon.API;
-local LootUI = addon.LootUI; 
+local LootUI = addon.LootUI; ---@class LootUISystem
 local Def = LootUI.Defination;
 local Formatter = LootUI.Formatter;
 local IsRareItem = LootUI.IsRareItem;
@@ -67,9 +67,10 @@ local function Anim_ShiftAndFadeOutButton_OnUpdate(self, elapsed)
 end
 
 
-local IsMidnightCrafting = {}; 
+local IsMidnightCrafting = {}; -- Midnight crafting items use different crafting quality icons
 
 
+---@class LootUI_ItemFrame
 local ItemFrameMixin = {};
 
 function ItemFrameMixin:ShowHoverVisual()
@@ -273,6 +274,7 @@ end
 
 function ItemFrameMixin:SetCount(data)
 	if (not data) or (data.hideCount and data.quantity < 2) then
+		--We don't show equipment count unless you loot multiple of the same item (Legacy Raid)
 		self.countWidth = nil;
 		self.Count:Hide();
 	else
@@ -339,6 +341,13 @@ function ItemFrameMixin:SetItem(data)
 		self:ShowGlow(false);
 	end
 
+	--[[
+	if data.classID == 15 and data.subclassID == 4 then
+		API.InquiryOpenableItem(data.id, function(bag, slot)
+			self:ShowGlow(true);
+		end);
+	end
+	--]]
 end
 
 local function CreateStackedIconPool(itemFrame)
@@ -410,6 +419,7 @@ function ItemFrameMixin:SetMergedItem(data)
 			f.Icon:SetTexture(v.icon);
 			local color = LootUI.QualityColorGetter(v.quality);
 			local r, g, b = color.r, color.g, color.b;
+			--Make the icon below darker
 			local a = 1 - (i - 1) * 0.2;
 			f.Border:SetVertexColor(r * a, g * a, b * a);
 			f.Icon:SetVertexColor(a, a, a);
@@ -447,12 +457,13 @@ function ItemFrameMixin:SetReputation(data)
 		self:SetCount(nil);
 	end
 	self.Text:SetText(data.name);
-	self.Text:SetTextColor(0, 0.8, 1);    
+	self.Text:SetTextColor(0, 0.8, 1);    --The default color (0.5, 0.5, 1) is too dark so we use INFLUENCE_COLOR
 	self:Layout();
 	self:ShowGlow(false);
 end
 
 function ItemFrameMixin:SetMoney(data)
+	--For manual pick-up mode
 	local name = string.gsub(data.name, "%c", ", ");
 	self:SetIcon(data.icon);
 	self:SetCount(nil);
@@ -541,12 +552,14 @@ function ItemFrameMixin:OnEnter()
 		self.lootFrame:HighlightItemFrame(self);
 		self:ShowHoverVisual();
 	elseif self.enableState == 2 then
+		--self.lootFrame:HighlightItemFrame(self);
 	end
 	FocusSolver:SetFocus(self);
 	self.lootFrame:SetFocused(true);
 end
 
 function ItemFrameMixin:OnLeave()
+	--Effective during Manual Mode
 	GameTooltip:Hide();
 	self.lootFrame:HighlightItemFrame(nil);
 	self:ResetHoverVisual();
@@ -557,8 +570,9 @@ function ItemFrameMixin:OnLeave()
 end
 
 function ItemFrameMixin:ShowTooltip()
+	--Effective during Manual Mode
 	local tooltip = GameTooltip;
-	if self.enableState == 1 then   
+	if self.enableState == 1 then   --Manual Loot
 		if self.data.slotType == Def.SLOT_TYPE_ITEM then
 			tooltip:SetOwner(self, "ANCHOR_RIGHT", -Formatter.BUTTON_SPACING, 0);
 			tooltip.suppressAutomaticCompareItem = true;
@@ -580,7 +594,7 @@ function ItemFrameMixin:ShowTooltip()
 			end
 		end
 
-	elseif self.enableState == 2 then   
+	elseif self.enableState == 2 then   --Auto Loot
 		local hyperLink = self.data.mergedData and self.data.mergedData[1].link or self.data.link;
 		local width = self:GetWidth();
 		local textWidth = self.Text:GetWrappedWidth();
@@ -649,7 +663,12 @@ function ItemFrameMixin:OnClick(button)
 	end
 end
 
+---@alias ItemFrameInteractionState
+---| 0 # Non-interactable.
+---| 1 # Enable Clicks and Hover. For Manual Loot.
+---| 2 # Only enable Hover to display tooltip. For Loot Notification.
 
+---@param enableState ItemFrameInteractionState?
 function ItemFrameMixin:EnableMouseScript(enableState)
 	if enableState == 1 then
 		self:EnableMouse(true);
@@ -669,7 +688,7 @@ end
 function ItemFrameMixin:OnEvent(event, ...)
 	if event == "MODIFIER_STATE_CHANGED" then
 		local key, down = ...
-		if self:IsMouseMotionFocus() then  
+		if self:IsMouseMotionFocus() then  --IsModifiedClick("COMPAREITEMS")
 			if key == "LSHIFT" or key == "RSHIFT" then
 				self:ShowTooltip();
 			end
@@ -726,7 +745,7 @@ function LootUI.Templates.CreateMoneyFrame(parent)
 
 	function f:SetData(data)
 		if self:IsShown() then
-			self:SetAmountByDelta(data.quantity, true);     
+			self:SetAmountByDelta(data.quantity, true);     --true: animate
 		else
 			self:SetAmount(data.quantity);
 		end

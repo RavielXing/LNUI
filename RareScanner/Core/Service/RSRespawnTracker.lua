@@ -1,21 +1,31 @@
+-----------------------------------------------------------------------
+-- AddOn namespace.
+-----------------------------------------------------------------------
 local ADDON_NAME, private = ...
 
 local RSRespawnTracker = private.NewLib("RareScannerRespawnTracker")
 
+-- RareScanner database libraries
 local RSNpcDB = private.ImportLib("RareScannerNpcDB")
 local RSContainerDB = private.ImportLib("RareScannerContainerDB")
 local RSEventDB = private.ImportLib("RareScannerEventDB")
 
+-- RareScanner internal libraries
 local RSConstants = private.ImportLib("RareScannerConstants")
 local RSRoutines = private.ImportLib("RareScannerRoutines")
 local RSLogger = private.ImportLib("RareScannerLogger")
 
+-- RareScanner services
 local RSEntityStateHandler = private.ImportLib("RareScannerEntityStateHandler")
 local RSMinimap = private.ImportLib("RareScannerMinimap")
 local RSProvider = private.ImportLib("RareScannerProvider")
 
+-- Timers
 local CHECK_RESPAWN_TIMER
 
+---============================================================================
+-- Tracks respawning
+---============================================================================
 		
 local function CheckRespawnTimers()
 	local routines = {}
@@ -28,6 +38,8 @@ local function CheckRespawnTimers()
 			local npcInfo = RSNpcDB.GetInternalNpcInfo(npcID)
 		
 			if (respawnTime > 0 and respawnTime < time()) then
+				-- If the associated quest is completed it means that this rare NPC is still dead
+				-- It's possible that the quest takes a little bit longer to reset, so check for this NPC later
 				local hasRespawn = true
 				if (npcInfo and npcInfo.questID) then
 					local questCompleted = false
@@ -44,6 +56,7 @@ local function CheckRespawnTimers()
 					if (questCompleted) then
 						RSLogger:PrintDebugMessageEntityID(npcID, string.format("CheckRespawnTimers [NPC: %s], sigue muerto acorde a su quest", npcID))
 						
+						-- If the threshold has already passed (or the reset was hours ago), reschedule for next reset cycle
 						if (respawnTime + RSConstants.CHECK_RESPAWN_THRESHOLD < time()) then
 							RSEntityStateHandler.SetDeadNpc(npcID, nil, true)
 						end
@@ -62,6 +75,7 @@ local function CheckRespawnTimers()
 		end)
 	tinsert(routines, checkRespawnNpcsRoutine)
 
+	-- Look for containers that have already respawn
 	local checkRespawnContainersRoutine = RSRoutines.LoopRoutineNew()
 	checkRespawnContainersRoutine:Init(
 		function() return RSContainerDB.GetAllContainersOpenedRespawnTimes() end,
@@ -69,6 +83,8 @@ local function CheckRespawnTimers()
 			local containerInfo = RSContainerDB.GetInternalContainerInfo(containerID)
 				
 			if (respawnTime > 0 and respawnTime < time()) then
+				-- If the associated quest is completed it means that this container is still closed
+				-- It's possible that the quest takes a little bit longer to reset, so check for this container later
 				local hasRespawn = true
 				if (containerInfo and containerInfo.questID) then
 					local questCompleted = false
@@ -85,6 +101,7 @@ local function CheckRespawnTimers()
 					if (questCompleted) then
 						RSLogger:PrintDebugMessage(string.format("CheckRespawnTimers [Contenedor: %s], sigue cerrado acorde a su quest", containerID))
 						
+						-- If the threshold has already passed (or the reset was hours ago), reschedule for next reset cycle
 						if (respawnTime + RSConstants.CHECK_RESPAWN_THRESHOLD < time()) then
 							RSEntityStateHandler.SetContainerOpen(containerID, nil, true)
 						end
@@ -103,6 +120,7 @@ local function CheckRespawnTimers()
 		end)
 	tinsert(routines, checkRespawnContainersRoutine)
 
+	-- Look for events that have already respawn
 	local checkRespawnEventsRoutine = RSRoutines.LoopRoutineNew()
 	checkRespawnEventsRoutine:Init(
 		function() return RSEventDB.GetAllEventsCompletedRespawnTimes() end,
@@ -126,6 +144,7 @@ local function CheckRespawnTimers()
 					if (questCompleted) then
 						RSLogger:PrintDebugMessage(string.format("CheckRespawnTimers [Evento: %s], sigue completo acorde a su quest", eventID))
 						
+						-- If the threshold has already passed (or the reset was hours ago), reschedule for next reset cycle
 						if (respawnTime + RSConstants.CHECK_RESPAWN_THRESHOLD < time()) then
 							RSEntityStateHandler.SetEventCompleted(eventID, nil, true)
 						end
@@ -153,6 +172,9 @@ local function CheckRespawnTimers()
 	end)
 end
 
+---============================================================================
+-- Checks eternal dead entities once per session to fix mistakes
+---============================================================================
 
 local function CheckEternalEntities()
 	local routines = {}
@@ -270,5 +292,6 @@ function RSRespawnTracker.Init()
 		end)
 	end
 
+	-- Check eternal entities ONLY ONCE per session to fix entities tagged dead by mistake
 	CheckEternalEntities()
 end

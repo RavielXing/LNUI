@@ -127,8 +127,13 @@ local function ShowBlock(timerID, elapsedTime, timeLimit)
 	end
 end
 
+-- if C_AddOns.IsAddOnLoaded("!KalielsTracker") then
+--	hooksecurefunc("KT_Scenario_ChallengeMode_UpdateTime", UpdateTime)
+--	hooksecurefunc("KT_Scenario_ChallengeMode_ShowBlock", ShowBlock)
+-- else
 	hooksecurefunc(ScenarioObjectiveTracker.ChallengeModeBlock, "UpdateTime", UpdateTime)
 	hooksecurefunc(ScenarioObjectiveTracker.ChallengeModeBlock, "Activate", ShowBlock)
+-- end
 
 local keystoneWasCompleted = false
 function Mod:PLAYER_ENTERING_WORLD()
@@ -170,6 +175,10 @@ function Mod:CHALLENGE_MODE_COMPLETED()
 		print( format("|cff33ff99<%s>|r |cffff2020%s|r", ADDON, format(Addon.Locale.completion0, name, timeFormatMS(elapsedTime), timeFormatMS(elapsedTime - timeLimit))) )
 	end
 
+	-- local splitMsg = Addon.Splits:SplitOutput()
+	-- if splitMsg then
+	-- 	print(  format("%s%s|r", LIGHTYELLOW_FONT_COLOR_CODE, format(Addon.Locale.completionSplits, splitMsg)) )
+	-- end
 end
 
 function Mod:Startup()

@@ -75,6 +75,7 @@ end
 
 function AuctionatorBuyItemDataProviderMixin:ReceiveEvent(eventName, rowData, itemKeyInfo)
   if eventName == Auctionator.Buying.Events.ShowItemBuy then
+    -- Used to prevent a sale causing the view to sometimes change to another item
     self.expectedItemKey = rowData.itemKey
   elseif eventName == Auctionator.Buying.Events.RefreshingItems then
     self:Reset()
@@ -140,6 +141,7 @@ function AuctionatorBuyItemDataProviderMixin:ProcessItemResults(itemKey)
   for index = 1, C_AuctionHouse.GetNumItemSearchResults(itemKey) do
     local resultInfo = C_AuctionHouse.GetItemSearchResultInfo(itemKey, index)
     local entry = Auctionator.Search.GetBuyItemResult(resultInfo)
+    -- Test if the auction has been loaded for cancelling
     if resultInfo.containsOwnerItem and (
         not C_AuctionHouse.CanCancelAuction(resultInfo.auctionID) or (entry.bidder and C_AuctionHouse.GetCancelCost(entry.auctionID) == 0)
       ) then
@@ -149,6 +151,7 @@ function AuctionatorBuyItemDataProviderMixin:ProcessItemResults(itemKey)
     table.insert(entries, entry)
   end
 
+  -- See comment in ProcessCommodityResults
   if anyOwnedNotLoaded and cancelShortcutEnabled() then
     Auctionator.AH.QueryOwnedAuctions({})
   end

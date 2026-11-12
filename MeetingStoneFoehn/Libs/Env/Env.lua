@@ -1,4 +1,8 @@
 
+-- MEETINGSTONE_UI_BLACKLISTEDLEADERS = {}
+-- 插件命名空间：每个文件开头BuildEnv(...)，之后读写的全局名都落在插件自己的表里，找不到再去_G拿。
+-- 库名用自己的，不跟别的插件共用一份。BuildEnv、BuildModule这两个全局只在本插件加载期间是我们的：
+-- 别的插件也可能有同名全局（同一套来源的命名空间库），加载完由Libs\Env\Release.lua还回去（Load.xml最后一行）。
 local MAJOR, MINOR = 'FoehnEnv-1.0', 1
 local Env = LibStub:NewLibrary(MAJOR, MINOR)
 if not Env then

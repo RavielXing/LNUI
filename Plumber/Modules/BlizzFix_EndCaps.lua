@@ -3,11 +3,14 @@ local _, addon = ...
 local UIParentTracker;
 
 local function TempFix_RestoreActionBarEndCaps()
+	--Something happened in 12.0.5 causing EndCaps (gryphons) to appear after Hide/Show UI
+	--BorderArt seems unaffected
 
 	MainActionBar.EndCaps:SetShown(MainActionBar.BorderArt:IsShown());
 end
 
 local function OnEvent()
+	-- Just one UPDATE_OVERRIDE_ACTIONBAR
 	TempFix_RestoreActionBarEndCaps();
 end
 

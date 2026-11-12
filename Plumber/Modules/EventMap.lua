@@ -23,10 +23,24 @@ end
 
 
 local MAP_DATA = {
-	[2200] = {
+	--[uiMapID] = { zones = { {x1, y1, areaID1}, } }
+	[2200] = {--Emerald Dream 10.2.0
+		--[[
+		zones = {
+			{0.2280, 0.3828, 14913},
+			{0.3861, 0.1574, 14864},
+			{0.6028, 0.2667, 14904},
+			{0.3043, 0.5208, 14974},
+			{0.5006, 0.4900, 14956},
+			{0.7576, 0.4545, 14856},
+			{0.5015, 0.5979, 14860},
+			{0.6900, 0.6311, 14877},
+			{0.3030, 0.7047, 15015},
+		},
+		--]]
 		vignetteIDs = {
-			5971,   
-			5844, 5789, 5792, 5776, 5787,  
+			5971,   --Emerald Bounty
+			5844, 5789, 5792, 5776, 5787,  --Dreamseed Cache
 		},
 	},
 };
@@ -58,11 +72,14 @@ do
 	ZoneTextFont:SetJustifyV("MIDDLE");
 	ZoneTextFont:SetSpacing(0);
 	ZoneTextFont:SetShadowOffset(2*pixel, -2*pixel);
+	--ZoneTextFont:SetShadowColor(222/255, 204/255, 90/255);
 	ZoneTextFont:SetShadowColor(227/255, 210/255, 132/255);
 
 	local ZoneTextFont2 = CreateFont("PlumberZoneTextFont2");
 	ZoneTextFont2:CopyFontObject(ZoneTextFont);
 	ZoneTextFont2:SetShadowOffset(-2*pixel, 2*pixel);
+	--ZoneTextFont2:SetTextColor(222/255, 204/255, 90/255);
+	--ZoneTextFont2:SetShadowColor(202/255, 190/255, 83/255);
 	ZoneTextFont2:SetShadowColor(227/255, 210/255, 132/255, 1);
 	ZoneTextFont2:SetTextColor(227/255, 210/255, 132/255);
 
@@ -167,6 +184,7 @@ PinUtil.templates = {
 	Player = {
 		icon = "Player",
 		level = 50,
+		--size = 32,
 	},
 
 	ZoneText = {
@@ -299,6 +317,7 @@ local function UpdateMaxZoom()
 
 	VIEWPORT_MAX_ZOOM_SCALE = scale;
 
+	--print("MAX_ZOOM: "..VIEWPORT_MAX_ZOOM_SCALE);
 
 	local zoomScale = 1;
 	local scalePerDelta = 0.5;
@@ -321,6 +340,7 @@ local function UpdateMaxZoom()
 	MainFrame.zoomScales[ VIEWPORT_MAX_ZOOM_STEPS ] = VIEWPORT_MAX_ZOOM_SCALE;
 
 	MainFrame.maxZoomSteps = maxZoomSteps;
+	--print("MAX STEPS: "..maxZoomSteps)
 end
 
 
@@ -331,6 +351,7 @@ function MainFrame:Init()
 	self.zoomScales = {1};
 	self.InteractableObjects = {};
 
+	--Tiles: total = 12(4*3), image = 1024x1024
 	self.MapSlices = {};
 
 	local ClipFrame = CreateFrame("Frame", nil, self);
@@ -371,13 +392,17 @@ function MainFrame:Init()
 
 	self:LoadMap();
 
+	--Header
 	local CursorPosText = self:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall");
 	CursorPosText:SetPoint("BOTTOMLEFT", ClipFrame, "TOPLEFT", 0, 4);
 	self.CursorPosText = CursorPosText;
 
-	self.t1 = 0;    
-	self.t2 = 0;    
+	self.t1 = 0;    --Update player position, 60FPS
+	self.t2 = 0;    --Update cursor position, 8FPS
 	self:SetScript("OnUpdate", self.OnUpdate);
+	--self:SetScript("OnMouseWheel", self.OnMouseWheel);
+	--self:SetScript("OnMouseDown", self.OnMouseDown);
+	--self:SetScript("OnMouseUp", self.OnMouseUp);
 
 	self.Init = nil;
 end
@@ -396,8 +421,9 @@ function MainFrame:LoadMap(uiMapID)
 
 	local filePrefix = "Interface/AddOns/Plumber/Art/WorldMap/2200_";
 	local id;
-	local filter = "TRILINEAR";    
+	local filter = "TRILINEAR";    --TRILINEAR-LINEAR
 
+	--self.Blackout:SetTexture(filePrefix.."thumbnail", nil, nil, "NEAREST");
 
 	for i = 1, 12 do
 		if i < 10 then
@@ -442,6 +468,7 @@ function MainFrame:LoadMap(uiMapID)
 end
 
 function MainFrame:UpdateVignettes()
+	--POIs
 	local vignetteGUIDs = C_VignetteInfo.GetVignettes();
 	local pin;
 	local info, vignettePosition, vignetteFacing;
@@ -470,6 +497,7 @@ function MainFrame:UpdateVignettes()
 		end
 	end
 
+	--print("UpdateVignettes")
 end
 
 function MainFrame:OnUpdate(elapsed)
@@ -481,6 +509,7 @@ function MainFrame:OnUpdate(elapsed)
 			self.PlayerPin:SetXY(coordX, coordY);
 			self.facing = GetPlayerFacing();
 			self.PlayerPin.Icon:SetRotation(self.facing or 0);
+			--self:CenterMapAtCoord(coordX, coordY);
 		end
 	end
 
@@ -643,6 +672,7 @@ local WATCHED_TYPE = {
 	[20] = true,
 }
 local function YeetWidgetInfo(widgetID, widgetType)
+	--https://wowpedia.fandom.com/wiki/UPDATE_UI_WIDGET
 	if not WATCHED_TYPE[widgetType] then return end;
 
 	local widgetTypeInfo = UIWidgetManager:GetWidgetTypeInfo(widgetType);
@@ -655,6 +685,37 @@ local function YeetWidgetInfo(widgetID, widgetType)
 	if widgetInfo.tooltip then print(widgetInfo.tooltip) end;
 	if widgetInfo.timerTooltip then print(widgetInfo.timerTooltip) end;
 
+	--[[
+	if false then
+		local widgetFrame = CreateFrame(widgetTypeInfo.templateInfo.frameType, nil, MainFrame, widgetTypeInfo.templateInfo.frameTemplate);
+		numWidgets = numWidgets + 1;
+		widgetFrame:SetPoint("TOP", UIParent, "TOP", 0, -48*numWidgets);
+
+		widgetFrame.widgetID = widgetID;
+		widgetFrame.widgetSetID = 0;
+		widgetFrame.widgetType = widgetType;
+		widgetFrame.hasTimer = widgetInfo.hasTimer;
+		widgetFrame.orderIndex = widgetInfo.orderIndex;
+		widgetFrame.widgetTag = widgetInfo.widgetTag;
+		widgetFrame.inAnimType = widgetInfo.inAnimType;
+		widgetFrame.outAnimType = widgetInfo.outAnimType;
+		widgetFrame.layoutDirection = widgetInfo.layoutDirection;
+		widgetFrame.modelSceneLayer = widgetInfo.modelSceneLayer;
+		widgetFrame.scriptedAnimationEffectID = widgetInfo.scriptedAnimationEffectID;
+		widgetFrame.markedForRemove = nil;
+
+		if widgetFrame.hasTimer then
+			print(widgetID, "has a timer");
+		end
+
+		widgetFrame:Setup(widgetInfo, MainFrame);
+
+		local isNewWidget = true;
+		if isNewWidget and widgetFrame.OnAcquired then
+			widgetFrame:OnAcquired(widgetInfo);
+		end
+	end
+	--]]
 end
 
 MainFrame:RegisterEvent("VIGNETTES_UPDATED");
@@ -679,6 +740,7 @@ end
 
 MainFrame:SetScript("OnEvent", MainFrame.OnEvent);
 
+--C_UIWidgetManager.GetStatusBarWidgetVisualizationInfo
 
 MainFrame:Init()
 MainFrame:Show();

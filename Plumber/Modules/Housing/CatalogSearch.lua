@@ -17,8 +17,13 @@ local match = string.match;
 
 local MODULE_ENABLED;
 
+-- 12.0.5: Players can link decor in chat with the native UI now
 
 
+--Storage List Injection
+--  HouseEditorStorageFrameTemplate (HouseEditorFrame.StoragePanel.OptionsContainer)
+--      OptionsContainer (ScrollingHousingCatalogTemplate) HouseEditorFrame.StoragePanel.OptionsContainer.SetCatalogElements
+--      SetCatalogData
 
 
 local function ShouldShowDecor(catalogSearcher)
@@ -54,7 +59,7 @@ do
 		local currencyID, currencyName;
 		local updateThisFrame = 0;
 
-		while updateThisFrame < 50 do   
+		while updateThisFrame < 50 do   --update per frame: 50
 			self.index = self.index + 1;
 			v = self.allEntries[self.index];
 			if v then
@@ -182,7 +187,7 @@ do
 
 		self.optionsContainer:SetCatalogElements(catalogElements, self.retainCurrentPosition);
 
-		if self.previewFrame and (not self.anyOriginalMatch) and n >= 2 then    
+		if self.previewFrame and (not self.anyOriginalMatch) and n >= 2 then    --First element is a header
 			local firstEntry = self.catalogEntries[2];
 			local firstEntryInfo = C_HousingCatalog.GetCatalogEntryInfo(firstEntry);
 			if firstEntryInfo then
@@ -191,12 +196,13 @@ do
 		end
 
 		if self.ResultCount and self.n > 1 then
-			self.ResultCount:SetText(self.n - 1);   
+			self.ResultCount:SetText(self.n - 1);   --Minus one header
 		end
 	end
 
 
 	function CreateUpdator(searcher, optionsContainer, previewFrame)
+		--PreviewFrame only exists for HousingDashboardCatalog
 
 		local f = CreateFrame("Frame", nil, optionsContainer);
 		f:Hide();
@@ -213,7 +219,7 @@ do
 			ResultCount:SetPoint("LEFT", optionsContainer.CategoryText, "RIGHT", 4, 0);
 			f.ResultCount = ResultCount;
 
-			optionsContainer.CategoryText:SetText(HOUSING_CATALOG_CATEGORIES_ALL); 
+			optionsContainer.CategoryText:SetText(HOUSING_CATALOG_CATEGORIES_ALL); --Fixed category not showing during the first OnShow
 		end
 
 		return f
@@ -245,7 +251,7 @@ local function ModifySearcherBase(f, ownedOnly)
 				searchText = strtrim(searchText);
 				Housing.DataProvider:SetSearchCallback(
 					function()
-						local allEntries = Housing.DataProvider:GetAllEntries() 
+						local allEntries = Housing.DataProvider:GetAllEntries() --Housing.DataProvider.allEntries;
 
 						if allEntries then
 							Updator.toIndex = #allEntries;
@@ -300,6 +306,7 @@ local BlizzardAddOns = {
 local MENU_CHANGED = false;
 
 local function ModifyContextMenu()
+	--Only works after 12.0.0
 
 	if MENU_CHANGED then return end;
 	MENU_CHANGED = true;
@@ -311,7 +318,7 @@ local function ModifyContextMenu()
 		if object and object.entryID and type(object.entryID) == "table" and object.entryID.entryType and object.entryID.recordID then
 			local itemID = Housing.GetDecorItemID(object.entryID.recordID)
 			if itemID then
-				C_Item.GetItemInfo(itemID);    
+				C_Item.GetItemInfo(itemID);    --Cache
 
 				rootDescription:CreateDivider();
 				rootDescription:CreateSpacer();

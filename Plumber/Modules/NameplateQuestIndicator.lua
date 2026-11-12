@@ -83,16 +83,18 @@ local function GetProgressText(str)
 end
 
 
-do  
+do  --Widget
 	local QuestWidgetMixin = {};
 	local PLAYER_GUID = UnitGUID("player");
 
 	function QuestWidgetMixin:ShowNormalIcon()
+		--self.Icon:SetTexCoord(0, 0.25, 0, 0.25);
 		self.Icon:SetTexCoord(0, 0.5, 0.25, 0.75);
 		self.ProgressText:SetTextColor(1, 1, 1);
 	end
 
 	function QuestWidgetMixin:ShowPartyIcon()
+		--self.Icon:SetTexCoord(0.25, 0.5, 0, 0.25);
 		self.Icon:SetTexCoord(0.5, 1, 0, 0.5);
 		self.ProgressText:SetTextColor(0.67, 0.67, 0.67);
 	end
@@ -143,7 +145,7 @@ do
 							i = i + 1;
 						elseif l.type == LineType.QuestPlayer then
 							if Secret_CanAccess(l.leftText) then
-								local isPlayer = l.guid == PLAYER_GUID;    
+								local isPlayer = l.guid == PLAYER_GUID;    --leftText only shows the first word of the name (Forever bug?)
 								i = i + 1;
 								l = lines[i];
 								if l then
@@ -235,7 +237,7 @@ do
 		end
 	end
 
-	do  
+	do  --OnUpdate Funcs
 		function QuestWidgetMixin:OnUpdate_ShowProgress(elapsed)
 			self.alpha = self.alpha + 5 * elapsed;
 			self.isFadingIn = true;
@@ -263,7 +265,7 @@ do
 
 		function QuestWidgetMixin:OnUpdate_HideProgressAfterDelay(elapsed)
 			self.t = self.t + elapsed;
-			if self.t >= 1.5 then     
+			if self.t >= 1.5 then     --AutoFadeOutDelay
 				self.t = 0;
 				self:SetScript("OnUpdate", self.OnUpdate_HideProgress);
 			end
@@ -416,7 +418,7 @@ do
 end
 
 
-do  
+do  --Event Listener
 	function EL:UpdateNameplateForUnit(unit)
 		if not unit then return end;
 		if UnitIsPlayer(unit) then return end;
@@ -446,7 +448,7 @@ do
 
 		if Def.AnchorToHealthBar then
 			if Def.Side == "LEFT" then
-				if UnitFrame.ClassificationFrame:IsShown() then    
+				if UnitFrame.ClassificationFrame:IsShown() then    --Could this be protected?
 					widget:SetPoint("RIGHT", UnitFrame.ClassificationFrame, "LEFT", -1, 0);
 				elseif GetRaidTargetIndex(unit) then
 					widget:SetPoint("RIGHT", UnitFrame.RaidTargetFrame, "LEFT", -1, 0);
@@ -590,7 +592,7 @@ do
 	end
 
 	function EL:UpdateZone()
-		local inInstance = API.IsPlayerInInstance();	
+		local inInstance = API.IsPlayerInInstance();	-- Maybe we'll use C_RestrictedActions.IsAddOnRestrictionActive
 		self.inInstance = inInstance;
 
 		self:UnregisterEvent("UNIT_QUEST_LOG_CHANGED");
@@ -626,7 +628,7 @@ end
 
 
 local AcquireDragController;
-do  
+do  --DragController (TODO: wrap into an API)
 	local DragController;
 	local DragControllerMixin = {};
 
@@ -664,6 +666,7 @@ do
 		self.dx = x - self.x;
 		self.dy = y - self.y;
 
+		--Boundary (Temp Hack)
 		local safeOffset = 24;
 		local left = EditorFrame:GetLeft();
 		local right = EditorFrame:GetRight();
@@ -740,8 +743,8 @@ end
 
 
 local AcquireEditorFrame;
-do  
-	local MarkerWidget;    
+do  --Editor
+	local MarkerWidget;    --Drag this to reposition marker
 
 
 	local HitAreaMixin = {};
@@ -987,7 +990,7 @@ end
 
 
 local OptionToggle_OnClick;
-do  
+do  --Options
 	local Options = {
 		IconSize = {16, 18, 20, 22, 24, 28, 32},
 		ModifierKeys = {"ALT", "CTRL", "SHIFT"},

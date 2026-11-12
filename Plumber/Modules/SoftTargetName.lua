@@ -1,3 +1,4 @@
+-- Requisite: /console SoftTargetIconGameObject 1
 
 
 local _, addon = ...
@@ -38,6 +39,7 @@ local Settings = {
 	titleHeight = 15,
 	subtextHeight = 13,
 	iconSize = 16,
+	iconOffsetY = 16,
 	showCastBar = false,
 	fontObject = "GameFontNormal",
 	textOutline = false,
@@ -49,7 +51,7 @@ local Settings = {
 
 
 local IgnoredGameObjects = {
-	[35591] = true,     
+	[35591] = true,     --Fish Bobber (Other bobbers may have different ids)
 };
 
 local SpecialGameObjects = {};
@@ -58,7 +60,25 @@ local function IsHousingAvailable()
 	return addon.IS_RETAIL;
 end
 
-do  
+
+-- For nameplate addons that create their own SoftInteractIcon
+-- Align our radial cast bar to the center of their texture
+local SoftInteractIconGetters = {
+	Blizzard = function(nameplate)
+		return nameplate.UnitFrame.SoftTargetFrame.Icon;
+	end,
+
+	Platynator = function(nameplate)
+		for _, obj in ipairs({nameplate:GetChildren()}) do
+			if obj.SoftTargetIcon and obj.SoftTargetIcon.SetShown then
+				return obj.SoftTargetIcon;
+			end
+		end
+	end,
+};
+
+
+do  --Display
 	Display:Hide();
 	Display:SetSize(16, 16);
 	Display:SetIgnoreParentScale(true);
@@ -139,19 +159,17 @@ do
 			self.Subtext.Background = CreateTextBackground(self.SubtextContainer, self.Subtext, 28, 12);
 		end
 
-		local iconOffsetY = 16;
-
 		if not self.InteractIcon then
 			self.InteractIcon = self:CreateTexture(nil, "ARTWORK");
 			self.InteractIcon:SetSize(18, 18);
-			self.InteractIcon:SetPoint("CENTER", self, "TOP", 0, iconOffsetY);
+			self.InteractIcon:SetPoint("CENTER", self, "TOP", 0, Settings.iconOffsetY);
 			self.InteractIcon:Hide();
 		end
 
 		if not self.CastingIndicator then
 			local f = CreateFrame("Cooldown", nil, self, "PlumberGenericCooldownTemplate");
 			self.CastingIndicator = f;
-			f:SetPoint("CENTER", self, "TOP", 0, iconOffsetY);
+			f:SetPoint("CENTER", self, "TOP", 0, Settings.iconOffsetY);
 			local a = 24;
 			f:SetSize(a, a);
 			f.Background:SetSize(2*a, 2*a);
@@ -190,7 +208,7 @@ do
 	end
 
 	function Display:UpdateInHouseStatus(state)
-		if not IsHousingAvailable() then return end;    
+		if not IsHousingAvailable() then return end;    --Forever does not have Housing
 
 		if state ~= nil then
 			self.inHouseArea = state;
@@ -202,6 +220,24 @@ do
 			self:RegisterEvent("NAME_PLATE_UNIT_ADDED");
 		else
 			self:UnregisterEvent("NAME_PLATE_UNIT_ADDED");
+		end
+	end
+
+	function Display:CheckForAddons()
+		self.interactIconGetter = SoftInteractIconGetters.Blizzard;
+
+		for addonName, getterFunc in pairs(SoftInteractIconGetters) do
+			if C_AddOns.IsAddOnLoaded(addonName) then
+				self.interactIconGetter = getterFunc;
+			end
+		end
+
+		if self.interactIconGetter == SoftInteractIconGetters.Blizzard then
+			self.useDynamicPosition = false;
+			self.CastingIndicator:ClearAllPoints();
+			self.CastingIndicator:SetPoint("CENTER", self, "TOP", 0, Settings.iconOffsetY);
+		else
+			self.useDynamicPosition = true;
 		end
 	end
 
@@ -260,20 +296,28 @@ do
 		return self.inHouseArea and Settings.hideNameInHouse
 	end
 
-	function Display:ShowBlizzardInteractIcon(state)
+	function Display:ShowDefaultInteractIcon(state, adjustCastingIndicator)
 		local nameplate = GetNamePlateForUnit("softinteract");
 		if nameplate then
 			if self:ShouldHideIcon() then
 				state = false;
 			end
 
-			local icon = nameplate.UnitFrame.SoftTargetFrame.Icon;
+			local icon = self.interactIconGetter(nameplate);
+			if not icon then return; end
 
 			if state then
-				state = SetUnitCursorTexture(icon, "softinteract");
+				if icon:IsObjectType("Texture") then
+					state = SetUnitCursorTexture(icon, "softinteract");
+				end
 			end
 
 			icon:SetShown(state);
+
+			if self.useDynamicPosition and adjustCastingIndicator then
+				self.CastingIndicator:ClearAllPoints();
+				self.CastingIndicator:SetPoint("CENTER", icon, "CENTER", 0, 0);
+			end
 		end
 	end
 
@@ -292,16 +336,16 @@ do
 				f:SetAlpha(0);
 				f:SetScript("OnUpdate", SharedFadeIn_OnUpdate);
 				f:SetScript("OnCooldownDone", function()
-					self:ShowBlizzardInteractIcon(true);
+					self:ShowDefaultInteractIcon(true);
 				end);
 				f.SuccessGlow:Hide();
-				self:ShowBlizzardInteractIcon(false);
+				self:ShowDefaultInteractIcon(false, true);
 			end
 		else
 			f:SetScript("OnUpdate", nil);
 			f:Hide();
 			f.SuccessGlow:Hide();
-			self:ShowBlizzardInteractIcon(true);
+			self:ShowDefaultInteractIcon(true);
 		end
 	end
 
@@ -314,7 +358,7 @@ do
 			_, _, _, startTime, endTime = UnitChannelInfo("player");
 		end
 		if startTime and endTime and (endTime - startTime) > 0.1 then
-			self:ShowBlizzardInteractIcon(false);
+			self:ShowDefaultInteractIcon(false, true);
 			local duration = endTime - startTime;
 			local f = self.CastingIndicator;
 			f:SetCooldown(startTime / 1000.0, duration / 1000.0);
@@ -326,7 +370,7 @@ do
 			f:SetScript("OnUpdate", SharedFadeIn_OnUpdate);
 			f.SuccessGlow:Hide();
 		else
-			self:ShowBlizzardInteractIcon(true);
+			self:ShowDefaultInteractIcon(true);
 			self.CastingIndicator:Hide();
 		end
 	end
@@ -338,7 +382,7 @@ do
 				duo = UnitChannelDuration("player");
 			end
 			if duo then
-				self:ShowBlizzardInteractIcon(false);
+				self:ShowDefaultInteractIcon(false, true);
 				local f = self.CastingIndicator;
 				f:SetCooldownFromDurationObject(duo);
 				f:SetEdgeScale(self:GetEffectiveScale());
@@ -349,7 +393,7 @@ do
 				f:SetScript("OnUpdate", SharedFadeIn_OnUpdate);
 				f.SuccessGlow:Hide();
 			else
-				self:ShowBlizzardInteractIcon(true);
+				self:ShowDefaultInteractIcon(true);
 				self.CastingIndicator:Hide();
 			end
 		end
@@ -375,7 +419,7 @@ do
 		f.SuccessGlow:Show();
 		f.alpha = 1;
 		f:SetScript("OnUpdate", SuccessVisual_OnUpdate);
-		self:ShowBlizzardInteractIcon(true);
+		self:ShowDefaultInteractIcon(true);
 	end
 
 	function Display:OnUpdate(elapsed)
@@ -476,7 +520,7 @@ do
 						break
 					end
 				else
-					if index == numLines and line.type == 8 then  
+					if index == numLines and line.type == 8 then  --quest criteria
 						Display:SetSubtext(line.leftText, (self.unabled and Colors.UnabledColor) or line.leftColor, self.subtextFontHeight);
 					end
 				end
@@ -513,7 +557,7 @@ do
 end
 
 
-do  
+do  --EL
 	function EL:OnUpdate(elapsed)
 		self.t = self.t + elapsed;
 		if self.t > 0.03 then
@@ -552,6 +596,7 @@ do
 			local f = nameplate.UnitFrame.SoftTargetFrame;
 			if f and f:IsShown() then
 				local unitID = GetUnitIDGeneral(unit);
+				--print("GameObject:", unitID);
 
 				if unitID and IgnoredGameObjects[unitID] then
 					Display:Hide();
@@ -574,12 +619,15 @@ do
 				local hasCursorTexture = SetUnitCursorTexture(Display.InteractIcon, unit);
 				local textureFile = Display.InteractIcon:GetAtlas();
 
-				f:SetSize(Settings.iconSize, Settings.iconSize);  
+				--Icon size is determined by SoftTargetFrame
+				f:SetSize(Settings.iconSize, Settings.iconSize);  --Game default: 24, Ours: 16
+				--local textureFile = f.Icon:GetAtlas();
 
 				if not textureFile then
 					textureFile = f.Icon:GetTexture();
 				end
 
+				--To determine if the interaction is in range:
 				local unabled = (not textureFile) or string.find(string.lower(textureFile), "unable");
 				Display.unabled = unabled;
 				if unabled then
@@ -632,6 +680,8 @@ do
 				Display:Hide();
 			end
 
+			--Fix the Elite icon on GameObject nameplate
+			--CompactUnitFrame_UpdateClassificationIndicator(nameplate.UnitFrame);
 			if nameplate.UnitFrame.ClassificationFrame then
 				nameplate.UnitFrame.ClassificationFrame:Hide();
 			end
@@ -678,8 +728,9 @@ end
 
 
 local OptionToggle_OnClick;
-do  
+do  --Options, Settings
 	Settings.FontSizes = {
+		--{titleHeight, subtextHeight}
 		{14, 12},
 		{15, 13},
 		{16, 14},
@@ -748,6 +799,7 @@ do
 			{type = "Checkbox", label = L["SoftTargetName QuestObjective"], tooltip = Options_ShowObjectives_Tooltip, onClickFunc = Options_ShowObjectives_OnClick, dbKey = "SoftTarget_Objectives"},
 
 			{type = "Divider"},
+			--{type = "Header", label = L["SoftTargetName Option Condition Header"]};
 			{type = "Checkbox", label = L["SoftTargetName ShowNPC"], tooltip = L["SoftTargetName ShowNPC Tooltip"], onClickFunc = CheckboxShared_OnClick, dbKey = "SoftTarget_ShowNPC"},
 
 
@@ -767,13 +819,14 @@ do
 end
 
 
-do  
+do  --Module Registery
 	local function EnableModule(state)
 		if state and not EL.enabled then
 			EL.enabled = true;
 			EL:ListenEvents(true);
 			EL:ProcessSoftInteractNameplate();
 			Display:UpdateInHouseStatus();
+			Display:CheckForAddons();
 		elseif (not state) and EL.enabled then
 			EL.enabled = nil;
 			EL:ListenEvents(false);
@@ -827,10 +880,11 @@ do
 end
 
 
-do  
+do  --SpecialGameObjects
 	local function SubtextFunc_Currency(currencyID, useMaxQuantity, requiredNumber)
 		local currencyInfo = C_CurrencyInfo.GetCurrencyInfo(currencyID);
 		if currencyInfo then
+			--local name = currencyInfo.name;
 			local numOwned = currencyInfo.quantity;
 			local icon = currencyInfo.iconFileID;
 			local maxQuantity = useMaxQuantity and currencyInfo.maxQuantity or requiredNumber;
@@ -882,15 +936,15 @@ do
 	local function SubtextFunc_AncientMana()
 		return SubtextFunc_Currency(1155, true)
 	end
-	SpecialGameObjects[252408] = SubtextFunc_AncientMana;   
-	SpecialGameObjects[252772] = SubtextFunc_AncientMana;   
-	SpecialGameObjects[252774] = SubtextFunc_AncientMana;   
+	SpecialGameObjects[252408] = SubtextFunc_AncientMana;   --Ancient Mana Shard +15
+	SpecialGameObjects[252772] = SubtextFunc_AncientMana;   --Ancient Mana Shard +30
+	SpecialGameObjects[252774] = SubtextFunc_AncientMana;   --Ancient Mana Shard +50 (item)
 
 
 	local function SubtextFunc_MisplacedTome()
 		return SubtextFunc_Item(242241)
 	end
-	SpecialGameObjects[531477] = SubtextFunc_MisplacedTome; 
+	SpecialGameObjects[531477] = SubtextFunc_MisplacedTome; --Coalesced Light
 	SpecialGameObjects[531478] = SubtextFunc_MisplacedTome;
-	SpecialGameObjects[531479] = SubtextFunc_MisplacedTome;	
+	SpecialGameObjects[531479] = SubtextFunc_MisplacedTome;	--Ranger's Cache
 end

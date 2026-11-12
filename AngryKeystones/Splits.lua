@@ -111,10 +111,10 @@ local function ArcwayMapVariation()
 		local _, _, _, _, x, y, _, _, _, _, _, _, atlasIcon = GetMapLandmarkInfo(i)
 		x, y = tostring(x), tostring(y)
 		if atlasIcon == "map-icon-SuramarDoor.tga" then
-			if x == "0.42697441577911" and y == "0.35995090007782" then 
+			if x == "0.42697441577911" and y == "0.35995090007782" then -- Left Path
 				ret = "left"
 			end
-			if x == "0.53354382514954" and y == "0.35967540740967" then 
+			if x == "0.53354382514954" and y == "0.35967540740967" then -- Right Path
 				ret = "right"
 			end
 		end
@@ -125,10 +125,52 @@ local function ArcwayMapVariation()
 	return ret
 end
 
+-- function Mod:CHALLENGE_MODE_COMPLETED()
+-- 	if not challengeMapID then return end
+-- 	local info = C_ChallengeMode.GetChallengeCompletionInfo()
+-- 	local name, _, timeLimit = C_ChallengeMode.GetMapUIInfo(info.mapChallengeModeID)
+-- 	local _, affixes, wasEnergized = C_ChallengeMode.GetActiveKeystoneInfo()
+-- 	local splits = Mod.splits
+-- 	if not splits then return end
 
+-- 	local missingCount = 0
+-- 	for index,elapsed in pairs(splits) do
+-- 		if elapsed == false then
+-- 			splits[index] = floor(timeElapsed / 1000)
+-- 			missingCount = missingCount + 1
+-- 		elseif elapsed == true then
+-- 			missingCount = missingCount + 1
+-- 		end
+-- 	end
 
+-- 	splits.date = time()
+-- 	splits.level = level
+-- 	splits.mapID = mapID
+-- 	splits.wasEnergized = wasEnergized
+-- 	splits.timeElapsed = timeElapsed / 1000
+-- 	splits.timeLimit = timeLimit
+-- 	splits.affixes1 = affixes[1]
+-- 	splits.affixes2 = affixes[2]
+-- 	splits.affixes3 = affixes[3]
+-- 	splits.mapVariation = Mod.mapVariation
+-- 	splits.patch = GetBuildInfo()
 
+-- 	local unitTokens = { "player", "party1", "party2", "party3", "party4" }
+-- 	for i = 1, #unitTokens do
+-- 		local u = unitTokens[i]
+-- 		if UnitExists(u) then
+-- 			splits["party"..i.."Name"] = UnitName(u)
+-- 			splits["party"..i.."Class"] = UnitClass(u)
+-- 			splits["party"..i.."Role"] = UnitGroupRolesAssigned(u)
+-- 			-- splits["party"..i.."Spec"] = u == "player" and GetSpecializationInfo(GetSpecialization() or 0) or GetInspectSpecialization(u)
+-- 		end
+-- 	end
 
+-- 	if Addon.Config.recordSplits then
+-- 		if not AngryKeystones_Data.splits[mapID] then AngryKeystones_Data.splits[mapID] = {} end
+-- 		table.insert(AngryKeystones_Data.splits[mapID], splits)
+-- 	end
+-- end
 
 function Mod:SCENARIO_UPDATE()
 	local scenarioType = select(10, C_Scenario.GetInfo())
@@ -142,6 +184,7 @@ function Mod:SCENARIO_UPDATE()
 			AngryKeystones_Data.state.splitNames = Mod.splitNames
 			AngryKeystones_Data.state.mapID = mapID
 			for criteriaIndex = 1, numCriteria do
+				-- local criteriaString, criteriaType, completed = C_Scenario.GetCriteriaInfo(criteriaIndex)
 				local criteriaInfo = C_ScenarioInfo.GetCriteriaInfo(criteriaIndex)
 				if criteriaInfo then
 					Mod.splits[criteriaIndex] = criteriaInfo.completed
@@ -156,7 +199,7 @@ function Mod:SCENARIO_CRITERIA_UPDATE()
 	local scenarioType = select(10, C_Scenario.GetInfo())
 	if scenarioType == LE_SCENARIO_TYPE_CHALLENGE_MODE then
 		local mapID = C_ChallengeMode.GetActiveChallengeMapID()
-		if mapID == 1516 and Addon.Config.recordSplits and not Mod.mapVariation then Mod.mapVariation = ArcwayMapVariation() end 
+		if mapID == 1516 and Addon.Config.recordSplits and not Mod.mapVariation then Mod.mapVariation = ArcwayMapVariation() end -- The Arcway
 
 		local fresh = false
 		if not Mod.splits then
@@ -169,6 +212,7 @@ function Mod:SCENARIO_CRITERIA_UPDATE()
 		end
 		local numCriteria = select(3, C_Scenario.GetStepInfo())
 		for criteriaIndex = 1, numCriteria do
+			-- local criteriaString, criteriaType, completed, quantity, totalQuantity, flags, _, quantityString, criteriaID, _, _, _, isWeightedProgress = C_Scenario.GetCriteriaInfo(criteriaIndex)
 			local criteriaInfo = C_ScenarioInfo.GetCriteriaInfo(criteriaIndex)
 			if criteriaInfo then
 				if not Mod.splitNames[criteriaIndex] then
@@ -208,6 +252,7 @@ function Mod:Startup()
 	self:RegisterEvent("SCENARIO_CRITERIA_UPDATE")
 	self:RegisterEvent("CHALLENGE_MODE_START")
 	self:RegisterEvent("CHALLENGE_MODE_RESET")
+	-- self:RegisterEvent("CHALLENGE_MODE_COMPLETED")
 	self:RegisterEvent("SCENARIO_UPDATE")
 	self:SCENARIO_UPDATE()
 	hooksecurefunc(ScenarioObjectiveTracker, "UpdateCriteria", UpdateSplits)

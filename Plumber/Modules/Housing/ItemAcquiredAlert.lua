@@ -109,7 +109,7 @@ local function EnableModule(state)
 			EL.systemHooked = true;
 			local AlertSystem = HousingItemEarnedAlertFrameSystem;
 			if AlertSystem and AlertSystem.setUpFunction then
-				hooksecurefunc(AlertSystem, "setUpFunction", function(frame, rewardData)  
+				hooksecurefunc(AlertSystem, "setUpFunction", function(frame, rewardData)  --HousingItemEarnedAlertFrameSystem_SetUp
 					if (EL.enabled) and not HookedAlert[frame] then
 						HookedAlert[frame] = true;
 						frame:HookScript("OnClick", AlertFrame_OnClick);

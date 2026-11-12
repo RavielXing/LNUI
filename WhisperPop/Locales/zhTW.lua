@@ -1,3 +1,11 @@
+------------------------------------------------------------
+-- zhTW.lua
+--
+-- 繁體中文本地化文件
+--
+-- Abin
+-- 2015-08-26
+------------------------------------------------------------
 
 if GetLocale() ~= "zhTW" then return end
 
@@ -8,14 +16,10 @@ addon.L = {
 	["no new messages"] = "沒有未閱讀消息",
 	["opt nav general"] = "常規",
 	["opt nav window appearance"] = "視窗與外觀",
-	["opt nav about"] = "反饋",
 	["opt sound preset"] = "提示音效",
-	["opt ui style"] = "介面樣式",
+	["opt ui style"] = "顯示邊框",
 	["opt open settings"] = "打開 WhisperPop 設定",
 	["opt esc launcher tip"] = "設定在獨立視窗中打開（與主視窗齒輪相同）。",
-	["desc nga feedback"] = "中文反饋BUG去NGA論壇，英文可去CurseForge或NGA論壇。",
-	["nga copy btn"] = "複製NGA反饋連結",
-	["nga copy tip"] = "彈出複製視窗，選中後 Ctrl+C；複製完成後會自動關閉。",
 	["new messages from"] = "未閱讀消息來自: ",
 	["receive only"] = "僅顯示接收到的消息",
 	["clear unread on outgoing whisper"] = "發出密語後清除該則會話的未讀",
@@ -94,14 +98,12 @@ addon.L = {
 	["protected"] = "已保護",
 	["protect tooltip"] = "勾選「保護」本則會話後，不會因訊息過期（保存天數）而被自動刪除紀錄，\n也不會因「清空聊天」（設定內或 Shift+點擊齒輪）而刪除本會話。",
 	["cannot delete protected"] = "與|cffff0000%s|r的聊天記錄已被保護，請先解除保護後再刪除。",
-	["appearance style classic"] = "經典 UI 風格",
-	["appearance style borderless"] = "無邊框 UI 風格",
 	["appearance color main"] = "主框體顏色",
 	["appearance color preview"] = "訊息預覽框",
 	["appearance color border"] = "經典邊框色",
 	["appearance reset colors"] = "重設顏色與透明度",
 	["appearance reset colors confirm"] = "將主框體、訊息預覽與邊框的顏色與透明度恢復為插件預設值。確定繼續嗎？",
-	["appearance border classic only"] = "邊框顏色僅在「經典 UI 風格」下生效；無邊框風格下不顯示會話／預覽的描邊。",
+	["appearance border classic only"] = "勾選後顯示經典描邊；取消則無邊框。邊框顏色僅在勾選時生效。",
 	["unknown whisper name"] = "未識別角色名（%d）",
 	["unknown whisper bucket"] = "未識別密語",
 	["whisper snapshot body error"] = "|cffffd200WhisperPop：|r|cffffcc00無法恢復正文（快照／加密）。|r",

@@ -1,0 +1,966 @@
+BuildEnv(...)
+
+-- 新UI（游戏原生样式）设置页：左分类、右单列滚动、顶上搜索、底栏按键。
+-- 选项表、老UI的Ace三列、SettingPanel:OnInitialize在OptionPanel.lua；这里只管新UI怎么画，不改选项表。
+-- Module.xml里排在OptionPanel.lua后面：OnInitialize调BuildNativeOptions时这里的方法早已定义好。
+
+local NAV_WIDTH = 150
+local NAV_ITEM_HEIGHT = 32
+-- 新UI自己的摆法：老UI的Ace三列还按options里的order排，不受影响。
+-- NATIVE_FIRST：排到所在分类的最前面；NATIVE_PINNED：不进滚动列表、不进搜索，固定在设置页底栏。
+local NATIVE_FIRST = { ['col1.ui.uiScale'] = true }
+local NATIVE_PINNED = { ['col1.ui.key'] = true }
+local KEY_BAR_PATH = { 'col1', 'ui', 'key' }
+-- 底栏在窗口底部那条边框带里（内嵌底下面，跟右下角重载脚注同一带、黑白名单页底部按钮同一高度）；
+-- 标签离窗口左边20，按钮紧跟在标签右边。
+local KEY_BAR_LEFT = 20
+local KEY_BAR_BOTTOM = 4
+local KEY_BAR_GAP = 10
+
+-- 原生设置页：左分类、右单列滚动。只换渲染，不改options表；老UI仍走OptionPanel.lua里的Ace三列。
+-- prefix是这一组的路径（'col1.ui'）：NATIVE_FIRST里的项排最前，其余按order。只有新UI调这个函数。
+local function SortedArgs(group, prefix)
+    local list = {}
+    for key, option in pairs(group.args or {}) do
+        list[#list + 1] = {
+            key = key,
+            option = option,
+            order = type(option.order) == 'number' and option.order or 0,
+            first = prefix and NATIVE_FIRST[prefix .. '.' .. key] and true or false,
+        }
+    end
+    table.sort(list, function(a, b)
+        if a.first ~= b.first then
+            return a.first
+        end
+        if a.order == b.order then
+            return a.key < b.key
+        end
+        return a.order < b.order
+    end)
+    return list
+end
+
+function SettingPanel:OptionNode(path)
+    local node = self.options
+    for i = 1, #path do
+        node = node and node.args and node.args[path[i]]
+    end
+    return node
+end
+
+function SettingPanel:OptionGetter(path)
+    local node, getter = self.options, self.options.get
+    for i = 1, #path do
+        node = node and node.args and node.args[path[i]]
+        if not node then
+            return nil
+        end
+        if node.get then
+            getter = node.get
+        end
+    end
+    return getter
+end
+
+function SettingPanel:OptionSetter(path)
+    local node, setter = self.options, self.options.set
+    for i = 1, #path do
+        node = node and node.args and node.args[path[i]]
+        if not node then
+            return nil
+        end
+        if node.set then
+            setter = node.set
+        end
+    end
+    return setter
+end
+
+function SettingPanel:OptionMember(path, member)
+    local node, value = self.options, nil
+    for i = 1, #path do
+        node = node and node.args and node.args[path[i]]
+        if not node then
+            return nil
+        end
+        if node[member] ~= nil then
+            value = node[member]
+        end
+    end
+    return value
+end
+
+function SettingPanel:OptionValue(path)
+    local getter = self:OptionGetter(path)
+    return getter and getter(path)
+end
+
+function SettingPanel:OptionSet(path, value)
+    local setter = self:OptionSetter(path)
+    if setter then
+        setter(path, value)
+    end
+end
+
+function SettingPanel:OptionFlag(path, flag)
+    local value = self:OptionMember(path, flag)
+    if type(value) == 'function' then
+        return value(path)
+    end
+    return value
+end
+
+function SettingPanel:OptionText(path, field)
+    local node = self:OptionNode(path)
+    local value = node and node[field]
+    if type(value) == 'function' then
+        value = value(path)
+    end
+    return value
+end
+
+-- 原生设置页的控件按“用途:选项路径”各建一份，以后每次重排只挪位置、刷新值，不再新建。
+-- 框体建出来就销毁不了，每点一次勾选、每敲一个字都整页重建的话，控件和命名滑条只增不减。
+-- 一个选项在任何一个视图（某个分类、搜索结果）里最多出现一次，所以每条路径一份就够。
+function SettingPanel:NativeWidget(key, create)
+    local widget = self.nativeWidgets[key]
+    if not widget then
+        widget = create()
+        self.nativeWidgets[key] = widget
+    end
+    local shown = self.nativeShown
+    shown[#shown + 1] = widget
+    widget:ClearAllPoints()
+    widget:Show()
+    return widget
+end
+
+-- 按键行在等按键的话停下来，把键盘、滚轮还给游戏。切分类、进出搜索、重排、关设置页都走这里；没在等就什么都不做，重复调没事。
+function SettingPanel:StopNativeKeyCapture()
+    for _, widget in pairs(self.nativeWidgets) do
+        if widget.waiting and widget.StopCapture then
+            widget.StopCapture()
+            widget.ShowCurrent()
+        end
+    end
+end
+
+-- 滑条下的输入框还有焦点的话收掉（收焦点=确认，按框里的字提交一次）。切分类、进出搜索、重排、关设置页都走这里。
+-- 点框外的监听正常在失焦时注销；这里再注销一次，万一哪条路失焦没走OnEditFocusLost，也不会挂在藏起来的框上。
+function SettingPanel:StopNativeInput()
+    for _, widget in pairs(self.nativeWidgets) do
+        local input = widget.inputBox
+        if input then
+            if input:HasFocus() then
+                input:ClearFocus()
+            end
+            input:UnregisterEvent('GLOBAL_MOUSE_DOWN')
+        end
+    end
+end
+
+-- 重排开头：上一次摆出来的都藏掉，置灰过的字退回建出来时的颜色。
+function SettingPanel:BeginNativeLayout()
+    self:StopNativeKeyCapture()
+    self:StopNativeInput()
+    local shown = self.nativeShown
+    for i = #shown, 1, -1 do
+        shown[i]:Hide()
+        shown[i] = nil
+    end
+    local colors = self.nativeLabelColor
+    for key, row in pairs(self.nativeRowByPath) do
+        local color = colors[row.label]
+        row.label:SetTextColor(color[1], color[2], color[3])
+        self.nativeRowByPath[key] = nil
+    end
+    self.nativeContent:SetWidth(math.max(1, self.nativeScroll:GetWidth() - 24))
+end
+
+-- 重排收尾：offset是要保持的滚动位置（重排后内容变短就夹到底）。
+function SettingPanel:EndNativeLayout(y, offset)
+    local scroll = self.nativeScroll
+    self.nativeContent:SetHeight(math.max(1, y))
+    scroll:UpdateScrollChildRect()
+    scroll:SetVerticalScroll(math.min(offset or 0, scroll:GetVerticalScrollRange() or 0))
+    self:RefreshNativeKeyBar()
+end
+
+-- 取消搜索：清空搜索框（清空会走OnTextChanged→SearchNativeOptions，回到分类页）。
+-- 点导航、关掉/切走设置页都算取消；框里本来就空的话什么都不用做。
+function SettingPanel:CancelNativeSearch()
+    local box = self.nativeSearchBox
+    if not box then
+        return
+    end
+    box:ClearFocus()
+    if box:GetText() ~= '' then
+        box:SetText('')
+    elseif self.nativeSearching then
+        -- 框里已经空了但还在搜索视图（不该出现，兜一下）：照清空的路子走一遍。
+        self.nativeSearchText = ''
+        self:SearchNativeOptions()
+    end
+end
+
+-- 按当前视图重排、滚动位置不动：点了勾选以后别的项的disabled/hidden可能跟着变，得重排，但不能跳回顶上，
+-- 也不能从搜索结果跳回分类。
+function SettingPanel:RefreshNative()
+    if self.nativeSearching then
+        self:RenderNativeSearchResults(true)
+    else
+        self:RenderNativeCategory(self.nativeCategory, true)
+    end
+end
+
+function SettingPanel:AddNativeSection(key, name, y)
+    local content = self.nativeContent
+    local header = self:NativeWidget('section:' .. key, function()
+        return content:CreateFontString(nil, 'ARTWORK', 'GameFontNormalLarge')
+    end)
+    header:SetPoint('TOPLEFT', 0, -y)
+    header:SetText(name)
+    y = y + 26
+
+    local line = self:NativeWidget('line:' .. key, function()
+        local texture = content:CreateTexture(nil, 'ARTWORK')
+        texture:SetColorTexture(1, 1, 1, 0.08)
+        texture:SetHeight(1)
+        return texture
+    end)
+    line:SetPoint('TOPLEFT', 0, -y)
+    line:SetPoint('RIGHT', content, 'RIGHT', 0, 0)
+    return y + 10
+end
+
+function SettingPanel:AddNativeDescription(key, desc, y, indent)
+    if not desc or desc == '' then
+        return y
+    end
+    local content = self.nativeContent
+    local f = self:NativeWidget('desc:' .. key, function()
+        local fs = content:CreateFontString(nil, 'ARTWORK', 'GameFontDisableSmall')
+        fs:SetJustifyH('LEFT')
+        fs:SetJustifyV('TOP')
+        return fs
+    end)
+    f:SetWidth(content:GetWidth() - (indent or 0))
+    f:SetPoint('TOPLEFT', indent or 0, -y)
+    f:SetText(desc)
+    local height = f.GetStringHeight and f:GetStringHeight() or 14
+    return y + math.max(14, math.ceil(height)) + 6
+end
+
+function SettingPanel:AddNativeToggle(option, path, key, y)
+    local content = self.nativeContent
+    local name = self:OptionText(path, 'name') or path[#path]
+    if type(name) == 'string' then
+        name = name:gsub('[\r\n]+', ' ')
+    end
+    local desc = self:OptionText(path, 'desc')
+    local disabled = self:OptionFlag(path, 'disabled')
+
+    local box = self:NativeWidget('option:' .. key, function()
+        local check = UI:GetClass('CheckBox'):New(content)
+        check.Text:SetJustifyH('LEFT')
+        check:SetScript('OnClick', function()
+            self:OptionSet(path, check:GetChecked() and true or false)
+            self:RefreshNative()
+        end)
+        return check
+    end)
+    box:SetPoint('TOPLEFT', 0, -y)
+    box:SetText(name)
+    box.Text:SetWidth(math.max(40, content:GetWidth() - 30))
+    self:RegisterNativeRow(key, box.Text, y)
+    box:SetChecked(self:OptionValue(path) and true or false)
+    box:SetEnabled(not disabled)
+    if disabled then
+        box.Text:SetTextColor(0.5, 0.5, 0.5)
+    end
+
+    local labelHeight = box.Text.GetStringHeight and box.Text:GetStringHeight() or 14
+    y = y + math.max(24, math.ceil(labelHeight) + 8)
+    return self:AddNativeDescription(key, desc, y, 24) + 8
+end
+
+function SettingPanel:AddNativeExecute(option, path, key, y)
+    local content = self.nativeContent
+    local name = self:OptionText(path, 'name') or path[#path]
+    local desc = self:OptionText(path, 'desc')
+    local disabled = self:OptionFlag(path, 'disabled')
+
+    local button = self:NativeWidget('option:' .. key, function()
+        local b = CreateFrame('Button', nil, content, 'UIPanelButtonTemplate')
+        b:SetHeight(22)
+        b:SetScript('OnClick', function()
+            local confirm = option.confirm
+            if type(confirm) == 'function' then
+                confirm = confirm()
+            end
+            if confirm then
+                UI:CallMessageDialog(confirm, function(accepted)
+                    if accepted then
+                        option.func()
+                    end
+                end)
+            else
+                option.func()
+            end
+        end)
+        return b
+    end)
+    button:SetPoint('TOPLEFT', 0, -y)
+    button:SetText(name)
+    button:SetWidth(math.max(160, math.ceil(button:GetFontString():GetStringWidth()) + 30))
+    self:RegisterNativeRow(key, button:GetFontString(), y)
+    button:SetEnabled(not disabled)
+
+    y = y + 26
+    return self:AddNativeDescription(key, desc, y, 0) + 8
+end
+
+-- 滑条模板（UISliderTemplateWithLabels）没写尺寸，只设宽不设高的话高度是0，轨道和滑块都看不见；高度照暴雪OptionsSliderTemplate给17。
+-- 模板的标题挂在滑条上沿外面，0.5/2.0挂在下沿外面、左右各伸出去4：滑条往下让出标题那一行、左右各缩进4，行高把上下的字都算进去。
+local SLIDER_HEIGHT = 17
+local SLIDER_LABEL_SPACE = 18
+-- 滑条下面：0.5/2.0贴两端，中间放一个小输入框；框顶离滑条底2、高20，下面再留2。
+local SLIDER_INPUT_WIDTH = 60
+local SLIDER_INPUT_HEIGHT = 20
+local SLIDER_INPUT_GAP = 2
+local SLIDER_BELOW_SPACE = SLIDER_INPUT_GAP + SLIDER_INPUT_HEIGHT + 2
+local SLIDER_INSET = 4
+
+local function FormatRangeValue(value)
+    return string.format('%.1f', value)
+end
+
+-- 输入框里的字 -> 能设的值：解析不出来返回nil；夹到上下限，按步长取整（1.46→1.5，0.2→0.5，9→2.0）。
+local function ParseRangeInput(text, low, high, step)
+    local value = tonumber((tostring(text or ''):gsub('^%s+', ''):gsub('%s+$', '')))
+    if not value or value ~= value then
+        return nil
+    end
+    if step and step > 0 then
+        value = low + math.floor((value - low) / step + 0.5) * step
+        value = tonumber(string.format('%.4f', value))
+    end
+    return math.min(high, math.max(low, value))
+end
+
+function SettingPanel:AddNativeRange(option, path, key, y)
+    local content = self.nativeContent
+    local labelText = self:OptionText(path, 'name') or path[#path]
+    local desc = self:OptionText(path, 'desc')
+    local disabled = self:OptionFlag(path, 'disabled')
+
+    local slider = self:NativeWidget('option:' .. key, function()
+        -- 带标签的滑条模板按全局名找Text/Low/High，名字只在第一次建的时候取一个。
+        self.nativeSliderIndex = (self.nativeSliderIndex or 0) + 1
+        local sliderName = 'MeetingStoneSettingSlider' .. self.nativeSliderIndex
+        local s = CreateFrame('Slider', sliderName, content, 'UISliderTemplateWithLabels')
+        s:SetObeyStepOnDrag(true)
+        s.labelText = _G[sliderName .. 'Text']
+        s.lowText = _G[sliderName .. 'Low']
+        s.highText = _G[sliderName .. 'High']
+        s.valueText = s:CreateFontString(nil, 'ARTWORK', 'GameFontHighlightSmall')
+        -- 当前值跟标题同一行，靠右。
+        s.valueText:SetPoint('BOTTOMRIGHT', s, 'TOPRIGHT', 0, 0)
+
+        -- 滑条正下方居中的小输入框：手输数值。只在确认时写设置，打字过程中不写。
+        -- 回车、Esc、Tab、点别处、切分类/搜索/关页，凡是失焦都算确认（OnEditFocusLost里统一提交）。
+        local input = CreateFrame('EditBox', nil, s, 'InputBoxTemplate')
+        input:SetSize(SLIDER_INPUT_WIDTH, SLIDER_INPUT_HEIGHT)
+        input:SetPoint('TOP', s, 'BOTTOM', 0, -SLIDER_INPUT_GAP)
+        input:SetAutoFocus(false)
+        input:SetJustifyH('CENTER')
+        input:SetMaxLetters(6)
+        local function Commit()
+            local low, high = s:GetMinMaxValues()
+            local value = ParseRangeInput(input:GetText(), low, high, s.step)
+            -- 跟拖滑条走同一条路：SetValue→OnValueChanged→写设置（缩放0.5秒后生效）。值没变就不写。
+            if value and math.abs(value - s:GetValue()) > 1e-6 then
+                s:SetValue(value)
+            end
+            -- 空的、乱填的都退回当前值。
+            input:SetText(FormatRangeValue(s:GetValue()))
+        end
+        input:SetScript('OnEnterPressed', input.ClearFocus)
+        input:SetScript('OnEscapePressed', input.ClearFocus)
+        input:SetScript('OnTabPressed', input.ClearFocus)
+        input:SetScript('OnEditFocusGained', function()
+            -- 按键框还在等按键的话先停：键盘已经归输入框了，按钮别再显示“按任意键”。
+            self:StopNativeKeyCapture()
+            input:HighlightText()
+            -- 点别处：客户端不一定会收走输入框焦点，自己听全局按下鼠标，按在框外就当确认。
+            input:RegisterEvent('GLOBAL_MOUSE_DOWN')
+        end)
+        input:SetScript('OnEditFocusLost', function()
+            input:UnregisterEvent('GLOBAL_MOUSE_DOWN')
+            input:HighlightText(0, 0)
+            Commit()
+        end)
+        input:SetScript('OnEvent', function()
+            if input:HasFocus() and not input:IsMouseOver() then
+                input:ClearFocus()
+            end
+        end)
+        s.inputBox = input
+
+        s:SetScript('OnValueChanged', function(_, value)
+            -- 重排时程序设值也会进这里，那不是玩家拖的，不写设置。
+            if not s.syncing then
+                self:OptionSet(path, value)
+            end
+            s.valueText:SetText(FormatRangeValue(value))
+            -- 玩家正在框里打字时不改框里的字。
+            if not input:HasFocus() then
+                input:SetText(FormatRangeValue(value))
+            end
+        end)
+        return s
+    end)
+    slider:SetPoint('TOPLEFT', SLIDER_INSET, -(y + SLIDER_LABEL_SPACE))
+    slider:SetSize(content:GetWidth() - SLIDER_INSET * 2, SLIDER_HEIGHT)
+    slider.syncing = true
+    slider.step = option.step
+    slider:SetMinMaxValues(option.min or 0, option.max or 1)
+    slider:SetValueStep(option.step or 1)
+    slider:SetValue(self:OptionValue(path) or option.min or 0)
+    slider.syncing = nil
+    slider.valueText:SetText(FormatRangeValue(slider:GetValue()))
+    if not slider.inputBox:HasFocus() then
+        slider.inputBox:SetText(FormatRangeValue(slider:GetValue()))
+    end
+    if disabled then
+        slider:Disable()
+    else
+        slider:Enable()
+    end
+    slider.inputBox:SetEnabled(not disabled)
+
+    if slider.labelText then
+        slider.labelText:SetText(labelText)
+        self:RegisterNativeRow(key, slider.labelText, y)
+    end
+    if slider.lowText then
+        slider.lowText:SetText(tostring(option.min or 0))
+    end
+    if slider.highText then
+        slider.highText:SetText(tostring(option.max or 1))
+    end
+
+    y = y + SLIDER_LABEL_SPACE + SLIDER_HEIGHT + SLIDER_BELOW_SPACE
+    return self:AddNativeDescription(key, desc, y, 0) + 8
+end
+
+local BINDING_IGNORE = {
+    BUTTON1 = true, BUTTON2 = true, UNKNOWN = true,
+    LSHIFT = true, LCTRL = true, LALT = true,
+    RSHIFT = true, RCTRL = true, RALT = true,
+}
+
+-- OnMouseDown给的鼠标键名 -> 按键名：中键BUTTON3，侧键Button4/5…→BUTTON4/5…（跟Ace的按键控件一样）。左右键是BUTTON1/2，被上面忽略。
+local function MouseButtonKey(button)
+    if button == 'LeftButton' then
+        return 'BUTTON1'
+    elseif button == 'RightButton' then
+        return 'BUTTON2'
+    elseif button == 'MiddleButton' then
+        return 'BUTTON3'
+    end
+    local n = type(button) == 'string' and button:match('^Button(%d+)$')
+    return n and ('BUTTON' .. n) or nil
+end
+
+-- 按键按钮（底栏用）。按键项只有一个、固定在底栏（NATIVE_PINNED），列表里不画按键行；以后真要在列表里加按键行，用这个建法、parent传内容框。
+function SettingPanel:CreateNativeKeyButton(option, path, parent)
+    local b = CreateFrame('Button', nil, parent, 'UIPanelButtonTemplate')
+    b:SetSize(180, 22)
+
+    local function ShowCurrent()
+        local current = self:OptionValue(path)
+        b:SetText((current and current ~= '') and current or L['未绑定'])
+    end
+    b.ShowCurrent = ShowCurrent
+
+    local function StopCapture()
+        b.waiting = false
+        b:EnableKeyboard(false)
+        b:EnableMouseWheel(false)
+        if b.EnableGamePadButton then
+            b:EnableGamePadButton(false)
+        end
+        b:UnlockHighlight()
+    end
+    b.StopCapture = StopCapture
+
+    local function Capture(k)
+        if k == 'ESCAPE' then
+            k = ''
+        else
+            if BINDING_IGNORE[k] then
+                return
+            end
+            if IsShiftKeyDown() then
+                k = 'SHIFT-' .. k
+            end
+            if IsControlKeyDown() then
+                k = 'CTRL-' .. k
+            end
+            if IsAltKeyDown() then
+                k = 'ALT-' .. k
+            end
+        end
+        StopCapture()
+        -- 跟老UI一样：新键已经绑在别的功能上，先问要不要覆盖（选项表里的confirm），点确定才改。
+        local confirm = option.confirm
+        if type(confirm) == 'function' then
+            confirm = confirm(path, k)
+        end
+        if confirm then
+            ShowCurrent()
+            UI:CallMessageDialog(confirm, function(accepted)
+                if accepted then
+                    self:OptionSet(path, k)
+                end
+                ShowCurrent()
+            end)
+            return
+        end
+        self:OptionSet(path, k)
+        ShowCurrent()
+    end
+
+    -- 左/右键只管开始、取消等按键；中键、侧键在等按键时由OnMouseDown当成要绑的键。
+    -- 按下就触发（跟Ace的按键控件一样）；中键/侧键这一下也会进OnClick，按键名不是左右键直接不理，所以不会同时开/关捕获。
+    b:RegisterForClicks('AnyDown')
+    b:SetScript('OnClick', function(_, button)
+        if button and button ~= 'LeftButton' and button ~= 'RightButton' then
+            return
+        end
+        if b.waiting then
+            StopCapture()
+            ShowCurrent()
+        else
+            -- 搜索框有焦点时键盘还在它那儿：开始等待前收掉，否则F9之类的键按键框收不到。
+            if self.nativeSearchBox then
+                self.nativeSearchBox:ClearFocus()
+            end
+            b.waiting = true
+            b:EnableKeyboard(true)
+            b:EnableMouseWheel(true)
+            if b.EnableGamePadButton then
+                b:EnableGamePadButton(true)
+            end
+            b:LockHighlight()
+            b:SetText(L['按任意键设置按键'])
+        end
+    end)
+    b:SetScript('OnKeyDown', function(_, k)
+        if b.waiting then
+            Capture(k)
+        end
+    end)
+    b:SetScript('OnMouseWheel', function(_, delta)
+        if b.waiting then
+            Capture(delta >= 0 and 'MOUSEWHEELUP' or 'MOUSEWHEELDOWN')
+        end
+    end)
+    b:SetScript('OnMouseDown', function(_, button)
+        if b.waiting then
+            local k = MouseButtonKey(button)
+            if k and not BINDING_IGNORE[k] then
+                Capture(k)
+            end
+        end
+    end)
+    -- 设了OnKeyDown、OnMouseWheel脚本，客户端会顺手把键盘、滚轮打开（Ace的按键控件也是设完脚本马上关）。
+    -- 不关的话这个按钮一显示就吞掉所有按键，“界面”这一页开着游戏快捷键全失灵。只在点了按钮、等按键的时候开。
+    StopCapture()
+    return b
+end
+
+function SettingPanel:AddNativeOption(option, path, y)
+    local key = table.concat(path, '.')
+    -- 固定在底栏的项不进列表（底栏自己摆，见BuildNativeKeyBar）。
+    if NATIVE_PINNED[key] or self:OptionFlag(path, 'hidden') then
+        return y
+    end
+
+    local bottom = y
+    if option.type == 'toggle' then
+        bottom = self:AddNativeToggle(option, path, key, y)
+    elseif option.type == 'execute' then
+        bottom = self:AddNativeExecute(option, path, key, y)
+    elseif option.type == 'range' then
+        bottom = self:AddNativeRange(option, path, key, y)
+    end
+    return bottom
+end
+
+function SettingPanel:AddNativeGroup(path, y)
+    local group = self:OptionNode(path)
+    if not group then
+        return y
+    end
+    for _, entry in ipairs(SortedArgs(group, table.concat(path, '.'))) do
+        local childPath = {}
+        for i = 1, #path do
+            childPath[i] = path[i]
+        end
+        childPath[#childPath + 1] = entry.key
+
+        if entry.option.type == 'group' then
+            if not self:OptionFlag(childPath, 'hidden') then
+                local name = self:OptionText(childPath, 'name')
+                if name and name ~= '' then
+                    y = self:AddNativeSection(table.concat(childPath, '.'), name, y)
+                end
+                y = self:AddNativeGroup(childPath, y)
+            end
+        else
+            y = self:AddNativeOption(entry.option, childPath, y)
+        end
+    end
+    return y
+end
+
+-- keepScroll：按原位置重排（点勾选、改尺寸）；否则回到顶上，搜索结果第一行就是第一条命中，不再往下滚。
+function SettingPanel:RenderNativeCategory(index, keepScroll)
+    local category = self.nativeCategories and self.nativeCategories[index]
+    if not category or not self.nativeContent then
+        return
+    end
+
+    local offset = keepScroll and self.nativeScroll:GetVerticalScroll() or 0
+    self:BeginNativeLayout()
+    local y = self:AddNativeGroup(category.path, 0)
+    self:EndNativeLayout(y, offset)
+
+    for i, item in ipairs(self.nativeNav) do
+        if i == index then
+            item.text:SetTextColor(1, 0.82, 0)
+            item.bar:Show()
+        else
+            item.text:SetTextColor(1, 1, 1)
+            item.bar:Hide()
+        end
+    end
+end
+
+-- 记下这次摆出来的行：重排开头（BeginNativeLayout）按它把置灰的字退回原色；y是这一行在内容里的纵坐标。
+function SettingPanel:RegisterNativeRow(key, label, y)
+    if not label then
+        return
+    end
+    if not self.nativeLabelColor[label] then
+        local r, g, b = label:GetTextColor()
+        self.nativeLabelColor[label] = { r or 1, g or 1, b or 1 }
+    end
+    self.nativeRowByPath[key] = { label = label, y = y }
+end
+
+-- 颜色码、贴图码不进索引：项名后面挂的重载星号是|cffff8000*|r，不剥的话搜“ff”“c”之类会命中所有要重载的项。
+local function PlainText(text)
+    return (tostring(text):gsub('|c%x%x%x%x%x%x%x%x', ''):gsub('|r', ''):gsub('|T.-|t', ''))
+end
+
+function SettingPanel:BuildNativeSearchIndex()
+    local entries = {}
+    local function walk(path, node, category)
+        if not node or not node.args then
+            return
+        end
+        for _, item in ipairs(SortedArgs(node, table.concat(path, '.'))) do
+            local key, child = item.key, item.option
+            local childPath = {}
+            for i = 1, #path do
+                childPath[i] = path[i]
+            end
+            childPath[#childPath + 1] = key
+            if child.type == 'group' then
+                walk(childPath, child, category)
+            elseif NATIVE_PINNED[table.concat(childPath, '.')] then
+                -- 固定在底栏、所有分类和搜索时都看得见，不进搜索：搜“按键”不出命中，也不会出两份控件。
+            elseif child.type == 'toggle' or child.type == 'execute' or child.type == 'range' then
+                local name = self:OptionText(childPath, 'name') or key
+                local desc = self:OptionText(childPath, 'desc') or ''
+                entries[#entries + 1] = {
+                    path = childPath,
+                    key = table.concat(childPath, '.'),
+                    category = category,
+                    -- 名字和说明用换行隔开：用空格的话，搜一个空格会命中全部，搜“名字结尾+说明开头”也会跨着命中。
+                    text = PlainText(tostring(name) .. '\n' .. tostring(desc)):lower(),
+                }
+            end
+        end
+    end
+    for i, category in ipairs(self.nativeCategories or {}) do
+        walk(category.path, self:OptionNode(category.path), i)
+    end
+    self.nativeSearchEntries = entries
+end
+
+function SettingPanel:SearchNativeOptions()
+    local query = self.nativeSearchText
+    if not query or query == '' then
+        self.nativeSearchMatches = nil
+        self.nativeSearching = false
+        self:RenderNativeCategory(self.nativeCategory)
+        return
+    end
+
+    local matches = {}
+    for _, entry in ipairs(self.nativeSearchEntries or {}) do
+        if entry.text:find(query, 1, true) then
+            matches[entry.key] = true
+        end
+    end
+    self.nativeSearchMatches = matches
+    self.nativeSearching = true
+    self:RenderNativeSearchResults()
+end
+
+-- 搜索结果：按分类平铺全部命中。分类标题只在这个分类里真有一行摆出来时才出（命中的项被hidden藏着就不算）。
+function SettingPanel:RenderNativeSearchResults(keepScroll)
+    if not self.nativeContent then
+        return
+    end
+    local offset = keepScroll and self.nativeScroll:GetVerticalScroll() or 0
+    self:BeginNativeLayout()
+
+    local content = self.nativeContent
+    local matches = self.nativeSearchMatches or {}
+    local y = 0
+    for i, category in ipairs(self.nativeCategories or {}) do
+        local header
+        for _, entry in ipairs(self.nativeSearchEntries or {}) do
+            if entry.category == i and matches[entry.key] and not self:OptionFlag(entry.path, 'hidden') then
+                local option = self:OptionNode(entry.path)
+                if option then
+                    if not header then
+                        header = self:NativeWidget('category:' .. i, function()
+                            return content:CreateFontString(nil, 'ARTWORK', 'GameFontNormal')
+                        end)
+                        header:SetPoint('TOPLEFT', 0, -y)
+                        header:SetText(category.name)
+                        y = y + 24
+                    end
+                    y = self:AddNativeOption(option, entry.path, y)
+                end
+            end
+        end
+        if header then
+            y = y + 8
+        end
+    end
+    if y == 0 then
+        local empty = self:NativeWidget('empty', function()
+            return content:CreateFontString(nil, 'ARTWORK', 'GameFontDisable')
+        end)
+        empty:SetPoint('TOPLEFT', 0, 0)
+        empty:SetText(L['没有匹配项'])
+        y = 20
+    end
+    -- 新搜索从顶上开始：搜索结果里第一行就是第一条命中，再往下滚会把第一个分类标题滚出去。
+    self:EndNativeLayout(y, offset)
+end
+
+-- 底栏：按键设置固定在设置页底部的边框带里，所有分类、搜索时都在，不跟列表滚。
+-- 底栏是个普通框，不设OnKeyDown/OnMouseWheel、不开键盘；按钮建好即StopCapture（CreateNativeKeyButton），
+-- 重排开头和设置页OnHide照样经StopNativeKeyCapture释放（缓存键还是option:col1.ui.key，调试脚本按它找）。
+function SettingPanel:BuildNativeKeyBar()
+    local path = KEY_BAR_PATH
+    local option = self:OptionNode(path)
+    if not option then
+        return
+    end
+    local key = table.concat(path, '.')
+    local bar = CreateFrame('Frame', nil, self)
+    bar:SetSize(1, 22)
+    bar:SetPoint('BOTTOMLEFT', MainPanel, 'BOTTOMLEFT', KEY_BAR_LEFT, KEY_BAR_BOTTOM)
+
+    local label = bar:CreateFontString(nil, 'ARTWORK', 'GameFontHighlight')
+    label:SetPoint('LEFT', bar, 'LEFT', 0, 0)
+    label:SetText(self:OptionText(path, 'name') or path[#path])
+
+    local button = self:CreateNativeKeyButton(option, path, bar)
+    button:SetPoint('LEFT', label, 'RIGHT', KEY_BAR_GAP, 0)
+
+    self.nativeWidgets['label:' .. key] = label
+    self.nativeWidgets['option:' .. key] = button
+    self.nativeKeyBar = { frame = bar, label = label, button = button, path = path }
+end
+
+-- 每次重排收尾按存档刷一遍底栏按钮（显示当前键、可不可用）；还在等按键的已经在重排开头放掉了。
+function SettingPanel:RefreshNativeKeyBar()
+    local bar = self.nativeKeyBar
+    if not bar then
+        return
+    end
+    if bar.button.waiting then
+        bar.button.StopCapture()
+    end
+    bar.button.ShowCurrent()
+    bar.button:SetEnabled(not self:OptionFlag(bar.path, 'disabled'))
+end
+
+function SettingPanel:BuildNativeOptions(options, reloadMark)
+    self.options = options
+    self.nativeCategories = {
+        { name = L['界面'], path = { 'col1', 'ui' } },
+        { name = L['列表显示'], path = { 'col2', 'list' } },
+        { name = L['过滤与屏蔽'], path = { 'col3', 'filter' } },
+        { name = L['通知'], path = { 'col3', 'notice' } },
+        { name = L['额外功能'], path = { 'col3', 'extraFeature' } },
+        { name = L['其他'], path = { 'col3', 'other' } },
+    }
+    self.nativeCategory = 1
+    self.nativeSearching = false
+    self.nativeWidgets = {}
+    self.nativeShown = {}
+    self.nativeRowByPath = {}
+    self.nativeLabelColor = {}
+
+    local nav = CreateFrame('Frame', nil, self)
+    nav:SetPoint('TOPLEFT', 0, -5)
+    nav:SetPoint('BOTTOMLEFT', 0, 5)
+    nav:SetWidth(NAV_WIDTH)
+    self.nativeNav = {}
+
+    -- 搜索时点导航（包括当前这一个）= 取消搜索、进这个分类。
+    local function SelectCategory(index)
+        if self.nativeSearching then
+            self.nativeCategory = index
+            self:CancelNativeSearch()
+            return
+        end
+        if self.nativeCategory == index then
+            return
+        end
+        self.nativeCategory = index
+        self:RenderNativeCategory(index)
+    end
+
+    for i, category in ipairs(self.nativeCategories) do
+        local index = i
+        local button = CreateFrame('Button', nil, nav)
+        button:SetSize(NAV_WIDTH, 28)
+        button:SetPoint('TOPLEFT', 0, -(i - 1) * NAV_ITEM_HEIGHT)
+        if not UI:IsArtMissing('menuNative') then
+            button:SetHighlightTexture([[Interface\Buttons\WHITE8X8]], 'ADD')
+            local highlight = button:GetHighlightTexture()
+            highlight:SetVertexColor(1, 1, 1, 0.06)
+            highlight:SetAllPoints(button)
+        else
+            button:SetHighlightTexture([[Interface\QuestFrame\UI-QuestTitleHighlight]], 'ADD')
+        end
+
+        local text = button:CreateFontString(nil, 'ARTWORK', 'GameFontNormal')
+        text:SetPoint('LEFT', 14, 0)
+        text:SetText(category.name)
+        text:SetTextColor(1, 1, 1)
+
+        local bar = button:CreateTexture(nil, 'ARTWORK')
+        bar:SetColorTexture(0.85, 0.7, 0.25, 1)
+        bar:SetSize(3, 18)
+        bar:SetPoint('LEFT', 0, 0)
+        bar:Hide()
+
+        local divider = nav:CreateTexture(nil, 'ARTWORK')
+        divider:SetColorTexture(0.65, 0.65, 0.65, 0.28)
+        divider:SetHeight(1)
+        divider:SetPoint('BOTTOMLEFT', button, 'BOTTOMLEFT', 14, 0)
+        divider:SetPoint('BOTTOMRIGHT', button, 'BOTTOMRIGHT', -8, 0)
+
+        button:SetScript('OnClick', function()
+            SelectCategory(index)
+        end)
+
+        self.nativeNav[i] = { button = button, text = text, bar = bar }
+    end
+
+    local pane = CreateFrame('Frame', nil, self)
+    pane:SetPoint('TOPLEFT', nav, 'TOPRIGHT', 16, 0)
+    pane:SetPoint('BOTTOMRIGHT', self, 'BOTTOMRIGHT', 0, 5)
+
+    local separator = self:CreateTexture(nil, 'ARTWORK')
+    separator:SetColorTexture(0.62, 0.47, 0.22, 1)
+    separator:SetWidth(2)
+    separator:SetPoint('TOPLEFT', nav, 'TOPRIGHT', 8, 0)
+    separator:SetPoint('BOTTOMLEFT', nav, 'BOTTOMRIGHT', 8, 0)
+
+    local scroll = CreateFrame('ScrollFrame', nil, pane, 'UIPanelScrollFrameTemplate')
+    scroll:SetPoint('TOPLEFT', 12, -12)
+    scroll:SetPoint('BOTTOMRIGHT', -26, 12)
+    scroll:EnableMouseWheel(true)
+
+    local content = CreateFrame('Frame', nil, scroll)
+    content:SetPoint('TOPLEFT')
+    content:SetSize(100, 1)
+    scroll:SetScrollChild(content)
+    scroll:SetScript('OnMouseWheel', function(_, delta)
+        local bar = scroll.ScrollBar
+        if bar then
+            bar:SetValue(bar:GetValue() - delta * 24)
+        end
+    end)
+    scroll:SetScript('OnSizeChanged', function()
+        if self:IsVisible() then
+            self:RefreshNative()
+        end
+    end)
+
+    self.nativeScroll = scroll
+    self.nativeContent = content
+    self:BuildNativeKeyBar()
+
+    local resetAllButton = CreateFrame('Button', nil, self, 'UIPanelButtonTemplate')
+    resetAllButton:SetPoint('TOP', MainPanel, 'TOP', 0, -40)
+    resetAllButton:SetText(L['恢复全部默认设置'])
+    resetAllButton:SetSize(math.max(200, math.ceil(resetAllButton:GetFontString():GetStringWidth()) + 40), 22)
+    resetAllButton:SetScript('OnClick', function()
+        UI:CallMessageDialog(L['所有设置恢复默认，最近搜索、最近创建和面板位置一起清掉，黑/白名单和最近玩友保留。点确定后界面会重载，不能撤销。'],
+            function(accepted)
+                if accepted then
+                    Profile:ResetAllAndReload()
+                end
+            end)
+    end)
+
+    local searchBox = UI:CreateNativeSearchBox(self)
+    searchBox:SetSize(220, 26)
+    searchBox:SetPoint('TOPRIGHT', MainPanel, 'TOPRIGHT', -20, -38)
+    searchBox:HookScript('OnTextChanged', function()
+        self.nativeSearchText = searchBox:GetQuery()
+        self:SearchNativeOptions()
+    end)
+    -- 跟缩放输入框一样：点进搜索框就停掉按键框的等待。
+    searchBox:HookScript('OnEditFocusGained', function()
+        self:StopNativeKeyCapture()
+    end)
+    self.nativeSearchBox = searchBox
+    self:BuildNativeSearchIndex()
+
+    local footnote = self:CreateFontString(nil, 'ARTWORK', 'GameFontDisableSmall')
+    footnote:SetPoint('BOTTOMRIGHT', -8, -24)
+    footnote:SetJustifyH('RIGHT')
+    footnote:SetTextColor(1, 1, 1, 1)
+    if footnote.SetDrawLayer then
+        footnote:SetDrawLayer('OVERLAY')
+    end
+    footnote:SetText(reloadMark:sub(2) .. ' ' .. L['改动后需要重载界面'])
+
+    -- 每次打开都按存档现读一遍（别处可能改过），回到顶上。
+    self:HookScript('OnShow', function()
+        self:RenderNativeCategory(self.nativeCategory)
+    end)
+    -- 关掉主窗、切到别的页签都算取消搜索：下次打开是干净的分类页，不带搜索词。按键行还在等按键的也停下。
+    self:HookScript('OnHide', function()
+        self:StopNativeKeyCapture()
+        self:StopNativeInput()
+        self:CancelNativeSearch()
+    end)
+end

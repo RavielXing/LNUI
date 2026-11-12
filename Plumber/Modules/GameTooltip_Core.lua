@@ -6,6 +6,7 @@ local After = C_Timer.After;
 local C_TooltipInfo = C_TooltipInfo;
 local GetItemIconByID = C_Item.GetItemIconByID;
 local GetItemLinkByGUID = C_Item.GetItemLinkByGUID;
+--local gsub = string.gsub;
 local match = string.match;
 local Secret_CanAccess = addon.API.Secret_CanAccess;
 local StripHyperlinks = addon.API.StripHyperlinks;
@@ -15,12 +16,14 @@ local ItemIconInfoTable = {
 	width = 24,
 	height = 24,
 	margin = { left = 0, right = 4, top = 0, bottom = 0 },
+	--texCoords = { left = 0.0625, right = 0.9375, top = 0.0625, bottom = 0.9375 },
 	verticalOffset = 6;
 };
 
 
 local AltModeListener = CreateFrame("Frame");
 do
+	--Alt Mode Instruction Color: 0.000, 0.800, 1.000
 
 	function AltModeListener:OnUpdate(elapsed)
 		self.t = self.t + elapsed;
@@ -77,6 +80,7 @@ local SubModuleMixin = {};
 do
 	function SubModuleMixin:ProcessData(tooltip, itemID)
 		if self.enabled then
+			-- Override
 		else
 			return false;
 		end
@@ -290,7 +294,7 @@ do
 end
 
 
-do  
+do  --GameTooltipManager
 	GameTooltipManager.handlers = {};
 
 	function GameTooltipManager:GetHandler(tooltipDataType, useLeftTextAsArgument)
@@ -308,12 +312,16 @@ do
 			if useLeftTextAsArgument then
 				function handler.ProcessDisplayedData(tooltip)
 					if handler.noModuleEnabled then return; end
-					if tooltip.IsEmbedded then return; end 
+					if tooltip.IsEmbedded then return; end -- Disabled for embedded tooltip. Maybe it will fix the taint?
 
 					local tooltipData = tooltip.infoList and tooltip.infoList[1] and tooltip.infoList[1].tooltipData;
 					if tooltipData and tooltipData.type == tooltipDataType then
 						local leftText = tooltipData.lines and tooltipData.lines[1] and tooltipData.lines[1].leftText;
 						if Secret_CanAccess(leftText) then
+							--leftText = gsub(leftText, "|T.+|t", "");
+							--leftText = gsub(leftText, "%\n.+", "");
+							--leftText = gsub(leftText, "|cff%w%w%w%w%w%w", "");
+							--leftText = gsub(leftText, "|r", "");
 							leftText = StripHyperlinks(leftText);
 							if leftText then
 								handler:CallSubModules(tooltip, leftText);
@@ -324,7 +332,7 @@ do
 			else
 				function handler.ProcessDisplayedData(tooltip)
 					if handler.noModuleEnabled then return; end
-					if tooltip.IsEmbedded then return; end 
+					if tooltip.IsEmbedded then return; end -- Disabled for embedded tooltip. Maybe it will fix the taint?
 
 					local tooltipData = tooltip.infoList and tooltip.infoList[1] and tooltip.infoList[1].tooltipData;
 					if tooltipData and tooltipData.type == tooltipDataType then
@@ -369,7 +377,7 @@ do
 end
 
 
-do	
+do	--Ctrl+Click Bag Item Handler
 	local DressUpModules = {};
 	local FUNCTION_HOOKED = false;
 
@@ -387,6 +395,7 @@ do
 	end
 
 	function GameTooltipManager:AddDressUpModule(module)
+		-- module is the same as SubModule
 		for _, m in ipairs(DressUpModules) do
 			if m == module then
 				return
@@ -419,7 +428,7 @@ do
 end
 
 
-do  
+do  --APIs
 	function GameTooltipManager.ReplaceTooltipLine(tooltip, searchText, newText, r, g, b)
 		local found;
 		local fs;

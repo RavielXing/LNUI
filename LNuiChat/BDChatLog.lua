@@ -1050,8 +1050,9 @@ local CL_DeferredEvents = {
 
 if not CL_deferFrame.lnuiRegistered then
     CL_deferFrame.lnuiRegistered = true
+-- 无限服可能不存在战网密语等事件：逐个安全注册，缺事件只少记录一类消息，不影响加载
 for _, event in ipairs(CL_DeferredEvents) do
-    CL_deferFrame:RegisterEvent(event)
+    pcall(CL_deferFrame.RegisterEvent, CL_deferFrame, event)
 end
 
 CL_deferFrame:SetScript("OnEvent", function(self, event, ...)

@@ -18,6 +18,7 @@ end
 local VisualInfoGetter = {};
 do
 	local tbl = {
+		--IconAndText = C_UIWidgetManager.GetIconAndTextWidgetVisualizationInfo,
 		StatusBar = C_UIWidgetManager.GetStatusBarWidgetVisualizationInfo,
 		TextWithState = C_UIWidgetManager.GetTextWithStateWidgetVisualizationInfo,
 		HorizontalCurrencies = C_UIWidgetManager.GetHorizontalCurrenciesWidgetVisualizationInfo,
@@ -58,6 +59,7 @@ end
 
 local Enum_State = Enum.WidgetEnabledState;
 local function GetTextColorForEnabledState(enabledState)
+	--See Blizzard_UIWidgets/Mainline/Blizzard_UIWidgetTemplateBase.lua?L117
 
 	if not enabledState then
 		return NORMAL_FONT_COLOR
@@ -88,6 +90,7 @@ local function GetWidgetText(widgetType, widgetID, includeHidden)
 		local info = VisualInfoGetter[widgetType](widgetID);
 		if info and (info.shownState == 1 or includeHidden) then
 			if widgetType == 22 then
+				--Spacer Type
 				return " ", HIGHLIGHT_FONT_COLOR, info.orderIndex
 			end
 
@@ -120,6 +123,7 @@ local function GetWidgetText(widgetType, widgetID, includeHidden)
 			return text, GetTextColorForEnabledState(info.enabledState), info.orderIndex, loaded
 		end
 	else
+		--print("Unsupported Widget: ", widgetType, widgetID);
 	end
 end
 API.GetWidgetText = GetWidgetText;

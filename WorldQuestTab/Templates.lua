@@ -907,6 +907,43 @@ function WQT_Utils:RegisterExternalSettings(key, defaults)
 	return WQT_Profiles:RegisterExternalSettings(key, defaults);
 end
 
+-- lnui: securecall 可用性探测（用一个已知安全的 C 函数试探一次）
+local secureCallReady = false;
+do
+	if (type(securecall) == "function" and C_SuperTrack and C_SuperTrack.GetSuperTrackedQuestID) then
+		secureCallReady = pcall(securecall, C_SuperTrack.GetSuperTrackedQuestID);
+	end
+end
+
+local secureCallWarned = false;
+
+-- lnui: 12.1.5 污染（taint）规避专用入口。
+-- lnui: 凡是从插件侧发起、会同步引发暴雪追踪器重排的调用（任务是/取消追踪、超级追踪、本图标记等），
+-- lnui: 一律经 securecall 在安全上下文里执行。这样事件派发与 ObjectiveTracker 模块的 MarkDirty
+-- lnui: 不会带上传插件的 taint，ScenarioObjectiveTracker:LayoutContents() 里的 ShouldShowMawBuffs()
+-- lnui: 才不会报 “Auras cannot be accessed when secret while tainted”（wowuibugs#882）。
+-- lnui: 若 securecall 不可用（极少数客户端/兼容环境），退回普通调用，保证功能不丢失。
+function WQT_Utils:SecureCall(func, ...)
+	if (type(func) ~= "function") then
+		return;
+	end
+
+	if (not secureCallReady) then
+		return func(...);
+	end
+
+	local ok, result1, result2 = pcall(securecall, func, ...);
+	if (ok) then
+		return result1, result2;
+	end
+
+	if (not secureCallWarned) then
+		secureCallWarned = true;
+		geterrorhandler()(result1);
+	end
+end;
+
+
 do
 	local function AddInstructionTooltipToDropdownItem(item, text)
 		item:SetOnEnter(function(button)
@@ -922,10 +959,10 @@ do
 
 	local function ChangeQuestTracking(questInfo)
 		if (QuestUtils_IsQuestWatched(questInfo.questID)) then
-			C_QuestLog.RemoveWorldQuestWatch(questInfo.questID);
+			WQT_Utils:SecureCall(C_QuestLog.RemoveWorldQuestWatch, questInfo.questID);
 		else
-			C_QuestLog.AddWorldQuestWatch(questInfo.questID, Enum.QuestWatchType.Manual);
-			C_SuperTrack.SetSuperTrackedQuestID(questInfo.questID);
+			WQT_Utils:SecureCall(C_QuestLog.AddWorldQuestWatch, questInfo.questID, Enum.QuestWatchType.Manual);
+			WQT_Utils:SecureCall(C_SuperTrack.SetSuperTrackedQuestID, questInfo.questID);
 		end
 
 		WQT_CallbackRegistry:TriggerEvent("WQT.QuestWatchChanged", questInfo);
@@ -943,7 +980,7 @@ do
 			_L:Get("PLACE_MAP_PIN"),
 			function()
 				questInfo:SetAsWaypoint();
-				C_SuperTrack.SetSuperTrackedUserWaypoint(true);
+				WQT_Utils:SecureCall(C_SuperTrack.SetSuperTrackedUserWaypoint, true);
 			end);
 		AddInstructionTooltipToDropdownItem(waypointBtn, _L:Get("SHORTCUT_WAYPOINT"));
 
@@ -979,23 +1016,25 @@ do
 
 	local lastTrackedQuestID = nil;
 	function TrackWorldQuest(questID, watchType)
-		if C_QuestLog.AddWorldQuestWatch(questID, watchType) then
+		if (WQT_Utils:SecureCall(C_QuestLog.AddWorldQuestWatch, questID, watchType)) then
 			if lastTrackedQuestID and lastTrackedQuestID ~= questID then
 				if C_QuestLog.GetQuestWatchType(lastTrackedQuestID) ~= Enum.QuestWatchType.Manual and watchType == Enum.QuestWatchType.Manual then
-					C_QuestLog.AddWorldQuestWatch(lastTrackedQuestID, Enum.QuestWatchType.Manual); 
+					WQT_Utils:SecureCall(C_QuestLog.AddWorldQuestWatch, lastTrackedQuestID, Enum.QuestWatchType.Manual);
 				end
 			end
 			lastTrackedQuestID = questID;
 		end
 
-		if watchType == Enum.QuestWatchType.Automatic then
+		if (watchType == Enum.QuestWatchType.Automatic) then
+			-- lnui: 保留暴雪原本的“无超级追踪时才自动超级追踪”判定，但经 securecall 执行，
+			-- lnui: 避免插件 taint 经同步事件派发进入追踪器排版。
 			local forceAllowTasks = true;
-			QuestUtil.CheckAutoSuperTrackQuest(questID, forceAllowTasks);
+			WQT_Utils:SecureCall(QuestUtil.CheckAutoSuperTrackQuest, questID, forceAllowTasks);
 		end
 	end
 
 	function UntrackWorldQuest(questID)
-		if C_QuestLog.RemoveWorldQuestWatch(questID) then
+		if (WQT_Utils:SecureCall(C_QuestLog.RemoveWorldQuestWatch, questID)) then
 			if lastTrackedQuestID == questID then
 				lastTrackedQuestID = nil;
 			end
@@ -1030,13 +1069,13 @@ do
 					else
 						if (isSuperTracked) then
 							soundID = SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_OFF;
-							C_SuperTrack.SetSuperTrackedQuestID(0);
+							WQT_Utils:SecureCall(C_SuperTrack.SetSuperTrackedQuestID, 0);
 						else
 							if watchType ~= Enum.QuestWatchType.Manual then
 								TrackWorldQuest(questID, Enum.QuestWatchType.Automatic);
 							end
 
-							C_SuperTrack.SetSuperTrackedQuestID(questID);
+							WQT_Utils:SecureCall(C_SuperTrack.SetSuperTrackedQuestID, questID);
 						end
 
 						if (WorldMapFrame:IsShown()) then
@@ -1051,7 +1090,7 @@ do
 		elseif (button == "RightButton") then
 			if (IsModifiedClick("STICKYCAMERA")) then
 				questInfo:SetAsWaypoint();
-				C_SuperTrack.SetSuperTrackedUserWaypoint(true);
+				WQT_Utils:SecureCall(C_SuperTrack.SetSuperTrackedUserWaypoint, true);
 				soundID = SOUNDKIT.UI_MAP_WAYPOINT_CLICK_TO_PLACE;
 			elseif (IsAltKeyDown()) then
 				local dislike = not WQT_Utils:QuestIsDisliked(questID);

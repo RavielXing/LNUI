@@ -1,3 +1,6 @@
+------------------------------------------------------------
+-- Options.lua — settings: general / window+appearance
+------------------------------------------------------------
 
 local min, max, floor = min, max, floor
 local tostring, tonumber, strtrim, format = tostring, tonumber, strtrim, format
@@ -7,8 +10,8 @@ local time, tinsert = time, tinsert
 local addon = WhisperPop
 local L = addon.L
 
-local NGA_FEEDBACK_URL = "https://nga.178.com/read.php?tid=46740208"
 local NAV_W = 118
+-- UIPanelScrollFrameTemplate ScrollBar 锚在框外 TOPRIGHT+6，宽约 18；减小预留使条更靠边
 local SCROLLBAR_RESERVE = 16
 local LEFT = 4
 local INDENT = 22
@@ -18,11 +21,7 @@ local SLIDER_H = 50
 local CHILD_W = 400
 local SCROLL_BOTTOM_PAD = 12
 
-local function HasNga()
-	local nga = L["desc nga feedback"]
-	return nga ~= nil and nga ~= ""
-end
-
+-- 窗体：优先 SettingsFrameTemplate（NineSlice+Bg）；无模板时 Tooltip 边兜底（怀旧等）
 local function EnsureSettingsUILoaded()
 	if Settings or not C_AddOns or not C_AddOns.LoadAddOn then
 		return
@@ -68,6 +67,7 @@ end
 local INSET_L, INSET_R, INSET_B, NAV_TOP
 if useSettingsFrame then
 	INSET_L, INSET_R, INSET_B, NAV_TOP = 18, 14, 28, -54
+	-- 关掉模板扁平面板，直接在内侧铺岩石（与模板 Bg 同锚点，边框兜住）
 	if panel.Bg then
 		panel.Bg:Hide()
 	end
@@ -133,6 +133,7 @@ local function MakeNav(id, text, y)
 	fs:SetPoint("LEFT", 6, 0)
 	fs:SetText(text)
 	b:SetFontString(fs)
+	-- 通用列表选中高亮（任务日志条）
 	local hi = b:CreateTexture(nil, "HIGHLIGHT")
 	hi:SetTexture("Interface\\QuestFrame\\UI-QuestLogTitleHighlight")
 	hi:SetBlendMode("ADD")
@@ -146,15 +147,13 @@ end
 
 MakeNav("general", L["opt nav general"], -2)
 MakeNav("window", L["opt nav window appearance"], -22)
-if HasNga() then
-	MakeNav("about", L["opt nav about"], -42)
-end
 
 
 local function PlaceBelow(frame, relative, x, extraGap)
 	local rx = (relative and relative._wpX) or LEFT
 	local nx = x or LEFT
 	frame._wpX = nx
+	frame:ClearAllPoints()
 	if relative then
 		frame:SetPoint("TOPLEFT", relative, "BOTTOMLEFT", nx - rx, -(extraGap or GAP))
 	else
@@ -173,6 +172,7 @@ local function MakePage(id)
 		scroll.scrollBarHideable = true
 	end
 	local child = CreateFrame("Frame", nil, scroll)
+	-- 高度按末控件实测，避免写死过高导致滚到底大片空白
 	child:SetSize(CHILD_W, 1)
 	scroll:SetScrollChild(child)
 	pages[id] = scroll
@@ -207,13 +207,21 @@ local function FitScrollPage(pageId, bottom)
 			scroll:SetVerticalScroll(maxS)
 		end
 	end
+	-- 延后一帧再量高，避免隐藏/未排版时把末控件错算到页顶导致重叠
+	local function fitSoon()
+		if C_Timer and C_Timer.After then
+			C_Timer.After(0, fit)
+		else
+			fit()
+		end
+	end
 	if not scroll._wpFitHooked then
 		scroll._wpFitHooked = true
-		scroll:HookScript("OnShow", fit)
-		scroll:HookScript("OnSizeChanged", fit)
+		scroll:HookScript("OnShow", fitSoon)
+		scroll:HookScript("OnSizeChanged", fitSoon)
 	end
 	if scroll:IsVisible() then
-		fit()
+		fitSoon()
 	end
 end
 
@@ -254,13 +262,16 @@ local SLIDER_BACKDROP = {
 	insets = { left = 3, right = 3, top = 6, bottom = 6 },
 }
 
+-- 标签单独一行；控件缩进另起一行（跟作者换行示意一致）
 local function AddLabel(parent, text, relative)
-	local fs = parent:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-	fs:SetHeight(ROW_H)
-	PlaceBelow(fs, relative, LEFT)
+	-- 返回 Frame 行，避免后续控件直接锚 FontString（零售上易叠到页顶）
+	local row = CreateFrame("Frame", nil, parent)
+	row:SetSize(CHILD_W - 8, ROW_H)
+	PlaceBelow(row, relative, LEFT)
+	local fs = row:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+	fs:SetPoint("LEFT", 0, 0)
 	fs:SetText(text)
-	fs._wpX = LEFT
-	return fs
+	return row
 end
 
 local function AddSlider(parent, text, key, fmt, relative)
@@ -271,6 +282,7 @@ local function AddSlider(parent, text, key, fmt, relative)
 	local label = row:CreateFontString(nil, "ARTWORK", "GameFontNormal")
 	label:SetPoint("TOPLEFT", 0, 0)
 	label:SetText(text)
+	-- 单路径：暴雪 UI-SliderBar 贴图（各端通用）；拖动条缩进在标签下
 	local s = CreateFrame("Slider", nil, row, "BackdropTemplate")
 	s:SetOrientation("HORIZONTAL")
 	s:SetSize(180, 15)
@@ -334,20 +346,53 @@ local function AddPanelButton(parent, text, w, relative, click)
 	return b
 end
 
+----------------------------------------------------------------
+-- General
+----------------------------------------------------------------
 local gen = MakePage("general")
 do
-	local c = AddCheck(gen, L["show notify button"], "notifyButton")
-	local lock = AddCheck(gen, L["lock button position"], "locked", c)
-	c = AddCheck(gen, L["confirm before delete conversation"], "deleteConfirm", lock)
-	c = AddCheck(gen, L["notify icon flash"], "notifyIconFlash", c)
-	c = AddCheck(gen, L["receive only"], "receiveOnly", c)
-	c = AddCheck(gen, L["clear unread on outgoing whisper"], "clearUnreadOnOutgoingWhisper", c, 0, "clear unread on outgoing whisper tooltip")
-	c = AddCheck(gen, L["ignore tag messages"], "ignoreTags", c, 0, "ignore tag messages tooltip")
-	c = AddCheck(gen, L["apply third-party filters"], "applyFilters", c, 0, "apply third-party filters tooltip")
+	-- 常规页用绝对 Y，避免相对锚点链把末控件叠回页顶
+	local y = -4
+	local function absPlace(frame, x, h)
+		h = h or ROW_H
+		x = x or LEFT
+		frame:ClearAllPoints()
+		frame:SetPoint("TOPLEFT", x, y)
+		frame._wpX = x
+		y = y - h - GAP
+		return frame
+	end
+
+	local function absCheck(text, key, indentLevel, tipKey)
+		indentLevel = indentLevel or 0
+		local btn = AddCheck(gen, text, key, nil, indentLevel, tipKey)
+		return absPlace(btn, LEFT + indentLevel * INDENT, ROW_H)
+	end
+
+	local function absDropdown(label, width, indentLevel)
+		indentLevel = indentLevel or 0
+		local row, dd = AddDropdown(gen, label, nil, width, indentLevel)
+		absPlace(row, LEFT + indentLevel * INDENT, ROW_H)
+		return row, dd
+	end
+
+	local function absButton(text, w, click)
+		local b = AddPanelButton(gen, text, w, nil, click)
+		return absPlace(b, LEFT, 22)
+	end
+
+	local c = absCheck(L["show notify button"], "notifyButton")
+	local lock = absCheck(L["lock button position"], "locked")
+	c = absCheck(L["confirm before delete conversation"], "deleteConfirm")
+	c = absCheck(L["notify icon flash"], "notifyIconFlash")
+	c = absCheck(L["receive only"], "receiveOnly")
+	c = absCheck(L["clear unread on outgoing whisper"], "clearUnreadOnOutgoingWhisper", 0, "clear unread on outgoing whisper tooltip")
+	c = absCheck(L["ignore tag messages"], "ignoreTags", 0, "ignore tag messages tooltip")
+	c = absCheck(L["apply third-party filters"], "applyFilters", 0, "apply third-party filters tooltip")
 
 	local daysRow = CreateFrame("Frame", nil, gen)
 	daysRow:SetSize(CHILD_W - 8, ROW_H)
-	PlaceBelow(daysRow, c, LEFT)
+	absPlace(daysRow, LEFT, ROW_H)
 	daysRow:EnableMouse(true)
 	daysRow:SetScript("OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
@@ -380,8 +425,8 @@ do
 		self:ClearFocus()
 	end)
 
-	c = AddCheck(gen, L["sound notify"], "sound", daysRow)
-	local soundRow, soundDd = AddDropdown(gen, L["opt sound preset"], c, 180, 1)
+	c = absCheck(L["sound notify"], "sound")
+	local soundRow, soundDd = absDropdown(L["opt sound preset"], 180, 1)
 	soundDd:SetupMenu(function(_, root)
 		for i = 1, 5 do
 			root:CreateRadio(L["notify sound preset " .. i], function()
@@ -393,7 +438,7 @@ do
 		end
 	end)
 
-	local chRow, chDd = AddDropdown(gen, L["sound output channel"], soundRow, 180, 1)
+	local chRow, chDd = absDropdown(L["sound output channel"], 180, 1)
 	chDd:SetupMenu(function(_, root)
 		for _, ch in ipairs(addon.SOUND_OUTPUT_CHANNELS) do
 			root:CreateRadio(L["sound channel_" .. ch], function()
@@ -405,12 +450,12 @@ do
 		end
 	end)
 
-	c = AddCheck(gen, L["show realms"], "showRealm", chRow)
-	local foreign = AddCheck(gen, L["foreign realms"], "foreignOnly", c, 1)
-	c = AddCheck(gen, L["message hover links"], "messageHoverLinks", foreign)
-	c = AddCheck(gen, L["timestamp"], "time", c)
+	c = absCheck(L["show realms"], "showRealm")
+	local foreign = absCheck(L["foreign realms"], "foreignOnly", 1)
+	c = absCheck(L["message hover links"], "messageHoverLinks")
+	c = absCheck(L["timestamp"], "time")
 
-	local timeRow, timeDd = AddDropdown(gen, nil, c, 200, 1)
+	local timeRow, timeDd = absDropdown(nil, 200, 1)
 	local ts = time()
 	timeDd:SetupMenu(function(_, root)
 		for value, timeFormat in ipairs(addon.TimestampFormat) do
@@ -423,13 +468,9 @@ do
 		end
 	end)
 
-	local fontLabel = gen:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-	fontLabel:SetHeight(ROW_H)
-	PlaceBelow(fontLabel, timeRow, LEFT)
-	fontLabel:SetText(L["font style settings"])
-	fontLabel._wpX = LEFT
-
-	local fontRow, fontDd = AddDropdown(gen, nil, fontLabel, 200, 1)
+	local fontLabel = AddLabel(gen, L["font style settings"], nil)
+	absPlace(fontLabel, LEFT, ROW_H)
+	local fontRow, fontDd = absDropdown(nil, 200, 1)
 	addon:InitContentFontRegistry()
 	fontDd:SetupMenu(function(_, root)
 		for _, name in ipairs(addon.CONTENT_FONT_KEYS) do
@@ -442,12 +483,13 @@ do
 		end
 	end)
 
-	local clearBtn = AddPanelButton(gen, L["clear all"], 120, fontRow, function()
+	local clearBtn = absButton(L["clear all"], 120, function()
 		addon:PopupShowConfirm(L["clear all confirm"], addon.Clear, addon)
 	end)
-	local resetAll = AddPanelButton(gen, L["reset all settings"], 160, clearBtn, function()
+	local resetAll = absButton(L["reset all settings"], 160, function()
 		addon:PopupShowConfirm(L["reset all settings confirm"], addon.ResetAllSettingsExceptHistory, addon)
 	end)
+	gen:SetHeight((-y) + SCROLL_BOTTOM_PAD)
 	FitScrollPage("general", resetAll)
 
 	addon:RegisterOptionCallback("notifyButton", function(value)
@@ -464,6 +506,9 @@ do
 	end)
 end
 
+----------------------------------------------------------------
+-- Window + appearance
+----------------------------------------------------------------
 local win = MakePage("window")
 do
 	local strataLabel = AddLabel(win, L["frame strata label"], nil)
@@ -507,22 +552,26 @@ do
 		end)
 	end)
 
-	local styleLabel = AddLabel(win, L["opt ui style"], resetFrames)
-	local styleRow, styleDd = AddDropdown(win, nil, styleLabel, 220, 1)
-	styleDd:SetupMenu(function(_, root)
-		root:CreateRadio(L["appearance style classic"], function()
-			return addon.db.uiStyle == addon.UI_STYLE_CLASSIC
-		end, function()
-			addon.db.uiStyle = addon.UI_STYLE_CLASSIC
-			addon:BroadcastOptionEvent("uiStyle", addon.UI_STYLE_CLASSIC)
-		end)
-		root:CreateRadio(L["appearance style borderless"], function()
-			return addon.db.uiStyle == addon.UI_STYLE_BORDERLESS
-		end, function()
-			addon.db.uiStyle = addon.UI_STYLE_BORDERLESS
-			addon:BroadcastOptionEvent("uiStyle", addon.UI_STYLE_BORDERLESS)
-		end)
+	-- 勾选=经典边框，取消=无边框（存档仍写 uiStyle）
+	local styleBorder = CreateFrame("CheckButton", nil, win, "UICheckButtonTemplate")
+	styleBorder:SetSize(26, 26)
+	PlaceBelow(styleBorder, resetFrames, LEFT)
+	styleBorder.Text:SetText(L["opt ui style"])
+	styleBorder:SetHitRectInsets(0, -220, 0, 0)
+	styleBorder:SetScript("OnShow", function(self)
+		self:SetChecked(not addon:IsUIStyleBorderless())
 	end)
+	styleBorder:SetScript("OnClick", function(self)
+		local style = self:GetChecked() and addon.UI_STYLE_CLASSIC or addon.UI_STYLE_BORDERLESS
+		addon.db.uiStyle = style
+		addon:BroadcastOptionEvent("uiStyle", style)
+	end)
+	styleBorder:SetScript("OnEnter", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+		GameTooltip:SetText(L["appearance border classic only"], nil, nil, nil, nil, true)
+		GameTooltip:Show()
+	end)
+	styleBorder:SetScript("OnLeave", GameTooltip_Hide)
 
 	local function MakeSwatch(parent)
 		local sw = CreateFrame("Button", nil, parent)
@@ -557,7 +606,7 @@ do
 		return row
 	end
 
-	local color1 = ColorRow(win, L["appearance color main"], "appearanceMain", styleRow)
+	local color1 = ColorRow(win, L["appearance color main"], "appearanceMain", styleBorder)
 	local color2 = ColorRow(win, L["appearance color preview"], "appearancePreview", color1)
 	local color3 = ColorRow(win, L["appearance color border"], "appearanceBorder", color2)
 
@@ -576,37 +625,11 @@ do
 	end)
 end
 
-if HasNga() then
-	local about = MakePage("about")
-	do
-		local nga = about:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-		nga:SetPoint("TOPLEFT", LEFT, -4)
-		nga:SetWidth(CHILD_W - 20)
-		nga:SetJustifyH("LEFT")
-		nga:SetText(L["desc nga feedback"])
-		nga._wpX = LEFT
-
-		local copyBtn = CreateFrame("Button", nil, about, "UIPanelButtonTemplate")
-		copyBtn:SetSize(140, 22)
-		PlaceBelow(copyBtn, nga, LEFT)
-		copyBtn:SetText(L["nga copy btn"])
-		if L["nga copy tip"] and L["nga copy tip"] ~= "" then
-			copyBtn:SetScript("OnEnter", function(self)
-				GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-				GameTooltip:SetText(L["nga copy tip"], nil, nil, nil, nil, true)
-				GameTooltip:Show()
-			end)
-			copyBtn:SetScript("OnLeave", GameTooltip_Hide)
-		end
-		copyBtn:SetScript("OnClick", function()
-			addon:ShowCopyTextPopup(NGA_FEEDBACK_URL, L["nga copy btn"])
-		end)
-		FitScrollPage("about", copyBtn)
-	end
-end
-
 SelectPage("general")
 
+----------------------------------------------------------------
+-- Standalone options only; ESC AddOns page = one launcher button
+----------------------------------------------------------------
 panel:SetMovable(true)
 panel:EnableMouse(true)
 panel:RegisterForDrag("LeftButton")
@@ -639,6 +662,7 @@ function panel:Open()
 	SelectPage(currentPage or "general")
 end
 
+-- ESC → AddOns → WhisperPop: stub canvas with one button (does not embed the real options UI).
 do
 	local stub = CreateFrame("Frame", "WhisperPopSettingsLauncher")
 	stub:Hide()
@@ -655,6 +679,7 @@ do
 	btn:SetPoint("TOP", tip, "BOTTOM", 0, -24)
 	btn:SetText(L["opt open settings"])
 	btn:SetScript("OnClick", function()
+		-- 战斗中 HideUIPanel/Hide 设置面板会触发「受保护动作被拒绝」；非战斗才关 ESC，战斗中叠开浮窗即可。
 		if not InCombatLockdown() then
 			if SettingsPanel and SettingsPanel.IsShown and SettingsPanel:IsShown() then
 				HideUIPanel(SettingsPanel)

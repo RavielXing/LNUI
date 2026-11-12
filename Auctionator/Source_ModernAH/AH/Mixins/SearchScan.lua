@@ -1,3 +1,14 @@
+-- This mixin is used to work around that when the item key info for an item
+-- isn't in the Blizzard cache the SendSellSearchQuery and SendSearchQuery APIs
+-- will often ignore any search requests for that specific item.
+--
+-- There's 2 parts.
+-- 1. The AttemptSearch function waits for the item to be in the cache before
+-- doing a search request.
+-- 2. The event listener looks for the right itemID/itemKey for the search
+-- results, and verifies that a valid set of returns was returned, as sometimes no
+-- results are returned when there are actually some results.
+-- 3. If 2. failed, attempt to search again.
 AuctionatorAHSearchScanFrameMixin = {}
 
 local SEARCH_EVENTS = {
@@ -29,6 +40,8 @@ function AuctionatorAHSearchScanFrameMixin:OnEvent(eventName, ...)
     local full = C_AuctionHouse.HasFullCommoditySearchResults(itemID)
     local quantity = C_AuctionHouse.GetCommoditySearchResultsQuantity(itemID)
 
+    -- Check for not having results OR supposedly having results when not all
+    -- results are there and there are 0 loaded.
     if (not has) or (has and not full and quantity == 0) then
       self:AttemptSearch()
     else
@@ -41,6 +54,8 @@ function AuctionatorAHSearchScanFrameMixin:OnEvent(eventName, ...)
     local full = C_AuctionHouse.HasFullItemSearchResults(itemKey)
     local quantity = C_AuctionHouse.GetItemSearchResultsQuantity(itemKey)
 
+    -- Check for not having results OR supposedly having results when not all
+    -- results are there and there are 0 loaded.
     if (not has) or (has and not full and quantity == 0) then
       self:AttemptSearch()
     else
@@ -50,6 +65,11 @@ function AuctionatorAHSearchScanFrameMixin:OnEvent(eventName, ...)
   end
 end
 
+-- itemKeyGenerator: Function that when called returns the item key intended for
+-- the search. Parameter is useful when the item key depends on Blizzard caches
+-- to retry getting the item key when the cache is ready.
+-- rawSearch: Function with an item key as its only parameter to run the
+-- Blizzard API search command
 function AuctionatorAHSearchScanFrameMixin:SetSearch(itemKeyGenerator, rawSearch)
   if self.searchFunc ~= nil then
     Auctionator.AH.Queue:Remove(self.searchFunc)

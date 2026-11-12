@@ -23,10 +23,11 @@ local function ProcessItemTooltip(tooltip, itemID, itemLink)
 				if i % 5 == 1 then
 					tooltip:AddLine(" ");
 				end
+				--tooltip:AddLine(lineText, 1, 0.82, 0);
 				if numOwned > 0 then
 					r, g, b = 1, 1, 1;
 				else
-					r, g, b = 0.4, 0.4, 0.4;    
+					r, g, b = 0.4, 0.4, 0.4;    --Darker than 0.5. Showing zeros as line guide
 				end
 				tooltip:AddDoubleLine(lineText, numOwned, 1, 0.82, 0, r, g, b);
 			end
@@ -46,7 +47,7 @@ local function ProcessItemTooltip(tooltip, itemID, itemLink)
 end
 
 
-do  
+do  --ItemSubModule
 	ItemSubModule.hasAltMode = true;
 
 	function ItemSubModule:ProcessData(tooltip, itemID)

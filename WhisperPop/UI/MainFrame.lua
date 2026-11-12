@@ -1,3 +1,9 @@
+------------------------------------------------------------
+-- MainFrame.lua
+--
+-- Abin
+-- 2015-9-06
+------------------------------------------------------------
 
 local format = format
 local CreateFrame = CreateFrame
@@ -133,6 +139,7 @@ function list:OnButtonEnter(button, data)
 	if data.new then
 		data.new = nil
 		button.text:SetTextColor(1, 1, 1)
+		-- Repaint this row only; skip full virtual list refresh (still notify LDB / notify button).
 		local pos = list:FindData(data)
 		if pos then
 			list:UpdateData(pos)
@@ -238,6 +245,7 @@ do
 		frame:SetMaxResize(wCfg.max, hCfg.max + 4)
 	end
 
+	-- 右下角斜阶三点缩放柄。按下时改 TOPLEFT，避免 CENTER 锚点 StartSizing 跳动。
 	local grip = CreateFrame("Button", frame:GetName().."ResizeGrip", frame)
 	grip:SetSize(16, 16)
 	grip:SetPoint("BOTTOMRIGHT", -3, 3)

@@ -1,3 +1,9 @@
+-- Call the appropriate method before doing the action to ensure the throttle
+-- state is set correctly
+-- :SearchQueried()
+-- :AuctionsPosted()
+-- :AuctionCancelled()
+-- :BidPlaced()
 AuctionatorAHThrottlingFrameMixin = {}
 
 local THROTTLING_EVENTS = {
@@ -10,6 +16,9 @@ local NEW_AUCTION_EVENTS = {
   "AUCTION_MULTISELL_UPDATE",
   "AUCTION_MULTISELL_FAILURE",
 }
+-- If we don't wait for the owned list to update before doing the next query it
+-- sometimes never updates and requires that the AH is reopened to update again.
+-- Includes alternate check for when the owned list doesn't update
 local AUCTIONS_UPDATED_EVENTS = {
   "CHAT_MSG_SYSTEM",
 }
@@ -61,6 +70,7 @@ function AuctionatorAHThrottlingFrameMixin:OnEvent(eventName, ...)
 
   elseif eventName == "CHAT_MSG_SYSTEM" then
     local msg = ...
+    -- Use "Auction ..." message to confirm the post/cancel went through
     if msg == ERR_AUCTION_STARTED or msg == ERR_AUCTION_REMOVED then
       self:ResetTimeout()
       FrameUtil.UnregisterFrameForEvents(self, AUCTIONS_UPDATED_EVENTS)

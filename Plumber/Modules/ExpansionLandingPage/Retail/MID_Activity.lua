@@ -1,29 +1,36 @@
 local _, addon = ...
 local L = addon.L;
 local API = addon.API;
-local LandingPageUtil = addon.LandingPageUtil; 
+local LandingPageUtil = addon.LandingPageUtil; ---@class LandingPageUtil
 local ActivityUtil = addon.ActivityUtil;
 
+--C_QuestLog.GetActivePreyQuest()
+--/dump C_UIWidgetManager.GetStatusBarWidgetVisualizationInfo(7515).barValue
+--C_AreaPoiInfo.GetEventsForMap(2537)
+--Abun Harandar 8676
+--C_AreaPoiInfo.GetEventsForMap(2537)
 
 
 local AbundantHarvest = {
 	poiMap = {
-		[8672] = 2395,     
-		[8671] = 2437,     
-		[8676] = 2413,     
-		[8675] = 2405,     
+		--On Quel'Thalas map
+		--[poiID] = uiMapID
+		[8672] = 2395,     --Eversong Enchanting Crypt
+		[8671] = 2437,     --Zul'Aman Skinning Den
+		[8676] = 2413,     --Harandar Herbalism Grotto
+		[8675] = 2405,     --Voidstorm Voidburrow
 	},
 
 	continentUiMapID = 2537,
-	ticketCurrency = 3376,      
+	ticketCurrency = 3376,      --Shard of Dundun
 };
 
 local DelvesBonusRepQuestFlags = {
-	{questID = 99222, factionID = 2772, accountwide = true},	
-	{questID = 93821, factionID = 2710, accountwide = true},	
-	{questID = 93819, factionID = 2696, accountwide = true},	
-	{questID = 93822, factionID = 2704, accountwide = true},	
-	{questID = 93820, factionID = 2699, accountwide = true},	
+	{questID = 99222, factionID = 2772, accountwide = true},	--Zul'jarra
+	{questID = 93821, factionID = 2710, accountwide = true},	--Silvermoon
+	{questID = 93819, factionID = 2696, accountwide = true},	--Amani
+	{questID = 93822, factionID = 2704, accountwide = true},	--Harandar
+	{questID = 93820, factionID = 2699, accountwide = true},	--Singularity
 };
 
 local Seasonal = {
@@ -37,6 +44,7 @@ do
 	GildedStashTracker.spellID = 1216211;
 	GildedStashTracker.widgetID = 7591;
 	GildedStashTracker.getter = C_UIWidgetManager.GetSpellDisplayVisualizationInfo;
+	--/dump C_UIWidgetManager.GetSpellDisplayVisualizationInfo(7591)
 
 	function GildedStashTracker:GetCrestStashTooltip()
 		local info = self.getter(self.widgetID);
@@ -95,6 +103,7 @@ do
 	function DelvesWarbandCap:GetNumEarned(normalize)
 		local info = C_CurrencyInfo.GetCurrencyInfo(3142);
 		if info and info.maxQuantity and info.maxQuantity > 0 then
+			--info.quantity, info.maxQuantity = 24 + self.weeklyCap, 2*self.weeklyCap;	--debug
 
 			local delta = info.maxQuantity - info.quantity;
 			if delta <= self.shownThreshold then
@@ -147,7 +156,8 @@ end
 
 
 local ResearchConsole = {};
-do	
+do	--Uncontaminated Void Sample
+	--Used to upgrade trinket "Crucible of Erratic Energies" as well as other perks. Console is in Voidstorm next to the Quartermaster
 
 	ResearchConsole.currencyID = 3400;
 
@@ -174,9 +184,26 @@ do
 
 	local PROGRESS_FORMAT = "%s: %s/%s";
 
+	--[[
+	function YeetPreyWidget()
+		local widgets = C_UIWidgetManager.GetAllWidgetsBySetID(1843);
+		local progressText;
+		if widgets then
+			for _, widget in ipairs(widgets) do
+				if widget.widgetType == WIDGET_TYPE then
+					local info = C_UIWidgetManager.GetStatusBarWidgetVisualizationInfo(widget.widgetID);
+					if info and info.text and info.barValue and info.barMax then
+						progressText = PROGRESS_FORMAT:format(info.text, info.barValue, info.barMax);
+						print(widget.widgetID, progressText)
+					end
+				end
+			end
+		end
+	end
+	--]]
 
 	function SetupFuncs.HuntTable(listButton)
-		local activeQuestID = C_QuestLog.GetActivePreyQuest() or 91277; 
+		local activeQuestID = C_QuestLog.GetActivePreyQuest() or 91277; -- Prey: Preferential Killing
 		if C_QuestLog.IsOnQuest(activeQuestID) then
 			listButton:SetQuest(activeQuestID);
 			listButton.flagQuest = activeQuestID;
@@ -190,6 +217,17 @@ do
 		local widgets = C_UIWidgetManager.GetAllWidgetsBySetID(widgetSetID);
 		if widgets then
 			for _, widget in ipairs(widgets) do
+				--debug
+				--[[
+				local widgetTypeName;
+				for k, v in pairs(Enum.UIWidgetVisualizationType) do
+					if widget.widgetType == v then
+						widgetTypeName = k;
+						break
+					end
+				end
+				print(widget.widgetID, widget.widgetType, widgetTypeName);
+				--]]
 
 				if widget.widgetType == WIDGET_TYPE then
 					local info = C_UIWidgetManager.GetStatusBarWidgetVisualizationInfo(widget.widgetID);
@@ -354,6 +392,7 @@ do
 			listButton.Name:SetText(mapName.." "..info.name);
 			listButton.tooltipWidgetSet = info.tooltipWidgetSet;
 		else
+			--Normally it won't come to this
 			listButton.Name:SetText(L["Abundance No Data"]);
 		end
 	end
@@ -422,7 +461,7 @@ local ActivityData = {
 			{name = "Coffer Key Shard", currencyID = 3310, icon = 133016, removeIconBorder = true},
 			{name = "Bonus Renowns", label = L["Bountiful Delves Rep Label"], icon = 3726261, tooltipSetter = SetupFuncs.WeeklyBonusRenown, children = DelvesBonusRepQuestFlags, uidLookup = "MID_DelveRep"},
 			{name = "Gilded Stash", icon = 5872049, removeIconBorder = true, setupFunc = SetupFuncs.GildedStashEntry, tooltipSetter = SetupFuncs.GildedStashTooltip, conditions = GildedStashTracker, uidLookup = "MID_DelveStash"},
-			{name = "Tormented Soul", itemID = 276548, flagQuest = 97628, icon = 236300, tooltipItem = 276548}, 
+			{name = "Tormented Soul", itemID = 276548, flagQuest = 97628, icon = 236300, tooltipItem = 276548}, -- Auto-fill Nightmare Hunt progress & extra Hero chest
 			{name = "Completion Rewards Cap", icon = 5872049, removeIconBorder = true, setupFunc = DelvesWarbandCap.SetupButton, tooltipSetter = DelvesWarbandCap.SetupTooltip, conditions = DelvesWarbandCap, uidLookup = "MID_DelveRewardCap"},
 		},
 	},
@@ -438,7 +477,9 @@ local ActivityData = {
 			entries = {
 				{name = "Turn Back the Surge", questID = 96995, isWeeklyQuest = true, uiMapID = 2512, sortToTop = true},
 
+				-- (Underground) Vaults of Atal'Utek
 				{name = "Purging the Vaults", questID = 95520, isWeeklyQuest = true, uiMapID = 2509, sortToTop = true},
+				-- Group Daily
 				{name = "Patrolling the Temple", questID = 96639, uiMapID = 2509, shownIfActive = true},
 				{name = "Bounty of the Cursed", questID = 96640, uiMapID = 2509, shownIfActive = true},
 				{name = "Relentless Strikes", questID = 96641, uiMapID = 2509, shownIfActive = true},
@@ -479,11 +520,15 @@ local ActivityData = {
 		entries = {
 			{name = "Lost Legends", questID = 89268, isWeeklyQuest = true, uiMapID = 2413, sortToTop = true},
 
+			--{name = L["QuestName HarandarRelic"], localizedName = L["QuestName HarandarRelic"], isWeeklyQuest = true, uiMapID = 2413, sortToTop = true, useActiveQuestTitle = true,
+			--	questPool = {
 					{name = "Wey'nan's Ward", questID = 88993, isWeeklyQuest = true, uiMapID = 2413, shownIfOnQuest = true},
 					{name = "The Cauldron of Echoes", questID = 88994, isWeeklyQuest = true, uiMapID = 2413, shownIfOnQuest = true},
 					{name = "The Echoless Flame", questID = 88996, isWeeklyQuest = true, uiMapID = 2413, shownIfOnQuest = true},
 					{name = "Russula's Outreach", questID = 88997, isWeeklyQuest = true, uiMapID = 2413, shownIfOnQuest = true},
 					{name = "Aln'hara's Bloom", questID = 88995, isWeeklyQuest = true, uiMapID = 2413, shownIfOnQuest = true},
+			--	},
+			--},
 
 			{name = "Thorm'belan", questID = 92034, uiMapID = 2413, shownIfActive = true, isBoss = true},
 
@@ -499,12 +544,13 @@ local ActivityData = {
 
 	{isHeader = true, name = "The Singularity", factionID = 2699, categoryID = 2699, uiMapID = 2405,
 		entries = {
-			{name = "Stormarion Assault", isWeeklyQuest = true, questID = 90962, uiMapID = 2405, sortToTop = true}, 
-			{name = "Stand Your Ground", questID = 94581, uiMapID = 2405, shownIfOnQuest = true},    
+			{name = "Stormarion Assault", isWeeklyQuest = true, questID = 90962, uiMapID = 2405, sortToTop = true}, --This Weekly World Quest seems to only appear on the map when you are in the surrounding area
+			{name = "Stand Your Ground", questID = 94581, uiMapID = 2405, shownIfOnQuest = true},    --Replace the quest above after completion
 			{name = "Predaxas", questID = 92636, uiMapID = 2405, shownIfActive = true, isBoss = true},
 			{name = "Research Console: Exploring the Void", isWeeklyQuest = true, questID = 94790, uiMapID = 2405, conditions = ResearchConsole, tooltipSetter = ResearchConsole.SetupTooltip},
 
-			{name = "Darkness Unmade", questID = 91700, uiMapID = 2405, shownIfOnQuest = true},  
+			--The following quests reward no rep but Stormarion Core
+			{name = "Darkness Unmade", questID = 91700, uiMapID = 2405, shownIfOnQuest = true},  --Kill 2 Rare creatures
 			{name = "Harvesting the Void", questID = 86810, uiMapID = 2405, shownIfOnQuest = true},
 			{name = "Hidey-Hole", questID = 92407, uiMapID = 2405, shownIfOnQuest = true},
 		},
@@ -518,6 +564,8 @@ local ActivityData = {
 };
 
 if addon.IS_12_1_5 then
+	--local newEntries = {};
+	--table.insert(ActivityData, 3, newEntries);
 end
 
 
@@ -529,7 +577,37 @@ local function GetActivityEntries(categoryID)
 	end
 end
 
-do  
+do  --Add Prey Quests
+	--[[
+	local PreyWorldQuests = {
+		--C_QuestLine.GetQuestLineQuests(5954)
+		91458,
+		91523,
+		91590,
+		91591,
+		91592,
+		91594,
+		91595,
+		91596,
+		91207,
+		91601,
+		91602,
+		91604,
+	};
+
+	local target = GetActivityEntries(120000);
+	local n = #target;
+
+	for _, questID in ipairs(PreyWorldQuests) do
+		n = n + 1;
+		target[n] = {
+			name = L["Prey System"],
+			questID = questID,
+			shownIfActive = true,
+			removeSharedPrefix = true,
+		};
+	end
+	--]]
 
 	SetupFuncs.BuildPreyTargetQuests();
 end
@@ -539,6 +617,7 @@ LandingPageUtil.AddExpansionData(12, "activity", ActivityData);
 
 
 local DynamicQuestMaps = {
-	[2393] = "map2393",     
+	[2393] = "map2393",     --Silvermoon
+	--[2413] = "map2413",     --Harandar
 };
 LandingPageUtil.AddExpansionData(12, "activityQuestMap", DynamicQuestMaps);

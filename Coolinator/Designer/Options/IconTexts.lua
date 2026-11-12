@@ -1,3 +1,4 @@
+---@class addonTableCoolinator
 local addonTable = select(2, ...)
 
 function addonTable.Designer.Options.GetIconTextPositioning(rootParent, iconID)

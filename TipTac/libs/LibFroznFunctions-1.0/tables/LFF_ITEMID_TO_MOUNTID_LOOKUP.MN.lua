@@ -1,6 +1,8 @@
+-- mn 12.0.0 build 65727, from https://wago.tools/db2/ItemEffect?build=12.0.0.65727 with SpellCategoryID = 330 (Mount), converted to "Lua - Dictionary Table" by itemID with mountID with https://thdoan.github.io/mr-data-converter/
 
+-- define table
 local TABLE_NAME = "LFF_ITEMID_TO_MOUNTID_LOOKUP";
-local TABLE_MINOR = 6; 
+local TABLE_MINOR = 6; -- bump on changes (in all LFF_ITEMID_TO_MOUNTID_LOOKUP files)
 
 local LibFroznFunctions = LibStub:GetLibrary("LibFroznFunctions-1.0");
 
@@ -8,6 +10,7 @@ if ((LibFroznFunctions:GetTableVersion(TABLE_NAME) or 0) >= TABLE_MINOR) then
 	return;
 end
 
+-- create table
 LFF_ITEMID_TO_MOUNTID_LOOKUP = {};
 
 LibFroznFunctions:ChainTables(LFF_ITEMID_TO_MOUNTID_LOOKUP, {

@@ -20,7 +20,7 @@ local MountXAchievement = {};
 
 
 local LABEL = "Achievement:";
-do  
+do  --Localize Match Format
 	local locale = GetLocale() or "enUS";
 
 	local allLabelText = {
@@ -45,7 +45,7 @@ do
 end
 
 
-local Cache = {};   
+local Cache = {};   --MountXAchievement
 do
 	Cache.mountAchvSource = {};
 
@@ -92,7 +92,7 @@ local function ToggleTrackingAchievement(achievementID)
 end
 
 
-do  
+do  --SharedAchievementLinkScripts
 	local function OnHyperlinkClick(self, link, text, button, fontString, left, bottom, width, height)
 		if button == "RightButton" then
 			local achievementID = match(link, "achievement:(%d+)");
@@ -253,7 +253,7 @@ end
 
 
 local EL = CreateFrame("Frame");
-do  
+do  --Achievement Search Event Listener
 	function EL:OnAchievementSearchStart(mountID)
 		self.storedTable = MountXAchievement;
 		self.storedKey = mountID;
@@ -297,7 +297,7 @@ end
 
 
 local Blizzard_Collections_OnLoad;
-do  
+do  --MountJournal
 	local function Callback_UpdateMountDisplay()
 		local mountID = MountJournal.selectedMountID;
 		if not mountID then return end;
@@ -343,7 +343,7 @@ end
 
 
 local Blizzard_HousingDashboard_OnLoad;
-do  
+do  --Decor Catalog
 	local TextContainerHooked = false;
 
 	local function MakeSourceInteractable()
@@ -375,6 +375,7 @@ do
 			local TextContainer = GetGlobalObject("HousingDashboardFrame.CatalogContent.PreviewFrame.TextContainer");
 
 			TextContainer.SourceInfo:SetText(sourceText);
+			--TextContainer:Layout();
 		end
 	end
 

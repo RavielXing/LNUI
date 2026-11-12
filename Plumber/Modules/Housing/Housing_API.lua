@@ -14,7 +14,7 @@ local C_Housing = C_Housing;
 local GetCatalogEntryInfoByRecordID = C_HousingCatalog.GetCatalogEntryInfoByRecordID;
 
 
-do  
+do  --Basic
 	function DataProvider:OnEvent(event, ...)
 		local callbackInfo = self[event];
 		local anyCallback;
@@ -49,6 +49,7 @@ do
 
 
 	function Housing.GetCatalogDecorInfo(decorID, tryGetOwnedInfo)
+		--Enum.HousingCatalogEntryType.Decor
 		tryGetOwnedInfo = true;
 		return GetCatalogEntryInfoByRecordID(1, decorID, tryGetOwnedInfo)
 	end
@@ -73,7 +74,7 @@ do
 end
 
 
-do  
+do  --Item Search
 	DataProvider.numEntries = 0;
 
 	function DataProvider:Init()
@@ -85,6 +86,7 @@ do
 		self.catalogSearcher:SetCollected(true);
 		self.catalogSearcher:SetUncollected(true);
 		self.catalogSearcher:SetFirstAcquisitionBonusOnly(false);
+		--self.catalogSearcher:SetIncludeMarketEntries(true);
 
 		self.catalogSearcher:SetResultsUpdatedCallback(function()
 			self.isLoadingData = false;
@@ -145,7 +147,7 @@ do
 end
 
 
-do  
+do  --House Level / Info / Teleport
 	function DataProvider:GetMaxHousePlayerCanOwn()
 		return 2
 	end
@@ -154,7 +156,7 @@ do
 		local houseInfo = self.houseInfoList and self.houseInfoList[1];
 		if houseInfo then
 			self:RegisterEventCallback("HOUSE_LEVEL_FAVOR_UPDATED", self.OnHouseLevelReceived, true);
-			C_Housing.GetCurrentHouseLevelFavor(houseInfo.houseGUID);   
+			C_Housing.GetCurrentHouseLevelFavor(houseInfo.houseGUID);   --Trigger HOUSE_LEVEL_FAVOR_UPDATED
 		end
 	end
 
@@ -166,16 +168,18 @@ do
 		self.displayLevel = houseLevelFavor.houseLevel + 1;
 		self.houseFavor = houseLevelFavor.houseFavor;
 		self.houseFavorNeeded = C_Housing.GetHouseLevelFavorForLevel(self.actualLevel + 1);
+		--This is the radial progress bar value
+		--print(self.actualLevel, self.displayLevel, self.houseFavor, self.houseFavorNeeded);
 	end
 
 	function DataProvider:LoadHouses()
 		self:RegisterEventCallback("PLAYER_HOUSE_LIST_UPDATED", self.OnHouseListUpdated);
-		C_Housing.GetPlayerOwnedHouses();   
+		C_Housing.GetPlayerOwnedHouses();   --Tigger PLAYER_HOUSE_LIST_UPDATED
 	end
 
 	local NeighborhoodMapIndex = {
-		[2352] = 1, 
-		[2351] = 2, 
+		[2352] = 1, --Alliance, Founder's Point
+		[2351] = 2, --Horde, Razorwind Shores
 	};
 
 	function DataProvider:GetTeleportCooldownText()
@@ -251,14 +255,14 @@ do
 
 	function Housing.GetAllianceMapName()
 		if not DataProvider.mapName1 then
-			DataProvider.mapName1 = addon.API.GetZoneName(16105); 
+			DataProvider.mapName1 = addon.API.GetZoneName(16105); -- Founder's Point
 		end
 		return DataProvider.mapName1
 	end
 
 	function Housing.GetHordeMapName()
 		if not DataProvider.mapName2 then
-			DataProvider.mapName2 = addon.API.GetZoneName(15524); 
+			DataProvider.mapName2 = addon.API.GetZoneName(15524); -- Razorwind Shores
 		end
 		return DataProvider.mapName2
 	end
@@ -267,6 +271,7 @@ do
 		if DataProvider.neighborhoodGUIDs and C_HousingNeighborhood.CanReturnAfterVisitingHouse() then
 			local currentNeighborhoodGUID = C_Housing.GetCurrentNeighborhoodGUID();
 			if factionIndex then
+				-- When specifying which house to teleport
 				if currentNeighborhoodGUID and (
 					(factionIndex == 1 and currentNeighborhoodGUID == DataProvider.neighborhoodGUIDs.Alliance) or
 					(factionIndex == 2 and currentNeighborhoodGUID == DataProvider.neighborhoodGUIDs.Horde)
@@ -342,7 +347,7 @@ do
 end
 
 
-do  
+do  --Dye
 	local SWATCH_FORMAT = "|TInterface\\AddOns\\Plumber\\Art\\Housing\\DyeSwatchSmall:%d:%d:0:0:64:64:0:32:0:32:%d:%d:%d|t";
 	local EMPTY_SWATCH_MARKUP = "|TInterface\\AddOns\\Plumber\\Art\\Housing\\DyeSwatchSmall:%d:%d:0:0:64:64:0:32:32:64|t";
 
@@ -377,6 +382,7 @@ do
 	local DyePigmentNames;
 
 	local DyeColors = {
+		-- {dyeColorID1, dyeColorID2, ...} (by SortOrder)
 		Black = {31, 33, 13, 18, 21, 7},
 		Blue = {63, 56, 25, 45, 39},
 		Brown = {51, 55, 38, 32, 22, 3, 12, 5, 10},
@@ -390,6 +396,8 @@ do
 	};
 
 	local PigmentData = {
+		--[pigmentItemID]
+		--See: https://wago.tools/db2/DyeColor?sort%5BSortOrder%5D=asc
 
 		[262639] = DyeColors.Black,
 		[262643] = DyeColors.Blue,
@@ -404,6 +412,7 @@ do
 	};
 
 	local PigmentRecipes = {
+		--[recipeID]
 
 		Alchemy = {
 			[1269228] = DyeColors.Black,
@@ -433,6 +442,8 @@ do
 	};
 
 	local DyeRecipes = {
+		--[dyeColorID] = recipeID
+		--For Dye Station
 
 		nil,
 		nil,
@@ -502,6 +513,7 @@ do
 
 
 	local function Debug_SaveDyeRecipes()
+		--Use at Dye Station
 		local tbl = {};
 		local dyeColorXItem = {};
 
@@ -533,6 +545,7 @@ do
 		PlumberDevData = PlumberDevData or {};
 		PlumberDevData.DyeRecipes = tbl;
 	end
+	--_G.Plumber_SaveDyeRecipes = Debug_SaveDyeRecipes;
 
 
 	function Housing.GetDyesByPigmentItemID(itemID)

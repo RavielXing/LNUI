@@ -233,7 +233,7 @@ L["Apply to All Visible Characters"] = "立即应用到所有可见角色"
 
 
 
-L["|cffcd1a1c【爱不易】|r- "] = "|cff19CCF9[老农整合包-|cFFFFFF00613|r版]|r- "
+L["|cffcd1a1c【爱不易】|r- "] = "|cff19CCF9[老农整合包-|cFFFFFF00616|r版]|r- "
 
 
 

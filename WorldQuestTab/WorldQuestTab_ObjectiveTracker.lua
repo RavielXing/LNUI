@@ -1,10 +1,52 @@
-local addonName, addon = ...
+local addonName, addon = ...;
 local WQT = addon.WQT;
-local _V = addon.variables;
-local _M = addon.mixins;
 local WQT_ObjectiveTrackerIndex = {};
 
+-- lnui: 本文件为 12.1.5 追踪器污染（wowuibugs#882）改造版，改动原则：
+-- lnui: 1) 不再 hook ObjectiveTrackerManager.UpdateAll / ObjectiveTrackerFrame.Show / QuestMapFrame.Show，
+-- lnui:    WQT 代码不再进入暴雪追踪器自身的更新执行链；追踪器何时重排由暴雪自己决定。
+-- lnui: 2) 不再从 WQT 侧调用任何会触发追踪器重排的暴雪 Lua 函数（QuestUtil.*、ObjectiveTrackerManager:UpdateAll 等）。
+-- lnui: 3) 编号图层只在“非受限状态”刷新：战斗中或 C_Secrets.ShouldAurasBeSecret() 为真时直接跳过，
+-- lnui:    避免在秘文（secret）上下文里改写暴雪受保护控件的可视状态。
+-- lnui: 4) 只做可视层改动（图集、文字、显隐），不触发容器 MarkDirty，因此不会间接造成一次“被污染的排版”。
+
 local indexTexts = setmetatable({}, { __mode = "k" });
+
+-- lnui: 调用暴雪方法（如 POI 按钮的 UpdateButtonStyle）一律走 securecall，
+-- lnui: 保证这些纯可视操作不会把插件 taint 带进暴雪的代码路径。
+local function SecureCall(func, ...)
+	if (type(func) ~= "function") then
+		return;
+	end
+	local ok, result1 = pcall(securecall, func, ...);
+	if (ok) then
+		return result1;
+	end
+	return func(...);
+end
+
+local function UpdatePOIButtonStyle(poiButton)
+	if (not poiButton or not poiButton.UpdateButtonStyle) then
+		return;
+	end
+	SecureCall(poiButton.UpdateButtonStyle, poiButton);
+end
+
+
+local QUEST_POI_ROUND_ATLAS = "UI-QuestPoi-QuestNumber";
+local QUEST_POI_SUPER_TRACKED_ATLAS = "UI-QuestPoi-QuestNumber-SuperTracked";
+
+-- lnui: 受限状态判定。秘文光环期间任何“被污染的排版”都会在 ShouldShowMawBuffs 里报错，
+-- lnui: 所以此时干脆不参与追踪器/地图/任务日志的编号刷新，保持现状。
+local function IsRestrictedForTrackerWork()
+	if (InCombatLockdown()) then
+		return true;
+	end
+	if (C_Secrets and C_Secrets.ShouldAurasBeSecret and C_Secrets.ShouldAurasBeSecret()) then
+		return true;
+	end
+	return false;
+end
 
 local function IsQuestTrackerModule(moduleFrame)
 	return (type(moduleFrame) == "table")
@@ -44,9 +86,6 @@ local function GetOrCreatePOIIndexText(poiButton)
 	indexTexts[poiButton] = text;
 	return text;
 end
-
-local QUEST_POI_ROUND_ATLAS = "UI-QuestPoi-QuestNumber";
-local QUEST_POI_SUPER_TRACKED_ATLAS = "UI-QuestPoi-QuestNumber-SuperTracked";
 
 local function IsQuestSuperTracked(poiButton)
 	local questId = poiButton.questID or (poiButton.GetQuestID and poiButton:GetQuestID());
@@ -91,14 +130,13 @@ local function ResetPOIIndex(poiButton)
 		text:Hide();
 	end
 
-	if (poiButton.UpdateButtonStyle and poiButton.NormalTexture) then
-		poiButton:UpdateButtonStyle();
-		poiButton.NormalTexture:Show();
-	end
-
 	if (poiButton.Display and poiButton.Display.Icon) then
 		poiButton.Display.Icon:Show();
 	end
+
+	-- lnui: 原样交回暴雪自己的按钮样式（含贴图文件/TexCoord 的处理），
+	-- lnui: 但经 securecall 执行，插件不再污染这条调用。
+	UpdatePOIButtonStyle(poiButton);
 end
 
 local function GetQuestMapCanvas()
@@ -130,6 +168,7 @@ end
 local function CollectMapQuestPins()
 	local questsOnMapFound = {};
 	local questByID = {};
+	local questCompleteStyle = POIButtonUtil and POIButtonUtil.Style and POIButtonUtil.Style.QuestComplete;
 
 	local function ProcessPin(pin)
 		local questId = pin:GetQuestID();
@@ -140,7 +179,7 @@ local function CollectMapQuestPins()
 				return;
 			end
 
-			if (pin.style ~= POIButtonUtil.Style.QuestComplete) then
+			if (pin.style ~= questCompleteStyle) then
 				local entry = questByID[questId];
 				if (not entry) then
 					entry = {
@@ -256,6 +295,16 @@ local function SetIndexText(poiButton, index)
 	text:Show();
 end
 
+-- lnui: 原实现按 GetTop() 排序，这里改用追踪器自己分配的 uiOrder；
+-- lnui: 既省掉对受保护框体几何的读取（12.x 里几何值可能变成 secret），顺序也与暴雪一致。
+local function GetModuleSortOrder(moduleFrame)
+	local order = moduleFrame.uiOrder;
+	if (type(order) ~= "number") then
+		return math.huge;
+	end
+	return order;
+end
+
 local function EnumerateVisibleQuestModules()
 	local modules = {};
 	for moduleFrame in pairs(ObjectiveTrackerManager.moduleToContainerMap) do
@@ -264,13 +313,16 @@ local function EnumerateVisibleQuestModules()
 		end
 	end
 
-	table.sort(modules, function(a, b) return (a:GetTop() or 0) > (b:GetTop() or 0); end);
+	table.sort(modules, function(a, b) return GetModuleSortOrder(a) < GetModuleSortOrder(b); end);
 
 	return modules;
 end
 
 local function UpdateObjectiveTrackerIndexes(questsOnMapFound)
 	if (not ObjectiveTrackerFrame or not ObjectiveTrackerFrame:IsShown()) then
+		return;
+	end
+	if (not ObjectiveTrackerManager or not ObjectiveTrackerManager.moduleToContainerMap) then
 		return;
 	end
 
@@ -326,7 +378,12 @@ local function UpdateObjectiveTrackerIndexes(questsOnMapFound)
 	end
 end
 
+-- lnui: 注意这里没有任何对暴雪追踪器更新函数的 hook，也不再调用 ObjectiveTrackerManager:UpdateAll()。
 local function UpdateEnumeration()
+	if (IsRestrictedForTrackerWork()) then
+		return;
+	end
+
 	local questsOnMapFound = {};
 
 	local bMapShown = WorldMapFrame and WorldMapFrame:IsShown();
@@ -375,9 +432,17 @@ local function ScheduleUpdate(delay)
 	end);
 end
 
+local function TryRegisterEvent(frame, event)
+	local ok = pcall(frame.RegisterEvent, frame, event);
+	return ok;
+end
+
 local eventFrame = CreateFrame("Frame");
-eventFrame:RegisterEvent("QUEST_LOG_UPDATE");
-eventFrame:RegisterEvent("PLAYER_LOGIN");
+TryRegisterEvent(eventFrame, "QUEST_LOG_UPDATE");
+TryRegisterEvent(eventFrame, "QUEST_WATCH_LIST_CHANGED");
+TryRegisterEvent(eventFrame, "PLAYER_LOGIN");
+TryRegisterEvent(eventFrame, "PLAYER_REGEN_ENABLED");
+TryRegisterEvent(eventFrame, "ADDON_RESTRICTION_STATE_CHANGED");
 eventFrame:SetScript("OnEvent", function(_, event)
 	if (event == "PLAYER_LOGIN") then
 		ScheduleUpdate(1);
@@ -393,30 +458,14 @@ end);
 EventRegistry:RegisterCallback("WorldMapOnShow", function()
 	ScheduleUpdate(0);
 end);
+
 EventRegistry:RegisterCallback("WorldMapMaximized", function()
 	ScheduleUpdate(0);
 end);
+
 EventRegistry:RegisterCallback("WorldMapMinimized", function()
 	ScheduleUpdate(0);
 end);
-
-if (ObjectiveTrackerFrame) then
-	hooksecurefunc(ObjectiveTrackerFrame, "Show", function()
-		ScheduleUpdate(0);
-	end);
-end
-
-if (ObjectiveTrackerManager and ObjectiveTrackerManager.UpdateAll) then
-	hooksecurefunc(ObjectiveTrackerManager, "UpdateAll", function()
-		ScheduleUpdate(0);
-	end);
-end
-
-if (QuestMapFrame) then
-	hooksecurefunc(QuestMapFrame, "Show", function()
-		ScheduleUpdate(0);
-	end);
-end
 
 WQT_CallbackRegistry:RegisterCallback("WQT.SettingChanged", function(_, categoryID, tag)
 	if (tag == "QUEST_LIST_INDEX" or tag == "TRACKER_INDEX" or tag == "MAP_INDEX") then

@@ -1,3 +1,4 @@
+-- Locale
 local AceLocale = LibStub:GetLibrary("AceLocale-3.0");
 local AL = AceLocale:NewLocale("RareScanner", "zhCN", false);
 
@@ -1785,8 +1786,6 @@ AL["ENABLE_PING"] = "标记目标"
 AL["ENABLE_PING_DESC"] = "为按钮宏添加一个 /ping 命令，以便点击它也可以向目标稀有NPC发送标记信号。"
 AL["ENABLE_SCAN_CHAT"] = "通过聊天信息搜寻稀有NPC"
 AL["ENABLE_SCAN_CHAT_DESC"] = "启用后每当稀有 NPC 喊话或有其他聊天文字信息时会有视觉警告和声音提醒。"
-AL["ENABLE_SCAN_CLASS_SKILLS"] = "通过职业和种族追踪技能搜索实体"
-AL["ENABLE_SCAN_CLASS_SKILLS_DESC"] = "当激活时，该插件将能够追踪NPC、宝箱和宝藏，扫描由主动追踪技能（如猎人追踪、德鲁伊追踪人形生物或矮人寻找财宝）提供的地图标记。"
 AL["ENABLE_SCAN_CONTAINERS"] = "搜寻宝藏或宝箱"
 AL["ENABLE_SCAN_CONTAINERS_DESC"] = "启用以后当每次你的小地图上有宝藏或宝箱出现时会有视觉警告与声音提醒"
 AL["ENABLE_SCAN_EVENTS"] = "搜寻事件"
@@ -3807,13 +3806,14 @@ AL["ZONE_943"] = "%s（战争前线）"
 AL["ZONES_FILTER"] = "地区过滤器"
 AL["ZONES_FILTERS_SEARCH_DESC"] = "输入地区名称过滤以下列表"
 
+	-- CONTINENT names
 	AL["ZONES_CONTINENT_LIST"] = {
-		[9999] = "职业大厅"; 
-		[9998] = "暗月岛"; 
-		[9997] = "副本/场景战役"; 
-		[9996] = "团队副本"; 
-		[9995] = "未知"; 
-		[9994] = "海岛探险"; 
-		[9993] = "地下堡"; 
+		[9999] = "职业大厅"; --Class Halls
+		[9998] = "暗月岛"; --Darkmoon Island
+		[9997] = "副本/场景战役"; --Dungeons/Scenarios
+		[9996] = "团队副本"; --Raids
+		[9995] = "未知"; --Unknown
+		[9994] = "海岛探险"; --Expedition islands
+		[9993] = "地下堡"; --Delves
 	}
 end

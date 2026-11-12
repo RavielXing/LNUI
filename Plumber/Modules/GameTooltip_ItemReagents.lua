@@ -19,7 +19,7 @@ local ItemReagentCache = {};
 local QuantityOverride = {};
 
 local IgnoredItems = {
-	[254267] = true,    
+	[254267] = true,    --Fragmented Memento of Epoch Challenges
 };
 
 
@@ -30,7 +30,7 @@ function ItemSubModule:ProcessData(tooltip, itemID)
 		if ItemReagentCache[itemID] == nil then
 			local _, _, _, _, _, classID = GetItemInfoInstant(itemID);
 			local _, spellID = GetItemSpell(itemID);
-			if spellID and classID ~= 8 then    
+			if spellID and classID ~= 8 then    --ItemEnhancement: Enchant Scroll
 				local schematic = GetRecipeSchematic(spellID, false);
 				if schematic and schematic.reagentSlotSchematics then
 					local recipeID = schematic.recipeID;
@@ -139,6 +139,38 @@ function ItemSubModule:ProcessData(tooltip, itemID)
 				tooltip:RefreshDataNextUpdate();
 			end
 
+			--debug
+			--[[
+			if true then
+				--/dump C_TradeSkillUI.GetRecipeSchematic(428667, false).reagentSlotSchematics
+				tooltip:AddLine(" ");
+
+				local _, itemType, itemSubType, itemEquipLoc, icon, classID, subClassID = C_Item.GetItemInfoInstant(itemID);
+				local idFormat = "%s |cffffffff%s|r";
+				tooltip:AddDoubleLine("ItemID", itemID, 1, 0.82, 0, 1, 1, 1);
+				tooltip:AddDoubleLine("SpellID", info.spellID, 1, 0.82, 0, 1, 1, 1);
+				tooltip:AddDoubleLine(idFormat:format(itemType, classID), idFormat:format(itemSubType, subClassID));
+				GameTooltipItemManager:DebugPrintBool(tooltip, "IsConsumableItem", C_Item.IsConsumableItem(itemID));
+				GameTooltipItemManager:DebugPrintBool(tooltip, "IsUsableItem", C_Item.IsUsableItem(itemID));
+
+				local schematic = GetRecipeSchematic(info.spellID, false);
+				GameTooltipItemManager:DebugAddField(tooltip, schematic, "name");
+				GameTooltipItemManager:DebugAddField(tooltip, schematic, "recipeID");
+				GameTooltipItemManager:DebugAddField(tooltip, schematic, "recipeType", nil, "TradeskillRecipeType");
+				GameTooltipItemManager:DebugAddField(tooltip, schematic, "quantityMin");
+				GameTooltipItemManager:DebugAddField(tooltip, schematic, "quantityMax");
+				GameTooltipItemManager:DebugAddField(tooltip, schematic, "isRecraft");
+				GameTooltipItemManager:DebugAddField(tooltip, schematic, "hasCraftingOperationInfo");
+				GameTooltipItemManager:DebugAddField(tooltip, schematic, "outputItemID");
+
+				for k, v in ipairs(schematic.reagentSlotSchematics) do
+					tooltip:AddLine(" ");
+					GameTooltipItemManager:DebugAddField(tooltip, v, "reagentType", k, "CraftingReagentType");
+					GameTooltipItemManager:DebugAddField(tooltip, v, "dataSlotType", k, "TradeskillSlotDataType");
+					GameTooltipItemManager:DebugAddField(tooltip, v, "quantityRequired", k);
+				end
+			end
+			--]]
 
 			return true
 		end
@@ -194,25 +226,26 @@ end
 
 
 
-do  
+do  --QuantityOverride
+	--[recipeID] = {[itemID] = quantityRequired}
 
 	QuantityOverride[404592] = {
-		[204340] = 30,   
+		[204340] = 30,   --Torn Recipe Scrap
 	};
 
 	QuantityOverride[428667] = {
-		[211297] = 2,   
+		[211297] = 2,   --Fractured Spark TWW S1
 	};
 
 	QuantityOverride[467635] = {
-		[230905] = 2,   
+		[230905] = 2,   --Fractured Spark TWW S2
 	};
 
 	QuantityOverride[468717] = {
-		[231757] = 2,   
+		[231757] = 2,   --Fractured Spark TWW S3
 	};
 
 	QuantityOverride[1283168] = {
-		[268650] = 5,   
+		[268650] = 5,   --Ascendant Voidcore
 	};
 end

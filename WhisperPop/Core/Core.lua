@@ -1,3 +1,9 @@
+------------------------------------------------------------
+-- Core.lua
+--
+-- Abin
+-- 2015/9/06
+------------------------------------------------------------
 
 local pairs = pairs
 local ipairs = ipairs
@@ -30,6 +36,8 @@ local FriendsFrame_ShowBNDropdown = FriendsFrame_ShowBNDropdown
 local DEFAULT_CHAT_FRAME = DEFAULT_CHAT_FRAME
 local CloseMenus = CloseMenus
 
+-- Opening FriendsFrame_*Dropdown from our list taints Blizzard's player menu; secure actions like
+-- CopyToClipboard then fail (ADDON_ACTION_FORBIDDEN). BN dropdown is deferred one frame.
 local function WhisperPop_DeferMenu(opener)
 	if C_Timer and C_Timer.After then
 		C_Timer.After(0, opener)
@@ -62,6 +70,7 @@ end
 local addon = WhisperPop_CreateAddon(...)
 local L = addon.L
 
+-- Retail 12.0+: chat text/sender may be secret during C_ChatInfo.InChatMessagingLockdown (e.g. boss combat).
 
 local deferredWhisperEvents = {}
 local deferredWhisperFrame = CreateFrame("Frame", "WhisperPopDeferredWhisperQueue")
@@ -83,6 +92,7 @@ local function WhisperPopShouldDeferChatEvent(...)
 	if WhisperPopHasAnySecretValues(...) then
 		return true
 	end
+	-- M+: lock may last the whole run; defer all whispers and drain via tail-requeue pump (no head block).
 	if WhisperPopInChatMessagingLockdown() then
 		return true
 	end
@@ -124,6 +134,7 @@ end
 
 local function WhisperPopCaptureScratchFontPlain(raw)
 	if WhisperPopIsSecretValue(raw) then
+		-- Secret strings: only FontString path; no # / == / trim on raw.
 	elseif raw == nil then
 		return nil
 	else
@@ -162,6 +173,7 @@ local function WhisperPopCaptureScratchFontPlain(raw)
 	return nil
 end
 
+--- Retail 12.x: arg1/arg2 may be secret; multi-path plain capture.
 local function WhisperPopTryCapturePlainText(orig)
 	if WhisperPopIsSecretValue(orig) then
 		return WhisperPopCaptureScratchFontPlain(orig)
@@ -263,6 +275,7 @@ local function WhisperPopSanitizeChatArgs(...)
 	return out, n
 end
 
+--- Retail 12.x: only arg11 is trusted as chat line id (no arg scan).
 local function WhisperPopCaptureChatLineIdFromVarargs(...)
 	if select("#", ...) < 11 then
 		return nil
@@ -287,6 +300,7 @@ local function WhisperPopCaptureChatLineIdFromVarargs(...)
 	return nil
 end
 
+--- "-Realm" from wrong GetChatLine row is not a player name.
 local function WhisperPopSenderLooksLikeRealmSuffixOnly(name)
 	local ok, r = pcall(function()
 		if type(name) ~= "string" or name == "" then
@@ -297,10 +311,12 @@ local function WhisperPopSenderLooksLikeRealmSuffixOnly(name)
 	return ok and r or false
 end
 
+--- Infinite/Forever dual names use a space ("主名 副名"); slash /w cannot parse them.
 local function WhisperPopNameHasDualSpace(name)
 	return type(name) == "string" and strfind(name, " ", 1, true) ~= nil
 end
 
+--- 缓存本人名/服务器（旧壳代填已去掉；登录与用前兜底）
 local function WhisperPopEnsurePlayerRealm()
 	if type(addon.player) ~= "string" or addon.player == "" then
 		local ok, n = pcall(UnitName, "player")
@@ -324,6 +340,7 @@ local function WhisperPopEnsurePlayerRealm()
 	end
 end
 
+--- True when GUID/UnitFullName second token is a realm (not Infinite surname).
 local function WhisperPopTokenLooksLikeRealm(token)
 	if type(token) ~= "string" or token == "" then
 		return false
@@ -349,6 +366,8 @@ local function WhisperPopTokenLooksLikeRealm(token)
 	return false
 end
 
+--- Forever/Infinite: UnitName("player") second return is surname; Retail player → nil.
+--- Must NOT treat "second token ≠ my realm" as surname on Retail (cross-realm breaks into spaces).
 local whisperPopSurnameClientCached
 local function WhisperPopIsSurnameClient()
 	if whisperPopSurnameClientCached ~= nil then
@@ -367,6 +386,7 @@ local function WhisperPopIsSurnameClient()
 	return false
 end
 
+--- Retail: repair GUID-bug "名 服" → "名-服" for display/whisper (no SV rewrite). Forever dual names untouched.
 local function WhisperPopRepairRetailSpaceRealm(text)
 	if type(text) ~= "string" or text == "" or WhisperPopIsSurnameClient() then
 		return text
@@ -397,12 +417,14 @@ local function WhisperPopTryResolveNameRealmFromGuid(guid)
 		if type(n) ~= "string" or n == "" then
 			return nil
 		end
+		-- Already a dual display name: never append -Realm (breaks whisper / list).
 		if WhisperPopNameHasDualSpace(n) then
 			return n
 		end
 		if type(r) ~= "string" or r == "" then
 			return n
 		end
+		-- Forever/Infinite only: GUID second token is surname → space. Retail always Name-Realm.
 		if WhisperPopIsSurnameClient() and not WhisperPopTokenLooksLikeRealm(r) then
 			return n .. " " .. r
 		end
@@ -437,6 +459,7 @@ local function WhisperPopResolveSelfWhisperSessionName(name, guid)
 	if type(p) ~= "string" or p == "" then
 		return name
 	end
+	-- Dual names: keep "主名 副名" only; classic: name-realm.
 	local selfFull
 	if WhisperPopNameHasDualSpace(p) or type(r) ~= "string" or r == "" then
 		selfFull = p
@@ -486,6 +509,7 @@ local function WhisperPopResolveBnetAccountIdFromSender(sender)
 	return 0
 end
 
+-- Forward declaration: WhisperPopRefreshDeferredChatArgs runs before this is assigned.
 local WhisperPopNameNeedsRetry
 
 local function WhisperPopRefreshDeferredChatArgs(event, args, n, ctx)
@@ -553,6 +577,7 @@ local function WhisperPopRefreshDeferredChatArgs(event, args, n, ctx)
 			args[12] = g
 		end
 	end
+	-- Self whisper (incl. borrowed INFORM line id): GetChatLineSenderName often empty on the send line.
 	if event == "CHAT_MSG_WHISPER" or event == "CHAT_MSG_WHISPER_INFORM" then
 		if WhisperPopNameNeedsRetry(args[2]) then
 			local okPg, pgRaw = pcall(UnitGUID, "player")
@@ -646,12 +671,16 @@ WhisperPopNameNeedsRetry = function(name)
 	return not ok or need
 end
 
+--- Must exist before WhisperPopScheduleWhisperNameRetries (uses MAX / DELAY).
+-- 名称补全（已进列表后的定时重试，非延迟队列）：间隔 0.7→1.0s（2026-05-20 轻量化）；MAX/EXTRA_* 次数未改。
 local WHISPER_NAME_RETRY_DELAY_SEC = 1.0
 local WHISPER_NAME_RETRY_MAX = 3
 local WHISPER_NAME_RETRY_EXTRA_LINE = 5
 local WHISPER_NAME_RETRY_EXTRA_LINE_OPEN = 2
 local WHISPER_NAME_RETRY_EXTRA_DEAD = 14
 
+-- Dedupe "empty name + empty body" fallback spam per (lineID, direction). Must not mix IN/OUT:
+-- self-whisper deferred replay borrows INFORM line id onto WHISPER; sharing one key drops the other half.
 local whisperPopEmptyBothLineIds = {}
 
 local function WhisperPopEmptyBothDedupeKey(lineID, inform)
@@ -903,6 +932,36 @@ function addon:WhisperPopScheduleWhisperNameRetries(direction, text, name, flag,
 	end)
 end
 
+--[[--------------------------------------------------------------------
+  WhisperPop 延迟队列（deferredWhisperEvents）— 调度与漏记排查（2026-05-20）
+
+  设计：尾插轮转 + C_Timer 泵；无队列空闲 OnUpdate。入队/回放逻辑未删，只调「多久再试」与「少打重复 API」。
+
+  【重试「次数」— 与改 CPU 前一致，勿随意改小，否则可能漏记】
+  - LINE_FETCH：快 8 + 慢 12；/reload 恢复行 +24 → 单条最多约 44 次 deferredLineFetchAttempts
+  - OPAQUE_LOCK_POLL_MAX = 48：锁聊无 line/无快照时 opaque 轮询次数上限
+  - UNLOCK_NO_LINE_RETRIES = 40：已解锁仍无 lineID 时的轮询次数上限
+  - PUMP_BURST = 20：单轮最多处理条数（只影响排水速度，不丢队里消息；改小不会漏，只会更慢进列表）
+
+  【重试「间隔」— 有意从亚秒改为 1s（轻量化；解锁后 3～10s 进列表可接受）】
+  - 原：锁聊轮询 0.65s；stall 曾误用 After(0) 每帧；无 line 0.12s
+  - 现：DEFERRED_RETRY_INTERVAL_SEC = 1.0 → 锁聊 / stall / 无 line / 本轮有进展但队列未空，均约 1s 后再泵
+  - 禁止：stall 或「零进展」路径使用 After(0, WhisperPop_DeferredPump)（曾导致 <10 条队列 ~50% CPU）
+
+  【/reload 额外泵时刻 — 有意修改，非次数】
+  - 原：0.25, 0.6, 1.15, 3, 6, 10 秒
+  - 现：DEFERRED_RESTORE_PUMP_AFTER_SEC = { 1, 2, 3, 8, 10, 15 }
+
+  【只省 CPU、不改变是否入队/是否最终回放 — 漏记排查时优先怀疑「次数」与暴雪 line/secret】
+  - WhisperPopDeferredItemHasSnapshot → Prepare 跳过 GetChatLine*（已有 capturedPlain 或可用 args）
+  - 无快照且有 lineID：仍尾插 + 定时再试；Refresh 由最多 3 次改为 1 次（同 line 少打重复 API）
+  - WhisperPopRefreshChatArgsOnce：入队路径由 Twice 改为 Once
+  - RequestDeferredPump 的 After(0)：仅同帧合并多次请求，不是 stall 重试间隔
+
+  【续 7 曾临时改小次数，续 8 已回退】勿再将 OPAQUE / UNLOCK_NO_LINE / LINE_FETCH / PUMP_BURST 改小除非接受漏记风险。
+
+  相关汇总：D:\插件备份\WhisperPop_修改汇总.md（2026-05-20 续 4～8）
+----------------------------------------------------------------------]]
 local DEFERRED_RETRY_INTERVAL_SEC = 1.0
 local DEFERRED_LOCK_POLL_SEC = DEFERRED_RETRY_INTERVAL_SEC
 local DEFERRED_LINE_FETCH_MAX = 8
@@ -918,6 +977,7 @@ local DEFERRED_RESTORE_PUMP_AFTER_SEC = { 1, 2, 3, 8, 10, 15 }
 local deferredPumpCoalesce = false
 local deferredLockPollPending = false
 
+--- SavedVariables: strip to string/number/boolean for pending queue rows.
 local function WhisperPopCopyArgsForSave(args, n)
 	if type(args) ~= "table" then
 		return nil
@@ -1014,6 +1074,7 @@ local function WhisperPopPrepareDeferredItem(item)
 		return
 	end
 	local nArg = math.max(tonumber(item.n) or 18, 18)
+	-- 有快照：不调用 GetChatLine*（不漏记；正文/名已在入队捕获或 args 中）
 	if WhisperPopDeferredItemHasSnapshot(item) then
 		WhisperPopApplyCapturedPlainToItem(item)
 		local lidPeek = item.args[11]
@@ -1043,6 +1104,7 @@ local function WhisperPopPrepareDeferredItem(item)
 			lidPeek = bor
 		end
 	end
+	-- 无快照：仅有 lineID 时 Refresh 一次，再尾插重试（次数见文件头 LINE_FETCH / OPAQUE / UNLOCK_NO_LINE）
 	if type(lidPeek) == "number" and lidPeek > 0 then
 		WhisperPopRefreshDeferredChatArgs(item.event, item.args, nArg, item)
 	end
@@ -1088,6 +1150,7 @@ local function WhisperPopRequeueDeferredItemTail(item)
 	tinsert(deferredWhisperEvents, item)
 end
 
+--- RequestDeferredPump must be declared before WhisperPop_DeferredPump (forward local).
 local WhisperPop_DeferredPump
 local WhisperPop_RequestDeferredPump
 
@@ -1240,6 +1303,9 @@ WhisperPop_DeferredPump = function()
 		return
 	end
 
+	-- 泵尾调度（间隔见文件头 DEFERRED_*；勿对 stall 用 After(0)）：
+	-- processed>0 且队列未空 → 1s 续泵（非漏记；原 needSoonPump+After(0) 未真正调度已废除）
+	-- needLockPoll → 1s；needUnlockDelay / stalled → 1s（DEFERRED_UNLOCK / STALL）
 	if processed > 0 and #deferredWhisperEvents > 0 then
 		if C_Timer and C_Timer.After then
 			C_Timer.After(DEFERRED_RETRY_INTERVAL_SEC, WhisperPop_RequestDeferredPump)
@@ -1364,6 +1430,7 @@ function addon:EnqueueDeferredWhisperEvent(event, ...)
 	WhisperPop_RequestDeferredPump()
 end
 
+--- /reload + PLAYER_LOGOUT: persist deferred queue; Refresh before copy when possible.
 local DEFERRED_WHISPER_SAVE_CAP = 96
 
 function addon:SaveDeferredWhisperQueueToDB()
@@ -1380,6 +1447,7 @@ function addon:SaveDeferredWhisperQueueToDB()
 	for i = 1, lim do
 		local item = deferredWhisperEvents[i]
 		if type(item.event) ~= "string" then
+			-- skip
 		else
 			local n = math.max(tonumber(item.n) or 18, 18)
 			if not WhisperPopDeferredItemHasSnapshot(item) then
@@ -1403,6 +1471,8 @@ function addon:SaveDeferredWhisperQueueToDB()
 			end
 			WhisperPopApplyCapturedPlainToItem(item)
 			local savedArgs = WhisperPopCopyArgsForSave(item.args, n) or {}
+			-- Persist every queued row across /reload. In M+ many rows have no serializable text yet but
+			-- still carry lineID after refresh; rows with neither cannot be recovered after reload anyway.
 			local row = {
 				event = item.event,
 				lineID = (lid and lid > 0) and lid or nil,
@@ -1483,7 +1553,7 @@ function addon:RestoreDeferredWhisperQueueFromDB()
 end
 
 addon:RegisterDB("WhisperPopDB")
-addon:RegisterSlashCmd("whisperpop", "wp")
+addon:RegisterSlashCmd("whisperpop", "wp") -- Type /whisperpop or /wp to toggle the frame
 
 addon.ICON_FILE = "Interface\\Icons\\INV_Letter_05"
 addon.SOUND_PRESET_FILES = {
@@ -1498,8 +1568,10 @@ addon.BORDER = "Interface\\Tooltips\\UI-Tooltip-Border"
 addon.UI_STYLE_CLASSIC = "classic"
 addon.UI_STYLE_BORDERLESS = "borderless"
 
-addon.MAX_MESSAGES = 500
+addon.MAX_MESSAGES = 500 -- Maximum messages stored for each conversation
 
+-- Message are saved in format of: [1/0][timestamp][contents]
+-- The first char is 1 if this message is inform, 0 otherwise
 addon.TimestampFormat = {
 	[1] = "%m/%d %H:%M",
 	[2] = "%m/%d %H:%M:%S",
@@ -1643,6 +1715,7 @@ function addon:PruneExpiredHistory()
 	end
 end
 
+-- Splits name-realm
 function addon:ParseNameRealm(text)
 	if type(text) == "string" then
 		local _, _, name, realm = strfind(text, "(.+)%-(.+)")
@@ -1650,6 +1723,7 @@ function addon:ParseNameRealm(text)
 	end
 end
 
+--- Whisper/invite/who target: strip -Realm from dual names (space in name part).
 function addon:GetActionTargetName(text)
 	if type(text) ~= "string" or text == "" then
 		return text
@@ -1673,6 +1747,7 @@ function addon:GetDisplayName(text, forceRealm)
 
 	text = WhisperPopRepairRetailSpaceRealm(text)
 
+	-- Dual names never show -Realm (Infinite); forceRealm only for classic Name-Realm.
 	local name, realm = self:ParseNameRealm(text)
 	if realm and WhisperPopNameHasDualSpace(name) then
 		return name
@@ -1788,6 +1863,7 @@ local function WhisperPop_IsNameIgnored(playerName)
 	return false
 end
 
+-- 自建轻量复制窗（角色名 / 反馈链接共用）：EditBox 原生 Ctrl+C，禁调 CopyToClipboard
 local function WhisperPop_CopyChordModifierDown()
 	return (IsControlKeyDown and IsControlKeyDown()) or (IsMetaKeyDown and IsMetaKeyDown()) or false
 end
@@ -1842,6 +1918,7 @@ local function WhisperPop_EnsureCopyTextDialog()
 	end
 	WhisperPop_BindCopyChordClose(f)
 
+	-- 顶栏拖动条（点标题区域可拖）
 	local drag = CreateFrame("Frame", nil, f)
 	drag:SetPoint("TOPLEFT", 8, -4)
 	drag:SetPoint("TOPRIGHT", -8, -4)
@@ -1888,6 +1965,7 @@ local function WhisperPop_EnsureCopyTextDialog()
 	return f
 end
 
+--- text：要复制的内容；title：窗标题
 function addon:ShowCopyTextPopup(text, title)
 	if type(text) ~= "string" or text == "" then
 		return
@@ -1942,6 +2020,7 @@ function addon:ShowWhisperListContextMenu(name)
 	end)
 end
 
+--- Slash /w + ParseText breaks on dual names with spaces; set tell target directly.
 local function WhisperPop_SendTellSafe(fullName)
 	local target = addon:GetActionTargetName(fullName)
 	if type(target) ~= "string" or target == "" then
@@ -2097,6 +2176,7 @@ function addon:PlaySound()
 	end
 end
 
+--- DB_VERSION = saved schema (not toc display); bump when migration needed.
 addon.DB_VERSION = 5.2
 
 addon.DB_BOOL_DEFAULTS = {
@@ -2104,7 +2184,7 @@ addon.DB_BOOL_DEFAULTS = {
 	notifyIconFlash = true,
 	locked = false,
 	receiveOnly = false,
-	clearUnreadOnOutgoingWhisper = false,
+	clearUnreadOnOutgoingWhisper = true,--lnui
 	sound = true,
 	showRealm = true,
 	foreignOnly = true,
@@ -2251,6 +2331,7 @@ function addon:ApplyContentFontStyle(force)
 		local protectFontObj = self:GetFontObjectForProtectLabel()
 		if mf.protectCheckText and mf.protectCheckText.SetFontObject and protectFontObj then
 			pcall(mf.protectCheckText.SetFontObject, mf.protectCheckText, protectFontObj)
+			--- WhisperPop message frame: protect label refresh only on font change (see MessageFrame comment).
 			if mf.RefreshProtectCheckLabel then
 				mf:RefreshProtectCheckLabel()
 			end
@@ -2320,6 +2401,7 @@ function addon:OnInitialize(db, firstTime)
 		db.frameStrata = self.FRAME_STRATA_DEFAULT
 	end
 
+	--- UI style / backdrop colors (UI/Appearance.lua)
 	do
 		local bs = db.uiStyle
 		if bs == 2 or bs == "2" then
@@ -2437,6 +2519,7 @@ function addon:Clear()
 	self:BroadcastEvent("OnClearMessages")
 end
 
+--- Reset settings to defaults; keeps history and pendingDeferredWhispers.
 function addon:ResetAllSettingsExceptHistory()
 	local db = self.db
 	if type(db) ~= "table" then
@@ -2528,11 +2611,12 @@ function addon:ProcessChatMsg(name, class, text, inform, bnid)
 	end
 
 	if self:IsIgnoredMessage(text) then
-		return
+		return -- Ignored message
 	end
 
+	-- Names must be in the "name-realm" format except for BN friends / Infinite dual names (space).
 	if class == "BN" then
-		name = select(3, BNGetFriendInfoByID(bnid or 0))
+		name = select(3, BNGetFriendInfoByID(bnid or 0)) -- Seemingly better than my original solution, credits to Warbaby
 		if not name then
 			return
 		end
@@ -2543,6 +2627,7 @@ function addon:ProcessChatMsg(name, class, text, inform, bnid)
 		end
 	end
 
+	-- Add data into message history
 	local index, data = self:FindPlayerData(name)
 	if index then
 		if index > 1 then
@@ -2558,10 +2643,12 @@ function addon:ProcessChatMsg(name, class, text, inform, bnid)
 		data.messages = {}
 	end
 
+	-- Incoming: mark unread until opened/hovered (MainFrame) or cleared (notify button / option below).
 	if not inform then
 		data.new = 1
 		data.received = 1
 	elseif self.db.clearUnreadOnOutgoingWhisper then
+		-- `data` is only the session for this whisper's recipient (FindPlayerData above); never touch other rows.
 		if data.new then
 			data.new = nil
 		end
@@ -2576,6 +2663,7 @@ function addon:ProcessChatMsg(name, class, text, inform, bnid)
 
 	self:BroadcastEvent("OnListUpdate")
 
+	-- It's a new message (deferred replay: coalesce to one ding when the queue drains)
 	if not inform and self.db.sound then
 		if self._whisperDeferredPlayback then
 			self._deferredBatchPlaySound = true
@@ -2763,6 +2851,9 @@ function addon:CHAT_MSG_BN_WHISPER_INFORM(...)
 	self:ProcessChatMsg(name, "BN", text, 1, bnid)
 end
 
+------------------------------------------------------
+-- Position functions
+------------------------------------------------------
 
 function addon:Round(number, idp)
 	idp = idp or 0
@@ -2826,9 +2917,17 @@ function addon:SetMovable(f)
 	self:LoadPosition(f)
 end
 
+------------------------------------------------------
+-- Depreciated functions
+------------------------------------------------------
+-- It is not recommended to use WhisperPop's IGNORED_MESSAGES array to filter messages anymore,
+-- I've added codes in v4 to support third-party filters so it's better let other professional addons do
+-- the message-filtering job and we simply take their filter results.
+------------------------------------------------------
 
-addon.IGNORED_MESSAGES = {}
+addon.IGNORED_MESSAGES = {} -- Do not use anymore
 
+-- Add additional ignoring patterns into addon.IGNORED_MESSAGES to filter messages in particular, not recommended since v4.0
 function addon:AddIgnore(pattern)
 	if type(pattern) ~= "string" then
 		return

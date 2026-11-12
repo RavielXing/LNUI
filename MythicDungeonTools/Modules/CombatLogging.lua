@@ -6,6 +6,7 @@ local PAGE_WIDTH = 555
 local PAGE_TOP = 20
 local PAGE_BOTTOM = 15
 
+---Content-type checkboxes, one Columns row per entry, split into equal columns.
 local CONTENT_ROWS = {
   { { "lfr", L["combatLoggingLFR"] }, { "normal", L["combatLoggingNormal"] }, { "heroic", L["combatLoggingHeroic"] }, { "mythic", L["combatLoggingMythic"] } },
   { { "mythic_dungeon", L["combatLoggingMythicDungeon"] }, { "mythic_plus", L["combatLoggingMythicPlus"] } },

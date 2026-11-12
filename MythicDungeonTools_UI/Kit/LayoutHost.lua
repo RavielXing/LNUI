@@ -2,11 +2,13 @@ local _, MDT = ...
 local UI = MDT.UI
 local Layout = UI.Layout
 
+---Batched relayout: setters mark a container dirty, one flush runs on the next frame, parents first.
 local dirty, queue, paused = {}, {}, 0
 
 local ticker = CreateFrame("Frame", nil, UIParent)
 ticker:Hide()
 
+---@param container MDT.UI.Control
 function Layout.Invalidate(container)
   if container.kitReleased or dirty[container] or not container.kitLayout then return end
   dirty[container] = true
@@ -25,6 +27,7 @@ end
 
 local MAX_PASSES = 32
 
+---Lays out every dirty container until none is left. A child whose height changed re-dirties its parent, so a deep tree takes one pass per level.
 function Layout.FlushAll()
   for _ = 1, MAX_PASSES do
     if #queue == 0 then break end
@@ -49,6 +52,9 @@ end
 
 UI.Script(ticker, "OnUpdate", Layout.FlushAll)
 
+---Runs `fn` with layout paused, then flushes once synchronously so sizes are known when it returns.
+---@param container MDT.UI.Control
+---@param fn fun()
 function Layout.Batch(container, fn)
   paused = paused + 1
   local ok, err = pcall(fn)
@@ -58,6 +64,7 @@ function Layout.Batch(container, fn)
   if not ok then error(err, 0) end
 end
 
+---@return boolean
 function Layout.IsDirty()
   return #queue > 0
 end

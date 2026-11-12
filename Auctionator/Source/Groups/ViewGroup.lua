@@ -6,6 +6,7 @@ function AuctionatorGroupsViewGroupMixin:Reset()
   self.collapsed = false
   self.buttons = {}
   self.iconSize = Auctionator.Config.Get(Auctionator.Config.Options.SELLING_ICON_SIZE)
+  -- Use first fixed parent's size to determine how many icons per row
   self.rowWidth = math.floor(self:GetParent():GetParent():GetWidth() / self.iconSize)
   self.GroupTitle:SetPoint("TOPLEFT", self.insetLeft, 0)
 end
@@ -40,6 +41,7 @@ function AuctionatorGroupsViewGroupMixin:ToggleOpen(doNotNotify)
   end
 
   if not doNotNotify then
+    -- Need to update heights
     Auctionator.Groups.CallbackRegistry:TriggerEvent("ViewGroupToggled")
   end
 end

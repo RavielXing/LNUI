@@ -24,7 +24,7 @@ local function IsEnabled(key)
 end
 
 
-if IsEnabled("AuraWather") then  
+if IsEnabled("AuraWather") then  --Aura Watcher
 	local GetAuraDataByIndex = C_UnitAuras.GetAuraDataByIndex;
 	local GetAuraDataByAuraInstanceID = C_UnitAuras.GetAuraDataByAuraInstanceID;
 	local GetSpellInfo = C_Spell.GetSpellInfo;
@@ -121,7 +121,7 @@ if IsEnabled("AuraWather") then
 	end
 end
 
-if IsEnabled("Prof") then  
+if IsEnabled("Prof") then  --Profession Specialization
 	local function GetPrimaryProfessionID(index)
 		local prof = select(index, GetProfessions());
 		if prof then
@@ -142,6 +142,7 @@ if IsEnabled("Prof") then
 	end
 
 	local function GetNodeRanks(configID, nodeInfo, nodeID)
+		--First tier for the path node is the unlock entry, which we do not want to include in the count. It can have a max ranks of either 0 or 1
 		local unlockNodeEntry = C_ProfSpecs.GetUnlockEntryForPath(nodeID);
 		local nodeEntryInfo = C_Traits.GetEntryInfo(configID, unlockNodeEntry);
 		local numUnlockPoints = nodeEntryInfo and nodeEntryInfo.maxRanks or 0;
@@ -193,7 +194,7 @@ if IsEnabled("Prof") then
 	end
 end
 
-if IsEnabled("CurrencyWatcher") then  
+if IsEnabled("CurrencyWatcher") then  --Currency Watcher
 	local GetCurrencyInfo = C_CurrencyInfo.GetCurrencyInfo;
 	local EL = CreateFrame("Frame");
 	local GainSourceName = {};
@@ -218,7 +219,7 @@ if IsEnabled("CurrencyWatcher") then
 	EL:SetScript("OnEvent", EL.OnEvent);
 end
 
-if IsEnabled("POI") then  
+if IsEnabled("POI") then  --AreaPOI
 	function YeetPOI(uiMapID)
 		if not uiMapID then
 			uiMapID = C_Map.GetBestMapForUnit("player");
@@ -334,7 +335,7 @@ if IsEnabled("ModelStressTest") then
 	end
 end
 
-if IsEnabled("SetAlphaGradient") then  
+if IsEnabled("SetAlphaGradient") then  --Frame SetAlphaGradient Test. Doesn't do anything?
 	local n = 16;
 	local h = 16;
 	local gap = 8;
@@ -385,6 +386,7 @@ end
 
 if IsEnabled("ChatHistory") then
 	local EL = CreateFrame("Frame");
+	--EL:RegisterEvent("CHAT_MSG_CHANNEL");
 	EL:RegisterEvent("CHAT_MSG_SAY");
 	EL:RegisterEvent("CHAT_MSG_EMOTE");
 	EL:RegisterEvent("CHAT_MSG_TEXT_EMOTE");
@@ -399,7 +401,7 @@ if IsEnabled("ChatHistory") then
 	end);
 end
 
-if true then    
+if true then    --Secret Debug
 	local value = IsEnabled("MaxmimumSecret") and 1 or 0;
 	print("Secrecy: ", value);
 

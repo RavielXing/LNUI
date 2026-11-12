@@ -9,7 +9,7 @@ end
 
 
 local SPELL_MOONKIN_FORM = 24858;
-local IS_USING_GLYPH = false;   
+local IS_USING_GLYPH = false;   --Glyph Spell ID: 114301
 local LAST_FORM_ID;
 
 local MODULE_ENABLED = false;
@@ -20,7 +20,7 @@ local ModelScene = CharacterModelScene;
 
 local function ShowRegularModel()
 	ModelScene:ReleaseAllActors();
-	ModelScene:TransitionToModelSceneID(595, 1, 2, true);   
+	ModelScene:TransitionToModelSceneID(595, 1, 2, true);   --CHARACTER_SHEET_MODEL_SCENE_ID, CAMERA_TRANSITION_TYPE_IMMEDIATE, CAMERA_MODIFICATION_TYPE_MAINTAIN
 	local actor = ModelScene:GetPlayerActor();
 	if actor then
 		local hasAlternateForm, inAlternateForm = C_PlayerInfo.GetAlternateFormInfo();
@@ -66,6 +66,8 @@ EventListener:SetScript("OnEvent", function(self, event, ...)
 		end
 		IS_USING_GLYPH = HasAttachedGlyph(SPELL_MOONKIN_FORM);
 	elseif event == "UPDATE_SHAPESHIFT_FORM" then
+		--Glyph user won't trigger "UNIT_MODEL_CHANGED" when shift between humanoid form and moonkin
+		--So we monitor this event instead
 		local newForm = GetShapeshiftFormID();
 		if (not IS_USING_GLYPH) or (newForm == LAST_FORM_ID) then return end;
 

@@ -1,3 +1,6 @@
+-----------------------------------------------------------------------
+-- AddOn namespace.
+-----------------------------------------------------------------------
 local ADDON_NAME, private = ...
 
 local LibStub = _G.LibStub
@@ -6,12 +9,17 @@ local AL = LibStub("AceLocale-3.0"):GetLocale("RareScanner", false)
 
 local RSSoundOptions = private.NewLib("RareScannerSoundOptions")
 
+-- RareScanner database libraries
 local RSConfigDB = private.ImportLib("RareScannerConfigDB")
 
+-- RareScanner internal libraries
 local RSConstants = private.ImportLib("RareScannerConstants")
 
 local options
 
+-----------------------------------------------------------------------
+-- Sound channels
+-----------------------------------------------------------------------
 
 private.CHANNELS = {
 	["Master"] = AL["CHANNEL_MASTER"],
@@ -21,14 +29,19 @@ private.CHANNELS = {
 	["Dialog"] = AL["CHANNEL_DIALOG"],
 }
 
+-----------------------------------------------------------------------
+-- Functions
+-----------------------------------------------------------------------
 
 local function GetSoundList()
 	local defaultList = {} 
 	
+	-- Add internal sounds
 	for name, file in pairs (RSConstants.DEFAULT_SOUNDS) do
 		defaultList[name] = file
 	end
 	
+	-- Add custom sounds
 	if (RSConfigDB.GetCustomSounds()) then
 		for name, file in pairs (RSConfigDB.GetCustomSounds()) do
 			defaultList[name] = string.format(RSConstants.EXTERNAL_SOUND_FOLDER, RSConfigDB.GetCustomSoundsFolder(), file)
@@ -92,6 +105,7 @@ local function AddNewSound(name)
 				set = function(_, value)
 					RSConfigDB.AddCustomSound(name, value)
 					
+					-- Refresh lists
 					options.args.soundPlayed.values = GetSoundList()
 					options.args.soundObjectPlayed.values = GetSoundList()
 				end,
@@ -106,6 +120,7 @@ local function AddNewSound(name)
 					options.args[name] = nil
 					RSConfigDB.DeleteCustomSound(name)
 					
+					-- Refresh lists
 					options.args.soundPlayed.values = GetSoundList()
 					options.args.soundObjectPlayed.values = GetSoundList()
 				end,
@@ -137,6 +152,9 @@ local function AddNewSound(name)
 	}
 end
 
+-----------------------------------------------------------------------
+-- Options tab: Sound
+-----------------------------------------------------------------------
 
 function RSSoundOptions.GetSoundOptions()	
 	if (not options) then		
@@ -273,6 +291,7 @@ function RSSoundOptions.GetSoundOptions()
 			},
 		}
 		
+		-- Preload already added custom sounds
 		if (RSConfigDB.GetCustomSounds()) then
 			for name, _ in pairs (RSConfigDB.GetCustomSounds()) do
 				AddNewSound(name)

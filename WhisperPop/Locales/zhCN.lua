@@ -1,3 +1,11 @@
+------------------------------------------------------------
+-- zhCN.lua
+--
+-- 简体中文本地化文件
+--
+-- Abin
+-- 2015-08-26
+------------------------------------------------------------
 
 if GetLocale() ~= "zhCN" then return end
 
@@ -7,14 +15,10 @@ addon.L = {
 	["title"] = "WhisperPop",
 	["opt nav general"] = "常规",
 	["opt nav window appearance"] = "窗口与外观",
-	["opt nav about"] = "反馈",
 	["opt sound preset"] = "提示音效",
-	["opt ui style"] = "界面样式",
+	["opt ui style"] = "显示边框",
 	["opt open settings"] = "打开 WhisperPop 设置",
 	["opt esc launcher tip"] = "设置在独立窗口中打开（与主窗口齿轮相同）。",
-	["desc nga feedback"] = "中文反馈BUG去NGA论坛，英文可去CurseForge或NGA论坛。",
-	["nga copy btn"] = "复制NGA反馈链接",
-	["nga copy tip"] = "弹出复制窗口，选中后 Ctrl+C；复制完成后会自动关闭。",
 	["no new messages"] = "没有未阅读消息",
 	["new messages from"] = "未阅读消息来自: ",
 	["receive only"] = "仅显示接收到的消息",
@@ -94,14 +98,12 @@ addon.L = {
 	["protected"] = "已保护",
 	["protect tooltip"] = "勾选「保护」本条会话后，不会因消息过期（保存天数）而被自动删除记录，\n也不会因「清空聊天」（设置内或 Shift+点击齿轮）而删除本会话。",
 	["cannot delete protected"] = "与|cffff0000%s|r的聊天记录已被保护，请先解除保护后再删除。",
-	["appearance style classic"] = "经典 UI 风格",
-	["appearance style borderless"] = "无边框 UI 风格",
 	["appearance color main"] = "主框体颜色",
 	["appearance color preview"] = "消息预览框",
 	["appearance color border"] = "经典边框色",
 	["appearance reset colors"] = "重置颜色与透明度",
 	["appearance reset colors confirm"] = "将主框体、消息预览与边框的颜色与透明度恢复为插件默认值。确定继续吗？",
-	["appearance border classic only"] = "边框颜色仅在「经典 UI 风格」下生效；无边框风格下不显示会话/预览的描边。",
+	["appearance border classic only"] = "勾选后显示经典描边；取消则无边框。边框颜色仅在勾选时生效。",
 	["unknown whisper name"] = "未识别角色名（%d）",
 	["unknown whisper bucket"] = "未识别密语",
 	["whisper snapshot body error"] = "|cffffd200WhisperPop：|r|cffffcc00无法恢复正文（快照/加密）。|r",

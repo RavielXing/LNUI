@@ -1,3 +1,11 @@
+------------------------------------------------------------
+-- enUS.lua
+--
+-- Default Locale File
+--
+-- Abin
+-- 2015-08-26
+------------------------------------------------------------
 
 local _, addon = ...
 
@@ -5,9 +13,8 @@ addon.L = {
 	["title"] = "WhisperPop",
 	["opt nav general"] = "General",
 	["opt nav window appearance"] = "Window & appearance",
-	["opt nav about"] = "Feedback",
 	["opt sound preset"] = "Notify sound",
-	["opt ui style"] = "UI style",
+	["opt ui style"] = "Show border",
 	["opt open settings"] = "Open WhisperPop settings",
 	["opt esc launcher tip"] = "Settings open in a separate window (same as the gear on the WhisperPop frame).",
 	["no new messages"] = "No unread messages",
@@ -89,14 +96,12 @@ addon.L = {
 	["protected"] = "Protected",
 	["protect tooltip"] = "After you check Protect, this conversation is skipped when old messages are pruned by your save-history days limit,\nand it is not removed by Clear Chat (options or Shift+click the gear icon).",
 	["cannot delete protected"] = "Messages from |cffff0000%s|r are protected, unprotect before deleting.",
-	["appearance style classic"] = "Classic UI style",
-	["appearance style borderless"] = "Borderless UI style",
 	["appearance color main"] = "Main frame color",
 	["appearance color preview"] = "Message preview",
 	["appearance color border"] = "Classic border color",
 	["appearance reset colors"] = "Reset colors & opacity",
 	["appearance reset colors confirm"] = "Restore default colors and opacity for the main frame, message preview, and borders. Continue?",
-	["appearance border classic only"] = "Border color applies only in Classic UI style. In Borderless style, frames have no tooltip border.",
+	["appearance border classic only"] = "Checked: classic border. Unchecked: borderless. Border color only applies when checked.",
 	["unknown whisper name"] = "Unknown sender (%d)",
 	["unknown whisper bucket"] = "Unknown whispers",
 	["whisper snapshot body error"] = "|cffffd200WhisperPop:|r |cffffcc00Could not restore message text (snapshot).|r",

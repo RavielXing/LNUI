@@ -1,10 +1,11 @@
+---@class addonTableBaganator
 local addonTable = select(2, ...)
 
 BaganatorItemViewCommonBankViewCharacterViewMixin = {}
 
 function BaganatorItemViewCommonBankViewCharacterViewMixin:OnLoad()
-  addonTable.Utilities.AddBagSortManager(self)
-  addonTable.Utilities.AddBagTransferManager(self)
+  addonTable.Utilities.AddBagSortManager(self) -- self.sortManager
+  addonTable.Utilities.AddBagTransferManager(self) -- self.transferManager
 
   addonTable.Utilities.AddScrollBar(self)
 
@@ -107,6 +108,7 @@ function BaganatorItemViewCommonBankViewCharacterViewMixin:DoSort(isReverse)
   for index in ipairs(Syndicator.Constants.AllBankIndexes) do
     indexesToUse[index] = true
   end
+  -- Ignore reagent bank if it isn't purchased
   if addonTable.Constants.IsRetail and not IsReagentBankUnlocked() then
     indexesToUse[tIndexOf(Syndicator.Constants.AllBankIndexes, Enum.BagIndex.Reagentbank)] = nil
   end

@@ -1,3 +1,6 @@
+-- 主窗底下的页签按钮：人物面板那种从窗口底边垂下来的样式。
+-- 两套三段式贴图（左角、中段、右角）：没选中的平一点，选中的高3像素、往上顶住窗口。
+-- 选中的那颗灰掉（点了也没用），字往下挪一点，看起来跟窗口连成一体。
 local UI = LibStub('FoehnUI-1.0')
 
 local TabButton = UI:NewClass('TabButton', 'Button')
@@ -6,6 +9,7 @@ local HEIGHT = 32
 local TEXT_PADDING = 30
 local EDGE_WIDTH = 13.6
 
+-- 贴图里左角、中段、右角的横向分界。两张图同一套切法，只是选中那张只用上半截。
 local U_OUTER_LEFT, U_INNER_LEFT, U_INNER_RIGHT, U_OUTER_RIGHT = 0.05, 0.15625, 0.84375, 0.95
 
 local IDLE = {
@@ -25,6 +29,7 @@ local ACTIVE = {
 
 local HIGHLIGHT_FILE = [[Interface\PaperDollInfoFrame\UI-Character-Tab-RealHighlight]]
 
+-- 有新东西要看（比如有人申请）时页签上那道呼吸光，跟鼠标指上去的高亮同一张图。
 local FLASH_DURATION = 0.8
 
 local function Piece(button, look, u1, u2)
@@ -83,11 +88,13 @@ function TabButton:Constructor()
     self:SetScript('OnClick', OnClick)
 end
 
+-- index是第几页，onPick(index)是点中时要做的事；主窗建按钮时一次给好。
 function TabButton:Bind(index, onPick)
     self.index = index
     self.onPick = onPick
 end
 
+-- 换字以后再调，宽度按字宽算。
 function TabButton:SetActive(active)
     ShowLook(self.idleLook, not active)
     ShowLook(self.activeLook, active)

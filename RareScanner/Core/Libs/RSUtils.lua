@@ -1,7 +1,13 @@
+-----------------------------------------------------------------------
+-- AddOn namespace.
+-----------------------------------------------------------------------
 local ADDON_NAME, private = ...
 
 local RSUtils = private.NewLib("RareScannerUtils")
 
+---============================================================================
+-- Table utils
+---============================================================================
 
 function RSUtils.FilterRepeated(originTable, tableToCompate)
 	if (originTable and type(originTable) == "table") then
@@ -105,6 +111,9 @@ function RSUtils.GetSortedKeysByValue(tbl, sortFunction)
   	return keys
 end
 
+---============================================================================
+-- Auxiliar utils
+---============================================================================
 
 function RSUtils.Contains(cTable, item)
 	if (not cTable or not item) then
@@ -175,6 +184,9 @@ function RSUtils.ContainsKeyValue(table, keyTable, value)
 	end
 end
 
+---============================================================================
+-- String utils
+---============================================================================
 
 function RSUtils.StartsWith(string, start)
 	return string.sub(string,1,string.len(start)) == start
@@ -218,6 +230,9 @@ function RSUtils.IsNumber(n)
 	return false
 end
 
+---============================================================================
+-- Arithmetic utils
+---============================================================================
 
 function RSUtils.DistanceBetweenCoords(x1, x2, y1, y2)
 	local fx1 = RSUtils.FixCoord(x1)
@@ -269,14 +284,27 @@ function RSUtils.GetDistanceInYards(mapID, x1, y1, x2, y2)
     return 0
 end
 
+---
+-- @param #string text Text to add color
+-- @param #string color Color
+-- @return Text with color
+---
 function RSUtils.TextColor(text, color)
 	return string.format("|cff%s%s|r", color, text)
 end
 
+---
+-- @param #number Number to round
+-- @param #decimals Number of decimals
+-- @return Rounded number
+---
 function RSUtils.Round(number, decimals)
     return (("%%.%df"):format(decimals)):format(number)
 end
 
+---============================================================================
+-- Adjust coordinates to the new format
+---============================================================================
 
 function RSUtils.FixCoord(coord)
 	if (not coord) then
@@ -309,6 +337,9 @@ function RSUtils.FixCoord(coord)
 	return nil
 end
 
+---============================================================================
+-- RGB to HEX
+---============================================================================
 
 local color = CreateFromMixins(ColorMixin)
 

@@ -1,9 +1,15 @@
+-----------------------------------------------------------------------
+-- AddOn namespace.
+-----------------------------------------------------------------------
 local ADDON_NAME, private = ...
 
 local RSLootDB = private.NewLib("RareScannerLootDB")
 local RSUtils = private.ImportLib("RareScannerUtils")
 
 
+---============================================================================
+-- Conduits database
+---============================================================================
 
 function RSLootDB.GetConduitInfo(itemID)
 	if (itemID) then
@@ -13,6 +19,9 @@ function RSLootDB.GetConduitInfo(itemID)
 	return nil
 end
 
+---============================================================================
+-- Collections
+---============================================================================
 
 function RSLootDB.SetItemAsToy(itemID)
 	if (itemID) then

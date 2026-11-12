@@ -25,7 +25,7 @@ local FONT_LARGE = "GameTooltipHeaderText";
 local FONT_MEDIUM = "GameTooltipText";
 local FONT_SMALL = "GameTooltipTextSmall";
 local FONT_HEIGHT_MEDIUM = 12;
-local FONTSTRING_MIN_GAP = 24;  
+local FONTSTRING_MIN_GAP = 24;  --Betweeb the left and the right text of the same line
 local SELL_PRICE_TEXT = (SELL_PRICE or "Sell Price").."  ";
 
 do
@@ -34,8 +34,8 @@ do
 	FONT_HEIGHT_MEDIUM = Round(FONT_HEIGHT_MEDIUM);
 end
 
-local SPACING_NEW_LINE = 4;     
-local SPACING_INTERNAL = 2;     
+local SPACING_NEW_LINE = 4;     --Between paragraphs
+local SPACING_INTERNAL = 2;     --Within the same paragraph
 local TOOLTIP_PADDING = 8;
 local TOOLTIP_MAX_WIDTH = 320;
 local FONTSTRING_MAX_WIDTH = TOOLTIP_MAX_WIDTH - 2*TOOLTIP_PADDING;
@@ -109,7 +109,7 @@ function SharedTooltip:SetOwner(owner, anchor, offsetX, offsetY)
 	offsetY = offsetY or 0;
 
 	self:ClearAllPoints();
-	self:SetPoint("BOTTOMLEFT", owner, "TOPRIGHT", offsetX, offsetY);   
+	self:SetPoint("BOTTOMLEFT", owner, "TOPRIGHT", offsetX, offsetY);   --only need one layout for now
 end
 
 function SharedTooltip:SetLineFont(fontString, sizeIndex)
@@ -212,6 +212,7 @@ function SharedTooltip:SetGridLine(row, col, text, r, g, b, sizeIndex, alignInde
 end
 
 function SharedTooltip:AddLeftLine(text, r, g, b, wrapText, offsetY, sizeIndex)
+	--This will start a new line
 
 	if not text then return end
 	local n = self.numLines + 1;
@@ -227,6 +228,8 @@ function SharedTooltip:AddLeftLine(text, r, g, b, wrapText, offsetY, sizeIndex)
 end
 
 function SharedTooltip:AddCenterLine(text, r, g, b, wrapText, offsetY, sizeIndex)
+	--This will also start a new line
+	--Align to the center
 
 	if not text then return end
 	local n = self.numLines + 1;
@@ -242,6 +245,8 @@ function SharedTooltip:AddCenterLine(text, r, g, b, wrapText, offsetY, sizeIndex
 end
 
 function SharedTooltip:AddRightLine(text, r, g, b, wrapText, offsetY, sizeIndex)
+	--Right line must come in pairs with a LeftLine
+	--This will NOT start a new line
 
 	if not text then return end
 	local alignIndex = 3;
@@ -296,6 +301,7 @@ local OVERRIDE_COLORS = {
 };
 
 local function GenerateMoneyText(rawCopper)
+	--Price
 	local text;
 	local gold = floor(rawCopper / 10000);
 	local silver = floor((rawCopper - gold * 10000) / 100);
@@ -352,6 +358,7 @@ function SharedTooltip:ProcessTooltipData(tooltipData)
 
 		if leftText then
 			if leftText == " "then
+				--A whole blank line is too tall, so we change its height
 				self:AddBlankLine();
 			else
 				if i == 1 then
@@ -368,6 +375,7 @@ function SharedTooltip:ProcessTooltipData(tooltipData)
 					local cointText = GenerateMoneyText(lineData.price);
 					if cointText then
 						leftText = SELL_PRICE_TEXT .. cointText;
+						--self:AddBlankLine();
 						self:AddLeftLine(leftText, 1, 1, 1, false, nil, 2);
 					end
 				end
@@ -403,6 +411,7 @@ function SharedTooltip:Layout()
 			lineWidth = 0;
 			maxLineHeight = 0;
 			if grid[row].gap then
+				--Positive value increase the distance between lines
 				totalHeight = totalHeight + grid[row].gap;
 			end
 			for col = 1, numCols do
@@ -517,6 +526,7 @@ end
 
 function SharedTooltip:Show()
 	if self.fontChanged or self.useGridLayout then
+		--fontString width will take one frame to change
 		self:LayoutNextUpdate();
 	else
 		self:Layout();
@@ -536,6 +546,7 @@ function SharedTooltip:Hide()
 end
 
 local function SharedTooltip_OnModifierStateChanged(key, down)
+	--Show extra/alternate info when ALT pressed
 	if key == "LALT" or key == "RALT" then
 		if down == 1 then
 			local newMode = not SharedTooltip.alternateMode;
@@ -584,6 +595,8 @@ end
 
 
 do
+	--Emulate the default GameTooltip
+	--Code from Interface/SharedXML/Tooltip/TooltipDataHandler.lua
 
 	local function AddTooltipDataAccessor(handler, accessor, getterName)
 		handler[accessor] = function(self, ...)
@@ -609,12 +622,14 @@ end
 
 
 do
+	--Item Upgrade System (Crests)
 	local IUC = addon.ItemUpgradeConstant;
 	local GetCurrencyInfo = C_CurrencyInfo.GetCurrencyInfo;
 
 	local CURRENCY_QUANTITY_ICON_FORMAT = "%s |T%s:10:10:0:-2:64:64:4:60:4:60|t";
 	local DBKEY_MORE_INFO_CREST = "TooltipShowExtraInfoCrest";
 
+	--local SEASON_CAP_LABEL = string.gsub(CURRENCY_SEASON_TOTAL_MAXIMUM or "Season Maximum: %s%s/%s", "%%s/%%s", "");
 
 	function SharedTooltip:AppendCurrency(currencyID, addBlankLine, customName, hideWhenNotOwned)
 		local info = GetCurrencyInfo(currencyID);
@@ -641,7 +656,7 @@ do
 
 		local info, name, quantity, toEarn, totalEarned, maxQuantity;
 		local seasonCap;
-		local anyDiscovered = showExtraInfo;     
+		local anyDiscovered = showExtraInfo;     --We make sure there is no skipped tier between the discovered ones
 		local row = 1;
 
 		local showIcon = true;
@@ -660,12 +675,14 @@ do
 					quantity = string.format(CURRENCY_QUANTITY_ICON_FORMAT, quantity, info.iconFileID);
 				end
 
-				totalEarned = info.totalEarned or 0;    
+				totalEarned = info.totalEarned or 0;    --info.trackedQuantity
 				maxQuantity = info.maxQuantity or 0;
 
 				if showExtraInfo then
+					--toEarn becomes number of Earned currency
 					toEarn = totalEarned.."/"..maxQuantity;
 				else
+					--toEarn: how much left to earn
 					if maxQuantity == 0 then
 						toEarn = "-";
 					else
@@ -678,7 +695,7 @@ do
 
 
 				if not seasonCap then
-					seasonCap = maxQuantity;    
+					seasonCap = maxQuantity;    --Wait until season starts to see how exactily it will work
 				end
 
 				row = row + 1;
@@ -703,7 +720,10 @@ do
 				self:SetGridLine(1, 3, L["Numbers To Earn"], 0.5, 0.5, 0.5, 3, 3);
 			end
 
+			--Show Valorstone (Retired in Midnight)
+			--self:AppendCurrency(IUC.BaseCurrencyID, true);
 
+			--Catalyst Charges
 			if showExtraInfo and IUC.CatalystCurrencyID then
 				self:AppendCurrency(IUC.CatalystCurrencyID, false, L["Catalyst Charges"], true);
 			end

@@ -1,3 +1,7 @@
+-- Modified by plusmouse for World of Warcraft addons
+--
+-- Concise Binary Object Representation (CBOR)
+-- RFC 7049
 
 local LibCBOR
 if not LibStub then
@@ -16,6 +20,7 @@ local wipe = table and table.wipe or function(tbl) for key in pairs(tbl) do tbl[
 
 local encoder = {};
 
+-- Major types 0, 1 and length encoding for others
 local function integer(num, m)
   if num < 24 then
     return string.char(m + num);
@@ -122,8 +127,9 @@ local function encode2(root)
   end
 end
 
+-- Major type 7
 local function encoder_float(num)
-  if (num < 0) == (num >= 0) then
+  if (num < 0) == (num >= 0) then -- NaN shortcut
     return "\249\255\255";
   end
   local sign = (num > 0 or 1 / num > 0) and 0 or 1;
@@ -156,22 +162,27 @@ local function encoder_float(num)
   )
 end
 
+-- Number types dispatch
 function encoder.number(num)
   if num % 1 == 0 and num < 2^64 and num > - 2^64 + 1 then
+    -- Major types 0, 1
     return num < 0 and integer(- 1 - num, 32) or integer(num, 0)
   else
     return encoder_float(num)
   end
 end
 
+-- Major type 2 - byte strings
 function encoder.bytestring(s)
   return integer(#s, 64) .. s;
 end
 
+-- Major type 3 - UTF-8 strings
 function encoder.utf8string(s)
   return integer(#s, 96) .. s;
 end
 
+-- Modern Lua strings are UTF-UTF-8
 encoder.string = encoder.utf8string;
 
 function encoder.boolean(bool)
@@ -181,6 +192,14 @@ end
 encoder["nil"] = function() return "\246"; end
 
 function encoder.table(t)
+  -- the table is encoded as an array iff when we iterate over it,
+  -- we see successive integer keys starting from 1.  The lua
+  -- language doesn't actually guarantee that this will be the case
+  -- when we iterate over a table with successive integer keys, but
+  -- due an implementation detail in PUC Rio Lua, this is what we
+  -- usually observe.  See the Lua manual regarding the # (length)
+  -- operator.  In the case that this does not happen, we will fall
+  -- back to a map with integer keys, which becomes a bit larger.
   local array, map, i = { integer(#t, 128) }, { "\191" }, 1
   local is_array = true;
   for k, v in pairs(t) do
@@ -193,6 +212,7 @@ function encoder.table(t)
     table.insert(map, encode1(k))
     table.insert(map, encoded_v)
   end
+  --map[#map + 1] = "\255";
   map[1] = integer(i - 1, 160);
   return table.concat(is_array and array or map);
 end
@@ -303,10 +323,10 @@ end
 
 local function read_half_float(fh)
   local exponent, fraction = fh.readbytes(2);
-  local sign = exponent < 128 and 1 or -1;
+  local sign = exponent < 128 and 1 or -1; -- sign is highest bit
 
-  fraction = fraction + (exponent * 256) % 1024;
-  exponent = b_rshift(exponent, 2) % 32;
+  fraction = fraction + (exponent * 256) % 1024; -- copy two(?) bits from exponent to fraction
+  exponent = b_rshift(exponent, 2) % 32; -- remove sign bit and two low bits from fraction;
 
   if exponent == 0 then
     return sign * math.ldexp(fraction, -24);
@@ -321,7 +341,7 @@ end
 
 local function read_float(fh)
   local exponent, fraction = fh.readbytes(2);
-  local sign = exponent < 128 and 1 or -1;
+  local sign = exponent < 128 and 1 or -1; -- sign is highest bit
   exponent = exponent * 2 % 256 + b_rshift(fraction, 7);
   fraction = fraction % 128;
   fraction = fraction * 256 + fh.readbyte();
@@ -340,7 +360,7 @@ end
 
 local function read_double(fh)
   local exponent, fraction = fh.readbytes(2);
-  local sign = exponent < 128 and 1 or -1;
+  local sign = exponent < 128 and 1 or -1; -- sign is highest bit
 
   exponent = exponent %  128 * 16 + b_rshift(fraction, 4);
   fraction = fraction % 16;
@@ -363,6 +383,7 @@ local function read_double(fh)
 end
 
 local function read_simple(fh, value)
+  -- Unassigned value
   if value == 24 then
      fh.readbyte();
      return nil
@@ -372,12 +393,18 @@ local function read_simple(fh, value)
     return false;
   elseif value == 21 then
     return true;
+  --elseif value == 22 then
+  --  return nil;
+  --elseif value == 23 then
+  --  return nil;
   elseif value == 25 then
     return read_half_float(fh);
   elseif value == 26 then
     return read_float(fh);
   elseif value == 27 then
     return read_double(fh);
+  --elseif value == 31 then
+  --  return BREAK;
   else
     return nil;
   end
@@ -456,6 +483,7 @@ local function decode2(s)
       return decoder[typ](fh, mintyp)
     end
 
+    -- assumes a map or array
     tree[treeIndex] = { left = -1, isArray = typ == 4, obj = {} }
     current = tree[treeIndex]
     if mintyp ~= 31 then

@@ -5,6 +5,7 @@ function AuctionatorItemStringLoadingMixin:OnLoad()
     local item = Item:CreateFromItemID((C_Item.GetItemInfoInstant(entry.itemString)))
     local complete = false
     item:ContinueOnItemLoad(function()
+      -- Check to avoid overwriting name on empty results
       if entry.itemName == nil then
         self:ProcessItemString(entry, { C_Item.GetItemInfo(entry.itemString) })
       end

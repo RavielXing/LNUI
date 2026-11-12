@@ -1,3 +1,4 @@
+---@class addonTableBaganator
 local addonTable = select(2, ...)
 
 local build = select(4, GetBuildInfo())
@@ -19,6 +20,8 @@ addonTable.Constants = {
   BattlePetCageID = 82800,
 
   MaxPinnedCurrencies = 100,
+
+  IsGamepadInUse = InputUtil and InputUtil.IsGamepadUIEnabled and InputUtil.IsGamepadUIEnabled(),
 }
 
 addonTable.Constants.IsClassic = addonTable.Constants.IsClassic and not addonTable.Constants.IsForever
@@ -32,11 +35,13 @@ addonTable.Constants.Events = {
   "SettingChangedEarly",
   "SettingChanged",
 
+  -- Common view events
   "SearchTextChanged",
   "BagShow",
   "BagHide",
   "QuickSearch",
   "CharacterSelectToggle",
+  "CharacterSelectHide",
   "CharacterSelect",
   "BankToggle",
   "BankShow",
@@ -45,7 +50,10 @@ addonTable.Constants.Events = {
   "GuildShow",
   "GuildHide",
   "CurrencyPanelToggle",
+  "CurrencyPanelHide",
   "RefreshStateChange",
+
+  "CloseAll",
 
   "ViewComplete",
   "BagCacheAfterNewItemsUpdate",
@@ -53,8 +61,10 @@ addonTable.Constants.Events = {
 
   "NewItemsAcquired",
 
+  -- Single view only events
   "SpecialBagToggled",
 
+  -- Category view only events
   "CategoryItemDropped",
   "CategoryAddItemStart",
   "CategoryAddItemEnd",
@@ -94,10 +104,10 @@ addonTable.Constants.Events = {
 
   "BankViewChanged",
 
-  "ItemContextChanged",
+  "ItemContextChanged", -- Baganator specific context highlighting
 
-  "ItemSpellTargeted",
-  "ItemSpellUsed",
+  "ItemSpellTargeted", -- Lockpicking (probably)
+  "ItemSpellUsed", -- Right-click item spell (maybe)
 }
 
 addonTable.Constants.SortStatus = {
@@ -109,6 +119,7 @@ addonTable.Constants.SortStatus = {
 
 if Syndicator then
   addonTable.Constants.KeywordGroupOrder = Syndicator.Search.Constants.KeywordGroupOrder or {
+  -- Stored here temporarily, true list is in Syndicator now
     Syndicator.Locales.GROUP_ITEM_TYPE,
     Syndicator.Locales.GROUP_ITEM_DETAIL,
     Syndicator.Locales.GROUP_QUALITY,
@@ -129,6 +140,7 @@ if Syndicator then
   }
 
   if Syndicator.Constants.WarbandBankActive then
+    -- Note constant values are taken from Blizzard code
     addonTable.Constants.BlizzardBankTabConstants = {
       Character = 1,
       Warband = 3,
@@ -188,17 +200,17 @@ addonTable.Constants.ContainerKeyToInfo = {
   quiver = {type = "atlas", value="Ammunition", tooltipHeader=AMMOSLOT},
   reagentBag = {type = "atlas", value="Professions_Tracking_Herb", tooltipHeader = addonTable.Locales.REAGENTS},
   keyring = {type = "file", value="interface\\addons\\baganator\\assets\\bag_keys", tooltipHeader = addonTable.Locales.KEYS},
-  [0] = nil,
-  [1] = {type = "file", value="interface\\addons\\baganator\\assets\\bag_soul_shard", tooltipHeader=addonTable.Locales.SOUL},
-  [2] = {type = "atlas", value="Mobile-Herbalism", tooltipHeader=addonTable.Locales.HERBALISM, size=50},
-  [3] = {type = "atlas", value="Mobile-Enchanting", tooltipHeader=addonTable.Locales.ENCHANTING, size=50},
-  [4] = {type = "atlas", value="Mobile-Enginnering", tooltipHeader=addonTable.Locales.ENGINEERING, size=50},
-  [5] = {type = "atlas", value="Mobile-Jewelcrafting", tooltipHeader=addonTable.Locales.GEMS, size=50},
-  [6] = {type = "atlas", value="Mobile-Mining", tooltipHeader=addonTable.Locales.MINING, size=50},
-  [7] = {type = "atlas", value="Mobile-Leatherworking", tooltipHeader=addonTable.Locales.LEATHERWORKING, size=50},
-  [8] = {type = "atlas", value="Mobile-Inscription", tooltipHeader=addonTable.Locales.INSCRIPTION, size=50},
-  [9] = {type = "atlas", value="Mobile-Fishing", tooltipHeader=addonTable.Locales.FISHING, size=50},
-  [10] = {type = "atlas", value="Mobile-Cooking", tooltipHeader=addonTable.Locales.COOKING, size=50},
+  [0] = nil, -- regular bag
+  [1] = {type = "file", value="interface\\addons\\baganator\\assets\\bag_soul_shard", tooltipHeader=addonTable.Locales.SOUL}, -- soulbag
+  [2] = {type = "atlas", value="Mobile-Herbalism", tooltipHeader=addonTable.Locales.HERBALISM, size=50}, --herb
+  [3] = {type = "atlas", value="Mobile-Enchanting", tooltipHeader=addonTable.Locales.ENCHANTING, size=50}, --enchant
+  [4] = {type = "atlas", value="Mobile-Enginnering", tooltipHeader=addonTable.Locales.ENGINEERING, size=50}, --engineering (not not a typo for the atlas, its really misspelled)
+  [5] = {type = "atlas", value="Mobile-Jewelcrafting", tooltipHeader=addonTable.Locales.GEMS, size=50}, -- gem
+  [6] = {type = "atlas", value="Mobile-Mining", tooltipHeader=addonTable.Locales.MINING, size=50}, -- mining
+  [7] = {type = "atlas", value="Mobile-Leatherworking", tooltipHeader=addonTable.Locales.LEATHERWORKING, size=50}, -- leatherworking
+  [8] = {type = "atlas", value="Mobile-Inscription", tooltipHeader=addonTable.Locales.INSCRIPTION, size=50}, -- inscription
+  [9] = {type = "atlas", value="Mobile-Fishing", tooltipHeader=addonTable.Locales.FISHING, size=50}, -- fishing
+  [10] = {type = "atlas", value="Mobile-Cooking", tooltipHeader=addonTable.Locales.COOKING, size=50}, -- cooking
 }
 addonTable.Constants.ContainerTypes = 13
 

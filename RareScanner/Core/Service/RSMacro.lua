@@ -1,20 +1,30 @@
+-----------------------------------------------------------------------
+-- AddOn namespace.
+-----------------------------------------------------------------------
 local LibStub = _G.LibStub
 local ADDON_NAME, private = ...
 
+-- Locales
 local AL = LibStub("AceLocale-3.0"):GetLocale("RareScanner");
 
 local RSMacro = private.NewLib("RareScannerMacro")
 
+-- RareScanner database libraries
 local RSConfigDB = private.ImportLib("RareScannerConfigDB")
 local RSNpcDB = private.ImportLib("RareScannerNpcDB")
 local RSMapDB = private.ImportLib("RareScannerMapDB")
 
+-- RareScanner services
 local RSMap = private.ImportLib("RareScannerMap")
 
+-- RareScanner internal libraries
 local RSConstants = private.ImportLib("RareScannerConstants")
 local RSUtils = private.ImportLib("RareScannerUtils")
 local RSLogger = private.ImportLib("RareScannerLogger")
 
+---============================================================================
+-- Create Macro functions
+---============================================================================
 
 local lastPlayerMapID, lastPlayerX, lastPlayerY
 local nearbyNpcIDs
@@ -60,22 +70,29 @@ function RSMacro.DeleteMacro()
 	end
 end
 
+---============================================================================
+-- Update Macro functions
+---============================================================================
 
 local function RefreshNpcIDs(mapID)
 	lastPlayerMapID = mapID
 	
+	-- Search only for NPCs without vignette
 	if (not RSMapDB.IsZoneWithoutVignette(mapID)) then
 		nearbyNpcIDs = RSNpcDB.GetNpcIDsByMapID(mapID, true)
+	-- Search for everything
 	else
 		nearbyNpcIDs = RSNpcDB.GetNpcIDsByMapID(mapID)
 	end
 end
 
 local function GetNotFilteredNpcName(npcID)
+	-- Filtered
 	if (RSConfigDB.IsNpcFiltered(npcID) or RSConfigDB.IsNpcFilteredOnlyAlerts(npcID)) then
 		return nil
 	end
 	
+	-- Part of a disabled event
 	if (RSNpcDB.IsDisabledEvent(npcID)) then
 		return nil
 	end
@@ -109,35 +126,45 @@ local function IsNpcNearby(npcID, mapID, playerx, playery)
 	return false
 end
 
-function RSMacro.UpdateMacro(forced)
+local function RefreshMacro(forced)
 	if (not RSConfigDB.IsScanningWithMacro()) then
 		return
 	end
 	
+	-- Avoid refreshing the macro if the macro UI is open
 	if (MacroFrame and MacroFrame:IsVisible()) then
 		RSLogger:PrintDebugMessage("No se refresca macro por tener la ventana de macro abierta")
 		return
 	end
 	
+	-- Regenerate just in case the player deleted it
 	if (not GetMacroInfo(RSConstants.RARESCANNER_MACRO_NAME)) then
 		if (RSMacro.IsAvailableMacroSlot()) then
 			RSMacro.CreateMacro()
 		end
 		
+		-- Forces to update
 		forced = true
 	end
 	
+	-- Refresh NPCID list
 	local playerMapID = C_Map.GetBestMapForUnit("player")
 	if (not playerMapID) then
 		return
 	end
 	
+	-- Cache map to avoid constant updates
 	if (forced or not lastPlayerMapID or lastPlayerMapID ~= playerMapID) then
 		RefreshNpcIDs(playerMapID)
+	-- Don't update if every NPC was added in the previous UPDATE, then dont do anything
 	elseif (not macroTooLong) then
+		--RSLogger:PrintDebugMessage("No es necesario refrescar la macro porque ha cabido entera")
 		return
+	-- Don't update if player not moving
 	elseif (not isMoving) then
+		--RSLogger:PrintDebugMessage("No es necesario refrescar la macro porque no se esta moviendo")
 		return
+	-- Don't update if the player hasn't moved or didn't move too far
 	elseif (lastPlayerX and lastPlayerY) then
 		local playerMapPosition = C_Map.GetPlayerMapPosition(playerMapID, "player")
 		local playerx, playery
@@ -153,14 +180,17 @@ function RSMacro.UpdateMacro(forced)
 				return
 			end
 		end
+	-- Don't update because the macro is empty
 	else
 		return
 	end
 	
+	-- Update target macro
 	macro = nil
 	if (RSUtils.GetTableLength(nearbyNpcIDs) > 0) then
 		macroTooLong = false
 		
+		-- Try to add every active NPC in the map
 		for _, npcID in ipairs(nearbyNpcIDs) do
 			local npcName = GetNotFilteredNpcName(npcID)
 			if (npcName) then
@@ -178,6 +208,7 @@ function RSMacro.UpdateMacro(forced)
 	    	end
 		end
 		
+		-- Try to add every nearby active NPC in the map
 		if (macroTooLong) then
 			local playerMapPosition = C_Map.GetPlayerMapPosition(playerMapID, "player")
 			local playerx, playery
@@ -186,6 +217,7 @@ function RSMacro.UpdateMacro(forced)
 			end
 			
 			if (playerx and playery) then			
+				-- Cache position of the player
 				lastPlayerX = playerx
 				lastPlayerY = playery
 				
@@ -199,6 +231,7 @@ function RSMacro.UpdateMacro(forced)
 			                macro = string.format('/targetexact %s', npcName)
 			            end
 			
+						-- If too long removes latest element and stops adding
 						if (#macro > 255) then
 			                macro = macro:gsub("\n[^\\n]*$", "")
 							RSLogger:PrintDebugMessage(string.format("Macro demasiado larga, se recorta [%s]", macro))
@@ -211,12 +244,107 @@ function RSMacro.UpdateMacro(forced)
 	end
 	
 	if ((not lastMacroBody and not macro) or (lastMacroBody and macro == lastMacroBody)) then
+        -- RSLogger:PrintDebugMessage("La macro no ha cambiado respecto a la última escrita. Se omite.")
         return
     end
 		
+	-- Refresh macro
 	if (not InCombatLockdown()) then
 		RSLogger:PrintDebugMessage(string.format("Macro actualizada [%s]", macro or ""))
 		EditMacro(RSConstants.RARESCANNER_MACRO_NAME, RSConstants.RARESCANNER_MACRO_NAME, nil, macro or "")
 		lastMacroBody = macro
 	end
 end
+
+function RSMacro.UpdateMacro(forced)
+	RefreshMacro(forced)
+	RSMacro.UpdateGlow()
+end
+
+---============================================================================
+-- Glow functions
+-- Shows the spell ready glow in the action buttons with the macro when a
+-- rare is nearby
+---============================================================================
+
+local isGlowing = false
+
+local function IsMacroButton(button)
+	if (not button.action) then
+		return false
+	end
+	
+	local actionType, macroIndex = GetActionInfo(button.action)
+	return actionType == "macro" and macroIndex and GetMacroInfo(macroIndex) == RSConstants.RARESCANNER_MACRO_NAME
+end
+
+-- Own frames: touching the ones of Blizzard (ActionButtonSpellAlertManager) taints the action buttons
+local glowFrames = {}
+
+local function SetButtonGlow(button, show)
+	local glowFrame = glowFrames[button]
+	if (show) then
+		if (not glowFrame) then
+			glowFrame = CreateFrame("Frame", nil, button, "ActionButtonSpellAlertTemplate")
+			glowFrame:SetSize(button:GetWidth() * 1.4, button:GetHeight() * 1.4)
+			glowFrame:SetPoint("CENTER", button, "CENTER", 0, 0)
+			glowFrames[button] = glowFrame
+		end
+		
+		if (not glowFrame:IsShown()) then
+			glowFrame:Show()
+			glowFrame.ProcStartAnim:Play()
+		end
+	elseif (glowFrame and glowFrame:IsShown()) then
+		glowFrame.ProcStartAnim:Stop()
+		glowFrame:Hide()
+	end
+end
+
+local function RefreshGlowButtons()
+	if (not ActionBarButtonEventsFrame) then
+		return
+	end
+	
+	ActionBarButtonEventsFrame:ForEachFrame(function(button)
+		SetButtonGlow(button, isGlowing and IsMacroButton(button))
+	end)
+end
+
+local function IsAnyNpcNearby()
+	local playerMapID = C_Map.GetBestMapForUnit("player")
+	if (not playerMapID or playerMapID ~= lastPlayerMapID or not nearbyNpcIDs) then
+		return false
+	end
+	
+	local playerMapPosition = C_Map.GetPlayerMapPosition(playerMapID, "player")
+	if (not playerMapPosition) then
+		return false
+	end
+	
+	local playerx, playery = playerMapPosition:GetXY()
+	for _, npcID in ipairs(nearbyNpcIDs) do
+		if (GetNotFilteredNpcName(npcID) and IsNpcNearby(npcID, playerMapID, playerx, playery)) then
+			return true
+		end
+	end
+	
+	return false
+end
+
+function RSMacro.UpdateGlow()
+	local show = RSConfigDB.IsScanningWithMacro() and RSConfigDB.IsMacroGlowEnabled() and IsAnyNpcNearby()
+	if (show ~= isGlowing) then
+		isGlowing = show
+		RefreshGlowButtons()
+	end
+end
+
+-- Buttons can change their action (macro moved, bar page changed)
+local glowEventFrame = CreateFrame("Frame")
+glowEventFrame:RegisterEvent("ACTIONBAR_SLOT_CHANGED")
+glowEventFrame:RegisterEvent("ACTIONBAR_PAGE_CHANGED")
+glowEventFrame:SetScript("OnEvent", function()
+	-- Wait until Blizzard updates the buttons
+	C_Timer.After(0, RefreshGlowButtons)
+end)

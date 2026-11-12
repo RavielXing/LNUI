@@ -1,3 +1,7 @@
+--[[
+@Date    : 2016-06-15 16:42:46
+@Version : 2
+]]
 
 local MAJOR, MINOR = 'LibInvoke-1.0', 2
 local Invoke, oldminor = LibStub:NewLibrary(MAJOR, MINOR)

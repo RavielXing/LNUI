@@ -1,6 +1,6 @@
 local _, addon = ...
 local L = addon.L;
-local LootUI = addon.LootUI; 
+local LootUI = addon.LootUI; ---@class LootUISystem
 local MainFrame = LootUI.MainFrame;
 local FastLoot = LootUI.FastLoot;
 local EventListeners = LootUI.EventListeners;
@@ -230,6 +230,9 @@ local FastLoot_ModuleData = {
 addon.ControlCenter:AddModule(FastLoot_ModuleData);
 
 
+-- FastLoot can now be enabled without LootUI.
+-- For players who have enabled Plumber LootUI for the auto-loot fix but opted not to use our UI
+-- enable the new FastLoot option and disable LootUI.
 addon.CallbackRegistry:Register("DBPreload", function(db)
 	if db.FastLoot == nil and db.LootUI then
 		if db.LootUI_UseStockUI or db.LootUI_WindowHide then

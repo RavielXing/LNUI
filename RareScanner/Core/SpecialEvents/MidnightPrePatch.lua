@@ -1,18 +1,25 @@
+-----------------------------------------------------------------------
+-- AddOn namespace.
+-----------------------------------------------------------------------
 local LibStub = _G.LibStub
 local RareScanner = LibStub("AceAddon-3.0"):GetAddon("RareScanner")
 local ADDON_NAME, private = ...
 
+-- Locales
 local AL = LibStub("AceLocale-3.0"):GetLocale("RareScanner");
 
+-- RareScanner database libraries
 local RSNpcDB = private.ImportLib("RareScannerNpcDB")
 local RSGeneralDB = private.ImportLib("RareScannerGeneralDB")
 local RSConfigDB = private.ImportLib("RareScannerConfigDB")
 
+-- RareScanner libraries
 local RSLogger = private.ImportLib("RareScannerLogger")
 local RSUtils = private.ImportLib("RareScannerUtils")
 local RSTimeUtils = private.ImportLib("RareScannerTimeUtils")
 local RSConstants = private.ImportLib("RareScannerConstants")
 
+-- RareScanner services libraries
 local RSTooltip = private.ImportLib("RareScannerTooltip")
 local RSEntityStateHandler = private.ImportLib("RareScannerEntityStateHandler")
 local RSButtonHandler = private.ImportLib("RareScannerButtonHandler")
@@ -22,14 +29,16 @@ local RSWaypoints = private.ImportLib("RareScannerWaypoints")
 
 local RARESCANNERS_CMD = "rs"
 
-local RARE_CICLE = 5 
+-- Next spawn timer
+local RARE_CICLE = 5 --in minutes
 
-local NEXT_RESPAWN = (RARE_CICLE * 60) 
-local MIN_TIME_TO_SKIP_RECALC = (RARE_CICLE * 60) - 30 
-local MAX_TIME_TO_SKIP_RECALC = (RARE_CICLE * 60) + 30 
+local NEXT_RESPAWN = (RARE_CICLE * 60) --5 minutes
+local MIN_TIME_TO_SKIP_RECALC = (RARE_CICLE * 60) - 30 -- 4.5 minutes
+local MAX_TIME_TO_SKIP_RECALC = (RARE_CICLE * 60) + 30 -- 5.5 minutes
 
 local TWO_MINUTES_MIDNIGHT = 42300
 
+-- Twilight Highlands rares order (pre-patch 12.0.0)
 local MIDNIGHT_RARES_SPAWNING_ORDER = {246572,246844,246460,246471,246478,246559,246549,237853,237997,246272,246343,246462,246577,246840,246565,246578,246566,246558};
 
 local firstTimeFound = nil
@@ -80,6 +89,7 @@ local function GetNextMidnightRareNPC(npcID)
         return
     end
 
+    -- Sort the list by timers
     local sorted = {}
     for npcID, spawnTime in pairs(timers) do
         table.insert(sorted, {id = npcID, time = spawnTime})
@@ -88,6 +98,7 @@ local function GetNextMidnightRareNPC(npcID)
         return a.time < b.time
     end)
 
+    -- Find the index in the table
     local currentIndex = nil
     for i, entry in ipairs(sorted) do
         if (entry.id == npcID) then
@@ -100,6 +111,7 @@ local function GetNextMidnightRareNPC(npcID)
         return
     end
     
+    -- Return next in the list
     local nextIndex = currentIndex + 1
     if (nextIndex > #sorted) then
         nextIndex = 1
@@ -123,6 +135,7 @@ local function MidnightPrePatch_PrintNextSpawn(npcID)
 	
 			RSGeneralDB.SetRecentlySeen(nextSpawningNPC)
 			
+			-- Use the searcher to clear the map and animate only the next spawn icon
 			RSGeneralDB.SetWorldMapTextFilter(name)
 			RSConfigDB.SetClearingWorldMapSearcher(false)
 			RSProvider.RefreshAllDataProviders()
@@ -143,6 +156,7 @@ end
 local prevNpc = nil
 local lastTimeFound = nil
 function RareScanner:MidnightPrePatch_Initialize()
+	-- Add hooks wherever we need them
 	if (not RSConstants.EVENTS[RSConstants.MIDNIGHT_PRE_PATCH_EVENT]) then
 		return
 	end
@@ -153,16 +167,22 @@ function RareScanner:MidnightPrePatch_Initialize()
 		local _, _, _, _, _, id, _ = strsplit("-", vignetteInfo.objectGUID);
 		local entityID = tonumber(id)
 		
+		-- Skip if not a pre-patch rare NPC
 		if (not entityID or not RSUtils.Contains(MIDNIGHT_RARES_SPAWNING_ORDER, entityID)) then
+			--RSLogger:PrintDebugMessage("No recalcula porque no es rare del evento.")
 			return
 		end
 		
+		-- Skip if not found in this session but the timer in the database didn't expire yet or it isn't wrong
 		if (not prevNpc and private.dbglobal.midnightSpawningTimers and private.dbglobal.midnightSpawningTimers[entityID] and private.dbglobal.midnightSpawningTimers[entityID] - C_DateAndTime.GetServerTimeLocal() > MIN_TIME_TO_SKIP_RECALC) then
 			prevNpc = entityID
+			--RSLogger:PrintDebugMessage("No recalcula tiempos porque el tiempo no ha expirado todavia o no se encuentra desfasado.")
 			return
 		end
 		
+		-- Skip if not found in the current session or the cooldown didn't expire yet
 		if ((prevNpc and prevNpc == entityID) or (lastTimeFound and C_DateAndTime.GetServerTimeLocal() - lastTimeFound >= MAX_TIME_TO_SKIP_RECALC)) then
+			--RSLogger:PrintDebugMessage("No recalcula porque este NPC se ha encontrado en esta sesion, o no se le ha encontrado hace mas de 10 minutos.")
 			return
 		end
 		

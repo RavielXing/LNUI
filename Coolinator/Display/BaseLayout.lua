@@ -1,3 +1,4 @@
+---@class addonTableCoolinator
 local addonTable = select(2, ...)
 
 addonTable.Display.BaseLayoutManagerMixin = {}
@@ -230,7 +231,7 @@ function addonTable.Display.BaseLayoutManagerMixin:ArrangeGroup(wrapper, details
     wrapper:SetSize(finalWidth, finalHeight)
     wrapper:SetDefaultSize(finalWidth, finalHeight)
 
-  else 
+  else -- standalone
     if not addonTable.Utilities.IsAurasRestricted() then
       PixelUtil.SetRoundLayoutToNearestPixelRecursively(wrapper, true)
     end

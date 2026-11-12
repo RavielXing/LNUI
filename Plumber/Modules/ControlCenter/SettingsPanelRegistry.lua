@@ -19,6 +19,7 @@ if Settings then
 		MainFrame:ClearAllPoints();
 		MainFrame:SetParent(BlizzardPanel);
 		MainFrame:SetPoint("TOPLEFT", self, "TOPLEFT", -10, 6);
+		--MainFrame:SetPoint("BOTTOMRIGHT", self, "BOTTOMRIGHT", 0, 0);
 		MainFrame:SetPoint("BOTTOMLEFT", self, "BOTTOMLEFT", 0, 0);
 	end);
 
@@ -27,10 +28,13 @@ if Settings then
 		MainFrame:Hide();
 	end);
 
+	--local bg = BlizzardPanel:CreateTexture(nil, "BACKGROUND");
+	--bg:SetAllPoints(true);
+	--bg:SetColorTexture(1, 0, 0, 0.5);
 end
 
 
-do  
+do  --Press Escape to close
 	local CloseDummy = CreateFrame("Frame", "PlumberSettingsPanelSpecialFrame", UIParent);
 	CloseDummy:Hide();
 	table.insert(UISpecialFrames, CloseDummy:GetName());
@@ -53,7 +57,7 @@ do
 end
 
 
-do  
+do  --Globals, AddOn Compartment
 	local function Plumber_ToggleSettings()
 		if BlizzardPanel:IsShown() then return end;
 

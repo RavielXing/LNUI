@@ -1,3 +1,4 @@
+-- 最近玩友面板：玩家列表，上面是职业、职责、搜索筛选。
 BuildEnv(...)
 
 RecentPanel = Addon:NewModule(CreateFrame('Frame', nil, MainPanel), 'RecentPanel', 'AceEvent-3.0')
@@ -159,12 +160,14 @@ function RecentPanel:OnInitialize()
     local MemberList = UI:GetClass('DataGridView'):New(self) do
         MemberList:SetAllPoints(self)
         MemberList:SetItemHeight(32)
+        -- 行与行之间不留缝。
         MemberList:SetItemSpacing(0)
         MemberList:SetScrollStep(9)
         MemberList:SetItemClass(Addon:GetClass('RecentItem'))
         MemberList:SetSortHandler(function(player)
             return player:BaseSortHandler()
         end)
+        -- 第二个参数：表头字一律居中，数据格各列还按自己的style。
         MemberList:InitHeader({
             {
                 key         = 'Flag',
@@ -208,6 +211,8 @@ function RecentPanel:OnInitialize()
                 width       = 50,
                 style       = 'ICON',
                 showHandler = function(player)
+                    -- 没分职责（NONE或nil）时这个函数什么都不返回也不报错，pcall判不出来，
+                    -- 坐标全是nil会把整张职责图集压成一格显示。
                     local l, r, t, b = GetTexCoordsForRoleSmallCircle(player:GetRole())
                     if not l then
                         return NONE
@@ -355,7 +360,9 @@ StaticPopupDialogs['MEETINGSTONEFOEHN_COPY_USERNAME'] = {
     hideOnEscape = 1,
     hasEditBox = true,
     editBoxWidth = 260,
+    -- 0是不限字数。弹窗框是共用的，12.1只在定义里带maxLetters时才设上限，不写就沿用上一个弹窗留下的。
     maxLetters = 0,
+    -- 12.1的弹窗显示时不写输入框，得在这里按当前数据填，不然第一次打开是空框，之后显示的都是上一次的内容。
     OnShow = function(dialog, url)
         local editBox = dialog:GetEditBox()
         editBox:SetText(url)
@@ -364,10 +371,12 @@ StaticPopupDialogs['MEETINGSTONEFOEHN_COPY_USERNAME'] = {
         editBox:SetFocus()
     end,
     EditBoxOnTextChanged = function(editBox, url)
+        -- 关弹窗时暴雪会清空输入框（StaticPopup_OnHide），也会进这里，框已经不显示了，别再写回去抢焦点。
         if not editBox:IsVisible() then
             return
         end
         if editBox:GetText() ~= url then
+            -- 上限靠maxLetters = 0放开，别在这里SetMaxBytes(nil)或SetMaxLetters(nil)，12.1不许传nil。
             editBox:SetText(url)
             editBox:HighlightText()
             editBox:SetCursorPosition(0)
@@ -406,6 +415,7 @@ function RecentPanel:ToggleUnitMenu(anchor, player)
         },
         {
             text = L['加入屏蔽'],
+            -- 不看浏览页的过滤装没装好：存档照写，内存表由Profile:Block自己补建。
             func = function()
                 Profile:Block(player:GetName(), Profile.BLOCK_RECENT, L['玩家'])
             end,

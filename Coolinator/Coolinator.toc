@@ -8,12 +8,14 @@
 ## Category: 战斗
 ## Category-zhCN: 战斗
 ## Category-zhTW: 戰鬥
-## Version: 170
+## Version: 171
 ## Author: plusmouse
 ## OptionalDeps: Masque
 ## SavedVariables: COOLINATOR_CONFIG
 ## SavedVariablesPerCharacter: COOLINATOR_CURRENT_PROFILE, COOLINATOR_LAST_INSTANCE
 ## AddonCompartmentFunc: Coolinator_AddonCompartmentCallback
+
+Libs/LibEditModeOverride/LibEditModeOverride.xml
 
 Locales.lua
 

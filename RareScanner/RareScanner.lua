@@ -1,12 +1,18 @@
+-----------------------------------------------------------------------
+-- AddOn namespace.
+-----------------------------------------------------------------------
 local LibStub = _G.LibStub
 local RareScanner = LibStub("AceAddon-3.0"):NewAddon("RareScanner", "AceConsole-3.0")
 
 local ADDON_NAME, private = ...
 
+-- Locales
 local AL = LibStub("AceLocale-3.0"):GetLocale("RareScanner");
 
+-- LibAbout frames
 local LibAboutPanel = LibStub:GetLibrary("LibAboutPanel-2.0RS", true)
 
+-- RareScanner database libraries
 local RSNpcDB = private.ImportLib("RareScannerNpcDB")
 local RSContainerDB = private.ImportLib("RareScannerContainerDB")
 local RSEventDB = private.ImportLib("RareScannerEventDB")
@@ -17,6 +23,7 @@ local RSMapDB = private.ImportLib("RareScannerMapDB")
 local RSCollectionsDB = private.ImportLib("RareScannerCollectionsDB")
 local RSDataBaseFixes = private.ImportLib("RareScannerDataBaseFixes")
 
+-- RareScanner internal libraries
 local RSConstants = private.ImportLib("RareScannerConstants")
 local RSLogger = private.ImportLib("RareScannerLogger")
 local RSTimeUtils = private.ImportLib("RareScannerTimeUtils")
@@ -29,6 +36,7 @@ local RSHyperlinks = private.ImportLib("RareScannerHyperlinks")
 local RSWorldMap = private.ImportLib("RareScannerWorldMap")
 local RSMacro = private.ImportLib("RareScannerMacro")
 
+-- RareScanner services
 local RSButtonHandler = private.ImportLib("RareScannerButtonHandler")
 local RSRespawnTracker = private.ImportLib("RareScannerRespawnTracker")
 local RSMap = private.ImportLib("RareScannerMap")
@@ -41,6 +49,7 @@ local RSCommandLine = private.ImportLib("RareScannerCommandLine")
 local RSRecentlySeenTracker = private.ImportLib("RareScannerRecentlySeenTracker")
 local RSWaypoints = private.ImportLib("RareScannerWaypoints")
 
+-- Main button
 local scanner_button = CreateFrame("Button", RSConstants.RS_BUTTON_NAME, UIParent, "SecureActionButtonTemplate, BackdropTemplate")
 scanner_button:Hide();
 scanner_button:SetClampedToScreen(true)
@@ -57,18 +66,23 @@ scanner_button:SetScript("PostClick", function(self, button)
 		return
 	end
 	
+	-- Just in case they click too fast and the OnHide event is also triggered
 	if (not self.entityID) then
 		return
 	end
 	
+	-- Set animation on npcs
 	if (RSConstants.IsNpcAtlas(self.atlasName) and RSConfigDB.IsShowingAnimationForNpcs() and RSConfigDB.GetAnimationForNpcs() ~= RSConstants.MAP_ANIMATIONS_ON_FOUND) then
 		RSRecentlySeenTracker.AddPendingAnimation(tonumber(self.entityID), self.mapID, self.x, self.y, true)
+	-- Set animation on containers
 	elseif (RSConstants.IsContainerAtlas(self.atlasName) and RSConfigDB.IsShowingAnimationForContainers() and RSConfigDB.GetAnimationForContainers() ~= RSConstants.MAP_ANIMATIONS_ON_FOUND) then
 		RSRecentlySeenTracker.AddPendingAnimation(tonumber(self.entityID), self.mapID, self.x, self.y, true)
+	-- Set animation on events
 	elseif (RSConstants.IsEventAtlas(self.atlasName) and RSConfigDB.IsShowingAnimationForEvents() and RSConfigDB.GetAnimationForEvents() ~= RSConstants.MAP_ANIMATIONS_ON_FOUND) then
 		RSRecentlySeenTracker.AddPendingAnimation(tonumber(self.entityID), self.mapID, self.x, self.y, true)
 	end
 	
+	-- Add waypoints
 	RSWaypoints.AddWaypoint(self.mapID, self.x, self.y, self.name)
 end)
 scanner_button.closebutton = function(self)
@@ -109,9 +123,10 @@ scanner_button:SetScript("OnHide", function(self)
 	self.PreviousButton:Reset()
 end)
 
+-- Model view
 scanner_button.ModelView = CreateFrame("PlayerModel", "mxpplayermodel", scanner_button)
 scanner_button.ModelView:ClearAllPoints()
-scanner_button.ModelView:SetPoint("TOP", 0 , 122) 
+scanner_button.ModelView:SetPoint("TOP", 0 , 122) -- bottom left corner 2px separation from scanner_button's top left corner
 scanner_button.ModelView:SetSize(120, 120)
 scanner_button.ModelView:SetScale(1.25)
 
@@ -122,6 +137,7 @@ Background:SetPoint("BOTTOMLEFT", 3, 3)
 Background:SetPoint("TOPRIGHT", -3, -3)
 Background:SetTexCoord(0, 1, 0, 0.25)
 
+-- Title
 local TitleBackground = scanner_button:CreateTexture(nil, "BORDER")
 TitleBackground:SetTexture([[Interface\AchievementFrame\UI-Achievement-RecentHeader]])
 TitleBackground:SetPoint("TOPRIGHT", -5, -7)
@@ -147,6 +163,7 @@ scanner_button.Description_text = scanner_button:CreateFontString(nil, "OVERLAY"
 scanner_button.Description_text:SetPoint("TOPLEFT", Description, "BOTTOMLEFT", 0, -4)
 scanner_button.Description_text:SetPoint("RIGHT", Description)
 
+-- Close button
 scanner_button.CloseButton = CreateFrame("Button", "CloseButton", scanner_button, "UIPanelCloseButton")
 scanner_button.CloseButton:SetPoint("BOTTOMRIGHT", -4, 4)
 scanner_button.CloseButton:SetSize(16, 16)
@@ -154,6 +171,7 @@ scanner_button.CloseButton:HookScript("OnClick", function(self)
 	RSWaypoints.RemoveCurrentWaypoints()
 end)
 
+-- Filtering buttons
 scanner_button.FilterEntityButton = CreateFrame("Button", "FilterEntityButton", scanner_button, "UIPanelCloseButtonNoScripts")
 scanner_button.FilterEntityButton:SetPoint("BOTTOMLEFT", 5, 5)
 scanner_button.FilterEntityButton:SetSize(16, 16)
@@ -199,6 +217,7 @@ scanner_button.FilterEntityButton:SetScript("OnClick", function(self)
 				RSConfigDB.SetNpcFiltered(entityID)
 			end
 		elseif (RSConstants.IsContainerAtlas(self:GetParent().atlasName)) then
+			-- Filter every container with the same name
 			local containerName = RSContainerDB.GetContainerName(entityID)
 			if (containerName) then
 				for containerID, _ in pairs(RSContainerDB.GetAllInternalContainerInfo()) do
@@ -211,6 +230,7 @@ scanner_button.FilterEntityButton:SetScript("OnClick", function(self)
 						end
 					end
 				end
+			-- Filter only this container
 			else			
 				if (RSConfigDB.GetDefaultContainerFilter() == RSConstants.ENTITY_FILTER_WORLDMAP) then
 					RSConfigDB.SetContainerFiltered(entityID, RSConstants.ENTITY_FILTER_ALL)
@@ -219,6 +239,7 @@ scanner_button.FilterEntityButton:SetScript("OnClick", function(self)
 				end
 			end
 		else
+			-- Filter every event with the same name
 			local eventName = RSEventDB.GetEventName(entityID)
 			if (eventName) then
 				for eventID, name in pairs(RSEventDB.GetAllEventNames()) do
@@ -237,6 +258,7 @@ scanner_button.FilterEntityButton:SetScript("OnClick", function(self)
 		scanner_button.UnFilterEntityButton:Show()
 		scanner_button.FilterEntityButton:Hide()
 		
+		-- Refresh minimap
 		RSMinimap.RefreshAllData(true)
 	end
 end)
@@ -287,12 +309,14 @@ scanner_button.UnFilterEntityButton:SetScript("OnLeave", function(self)
 	self.tooltip:Hide()
 end)
 
+-- Loot bar
 local lootQueryID = 0
 scanner_button.LootBar = CreateFrame("Frame", "LootBar", scanner_button)
 scanner_button.LootBar.itemFramesPool = CreateFramePool("FRAME", scanner_button.LootBar, "RSLootTemplate");
 scanner_button.LootBar.itemFramesPool.InitItemList = function(self, atlasName, entityID)
 	self:ReleaseAll()
 	
+	-- Cancels previous requests
 	scanner_button.LootBar:SetScript("OnUpdate", nil)
 	
 	if (not atlasName or not entityID) then
@@ -312,14 +336,18 @@ scanner_button.LootBar.itemFramesPool.InitItemList = function(self, atlasName, e
 	parent.totalProcessed = 0
 	parent.isScheduledForRender = false
 
+	-- Extract entity loot
 	local lootTable = nil
+	parent.chances = {}
 	if (RSConstants.IsNpcAtlas(atlasName) and RSNpcDB.GetNpcLoot(entityID)) then
+		parent.chances = RSNpcDB.GetNpcLootChance(entityID) or {}
 		if (RSConfigDB.IsFilteringByExplorerResults()) then
 			lootTable = RSCollectionsDB.GetEntityCollectionsLoot(entityID, RSConstants.ITEM_SOURCE.NPC)
 		else
 			lootTable = RSNpcDB.GetNpcLoot(entityID)
 		end
 	elseif (RSConstants.IsContainerAtlas(atlasName) and RSContainerDB.GetContainerLoot(entityID)) then
+		parent.chances = RSContainerDB.GetContainerLootChance(entityID) or {}
 		if (RSConfigDB.IsFilteringByExplorerResults()) then
 			lootTable = RSCollectionsDB.GetEntityCollectionsLoot(entityID, RSConstants.ITEM_SOURCE.CONTAINER)
 		else
@@ -340,6 +368,7 @@ scanner_button.LootBar.itemFramesPool.InitItemList = function(self, atlasName, e
 	updateCacheItemRoutine:Init(function() return lootTable end)
 	
 	scanner_button.LootBar:SetScript("OnUpdate", function()
+		-- If loot bar is full or a new request arrived, stop OnUpdate
 		if (currentQueryID ~= lootQueryID or parent.totalLoaded >= RSConfigDB.GetMaxNumItemsToShow()) then
 			scanner_button.LootBar:SetScript("OnUpdate", nil)
 			return
@@ -351,6 +380,7 @@ scanner_button.LootBar.itemFramesPool.InitItemList = function(self, atlasName, e
 			else
 				parent.totalProcessed = parent.totalProcessed + 1
 				RSLogger:PrintDebugMessage(string.format("Detectado ITEM [%s] para la entidad [%s] que no existe!.", itemID, entityID))
+				-- Show loot bar if finished and items available
 				if (parent.totalProcessed >= parent.totalToProcess and parent.totalLoaded > 0 and not parent.isScheduledForRender and parent:GetNumActive() == 0) then
 					parent:ShowIfReady()
 				end
@@ -367,10 +397,12 @@ scanner_button.LootBar.itemFramesPool.UpdateCacheItem = function(self, itemID, e
 		return
 	end
 	
+	-- If loot bar is already full
 	if (self.totalLoaded >= RSConfigDB.GetMaxNumItemsToShow()) then
 		return
 	end
 	
+	-- Set as pending (false) without allocating extra tables for GC
 	self.items[itemID] = false
 	
 	local item = Item:CreateFromItemID(itemID)
@@ -380,12 +412,14 @@ scanner_button.LootBar.itemFramesPool.UpdateCacheItem = function(self, itemID, e
 	end
 	
 	item:ContinueOnItemLoad(function()
+		-- If query changed or is stale, abort immediately
 		if (queryID ~= lootQueryID) then
 			return
 		end
 
 		self.totalProcessed = self.totalProcessed + 1
 
+		-- If loot bar reached max capacity while loading, discard without evaluating filters
 		if (self.totalLoaded >= RSConfigDB.GetMaxNumItemsToShow()) then
 			self.items[itemID] = nil
 			return
@@ -403,6 +437,7 @@ scanner_button.LootBar.itemFramesPool.UpdateCacheItem = function(self, itemID, e
 			return
 		end
 		
+		-- Apply loot filters
 		if (RSLoot.IsFiltered(entityID, actualItemID, item:GetItemLink(), item:GetItemQuality(), itemEquipLoc, itemClassID, itemSubClassID)) then
 			self.items[actualItemID] = nil
 		elseif (self.items[actualItemID] ~= nil) then
@@ -410,12 +445,14 @@ scanner_button.LootBar.itemFramesPool.UpdateCacheItem = function(self, itemID, e
 			self.totalLoaded = self.totalLoaded + 1
 		end
 		
+		-- Show loot bar only once ready (either max reached or all items evaluated)
 		local isMaxReached = (self.totalLoaded >= RSConfigDB.GetMaxNumItemsToShow())
 		local isAllFinished = (self.totalProcessed >= self.totalToProcess)
 
 		if ((isMaxReached or isAllFinished) and self.totalLoaded > 0 and self:GetNumActive() == 0 and not self.isScheduledForRender) then
 			self.isScheduledForRender = true
 			
+			-- Avoids FPS drop and bundles render into next cycle
 			C_Timer.After(0.05, function()
 				self.isScheduledForRender = false
 				if (queryID == lootQueryID and self:GetNumActive() == 0) then
@@ -430,17 +467,26 @@ scanner_button.LootBar.itemFramesPool.ShowIfReady = function(self)
 		return
 	end
 	
-	local currentIndex = 1
+	local chances = self.chances or {}
+	local sortedItems = {}
 	for itemID, loaded in pairs (self.items) do
 		if (loaded == true) then
-			if (currentIndex <= RSConfigDB.GetMaxNumItemsToShow()) then
-				local itemFrame = self:Acquire()
-				itemFrame:AddItem(itemID, self:GetNumActive())
-				currentIndex = currentIndex + 1
-			else
-				break
-			end
+			local itemLink, itemRarity = RSGeneralDB.GetItemInfo(itemID)
+			tinsert(sortedItems, { itemID, itemRarity, itemLink ~= nil and RSLoot.IsUpgrade(itemID, itemLink) })
 		end
+	end
+
+	table.sort(sortedItems, function(a, b)
+		return RSLoot.CompareItems(chances, a[1], a[2], a[3], b[1], b[2], b[3])
+	end)
+
+	for i, itemInfo in ipairs(sortedItems) do
+		if (i > RSConfigDB.GetMaxNumItemsToShow()) then
+			break
+		end
+
+		local itemFrame = self:Acquire()
+		itemFrame:AddItem(itemInfo[1], self:GetNumActive(), tonumber(chances[itemInfo[1]]), itemInfo[3])
 	end
 end
 scanner_button.LootBar.LootBarToolTip = CreateFrame("GameTooltip", "LootBarToolTip", scanner_button, "GameTooltipTemplate")
@@ -451,11 +497,13 @@ scanner_button.LootBar.LootBarToolTipComp2 = CreateFrame("GameTooltip", "LootBar
 scanner_button.LootBar.LootBarToolTipComp2:SetScale(0.7)
 scanner_button.LootBar.LootBarToolTip.shoppingTooltips = { scanner_button.LootBar.LootBarToolTipComp1, scanner_button.LootBar.LootBarToolTipComp2 }
 
+-- Show navigation buttons
 scanner_button.NextButton = CreateFrame("Frame", "NextButton", scanner_button, "RSRightNavTemplate")
 scanner_button.NextButton:Hide()
 scanner_button.PreviousButton = CreateFrame("Frame", "PreviousButton", scanner_button, "RSLeftNavTemplate")
 scanner_button.PreviousButton:Hide()
 
+-- Register events
 RSEventHandler.RegisterEvents(scanner_button, RareScanner)
 
 function scanner_button:SimulateRareFound(npcID, objectGUID, name, x, y, atlasName, trackingSystem, isNavigating)
@@ -474,6 +522,7 @@ end
 function scanner_button:DisplayMessages(entityID, name)
 	if (name) then
 		if (RSConfigDB.IsDisplayingRaidWarning()) then
+			-- Avoids using RaidWarningFrame directly to avoid taint
 			if (not scanner_button.raidWarningFrame) then
 				local frame = CreateFrame("Frame", "RareScannerRaidWarningFrame", UIParent, "RaidWarningFrameTemplate")
 				frame:UnregisterAllEvents()
@@ -484,6 +533,7 @@ function scanner_button:DisplayMessages(entityID, name)
 			scanner_button.raidWarningFrame:AddMessage(string.format(AL["ALARM_MESSAGE"], name), ChatTypeInfo["RAID_WARNING"], RSConstants.RAID_WARNING_SHOWING_TIME)
 		end
 
+		-- Print message in chat if user wants
 		if (RSConfigDB.IsDisplayingChatMessages()) then
 			local hyperlink = RSHyperlinks.GetEntityHyperLink(entityID, name)
 			RSLogger:PrintMessage(string.format(AL["ALARM_MESSAGE"], hyperlink and hyperlink or name))
@@ -491,6 +541,7 @@ function scanner_button:DisplayMessages(entityID, name)
 	end
 end
 
+-- Hide action
 function scanner_button:HideButton()
 	if (not InCombatLockdown()) then
 		scanner_button.ModelView:ClearModel()
@@ -501,21 +552,26 @@ function scanner_button:HideButton()
 	end
 end
 
+-- Show action
 function scanner_button:ShowButton()
 	if (not self.entityID) then
 		return
 	end
 
+	-- Resizes the button
 	self:SetScale(RSConfigDB.GetButtonScale())
 
+	-- Sets the name
 	self.Title:SetText(self.preEvent and string.format(AL["PRE_EVENT"], self.name) or self.name)
 
+	-- show loot bar
 	if (RSConfigDB.IsDisplayingLootBar()) then
 		self.LootBar.itemFramesPool:InitItemList(self.atlasName, self.entityID)
 	else
 		self.LootBar.itemFramesPool:ReleaseAll()
 	end
 
+	-- show navigation arrows
 	if (RSConfigDB.IsDisplayingNavigationArrows()) then
 		if (self.NextButton:EnableNextButton()) then
 			self.NextButton:Show()
@@ -530,9 +586,11 @@ function scanner_button:ShowButton()
 		end
 	end
 
+	-- Show button, model and loot panel
 	if (RSConstants.IsNpcAtlas(self.atlasName)) then
 		self.Description_text:SetText(AL["CLICK_TARGET"])
 
+		-- show model
 		if (self.displayID and RSConfigDB.IsDisplayingModel()) then
 			self.ModelView:SetDisplayInfo(self.displayID)
 			self.ModelView:Show()
@@ -542,10 +600,12 @@ function scanner_button:ShowButton()
 	else
 		self.Description_text:SetText(AL["NOT_TARGETEABLE"])
 
+		-- hide model if displayed
 		self.ModelView:ClearModel()
 		self.ModelView:Hide()
 	end
 		
+	-- Config the macro
 	local macrotext = "/cleartarget\n/targetexact "..self.name
 	if (RSConfigDB.IsDisplayingMarkerOnTarget()) then
 		macrotext = string.format("%s\n/tm 0\n/tm %s", macrotext, RSConfigDB.GetMarkerOnTarget())
@@ -557,6 +617,7 @@ function scanner_button:ShowButton()
 	
 	self:SetAttribute("macrotext", macrotext);
 		
+	-- Toggle filter buttons
 	if ((RSConstants.IsNpcAtlas(self.atlasName) and (RSConfigDB.GetNpcFiltered(self.entityID) == nil or RSConfigDB.GetNpcFiltered(self.entityID) == RSConstants.ENTITY_FILTER_WORLDMAP))
 		or (RSConstants.IsContainerAtlas(self.atlasName) and (RSConfigDB.GetContainerFiltered(self.entityID) == nil or RSConfigDB.GetContainerFiltered(self.entityID) == RSConstants.ENTITY_FILTER_WORLDMAP))
 		or (RSConstants.IsEventAtlas(self.atlasName) and (RSConfigDB.GetEventFiltered(self.entityID) == nil or RSConfigDB.GetEventFiltered(self.entityID) == RSConstants.ENTITY_FILTER_WORLDMAP))) then
@@ -567,8 +628,10 @@ function scanner_button:ShowButton()
 		self.FilterEntityButton:Hide()
 	end
 	
+	-- show button
 	self:Show()
 
+	-- set the time to auto hide
 	self:StartHideTimer()
 end
 
@@ -584,6 +647,9 @@ function scanner_button:StartHideTimer()
 	end
 end
 
+----------------------------------------------
+-- Testing
+----------------------------------------------
 function RareScanner:Test()
 	local npcTestName = "Time-Lost Proto-Drake"
 	local npcTestID = 32491
@@ -615,19 +681,28 @@ function RareScanner:ResetPosition()
 	RSGeneralDB.SetButtonPositionCoordinates(scanner_button:GetLeft(), scanner_button:GetBottom())
 end
 
+----------------------------------------------
+-- Loading addon methods
+----------------------------------------------
 function RareScanner:OnInitialize()
+	-- Init database
 	self:InitializeDataBase()
 	
+	-- Store providers for refreshing
 	private.mapProviders = {}
 	
+	-- Adds about panel to wow options
 	if (LibAboutPanel) then
 		self.optionsFrame = LibAboutPanel:CreateAboutPanel("RareScanner")
 	end
 
+	-- Initialize setup panels
 	self:SetupOptions()
 
+	-- Setup our map provider
 	RSWorldMap:OnLoad()
 	
+	-- Add map dataproviver
 	local function OnMapSetCallback(_, mapID)
 		RSWorldMap:WaitForCanvasReady(function(isReady)
 			RSProvider.AddDataProvider(RareScannerDataProviderMixin)
@@ -637,25 +712,34 @@ function RareScanner:OnInitialize()
 	end
 	EventRegistry:RegisterCallback("MapCanvas.MapSet", OnMapSetCallback)
 
+	-- Add search inputbox
 	local searchFrame = CreateFrame("FRAME", nil, WorldMapFrame, "WorldMapRSSearchTemplate");
 	searchFrame:SetPoint("CENTER", WorldMapFrame:GetCanvasContainer(), "TOP", 0, 0);
 
+	-- Add options button to the world map
 	RSMap.LoadWorldMapButton()
 	
+	-- Add minimap icon
 	RSMinimap.LoadMinimapButton()
 
+	-- Load completed quests
 	RSQuestTracker.CacheAllCompletedQuestIDs()
 
+	-- Initialize special events
 	self:InitializeSpecialEvents()
 	
+	-- Hook hyperlink
 	RSHyperlinks.HookHyperLinks()
 	
+	-- Initialize special events
 	RareScanner:MidnightPrePatch_Initialize()
 
+	-- Refresh minimap
 	C_Timer.NewTicker(2, function()
 		RSMinimap.RefreshAllData()
 	end)
 	
+	-- Initialize command line
 	RSCommandLine.Initialize(self)
 
 	RSLogger:PrintDebugMessage("Cargado")
@@ -668,8 +752,10 @@ end
 local function RefreshDatabaseData(previousDbVersion)
 	RareScanner.db:RegisterDefaults(RSConstants.PROFILE_DEFAULTS)
 		
+	-- Creates a chain of routines to execute in order
 	local routines = {}
 		
+	-- Checks again if the rare names DB is totally updated
 	local currentDbVersion = RSGeneralDB.GetDbVersion()
 	if (not currentDbVersion.sync) then
 		local recheckRareNamesRoutine = RSRoutines.LoopRoutineNew()
@@ -691,6 +777,7 @@ local function RefreshDatabaseData(previousDbVersion)
 		table.insert(routines, recheckRareNamesRoutine)
 	end
 	
+	-- Sync loot found with internal database and remove duplicates
 	local lootDbVersion = RSGeneralDB.GetLootDbVersion()
 	if (not lootDbVersion or lootDbVersion < RSConstants.CURRENT_LOOT_DB_VERSION) then
 		RSGeneralDB.SetLootDbVersion(RSConstants.CURRENT_LOOT_DB_VERSION)
@@ -730,6 +817,7 @@ local function RefreshDatabaseData(previousDbVersion)
 		table.insert(routines, syncLocalContainercLootRoutine)
 	end
 
+	-- Set already killed NPCs checking questID
 	local setKilledNpcsByQuestIdRoutine = RSRoutines.LoopRoutineNew()
 	setKilledNpcsByQuestIdRoutine:Init(
 		RSNpcDB.GetAllInternalNpcInfo,
@@ -758,6 +846,7 @@ local function RefreshDatabaseData(previousDbVersion)
 	)
 	table.insert(routines, setKilledNpcsByQuestIdRoutine)
 
+	-- Set already completed events checking questID
 	local setCompletedEventsByQuestIdRoutine = RSRoutines.LoopRoutineNew()
 	setCompletedEventsByQuestIdRoutine:Init(
 		RSEventDB.GetAllInternalEventInfo,
@@ -784,6 +873,7 @@ local function RefreshDatabaseData(previousDbVersion)
 	)
 	table.insert(routines, setCompletedEventsByQuestIdRoutine)
 
+	-- Set already completed container checking questID
 	local setContainersOpenedByQuestIdRoutine = RSRoutines.LoopRoutineNew()
 	setContainersOpenedByQuestIdRoutine:Init(
 		RSContainerDB.GetAllInternalContainerInfo,
@@ -812,6 +902,7 @@ local function RefreshDatabaseData(previousDbVersion)
 	)
 	table.insert(routines, setContainersOpenedByQuestIdRoutine)
 	
+	-- Clean already killed/collected/completed entities that arent in the database
 	if (not RSGeneralDB.GetLastCleanDb()) then
 		local cleanKilledNpcs = RSRoutines.LoopRoutineNew()
 		cleanKilledNpcs:Init(
@@ -857,10 +948,12 @@ local function RefreshDatabaseData(previousDbVersion)
 		RSGeneralDB.SetLastCleanDb()
 	end
 	
+	-- Clean the telemetry data and prepare the proposals for the spawn info database
 	if (RSConfigDB.IsTelemetryEnabled()) then
 		table.insert(routines, RSTelemetry.CreateMaintenanceRoutine())
 	end
 
+	-- Update dragon glyph names database
 	local dragonGlyphsNamesRoutine = RSRoutines.LoopRoutineNew()
 	dragonGlyphsNamesRoutine:Init(
 		RSDragonGlyphDB.GetAllInternalDragonGlyphInfo,
@@ -881,6 +974,7 @@ local function RefreshDatabaseData(previousDbVersion)
 	)
 	table.insert(routines, dragonGlyphsNamesRoutine)
 	
+	-- Update entities state that are part of an achievement with criteria
 	local achievementCriteriaRoutine = RSRoutines.LoopRoutineNew()
 	achievementCriteriaRoutine:Init(
 		function() return private.ACHIEVEMENT_WITH_CRITERIA end,
@@ -912,8 +1006,10 @@ local function RefreshDatabaseData(previousDbVersion)
 	)
 	table.insert(routines, achievementCriteriaRoutine)
 	
+	-- Database fixes and migrations
 	RSDataBaseFixes.FixDataBase(routines, previousDbVersion)
 	
+	-- Launches a forced vignette scan
 	local firstScanRoutine = RSRoutines.LoopRoutineNew()
 	firstScanRoutine:Init(
 		function() return C_VignetteInfo.GetVignettes() end,
@@ -935,11 +1031,14 @@ local function RefreshDatabaseData(previousDbVersion)
 	)
 	table.insert(routines, firstScanRoutine)
 		
+	-- Launch all the routines in order
 	local chainRoutines = RSRoutines.ChainLoopRoutineNew()
 	chainRoutines:Init(routines)
 	chainRoutines:Run(function(context)
+		-- Initialize respawning tracker and scan the first time
 		RSRespawnTracker.Init()
 		
+		-- Set default filters
 		if (not previousDbVersion or previousDbVersion < RSConstants.DEFAULT_FILTERED_ENTITIES.version) then
 			for _, containerID in ipairs(RSConstants.DEFAULT_FILTERED_ENTITIES.containers) do
 				RSConfigDB.SetContainerFiltered(containerID, RSConstants.ENTITY_FILTER_ALL)
@@ -947,15 +1046,19 @@ local function RefreshDatabaseData(previousDbVersion)
 			RSLogger:PrintDebugMessage("Filtradas entidades predeterminadas")
 		end
 		
+		-- Refresh minimap
 		RSMinimap.RefreshAllData(true)
 		
 		RSLogger:PrintDebugMessage("Base de datos refrescada.")
 	end)
 	
+	-- Clear already found entities not in the database that maybe now are included
 	RSGeneralDB.RefreshAlreadyFoundEntitiesNoDB()
 	
+	-- Clear previous overlay if active when closed the game
 	RSGeneralDB.RemoveAllOverlayActive()
 	
+	-- Updates dragon_glyphs_collected database to global
 	if (private.dbchar.dragon_glyphs_collected) then
 		private.dbchar.dragon_glyphs_collected = nil
 	end
@@ -968,9 +1071,11 @@ local function UpdateRareNamesDB(currentDbVersion)
 	npcNameScannerRoutine:Init(
 		RSNpcDB.GetAllInternalNpcInfo,
 		function(context, npcID, _)
+			-- Internally it will try to recall the server if name is not in the cache
 			RSNpcDB.GetNpcName(npcID, true)
 		end,
 		function(context)			
+			-- Sets already found NPCs as NPCs if they were found as events
 			for _, npcID in ipairs (RSConstants.NPCS_WITH_EVENT_VIGNETTE) do
 				local eventInfo = RSGeneralDB.GetAlreadyFoundEntity(npcID, RSConstants.EVENT_VIGNETTE)
 				if (eventInfo and eventInfo.atlasName ~= RSConstants.NPC_VIGNETTE) then
@@ -981,6 +1086,7 @@ local function UpdateRareNamesDB(currentDbVersion)
 				end
 			end
 			
+			-- Sets already found Events as Events if they were found as NPCs
 			for _, eventID in ipairs (RSConstants.EVENTS_WITH_NPC_VIGNETTE) do
 				local eventInfo = RSGeneralDB.GetAlreadyFoundEntity(eventID, RSConstants.NPC_VIGNETTE)
 				if (eventInfo and eventInfo.atlasName ~= RSConstants.EVENT_VIGNETTE) then
@@ -990,11 +1096,13 @@ local function UpdateRareNamesDB(currentDbVersion)
 					RSLogger:PrintDebugMessage(string.format("Evento [%s]. Estaba marcado como un rare, Corregido!.", eventID))
 				end
 				
+				-- Also clean the names database just in case it was saved as a rare NPC
 				if (private.dbglobal.rare_names[GetLocale()][eventID]) then
 					RSNpcDB.SetNpcName(eventID, nil)
 				end
 			end
 			
+			-- Sets already found Containers as Containers if they were found as NPCs
 			for _, containerID in ipairs (RSConstants.CONTAINER_WITH_NPC_VIGNETTE) do
 				local containerInfo = RSGeneralDB.GetAlreadyFoundEntity(containerID, RSConstants.NPC_VIGNETTE)
 				if (containerInfo and containerInfo.atlasName ~= RSConstants.CONTAINER_VIGNETTE) then
@@ -1005,6 +1113,7 @@ local function UpdateRareNamesDB(currentDbVersion)
 				end
 			end
 			
+			-- Remove already found entities that might be a pre event
 			for preEntityID, _ in pairs (RSConstants.NPCS_WITH_PRE_EVENT) do
 				RSGeneralDB.RemoveAlreadyFoundEntity(preEntityID, RSConstants.NPC_VIGNETTE)
 			end
@@ -1012,8 +1121,10 @@ local function UpdateRareNamesDB(currentDbVersion)
 				RSGeneralDB.RemoveAlreadyFoundEntity(preEntityID, RSConstants.CONTAINER_VIGNETTE)
 			end
 			
+			-- Remove ancestral spirit
 			RSGeneralDB.RemoveAlreadyFoundEntity(RSConstants.FORBIDDEN_REACH_ANCESTRAL_SPIRIT, RSConstants.NPC_VIGNETTE)
 			
+			-- Remove ignored entities
 			for _, entityID in ipairs (RSConstants.IGNORED_VIGNETTES_NPCS) do
 				RSGeneralDB.RemoveAlreadyFoundEntity(entityID, RSConstants.NPC_VIGNETTE)
 			end
@@ -1021,21 +1132,26 @@ local function UpdateRareNamesDB(currentDbVersion)
 				RSGeneralDB.RemoveAlreadyFoundEntity(entityID, RSConstants.CONTAINER_VIGNETTE)
 			end
 			
+			-- Clean database after update 11.0.2
 			private.dbchar.not_colleted_appearances_item_ids = nil
 			
+			-- Reset current collections database because it isn't compatible anymore
 			if (private.dbglobal.lastCollectionsScanVersion and private.dbglobal.entity_collections_loot) then
 				if (type(private.dbglobal.lastCollectionsScanVersion) == "table") then
 					private.dbglobal.entity_collections_loot = {}
 				end
 			end			
 			
+			-- Reset cached questIDs
 			RSGeneralDB.ResetCompletedQuestDB()
 			RSEventDB.ResetEventQuestIdFoundDB()
 			RSNpcDB.ResetNpcQuestIdFoundDB()
 			RSContainerDB.ResetContainerQuestIdFoundDB()
 			
+			-- Refresh Macro
 			RSMacro.UpdateMacro(true)
 			
+			-- Continue refreshing the rest of the database
 			RefreshDatabaseData(currentDbVersion)
 			
 			RSLogger:PrintDebugMessage("Nueva version del addon inicializada.")
@@ -1046,7 +1162,11 @@ local function UpdateRareNamesDB(currentDbVersion)
 end
 
 function RareScanner:InitializeDataBase()
+	--============================================
+	-- Initialize default profiles
+	--============================================
 
+	-- Initialize loot filter list
 	for categoryID, subcategories in pairs(private.ITEM_CLASSES) do
 		for _, subcategoryID in ipairs(subcategories) do
 			if (not RSConstants.PROFILE_DEFAULTS.profile.loot.filteredLootCategories[categoryID]) then
@@ -1057,6 +1177,9 @@ function RareScanner:InitializeDataBase()
 		end
 	end
 
+	--============================================
+	-- Initialize database
+	--============================================
 
 	self.db = LibStub("AceDB-3.0"):New("RareScannerDB", RSConstants.PROFILE_DEFAULTS, true)
 	self.db.RegisterCallback(self, "OnProfileChanged", "RefreshOptions")
@@ -1067,14 +1190,17 @@ function RareScanner:InitializeDataBase()
 	private.dbchar = self.db.char
 	private.dbglobal = self.db.global
 
+	-- The option of the telemetry is already available, so it can be enabled or disabled
 	RSEventHandler.RefreshTelemetry()
 
+	-- Initialize char database
 	RSGeneralDB.InitCompletedQuestDB()
 	RSNpcDB.InitNpcKilledDB()
 	RSContainerDB.InitContainerOpenedDB()
 	RSEventDB.InitEventCompletedDB()
 	RSDragonGlyphDB.InitDragonGlyphsCollectedDB()
 
+	-- Initialize global database
 	RSGeneralDB.InitItemInfoDB()
 	RSGeneralDB.InitAlreadyFoundEntitiesDB()
 	RSGeneralDB.InitRecentlySeenDB()
@@ -1091,6 +1217,7 @@ function RareScanner:InitializeDataBase()
 	RSEventDB.InitEventNamesDB()
 	RSEventDB.InitEventQuestIdFoundDB()
 
+	-- Check if rare NPC names database is updated
 	local currentDbVersion = RSGeneralDB.GetDbVersion()
 	local version = nil
 	local databaseUpdated = false
@@ -1098,12 +1225,13 @@ function RareScanner:InitializeDataBase()
 		version = currentDbVersion.version
 		databaseUpdated = currentDbVersion.version == RSConstants.CURRENT_DB_VERSION
 	
+		-- Refresh list while working on the addon
 		if (RSConstants.DEBUG_MODE) then
 			RSGeneralDB.RefreshAlreadyFoundEntitiesNoDB()
 		end
 	end
 	if (not databaseUpdated) then
-		UpdateRareNamesDB(version); 
+		UpdateRareNamesDB(version); -- Internally calls to RefreshDatabaseData once its done
 	else
 		RefreshDatabaseData(version)
 	end

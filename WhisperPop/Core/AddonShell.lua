@@ -1,3 +1,6 @@
+------------------------------------------------------------
+-- AddonShell.lua — thin addon bootstrap (replaces LibAddonManager for WP)
+------------------------------------------------------------
 
 local PRIVATE = {}
 

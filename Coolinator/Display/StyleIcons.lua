@@ -1,3 +1,4 @@
+---@class addonTableCoolinator
 local addonTable = select(2, ...)
 
 local function SetupText(fontString, details)
@@ -26,7 +27,7 @@ local function SetupText(fontString, details)
   fontString:SetShown(details.visible)
 end
 
-local masqueGroup
+local masqueGroup-- Establish a reference to Masque.
 addonTable.Utilities.OnAddonLoaded("Masque", function()
   local Masque, _MSQ_Version = LibStub("Masque", true)
   if Masque then
@@ -38,6 +39,7 @@ function addonTable.Display.StyleIcon(styleSettings, parent, icon, count, keybin
   local details = parent.details
 
   if addonTable.State.UsingMasque and parent.Icon == icon and parent.styleSet == "Masque" then
+    --masqueGroup:Reskin(icon:GetParent())
     return
   end
 
@@ -128,7 +130,7 @@ function addonTable.Display.StyleIcon(styleSettings, parent, icon, count, keybin
     end
     icon:SetTexCoord(0.05, 0.95, 0.05, 0.95)
     icon:SetSize(addonTable.Constants.nativeSize - 4, addonTable.Constants.nativeSize - 4)
-  else
+  else--if styleSettings.id == "blizzard" then
     mask:SetTexture("Interface/AddOns/Coolinator/Assets/IconBorders/blizzard-mask.png", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
     mask:SetTexelSnappingBias(0)
     parent.border:SetTexture("Interface/AddOns/Coolinator/Assets/IconBorders/blizzard.png")

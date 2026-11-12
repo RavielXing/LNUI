@@ -1,6 +1,5 @@
+---@class addonTableBaganator
 local addonTable = select(2, ...)
-
-local classicTabObjectCounter = 0
 
 BaganatorItemViewCommonBackpackViewMixin = {}
 
@@ -26,10 +25,14 @@ function BaganatorItemViewCommonBackpackViewMixin:OnLoad()
 
   self.Anchor = addonTable.ItemViewCommon.GetAnchorSetter(self, addonTable.Config.Options.MAIN_VIEW_POSITION)
 
+  -- DO NOT REMOVE
+  -- Preallocating is necessary to avoid taint issues if a
+  -- player logs in or first opens their bags when in combat
+  -- 6 is bags + reagent bag (retail) or bags + keyring (wrath)
   PreallocateItemButtons(self.liveItemButtonPool, Syndicator.Constants.MaxBagSize * 6 + addonTable.Constants.ContainerTypes)
 
-  addonTable.Utilities.AddBagSortManager(self)
-  addonTable.Utilities.AddBagTransferManager(self)
+  addonTable.Utilities.AddBagSortManager(self) -- self.sortManager
+  addonTable.Utilities.AddBagTransferManager(self) -- self.transferManager
 
   addonTable.Utilities.AddScrollBar(self)
 
@@ -127,11 +130,13 @@ function BaganatorItemViewCommonBackpackViewMixin:OnShow()
       self:CombineStacksAndSort()
     end)
   end
+  addonTable.ItemViewCommon.SetGamepadTrap(true, self)
   PlaySound(SOUNDKIT.IG_BACKPACK_OPEN);
 end
 
 function BaganatorItemViewCommonBackpackViewMixin:OnHide()
   PlaySound(SOUNDKIT.IG_BACKPACK_CLOSE);
+  addonTable.ItemViewCommon.SetGamepadTrap(false, self)
 end
 
 function BaganatorItemViewCommonBackpackViewMixin:SetLiveCharacter(character)

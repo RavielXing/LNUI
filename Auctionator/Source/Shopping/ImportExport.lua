@@ -9,7 +9,10 @@ function Auctionator.Shopping.Lists.GetBatchExportString(listName)
   return result
 end
 
+--Import multiple instance of lists in the format
+--  list name^item 1^item 2\n
 function Auctionator.Shopping.Lists.BatchImportFromString(importString)
+  -- Remove blank lines
   importString = gsub(importString, "%s+\n", "\n")
   importString = gsub(importString, "\n+", "\n")
 
@@ -37,6 +40,7 @@ function Auctionator.Shopping.Lists.OneImportFromString(listName, importString)
   Auctionator.Debug.Message("Auctionator.Shopping.Lists.OneImportFromString()", listName, importString)
 
   if importString == nil then
+    -- Otherwise import throws when there are not items in a list
     return
   end
 
@@ -50,12 +54,20 @@ function Auctionator.Shopping.Lists.OneImportFromString(listName, importString)
   list:AppendItems(items)
 end
 
+--Import multiple instances of lists in the format
+-- **List Name\n
+-- Item 1\n
+-- Item 2\n
 function Auctionator.Shopping.Lists.OldBatchImportFromString(importString)
+  -- Remove trailing and leading spaces
   importString = gsub(importString, "%s+\n", "\n")
   importString = gsub(importString, "\n%s+", "\n")
+  -- Remove blank lines
   importString = gsub(importString, "\n\n", "\n")
   importString = gsub(importString, "^\n", "")
+  -- Simplify *** to *
   importString = gsub(importString, "*+%s*", "*")
+  -- Remove first *
   importString = gsub(importString, "^*", "")
 
   local lists = {strsplit("*", importString)}
@@ -90,7 +102,13 @@ end
 local TSMImportName = AUCTIONATOR_L_IMPORTED .. " (" .. AUCTIONATOR_L_TEMPORARY_LOWER_CASE .. ")"
 local IMPORT_ERROR = "IMPORT ERROR"
 
+--Import a TSM group in the format
+--  i:itemID 1,i:itemID 2 OR
+--  itemID 1,itemID 2
+--
+--Saves the result in a temporary list and fires a list creation event.
 function Auctionator.Shopping.Lists.TSMImportFromString(importString)
+  -- Remove line breaks
   importString = gsub(importString, "%s", "")
 
   local items = {}
@@ -125,6 +143,8 @@ function Auctionator.Shopping.Lists.TSMImportFromString(importString)
 
   local function ImportBatch(start, size)
     if start > #entries then
+      -- Check for case when item data is missing from the Blizzard item database so
+      -- that some kind of list is imported
       C_Timer.After(2, function()
         if left > 0 then
           left = 0
@@ -152,6 +172,8 @@ function Auctionator.Shopping.Lists.TSMImportFromString(importString)
       if item:IsItemEmpty() then
         items[index] = IMPORT_ERROR
         left = left - 1
+      -- Work around API error where GetItemInfoInstant(itemID) sometimes
+      -- returns nil inside the callback mechanism
       elseif item:GetItemID() ~= nil then
         item:ContinueOnItemLoad(function()
           items[index] = C_Item.GetItemInfo(id)

@@ -1,3 +1,4 @@
+-- Press hotkey to cycle through / super track different quests
 
 
 local _, addon = ...
@@ -29,7 +30,10 @@ local function FocusQuestByDelta(delta)
 
 	local trackedQuestID = C_SuperTrack.GetSuperTrackedQuestID() or 0;
 	local QuestCache = QuestCache;
-	local GetQuestIDForQuestWatchIndex = C_QuestLog.GetQuestIDForQuestWatchIndex;   
+	local GetQuestIDForQuestWatchIndex = C_QuestLog.GetQuestIDForQuestWatchIndex;   --Quests in Objective Trackers are sorted
+	--https://sourcegraph.com/github.com/Gethe/wow-ui-source@beta/-/blob/Interface/AddOns/Blizzard_ObjectiveTracker/Blizzard_ObjectiveTrackerModule.lua
+	--Objective Tracker may not be able to display all tracked quests due to size
+	--usedBlocks
 
 	local objectiveTrackers = {"CampaignQuestObjectiveTracker", "QuestObjectiveTracker"};
 	local numShown = 0;
@@ -101,11 +105,12 @@ local function FocusPreviousQuest()
 end
 
 
+--Globals
 _G.Plumber_FocusNextQuest = FocusNextQuest;
 _G.Plumber_FocusPreviousQuest = FocusPreviousQuest;
 
 
-do  
+do  --Module Registry
 	local moduleData = {
 		name = addon.L["ModuleName QuestWatchCycle"],
 		dbKey = "QuestWatchCycle",

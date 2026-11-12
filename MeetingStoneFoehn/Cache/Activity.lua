@@ -3,6 +3,9 @@ BuildEnv(...)
 
 Activity = Addon:NewClass('Activity', BaseActivity)
 
+-- 对象常驻多大主要看身上有几个键：Lua 5.1的散列部分按2的幂分配，超过32个键就翻到64槽（多1.3KB左右）。
+-- 所以能从别的字段算出来的不在这里另存一份：活动定义那几项（分类、group、人数上限、显示方式、是不是大秘境）
+-- 只留活动定义表的引用（activityInfo），队长短名、置顶档、类型排序键都现算。加字段前先想想能不能算出来。
 Activity:InitAttr{
     'ID',
     'Age',
@@ -21,17 +24,22 @@ Activity:InitAttr{
     'LeaderScoreInfo',
 	'LeaderPvpRating',
 	'PvpRating',
+    -- 挂牌要求的大秘境分数（搜索结果的requiredDungeonScore）。跟CurrentActivity里同一个字段同名。
     'MythicPlusRating',
     'LeaderFactionGroup',
     'GeneralPlaystyle',
+    -- 搜索结果的isWarMode、autoAccept：战争模式队伍、即时加入（暴雪提示框叫“自动接受”，申请了直接进组）。只用来标记，不参与过滤。
     'IsWarMode',
     'IsAutoAccept',
 }
 
+-- 击杀记录（killedBosses、killedBossesKnown）只有团本（分类3）才记，见Update末尾。
 function Activity:Constructor(id)
     self:SetID(id)
 end
 
+-- 活动定义那几项都从Update记下的那张定义表（GetActivityInfo的缓存表）读，跟对象上缓存的定义值一致：
+-- 定义表是按活动ID取的，活动ID只在Update里变，变的时候这张表跟着换；API.lua那份缓存被清了，对象手里这张也还在。
 function Activity:GetCategoryID()
     local info = self.activityInfo
     return info and info.categoryID
@@ -52,6 +60,7 @@ function Activity:IsMythicPlusActivity()
     return info and info.isMythicPlusActivity
 end
 
+-- 定义表里的人数上限读成0的按40算。
 function Activity:GetMaxMembers()
     local info = self.activityInfo
     if not info then
@@ -61,6 +70,7 @@ function Activity:GetMaxMembers()
     return maxMembers > 0 and maxMembers or 40
 end
 
+-- 队长名去掉服务器那段，没有服务器就是原名。
 function Activity:GetLeaderShort()
     local leader = self:GetLeader()
     if leader then
@@ -68,6 +78,8 @@ function Activity:GetLeaderShort()
     end
 end
 
+-- 搜索结果只要标题和说明。等级上下限只有当前挂牌（CurrentActivity）存活动档时用，这里清成nil（不占键），
+-- 对象从池里复用时也不会把上一支队伍的值带下去。
 function Activity:UpdateCustomData(comment, title)
     self:SetSummary(title)
     self:SetComment(comment)
@@ -79,10 +91,16 @@ function Activity:GetRevision()
     return self.revision
 end
 
+-- 队伍成员的版本号，这条结果每刷成功一次就加1，见Update末尾。
+-- 别拿revision当成员缓存键：age每秒变，会一直推revision，按它缓存等于每秒失效一次，
+-- 过滤器和成员列每轮都要重新向暴雪要一张成员表。
 function Activity:GetRosterVersion()
     return self.rosterVersion or 0
 end
 
+-- 成员构成只在队伍变化时才变，列表却每重绘一次都要问一次暴雪（每次还新建一张表）。
+-- 计数表跟rosterVersion一起只在Update里换（见Update末尾），所以刷成功过的对象手里那张就是当前版本的，不用另记版本号。
+-- 还没刷成功过的对象（不会进列表）才现读。
 function Activity:GetMemberCounts()
     if self.rosterVersion == nil then
         return C_LFGList.GetSearchResultMemberCounts(self:GetID())
@@ -90,16 +108,27 @@ function Activity:GetMemberCounts()
     return self.memberCounts
 end
 
+-- 过滤器和成员列共用FanList那份成员缓存，这一层别再存一份：FanList.GetMembers读不全（受限场景里一排false）
+-- 的结果不留档，这里存了会按rosterVersion钉死，离开受限后过滤器和成员列还一直拿着残缺的那份。
+-- 从Addon.FanList取，别写裸FanList：FanList.lua不调BuildEnv，跑在_G里，命名空间里没有FanList这个名字。
+-- FanList.lua在Cache之后才加载，所以只能用到时再取。GetMembers读不到时是nil，给个空表，别让调用方拿到nil。
 function Activity:GetMemberRoles()
     return Addon.FanList.GetMembers(self) or {}
 end
 
+-- 战争模式标记（“活动类型”列的剑图标、提示框那行）在地下堡（121）、地下城（2）、团本（3）里不出：副本里不分战争模式相位。
+-- 两处都走这一个判断，别只改一处。分类读不到按“不是这三类”走（照旧显示），免得误藏。
 local NO_WAR_MODE_MARK_CATEGORY = { [121] = true, [2] = true, [3] = true }
 
 function Activity:ShowsWarMode()
     return self:IsWarMode() == true and not NO_WAR_MODE_MARK_CATEGORY[self:GetCategoryID()]
 end
 
+-- 队长职业（给队长名字上色，浏览列表和提示框共用）。读队长本人那份，别拿成员表第1位当队长：第1位不一定是队长，
+-- 队伍一变动第1位换人，颜色就跟着在两个职业之间跳。
+-- 按队长名字缓存：同一个名字就是同一个角色，职业不会变，名字没换就不再问暴雪。别按rosterVersion，它每次刷新都换号，
+-- 等于每轮每行重读一次，碰上读不到的那一刻颜色还会掉成白色。
+-- 换了队长先清掉旧值（那是上一个人的颜色），读到才记；读不到（受限场景）下次再读。名字读不到时这一格不出字，旧值留着不碍事。
 function Activity:GetLeaderClass()
     local leader = self:GetLeader()
     if leader and leader ~= self.leaderClassOf then
@@ -113,10 +142,13 @@ function Activity:GetLeaderClass()
     return self.leaderClass
 end
 
+-- 队长名按职业上色（浏览列表的tooltip用）。
 function Activity:GetLeaderText()
     return GetClassColoredText(self:GetLeaderClass(), self:GetLeader())
 end
 
+-- 队里有没有逃跑者（浏览页“特殊”列每轮每个可见行都问）。成员走FanList那份缓存，结果再按rosterVersion记一份，别每轮扫一遍整队。
+-- 成员读不全（受限场景里有false）时不记，跟FanList.GetMembers一样：残缺的结果钉住了，离开受限也翻不过来。读不到的成员不算逃跑者。
 function Activity:HasLeaver()
     local roster = self:GetRosterVersion()
     if self.hasLeaverRoster == roster then
@@ -138,6 +170,9 @@ function Activity:HasLeaver()
     return found
 end
 
+-- 好友名单变了以后重新确认一次"队里有好友"。只单向更新：队长在名单里就置true，否则不动原值。
+-- 这个字段本来来自暴雪给的队里好友数（Update里那三个计数），按队长在不在名单里反写的话，
+-- 队里有好友但队长不是好友的队伍会被频繁的好友、公会事件集体刷成没好友，标题的蓝色就没了。
 function Activity:RefreshFriendFlag(nameCache)
     if not nameCache then
         return
@@ -146,31 +181,46 @@ function Activity:RefreshFriendFlag(nameCache)
     if not leader then
         return
     end
+    -- 键规范跟FriendCache的三段名表一致，整名走NormalizePlayerName，别截掉服务器再查，不然跨服好友和跨服公会成员查不到。
     local full = NormalizePlayerName(leader)
     if full and nameCache[full] then
         self:SetIsAnyFriend(true)
     end
 end
 
+-- 申请算不算结束：暴雪那张结束表（LFGListUtil_IsStatusInactive）再加满员被拒、撤牌被拒。
+-- 只管“结束”（不再置顶、不再豁免屏蔽名单和隐藏已拒绝），不管“被拒”：被拒只认队长拒绝（GroupFilter.IsDeclinedHidden），
+-- 这两种不算。受邀（invited）不在里面，仍算进行中。
+-- 别在过滤器、排序里另写一份：置顶和例外读的都是IsApplicationFinished这一个字段，两份判据一分叉就对不上。
+-- 进来之前secret已经清掉了（appStatus清成'none'、pendingStatus清成nil），这里不再判。
 local function IsApplicationFinishedStatus(status)
     return status == 'declined_full' or status == 'declined_delisted' or LFGListUtil_IsStatusInactive(status)
 end
 
+-- Update返回三态，调用方（LfgService）只按真假看：true是刷成功了；UNSET是这次读不到（字段是secret或暴雪那一瞬查不到），
+-- 保持原样；false是队伍真没了（不在结果里、满员、下架），调用方会删掉它。
+-- 读不到必须给真值，跟真没了混在一起的话，一进受限场景整屏队伍就被清掉。
 local UNSET = setmetatable({}, { __tostring = function() return '<UNSET>' end })
 
 function Activity:Update()
     local id = self:GetID()
 
+    -- 申请状态跟搜索结果分开读：队伍可能已经不在当前搜索结果里（跨活动、撤下、读不到），
+    -- 但取消/被拒/受邀这些状态还得跟上——冻结条和置顶只认“正在申请”，不跟上就会一直钉着。
     local _, appStatus, pendingStatus, appDuration = C_LFGList.GetApplicationInfo(id)
     local appSecret = issecretvalue(appStatus)
     if appStatus == nil then
         appStatus = 'none'
     elseif appSecret then
+        -- 读不到就保留已记的状态，别用none覆盖：锁里已申请的队伍仍要置顶、仍要屏蔽豁免。
         appStatus = self:GetApplicationStatus() or 'none'
     end
+    -- 等待状态和时长各清各的：申请状态读不到时，等待状态还是能判“申请中”的。
     if issecretvalue(pendingStatus) then pendingStatus = nil end
     if issecretvalue(appDuration) then appDuration = 0 end
 
+    -- 真变了才计revision：过滤缓存、排序键、图标缓存、行版本戳、tooltip都靠它判断要不要重算，
+    -- 无条件加1会让它们每150毫秒全失效一次（一分钟七十多兆垃圾）。注意：数值变了一定要算变化，年龄和评分要显示。
     local changed = false
     local function put(old, new)
         if old == new then return old end
@@ -180,6 +230,7 @@ function Activity:Update()
     local function bump()
         if changed then
             self.revision = (self.revision or 0) + 1
+            -- 早退路径到不了函数末尾那次重算，排序键在这里作废（置顶档是现算的，见GetSortPin）。
             self._baseSortValue = nil
         end
     end
@@ -190,18 +241,23 @@ function Activity:Update()
         self:SetApplicationStatus(put(self:GetApplicationStatus(), appStatus))
         self:SetPendingStatus(put(self:GetPendingStatus(), pendingStatus))
         self:SetApplicationDuration(put(self:GetApplicationDuration(), appDuration))
+        -- 没有剩余时长（没申请）就不记到期时间：唯一的读者（申请状态格的倒计时）只在到期时间晚于现在时才用它，
+        -- 记成“现在”跟不记一样，没申请的队伍省一个键。
         self:SetApplicationExpiration(appDuration > 0 and GetTime() + appDuration or nil)
     end
+    -- 本来就没申请、这次也没申请：对象一个字段都不动（拿不到搜索结果时尤其要守住这条）。
     local hadApplication = self:IsApplication()
 
     local info = C_LFGList.GetSearchResultInfo(id)
     if not info or issecretvalue(info) then
+        -- 队伍不在这次搜索结果里，但之前申请过、或这次读到了新状态：冻结条要放手/继续钉，先把申请状态落下来。
         if not appSecret and (hadApplication or appStatus ~= 'none' or pendingStatus) then
             applyApplication()
         end
         bump()
         return UNSET
     end
+    -- activityIDs是表，得用issecrettable判（元素也可能是secret），拿不到就跳过这次刷新。
     local activityIDs = info.activityIDs
     if type(activityIDs) ~= 'table' or issecrettable(activityIDs) or issecretvalue(activityIDs[1]) then
         bump()
@@ -220,7 +276,10 @@ function Activity:Update()
     local isDelisted = info.isDelisted
     local leader = info.leaderName
     local numMembers = info.numMembers
+    -- 9.1
     local leaderOverallDungeonScore = info.leaderOverallDungeonScore
+    -- 当前副本评分子表跟别的字段一样在出口清洗：表或mapScore、finishedSuccess、bestRunLevel里有secret，
+    -- 或者mapScore不是数字，整张当读不到（nil），提示框走“无信息”那行。
     local leaderDungeonScoreInfo = info.leaderDungeonScoreInfo
     if issecrettable(leaderDungeonScoreInfo) or type(leaderDungeonScoreInfo) ~= 'table' then
         leaderDungeonScoreInfo = nil
@@ -233,6 +292,9 @@ function Activity:Update()
         end
     end
 
+	-- 9.1.5
+	-- 队长PvP评分子表照上面那张一样清洗：表或第1项是secret（首领战/PvP对局里会）就当读不到，评分留0。
+	-- 直接取下标会报错，这一轮后面的队伍都收不进来。rating本身是secret的，下面跟别的字段一起清。
 	local leaderPvpRatingInfo = info.leaderPvpRatingInfo
 	if issecrettable(leaderPvpRatingInfo) or type(leaderPvpRatingInfo) ~= 'table' then
 		leaderPvpRatingInfo = nil
@@ -254,6 +316,8 @@ function Activity:Update()
     local isWarMode = info.isWarMode
     local autoAccept = info.autoAccept
 
+    -- 受限场景里这些字段都可能是secret，拿去比较或当表键都会报错。
+    -- 读不到就按类型清掉：文本清成nil，计数和评分清成0，布尔清成false。跟Applicant:Constructor一样。
     if issecretvalue(title) then title = nil end
     if issecretvalue(comment) then comment = nil end
     if issecretvalue(voiceChat) then voiceChat = nil end
@@ -274,6 +338,7 @@ function Activity:Update()
     if issecretvalue(generalPlaystyle) then generalPlaystyle = 0 end
     if issecretvalue(isWarMode) then isWarMode = false end
     if issecretvalue(autoAccept) then autoAccept = false end
+    -- 队伍的GUID只给“被拒按队伍记”用（GroupFilter.IsDeclinedHidden）。同一条结果它不会变，读不到就留着上次的。
     if not issecretvalue(partyGUID) and type(partyGUID) == 'string' and partyGUID ~= '' then
         self.partyGUID = partyGUID
     end
@@ -287,6 +352,7 @@ function Activity:Update()
     end
 
 	local activityInfo = GetActivityInfo(activityId);
+	-- 拿不到活动定义表就跳过这一条：下面要读它好几个字段，报错的话上层那轮循环里这条往后全收不进来。
 	if not activityInfo then
 		bump()
 		return UNSET
@@ -301,6 +367,8 @@ function Activity:Update()
         bump()
         return false
     end
+    -- 走到这里说明搜索结果读得到：申请状态照旧落一次（没申请就记none，提示字和状态图标都靠它）。
+    -- appStatus是secret时上面已经换成已记的状态，这里不会把它清掉。
     applyApplication()
 
     local leaderShort
@@ -309,10 +377,12 @@ function Activity:Update()
     end
 
     local hasFriendInGroup = numBNetFriends > 0 or numCharFriends > 0 or numGuildMates > 0
+    -- 队员好友数为0时（常见于好友当队长），兜底查队长自己。
     if not hasFriendInGroup and leader then
         hasFriendInGroup = IsFriendOfLeader(leader)
     end
 
+    -- 队长短名和活动定义那几项不存（见文件头），变没变照旧算进revision：先拿旧值比，再换队长名和定义表。
     put(self:GetLeaderShort(), leaderShort)
     put(self:GetGroupID(), group)
     put(self:GetMaxMembers(), maxMembers > 0 and maxMembers or 40)
@@ -341,14 +411,19 @@ function Activity:Update()
     self:SetIsAutoAccept(put(self:IsAutoAccept(), autoAccept == true))
 
     if changed then
+        -- 过滤缓存和排序键靠它判断要不要重算。
         self.revision = (self.revision or 0) + 1
     end
 
+    -- 每次刷成功都换成员版本号（Update只在整轮搜索和单条更新时跑，年龄变化不触发）。别拿人数、各职责人数、
+    -- 队长名的签名判成员变没变：同职责换人签名不变，成员列、职业过滤、粉丝标记会一直按走掉的人算。
+    -- 计数表跟着一起换，GetMemberCounts直接给这张。
     self.rosterVersion = (self.rosterVersion or 0) + 1
     self.memberCounts = C_LFGList.GetSearchResultMemberCounts(id)
 
     self:UpdateCustomData(comment, title)
 
+    -- 击杀记录只给团本面板的BOSS过滤读（GroupFilter.BossPasses，浏览页只在分类3调），别的分类不读暴雪、不占键。
     if category == 3 then
         local killedBosses = self.killedBosses
         if killedBosses then
@@ -358,6 +433,8 @@ function Activity:Update()
             self.killedBosses = killedBosses
         end
         self.killedBossesKnown = false
+        -- 读不到和“一个都没击杀”要分开：没记录（nil）就是没击杀；只有返回的东西不是表/元素secret才算没读到。
+        -- 表本身可能被标成secret（12.1搜索数据），但元素是能读的普通名字，照旧收；只有元素secret/非字符串才当没读到。
         local completedEncounters = C_LFGList.GetSearchResultEncounterInfo(id)
         local known = completedEncounters == nil or type(completedEncounters) == 'table'
         if type(completedEncounters) == 'table' then
@@ -391,10 +468,13 @@ function Activity:BaseSortHandler()
     return self._baseSortValue
 end
 
+-- 浏览列表的置顶档（DataGridView:MakeSortPin来取）：正在申请的是0，钉在最上面一块，不管按哪列排、升序降序；
+-- 其余都是1。就是状态档0那一批（见StatusSortValue），现算，不另存、不另读暴雪。
 function Activity:GetSortPin()
     return self:IsApplication() and not self:IsApplicationFinished() and 0 or 1
 end
 
+-- 排序键的“活动类型”段，跟着活动ID和group走（两样都只在Update里变）。只在排序键作废时才算，不另存。
 function Activity:GetTypeSortValue()
     return format('%04x%04x',
         0xFFFF - (ACTIVITY_ORDER.A[self:GetActivityID()] or ACTIVITY_ORDER.G[self:GetGroupID()] or 0),
@@ -402,6 +482,8 @@ function Activity:GetTypeSortValue()
     )
 end
 
+-- 状态档：好友队伍（过完过滤的）是6档，排在普通队伍（7）前面；已申请的照旧在最前。好友判在自己/在队里前面，
+-- 自己开的或在队里的队伍里有好友，也落在6档。置顶档0就是这里的0档（正在申请）。
 function Activity:StatusSortValue()
     return self:IsApplication() and (
            self:IsApplicationFinished() and 1 or 0) or
@@ -430,6 +512,9 @@ function Activity:IsSelf()
     return self:GetLeader() and UnitIsUnit(self:GetLeader(), 'player')
 end
 
+-- 高级过滤那几项。Boss击杀数在团队副本面板（GroupFilter.BossPasses），队长大秘境评分在大秘境面板。
+-- （GroupFilter.ScorePasses），这两项别再加回来：老存档每个分类下都可能还存着BossKilled、LeaderScore，
+-- 加回来就成了没有控件的隐形过滤。RequiredScore是挂牌要求分，不是队长分，跟LeaderScore不是一回事。
 local FILTERS = {
     ItemLevel = function(activity)
         return activity:GetItemLevel()
@@ -467,6 +552,8 @@ function Activity:IsArenaActivity()
     return IsUsePvPRating(self:GetActivityID())
 end
 
+-- 挂牌要求的分数：PvP活动是PvP评分要求，其它是大秘境分数要求。PvP的判据跟“分数”列一样用IsArenaActivity，
+-- 同一条队伍“要求”列、“分数”列、通用过滤“要求分数”三处不会一个当PvP一个当大秘境。
 function Activity:GetRequiredScore()
     if self:IsArenaActivity() then
         return self:GetPvpRating() or 0
@@ -487,9 +574,12 @@ function Activity:IsPvPRatingValid()
         return false
     end
     local pvpRating = GetPlayerPvPRating(self:GetActivityID())
+    -- 挂牌要求的评分存在PvpRating（小写vp，Update里写）；大写PvPRating是BaseActivity的字段，
+    -- 搜索结果那条路固定写0，比它的话永远够，分数列恒绿。
     return pvpRating >= (required or 0)
 end
 
+-- 自己的大秘境总分够不够挂牌要求，跟创建页分数框上限取同一个数。
 function Activity:IsMythicPlusRatingValid()
     local required = self:GetMythicPlusRating()
     if issecretvalue(required) then
@@ -515,6 +605,7 @@ function Activity:IsUnusable()
     return delisted or finished
 end
 
+-- 只有团本记了击杀记录（见Update末尾），别的分类一律当没击杀。
 function Activity:IsBossKilled(name)
     local killedBosses = self.killedBosses
     return killedBosses and killedBosses[name]

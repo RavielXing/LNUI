@@ -8,7 +8,7 @@
 ## Category: 物品
 ## Category-zhCN: 物品
 ## Category-zhTW: 物品
-## Version: 343
+## Version: 345
 ## Author: plusmouse, Borjamacare
 ## X-Website: https://www.curseforge.com/wow/addons/auctionator
 ## X-Category: Auction/Economy
@@ -36,6 +36,12 @@ Imports_LegacyAH\Manifest.xml [AllowLoadGameType vanilla, tbc, wrath]
 
 Source\Manifest.xml
 Source_Mainline\Manifest.xml [AllowLoadGameType mainline]
+Source_Classic\Manifest.xml [AllowLoadGameType classic]
 Source_ModernAH\Manifest.xml [AllowLoadGameType cata, mists, mainline]
 
+Source_Vanilla\Manifest.xml [AllowLoadGameType vanilla, tbc, wrath]
+Data_Vanilla\Suffixes.lua [AllowLoadGameType vanilla, tbc, wrath]
 Source_LegacyAH\Manifest.xml [AllowLoadGameType vanilla, tbc, wrath]
+
+Source_TBC\Constants\Main.lua [AllowLoadGameType tbc, wrath]
+Source_Forever\Constants.lua [AllowLoadGameType camelot][ExcludeLoadGameType classic, standard]

@@ -1,18 +1,31 @@
+-----------------------------------------------------------------------
+-- TipTac - Hyperlink
+--
+-- Shows the corresponding tooltips if hovering over hyperlinks.
+--
 
+-- create addon
 local MOD_NAME = ...;
 
+-- get libs
 local LibFroznFunctions = LibStub:GetLibrary("LibFroznFunctions-1.0");
 
+-- register with TipTac core addon
 local tt = _G[MOD_NAME];
 local ttHyperlink = {};
 
 LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, ttHyperlink, MOD_NAME .. " - Hyperlink Module");
 
+----------------------------------------------------------------------------------------------------
+--                                             Config                                             --
+----------------------------------------------------------------------------------------------------
 
+-- config
 local configDb, cfg;
 local TT_ExtendedConfig;
 local TT_CacheForFrames;
 
+-- hyperlink types which are supported
 local supportedHyperLinkTypes = {
 	achievement = "default",
 	azessence = "default",
@@ -37,14 +50,20 @@ local supportedHyperLinkTypes = {
 	unit = "default"
 };
 
+----------------------------------------------------------------------------------------------------
+--                                         Element Events                                         --
+----------------------------------------------------------------------------------------------------
 
+-- config has been loaded
 function ttHyperlink:OnConfigLoaded(_TT_CacheForFrames, _configDb, _cfg, _TT_ExtendedConfig)
+	-- set config
 	TT_CacheForFrames = _TT_CacheForFrames;
 	configDb = _configDb;
 	cfg = _cfg;
 	TT_ExtendedConfig = _TT_ExtendedConfig;
 end
 
+-- config settings need to be applied
 local eventsForChatFrameHooked = false;
 local eventsForCommunitiesChatFrameHooked = false;
 local eventsForWIMCallModuleFunctionHooked = false;
@@ -60,7 +79,9 @@ local function hookChatFrameFn(chatFrame)
 end
 
 function ttHyperlink:OnApplyConfig(TT_CacheForFrames, configDb, cfg, TT_ExtendedConfig)
+	-- hook chat frames for hovering over hyperlinks
 	
+	--  default chat frame
 	if (not eventsForChatFrameHooked) then
 		for i = 1, NUM_CHAT_WINDOWS do
 			local chatFrame = _G["ChatFrame" .. i];
@@ -71,6 +92,7 @@ function ttHyperlink:OnApplyConfig(TT_CacheForFrames, configDb, cfg, TT_Extended
 		eventsForChatFrameHooked = true;
 	end
 	
+	-- guild & communities chat frame
 	if (not eventsForCommunitiesChatFrameHooked) and (LibFroznFunctions:IsAddOnFinishedLoading("Blizzard_Communities")) then
 		local chatFrame = CommunitiesFrame.Chat.MessageFrame;
 		
@@ -79,6 +101,7 @@ function ttHyperlink:OnApplyConfig(TT_CacheForFrames, configDb, cfg, TT_Extended
 		eventsForCommunitiesChatFrameHooked = true;
 	end
 	
+	-- addon "WIM" chat frames
 	if (not eventsForWIMCallModuleFunctionHooked) and (LibFroznFunctions:IsAddOnFinishedLoading("WIM")) then
 		local winsForWIMhooked = {};
 		
@@ -98,22 +121,30 @@ function ttHyperlink:OnApplyConfig(TT_CacheForFrames, configDb, cfg, TT_Extended
 	end
 end
 
+----------------------------------------------------------------------------------------------------
+--                                          Setup Module                                          --
+----------------------------------------------------------------------------------------------------
 
+-- show tip
 local showingTooltip;
 
 function ttHyperlink:ShowTip(chatFrame, refString, text)
+	-- check if corresponding tooltips for hovering over hyperlinks are enabled
 	if (not cfg.enableChatHoverTips) then
 		return;
 	end
 	
+	-- not supported hyperlink type
 	local linkType = refString:match("^[^:]+");
 	
 	if (not supportedHyperLinkTypes[linkType]) then
 		return;
 	end
 	
+	-- set default anchor to GameTooltip
 	GameTooltip_SetDefaultAnchor(GameTooltip, chatFrame);
 	
+	-- show tip for hyperlink type
 	if (supportedHyperLinkTypes[linkType] == "default") then
 		ttHyperlink:ShowDefaultTipForTypes(chatFrame, refString, text);
 	else
@@ -121,17 +152,24 @@ function ttHyperlink:ShowTip(chatFrame, refString, text)
 	end
 end
 
+-- hide tip
 function ttHyperlink:HideTip(chatFrame)
+	-- currently no showing tooltip
 	if (not showingTooltip) then
 		return;
 	end
 	
+	-- hide tip
 	showingTooltip:Hide();
 	
 	showingTooltip = nil;
 end
 
+----------------------------------------------------------------------------------------------------
+--                                    Tips For Hyperlink Types                                    --
+----------------------------------------------------------------------------------------------------
 
+-- show default tip for hyperlink types
 function ttHyperlink:ShowDefaultTipForTypes(chatFrame, refString, text)
 	showingTooltip = GameTooltip;
 	
@@ -139,11 +177,14 @@ function ttHyperlink:ShowDefaultTipForTypes(chatFrame, refString, text)
 	GameTooltip:Show();
 end
 
+-- show tip for hyperlink type "battlepet"
 function ttHyperlink:ShowTipForTypeBattlepet(chatFrame, refString, text)
+	-- BattlePetToolTip_ShowLink doesn't exist, e.g. in catac 4.4.1.
 	if (not BattlePetToolTip_ShowLink) then
 		return;
 	end
 	
+	-- show tip for hyperlink type "battlepet"
 	showingTooltip = BattlePetTooltip;
 	
 	BattlePetToolTip_ShowLink(text);
@@ -151,11 +192,14 @@ function ttHyperlink:ShowTipForTypeBattlepet(chatFrame, refString, text)
 	LibFroznFunctions:FireGroupEvent(MOD_NAME, "SetDefaultAnchorHook", showingTooltip, chatFrame);
 end
 
+-- show tip for hyperlink type "battlePetAbil"
 function ttHyperlink:ShowTipForTypeBattlepetabil(chatFrame, refString, text)
+	-- make shure that PetJournalPrimaryAbilityTooltip and PetJournalSecondaryAbilityTooltip exist
 	if (not LibFroznFunctions:IsAddOnFinishedLoading("Blizzard_Collections")) then
 		C_AddOns.LoadAddOn("Blizzard_Collections");
 	end
 	
+	-- show tip
 	showingTooltip = PetJournalPrimaryAbilityTooltip;
 	
 	local link, abilityID, maxHealth, power, speed = (":"):split(refString);
@@ -167,9 +211,12 @@ function ttHyperlink:ShowTipForTypeBattlepetabil(chatFrame, refString, text)
 	LibFroznFunctions:FireGroupEvent(MOD_NAME, "SetDefaultAnchorHook", showingTooltip, chatFrame);
 end
 
+-- show tip for hyperlink type "dungeonScore"
 function ttHyperlink:ShowTipForTypeDungeonscore(chatFrame, refString, text)
+	-- see GetDungeonScoreLink() + DisplayDungeonScoreLink() in "ItemRef.lua"
 	local splits = StringSplitIntoTable(":", refString);
 	
+	--Bad Link, Return.
 	if (not splits) then
 		return;
 	end
@@ -185,10 +232,12 @@ function ttHyperlink:ShowTipForTypeDungeonscore(chatFrame, refString, text)
 	local bestSeasonScore = tonumber(splits[9]);
 	local bestSeasonNumber = tonumber(splits[10]);
 	
+	--Bad Link..
 	if (not playerName or not playerClass or not playerItemLevel or not playerLevel) then
 		return;
 	end
 	
+	--Bad Link..
 	if (not className or not classFileName or not classColor) then
 		return;
 	end
@@ -221,6 +270,7 @@ function ttHyperlink:ShowTipForTypeDungeonscore(chatFrame, refString, text)
 		
 		local mapName = C_ChallengeMode.GetMapUIInfo(mapChallengeModeID);
 		
+		--If any of the maps don't exist.. this is a bad link
 		if (not mapName) then
 			return;
 		end
@@ -228,6 +278,7 @@ function ttHyperlink:ShowTipForTypeDungeonscore(chatFrame, refString, text)
 		table.insert(sortTable, { mapName = mapName, completedInTime = completedInTime, level = level });
 	end
 	
+	-- Sort Alphabetically.
 	table.sort(sortTable, function(a, b) strcmputf8i(a.mapName, b.mapName); end);
 	
 	for i = 1, #sortTable do
@@ -235,6 +286,7 @@ function ttHyperlink:ShowTipForTypeDungeonscore(chatFrame, refString, text)
 		GameTooltip_AddColoredDoubleLine(GameTooltip, DUNGEON_SCORE_LINK_TEXT1:format(sortTable[i].mapName), (sortTable[i].level > 0 and  DUNGEON_SCORE_LINK_TEXT2:format(sortTable[i].level) or DUNGEON_SCORE_LINK_NO_SCORE), NORMAL_FONT_COLOR, textColor);
 	end
 	
+	-- consider backdrop border color by Class
 	if (cfg.classColoredBorder) then
 		tt:SetBackdropBorderColorLocked(GameTooltip, classColor.r, classColor.g, classColor.b);
 	end
@@ -243,15 +295,19 @@ function ttHyperlink:ShowTipForTypeDungeonscore(chatFrame, refString, text)
 	GameTooltip:Show();
 end
 
+-- show tip for hyperlink type "pvptal"
 function ttHyperlink:ShowTipForTypePvptal(chatFrame, refString, text)
+	-- see PvPTalentSlotButtonMixin:OnEnter() in "Blizzard_ClassTalentUI/Blizzard_PvPTalentSlotTemplates.lua"
 	local splits = StringSplitIntoTable(":", refString);
 	
+	--Bad Link, Return.
 	if (not splits) then
 		return;
 	end
 	
 	local talentID = tonumber(splits[2]);
 	
+	--Bad Link..
 	if (not talentID) then
 		return;
 	end
@@ -262,7 +318,9 @@ function ttHyperlink:ShowTipForTypePvptal(chatFrame, refString, text)
 	GameTooltip:Show();
 end
 
+-- show tip for hyperlink type "transmogappearance"
 function ttHyperlink:ShowTipForTypeTransmogappearance(chatFrame, refString, text)
+	-- see WardrobeItemsCollectionMixin:RefreshAppearanceTooltip() in "Blizzard_Collections/Blizzard_Wardrobe.lua"
 	local linkType, sourceID = (":"):split(refString);
 	local sourceInfo = C_TransmogCollection.GetSourceInfo(sourceID);
 	local name, nameColor = CollectionWardrobeUtil.GetAppearanceNameTextAndColor(sourceInfo);
@@ -272,6 +330,7 @@ function ttHyperlink:ShowTipForTypeTransmogappearance(chatFrame, refString, text
 	showingTooltip = GameTooltip;
 	GameTooltip:Show();
 	
+	-- consider TipTacItemRef
 	local TipTacItemRef = _G[MOD_NAME .. "ItemRef"];
 	
 	if (TipTacItemRef) then
@@ -279,7 +338,9 @@ function ttHyperlink:ShowTipForTypeTransmogappearance(chatFrame, refString, text
 	end
 end
 
+-- show tip for hyperlink type "transmogillusion"
 function ttHyperlink:ShowTipForTypeTransmogillusion(chatFrame, refString, text)
+	-- see WardrobeItemsModelMixin:OnEnter() in "Blizzard_Collections/Blizzard_Wardrobe.lua"
 	local linkType, illusionID = (":"):split(refString);
 	local name, hyperlink, sourceText = C_TransmogCollection.GetIllusionStrings(illusionID);
 	
@@ -292,6 +353,7 @@ function ttHyperlink:ShowTipForTypeTransmogillusion(chatFrame, refString, text)
 	showingTooltip = GameTooltip;
 	GameTooltip:Show();
 	
+	-- consider TipTacItemRef
 	local TipTacItemRef = _G[MOD_NAME .. "ItemRef"];
 	
 	if (TipTacItemRef) then
@@ -299,12 +361,16 @@ function ttHyperlink:ShowTipForTypeTransmogillusion(chatFrame, refString, text)
 	end
 end
 
+-- show tip for hyperlink type "transmogset"
 function ttHyperlink:ShowTipForTypeTransmogset(chatFrame, refString, text)
+	-- see WardrobeSetsTransmogModelMixin:RefreshTooltip() in "Blizzard_Collections/Blizzard_Wardrobe.lua"
 	
+	-- makes shure that WardrobeCollectionFrame exists
 	if (not LibFroznFunctions:IsAddOnFinishedLoading("Blizzard_Collections")) then
 		C_AddOns.LoadAddOn("Blizzard_Collections");
 	end
 	
+	-- show tooltip
 	local linkType, setID = (":"):split(refString);
 	
 	local totalQuality = 0;
@@ -349,6 +415,7 @@ function ttHyperlink:ShowTipForTypeTransmogset(chatFrame, refString, text)
 		end
 	end
 	
+	-- consider TipTacItemRef
 	local TipTacItemRef = _G[MOD_NAME .. "ItemRef"];
 	
 	if (TipTacItemRef) then

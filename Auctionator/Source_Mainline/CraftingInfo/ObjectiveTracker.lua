@@ -1,8 +1,8 @@
 function Auctionator.CraftingInfo.InitializeObjectiveTrackerFrame()
   local header
-  if ObjectiveTrackerBlocksFrame then
+  if ObjectiveTrackerBlocksFrame then -- Dragonflight (10+)
     header = ObjectiveTrackerBlocksFrame.ProfessionHeader
-  else
+  else -- The War Within (11.0)
     header = ProfessionsRecipeTracker.Header
   end
   local trackedRecipeSearchContainer = CreateFrame(
@@ -25,16 +25,21 @@ function Auctionator.CraftingInfo.DoTrackedRecipesSearch()
     if outputLink then
       table.insert(possibleItems, {item = outputLink, quantity = 0})
       continuableContainer:AddContinuable(Item:CreateFromItemLink(outputLink))
+    -- Special case, enchants don't include an output in the API, so we use a
+    -- precomputed table to get the output
     elseif Auctionator.CraftingInfo.EnchantSpellsToItems[recipeID] then
       local itemID = Auctionator.CraftingInfo.EnchantSpellsToItems[recipeID][1]
       table.insert(possibleItems, {item = itemID, quantity = 0})
       continuableContainer:AddContinuable(Item:CreateFromItemID(itemID))
+    -- Probably doesn't have a specific item output, but include the recipe name
+    -- anyway just in case
     else
       local recipeInfo = C_TradeSkillUI.GetRecipeInfo(recipeID)
       table.insert(possibleItems, {itemName = recipeInfo.name, quantity = 0})
     end
 
     local recipeSchematic = C_TradeSkillUI.GetRecipeSchematic(recipeID, isRecraft)
+    -- Select all mandatory reagents
     for slotIndex, reagentSlotSchematic in ipairs(recipeSchematic.reagentSlotSchematics) do
       if reagentSlotSchematic.reagentType == Enum.CraftingReagentType.Basic and #reagentSlotSchematic.reagents > 0 then
         local itemID = reagentSlotSchematic.reagents[1].itemID

@@ -1,3 +1,4 @@
+-- 自己挂牌的活动：从创建面板的表单（FromAddon）或GetActiveEntryInfo（FromSystem）转出来，比BaseActivity多几个玩家自己填的字段。
 BuildEnv(...)
 
 CurrentActivity = Addon:NewClass('CurrentActivity', BaseActivity)
@@ -32,6 +33,9 @@ function CurrentActivity:_FromAddon(data)
     end
 end
 
+-- 受限场景（首领战等）里GetActiveEntryInfo会按字段变secret（name、requiredItemLevel会，numMembers同一时刻不会），
+-- 清法跟Activity:Update一样：文本清成nil，计数和评分清成0，布尔清成false。activityIDs官方标了NeverSecret，照常读。
+-- hadSecret表示这份是拿残缺数据建的：创建面板不拿它回填表单，离开受限时整份作废重建。
 function CurrentActivity:UpdateBySystem(info)
     info.activityID = info.activityIDs and info.activityIDs[1] or nil
     local itemLevel = info.requiredItemLevel
@@ -89,6 +93,10 @@ function CurrentActivity:GetCreateArguments(autoAccept)
     return createData	
 end
   
+-- 当前挂牌的缓存
+-- 当前活动只在挂牌变化时才变，但申请者列表每行重画都要取一次，每次重建对象、再解一遍备注太亏，所以按版本号缓存一份。
+-- 这里不收事件，作废由收挂牌事件的那几处调InvalidateActive：创建面板（挂牌变动、受限解除、数据锁解除）和最近玩友（挂牌变动）。
+-- 存在文件局部里，不挂在类上：类表是每个CurrentActivity对象的__index，挂上去对象也能读到。
 local activeRevision = 0
 local active
 
@@ -109,6 +117,7 @@ function CurrentActivity:GetActive()
     return active
 end
 
+-- 手里那份，不重建、不看版本：创建面板离开受限时拿它看是不是残缺版（hadSecret），再决定要不要作废。
 function CurrentActivity:PeekActive()
     return active
 end

@@ -1,3 +1,4 @@
+---@class addonTableCoolinator
 local addonTable = select(2, ...)
 
 function addonTable.Core.GetSpellFromCDMInfo(info)
@@ -137,6 +138,7 @@ local function GetAllSpellBookAbilities(seen)
     end
   end
 
+  -- Pull in remaing spells from spellbook, just in case Blizzard missed one
   local specID = addonTable.Utilities.GetSpecID()
   local className = UnitClass("player")
   for i = 1, C_SpellBook.GetNumSpellBookSkillLines() do
@@ -178,6 +180,7 @@ local function GetAllRacialAbilities(seen)
     end
   end
 
+  -- Pull in remaing spells from spellbook, just in case Blizzard missed one
   for i = 1, C_SpellBook.GetNumSpellBookSkillLines() do
     local skillLineInfo = C_SpellBook.GetSpellBookSkillLineInfo(i)
     local offset, numSlots = skillLineInfo.itemIndexOffset, skillLineInfo.numSpellBookItems
@@ -199,7 +202,7 @@ if addonTable.Constants.IsRetail then
 
     tAppendAll(result, GetCDMAbilities(seen))
 
-    table.insert(result, addonTable.Constants.GCD) 
+    table.insert(result, addonTable.Constants.GCD) -- Global Cooldown
 
     tAppendAll(result, GetAllSpellBookAbilities(seen))
     tAppendAll(result, GetAllRacialAbilities(seen))
@@ -223,6 +226,7 @@ else
 
     tAppendAll(result, GetAllRacialAbilities(seen))
 
+    --table.insert(result, addonTable.Constants.GCD) -- Global Cooldown
 
     return result
   end
@@ -251,20 +255,22 @@ end
 if addonTable.Constants.IsRetail then
   function addonTable.Core.GetAllItems()
     return {
-      5512, 224464, 
+      5512, 224464, -- Healthstone, Demonic Healthstone (Warlock)
+      -- Potions:
       245897, 245898, 241309, 241308, 241305, 241304, 241307, 241306, 241287, 241286, 241303, 241302, 241301, 241300, 241295, 241294, 241289, 241288, 245900, 245901, 241297, 241296, 241299, 241298, 263974, 241293, 241292, 241339, 241338, 258138,
-      275259, 
-      275262, 
-      275263, 
-      275267, 
-      275268, 
-      275269, 
+      -- Food
+      275259, --Hearty Venom-Spiced Cutlets
+      275262, --Hearty Puffer Plate
+      275263, --Hearty Sweet-And-Sour Skewers
+      275267, --Hearty Amani Cornucopia
+      275268, --Hearty Loa's Gathering
+      275269, --Hearty Feast of Knowledge
   }
   end
 else
   function addonTable.Core.GetAllItems()
     return {
-      5512, 
+      5512, -- Healthstone
   }
   end
 end

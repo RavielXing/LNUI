@@ -24,8 +24,8 @@ local Def = {
 	ChangelogLineSpacing = 4,
 	ChangelogParagraphSpacing = 16,
 	ChangelogLineBreakHeight = 32,
-	ChangelogIndent = 16,   
-	ChangelogIndent2 = 32,	
+	ChangelogIndent = 16,   -- 22 to match Checkbox Label. Equal to a "- " in markdown
+	ChangelogIndent2 = 32,	-- Equal to a "  - " in markdown
 	ChangelogImageSize = 240,
 	ChangelogImageSizeLarge = 300,
 
@@ -668,6 +668,7 @@ do
 			end
 
 			if self:IsMouseMotionFocus() then
+				--Some module descriptions change with enable states
 				if not self.isChangelogButton then
 					MainFrame:ShowFeaturePreview(self.data, self.parentDBKey);
 				end
@@ -678,9 +679,12 @@ do
 	end
 
 	function EntryButtonMixin:UpdateState()
+		-- "disabled" means the button is not clickable
+		-- "overrideState" determines if the checkmark should be shown
 
 		local overrideState;
 		if self.data.getOverrideState then
+			---overrideState: true (Always On) | false (Always OFF) | nil (No Override)
 			overrideState = self.data.getOverrideState();
 		end
 
@@ -749,6 +753,7 @@ do
 		SetTextColor(f.Label, Def.TextColorNormal);
 
 		f.Box.useTrilinearFilter = true;
+		--f.OptionToggle.Texture.useTrilinearFilter = true;
 		SkinObjects(f, Def.TextureFile);
 
 		f.NewTag = CreateNewFeatureMark(f);
@@ -794,6 +799,7 @@ do
 		self:SetAlpha(0);
 		self.t = 0;
 		self.alpha = 0;
+		--self:UpdateSize();
 		self:SetScript("OnUpdate", self.OnUpdate);
 		self:Show();
 	end
@@ -815,6 +821,45 @@ do
 		self.Mask2:SetPoint("CENTER", self, "CENTER", -self.fromX, -self.fromY);
 	end
 
+	--[[
+	function SelectionHighlightMixin:OnUpdate(elapsed)
+		self.t = self.t + elapsed;
+
+		if self.isFading then
+			self.alpha = self.alpha + 5 * elapsed;
+			if self.alpha > 1 then
+				self.alpha = 1;
+				self.isFading = nil;
+			end
+			self:SetAlpha(self.alpha);
+		end
+
+		if self.t > self.t4 then
+			self.t = self.t - self.t4;
+		end
+
+		if self.t > self.t3 then
+			self.a = (self.t - self.t3)/(self.t4 - self.t3);
+			self.x = self.fromX;
+			self.y =  -(1-self.a)*self.fromY + self.a*self.fromY;
+		elseif self.t > self.t2 then
+			self.a = (self.t - self.t2)/(self.t3 - self.t2);
+			self.x = -(1-self.a)*self.fromX +self.a*self.fromX;
+			self.y = -self.fromY;
+		elseif self.t > self.t1 then
+			self.a = (self.t - self.t1)/(self.t2 - self.t1);
+			self.x = -self.fromX;
+			self.y = (1-self.a)*self.fromY - self.a*self.fromY;
+		else
+			self.a = self.t/self.t1;
+			self.x = (1-self.a)*self.fromX -self.a*self.fromX;
+			self.y = self.fromY;
+		end
+
+		self.Mask1:SetPoint("CENTER", self, "CENTER", self.x, self.y);
+		self.Mask2:SetPoint("CENTER", self, "CENTER", -self.x, -self.y);
+	end
+	--]]
 
 	function SelectionHighlightMixin:OnUpdate(elapsed)
 		self.t = self.t + elapsed;
@@ -829,6 +874,15 @@ do
 			self:SetAlpha(self.alpha);
 		end
 
+		--[[
+		self.x = outQuart(self.t, self.fromX - 160, self.fromX, self.d);
+		self.Mask1:SetPoint("CENTER", self, "CENTER", self.x, self.fromY);
+		self.Mask2:SetPoint("CENTER", self, "CENTER", -self.x, -self.fromY -20);
+		if self.t > self.d then
+			self.t = 0;
+			self:SetScript("OnUpdate", nil);
+		end
+		--]]
 	end
 
 	function SelectionHighlightMixin:OnHide()
@@ -846,6 +900,14 @@ do
 		SetTexCoord(f.Center, 32, 160, 80, 160);
 		SetTexCoord(f.Right, 160, 192, 80, 160);
 
+		--[[
+		SetTexCoord(f.Border1Left, 192, 224, 80, 160);
+		SetTexCoord(f.Border2Left, 192, 224, 80, 160);
+		SetTexCoord(f.Border1Center, 224, 352, 80, 160);
+		SetTexCoord(f.Border2Center, 224, 352, 80, 160);
+		SetTexCoord(f.Border1Right, 352, 384, 80, 160);
+		SetTexCoord(f.Border2Right, 352, 384, 80, 160);
+		--]]
 
 		f.d = 0.6;
 		f:Hide();
@@ -856,7 +918,7 @@ do
 end
 
 
-do  
+do  --Left Section
 	function MainFrame:HighlightButton(button)
 		CategoryHighlight:Hide();
 		CategoryHighlight:ClearAllPoints();
@@ -870,7 +932,7 @@ do
 end
 
 
-do  
+do  --Right Section
 	function MainFrame:ShowFeaturePreview(moduleData, parentDBKey)
 		self.previewedModuleData = moduleData;
 		self.previewedParentDBKey = parentDBKey;
@@ -915,7 +977,7 @@ do
 end
 
 
-do  
+do  --Search
 	function MainFrame:RunSearch(text)
 		if text and text ~= "" then
 			self.listGetter = function()
@@ -943,7 +1005,7 @@ do
 end
 
 
-do  
+do  --Centeral
 	function MainFrame:RefreshFeatureList()
 		local top, bottom;
 		local n = 0;
@@ -962,7 +1024,7 @@ do
 
 		local sortedModule = self.listGetter and self.listGetter() or ControlCenter:GetSortedModules();
 
-		for index, categoryInfo in ipairs(sortedModule) do   
+		for index, categoryInfo in ipairs(sortedModule) do   --ControlCenter:GetValidModules()
 			n = n + 1;
 			top = offsetY;
 			bottom = offsetY + buttonHeight + buttonGap;
@@ -1084,6 +1146,7 @@ local function CreateUI()
 	RightSection:SetWidth(sideSectionWidth);
 
 
+	--LeftSection
 	do
 		SearchBox = CreateSearchBox(Tab1);
 		SearchBox:SetPoint("TOPLEFT", LeftSection, "TOPLEFT", Def.WidgetGap, -Def.WidgetGap);
@@ -1141,6 +1204,7 @@ local function CreateUI()
 		CategoryHighlight:SetSize(categoryButtonWidth, Def.ButtonSize);
 
 
+		-- 6-piece Background
 		local function CreatePiece(point, relativeTo, relativePoint, offsetX, offsetY, l, r, t, b)
 			local tex = MainFrame.SideTab:CreateTexture(nil, "BORDER");
 			tex:SetTexture(Def.TextureFile);
@@ -1166,7 +1230,7 @@ local function CreateUI()
 	end
 
 
-	do  
+	do  --RightSection
 		local previewSize = sideSectionWidth - 2*Def.WidgetGap;
 
 		local preview = Tab1:CreateTexture(nil, "OVERLAY");
@@ -1181,7 +1245,7 @@ local function CreateUI()
 		preview:AddMaskTexture(mask);
 
 
-		local description = Tab1:CreateFontString(nil, "OVERLAY", "GameTooltipText"); 
+		local description = Tab1:CreateFontString(nil, "OVERLAY", "GameTooltipText"); --GameFontNormal (ObjectiveFont), GameTooltipTextSmall
 		MainFrame.FeatureDescription = description;
 		SetTextColor(description, Def.TextColorReadable);
 		description:SetJustifyH("LEFT");
@@ -1205,7 +1269,7 @@ local function CreateUI()
 	end
 
 
-	do  
+	do  --CentralSection
 		local Background = CentralSection:CreateTexture(nil, "BACKGROUND");
 		Background:SetTexture("Interface/AddOns/Plumber/Art/ControlCenter/SettingsPanelBackground");
 		Background:SetPoint("TOPLEFT", CentralSection, "TOPLEFT", -8, 0);
@@ -1363,13 +1427,13 @@ end
 
 
 local InitChangelogTab;
-do  
+do  --ChangelogTab
 	local Formatter = {};
 	Formatter.ChangelogTextWidth = 363;
 
 	Formatter.TagFonts = {
-		["h1"] = "ObjectiveTrackerFont16",  
-		["p"] = "GameFontNormal",   
+		["h1"] = "ObjectiveTrackerFont16",  --PlumberFont_16
+		["p"] = "GameFontNormal",   --GameFontNormal
 	};
 
 	function Formatter:GetTextHeight(fontTag, text, textWidthShrink)
@@ -1429,7 +1493,7 @@ do
 		ScrollView:EnableMouseBlocker(true);
 		ScrollView:SetBottomOvershoot(Def.CategoryGap);
 		ScrollView:SetAlwaysShowScrollBar(false);
-		ScrollView.renderAllObjects = true;     
+		ScrollView.renderAllObjects = true;     --debug
 
 
 		local function CreateFontString()
@@ -1553,9 +1617,23 @@ do
 		MainFrame:ShowLatestChangelog();
 	end
 
+	local function GetChangelogs(versionID)
+		local changelogs;
+		if addon.IS_FOREVER then
+			changelogs = ControlCenter.changelogs_Forever;
+		else
+			changelogs = ControlCenter.changelogs;
+		end
+		if versionID then
+			return changelogs and changelogs[versionID];
+		else
+			return changelogs or {};
+		end
+	end
 
 	function MainFrame:ShowChangelog(versionID)
-		local changelog = ControlCenter.changelogs[versionID];
+		--Format Changelog
+		local changelog = GetChangelogs(versionID);
 		if not changelog then return end;
 
 		Formatter:LoadUserFont();
@@ -1582,7 +1660,7 @@ do
 		local content = {};
 		local objectHeight;
 		local postfixNewFeature = " ("..L["New Feature Abbr"]..")";
-		local maxImageWidth = math.floor(self.ChangelogTab.ScrollView:GetWidth() - 2 * leftOffset - 12); 
+		local maxImageWidth = math.floor(self.ChangelogTab.ScrollView:GetWidth() - 2 * leftOffset - 12); -- account for the slider
 
 		for i, info in ipairs(changelog) do
 			top = offsetY;
@@ -1678,6 +1756,7 @@ do
 					if info.type == "h1" then
 						content[n].offsetX = leftOffset;
 
+						--Add Keywords
 						if info.dbKey then
 							local _text = ControlCenter:GetModuleCategoryName(info.dbKey);
 							if _text then
@@ -1725,7 +1804,7 @@ do
 								setupFunc = function(obj)
 									obj:SetSize(20, 20);
 									obj:SetTexture(Def.TextureFile);
-									SetTexCoord(obj, 904, 944, 80, 120); 
+									SetTexCoord(obj, 904, 944, 80, 120); --864, 904, 80, 120
 									local color = Def.TextColorReadable;
 									local a = info.bullet == 2 and 0.6 or 1;
 									obj:SetVertexColor(a * color[1], a * color[2], a * color[3]);
@@ -1839,6 +1918,7 @@ do
 						end;
 					};
 
+					--HorizontalLine
 					top = bottom + Def.ChangelogLineSpacing;
 					bottom = top + Def.ChangelogParagraphSpacing + 2*Def.ChangelogLineSpacing;
 					n = n + 1;
@@ -1876,7 +1956,7 @@ do
 		if not self.changelogList then
 			local tbl = {};
 			local n = 0;
-			for versionID, changelog in pairs(ControlCenter.changelogs) do
+			for versionID, changelog in pairs(GetChangelogs()) do
 				n = n + 1;
 				tbl[n] = {
 					versionID = versionID,
@@ -1907,7 +1987,7 @@ do
 end
 
 
-do  
+do  --Tab Buttons
 	local TabInfo = {
 		{name = L["Modules"], tabKey = "ModuleTab"},
 		{name = L["Release Notes"], tabKey = "ChangelogTab", initFunc = InitChangelogTab},
@@ -2043,7 +2123,7 @@ do
 end
 
 
-do  
+do  --MainFrame Minimize UI while certain module options are shown
 	function MainFrame:OnShow()
 		addon.CallbackRegistry:Register("SettingsPanel.ModuleOptionClosed", self.Maximize, self);
 		addon.CallbackRegistry:Trigger("SettingsPanel.Show");
@@ -2059,6 +2139,29 @@ do
 	end
 	MainFrame:SetScript("OnHide", MainFrame.OnHide);
 
+	--[[    --Not applied. Anim Transition is distracting.
+	local easingFunc = addon.EasingFunctions.outQuint;
+
+	local function MinimizedFrame_OnUpdate(self, elapsed)
+		self.alpha = self.alpha + 8 * elapsed;
+		if self.alpha >= 1 then
+			self.alpha = 1;
+		end
+		self.t = self.t + elapsed;
+		local width = easingFunc(self.t, self.fromWidth, self.toWidth, self.duration);
+		local height = easingFunc(self.t, self.fromHeight, self.toHeight, self.duration);
+		if self.t >= self.duration then
+			width = self.toWidth;
+			height = self.toHeight;
+			self:SetScript("OnUpdate", nil);
+			self.alpha = 1;
+			self.t = 0;
+		end
+		self:SetSize(width, height);
+		self:SetAlpha(self.alpha);
+		MainFrame:SetAlpha(1 - self.alpha);
+	end
+	--]]
 
 	function MainFrame:Minimize()
 		if (self.mode == "blizzard") or self.minimized then return end;

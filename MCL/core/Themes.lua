@@ -1,8 +1,40 @@
+-- * ------------------------------------------------------
+-- * Themes.lua
+-- * Art styles. Everything that draws a colour goes through here.
+-- * ------------------------------------------------------
+--
+-- Constants.lua always described itself as the central palette, but
+-- nothing outside Widgets.lua ever read it: core/frames.lua alone had 255
+-- colours written straight into the call site, 580 across the addon, in
+-- 197 distinct values.  Swapping C.COLORS therefore changed nothing, which
+-- is why this file exists - the palette had to become real before a second
+-- art style was possible.
+--
+-- Two rules hold this together:
+--
+--   1. ApplyTheme MUTATES C.COLORS IN PLACE.  core/frames.lua caches the
+--      table (`local COLORS = C.COLORS`) at load, and so does the
+--      MCL_COLORS global below.  Reassigning C.COLORS would leave every one
+--      of those aliases pointing at the old theme.  Wipe and refill, never
+--      replace.
+--
+--   2. The Modern theme's values are the ones that were already in the
+--      code.  Where several near-identical greys were in use for the same
+--      job - 0.7/0.78/0.88 and 0.75/0.78/0.85 and 0.72/0.76/0.84 were all
+--      "body text" - they collapse to one token.  Retail therefore looks
+--      the same but slightly more consistent, not different.
+--
+-- Alpha: a token carries its usual alpha.  Where a call site needs another
+-- one, MCL_SHADE("TOKEN", a) returns the token's rgb with that alpha.
 
 local _, MCLcore = ...
 local C = MCLcore.C
 
+-- =========================================================
+-- MODERN - the dark blue-grey style MCL has always had
+-- =========================================================
 local MODERN = {
+    ---- Surfaces ----
     SURFACE_SUNKEN        = { 0.055, 0.058, 0.070, 1    },
     SURFACE_WINDOW        = { 0.078, 0.082, 0.098, 1    },
     SURFACE_PANEL         = { 0.105, 0.110, 0.130, 0.95 },
@@ -19,6 +51,7 @@ local MODERN = {
     HIGHLIGHT_WHITE       = { 1,     1,     1,     0.08 },
     TRANSPARENT           = { 0,     0,     0,     0    },
 
+    ---- Borders ----
     BORDER_SUBTLE         = { 0.20, 0.20, 0.25, 0.6 },
     BORDER_DEFAULT        = { 0.25, 0.25, 0.30, 0.8 },
     BORDER_STRONG         = { 0.40, 0.40, 0.45, 1   },
@@ -31,6 +64,7 @@ local MODERN = {
     BORDER_HOVER          = { 0.52, 0.82, 1.00, 1   },
     DIVIDER               = { 0.15, 0.25, 0.40, 0.9 },
 
+    ---- Text ----
     TEXT_PRIMARY          = { 1.00, 1.00, 1.00, 1 },
     TEXT_BODY             = { 0.70, 0.78, 0.88, 1 },
     TEXT_MUTED            = { 0.50, 0.55, 0.65, 1 },
@@ -43,15 +77,24 @@ local MODERN = {
     TEXT_GOLD             = { 1.00, 0.82, 0.00, 1 },
     TEXT_HIGHLIGHT        = { 0.90, 0.90, 0.20, 1 },
     TEXT_INVERSE          = { 0.00, 0.00, 0.00, 1 },
-    TEXT_LABEL            = { 0.55, 0.65, 0.75, 1 },
-    TEXT_VALUE            = { 0.85, 0.85, 0.85, 1 },
+    TEXT_LABEL            = { 0.55, 0.65, 0.75, 1 },   -- "Label:" in a label/value row
+    TEXT_VALUE            = { 0.85, 0.85, 0.85, 1 },   -- the value after it
 
+    ---- Icon / texture tints ----
     TINT_NONE             = { 1.00, 1.00, 1.00, 1   },
     TINT_DIM              = { 0.60, 0.60, 0.60, 0.8 },
     TINT_ACCENT           = { 0.40, 0.78, 0.95, 1   },
 }
 
+-- =========================================================
+-- FOREVER - gold on near-black, after Forever's own frames
+-- =========================================================
+-- Forever's windows are a very dark warm brown behind an ornate gold
+-- border, with gold headings, gold labels and white values.  The surfaces
+-- below carry a little red and almost no blue so they sit warm against the
+-- bronze edges; a neutral grey under gold trim reads as dirty.
 local FOREVER = {
+    ---- Surfaces ----
     SURFACE_SUNKEN        = { 0.040, 0.030, 0.020, 1    },
     SURFACE_WINDOW        = { 0.075, 0.058, 0.038, 1    },
     SURFACE_PANEL         = { 0.110, 0.085, 0.055, 0.95 },
@@ -68,6 +111,14 @@ local FOREVER = {
     HIGHLIGHT_WHITE       = { 1.000, 0.900, 0.700, 0.08 },
     TRANSPARENT           = { 0,     0,     0,     0    },
 
+    ---- Borders: bronze trim, gold only for what is selected ----
+    -- Forever uses two metals and they mean different things.  Window
+    -- trim, dividers and slot edges are bronze - sampled off the character
+    -- sheet at about 0.49/0.37/0.25 on the side edges and 0.59/0.45/0.30
+    -- along the title bar.  Bright yellow-gold (about 0.87/0.74/0.00) is
+    -- kept for the selected tab's ring.  Painting the trim in that gold
+    -- makes every panel look selected, and reads yellow beside Forever's
+    -- own frames.
     BORDER_SUBTLE         = { 0.300, 0.225, 0.150, 0.7 },
     BORDER_DEFAULT        = { 0.440, 0.330, 0.220, 0.9 },
     BORDER_STRONG         = { 0.560, 0.425, 0.285, 1   },
@@ -78,8 +129,11 @@ local FOREVER = {
     BORDER_DANGER         = { 0.800, 0.250, 0.200, 0.8 },
     BORDER_GOLD           = { 1.000, 0.820, 0.000, 0.9 },
     BORDER_HOVER          = { 1.000, 0.820, 0.000, 1   },
+    -- Hairlines inside a panel.  Same bronze as the trim, so a rule reads
+    -- as part of the frame rather than as a darker smudge across it.
     DIVIDER               = { 0.560, 0.425, 0.285, 0.75 },
 
+    ---- Text: gold labels, white values, as the character sheet does ----
     TEXT_PRIMARY          = { 1.000, 1.000, 1.000, 1 },
     TEXT_BODY             = { 0.920, 0.870, 0.760, 1 },
     TEXT_MUTED            = { 0.660, 0.590, 0.460, 1 },
@@ -95,11 +149,18 @@ local FOREVER = {
     TEXT_LABEL            = { 1.000, 0.820, 0.000, 1 },
     TEXT_VALUE            = { 1.000, 1.000, 1.000, 1 },
 
+    ---- Icon / texture tints ----
     TINT_NONE             = { 1.000, 1.000, 1.000, 1   },
     TINT_DIM              = { 0.650, 0.580, 0.460, 0.8 },
     TINT_ACCENT           = { 1.000, 0.820, 0.000, 1   },
 }
 
+-- =========================================================
+-- Per-theme backdrops
+-- =========================================================
+-- Colour alone does not make Forever's look; the ornate border does.
+-- These are Blizzard's own frame textures, present in every client, so
+-- nothing has to ship with the addon.
 local WHITE8x8 = "Interface\\Buttons\\WHITE8x8"
 
 local MODERN_BACKDROP = {
@@ -129,6 +190,18 @@ local FOREVER_BACKDROP = {
     INSET = { left = 4, right = 4, top = 4, bottom = 4 },
 }
 
+-- =========================================================
+-- Legacy names
+-- =========================================================
+-- Widgets.lua and about forty call sites in frames.lua were already
+-- reading the palette, under the names Constants.lua used to give it -
+-- SURFACE_1, CHROME_BAR, ACCENT_RULE, the WP_ waypoint set.  ApplyTheme
+-- empties C.COLORS before refilling it, so any name a theme does not
+-- define becomes nil and the next unpack() on it throws.  These aliases
+-- are therefore not tidiness; without them the addon errors on load.
+--
+-- Each one points at whichever new token does that job, so both themes
+-- get them right without the values being written out twice.
 local LEGACY = {
     ACCENT                = "TEXT_ACCENT",
     ACCENT_BLUE           = "TEXT_ACCENT",
@@ -177,6 +250,9 @@ end
 withLegacy(MODERN)
 withLegacy(FOREVER)
 
+-- =========================================================
+-- Registry
+-- =========================================================
 C.THEMES = {
     modern = {
         key      = "modern",
@@ -194,8 +270,12 @@ C.THEMES = {
     },
 }
 
+-- Order the picker offers them in.
 C.THEME_ORDER = { "modern", "forever" }
 
+-- The style a fresh install starts on, per client.  A Forever player who
+-- never opens the picker should still get the matching style, and a retail
+-- player should not be handed gold frames they did not ask for.
 function C.DefaultThemeKey()
     if C.IsForever and C.IsForever() then return "forever" end
     return "modern"
@@ -211,6 +291,10 @@ function C.ActiveTheme()
     return C.THEMES[C.ActiveThemeKey()] or C.THEMES.modern
 end
 
+-- =========================================================
+-- Apply
+-- =========================================================
+-- In place, for the reason at the top of this file.
 local function refill(dest, src)
     for k in pairs(dest) do dest[k] = nil end
     for k, v in pairs(src) do
@@ -234,6 +318,7 @@ function C.ApplyTheme(key)
 
     C.BACKDROP = C.BACKDROP or {}
     refill(C.BACKDROP, theme.backdrop)
+    -- Widgets.lua and others still ask for these two by their old names.
     C.BACKDROP.TOOLTIP = {
         bgFile   = WHITE8x8,
         edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
@@ -246,13 +331,25 @@ function C.ApplyTheme(key)
     return theme
 end
 
+-- =========================================================
+-- Globals
+-- =========================================================
+-- Eight of the files that draw colours never receive the addon namespace
+-- at all - the guide files are built on globals - so the palette is
+-- reachable as a global rather than each file growing a different alias.
+-- MCL_COLORS is the same table C.COLORS points at, so it follows a theme
+-- change without being reassigned anywhere.
 MCL_COLORS = C.COLORS
 
+-- Token's rgb with a different alpha, for the call sites that fade
+-- something in or out.
 function MCL_SHADE(token, alpha)
     local c = MCL_COLORS[token] or MCL_COLORS.TEXT_BODY
     return c[1], c[2], c[3], alpha
 end
 
+-- Token as an inline "|cFFrrggbb" escape, for text built by concatenation
+-- (tooltip lines, labelled rows) where SetTextColor cannot reach.
 function MCL_HEX(token)
     local c = MCL_COLORS[token] or MCL_COLORS.TEXT_BODY
     return string.format("|cFF%02X%02X%02X",
@@ -261,4 +358,7 @@ function MCL_HEX(token)
         math.floor(c[3] * 255 + 0.5))
 end
 
+-- Resolve at load so anything built before the settings table exists still
+-- gets a complete palette; main.lua applies the saved choice on
+-- ADDON_LOADED, before any frame is created.
 C.ApplyTheme(C.DefaultThemeKey())

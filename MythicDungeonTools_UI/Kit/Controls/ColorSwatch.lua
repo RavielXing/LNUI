@@ -5,6 +5,7 @@ local Theme, Fonts = UI.Theme, UI.Fonts
 local INSET = 4
 
 local Methods = {}
+---@return MDT.UI.RGBA
 function Methods:GetColor() return self.kitProps.color end
 
 local function paintSwatch(self)
@@ -19,6 +20,7 @@ local function arrange(self)
   self:InvalidateLayout()
 end
 
+---The token of the swatch that opened the shared picker last. Callbacks from an older open, or after release, are ignored.
 local pickerToken
 
 local function openPicker(self)
@@ -47,6 +49,12 @@ local function openPicker(self)
   })
 end
 
+---@class MDT.UI.ColorSwatchSpec : MDT.UI.CommonSpec
+---@field color MDT.UI.RGBA
+---@field hasAlpha boolean?
+---@field label string?
+---@field disabled boolean?
+---@field onChange fun(r: number, g: number, b: number, a: number, self: MDT.UI.Control)?
 UI.Define({
   name = "ColorSwatch", frameType = "Button", mixins = { UI.Mixins.Skinned, Methods },
   props = {

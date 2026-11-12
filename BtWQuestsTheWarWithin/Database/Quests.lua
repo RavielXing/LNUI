@@ -1,3 +1,4 @@
+----- AUTO GENERATED - DO NOT EDIT
 
 BtWQuestsDatabase:AddQuestsTable({
     [10339] = {

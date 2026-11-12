@@ -1,3 +1,4 @@
+-- Auto-select "Reporting for duty", "Theater"
 
 local _, addon = ...
 local API = addon.API;
@@ -9,14 +10,15 @@ local TARGET_OPTION_ID;
 local MODULE_ENABLED = true;
 
 local Data = {
+	--[map] = {},
 
-	[2248] = {  
+	[2248] = {  --Begin Theater
 		gossipOptionID = 120733,
 		creature = 214296,
 		fallbackName = "Stage Manager Huberta",
 	},
 
-	[2025] = {  
+	[2025] = {  --Time Rift
 		gossipOptionID = 109275,
 		creature = 204450,
 		fallbackName = "Soridormi",
@@ -28,6 +30,7 @@ Data[2199] = Data[2025];
 local function EL_OnGossipShow(self, event, ...)
 	if MODULE_ENABLED and UnitName("npc") == TARGET_NPC_NAME then
 		if GossipFrame and GossipFrame:IsShown() then
+			--Auto Report-in
 			local options = C_GossipInfo.GetOptions();
 			if options and options[1] and options[1].gossipOptionID == TARGET_OPTION_ID then
 				C_GossipInfo.SelectOption(TARGET_OPTION_ID);

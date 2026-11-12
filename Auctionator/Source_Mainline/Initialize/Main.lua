@@ -15,10 +15,15 @@ function AuctionatorInitializeMainlineMixin:OnEvent(event, ...)
     Auctionator.CraftingInfo.InitializeObjectiveTrackerFrame()
   elseif event == "PLAYER_INTERACTION_MANAGER_FRAME_SHOW" then
     local showType = ...
+    -- Cache vendor prices events
     if showType == Enum.PlayerInteractionType.Merchant then
+      -- Tournament realms have vendors for stuff that is only on the AH for
+      -- other realms, breaking crafting info prices, this prevents it happening
+      -- again.
       if not IsOnTournamentRealm() then
         Auctionator.CraftingInfo.CacheVendorPrices()
       end
+     -- AH Window Initialization Events
     elseif showType == Enum.PlayerInteractionType.Auctioneer then
       self:AuctionHouseShown()
     elseif showType == Enum.PlayerInteractionType.ProfessionsCustomerOrder then
@@ -32,6 +37,7 @@ end
 function AuctionatorInitializeMainlineMixin:AuctionHouseShown()
   Auctionator.Debug.Message("AuctionatorInitializeMainlineMixin:AuctionHouseShown()")
 
+  -- Avoids a lot of errors if this is loaded in a classic client
   if AuctionHouseFrame == nil then
     return
   end

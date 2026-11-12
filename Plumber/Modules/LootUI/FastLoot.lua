@@ -1,6 +1,6 @@
 local _, addon = ...
 local L = addon.L;
-local LootUI = addon.LootUI; 
+local LootUI = addon.LootUI; ---@class LootUISystem
 local MainFrame = LootUI.MainFrame;
 
 
@@ -28,6 +28,7 @@ FastLoot.LootSpeedOptions = {
 };
 
 
+---Reset everything. Called after LOOT_CLOSED
 function FastLoot:ResetFlags()
 	self.slotProcessed = nil;
 	self.t = nil;
@@ -49,6 +50,8 @@ function FastLoot:Start()
 	end
 end
 
+---@param slotIndex number
+---@param flag boolean `true` if LOOT_SLOT_CLEARED. `false` if LOOT_SLOT_CHANGED
 function FastLoot:SetSlotFlag(slotIndex, flag)
 	if self.slotProcessed then
 		self.slotProcessed[slotIndex] = flag;
@@ -71,6 +74,8 @@ function FastLoot:OnUpdate_RetryFastLoot(elapsed)
 end
 
 function FastLoot:OnEvent(event, ...)
+	-- This only works when `LootUI = false` and `FastLoot = true`
+	-- When Plumber LootUI is enabled, the EventListener in Controller.lua will handle these events
 	self[event](self, ...);
 end
 
@@ -130,7 +135,11 @@ function FastLoot:LOOT_SLOT_CLEARED(slotIndex)
 	self:SetSlotFlag(slotIndex, true);
 end
 
+---@alias FastLootSpeed
+---| 1 Moderate. Loot on LOOT_OPENED
+---| 2 Maximum. Loot on LOOT_READY. Might break other addons.
 
+---@return FastLootSpeed
 function FastLoot:GetSelectedLootSpeed()
 	local value = addon.GetDBValue(FastLoot.LootSpeedDBKey);
 	for _, v in pairs(FastLoot.LootSpeed) do
@@ -142,7 +151,7 @@ function FastLoot:GetSelectedLootSpeed()
 end
 
 function FastLoot:UpdateLootSpeed()
-	self.lootSpeed = self:GetSelectedLootSpeed(); 
+	self.lootSpeed = self:GetSelectedLootSpeed(); ---@type FastLootSpeed
 end
 
 function FastLoot:GetSelectedLootSpeedTooltip()

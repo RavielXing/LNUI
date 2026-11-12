@@ -1,8 +1,9 @@
+---@class addonTableBaganator
 local addonTable = select(2, ...)
 local addonName = ...
 
 function addonTable.CustomiseDialog.Initialize()
-  local customiseDialog = {}
+  local customiseDialog = {} -- Stored by skin applied
 
   addonTable.CallbackRegistry:RegisterCallback("ShowCustomise", function(_, index)
     for _, dialog in pairs(customiseDialog) do
@@ -47,6 +48,8 @@ function addonTable.CustomiseDialog.Initialize()
     return false
   end
 
+  -- Create shortcut to open Baganator options from the Bliizzard addon options
+  -- panel
   do
     local optionsFrame = CreateFrame("Frame")
 

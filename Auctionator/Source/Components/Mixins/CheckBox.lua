@@ -19,6 +19,7 @@ function AuctionatorConfigCheckboxMixin:SetChecked(value)
   self.CheckBox:SetChecked(value)
 end
 
+-- Makes clicking on the text flip the toggle
 function AuctionatorConfigCheckboxMixin:OnMouseUp()
   self.CheckBox:Click()
 end

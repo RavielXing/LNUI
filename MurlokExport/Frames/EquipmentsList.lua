@@ -27,6 +27,7 @@ function EquipmentsListFrameMixin:OnLoad()
 	equipmentsView:SetPadding(0, 280, 60, 60, 0)
 	ScrollUtil.InitScrollBoxListWithScrollBar(self.EquipmentsScrollBox, self.EquipmentsScrollBar, equipmentsView)
 
+	-- everything that makes up the equipment view, hidden while the consumables view is shown
 	self.equipmentWidgets = {}
 	for _, child in ipairs({self:GetChildren()}) do
 		if child ~= self.EquipmentsInset and child ~= self.equipmentsBorder and child ~= self.ConsumablesToggle and child ~= self.ConsumablesFrame then
@@ -38,6 +39,9 @@ function EquipmentsListFrameMixin:OnLoad()
 	self:SetConsumablesShown(false)
 end
 
+-- Consumables are per spec and PvE only: they can be shown in the Mythic+ list, for a spec
+-- Gorloc Consumables has data for. The compact view shows them on their own tab, the
+-- maximized view behind the toggle. Called without specId it keeps the last one.
 function EquipmentsListFrameMixin:UpdateConsumables(specId)
 	if specId then
 		self.consumablesSpecId = specId
@@ -167,6 +171,8 @@ function EquipmentsListFrameMixin:OnClick(stats, specId)
     end
     self.EquipmentsScrollBox:SetDataProvider(equipmentsDataProvider, ScrollBoxConstants.RetainScrollPosition)
     self:UpdateConsumables(specId)
+    -- self:Hide()
+    -- self:Show()
 end
 
 EnchantingItemButtonMixin = CreateFromMixins(EnchantingItemButtonAnimMixin)

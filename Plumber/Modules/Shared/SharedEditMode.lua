@@ -5,7 +5,7 @@ local API = addon.API;
 local GetMouseFocus = API.GetMouseFocus;
 
 
-do  
+do  --EditModeSelection
 	local EditModeSelectionMixin = {};
 
 	function EditModeSelectionMixin:OnDragStart()
@@ -17,6 +17,7 @@ do
 	end
 
 	function EditModeSelectionMixin:ShowHighlighted()
+		--Blue
 		if not self.parent:IsShown() then return end;
 		self.isSelected = false;
 		self.Background:SetTexture("Interface/AddOns/Plumber/Art/Frame/EditModeHighlighted");
@@ -25,6 +26,7 @@ do
 	end
 
 	function EditModeSelectionMixin:ShowSelected()
+		--Yellow
 		if not self.parent:IsShown() then return end;
 		self.isSelected = true;
 		self.Background:SetTexture("Interface/AddOns/Plumber/Art/Frame/EditModeSelected");
@@ -37,7 +39,7 @@ do
 	end
 
 	function EditModeSelectionMixin:OnShow()
-		local offset = 8; 
+		local offset = 8; --API.GetPixelForWidget(self, 6);
 		self.Background:SetPoint("TOPLEFT", self, "TOPLEFT", -offset, offset);
 		self.Background:SetPoint("BOTTOMRIGHT", self, "BOTTOMRIGHT", offset, -offset);
 		self:RegisterEvent("GLOBAL_MOUSE_DOWN");
@@ -158,7 +160,7 @@ do
 	addon.CreateEditModeSelection = CreateEditModeSelection;
 end
 
-do  
+do  --EditModeSettingsDialog
 	local EditModeSettingsDialog;
 
 	local Def = {
@@ -210,7 +212,7 @@ do
 
 	function EditModeSettingsDialogMixin:Layout()
 		local leftPadding = Def.PaddingH;
-		local OPTION_GAP_Y = 8;  
+		local OPTION_GAP_Y = 8;  --consistent with ControlCenter
 		local subOptionOffset = 20;
 		local height = Def.PaddingTop;
 		local widgetHeight;
@@ -292,7 +294,7 @@ do
 		local checkbox = self:AcquireWidgetByType("Checkbox");
 
 		checkbox.Label:SetWidth(Def.CheckboxLabelMaxWidth);
-		checkbox.Label:SetFontObject("GameFontHighlightMedium");    
+		checkbox.Label:SetFontObject("GameFontHighlightMedium");    --Fonts in EditMode and Options are different
 		checkbox.Label:SetTextColor(1, 1, 1);
 		checkbox.useWhiteLabel = true;
 
@@ -519,6 +521,8 @@ do
 	end
 
 	function EditModeSettingsDialogMixin:ConvertAnchor()
+		--Convert any anchor to the top left
+		--so that changing frame height don't affect the positions of most buttons
 		local left = self:GetLeft();
 		local top = self:GetTop();
 		self:ClearAllPoints();
@@ -699,7 +703,7 @@ do
 	addon.CloseSettingsDialogByModuleDBKey = CloseSettingsDialogByModuleDBKey;
 end
 
-do  
+do  --ControlNode
 	local NodeButtonMixin = {};
 
 	function NodeButtonMixin:OnClick()

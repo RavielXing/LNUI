@@ -614,13 +614,10 @@ local function InitializeWhisperSticky()
         if not _G.LNuiChatDB then _G.LNuiChatDB = {} end
         local globalDB = _G.LNuiChatDB.global or {}
         local enabled = globalDB.whisperStickyEnabled
-        if enabled then
-            ChatTypeInfo["WHISPER"].sticky = 1
-            ChatTypeInfo["BN_WHISPER"].sticky = 1
-        else
-            ChatTypeInfo["WHISPER"].sticky = 0
-            ChatTypeInfo["BN_WHISPER"].sticky = 0
-        end
+        -- 无限服可能不存在战网密语类型（BN_WHISPER）：逐项安全设置，避免 nil 索引报错
+        local sticky = enabled and 1 or 0
+        if ChatTypeInfo and ChatTypeInfo["WHISPER"] then ChatTypeInfo["WHISPER"].sticky = sticky end
+        if ChatTypeInfo and ChatTypeInfo["BN_WHISPER"] then ChatTypeInfo["BN_WHISPER"].sticky = sticky end
     end)
 end
 

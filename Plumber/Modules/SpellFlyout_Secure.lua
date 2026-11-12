@@ -1,6 +1,8 @@
+-- User Settings
 local CLOSE_AFTER_CLICK = true;
-local GRID_LAYOUT = true;           
+local GRID_LAYOUT = true;           --Multi-row, not single row
 local MAX_BUTTON_PER_ROW = 4;
+------------------
 
 local _, addon = ...
 local API = addon.API;
@@ -37,8 +39,10 @@ local function SetupClampedFrame(frame)
 end
 
 local UseSpellID = {
+	-- /cast only supports spell name, it breaks if the player knows two spells of the same name
+	-- We use SetAttribute("type", "spell") for these cases, the tradeoff is the flyout can no longer close after click during combat
 
-	[440977]  = true, 
+	[440977]  = true, -- Sharpen Your Knife
 	[1223388] = true,
 };
 
@@ -49,9 +53,11 @@ if IS_CLASSIC then
 	ACTION_BUTTON_SIZE = 36;
 end
 
+--Flyout Cursor OffsetX = 24.0
+--Flyout Cursor OffsetY = 26.0
 
 
-do 
+do --SpellFlyout Main
 	SpellFlyout:Hide();
 	SpellFlyout:SetFrameStrata("FULLSCREEN_DIALOG");
 
@@ -126,7 +132,9 @@ do
 	function SpellFlyout:Init()
 		self.Init = nil;
 
-		local bg = addon.CreateNineSliceFrame(self, "NineSlice_GenericBox_Black_Shadowed");
+		--Create Background. TO-DO convert into a template?
+		local layoutName = addon.IS_FOREVER and "Forever_NineSlice_GenericBox_Black_Shadowed" or "NineSlice_GenericBox_Black_Shadowed";
+		local bg = addon.CreateNineSliceFrame(self, layoutName);
 		local buttonScale = ACTION_BUTTON_SIZE / 45;
 		bg:SetUsingParentLevel(true);
 		bg:CoverParent(16 * buttonScale);
@@ -169,7 +177,7 @@ do
 		SetupClampedFrame(self);
 	end
 
-	function SpellFlyout:ShowActions(actions)
+	function SpellFlyout:ShowActions(actions, noActionText)
 		self.actions = actions;
 		self.SpellButtons = {};
 		self.ItemButtons = {};
@@ -232,7 +240,7 @@ do
 
 			self:SetSize(h * (buttonSize + gap) + gap, (v + 1) * (buttonSize + gap) + gap);
 		else
-			self.Note:SetText(L["PlumberMacro Error NoAction"]);
+			self.Note:SetText(noActionText or L["PlumberMacro Error NoAction"]);
 			self.Note:Show();
 			h = 4;
 			v = 0;
@@ -241,6 +249,7 @@ do
 			local textWidth = API.Round(self.Note:GetWrappedWidth());
 			local textHeight = API.Round(self.Note:GetHeight());
 			self:SetSize(textWidth + 32, textHeight + 24);
+			--self:SetSize(h * (buttonSize + gap) + gap, (v + 1) * (buttonSize + gap) + gap);
 		end
 
 		local x, y = API.GetScaledCursorPositionForFrame(self);
@@ -253,6 +262,7 @@ do
 	end
 
 	function SpellFlyout:SetOwner(owner)
+		--owner is ActionBarButton
 		self.owner = owner;
 	end
 
@@ -266,12 +276,11 @@ do
 end
 
 
-do  
+do  --VisualButtonMixin
 	function VisualButtonMixin:OnLoad()
 		local file = "Interface/AddOns/Plumber/Art/Frame/SpellFlyout";
 
 		self.NormalTexture:SetTexture(file);
-		self.NormalTexture:SetTexCoord(0/512, 96/512, 48/512, 144/512);
 		self.PushedTexture:SetTexture(file);
 		self.PushedTexture:SetTexCoord(96/512, 192/512, 48/512, 144/512);
 		self.HighlightTexture:SetTexture(file);
@@ -281,6 +290,12 @@ do
 
 		self.NormalTexture:SetDrawLayer("OVERLAY");
 		self.PushedTexture:SetDrawLayer("OVERLAY");
+
+		if addon.IS_FOREVER then
+			self.NormalTexture:SetTexCoord(288/512, 384/512, 48/512, 144/512);
+		else
+			self.NormalTexture:SetTexCoord(0/512, 96/512, 48/512, 144/512);
+		end
 
 		self:SetScript("OnEnter", self.OnEnter);
 		self:SetScript("OnLeave", self.OnLeave);
@@ -316,6 +331,8 @@ do
 		elseif self.actionType == "profession" then
 			self:SetPrimaryProfession(action.id);
 		elseif self.actionType == "mount" then
+			--Only RandomFavoriteMount use this method
+			--Regular mounts have been converted to spells
 			self:SetMount(self.id);
 		elseif self.actionType == "teleportHome" then
 			self:SetTeleportHome(self.id);
@@ -454,6 +471,7 @@ do
 		return true
 	end
 
+	--Default Actions
 	function VisualButtonMixin:SetRandomFavoritePet()
 		self.tooltipMethod = "SetSpellByID";
 		self.id = 243819;
@@ -478,7 +496,7 @@ do
 			local icon = select(9, C_PetJournal.GetPetInfoByPetID(petGUID));
 			self.Icon:SetTexture(icon);
 			return
-		elseif speciesID then   
+		elseif speciesID then   --Summoning not owned pet causes errors
 			local speciesName, icon = C_PetJournal.GetPetInfoBySpeciesID(speciesID);
 			if type(speciesName) == "string" then
 				self.tooltipText = speciesName;
@@ -547,10 +565,13 @@ end
 
 
 
-local SecureRootContainer = CreateFrame("Frame", "PlumberSecureFlyoutContainer", UIParent, "SecureHandlerMouseUpDownTemplate, SecureHandlerShowHideTemplate", "SecureHandlerClickTemplate", "PlumberPropagateMouseTemplate");    
+---- Secure Objects ----
+local SecureRootContainer = CreateFrame("Frame", "PlumberSecureFlyoutContainer", UIParent, "SecureHandlerMouseUpDownTemplate, SecureHandlerShowHideTemplate", "SecureHandlerClickTemplate", "PlumberPropagateMouseTemplate");    --Name is need for OverrideBindingClick
 SecureRootContainer:Hide();
 SecureRootContainer:SetAllPoints(true);
 SecureRootContainer:SetFrameStrata("BACKGROUND");
+--SecureRootContainer:SetPropagateMouseMotion(true);
+--SecureRootContainer:SetPropagateMouseClicks(true);
 
 SecureRootContainer:SetAttribute("_onmousedown", [=[
 	self:Hide();
@@ -582,7 +603,7 @@ SetupClampedFrame(ActionButtonContainer);
 
 
 local SecureControllerPool = {};
-do  
+do  --SecureControllerPool
 	local VIRTUAL_BUTTON_NAME = "PLMR";
 
 	SecureControllerPool.clickHandlers = {};
@@ -632,7 +653,7 @@ do
 		handler:SetFrameRef("MainFrame", SecureRootContainer);
 		handler:SetFrameRef("UIParent", UIParent);
 		handler:SetFrameRef("ActionButtonContainer", ActionButtonContainer);
-		ActionButtonPool:AddFrameRef(handler);  
+		ActionButtonPool:AddFrameRef(handler);  --SetFrameRef("SecureButton")
 	end
 
 	local HANDLER_ONCLICK_FORMAT = [=[
@@ -642,8 +663,8 @@ do
 		if show then
 			frame:SetID(handlerID);
 			local UIParent = self:GetFrameRef("UIParent");
-			local uiWidth = UIParent:GetWidth();
-			local uiHeight = UIParent:GetHeight();
+			local uiWidth = self:GetWidth();
+			local uiHeight = self:GetHeight();
 			local xRatio, yRatio = self:GetMousePosition();
 			if xRatio and yRatio then
 				local numActions = self:GetAttribute("numActions");
@@ -721,7 +742,7 @@ do
 					h = 4;
 				end
 
-				ActionButtonContainer:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", x - 24.0, y + 26.0);
+				ActionButtonContainer:SetPoint("BOTTOMLEFT", self, "BOTTOMLEFT", x - 24.0, y + 26.0);
 				ActionButtonContainer:SetWidth(h * (buttonSize + gap) + gap);
 				ActionButtonContainer:SetHeight((v + 1) * (buttonSize + gap) + gap);
 				--ActionButtonContainer:RegisterAutoHide(2);
@@ -740,14 +761,14 @@ do
 	end
 	SecureControllerPool:UpdateLayout()
 
-	function SecureControllerPool:AddActions(actions)
+	function SecureControllerPool:AddActions(actions, handler, noActionText)
 		local numActions = actions and #actions or 0;
 
 		if numActions == 0 and self.emptyActionHandlerName then
 			return self.emptyActionHandlerName;
 		end
 
-		local handler = self:AcquireClickHandler();
+		handler = handler or self:AcquireClickHandler();
 		local handlerName = handler:GetName();
 
 		if numActions == 0 then
@@ -788,11 +809,12 @@ do
 
 		handler:SetScript("PreClick", function()
 			if not(SpellFlyout:IsShown() and SpellFlyout.actions == actions) then
-				SpellFlyout:ShowActions(actions);
+				SpellFlyout:ShowActions(actions, noActionText);
 			end
 			if not InCombatLockdown() then
 				ActionButtonPool:UpdateClicks();
 			end
+			--Also triggered when clicking the handler to close the menu
 		end);
 
 		handler:SetAttribute("_onclick", HANDLER_ONCLICK);
@@ -801,6 +823,8 @@ do
 	end
 
 	function SecureControllerPool:GetCloseFlyoutMacro()
+		--We create a ClickHandler that closes the SecureRootContainer
+		--This handler will not be reused/released by other drawer macro
 		if not self.CloseFrameClickHandler then
 			local id = 0;
 			local handler = self:CreateClickHandler(id);
@@ -812,6 +836,17 @@ do
 			self.clickToCloseMacro = "/click "..handler:GetName();
 		end
 		return self.clickToCloseMacro
+	end
+
+	function SecureControllerPool:CreateClickHandler(id)
+		local name = VIRTUAL_BUTTON_NAME..id;
+		local handler = CreateFrame("Button", name, UIParent, "SecureHandlerClickTemplate");
+		handler:Hide();
+		handler:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 0, 0);
+		handler:SetPoint("BOTTOMRIGHT", UIParent, "BOTTOMRIGHT", 0, 0);
+		self:SetupHandler(handler);
+		handler:SetID(id);
+		return handler
 	end
 
 
@@ -846,9 +881,28 @@ do
 			end
 		end
 	end
+
+	local CustomHandlers = {};
+	CustomHandlers.total = 0;
+	CustomHandlers.fromID = 1000;
+
+	function SpellFlyout:CreateCustomActionHandler(handlerName, actions, noActionText)
+		if not CustomHandlers[handlerName] then
+			if InCombatLockdown() then return; end
+			local actualName = string.format("PlumberSecure%sHandler", handlerName);
+			local handler = CreateFrame("Button", actualName, UIParent, "SecureHandlerClickTemplate");
+			CustomHandlers[handlerName] = handler;
+			handler:Hide();
+			SecureControllerPool:SetupHandler(handler);
+			CustomHandlers.total = CustomHandlers.total + 1;
+			handler:SetID(CustomHandlers.total + CustomHandlers.fromID);
+		end
+		SecureControllerPool:AddActions(actions, CustomHandlers[handlerName], noActionText);
+		return CustomHandlers[handlerName];
+	end
 end
 
-do  
+do  --SecureHandler
 	ActionButtonPool.actionButtons = {};
 	ActionButtonPool.visualButtons = {};
 
@@ -903,10 +957,10 @@ do
 		end
 	end
 
-	ActionButtonPool:InitButtons(16);   
+	ActionButtonPool:InitButtons(16);   --255/16
 end
 
-do  
+do  --Settings Registry
 	CallbackRegistry:RegisterSettingCallback("SpellFlyout_CloseAfterClick", function(state, userInput)
 		CLOSE_AFTER_CLICK = state;
 		if userInput and not InCombatLockdown() then

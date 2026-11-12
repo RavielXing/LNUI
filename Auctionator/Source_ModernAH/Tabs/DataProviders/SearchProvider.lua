@@ -89,6 +89,7 @@ function AuctionatorSearchDataProviderMixin:ReceiveEvent(eventName, itemKey, ori
   if eventName == Auctionator.Selling.Events.SellSearchStart then
     self:Reset()
     self.onSearchStarted()
+    -- Used to prevent a sale causing the view to sometimes change to another item
     self.expectedItemKey = itemKey
     self.originalItemKey = originalKey
     self.originalItemLink = originalItemLink
@@ -186,7 +187,7 @@ function AuctionatorSearchDataProviderMixin:ProcessCommodityResults(itemID)
       level = 0,
       levelPretty = "0",
       timeLeftPretty = Auctionator.Utilities.FormatTimeLeft(resultInfo.timeLeftSeconds),
-      timeLeft = resultInfo.timeLeftSeconds or 0,
+      timeLeft = resultInfo.timeLeftSeconds or 0, --Used in sorting
       auctionID = resultInfo.auctionID,
       itemID = itemID,
       itemType = Auctionator.Constants.ITEM_TYPES.COMMODITY,
@@ -198,6 +199,7 @@ function AuctionatorSearchDataProviderMixin:ProcessCommodityResults(itemID)
     end
 
     if resultInfo.containsOwnerItem then
+      -- Test if the auction has been loaded for cancelling
       if not C_AuctionHouse.CanCancelAuction(resultInfo.auctionID) then
         anyOwnedNotLoaded = true
       end
@@ -212,6 +214,11 @@ function AuctionatorSearchDataProviderMixin:ProcessCommodityResults(itemID)
     table.insert(entries, entry)
   end
 
+  -- To cancel an owned auction it must have been loaded by QueryOwnedAuctions.
+  -- Rather than call it unnecessarily (which wastes a request) it is only
+  -- called if an auction exists that hasn't been loaded for cancelling yet.
+  -- If a user really really wants to avoid an extra request they can turn the
+  -- feature off.
   if anyOwnedNotLoaded and cancelShortcutEnabled() then
     Auctionator.AH.QueryOwnedAuctions({})
   end
@@ -229,6 +236,7 @@ function AuctionatorSearchDataProviderMixin:ProcessItemResults(itemKey)
       local resultInfo = C_AuctionHouse.GetItemSearchResultInfo(itemKey, index)
       if Auctionator.Selling.DoesItemMatchFromKey(self.originalItemKey, self.originalItemLink, resultInfo.itemKey, resultInfo.itemLink) then
         local entry = Auctionator.Search.GetBuyItemResult(resultInfo)
+        -- Test if the auction has been loaded for cancelling
         if resultInfo.containsOwnerItem and not C_AuctionHouse.CanCancelAuction(resultInfo.auctionID) then
           anyOwnedNotLoaded = true
         end
@@ -237,6 +245,7 @@ function AuctionatorSearchDataProviderMixin:ProcessItemResults(itemKey)
       end
     end
 
+    -- See comment in ProcessCommodityResults
     if anyOwnedNotLoaded and cancelShortcutEnabled() then
       Auctionator.AH.QueryOwnedAuctions({})
     end

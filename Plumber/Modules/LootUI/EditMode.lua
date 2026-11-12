@@ -2,7 +2,7 @@ local _, addon = ...
 local L = addon.L;
 local API = addon.API;
 local CallbackRegistry = addon.CallbackRegistry;
-local LootUI = addon.LootUI; 
+local LootUI = addon.LootUI; ---@class LootUISystem
 local Def = LootUI.Defination;
 local Formatter = LootUI.Formatter;
 local MainFrame = LootUI.MainFrame;
@@ -340,6 +340,7 @@ function MainFrame:OnDragStop()
 	left = API.Round(left);
 	top = API.Round(top);
 
+	--Convert anchor and save position
 	DB.LootUI_PositionX = left;
 	DB.LootUI_PositionY = top;
 
@@ -360,6 +361,7 @@ function MainFrame:UpdateSampleItems()
 end
 
 
+-- Callback Registery
 local function SettingChanged_ShowItemCount(state, userInput)
 	Def.SHOW_ITEM_COUNT = state;
 	if userInput then

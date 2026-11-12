@@ -9,19 +9,26 @@ local patrolColor = { 0, 0.5, 1, 0.8 }
 local MIN_OVERLAP_BUCKET_SIZE = 9
 local BLIP_FRAME_SIZE = 13
 local BLIP_VISUAL_SIZE = 30
+-- POI frames sit at level 4; sharing a level would interleave blip and POI draw layers
 local BLIP_BASE_FRAME_LEVEL = 5
 
 function MDT:GetDungeonEnemyBlips()
   return blips
 end
 
+---The enemy being dragged on the map; the enemy and pull cards stay closed meanwhile.
 local draggedBlip
 
+---Whether an enemy is being dragged. A blip hidden mid-drag, by the window closing or the map redrawing, gets no
+---OnDragStop, so a drag also ends with its blip or the mouse button.
+---@return boolean
 function MDT:IsEnemyDragging()
   if draggedBlip and not (draggedBlip:IsVisible() and IsMouseButtonDown("LeftButton")) then draggedBlip = nil end
   return draggedBlip ~= nil
 end
 
+---Tints a blip's portrait in its pull's color. A spell icon shown in the portrait keeps its own colors; the tint waits
+---until the enemy's portrait is back.
 local function tintPortrait(blip, r, g, b)
   if blip.spellPortrait then
     blip.portraitTint = { r, g, b }
@@ -30,6 +37,9 @@ local function tintPortrait(blip, r, g, b)
   blip.texture_Portrait:SetVertexColor(r, g, b, 1)
 end
 
+---Shows a spell's icon in a blip's portrait, in the icon's own colors, until nil puts the enemy's portrait back.
+---@param blip table
+---@param icon (string|number)?
 function MDT:DungeonEnemies_SetSpellPortrait(blip, icon)
   local texture = blip.texture_Portrait
   if icon then
@@ -51,9 +61,12 @@ function MDT:DungeonEnemies_SetSpellPortrait(blip, icon)
   texture:SetVertexColor(tint[1], tint[2], tint[3], 1)
 end
 
+--From http://wow.gamepedia.com/UI_coordinates
 function MDT:DoFramesOverlap(frameA, frameB, offset)
   if not frameA or not frameB then return end
   offset = offset or 0
+  --frameA = frameA.texture_Background
+  --frameB = frameB.texture_Background
 
   local sA, sB = frameA:GetEffectiveScale(), frameB:GetEffectiveScale();
   if not sA or not sB then return end
@@ -209,6 +222,7 @@ local function updateDragPreviewPosition(preview, cursorX, cursorY)
   preview:SetPoint("CENTER", MDT.main_frame.mapPanelTile1, "TOPLEFT", cursorX + preview.offsetX, cursorY + preview.offsetY)
 end
 
+---The grabbed enemy's preview sits centered on the cursor; group members keep their distance from it.
 local function setupDragPreview(preview, blip, grabbed, cursorX, cursorY)
   local _, _, _, blipX, blipY = blip:GetPoint()
   local _, _, _, grabbedX, grabbedY = grabbed:GetPoint()
@@ -297,6 +311,7 @@ local function setUpMouseHandlers(self)
         dragTargetUpdateElapsed = dragTargetUpdateElapsed + (elapsed or 0)
         if dragTargetUpdateElapsed < DRAG_TARGET_UPDATE_INTERVAL then return end
         dragTargetUpdateElapsed = 0
+        --find closest pull and measure distance
         local pullIdx, centerX, centerY = MDT:FindClosestPull(x, y)
         if not centerX then
           targetPull = nil
@@ -388,6 +403,7 @@ local createEnemyContextMenu = function(frame)
 end
 
 function MDTDungeonEnemyMixin:OnClick(button, down)
+  --always deselect toolbar tool
   MDT:UpdateSelectedToolbarTool()
   if button == "LeftButton" then
     if IsShiftKeyDown() and not self.selected then
@@ -439,6 +455,7 @@ end
 function MDTDungeonEnemyMixin:DisplayPatrol(shown)
   local scale = MDT:GetScale()
 
+  --Hide all points/line
   for _, point in pairs(patrolPoints) do point:Hide() end
   for _, line in pairs(patrolLines) do line:Hide() end
   if not shown then return end
@@ -469,6 +486,7 @@ function MDTDungeonEnemyMixin:DisplayPatrol(shown)
       patrolLines[patrolIdx]:SetVertexColor(0, 0.2, 0.5, 0.6)
       patrolLines[patrolIdx]:Show()
 
+      --connect 2 waypoints
       if oldWaypointBlip then
         local _, _, _, startX, startY = patrolPoints[patrolIdx]:GetPoint()
         local _, _, _, endX, endY = oldWaypointBlip:GetPoint()
@@ -480,6 +498,7 @@ function MDTDungeonEnemyMixin:DisplayPatrol(shown)
       end
       oldWaypointBlip = patrolPoints[patrolIdx]
     end
+    --connect last 2 waypoints
     if firstWaypointBlip and oldWaypointBlip then
       local _, _, _, startX, startY = firstWaypointBlip:GetPoint()
       local _, _, _, endX, endY = oldWaypointBlip:GetPoint()
@@ -487,6 +506,7 @@ function MDTDungeonEnemyMixin:DisplayPatrol(shown)
       patrolLines[1]:Show()
     end
   else
+    --find patrol leader if no patrol
     for _, blip in pairs(blips) do
       if blip:IsShown() and blip.clone.g and self.clone.g then
         if blip.clone.g == self.clone.g and blip.clone.patrol then
@@ -497,11 +517,18 @@ function MDTDungeonEnemyMixin:DisplayPatrol(shown)
   end
 end
 
+---Forces against health: how much of the dungeon's forces an enemy gives per health it has.
+---@param count number
+---@param health number
+---@return number
 local function efficiency(count, health)
   local totalCount = MDT.dungeonTotalCount[db.currentDungeonIdx].normal
   return 2.5 * (count / totalCount) * 13000 / (health / 20000)
 end
 
+---The current dungeon's typical efficiency: the median over its enemy types, leaving out bosses and enemies that give
+---no forces. Colors compare with it, so they need no tuning when a season changes enemy health.
+---@return number?
 local function typicalEfficiency()
   local scores = {}
   for _, enemy in pairs(MDT.dungeonEnemies[db.currentDungeonIdx] or {}) do
@@ -515,6 +542,10 @@ local function typicalEfficiency()
   return (scores[floor(middle)] + scores[math.ceil(middle)]) / 2
 end
 
+---An efficiency score rounded to one decimal, and its color as hex. The color rates the score against the dungeon's
+---typical enemy on a ratio scale: half as efficient is red, as efficient yellow, twice as efficient green.
+---@return string score
+---@return string colorHex
 function MDT:GetEfficiencyScore(count, health)
   local score = efficiency(count, health)
   local typical = typicalEfficiency()
@@ -527,6 +558,7 @@ function MDT:GetEfficiencyScore(count, health)
     value = 0.5 + 0.5 * math.log(score / typical) / math.log(2)
   end
   value = max(0, min(1, value))
+  --https://stackoverflow.com/a/7947812/17380548
   local colorHex = MDT:RGBToHex(min(1, 2 * (1 - value)), min(1, 2 * value), 0)
   return MDT:Round(score, 1), colorHex
 end
@@ -544,6 +576,7 @@ function MDT:GetCurrentDevmodeBlip()
   end
 end
 
+--make blip movable in devMode and store new position
 local function blipDevModeSetup(blip)
   blip:SetMovable(true)
   blip:RegisterForDrag("LeftButton")
@@ -612,6 +645,7 @@ local function blipDevModeSetup(blip)
           if clone.g == blip.clone.g then
             clone.x = clone.x + deltaX
             clone.y = clone.y + deltaY
+            --move blip
             local cloneBlip = MDT:GetBlip(enemyIdx, cloneIdx)
             if cloneBlip then
               cloneBlip:ClearAllPoints()
@@ -642,8 +676,10 @@ local function blipDevModeSetup(blip)
   end)
   blip:SetScript("OnMouseWheel", function(self, delta)
     if not db.devModeBlipsScrollable then return end
+    -- alt scroll to scale blip and connected blips
     if IsAltKeyDown() then
       if IsShiftKeyDown() then
+        -- scale whole sublevel
         for _, data in pairs(MDT.dungeonEnemies[db.currentDungeonIdx]) do
           for _, clone in pairs(data.clones) do
             if clone.sublevel == MDT:GetCurrentSubLevel() then
@@ -652,9 +688,11 @@ local function blipDevModeSetup(blip)
           end
         end
       elseif IsControlKeyDown() then
+        -- only scale this specific blip
         local clone = MDT.dungeonEnemies[db.currentDungeonIdx][self.enemyIdx].clones[self.cloneIdx]
         clone.scale = (clone.scale or 1) + delta * 0.1
       else
+        -- only scale this blip and it's connected blips
         if blip.clone.g then
           for _, data in pairs(MDT.dungeonEnemies[db.currentDungeonIdx]) do
             for _, clone in pairs(data.clones) do
@@ -683,6 +721,7 @@ local function blipDevModeSetup(blip)
       else
         local blipGroup = blip.clone.g
         if IsShiftKeyDown() then
+          --change group of all connected blips
           for enemyIdx, data in pairs(MDT.dungeonEnemies[db.currentDungeonIdx]) do
             for cloneIdx, clone in pairs(data.clones) do
               if clone.g == blipGroup then
@@ -760,6 +799,7 @@ function MDTDungeonEnemyMixin:SetUp(data, clone, overlapCandidates, currentPrese
   self:Show()
   self:SetScript("OnUpdate", nil)
   tinsert(blips, self)
+  -- A reused frame may still show a spell icon for the enemy it had before.
   if self.spellPortrait then
     self.spellPortrait, self.portrait = nil, nil
     self.texture_Portrait:SetTexCoord(0, 1, 0, 1)
@@ -786,6 +826,7 @@ function MDTDungeonEnemyMixin:SetUp(data, clone, overlapCandidates, currentPrese
       if assignment >= 1 and assignment <= 8 then
         self.texture_OverlayIcon:SetTexture("Interface\\TargetingFrame\\UI-RaidTargetingIcon_"..assignment)
       else
+        --TODO: other pre set icons, sheep, sap etc they will have specific indexes
       end
     else
       self.texture_OverlayIcon:Hide()
@@ -799,6 +840,8 @@ function MDTDungeonEnemyMixin:SetUp(data, clone, overlapCandidates, currentPrese
   end
 end
 
+---DungeonEnemies_HideAllBlips
+---Used to hide blips during scaling changes to the map
 function MDT:DungeonEnemies_HideAllBlips()
   MDT.dungeonEnemyDragPreview_framePool:ReleaseAll()
   MDT.dungeonEnemies_framePool:ReleaseAll()
@@ -823,6 +866,7 @@ function MDT:DungeonEnemies_UpdateEnemiesAsync()
 
   for enemyIdx, data in pairs(enemies) do
     for cloneIdx, clone in pairs(data["clones"]) do
+      --check sublevel
       if clone.sublevel == currentSublevel or (not clone.sublevel) then
         local visualScale = (clone.scale or 1) * data.scale * (data.isBoss and 1.7 or 1)
         overlapBucketSize = max(overlapBucketSize, visualScale * dungeonScale * 0.6 * BLIP_VISUAL_SIZE)
@@ -909,6 +953,8 @@ local function isCloneConstrained(clone)
   return false
 end
 
+---DungeonEnemies_AddOrRemoveBlipToCurrentPull
+---Adds or removes an enemy clone and all it's linked npcs to the currently selected pull
 function MDT:DungeonEnemies_AddOrRemoveBlipToCurrentPull(blip, add, ignoreGrouped, pulls, pull, ignoreUpdates)
   local preset = self:GetCurrentPreset()
   local enemyIdx = blip.enemyIdx
@@ -917,6 +963,7 @@ function MDT:DungeonEnemies_AddOrRemoveBlipToCurrentPull(blip, add, ignoreGroupe
   pulls = pulls or preset.value.pulls or {}
   pulls[pull] = pulls[pull] or {}
   pulls[pull][enemyIdx] = pulls[pull][enemyIdx] or {}
+  --remove clone from all other pulls first
   for pullIdx, p in pairs(pulls) do
     if pullIdx ~= pull and p[enemyIdx] then
       for k, v in pairs(p[enemyIdx]) do
@@ -944,6 +991,7 @@ function MDT:DungeonEnemies_AddOrRemoveBlipToCurrentPull(blip, add, ignoreGroupe
       end
     end
   end
+  --linked npcs
   if not ignoreGrouped then
     for idx, otherBlip in pairs(blips) do
       if blip.clone.g and otherBlip.clone.g == blip.clone.g and blip ~= otherBlip then
@@ -1001,6 +1049,8 @@ local function updateBoxSelectionFrame(frame, minX, maxX, minY, maxY)
   frame.edges[4]:SetWidth(thickness)
 end
 
+---Adds every unpulled enemy inside the box (and its group unless ignoreGrouped) to the current pull of pulls
+---Returns a key identifying the added clones and whether any were skipped due to constraints
 local function applyBoxSelection(pulls, pull, minX, maxX, minY, maxY, ignoreGrouped)
   local pulledClones = {}
   local constrainedCounts = {}
@@ -1079,6 +1129,7 @@ local function updateBoxSelection(force)
   local key, skippedConstrained = applyBoxSelection(tempPulls, selection.preset.value.currentPull, minX, maxX, minY, maxY,
     ignoreGrouped)
   selection.skippedConstrained = skippedConstrained
+  --always keep the latest copy so pulls changed mid drag (e.g. by a live session) are not overwritten on commit
   selection.tempPulls = tempPulls
   if key == selection.key and basePulls == selection.basePulls then return end
   selection.key = key
@@ -1087,6 +1138,8 @@ local function updateBoxSelection(force)
   MDT:DrawAllHulls(CopyTable(tempPulls))
 end
 
+---Starts a box selection on the map at the cursor position
+---Enemies inside the box are previewed in the current pull and only added when the selection is stopped
 function MDT:DungeonEnemies_StartBoxSelection()
   if boxSelection then self:DungeonEnemies_StopBoxSelection(true) end
   preset = self:GetCurrentPreset()
@@ -1105,10 +1158,12 @@ function MDT:DungeonEnemies_StartBoxSelection()
   MDT.main_frame.boxSelectionUpdater = updater
   updater:SetScript("OnUpdate", function(_, elapsed)
     if not boxSelection then return end
+    --mouse up may not reach the map (e.g. a toolbar tool took over its scripts mid drag)
     if not IsMouseButtonDown("LeftButton") then
       MDT:DungeonEnemies_StopBoxSelection()
       return
     end
+    --box coordinates are meaningless on another sublevel
     if MDT:GetCurrentSubLevel() ~= boxSelection.sublevel then
       MDT:DungeonEnemies_StopBoxSelection(true)
       return
@@ -1122,6 +1177,7 @@ function MDT:DungeonEnemies_IsBoxSelecting()
   return boxSelection ~= nil
 end
 
+---Stops the box selection and adds the selected enemies to the current pull unless cancelled
 function MDT:DungeonEnemies_StopBoxSelection(cancel)
   local selection = boxSelection
   if not selection then return end
@@ -1148,6 +1204,8 @@ function MDT:DungeonEnemies_StopBoxSelection(cancel)
   end
 end
 
+---DungeonEnemies_UpdateBlipColors
+---Updates the colors of all selected blips of the specified pull
 function MDT:DungeonEnemies_UpdateBlipColors(pull, r, g, b, pulls)
   pulls = pulls or preset.value.pulls
   local p = pulls[pull]
@@ -1169,9 +1227,11 @@ function MDT:DungeonEnemies_UpdateBlipColors(pull, r, g, b, pulls)
   end
 end
 
+---Updates the selected Enemies on the map and marks them according to their pull color
 function MDT:DungeonEnemies_UpdateSelected(pull, pulls, ignoreHulls)
   preset = MDT:GetCurrentPreset()
   pulls = pulls or preset.value.pulls
+  --deselect all
   for _, blip in pairs(blips) do
     blip.texture_SelectedHighlight:Hide()
     blip.selected = false
@@ -1180,6 +1240,7 @@ function MDT:DungeonEnemies_UpdateSelected(pull, pulls, ignoreHulls)
       tintPortrait(blip, 1, 1, 1)
     end
   end
+  --highlight all pull enemies
   for pullIdx, p in pairs(pulls) do
     local r, g, b = MDT:DungeonEnemies_GetPullColor(pullIdx)
     for enemyIdx, clones in pairs(p) do
@@ -1203,14 +1264,19 @@ function MDT:DungeonEnemies_UpdateSelected(pull, pulls, ignoreHulls)
       end
     end
   end
+  -- if not ignoreHulls then MDT:DrawAllHulls(pulls) end
 end
 
+---DungeonEnemies_SetPullColor
+---Sets a custom color for a pull
 function MDT:DungeonEnemies_SetPullColor(pull, r, g, b)
   preset = MDT:GetCurrentPreset()
   if not preset.value.pulls[pull] then return end
   preset.value.pulls[pull]["color"] = MDT:RGBToHex(r, g, b)
 end
 
+---DungeonEnemies_GetPullColor
+---Returns the custom color for a pull
 function MDT:DungeonEnemies_GetPullColor(pull, pulls)
   pulls = pulls or preset.value.pulls
   local r, g, b = MDT:HexToRGB(pulls[pull]["color"])
@@ -1245,11 +1311,12 @@ local function ArrayRemove(t, fnKeep)
 
   for i = 1, n do
     if (fnKeep(t, i, j)) then
+      -- Move i's kept value to j's position, if it's not already there.
       if (i ~= j) then
         t[j] = t[i];
         t[i] = nil;
       end
-      j = j + 1;
+      j = j + 1; -- Increment position of where we'll place the next kept value.
     else
       t[i] = nil;
     end
@@ -1258,6 +1325,7 @@ local function ArrayRemove(t, fnKeep)
   return t;
 end
 
+---removes enemies of the current dungeon without any clones
 function MDT:CleanEnemyData(dungeonIdx)
   local enemies = MDT.dungeonEnemies[dungeonIdx]
   ArrayRemove(enemies, function(t, i, j)

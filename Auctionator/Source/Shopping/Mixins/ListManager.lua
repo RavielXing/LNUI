@@ -1,5 +1,8 @@
 AuctionatorShoppingListManagerMixin = {}
 
+-- getData: function() -> table. Returns raw shopping list data storage
+-- setData: function(newVal) newVal: table -> nil. Used to overwrite the
+--  shopping list data storage with new data
 function AuctionatorShoppingListManagerMixin:Init(getData, setData)
   assert(type(getData) == "function" and type(setData) == "function")
   self.getData = getData
@@ -37,6 +40,7 @@ function AuctionatorShoppingListManagerMixin:Sort()
     local lowerLeft = string.lower(left.name)
     local lowerRight = string.lower(right.name)
 
+    -- Handle case where names are the same, when ignoring lettercase
     if lowerLeft == lowerRight then
       return left.name < right.name
     else

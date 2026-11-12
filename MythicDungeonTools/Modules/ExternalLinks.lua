@@ -37,6 +37,10 @@ MDT.externalLinks = {
 
 local linkButtons
 
+---A labeled read-only link and a Copy button. Copy selects the link and shows the Ctrl+C hint centered on `anchor`.
+---@param parent table kit container, or a plain frame the caller anchors the returned row in
+---@param spec {label: string?, url: string, anchor: table, width: number?, onCopied: fun()?}
+---@return MDT.UI.Control row
 function MDT:AddCopyableLinkRow(parent, spec)
   local row = UI.Row(parent, { gap = "sm", valign = "end", width = spec.width })
   local editBox, copyButton
@@ -61,6 +65,7 @@ function MDT:AddCopyableLinkRow(parent, spec)
   return row
 end
 
+---Sets the button's highlight texture to match the navigation sidebar hover, inset vertically by yInset
 function MDT:CreateHoverHighlight(button, yInset)
   yInset = yInset or 0
   local highlight = button:CreateTexture(nil, "HIGHLIGHT", nil, 0)
@@ -71,6 +76,7 @@ function MDT:CreateHoverHighlight(button, yInset)
   return highlight
 end
 
+---The version check, the error report and the link box share the map's bottom-left corner; only one is open at a time.
 function MDT:CloseBottomLeftPanels()
   for _, key in ipairs({ "versionCheck", "errors", "externalLink" }) do
     local dialog = UI.Dialogs.Get(key)
@@ -80,6 +86,10 @@ end
 
 local shownLink
 
+---Opens the link box in the map's bottom-left corner, where MDT always showed it, or closes it when it already shows
+---this link. Like the version check it is a panel, not a popover: clicks elsewhere, such as on another link icon, reach
+---what they click.
+---@param link table an entry of MDT.externalLinks
 function MDT:ToggleExternalLink(link)
   local open = UI.Dialogs.Get("externalLink")
   if open and shownLink == link then
@@ -104,6 +114,7 @@ function MDT:ToggleExternalLink(link)
   })
 end
 
+---The link icons right of the version text, plus the error report button that stays hidden until an error is caught.
 function MDT:CreateExternalLinkButtons(frame)
   linkButtons = UI.Row(frame.bottomPanel, { gap = "xs", width = 300 })
   linkButtons:SetPoint("LEFT", frame.bottomLeftPanelString, "RIGHT", UI.Theme.Space("sm"), 0)
@@ -123,6 +134,8 @@ function MDT:CreateExternalLinkButtons(frame)
   })
 end
 
+---@param id string a link name, or "errors"
+---@return MDT.UI.Control?
 function MDT:GetExternalLinkButton(id)
   return linkButtons and linkButtons:Find(id)
 end

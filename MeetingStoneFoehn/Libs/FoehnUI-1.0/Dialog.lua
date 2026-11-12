@@ -1,3 +1,8 @@
+-- 弹窗：确认（只有确定）、询问（确定/取消）、输入、复制。
+-- 原生模式走DialogBox；老UI仍用暴雪StaticPopup，样子、Esc、超时、排队跟游戏里别的弹窗一致。
+-- 前三种共用一张弹窗定义，同一时间只开得出一个，后来的顶掉先开的（先开的那个不回调）。
+-- 回调跟着每次请求走（放在弹窗的data里），不写进共用的定义表：定义表下一次请求就被改了，
+-- 回调要是挂在它上面，点旧弹窗会调到新请求的回调。
 local UI = LibStub('FoehnUI-1.0')
 
 local select, type, unpack = select, type, unpack
@@ -13,10 +18,12 @@ local URL_BOX_WIDTH = 260
 
 local WARNING, MESSAGE, INPUT = 1, 2, 3
 
+-- 一次请求：种类、回调、调用方多带的参数（原样回传）。
 local function NewRequest(kind, callback, ...)
     return { kind = kind, callback = callback, n = select('#', ...), ... }
 end
 
+-- 确认框只回传参数；询问、输入框前面加(是否确定, 输入的字)。
 local function Answer(request, ok, text)
     local callback = request.callback
     if type(callback) ~= 'function' then
@@ -32,6 +39,7 @@ end
 local confirm = {
     whileDead = 1,
     hideOnEscape = 1,
+    -- 前一个还开着时暴雪会复用那个框，默认先调一遍OnCancel；先开的那个不该收到“取消”。
     noCancelOnReuse = 1,
     button1 = OKAY,
 }
@@ -44,6 +52,7 @@ function confirm.OnAccept(dialog, request)
     end
 end
 
+-- Esc、取消钮、输入框超时都走这里。确认框没有“取消”这回事。
 function confirm.OnCancel(_, request)
     if request.kind ~= WARNING then
         Answer(request, false)
@@ -77,6 +86,7 @@ local function UseCustomDialog()
     return UI.native and not UI:IsArtMissing('dialogNative')
 end
 
+-- key只是调用方给的标记，记在请求上；同一时间只开一个框，同一个key重复请求跟不同key一样是后来的顶掉先开的。
 function UI:CallWarningDialog(text, showAlert, key, callback, ...)
     if UseCustomDialog() then
         return UI:GetDialogBox():ShowWarning(text, showAlert, key, callback, ...)
@@ -95,6 +105,7 @@ function UI:CallMessageDialog(text, callback, key, ...)
     return ShowConfirm(text, request, CANCEL)
 end
 
+-- 输入框60秒没人理就当取消。maxBytes是能输入的字数（暴雪弹窗按字数限），不给就32；width只老UI用，原生框统一占满。
 function UI:CallInputDialog(text, callback, key, default, maxBytes, width, ...)
     if UseCustomDialog() then
         return UI:GetDialogBox():ShowInput(text, callback, key, default, maxBytes, width, ...)
@@ -117,6 +128,7 @@ function UI:CallInputDialog(text, callback, key, default, maxBytes, width, ...)
     return dialog
 end
 
+-- 复制网址：插件写不了剪贴板，弹一个选中了网址的输入框让玩家自己Ctrl+C。框里的字改不掉，改了就填回去。
 local function FillUrl(editBox, url)
     editBox:SetText(url)
     editBox:HighlightText()
@@ -128,15 +140,18 @@ local copyUrl = {
     text = COPY_TEXT,
     hasEditBox = true,
     editBoxWidth = URL_BOX_WIDTH,
+    -- 0是不限字数。暴雪的弹窗框是共用的，不写的话沿用上一个弹窗设的上限（比如改备注的32），长链接会被截断。
     maxLetters = 0,
     button1 = OKAY,
     whileDead = 1, hideOnEscape = 1, exclusive = 1, timeout = 0,
 }
 
+-- 暴雪显示弹窗时不填输入框，这里按本次的网址填。
 function copyUrl.OnShow(dialog, url)
     FillUrl(dialog:GetEditBox(), url)
 end
 
+-- 关弹窗时暴雪清空输入框也会进这里，框已经不显示了就别填回去、别抢焦点。
 function copyUrl.EditBoxOnTextChanged(editBox, url)
     if editBox:IsVisible() and editBox:GetText() ~= url then
         FillUrl(editBox, url)

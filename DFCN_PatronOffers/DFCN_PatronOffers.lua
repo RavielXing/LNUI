@@ -6571,7 +6571,7 @@ SummaryFrame:SetScript("OnEvent", function(self, event, ...)
 		end
 		local function TryAutoUse()
 			if not DFCN_PatronOffersDB.autoOpenRewardItems then return end
-			if UnitCastingInfo("player") or UnitChannelInfo("player") then
+			if UnitCastingInfo("player") or UnitChannelInfo("player") or SpellCanTargetItem() then
 				if not self.autoUseRetryTimer then
 					self.autoUseRetryTimer = C_Timer.NewTimer(1, function()
 						self.autoUseRetryTimer = nil

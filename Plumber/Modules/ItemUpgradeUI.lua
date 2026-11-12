@@ -1,3 +1,5 @@
+-- [Shelved. Players prefer to use PaperDollFrame or Bags to select items] Display a more organized EquipmentFlyout for ItemUpgradeSlot (spend crests to upgrade item)
+-- Automatically open PaperDollFrame (This could be an issue for players with low-resolution, limited screen size)
 
 
 local _, addon = ...
@@ -19,6 +21,7 @@ local CanUpgradeItem = C_ItemUpgrade.CanUpgradeItem;
 local GetItemLink = C_Item.GetItemLink;
 local TooltipInfp_GetBagItem = C_TooltipInfo.GetBagItem;
 local TooltipInfp_GetInventoryItem = C_TooltipInfo.GetInventoryItem;
+--11.1.5: C_Item.GetItemUpgradeInfo
 
 
 local TierOrder = {
@@ -35,7 +38,7 @@ local MainFrame = CreateFrame("Frame");
 MainFrame:Hide();
 
 
-local ItemUtil = CreateFrame("Frame");	
+local ItemUtil = CreateFrame("Frame");	--Derivative of Blizzard_FrameXMLUtil/ItemUtil.lua
 
 function ItemUtil.GetContainerNumSlots(bag)
 	local currentNumSlots = GetContainerNumSlots(bag);
@@ -72,6 +75,7 @@ function ItemUtil.IterateInventorySlots(firstSlot, lastSlot, callback)
 end
 
 function ItemUtil.GetItemLocationsByRule(rule)
+	--rule = {ruleFunc = function, bag = boolean, inventory = boolean}
 	local ruleFunc = rule.ruleFunc;
 	local tbl = {};
 
@@ -79,7 +83,7 @@ function ItemUtil.GetItemLocationsByRule(rule)
 	local n = 0;
 
 	if rule.bag then
-		for bag = 0, 4 do	
+		for bag = 0, 4 do	--Enum.BagIndex.Backpack = 0
 			for slot = 1, ItemUtil.GetContainerNumSlots(bag) do
 				if not itemLocation then
 					itemLocation = ItemLocation:CreateEmpty();
@@ -98,8 +102,8 @@ function ItemUtil.GetItemLocationsByRule(rule)
 		end
 	end
 
-	if rule.inventory then	
-		for slot = 1, 19 do	
+	if rule.inventory then	--equipped by player
+		for slot = 1, 19 do	--INVSLOT_FIRST_EQUIPPED, INVSLOT_LAST_EQUIPPED
 			if not itemLocation then
 				itemLocation = ItemLocation:CreateEmpty();
 			end
@@ -120,15 +124,17 @@ function ItemUtil.GetItemLocationsByRule(rule)
 end
 
 function ItemUtil.GetLevelInfo(itemLocation)
+	--Expansive call
 	local tooltipInfo;
 
 	if itemLocation.fromBag then
 		tooltipInfo = TooltipInfp_GetBagItem(itemLocation:GetBagAndSlot());
 	else
-		tooltipInfo = TooltipInfp_GetInventoryItem("player", itemLocation:GetEquipmentSlot(), true);	
+		tooltipInfo = TooltipInfp_GetInventoryItem("player", itemLocation:GetEquipmentSlot(), true);	--unit, slot, hideUselessStats
 	end
 
 	if tooltipInfo and tooltipInfo.lines then
+		--Name, (Season Difficulty), Item Level, Upgrade Level
 		itemLocation.dataInstanceID = tooltipInfo.dataInstanceID;
 		local itemLevel, tierName, tierCurrent, tierMax;
 		for i = 2, 4 do
@@ -150,7 +156,7 @@ function ItemUtil.GetLevelInfo(itemLocation)
 
 			itemLocation.levelInfo = levelInfo;
 
-			print(tooltipInfo.lines[1].leftText, levelInfo.itemLevel, levelInfo.tierName, levelInfo.tierCurrent, levelInfo.tierMax);	
+			print(tooltipInfo.lines[1].leftText, levelInfo.itemLevel, levelInfo.tierName, levelInfo.tierCurrent, levelInfo.tierMax);	--debug
 
 			return levelInfo
 		end
@@ -159,7 +165,7 @@ function ItemUtil.GetLevelInfo(itemLocation)
 	ItemUtil:RequestItemLevelInfo(itemLocation);
 end
 
-do	
+do	--Tooltip Event
 	function ItemUtil:OnUpdate(elapsed)
 		self.t = self.t + elapsed;
 		if self.t >= 0.2 then
@@ -338,7 +344,7 @@ function ItemUtil.GetItemsForUpgrade()
 			return CanUpgradeItem(itemLocation)
 		end,
 		bag = true,
-		inventory = true,	
+		inventory = true,	--equipped
 	};
 
 	local items, numItems = ItemUtil.GetItemLocationsByRule(rule);
@@ -368,15 +374,16 @@ end
 
 local ItemUpgradeModule = {};
 
-do	
+do	--Item Upgrade Frame
 	local INTERACTION_TYPE = Enum.PlayerInteractionType.ItemUpgrade;
 
 	function MainFrame:OnShow()
 		if (ItemUpgradeModule.enabled) and (not InCombatLockdown()) then
-			C_Timer.After(0, function()	
-				ToggleCharacter("PaperDollFrame", true);	
+			C_Timer.After(0, function()	--Crucial for PaperDollFrame layout
+				ToggleCharacter("PaperDollFrame", true);	--Show PaperDollFrame when opening ItemUpgradeFrame
 			end)
 
+			--ItemUtil.GetItemsForUpgrade();	--debug
 		end
 	end
 	MainFrame:SetScript("OnShow", MainFrame.OnShow);
@@ -433,13 +440,14 @@ do
 		local x, y = 0, 0;
 		local button;
 
+		--debug
 		self:ClearAllPoints();
 		self:SetSize(8, 8);
 		self:SetPoint("TOPLEFT", UIParent, "CENTER", -96, 96);
 
 		local scale = API.GetPixelForScale(1);
 		local buttonSize = 68 * scale;
-		local buttonGap = 4 * scale;	
+		local buttonGap = 4 * scale;	--6
 
 		for i, itemLocation in ipairs(items) do
 			button = self.itemButtonPool:Acquire();
@@ -457,6 +465,7 @@ do
 		local numRow = y + 1;
 		self:SetSize((buttonSize + buttonGap) * numCol - buttonGap, (buttonSize + buttonGap) * numRow - buttonGap);
 
+		--self:SetScale(API.GetPixelForScale(1));
 	end
 
 	function MainFrame:ReleaseItemButtons()
@@ -482,8 +491,8 @@ do
 end
 
 
-do	
-	local GetItemIcon = C_Item.GetItemIcon;		
+do	--ItemButton
+	local GetItemIcon = C_Item.GetItemIcon;		--Use itemLocation
 	local GetItemQuality = C_Item.GetItemQuality;
 	local GetItemQualityColor = C_Item.GetItemQualityColor;
 
@@ -507,6 +516,7 @@ do
 		local quality = GetItemQuality(itemLocation) or 1;
 		local r, g, b = GetItemQualityColor(quality);
 		self.Overlay:SetVertexColor(r, g, b);
+		--self.Text:SetText(itemLocation.levelInfo.itemLevel);
 
 		local info = itemLocation.levelInfo;
 		self.Text:SetText(string.format("%s/%s", info.tierCurrent, info.tierMax));
@@ -535,7 +545,7 @@ do
 end
 
 
-do	
+do	--Module Registry
 	local function EnableModule(state)
 		ItemUpgradeModule.Enable(state);
 	end

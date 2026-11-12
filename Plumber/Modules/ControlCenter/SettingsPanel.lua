@@ -10,7 +10,7 @@ local CreateFrame = CreateFrame;
 
 local DEV_MODE = false;
 
-local RATIO = 0.85; 
+local RATIO = 0.85; --h/w
 local FRAME_WIDTH = 680;
 local HEADER_HEIGHT = 18;
 local BUTTON_OFFSET_H = 16;
@@ -249,6 +249,7 @@ local function CreateUI()
 	parent.Preview = preview;
 	preview:SetSize(previewSize, previewSize);
 	preview:SetPoint("TOPRIGHT", container, "TOPRIGHT", -PADDING, -headerHeight -PADDING);
+	--preview:SetColorTexture(0.25, 0.25, 0.25);
 
 	local mask = container:CreateMaskTexture(nil, "OVERLAY");
 	mask:SetPoint("TOPLEFT", preview, "TOPLEFT", 0, 0);
@@ -256,9 +257,9 @@ local function CreateUI()
 	mask:SetTexture("Interface/AddOns/Plumber/Art/ControlCenter/PreviewMask", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE");
 	preview:AddMaskTexture(mask);
 
-	local description = container:CreateFontString(nil, "OVERLAY", "GameTooltipText"); 
+	local description = container:CreateFontString(nil, "OVERLAY", "GameTooltipText"); --GameFontNormal (ObjectiveFont), GameTooltipTextSmall
 	parent.Description = description;
-	description:SetTextColor(0.659, 0.659, 0.659);    
+	description:SetTextColor(0.659, 0.659, 0.659);    --0.5, 0.5, 0.5
 	description:SetJustifyH("LEFT");
 	description:SetJustifyV("TOP");
 	description:SetSpacing(2);
@@ -506,7 +507,8 @@ local function CreateUI()
 	ScrollView:AddTemplate("CategoryButton", CategoryButton_Create, CategoryButton_Remove);
 
 
-	local VersionText = container:CreateFontString(nil, "OVERLAY", "GameFontNormal"); 
+	--Temporary "About" Tab
+	local VersionText = container:CreateFontString(nil, "OVERLAY", "GameFontNormal"); --GameFontNormal (ObjectiveFont), GameTooltipTextSmall
 	VersionText:SetPoint("BOTTOMRIGHT", container, "BOTTOMRIGHT", -PADDING, PADDING);
 	VersionText:SetTextColor(0.24, 0.24, 0.24);
 	VersionText:SetJustifyH("RIGHT");

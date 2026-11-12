@@ -136,7 +136,7 @@ Database:AddChain(Chain.Chain01, {
     },
 })
 Database:AddChain(Chain.Chain02, {
-    name = { 
+    name = { -- Lingering Shadows
         type = "quest",
         id = 82690,
     },
@@ -298,7 +298,7 @@ Database:AddChain(Chain.Chain03, {
     items = {},
 })
 Database:AddChain(Chain.Chain04, {
-    name = { 
+    name = { -- A Loyal Friend
         type = "quest",
         id = 86485,
     },

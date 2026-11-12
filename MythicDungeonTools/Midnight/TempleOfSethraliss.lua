@@ -13,7 +13,7 @@ MDT.mapInfo[dungeonIndex] = {
 
 MDT:RegisterDungeonLocation(dungeonIndex, {
   zoneIds = { 864, 1038, 1043 },
-  subzoneAreaIDs = { 8875 },
+  subzoneAreaIDs = { 8875 }, -- Skycallers' Spire
 })
 
 MDT.dungeonTotalCount[dungeonIndex] = { normal = 687 }

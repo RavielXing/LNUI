@@ -12,7 +12,7 @@ MDT.mapInfo[dungeonIndex] = {
 
 MDT:RegisterDungeonLocation(dungeonIndex, {
   zoneIds = { 2025, 2097, 2098, 2099 },
-  subzoneAreaIDs = { 13795 },
+  subzoneAreaIDs = { 13795 }, -- Algeth'ar Academy
 })
 
 MDT.dungeonMaps[dungeonIndex] = {

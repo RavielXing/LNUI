@@ -37,6 +37,13 @@ setmetatable(Config, {
 			return Addon.ModulePrototype[key]
 		end
 	end,
+	-- __newindex = function(self, key, value)
+	-- 	if configDefaults[key] ~= nil then
+	-- 		self:Set(key, value)
+	-- 	else
+	-- 		self[key] = value
+	-- 	end
+	-- end,
 })
 
 function Config:Get(key)
@@ -131,6 +138,10 @@ local function Panel_OnSave(self)
 end
 
 local function Panel_OnCancel(self)
+	-- for key, value in pairs(panelOriginalConfig) do
+	-- 	if key == "disabledFilters" then AngryKeystones_Config["selectedFilters"] = nil end
+	-- 	Config:Set(key, value)
+	-- end
 	wipe(panelOriginalConfig)
 end
 

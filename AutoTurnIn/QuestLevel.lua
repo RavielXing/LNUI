@@ -1,3 +1,14 @@
+-- =============================================================================
+-- 【目标追踪器（ObjectiveTrackerFrame）taint 约定，勿破坏】
+-- 12.1.x 里暴雪追踪器每次排版都会走 ShouldShowMawBuffs()，它内部直接调用
+-- C_UnitAuras.GetAuraDataByIndex("player", 1, "MAW")。追踪器的执行一旦被插件污染，
+-- 就会反复抛 "Auras cannot be accessed when secret while tainted by '...'"，
+-- LayoutContents 中断，任务进度卡住（WoWUIBugs #882）。
+--
+-- 因此本文件对追踪器只做「读」：读 module.usedBlocks / block.HeaderText 的位置，
+-- 绝不写入追踪器或它的模块，不把任何框体挂进它的框体树，也不 hook 它的任何函数。
+-- 等级标签全部画在我们自己的 trackerOverlay 上（父框体是 UIParent）。
+-- =============================================================================
 AutoTurnIn.QuestLevelFormat = "[%d] %s"
 AutoTurnIn.WatchFrameLevelFormat = "[%d%s%s]"
 AutoTurnIn.QuestTypesIndex = {
@@ -175,17 +186,31 @@ function AutoTurnIn:UpdateQuestLevelOverlay()
 	if not trackerOverlay then
 		return
 	end
-	local count = 0
 	local profile = self.db and self.db.profile
+	-- 未开启时不碰追踪器：连 module 都不读。
+	if not (profile and profile.enabled and profile.watchlevel) then
+		for i = 1, #trackerLabels do
+			trackerLabels[i]:Hide()
+		end
+		return
+	end
+
 	local overlayScale = trackerOverlay:GetEffectiveScale()
-	if profile and profile.enabled and profile.watchlevel and IsReadableNumber(overlayScale) and overlayScale > 0 then
-		for _, name in ipairs(trackerModuleNames) do
-			local module = _G[name]
-			if module and module.usedBlocks and IsVisible(module) then
-				for _, blocks in pairs(module.usedBlocks) do
-					for _, block in pairs(blocks) do
-						count = UpdateTrackerLabel(block, count, overlayScale)
-					end
+	if not IsReadableNumber(overlayScale) or overlayScale <= 0 then
+		return
+	end
+
+	-- 只读遍历暴雪追踪器模块里已有的 block，取标题文字的位置，把等级标签画到我们
+	-- 自己的 trackerOverlay 上。全程不写入 block / module / 追踪器，也不把标签挂进
+	-- 追踪器，避免污染追踪器排版（否则会触发 ShouldShowMawBuffs() ->
+	-- GetAuraDataByIndex() 的 secret 报错，WoWUIBugs #882）。
+	local count = 0
+	for _, name in ipairs(trackerModuleNames) do
+		local module = _G[name]
+		if module and module.usedBlocks and IsVisible(module) then
+			for _, blocks in pairs(module.usedBlocks) do
+				for _, block in pairs(blocks) do
+					count = UpdateTrackerLabel(block, count, overlayScale)
 				end
 			end
 		end

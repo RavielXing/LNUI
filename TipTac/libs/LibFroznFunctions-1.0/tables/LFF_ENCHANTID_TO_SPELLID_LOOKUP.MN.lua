@@ -1,12 +1,15 @@
+-- mn 12.0.0 build 65727, from https://wago.tools/db2/SpellItemEnchantment?build=12.0.0.65727, converted to "Lua - Dictionary Table" by enchantID with EffectArg_0 as spellID with https://thdoan.github.io/mr-data-converter/
 
+-- only mn flavor
 local LibFroznFunctions = LibStub:GetLibrary("LibFroznFunctions-1.0");
 
 if (not LibFroznFunctions.isWoWFlavor.MN) then
 	return;
 end
 
+-- define table
 local TABLE_NAME = "LFF_ENCHANTID_TO_SPELLID_LOOKUP";
-local TABLE_MINOR = 5; 
+local TABLE_MINOR = 5; -- bump on changes (in all LFF_ENCHANTID_TO_SPELLID_LOOKUP files)
 
 if ((LibFroznFunctions:GetTableVersion(TABLE_NAME) or 0) >= TABLE_MINOR) then
 	return;
@@ -14,6 +17,7 @@ end
 
 LibFroznFunctions:RegisterTableVersion(TABLE_NAME, TABLE_MINOR);
 
+-- create table
 LFF_ENCHANTID_TO_SPELLID_LOOKUP = {};
 
 LibFroznFunctions:ChainTables(LFF_ENCHANTID_TO_SPELLID_LOOKUP, {

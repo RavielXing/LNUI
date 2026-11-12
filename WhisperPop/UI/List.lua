@@ -1,13 +1,76 @@
+-----------------------------------------------------------
+-- VirtualScrollList-1.0.lua
+-----------------------------------------------------------
+-- A virtual scroll list is a scroll list frame that is capable of displaying infinite
+-- amount of user data with a fixed number of list buttons. Blizzard's FauxScrollFrame
+-- does basically the same thing, though this one is far more powerful and convenient to use.
+--
+-- Abin (2010-1-27)
 
+-----------------------------------------------------------
+-- API Documentation:
+-----------------------------------------------------------
 
+-- frame = UICreateVirtualScrollList("name", parent, pageSize [, selectable [, checkable [, "listType" [, "buttonTemplate"]]]) -- Create a virtual scroll list frame, if "listType" is specified "ITEM", "SPELL", "", the list will automatically display icons, names and tooltips for spell/item info
 
+-- frame:CreateBorder(hasBkgnd) -- Decorate the list frame with a tooltip border and an optional background
+-- frame:EnableDrag(enable) -- Enable drag-drop
+-- frame:IsDragEnabled(enable) -- Return whether drag-drop is enabled
+-- frame:GetScrollOffset() -- Return current scroll offset (0-N)
+-- frame:SetScrollOffset(offset) -- Scroll the list
+-- frame:CheckVisible([position]) -- Check whether a position is visible in the list (nil-invalid, 0-visible, other-invisible), "position" defaults to current selection
+-- frame:EnsureVisible([position]) -- Ensure a position being visible, scroll the list if needed, "position" defaults to current selection
+-- frame:RefreshContents() -- Refresh the entire list, call only when necessary!
+-- frame:UpdateList() -- Repaint the list contents
+-- frame:ScheduleRefresh() -- Schedule a contents refreshing on next "OnUpdate" call
+-- frame:SetScrollBarScale(scale) -- Set scale of the scroll-bar, 1.0 maximum
+-- frame:SetMouseWheelLines(n) -- Mouse wheel scrolls n rows per tick (1+); omit or invalid to scroll one full page per tick (legacy)
+-- frame:TextureButton("textureName", button) -- Set the specified texture onto a button, textureName can be "highlightTexture" or "checkedTexture"
+-- frame:SetPageSize(size) -- Set the maximum items displayed in one page, 1-256
+-- frame:GetPageSize() -- Returns the maximum items displayed in one page, 1-256
+-- frame:ShowHeader(show) -- Show/hide the header frame
+-- frame:AddHeaderText("text", width [, "justifyH"]) -- Add a header text, width 0 means it's the last text
 
+-- frame:SetSelection(position) -- Select a data
+-- frame:GetSelection() -- Get current selection
 
+-- frame:BindDataList(table) -- Bind a numeric-indexed data table to the list
+-- frame:GetDataCount() -- Return number of data in the list
+-- frame:GetData(position) -- Retrieve a particular data
+-- frame:SetData(position, data) -- Modify an existing data
+-- frame:FindData(data [, compareFunc]) == Search for the first match of a particular data, return index, data
+-- frame:InsertData(data [, position]) -- Insert a new data to the list, by default the data is inserted at the end of list
+-- frame:RemoveData(position) -- Remove an existing data, by default it removes the last data from the list
+-- frame:ShiftData(position1, position2) -- Shift a data from position1 to position2
+-- frame:SwapData(position1, position2) -- Swap 2 data in the list
+-- frame:MoveData(position, "direction") -- Move a data towards the specified direction ("UP", "DOWN", "TOP", "BOTTOM")
+-- frame:UpdateData(position) -- Call frame:OnButtonUpdate(button, data) if the list button reflects to position is visible at the moment
+-- frame:Clear() -- Clear the list, all data are deleted
 
+-----------------------------------------------------------
+-- List button methods
+-----------------------------------------------------------
 
+-- button:CreateText(["justifyH" [, r, g, b]]) -- Create a font-string object on a list button, "justifyH" must be either "CENTER" or "RIGHT", anything else are taken as "LEFT"
+-- button:CreateIcon(["texture" [, ...]) -- Create a texture, ... can be form of "left, right, top, bottom" or "ULx, ULy, LLx, LLy, URx, URy, LRx, LRy"
+-- button:GetDataIndex() -- Retrieve index of the data which this button represents
 
+-----------------------------------------------------------
+-- Callback Methods:
+-----------------------------------------------------------
 
+-- frame:OnReceiveDrag(dataType, data, subType, subData) --  Called when the list or a list button receives a drag-drop or a click with something at cursor
+-- frame:OnButtonCreated(button) -- Called when a new list button is created
+-- frame:OnButtonUpdate(button, data) -- Called when a list button needs to be re-painted
+-- frame:OnButtonTooltip(button, data, tooltip) -- Called when the mouse hovers a list button, you only need to populate texts into tooltip(GameTooltip)
+-- frame:OnButtonEnter(button, data, motion) -- Called when the mouse hovers a list button
+-- frame:OnButtonLeave(button, data, motion) -- Called when the mouse leaves a list button
+-- frame:OnSelectionChanged(position, data) -- Called when the selection changed
+-- frame:OnButtonClick(button, data, flag, down) -- Called when a list button is clicked
+-- frame:OnButtonDoubleClick(button, data) -- Called when a list button is double-clicked
+-- frame:OnButtonCheckBox(button, data, checkbox, checked) -- Called when a list button checkbox is checked or unchecked
 
+-----------------------------------------------------------
 
 local type = type
 local CreateFrame = CreateFrame
@@ -26,6 +89,7 @@ local GetCursorInfo = GetCursorInfo
 local ClearCursor = ClearCursor
 local GetSpellInfo = GetSpellInfo
 local GetSpellLink = GetSpellLink
+-- Retail 12.1.5 removed DeprecatedItemScript; prefer C_Item, keep global fallback for classic clients.
 local GetItemInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo
 local GetItemQualityColor = (C_Item and C_Item.GetItemQualityColor) or GetItemQualityColor
 local pcall = pcall
@@ -34,9 +98,10 @@ local GameTooltip = GameTooltip
 
 local NIL = "!2BFF-1B787839!"
 
+-- WhisperPop owned recycle list (formerly VirtualScrollList; no shared lib version gate).
 
 local function EncodeData(data)
-	return (data == nil) and NIL or data
+	return (data == nil) and NIL or data -- Must be nil, not false
 end
 
 local function DecodeData(data)
@@ -49,6 +114,7 @@ local function SafeCall(func, ...)
 	end
 end
 
+-- Apply or remove a texture(highlight/checked) to/from a particular list button
 local function Frame_TextureButton(self, textureName, button)
 	local texture = self[textureName]
 	if texture then
@@ -99,6 +165,7 @@ local function GetDataInfo(listType, id)
 end
 
 local function Frame_UpdateButton(self, button, data)
+	-- ITEM/SPELL/TABLE 才自动填图标名；"icon" 等仅建控件，内容由 OnButtonUpdate 负责。
 	local lt = self.listType
 	if lt == "ITEM" or lt == "SPELL" or lt == "TABLE" then
 		button._dataLink = nil
@@ -128,6 +195,7 @@ local function Frame_OnButtonTooltip(self, button, data)
 	GameTooltip:Show()
 end
 
+-- Schedule a frame refresh (OnUpdate only while a deferred refresh is pending — avoids per-frame work while idle)
 local function Frame_ScheduleRefresh(self)
 	self._updateElapsed = 0
 	self.needRefresh = 1
@@ -171,6 +239,7 @@ end
 
 local function ListButton_CreateText(self, justifyH, r, g, b)
 	local text = self:CreateFontString(nil, "ARTWORK", "GameFontNormalLeft")
+	--- Do not call SetFont here: addon applies Blizzard FontObject via SetFontObject; a hardcoded path/size would override it.
 	text:SetWordWrap(false)
 
 	if justifyH == "CENTER" or justifyH == "RIGHT" then
@@ -313,6 +382,7 @@ local function ListButton_OnReceiveDrag(self)
 	Frame_ProcessOnReceiveDrag(self:GetParent())
 end
 
+-- Get the list button which is currently displaying the given data
 local function Frame_PositionToButton(self, position)
 	return self.listButtons[position - Frame_GetScrollOffset(self)]
 end
@@ -331,6 +401,7 @@ local function CheckBox_OnClick(self)
 	SafeCall(parent.OnButtonCheckBox, parent, button, button.data, self, self:GetChecked() and 1 or nil)
 end
 
+-- Create a list button
 local function Frame_CreateListButton(self, id)
 	local button = CreateFrame("Button", self:GetName().."Button"..id, self, self.buttonTemplate)
 	button:SetID(id)
@@ -418,6 +489,7 @@ local function Frame_EnsureVisible(self, position)
 	end
 end
 
+-- Update list buttons' contents, gives the user a chance to re-paint buttons
 local function Frame_UpdateList(self)
 	local offset = self.scrollBar:GetValue()
 	local pageSize = self.maxButtons
@@ -456,6 +528,7 @@ local function Frame_UpdateList(self)
 	Frame_TextureButton(self, "checkedTexture", checkedButton)
 end
 
+-- Refresh list contents including scroll bar stats after the list frame is resized or data are inserted/removed
 local function Frame_RefreshContents(self)
 	self.needRefresh = nil
 	local scrollBar = self.scrollBar
@@ -847,6 +920,7 @@ local function Frame_GetPageSize(self)
 	return self.maxButtons
 end
 
+-- Create the scroll list frame
 function WhisperPop_CreateList(name, parent, pageSize, selectable, checkbox, listType, buttonTemplate)
 	if type(name) ~= "string" then
 		error(format("bad argument #1 to 'WhisperPop_CreateList' (string expected, got %s)", type(name)))
@@ -929,6 +1003,7 @@ function WhisperPop_CreateList(name, parent, pageSize, selectable, checkbox, lis
 	frame:SetScript("OnMouseWheel", Frame_OnMouseWheel)
 	frame:SetScript("OnReceiveDrag", Frame_OnReceiveDrag)
 
+	-- Public API
 	frame.CreateBorder = Frame_CreateBorder
 	frame.GetSelection = Frame_GetSelection
 	frame.SetSelection = Frame_SetSelection

@@ -1,7 +1,7 @@
 local _, addon = ...
 local API = addon.API;
 local L = addon.L;
-local LandingPageUtil = addon.LandingPageUtil; 
+local LandingPageUtil = addon.LandingPageUtil; ---@class LandingPageUtil
 
 local FactionUtil = {};
 addon.FactionUtil = FactionUtil;
@@ -11,152 +11,156 @@ local GetFactionDataByID = C_Reputation.GetFactionDataByID;
 
 
 local OverrideFactionInfo = {
+	--rewardQuestID: find ParagonFactionID in https://wago.tools/db2/Faction then https://wago.tools/db2/ParagonReputation
 
-	[2710] = {  
+	---- MID ----
+	[2710] = {  --Silvermoon Court
 		barColor = {206/255, 164/255, 56/255},
 		rewardQuestID = 93811,
 	},
 
-	[2711] = {  
+	[2711] = {  --Magisters
 		barColor = {155/255, 173/255, 204/255},
 	},
 
-	[2712] = {  
+	[2712] = {  --Blood Knights
 		barColor = {206/255, 159/255, 159/255},
 	},
 
-	[2713] = {  
+	[2713] = {  --Farstriders
 		barColor = {145/255, 181/255, 128/255},
 	},
 
-	[2714] = {  
+	[2714] = {  --Shades of the Row
 		barColor = {206/255, 164/255, 56/255},
 	},
 
-	[2696] = {  
+	[2696] = {  --Amani
 		barColor = {206/255, 162/255, 123/255},
 		rewardQuestID = 93566,
 	},
 
-	[2704] = {  
+	[2704] = {  --Hara'ti
 		barColor = {254/255, 132/255, 97/255},
 		rewardQuestID = 89035,
 	},
 
-	[2699] = {  
+	[2699] = {  --Singularity
 		barColor = {159/255, 169/255, 222/255},
 		rewardQuestID = 89032,
 	},
 
-	["Prey"] = {  
+	["Prey"] = {  --Prey S1
 		barColor = {246/255, 138/255, 162/255},
 	},
 
-	["Delves"] = {  
+	["Delves"] = {  --Delves S1
 		barColor = {215/255, 160/255, 65/255},
 	},
 
-	[2744] = {  
+	[2744] = {  --Valeera Sanguinar
 		barColor = {242/255, 141/255, 152/255},
 	},
 
-	[2770] = {  
+	[2770] = {  --Slayer's Duellum
 		barColor = {56/255, 184/255, 255/255},
 		rewardQuestID = 94492,
 	},
 
-	[2792] = {  
+	[2792] = {  --Ritual Sites
 		barColor = {197/255, 142/255, 255/255},
 		rewardQuestID = 95391,
 	},
 
-	[2772] = {  
+	[2772] = {  --Zul'jarra's Forces
 		barColor = {108/255, 181/255, 139/255},
 		rewardQuestID = 93798,
 	},
 
-	[2836] = {  
+	[2836] = {  --The Labyrinth of Kindo'jan
 		barColor = {55/255, 192/255, 158/255},
 	},
 
-	[2838] = {  
+	[2838] = {  --Aqir Research Enclave
 		barColor = {251/255, 137/255, 119/255},
 	},
 
-	[2570] = {  
+	---- TWW ----
+	[2570] = {  --Hallowfall Arathi
 		barColor = {244/255, 186/255, 130/255},
 		rewardQuestID = 79218,
 	},
 
-	[2590] = {  
+	[2590] = {  --Council of Dornogal
 		barColor = {56/255, 184/255, 255/255},
 		rewardQuestID = 79219,
 	},
 
-	[2594] = {  
+	[2594] = {  --The Assembly of the Deeps
 		barColor = {254/255, 137/255, 97/255},
 		rewardQuestID = 79220,
 	},
 
-	[2600] = {  
+	[2600] = {  --The Severed Threads
 		barColor = {251/255, 137/255, 119/255},
 		rewardQuestID = 79196,
 	},
 
-		[2601] = {  
+		[2601] = {  --The Weaver
 			rewardQuestID = 83738,
 		},
 
-		[2605] = {  
+		[2605] = {  --The General
 			rewardQuestID = 83739,
 		},
 
-		[2607] = {  
+		[2607] = {  --The Vizier
 			rewardQuestID = 83740,
 		},
 
-	[2653] = {  
+	[2653] = {  --The Cartels of Undermine
 		barColor = {252/255, 138/255, 103/255},
 		rewardQuestID = 85805,
 	},
 
-		[2669] = {  
+		[2669] = {  --Darkfuse Solutions
 			rewardQuestID = 85808,
 		},
 
-		[2673] = {  
+		[2673] = {  --Bilgewater Cartel
 			rewardQuestID = 85806,
 		},
 
-		[2677] = {  
+		[2677] = {  --Steamwheedle Cartel
 			rewardQuestID = 85809,
 		},
 
-		[2675] = {  
+		[2675] = {  --Blackwater Cartel
 			rewardQuestID = 85807,
 		},
 
-		[2671] = {  
+		[2671] = {  --Venture Co.
 			rewardQuestID = 85810,
 		},
 
-	[2685] = {  
+	[2685] = {  --Gallagio Loyalty Rewards Club
 		barColor = {163/255, 178/255, 104/255},
 		rewardQuestID = 85471,
 	},
 
-	[2688] = {  
+	[2688] = {  --Flame's Radiance
 		barColor = {178/255, 171/255, 135/255},
 		rewardQuestID = 89515,
 	},
 
-	[2658] = {  
+	[2658] = {  --The K'aresh Trust
 		barColor = {173/255, 152/255, 255/255},
 		rewardQuestID = 85109,
 	},
 
-	[2736] = {  
+	[2736] = {  --Manaforge Vandals
 		barColor = {197/255, 142/255, 255/255},
+		--rewardQuestID = 85109,
 	},
 };
 
@@ -165,6 +169,13 @@ local Seasonal = {
 	Prey = 2808,
 };
 
+--[[
+if addon.IS_12_1_0 then
+	-- Reserved for MID Season 3
+	Seasonal.Delves = 2796;
+	Seasonal.Prey = 2808;
+end
+--]]
 
 for k, factionID in pairs(Seasonal) do
 	if not OverrideFactionInfo[factionID] then
@@ -173,31 +184,31 @@ for k, factionID in pairs(Seasonal) do
 end
 
 
-do  
+do  --Layout MID
 	local MajorFactionEntry = {
-		Prey = {factionID = Seasonal.Prey},		
+		Prey = {factionID = Seasonal.Prey},		--Prey
 
-		Delves = {factionID = Seasonal.Delves,	
+		Delves = {factionID = Seasonal.Delves,	--Delves
 			subFactions = {
-				{factionID = 2744, creatureDisplayID = 26365, playerCompanionID = 2},     
+				{factionID = 2744, creatureDisplayID = 26365, playerCompanionID = 2},     --Valeera Sanguinar. Get playerCompanionID from C_MajorFactions.GetMajorFactionData(C_DelvesUI.GetDelvesFactionForSeason())
 			},
 		},
 
-		RitualSites = {factionID = 2792},		
+		RitualSites = {factionID = 2792},		--Ritual Sites
 
-		OpenWorldPVP = {factionID = 2770, shownAsSubfaction = true, iconFileID = 7448209},     
+		OpenWorldPVP = {factionID = 2770, shownAsSubfaction = true, iconFileID = 7448209},     --Slayer's Duellum
 
-		Zuljarra = {factionID = 2772,	
+		Zuljarra = {factionID = 2772,	--Zul'jarra's Forces
 			postSpacer = true,
 			subFactions = {
-				{factionID = 2773, creatureDisplayID = 145432},	
+				{factionID = 2773, creatureDisplayID = 145432},	-- Tokka
 			},
 		},
 
-		Kindojan = {factionID = 2836, 
+		Kindojan = {factionID = 2836, -- The Labyrinth of Kindo'jan
 			postSpacer = true,
 			subFactions = {
-				{factionID = 2838, iconFileID = 2914897}, 
+				{factionID = 2838, iconFileID = 2914897}, -- Aqir Research Enclave
 			},
 		},
 	};
@@ -216,15 +227,15 @@ do
 		},
 
 		[3] = {
-			{factionID = 2696},     
-			{factionID = 2699},     
-			{factionID = 2704},     
-			{factionID = 2710,      
-				subFactions = { 
-					{factionID = 2711, creatureDisplayID = 69626},      
-					{factionID = 2712, creatureDisplayID = 113966},     
-					{factionID = 2713, creatureDisplayID = 140633},     
-					{factionID = 2714, creatureDisplayID = 140691},     
+			{factionID = 2696},     --Amani Tribe
+			{factionID = 2699},     --The Singularity
+			{factionID = 2704},     --Hara'ti
+			{factionID = 2710,      --Silvermoon Court
+				subFactions = { --See weekly quest https://www.wowhead.com/beta/quest=91629/high-esteem
+					{factionID = 2711, creatureDisplayID = 69626},      --Magisters Esara Verrinde
+					{factionID = 2712, creatureDisplayID = 113966},     --Blood Knights Knight-Lord Dranarus
+					{factionID = 2713, creatureDisplayID = 140633},     --Farstriders Captain Helios
+					{factionID = 2714, creatureDisplayID = 140691},     --Shades of the Row Darkdealer Thelis
 				},
 			},
 		},
@@ -236,36 +247,37 @@ do
 end
 
 
-do  
+do  --Layout TWW
 	local MajorFactionLayout = {
+		--[row] = {},
 		[1] = {
-			{factionID = 2736},     
-			{factionID = 2658},     
-			{factionID = 2688},     
+			{factionID = 2736},     --Manaforge Vandals
+			{factionID = 2658},     --The K'aresh Trust
+			{factionID = 2688},     --Flame's Radiance
 		},
 
 		[2] = {
-			{factionID = 2685},     
-			{factionID = 2653,      
+			{factionID = 2685},     --Gallagio Loyalty Rewards Club
+			{factionID = 2653,      --Cartels of Undermine
 				subFactions = {
-					{factionID = 2669, iconFileID = 6439629, criteria = function() return C_QuestLog.IsQuestFlaggedCompletedOnAccount(86961) end}, 
-					{factionID = 2673, iconFileID = 6439627},     
-					{factionID = 2677, iconFileID = 6439630},     
-					{factionID = 2675, iconFileID = 6439628},     
-					{factionID = 2671, iconFileID = 6439631},     
+					{factionID = 2669, iconFileID = 6439629, criteria = function() return C_QuestLog.IsQuestFlaggedCompletedOnAccount(86961) end}, --Darkfuse Solutions unlocked after completed "Diversified Investments"
+					{factionID = 2673, iconFileID = 6439627},     --Bilgewater Cartel
+					{factionID = 2677, iconFileID = 6439630},     --Steamwheedle Cartel
+					{factionID = 2675, iconFileID = 6439628},     --Blackwater Cartel
+					{factionID = 2671, iconFileID = 6439631},     --Venture Co.
 				},
 			},
 		},
 
 		[3] = {
-			{factionID = 2590},     
-			{factionID = 2594},     
-			{factionID = 2570},     
-			{factionID = 2600,      
+			{factionID = 2590},     --Council of Dornogal
+			{factionID = 2594},     --The Assembly of the Deeps
+			{factionID = 2570},     --Hallowfall Arathi
+			{factionID = 2600,      --Severed Threads
 				subFactions = {
-					{factionID = 2601, creatureDisplayID = 116208},     
-					{factionID = 2605, creatureDisplayID = 114775},     
-					{factionID = 2607, creatureDisplayID = 114268},     
+					{factionID = 2601, creatureDisplayID = 116208},     --Weaver
+					{factionID = 2605, creatureDisplayID = 114775},     --General Anub'azal
+					{factionID = 2607, creatureDisplayID = 114268},     --Vizier
 				},
 			},
 		},
@@ -341,7 +353,7 @@ end
 
 function FactionUtil:GetBestExpansionIDWithRewardPending()
 	local IsOnQuest = C_QuestLog.IsOnQuest;
-	local expansionIDs = {12, 11}; 
+	local expansionIDs = {12, 11}; -- newer expansion first
 
 	for _, expansionID in ipairs(expansionIDs) do
 		local factionLayout = LandingPageUtil.GetExpansionData(expansionID, "factionLayout");

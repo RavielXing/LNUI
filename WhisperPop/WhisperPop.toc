@@ -8,7 +8,7 @@
 ## Category-zhCN: 聊天
 ## Category-zhTW: 聊天
 ## Author: Abin
-## Version: 5.51
+## Version: 5.55
 ## X-Category: Chat/Communication
 ## OptionalDeps: LibDataBroker-1.1
 ## SavedVariables: WhisperPopDB

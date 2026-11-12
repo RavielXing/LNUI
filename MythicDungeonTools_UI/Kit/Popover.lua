@@ -6,11 +6,15 @@ local DEFAULT_WIDTH = 240
 
 local Methods = {}
 
+---@param reason string?
 function Methods:Close(reason)
   if self.kitEntry then Overlay.Pop(self.kitEntry, reason or "api") end
 end
 
+---@class MDT.UI.PopoverFrameSpec : MDT.UI.CommonSpec
+---@field onClose fun(reason: string)?
 
+---The floating surface behind popovers and menus. Opened through UI.Popover or UI.Menu, never constructed directly.
 UI.Define({
   name = "PopoverFrame", frameType = "Frame", mixins = { Methods },
   props = {
@@ -36,7 +40,18 @@ UI.Define({
   end,
 })
 
+---@class MDT.UI.PopoverSpec
+---@field anchor table the popover opens beside it, flipping to stay on screen
+---@field prefer "below"|"above"|"right"|"left"?
+---@field width number? default 240
+---@field padding MDT.UI.Space|number?
+---@field gap MDT.UI.Space|number?
+---@field build fun(content: MDT.UI.Control, popover: MDT.UI.Control)
+---@field onClose fun(reason: string)?
 
+---Opens caller-built content anchored to a frame. Opening a popover closes any open popover or menu.
+---@param spec MDT.UI.PopoverSpec
+---@return MDT.UI.Control popover with Close(reason) and `.content`
 function UI.Popover(spec)
   local popover = UI.PopoverFrame(UI.Root, { onClose = spec.onClose, padding = spec.padding, gap = spec.gap })
   popover:SetPoint("TOPLEFT", UI.Root, "TOPLEFT", 0, 0)

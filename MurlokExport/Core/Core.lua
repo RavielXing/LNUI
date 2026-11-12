@@ -75,6 +75,8 @@ function core:GetRankColor(rank)
 	end
 end
 
+-- Gorloc Consumables is an optional dependency: nil when it is not installed,
+-- or when its API is a version this code was not written against.
 function core:GetConsumablesAPI()
 	local api = GorlocConsumables
 	if api and api.API_VERSION == 1 then
@@ -170,6 +172,7 @@ function UIMurlokExportMixin:TabOnClick(tab)
 		self.TalentsListFrame:Hide()
 		self.EquipmentsListFrame:Hide()
 	elseif tab:GetID() == 4 or tab:GetID() == 5 then
+		-- Equipment and Consumables are two views of the same panel
 		activeFrame = self.EquipmentsListFrame
 		self.StatsFrame:Hide()
 		self.TalentsListFrame:Hide()
@@ -182,6 +185,8 @@ function UIMurlokExportMixin:TabOnClick(tab)
 	activeFrame:SetPoint("TOPLEFT", self.ClassListFrame, "TOPRIGHT", 25, 0)
 end
 
+-- The Consumables tab: compact view only, and only while there are consumables to show.
+-- Hidden while selected, it falls back to the Equipment tab.
 function UIMurlokExportMixin:SetConsumablesTabShown(shown)
 	local frameName = self:GetName()
 	_G[frameName .. "CoreTab5"]:SetShown(shown and MurlokExportConfig.CompactView)

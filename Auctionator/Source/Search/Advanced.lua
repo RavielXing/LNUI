@@ -1,13 +1,19 @@
+-- Extract components of an advanced search string.
+-- Assumes searchParametersString is an advanced search.
 function Auctionator.Search.SplitAdvancedSearch(searchParametersString)
   local queryString, categoryKey, minItemLevel, maxItemLevel, minLevel, maxLevel,
     minCraftedLevel, maxCraftedLevel, minPrice, maxPrice, quality, tier,
     expansion, quantity =
     strsplit( Auctionator.Constants.AdvancedSearchDivider, searchParametersString )
 
+  -- A nil queryString causes a disconnect if searched for, but an empty one
+  -- doesn't, this ensures searchString ~= nil.
   if queryString == nil then
     queryString = ""
   end
 
+  -- Remove "" that are used in exact searches as it causes some searches to
+  -- fail when they would otherwise work, example "Steak a la Mode"
   local searchString = string.gsub(queryString, "^\"(.*)\"$", "%1")
 
   local isExact = string.match(queryString, "^\"(.*)\"$") ~= nil
@@ -194,6 +200,8 @@ local function LevelRange(splitSearch)
   ) .. separator
 end
 local function ConvertMoneyStrings(splitSearch)
+  -- Convert to money strings
+  -- Some padding " " is necessary
   local min = splitSearch.minPrice
   if min ~= nil then
     min = GetMoneyString(min, true) .. " "
@@ -241,6 +249,7 @@ function Auctionator.Search.PrettifySearchString(searchString)
     .. Tier(splitSearch)
     .. "]"
 
+  -- Clean up string removing empty stuff
   result = string.gsub(result ," ,", "")
   result = string.gsub(result ,"%[, ", "[")
   result = string.gsub(result ,"^ %[", "[")

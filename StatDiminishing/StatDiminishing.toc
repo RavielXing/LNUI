@@ -1,18 +1,19 @@
-## Interface: 120105,120107
-## Title:|cff19CCF9[LNui][界面]|r TrueStatValues
-## Title-zhCN:|cff19CCF9[LNui][界面]|r 属性溢出提示
-## Title-zhTW:|cff19CCF9[LNui][界面]|r 屬性溢出提示
+## Interface: 120105
+## Title:|cff19CCF9[LNui][界面]|r StatDiminishing
+## Title-zhCN:|cff19CCF9[LNui][界面]|r 属性统计提示
+## Title-zhTW:|cff19CCF9[LNui][界面]|r 屬性統計提示
 ## X-Vendor: LNui
 ## IconTexture: 135768
 ## DefaultState: Disabled
 ## Category-zhCN: 界面
 ## Category-zhTW: 界面
-## Notes: Shows secondary stat diminishing returns in the character pane, plus a movement speed readout.
-## Notes-zhCN: 在角色面板显示属性递减档位，并附带移动速度读数与速度悬浮窗。
-## Notes-zhTW: 在角色資訊顯示屬性遞減檔位，並附帶移動速度讀數與速度浮動視窗。
+## Notes: Secondary stat diminishing returns in the character pane. Includes a speed module (movement speed readout and speed window) and a stat window module (customizable stat list).
+## Notes-zhCN: 在角色面板显示属性递减档位。包含速度模块（移速读数与速度悬浮窗）和属性悬浮窗模块（可定制的属性列表）。
+## Notes-zhTW: 在角色資訊顯示屬性遞減檔位。包含速度模組（移速讀數與速度浮動視窗）和屬性浮動視窗模組（可自訂的屬性清單）。
 ## Author: heilongv
-## Version: 1.7
+## Version: 1.8
 ## X-Curse-Project-ID: 1600258
 ## SavedVariables: StatDiminishingDB
+## SavedVariablesPerCharacter: StatDiminishingCharDB
 
 StatDiminishing.lua

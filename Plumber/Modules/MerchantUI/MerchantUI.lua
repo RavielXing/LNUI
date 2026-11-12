@@ -102,12 +102,14 @@ do
 		tooltip:SetMerchantItem(self.itemIndex);
 		tooltip:Show();
 
+		--Cost Info
 		local merchantItemInfo = DataProvider:GetItemInfo(self.itemIndex);
 		if merchantItemInfo.price > 0 or merchantItemInfo.hasExtendedCost then
 			local tooltipInfo = API.CreateAppendTooltipInfo();
 
 			if merchantItemInfo.price > 0 then
 				local fontHeight = 14;
+				--local lineText = C_CurrencyInfo.GetCoinTextureString(merchantItemInfo.price, fontHeight);
 				local lineText = API.GenerateCoinTextureString(merchantItemInfo.price, fontHeight);
 				tooltipInfo:AddLine(lineText, 1, 1, 1, false);
 			end
@@ -117,11 +119,13 @@ do
 				if costInfo then
 					local textIconFormat = "%s |T%s:14:14|t";
 					for i, v in ipairs(costInfo) do
+						--v (table): itemValue, itemTexture, itemLink
 						tooltipInfo:AddLine(textIconFormat:format(BreakUpLargeNumbers(v[1]), v[2]), 1, 1, 1, false);
 					end
 				end
 			end
 
+			--debug
 			local function AddLabelAndValue(label, value)
 				tooltipInfo:AddLine(string.format("%s: %s", label, tostring(value)), 1, 1, 1, false);
 			end
@@ -148,6 +152,14 @@ do
 					AddLabelAndValue("TransmogSetID", transmogSetID);
 				end
 
+				--[[
+				local _, _, unitClassID = UnitClass("player");
+				local specIndex = C_SpecializationInfo.GetSpecialization() or 1;
+				local specID = C_SpecializationInfo.GetSpecializationInfo(specIndex);
+				if C_Item.DoesItemContainSpec(self.link, unitClassID, specID) then  --useless?
+					tooltipInfo:AddLine("DoesItemContainSpec: True", 1, 1, 1, false);
+				end
+				--]]
 
 			end
 
@@ -219,7 +231,7 @@ do
 	function ItemListButton:UpdateTooltipInfo()
 		self.dataInstanceID = nil;
 		self.dataInstanceID, self.hasRestrictions = DataProvider:GetMerchantItemRestrictions(self.itemIndex);
-		if self.hasRestrictions then    
+		if self.hasRestrictions then    --self.isPurchasable
 			self.RightIcon:SetTexture("Interface/AddOns/Plumber/Art/MerchantUI/RedAlert.png");
 			self.RightIcon:Show();
 		else
@@ -245,6 +257,7 @@ do
 		if index then
 			local info = DataProvider:GetItemInfo(index);
 			if info then
+				--price, stackCount, numAvailable, isPurchasable, isUsable, spellID, isQuestStartItem
 
 				if info.currencyID then
 					info.name, info.texture = API.GetCurrencyContainerInfo(info.currencyID, info.numAvailable, info.name, info.texture);
@@ -302,7 +315,7 @@ end
 
 
 local SubheaderFrameMixin = {};
-do  
+do  --SubheaderFrameMixin
 	function SubheaderFrameMixin:OnEnter()
 		local tooltip = GameTooltip;
 		tooltip:SetOwner(self, "ANCHOR_RIGHT", 4, 0);
@@ -319,7 +332,7 @@ do
 end
 
 
-do  
+do  --MerchantUI
 	local MerchantUIMixin = {};
 
 	function MerchantUIMixin:UpdateAll()
@@ -460,6 +473,7 @@ do
 		MainFrame = f;
 		f:Hide();
 		API.Mixin(f, MerchantUIMixin);
+		--f:SetSize(336, 444);
 		f:SetPoint("LEFT", UIParent, "LEFT", 0, 0);
 		f:SetSize(Constants.FrameWidth, UIParent:GetHeight());
 		f:SetFrameStrata("HIGH");
@@ -540,4 +554,4 @@ do
 end
 
 
-EL:EnableModule(true);  
+EL:EnableModule(true);  --debug

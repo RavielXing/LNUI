@@ -108,7 +108,7 @@ function SubModule:RequestRemoveOverlay()
 end
 
 
-do  
+do  --Overlay
 	MinimapOverlay.inCombat = true;
 
 	function MinimapOverlay:SetTargetName(targetName)

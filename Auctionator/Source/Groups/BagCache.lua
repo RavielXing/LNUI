@@ -144,6 +144,7 @@ function AuctionatorBagCacheMixin:CacheLinkInfo(suppliedItemLink, callback)
 
     callback()
   else
+    -- Ignore mythic keystones, etc.
     local itemID = C_Item.GetItemInfoInstant(suppliedItemLink)
     if itemID == nil then
       return
@@ -223,9 +224,13 @@ function AuctionatorBagCacheMixin:DoBagRefresh()
         end
         local li = loaderIndex + 1
 
+        -- Load item data to determine whether it can be auctioned, its quality,
+        -- item level, etc.
         if Auctionator.Groups.Constants.IsVanilla then
           local classID = select(6, C_Item.GetItemInfoInstant(slotInfo.itemID))
           local _, spellID = C_Item.GetItemSpell(slotInfo.itemID)
+          -- Classic: Special case to load spell data for item charge info for
+          -- auctionable check
           if classID == Enum.ItemClass.Consumable and spellID then
             local function LocalFinish()
               if not C_Item.IsItemDataCached(location) then
@@ -245,6 +250,8 @@ function AuctionatorBagCacheMixin:DoBagRefresh()
           else
             self.loaders[li] = item:ContinueWithCancelOnItemLoad(FinishSlot)
           end
+        -- We check for the item data being cached as its a significant time
+        -- saving over waiting for the mixin to call back in that case.
         elseif C_Item.IsItemDataCached(location) then
           FinishSlot()
         else
@@ -287,7 +294,7 @@ function AuctionatorBagCacheMixin:AddToCache(location, slotInfo)
       entry.stackCount = 1
     else
       local itemName, itemLink, quality, _, _, _, _, stackCount, _, _, _, classID, _ = C_Item.GetItemInfo(entry.itemLink)
-      if itemName == nil then
+      if itemName == nil then --mythic keystones don't have a normal item link
         return nil
       end
       entry.classID = classID
@@ -306,7 +313,7 @@ function AuctionatorBagCacheMixin:AddToCache(location, slotInfo)
     detailsCache[entry.itemLink] = entry
   end
 
-  if C_AuctionHouse == nil then
+  if C_AuctionHouse == nil then -- Classic, check if the item can be auctioned
     local currentDurability, maxDurability
     if location:IsBagAndSlot() then
       currentDurability, maxDurability = C_Container.GetContainerItemDurability(location:GetBagAndSlot())

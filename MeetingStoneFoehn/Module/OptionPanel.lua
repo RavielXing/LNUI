@@ -6,12 +6,14 @@ local BINDING_KEY = 'MEETINGSTONE_TOGGLE'
 local UIScaleTimer = nil
 local IsAddOnLoaded = C_AddOns.IsAddOnLoaded
 
+-- 改了要重载的项，名字后面挂这个橙色星号，页底有一行说明。
 local RELOAD_MARK = ' |cffff8000*|r'
+-- 三列之间的空隙，和页底说明那一行留的高度。
 local COLUMN_GAP = 20
 local FOOTNOTE_HEIGHT = 20
-local NAV_WIDTH = 150
-local NAV_ITEM_HEIGHT = 32
 
+-- 设置界面库自带的CheckBox把字高写死成18，长名字换行后第二行会被切掉。
+-- 这个勾选框让行高跟着字的实际高度走；只给名字长的项用（dialogControl = TWO_LINE_TOGGLE）。
 local TWO_LINE_TOGGLE = 'MeetingStoneTwoLineToggle'
 
 local function RegisterTwoLineToggle()
@@ -22,6 +24,7 @@ local function RegisterTwoLineToggle()
 
     local methods = {}
 
+    -- 宽度由LEFT/RIGHT锚点定，布局改宽度时字会重排，行高得再算一次。
     local function UpdateHeight(self)
         local height = math.max(24, math.ceil(self.text:GetStringHeight()) + 2)
         if self.desc and self.desc:IsShown() then
@@ -55,6 +58,7 @@ local function RegisterTwoLineToggle()
         return self.checked
     end
 
+    -- 设置页没有三态项，留个空方法给AceConfigDialog调。
     function methods:SetTriState()
     end
 
@@ -69,6 +73,7 @@ local function RegisterTwoLineToggle()
         end
     end
 
+    -- OnAcquire每次传nil进来清掉说明；这些项都用tooltip，不会传非空说明。留着，免得以后改成inline的项取不到方法。
     function methods:SetDescription(desc)
         if desc and desc ~= '' then
             if not self.desc then
@@ -104,6 +109,7 @@ local function RegisterTwoLineToggle()
             self:Fire('OnValueChanged', self.checked)
         end)
 
+        -- 贴图跟设置界面库那份CheckBox一样，别单独换，不然两种勾选框长得不一样。
         local checkbg = frame:CreateTexture(nil, 'ARTWORK')
         checkbg:SetSize(24, 24)
         checkbg:SetPoint('TOPLEFT')
@@ -147,8 +153,6 @@ function SettingPanel:OnInitialize()
     MainPanel:RegisterPanel(L['设置'], self, 3)
 
 
-    self.db = Profile:GetCharacterDB()
-
     local order
     do
         local index = 0
@@ -171,6 +175,9 @@ function SettingPanel:OnInitialize()
         ['globalPanelPos']    = true,
     }
 
+    -- 三列各是一个子组，每列再按用途分块（inline组，块名就是标题）。
+    -- 叶子收到的items[#items]还是叶子自己的键，顶层的get/set照旧按键分流。
+    -- 自家容器里改了值只重开自己那一列，所以disabled/hidden依赖的项必须跟被依赖的项在同一列。
     local options = {
         type = 'group',
         name = L['设置'],
@@ -195,6 +202,7 @@ function SettingPanel:OnInitialize()
             end
         end,
         args = {
+            -- 左列：窗口在哪、怎么打开
             col1 = {
                 type = 'group',
                 name = '',
@@ -212,10 +220,10 @@ function SettingPanel:OnInitialize()
                                 width = 'full',
                                 order = order(),
                                 get = function()
-                                    return not self.db.profile.minimap.hide
+                                    return not Profile:GetMinimapDB().hide
                                 end,
                                 set = function(_, value)
-                                    self.db.profile.minimap.hide = not value
+                                    Profile:GetMinimapDB().hide = not value
                                     if value then
                                         LibStub('LibDBIcon-1.0'):Show('MeetingStone')
                                     else
@@ -236,7 +244,7 @@ function SettingPanel:OnInitialize()
                                 width = 'full',
                                 order = order(),
                                 disabled = function()
-                                    return not self.db.profile.settings.panel
+                                    return not Profile:GetSetting('panel')
                                 end
                             },
                             globalPanelPos = {
@@ -245,9 +253,10 @@ function SettingPanel:OnInitialize()
                                 width = 'full',
                                 order = order(),
                                 disabled = function()
-                                    return not self.db.profile.settings.panel
+                                    return not Profile:GetSetting('panel')
                                 end
                             },
+                            -- 全账号。改了要当场藏/露按钮、关掉时清缓存，所以不走globalOptions那套，自己写get/set。
                             enablePartyKeystone = {
                                 type = 'toggle',
                                 name = L['显示队友钥石按钮'],
@@ -269,10 +278,11 @@ function SettingPanel:OnInitialize()
                                 max = 2.0,
                                 step = 0.1,
                                 get = function()
-                                    return self.db.profile.settings.uiscale or DEFAULT_CONFIG.fallback.uiscale
+                                    -- 没设过就按1.0显示，跟MainPanel一致，不然滑条没有位置。
+                                    return Profile:GetSetting('uiscale') or DEFAULT_CONFIG.fallback.uiscale
                                 end,
                                 set = function(info, key)
-                                    self.db.profile.settings.uiscale = key
+                                    Profile:SetSetting('uiscale', key)
                                     if (UIScaleTimer ~= nil) then
                                         UIScaleTimer:Cancel()
                                     end
@@ -287,6 +297,11 @@ function SettingPanel:OnInitialize()
                                 get = function()
                                     return GetBindingKey(BINDING_KEY)
                                 end,
+                                -- 这里只管第一个键（框里显示的那个），玩家在暴雪按键设置里配的第二个键留着，跟暴雪那边两格各管各的一样。
+                                -- 新键等于原来的第二个键：就只剩这一个键（第二个升成第一个，不再重复绑）。
+                                -- 清空（按Esc，key是空串）：只解第一个键，第二个键还在、框里接着显示它，要清再清一次。
+                                -- 第二个键先解再绑，是为了让它排在新键后面，GetBindingKey取第一个时拿到的是新键。
+                                -- 战斗中不改：改按键在战斗锁定里不保证生效，提示一句，框按get读回原来的键。
                                 set = function(info, key)
                                     if InCombatLockdown() then
                                         System:Log(ERR_NOT_IN_COMBAT)
@@ -294,7 +309,11 @@ function SettingPanel:OnInitialize()
                                     end
                                     local first, second = GetBindingKey(BINDING_KEY)
                                     if key ~= '' then
-                                        SetBinding(key, BINDING_KEY)
+                                        -- 客户端不收的键（SetBinding返回false）：原来的键都不动，聊天框说一句。
+                                        if SetBinding(key, BINDING_KEY) == false then
+                                            System:Log(L['按键绑定失败：%s']:format(key))
+                                            return
+                                        end
                                     end
                                     if first and first ~= key then
                                         SetBinding(first, nil)
@@ -317,6 +336,7 @@ function SettingPanel:OnInitialize()
                     },
                 },
             },
+            -- 中列：列表长什么样
             col2 = {
                 type = 'group',
                 name = '',
@@ -367,6 +387,8 @@ function SettingPanel:OnInitialize()
                                 width = 'full',
                                 order = order(),
                             },
+                            -- 悬停时现读，改了下次悬停就生效，不进SaveGlobalOption的needReload。
+                            -- 地下城、团本各一个，只管各自分类（Tooltips.lua），别的分类不出名字。
                             memberNameInTooltipDungeon = {
                                 type = 'toggle',
                                 name = L['地下城提示框显示队员名字'],
@@ -393,6 +415,7 @@ function SettingPanel:OnInitialize()
                                     return not IsAddOnLoaded("ElvUI_WindTools")
                                 end
                             },
+                            -- 全账号，走上面的globalOptions；开菜单时现读，不用重载。
                             enableArmoryLink = {
                                 type = 'toggle',
                                 name = L['右键菜单显示英雄榜链接'],
@@ -400,6 +423,8 @@ function SettingPanel:OnInitialize()
                                 width = 'full',
                                 order = order(),
                             },
+                            -- 置顶悬浮申请队伍：默认开，键在存档根上（Profile:GetExtra/SetExtra，默认值由DEFAULT_CONFIG.extra补齐）。
+                            -- 改了实时生效：SetExtra发MEETINGSTONE_EXTRA_CHANGED，BrowsePanel收着切冻结判定并刷新列表，不用重载。
                             pinAppliedGroup = {
                                 type = 'toggle',
                                 name = L['置顶悬浮申请队伍'],
@@ -409,10 +434,28 @@ function SettingPanel:OnInitialize()
                                 get = function() return Profile:GetExtra('PIN_APPLIED_GROUP') end,
                                 set = function(_, v) Profile:SetExtra('PIN_APPLIED_GROUP', v and true or false) end,
                             },
+                            -- 只有装了老农/163UI的用户能看到这一项（FanList.Enabled），默认开。
+                            laonongMarquee = {
+                                type = 'toggle',
+                                name = L['老农粉丝队伍流光效果'],
+                                width = 'full',
+                                order = order(),
+                                hidden = function()
+                                    local FanList = Addon.FanList
+                                    return not (FanList and FanList.Enabled())
+                                end,
+                                get = function() return Profile:GetExtra('LAONONG_MARQUEE') end,
+                                set = function(_, v)
+                                    Profile:SetExtra('LAONONG_MARQUEE', v and true or false)
+                                    local marquee = Addon.LaonongMarquee
+                                    if marquee and marquee.Refresh then marquee.Refresh() end
+                                end,
+                            },
                         },
                     },
                 },
             },
+            -- 右列：哪些队伍会被藏掉、什么时候出声出字、一次性操作
             col3 = {
                 type = 'group',
                 name = '',
@@ -453,6 +496,8 @@ function SettingPanel:OnInitialize()
                                 width = 'full',
                                 order = order(),
                             },
+                            -- 存档根上的键（不在角色设置里），默认值由Profile:OnInitialize补齐。
+                            -- 只管打不打字，不影响哪些队伍显示，所以改了不用刷新列表。
                             ignoreTipsLog = {
                                 type = 'toggle',
                                 name = L['显示屏蔽提示'],
@@ -462,6 +507,7 @@ function SettingPanel:OnInitialize()
                                 get = function() return Profile:GetExtra('IGNORE_TIPS_LOG') end,
                                 set = function(_, v) Profile:SetExtra('IGNORE_TIPS_LOG', v) end,
                             },
+                            -- 进组提示（JoinedNotice.lua）：每次进组现读开关，改了立即生效；不影响列表，不用进LIST_EXTRA。
                             joinedNotice = {
                                 type = 'toggle',
                                 name = L['进组提示'],
@@ -473,12 +519,14 @@ function SettingPanel:OnInitialize()
                             },
                         },
                     },
+                    -- 存档根上的键，默认值由Profile:OnInitialize补齐；读照旧走LoginInviteGuard.IsEnabled（它在ADDON_LOADED就要读，那时可能还没补）。
                     extraFeature = {
                         type = 'group',
                         name = L['额外功能'],
                         inline = true,
                         order = order(),
                         args = {
+                            -- 名字里的\n是手动的：中文在FontString里不一定按字断行，靠自动换行会被整行截掉。
                             autoDeclineLoginInvite = {
                                 type = 'toggle',
                                 dialogControl = TWO_LINE_TOGGLE,
@@ -497,6 +545,8 @@ function SettingPanel:OnInitialize()
                         inline = true,
                         order = order(),
                         args = {
+                            -- 存档键仍是enableNativeUI（true=新界面，默认true），这一项显示反过来的“用旧版”，读写都取反。
+                            -- 自带get/set不走顶层那套，重载提示也在这里弹（顶层set是按SaveGlobalOption的返回值弹的）。
                             enableNativeUI = {
                                 type = 'toggle',
                                 name = L['使用旧版集合石UI'] .. RELOAD_MARK,
@@ -512,6 +562,20 @@ function SettingPanel:OnInitialize()
                                     end
                                 end,
                             },
+                            -- 账号级开关：按当前专精的职责申请。改完立刻生效，不用重载。
+                            quickJoin = {
+                                type = 'toggle',
+                                name = L['双击加入'],
+                                desc = L['按当前专精的职责申请；这个职责报不了时，按申请框里勾的职责'],
+                                width = 'full',
+                                order = order(),
+                                get = function() return Profile:GetGlobalOption('quickJoin') == true end,
+                                set = function(_, v)
+                                    local enabled = v and true or false
+                                    Profile:SaveGlobalOption('quickJoin', enabled)
+                                    BrowsePanel:SetQuickJoin(enabled)
+                                end,
+                            },
                             clearhistory = {
                                 type = 'execute',
                                 name = L['清理最近创建及搜索列表'],
@@ -524,10 +588,11 @@ function SettingPanel:OnInitialize()
                                     Profile:ClearHistory()
                                 end
                             },
+                            -- 申请卡住时的恢复口子（见BrowsePanel:CancelAllApplications）。只清申请，不动自己挂的活动。
                             cancelApplications = {
                                 type = 'execute',
                                 name = L['强制清空所有申请'],
-                                desc = L['取消身上所有的队伍申请，自己挂的活动不受影响。申请卡住、一直显示正在申请时用。'],
+                                desc = L['用于解除申请队伍状态卡死'],
                                 width = 'full',
                                 order = order(),
                                 confirm = function()
@@ -544,6 +609,8 @@ function SettingPanel:OnInitialize()
         }
     }
 
+    -- 没写desc的项，悬停时AceConfigDialog只弹一个跟项名一字不差的提示，不弹。
+    -- descStyle不是'tooltip'它就不弹（OptionOnMouseOver开头）；用'inline'是因为勾选框按它把desc写在下面，没desc就什么都不写。
     local function NoBareTooltip(group)
         for _, option in pairs(group.args) do
             if option.type == 'group' then
@@ -558,10 +625,13 @@ function SettingPanel:OnInitialize()
     LibStub('AceConfigRegistry-3.0'):RegisterOptionsTable('MeetingStone', options)
 
     if UI.native then
-        self:BuildNativeOptions(options)
+        -- 新UI在OptionPanelNative.lua；页底的重载说明用同一个星号，传过去，不在那边再定义一份。
+        self:BuildNativeOptions(options, RELOAD_MARK)
         return
     end
 
+    -- 每列一个SimpleGroup：AceConfigDialog往它里面填时不套滚动框、不写标题。
+    -- 换成BlizOptionsGroup的话，带路径打开会把标题写成“设置 - 列名”。
     local columns = {}
     for i, path in ipairs({ 'col1', 'col2', 'col3' }) do
         local group = LibStub('AceGUI-3.0'):Create('SimpleGroup')
@@ -576,6 +646,8 @@ function SettingPanel:OnInitialize()
         columns[i] = { group = group, path = path }
     end
 
+    -- 页顶居中：主面板标题下、页签内容上面那条80高的顶栏（浏览页在这放活动下拉和刷新按钮），三列不占它。
+    -- 挂在设置页上，跟着页签显隐。确认以后的事见Profile:ResetAllAndReload；取消什么都不做。
     local resetAllButton = CreateFrame('Button', nil, self, 'UIPanelButtonTemplate')
     resetAllButton:SetPoint('TOP', MainPanel, 'TOP', 0, -40)
     resetAllButton:SetText(L['恢复全部默认设置'])
@@ -593,6 +665,7 @@ function SettingPanel:OnInitialize()
     footnote:SetPoint('BOTTOMLEFT', 4, (FOOTNOTE_HEIGHT - 10) / 2)
     footnote:SetText(RELOAD_MARK:sub(2) .. ' ' .. L['改动后需要重载界面'])
 
+    -- 列宽按页面实际宽度三等分，开页时才量（注册前面板还没有尺寸）。
     self:HookScript('OnShow', function()
         local width = (self:GetWidth() - COLUMN_GAP * 2) / 3
         for _, column in ipairs(columns) do
@@ -608,748 +681,6 @@ function SettingPanel:OnInitialize()
         end
     end)
 end
-
-local function SortedArgs(group)
-    local list = {}
-    for key, option in pairs(group.args or {}) do
-        list[#list + 1] = {
-            key = key,
-            option = option,
-            order = type(option.order) == 'number' and option.order or 0,
-        }
-    end
-    table.sort(list, function(a, b)
-        if a.order == b.order then
-            return a.key < b.key
-        end
-        return a.order < b.order
-    end)
-    return list
-end
-
-function SettingPanel:OptionNode(path)
-    local node = self.options
-    for i = 1, #path do
-        node = node and node.args and node.args[path[i]]
-    end
-    return node
-end
-
-function SettingPanel:OptionGetter(path)
-    local node, getter = self.options, self.options.get
-    for i = 1, #path do
-        node = node and node.args and node.args[path[i]]
-        if not node then
-            return nil
-        end
-        if node.get then
-            getter = node.get
-        end
-    end
-    return getter
-end
-
-function SettingPanel:OptionSetter(path)
-    local node, setter = self.options, self.options.set
-    for i = 1, #path do
-        node = node and node.args and node.args[path[i]]
-        if not node then
-            return nil
-        end
-        if node.set then
-            setter = node.set
-        end
-    end
-    return setter
-end
-
-function SettingPanel:OptionMember(path, member)
-    local node, value = self.options, nil
-    for i = 1, #path do
-        node = node and node.args and node.args[path[i]]
-        if not node then
-            return nil
-        end
-        if node[member] ~= nil then
-            value = node[member]
-        end
-    end
-    return value
-end
-
-function SettingPanel:OptionValue(path)
-    local getter = self:OptionGetter(path)
-    return getter and getter(path)
-end
-
-function SettingPanel:OptionSet(path, value)
-    local setter = self:OptionSetter(path)
-    if setter then
-        setter(path, value)
-    end
-end
-
-function SettingPanel:OptionFlag(path, flag)
-    local value = self:OptionMember(path, flag)
-    if type(value) == 'function' then
-        return value(path)
-    end
-    return value
-end
-
-function SettingPanel:OptionText(path, field)
-    local node = self:OptionNode(path)
-    local value = node and node[field]
-    if type(value) == 'function' then
-        value = value(path)
-    end
-    return value
-end
-
-function SettingPanel:NativeWidget(key, create)
-    local widget = self.nativeWidgets[key]
-    if not widget then
-        widget = create()
-        self.nativeWidgets[key] = widget
-    end
-    local shown = self.nativeShown
-    shown[#shown + 1] = widget
-    widget:ClearAllPoints()
-    widget:Show()
-    return widget
-end
-
-function SettingPanel:BeginNativeLayout()
-    local shown = self.nativeShown
-    for i = #shown, 1, -1 do
-        shown[i]:Hide()
-        shown[i] = nil
-    end
-    local colors = self.nativeLabelColor
-    for key, row in pairs(self.nativeRowByPath) do
-        local color = colors[row.label]
-        row.label:SetTextColor(color[1], color[2], color[3])
-        self.nativeRowByPath[key] = nil
-    end
-    self.nativeContent:SetWidth(math.max(1, self.nativeScroll:GetWidth() - 24))
-end
-
-function SettingPanel:EndNativeLayout(y, offset)
-    local scroll = self.nativeScroll
-    self.nativeContent:SetHeight(math.max(1, y))
-    scroll:UpdateScrollChildRect()
-    scroll:SetVerticalScroll(math.min(offset or 0, scroll:GetVerticalScrollRange() or 0))
-end
-
-function SettingPanel:CancelNativeSearch()
-    local box = self.nativeSearchBox
-    if not box then
-        return
-    end
-    box:ClearFocus()
-    if box:GetText() ~= '' then
-        box:SetText('')
-    elseif self.nativeSearching then
-        self.nativeSearchText = ''
-        self:SearchNativeOptions()
-    end
-end
-
-function SettingPanel:RefreshNative()
-    if self.nativeSearching then
-        self:RenderNativeSearchResults(true)
-    else
-        self:RenderNativeCategory(self.nativeCategory, true)
-    end
-end
-
-function SettingPanel:AddNativeSection(key, name, y)
-    local content = self.nativeContent
-    local header = self:NativeWidget('section:' .. key, function()
-        return content:CreateFontString(nil, 'ARTWORK', 'GameFontNormalLarge')
-    end)
-    header:SetPoint('TOPLEFT', 0, -y)
-    header:SetText(name)
-    y = y + 26
-
-    local line = self:NativeWidget('line:' .. key, function()
-        local texture = content:CreateTexture(nil, 'ARTWORK')
-        texture:SetColorTexture(1, 1, 1, 0.08)
-        texture:SetHeight(1)
-        return texture
-    end)
-    line:SetPoint('TOPLEFT', 0, -y)
-    line:SetPoint('RIGHT', content, 'RIGHT', 0, 0)
-    return y + 10
-end
-
-function SettingPanel:AddNativeDescription(key, desc, y, indent)
-    if not desc or desc == '' then
-        return y
-    end
-    local content = self.nativeContent
-    local f = self:NativeWidget('desc:' .. key, function()
-        local fs = content:CreateFontString(nil, 'ARTWORK', 'GameFontDisableSmall')
-        fs:SetJustifyH('LEFT')
-        fs:SetJustifyV('TOP')
-        return fs
-    end)
-    f:SetWidth(content:GetWidth() - (indent or 0))
-    f:SetPoint('TOPLEFT', indent or 0, -y)
-    f:SetText(desc)
-    local height = f.GetStringHeight and f:GetStringHeight() or 14
-    return y + math.max(14, math.ceil(height)) + 6
-end
-
-function SettingPanel:AddNativeToggle(option, path, key, y)
-    local content = self.nativeContent
-    local name = self:OptionText(path, 'name') or path[#path]
-    if type(name) == 'string' then
-        name = name:gsub('[\r\n]+', ' ')
-    end
-    local desc = self:OptionText(path, 'desc')
-    local disabled = self:OptionFlag(path, 'disabled')
-
-    local box = self:NativeWidget('option:' .. key, function()
-        local check = UI:GetClass('CheckBox'):New(content)
-        check.Text:SetJustifyH('LEFT')
-        check:SetScript('OnClick', function()
-            self:OptionSet(path, check:GetChecked() and true or false)
-            self:RefreshNative()
-        end)
-        return check
-    end)
-    box:SetPoint('TOPLEFT', 0, -y)
-    box:SetText(name)
-    box.Text:SetWidth(math.max(40, content:GetWidth() - 30))
-    self:RegisterNativeRow(key, box.Text, y)
-    box:SetChecked(self:OptionValue(path) and true or false)
-    box:SetEnabled(not disabled)
-    if disabled then
-        box.Text:SetTextColor(0.5, 0.5, 0.5)
-    end
-
-    local labelHeight = box.Text.GetStringHeight and box.Text:GetStringHeight() or 14
-    y = y + math.max(24, math.ceil(labelHeight) + 8)
-    return self:AddNativeDescription(key, desc, y, 24) + 8
-end
-
-function SettingPanel:AddNativeExecute(option, path, key, y)
-    local content = self.nativeContent
-    local name = self:OptionText(path, 'name') or path[#path]
-    local desc = self:OptionText(path, 'desc')
-    local disabled = self:OptionFlag(path, 'disabled')
-
-    local button = self:NativeWidget('option:' .. key, function()
-        local b = CreateFrame('Button', nil, content, 'UIPanelButtonTemplate')
-        b:SetHeight(22)
-        b:SetScript('OnClick', function()
-            local confirm = option.confirm
-            if type(confirm) == 'function' then
-                confirm = confirm()
-            end
-            if confirm then
-                UI:CallMessageDialog(confirm, function(accepted)
-                    if accepted then
-                        option.func()
-                    end
-                end)
-            else
-                option.func()
-            end
-        end)
-        return b
-    end)
-    button:SetPoint('TOPLEFT', 0, -y)
-    button:SetText(name)
-    button:SetWidth(math.max(160, math.ceil(button:GetFontString():GetStringWidth()) + 30))
-    self:RegisterNativeRow(key, button:GetFontString(), y)
-    button:SetEnabled(not disabled)
-
-    y = y + 26
-    return self:AddNativeDescription(key, desc, y, 0) + 8
-end
-
-function SettingPanel:AddNativeRange(option, path, key, y)
-    local content = self.nativeContent
-    local labelText = self:OptionText(path, 'name') or path[#path]
-    local desc = self:OptionText(path, 'desc')
-    local disabled = self:OptionFlag(path, 'disabled')
-
-    local slider = self:NativeWidget('option:' .. key, function()
-        self.nativeSliderIndex = (self.nativeSliderIndex or 0) + 1
-        local sliderName = 'MeetingStoneSettingSlider' .. self.nativeSliderIndex
-        local s = CreateFrame('Slider', sliderName, content, 'UISliderTemplateWithLabels')
-        s:SetObeyStepOnDrag(true)
-        s.labelText = _G[sliderName .. 'Text']
-        s.lowText = _G[sliderName .. 'Low']
-        s.highText = _G[sliderName .. 'High']
-        s.valueText = s:CreateFontString(nil, 'ARTWORK', 'GameFontHighlightSmall')
-        s.valueText:SetPoint('RIGHT', s, 'RIGHT', -4, 14)
-        s:SetScript('OnValueChanged', function(_, value)
-            if not s.syncing then
-                self:OptionSet(path, value)
-            end
-            s.valueText:SetText(string.format('%.1f', value))
-        end)
-        return s
-    end)
-    slider:SetPoint('TOPLEFT', 0, -y)
-    slider:SetWidth(content:GetWidth())
-    slider.syncing = true
-    slider:SetMinMaxValues(option.min or 0, option.max or 1)
-    slider:SetValueStep(option.step or 1)
-    slider:SetValue(self:OptionValue(path) or option.min or 0)
-    slider.syncing = nil
-    slider.valueText:SetText(string.format('%.1f', slider:GetValue()))
-    if disabled then
-        slider:Disable()
-    else
-        slider:Enable()
-    end
-
-    if slider.labelText then
-        slider.labelText:SetText(labelText)
-        self:RegisterNativeRow(key, slider.labelText, y)
-    end
-    if slider.lowText then
-        slider.lowText:SetText(tostring(option.min or 0))
-    end
-    if slider.highText then
-        slider.highText:SetText(tostring(option.max or 1))
-    end
-
-    y = y + 48
-    return self:AddNativeDescription(key, desc, y, 0) + 8
-end
-
-local BINDING_IGNORE = {
-    BUTTON1 = true, BUTTON2 = true, UNKNOWN = true,
-    LSHIFT = true, LCTRL = true, LALT = true,
-    RSHIFT = true, RCTRL = true, RALT = true,
-}
-
-function SettingPanel:AddNativeKeybinding(option, path, key, y)
-    local content = self.nativeContent
-    local name = self:OptionText(path, 'name') or path[#path]
-    local desc = self:OptionText(path, 'desc')
-    local disabled = self:OptionFlag(path, 'disabled')
-
-    local label = self:NativeWidget('label:' .. key, function()
-        return content:CreateFontString(nil, 'ARTWORK', 'GameFontHighlight')
-    end)
-    label:SetPoint('TOPLEFT', 0, -y)
-    label:SetText(name)
-    self:RegisterNativeRow(key, label, y)
-
-    local button = self:NativeWidget('option:' .. key, function()
-        local b = CreateFrame('Button', nil, content, 'UIPanelButtonTemplate')
-        b:SetSize(180, 22)
-
-        local function ShowCurrent()
-            local current = self:OptionValue(path)
-            b:SetText((current and current ~= '') and current or L['未绑定'])
-        end
-        b.ShowCurrent = ShowCurrent
-
-        local function StopCapture()
-            b.waiting = false
-            b:EnableKeyboard(false)
-            b:EnableMouseWheel(false)
-            if b.EnableGamePadButton then
-                b:EnableGamePadButton(false)
-            end
-            b:UnlockHighlight()
-        end
-        b.StopCapture = StopCapture
-
-        local function Capture(k)
-            if k == 'ESCAPE' then
-                k = ''
-            else
-                if BINDING_IGNORE[k] then
-                    return
-                end
-                if IsShiftKeyDown() then
-                    k = 'SHIFT-' .. k
-                end
-                if IsControlKeyDown() then
-                    k = 'CTRL-' .. k
-                end
-                if IsAltKeyDown() then
-                    k = 'ALT-' .. k
-                end
-            end
-            StopCapture()
-            self:OptionSet(path, k)
-            ShowCurrent()
-        end
-
-        b:SetScript('OnClick', function()
-            if b.waiting then
-                StopCapture()
-                ShowCurrent()
-            else
-                b.waiting = true
-                b:EnableKeyboard(true)
-                b:EnableMouseWheel(true)
-                if b.EnableGamePadButton then
-                    b:EnableGamePadButton(true)
-                end
-                b:LockHighlight()
-                b:SetText(L['按任意键设置按键'])
-            end
-        end)
-        b:SetScript('OnKeyDown', function(_, k)
-            if b.waiting then
-                Capture(k)
-            end
-        end)
-        b:SetScript('OnMouseWheel', function(_, delta)
-            if b.waiting then
-                Capture(delta >= 0 and 'MOUSEWHEELUP' or 'MOUSEWHEELDOWN')
-            end
-        end)
-        return b
-    end)
-    button:SetPoint('TOPRIGHT', content, 'TOPRIGHT', 0, -y)
-    if button.waiting then
-        button.StopCapture()
-    end
-    button.ShowCurrent()
-    button:SetEnabled(not disabled)
-
-    y = y + 26
-    return self:AddNativeDescription(key, desc, y, 0) + 8
-end
-
-function SettingPanel:AddNativeOption(option, path, y)
-    if self:OptionFlag(path, 'hidden') then
-        return y
-    end
-
-    local key = table.concat(path, '.')
-    local bottom = y
-    if option.type == 'toggle' then
-        bottom = self:AddNativeToggle(option, path, key, y)
-    elseif option.type == 'execute' then
-        bottom = self:AddNativeExecute(option, path, key, y)
-    elseif option.type == 'range' then
-        bottom = self:AddNativeRange(option, path, key, y)
-    elseif option.type == 'keybinding' then
-        bottom = self:AddNativeKeybinding(option, path, key, y)
-    end
-    return bottom
-end
-
-function SettingPanel:AddNativeGroup(path, y)
-    local group = self:OptionNode(path)
-    if not group then
-        return y
-    end
-    for _, entry in ipairs(SortedArgs(group)) do
-        local childPath = {}
-        for i = 1, #path do
-            childPath[i] = path[i]
-        end
-        childPath[#childPath + 1] = entry.key
-
-        if entry.option.type == 'group' then
-            if not self:OptionFlag(childPath, 'hidden') then
-                local name = self:OptionText(childPath, 'name')
-                if name and name ~= '' then
-                    y = self:AddNativeSection(table.concat(childPath, '.'), name, y)
-                end
-                y = self:AddNativeGroup(childPath, y)
-            end
-        else
-            y = self:AddNativeOption(entry.option, childPath, y)
-        end
-    end
-    return y
-end
-
-function SettingPanel:RenderNativeCategory(index, keepScroll)
-    local category = self.nativeCategories and self.nativeCategories[index]
-    if not category or not self.nativeContent then
-        return
-    end
-
-    local offset = keepScroll and self.nativeScroll:GetVerticalScroll() or 0
-    self:BeginNativeLayout()
-    local y = self:AddNativeGroup(category.path, 0)
-    self:EndNativeLayout(y, offset)
-
-    for i, item in ipairs(self.nativeNav) do
-        if i == index then
-            item.text:SetTextColor(1, 0.82, 0)
-            item.bar:Show()
-        else
-            item.text:SetTextColor(1, 1, 1)
-            item.bar:Hide()
-        end
-    end
-end
-
-function SettingPanel:RegisterNativeRow(key, label, y)
-    if not label then
-        return
-    end
-    if not self.nativeLabelColor[label] then
-        local r, g, b = label:GetTextColor()
-        self.nativeLabelColor[label] = { r or 1, g or 1, b or 1 }
-    end
-    self.nativeRowByPath[key] = { label = label, y = y }
-end
-
-local function PlainText(text)
-    return (tostring(text):gsub('|c%x%x%x%x%x%x%x%x', ''):gsub('|r', ''):gsub('|T.-|t', ''))
-end
-
-function SettingPanel:BuildNativeSearchIndex()
-    local entries = {}
-    local function walk(path, node, category)
-        if not node or not node.args then
-            return
-        end
-        for _, item in ipairs(SortedArgs(node)) do
-            local key, child = item.key, item.option
-            local childPath = {}
-            for i = 1, #path do
-                childPath[i] = path[i]
-            end
-            childPath[#childPath + 1] = key
-            if child.type == 'group' then
-                walk(childPath, child, category)
-            elseif child.type == 'toggle' or child.type == 'execute' or child.type == 'range' or child.type == 'keybinding' then
-                local name = self:OptionText(childPath, 'name') or key
-                local desc = self:OptionText(childPath, 'desc') or ''
-                entries[#entries + 1] = {
-                    path = childPath,
-                    key = table.concat(childPath, '.'),
-                    category = category,
-                    text = PlainText(tostring(name) .. '\n' .. tostring(desc)):lower(),
-                }
-            end
-        end
-    end
-    for i, category in ipairs(self.nativeCategories or {}) do
-        walk(category.path, self:OptionNode(category.path), i)
-    end
-    self.nativeSearchEntries = entries
-end
-
-function SettingPanel:SearchNativeOptions()
-    local query = self.nativeSearchText
-    if not query or query == '' then
-        self.nativeSearchMatches = nil
-        self.nativeSearching = false
-        self:RenderNativeCategory(self.nativeCategory)
-        return
-    end
-
-    local matches = {}
-    for _, entry in ipairs(self.nativeSearchEntries or {}) do
-        if entry.text:find(query, 1, true) then
-            matches[entry.key] = true
-        end
-    end
-    self.nativeSearchMatches = matches
-    self.nativeSearching = true
-    self:RenderNativeSearchResults()
-end
-
-function SettingPanel:RenderNativeSearchResults(keepScroll)
-    if not self.nativeContent then
-        return
-    end
-    local offset = keepScroll and self.nativeScroll:GetVerticalScroll() or 0
-    self:BeginNativeLayout()
-
-    local content = self.nativeContent
-    local matches = self.nativeSearchMatches or {}
-    local y = 0
-    for i, category in ipairs(self.nativeCategories or {}) do
-        local header
-        for _, entry in ipairs(self.nativeSearchEntries or {}) do
-            if entry.category == i and matches[entry.key] and not self:OptionFlag(entry.path, 'hidden') then
-                local option = self:OptionNode(entry.path)
-                if option then
-                    if not header then
-                        header = self:NativeWidget('category:' .. i, function()
-                            return content:CreateFontString(nil, 'ARTWORK', 'GameFontNormal')
-                        end)
-                        header:SetPoint('TOPLEFT', 0, -y)
-                        header:SetText(category.name)
-                        y = y + 24
-                    end
-                    y = self:AddNativeOption(option, entry.path, y)
-                end
-            end
-        end
-        if header then
-            y = y + 8
-        end
-    end
-    if y == 0 then
-        local empty = self:NativeWidget('empty', function()
-            return content:CreateFontString(nil, 'ARTWORK', 'GameFontDisable')
-        end)
-        empty:SetPoint('TOPLEFT', 0, 0)
-        empty:SetText(L['没有匹配项'])
-        y = 20
-    end
-    self:EndNativeLayout(y, offset)
-end
-
-function SettingPanel:BuildNativeOptions(options)
-    self.options = options
-    self.nativeCategories = {
-        { name = L['界面'], path = { 'col1', 'ui' } },
-        { name = L['列表显示'], path = { 'col2', 'list' } },
-        { name = L['过滤与屏蔽'], path = { 'col3', 'filter' } },
-        { name = L['通知'], path = { 'col3', 'notice' } },
-        { name = L['额外功能'], path = { 'col3', 'extraFeature' } },
-        { name = L['其他'], path = { 'col3', 'other' } },
-    }
-    self.nativeCategory = 1
-    self.nativeSearching = false
-    self.nativeWidgets = {}
-    self.nativeShown = {}
-    self.nativeRowByPath = {}
-    self.nativeLabelColor = {}
-
-    local nav = CreateFrame('Frame', nil, self)
-    nav:SetPoint('TOPLEFT', 0, -5)
-    nav:SetPoint('BOTTOMLEFT', 0, 5)
-    nav:SetWidth(NAV_WIDTH)
-    self.nativeNav = {}
-
-    local function SelectCategory(index)
-        if self.nativeSearching then
-            self.nativeCategory = index
-            self:CancelNativeSearch()
-            return
-        end
-        if self.nativeCategory == index then
-            return
-        end
-        self.nativeCategory = index
-        self:RenderNativeCategory(index)
-    end
-
-    for i, category in ipairs(self.nativeCategories) do
-        local index = i
-        local button = CreateFrame('Button', nil, nav)
-        button:SetSize(NAV_WIDTH, 28)
-        button:SetPoint('TOPLEFT', 0, -(i - 1) * NAV_ITEM_HEIGHT)
-        if not UI:IsArtMissing('menuNative') then
-            button:SetHighlightTexture([[Interface\Buttons\WHITE8X8]], 'ADD')
-            local highlight = button:GetHighlightTexture()
-            highlight:SetVertexColor(1, 1, 1, 0.06)
-            highlight:SetAllPoints(button)
-        else
-            button:SetHighlightTexture([[Interface\QuestFrame\UI-QuestTitleHighlight]], 'ADD')
-        end
-
-        local text = button:CreateFontString(nil, 'ARTWORK', 'GameFontNormal')
-        text:SetPoint('LEFT', 14, 0)
-        text:SetText(category.name)
-        text:SetTextColor(1, 1, 1)
-
-        local bar = button:CreateTexture(nil, 'ARTWORK')
-        bar:SetColorTexture(0.85, 0.7, 0.25, 1)
-        bar:SetSize(3, 18)
-        bar:SetPoint('LEFT', 0, 0)
-        bar:Hide()
-
-        local divider = nav:CreateTexture(nil, 'ARTWORK')
-        divider:SetColorTexture(0.65, 0.65, 0.65, 0.28)
-        divider:SetHeight(1)
-        divider:SetPoint('BOTTOMLEFT', button, 'BOTTOMLEFT', 14, 0)
-        divider:SetPoint('BOTTOMRIGHT', button, 'BOTTOMRIGHT', -8, 0)
-
-        button:SetScript('OnClick', function()
-            SelectCategory(index)
-        end)
-
-        self.nativeNav[i] = { button = button, text = text, bar = bar }
-    end
-
-    local pane = CreateFrame('Frame', nil, self)
-    pane:SetPoint('TOPLEFT', nav, 'TOPRIGHT', 16, 0)
-    pane:SetPoint('BOTTOMRIGHT', self, 'BOTTOMRIGHT', 0, 5)
-
-    local separator = self:CreateTexture(nil, 'ARTWORK')
-    separator:SetColorTexture(0.62, 0.47, 0.22, 1)
-    separator:SetWidth(2)
-    separator:SetPoint('TOPLEFT', nav, 'TOPRIGHT', 8, 0)
-    separator:SetPoint('BOTTOMLEFT', nav, 'BOTTOMRIGHT', 8, 0)
-
-    local scroll = CreateFrame('ScrollFrame', nil, pane, 'UIPanelScrollFrameTemplate')
-    scroll:SetPoint('TOPLEFT', 12, -12)
-    scroll:SetPoint('BOTTOMRIGHT', -26, 12)
-    scroll:EnableMouseWheel(true)
-
-    local content = CreateFrame('Frame', nil, scroll)
-    content:SetPoint('TOPLEFT')
-    content:SetSize(100, 1)
-    scroll:SetScrollChild(content)
-    scroll:SetScript('OnMouseWheel', function(_, delta)
-        local bar = scroll.ScrollBar
-        if bar then
-            bar:SetValue(bar:GetValue() - delta * 24)
-        end
-    end)
-    scroll:SetScript('OnSizeChanged', function()
-        if self:IsVisible() then
-            self:RefreshNative()
-        end
-    end)
-
-    self.nativeScroll = scroll
-    self.nativeContent = content
-
-    local resetAllButton = CreateFrame('Button', nil, self, 'UIPanelButtonTemplate')
-    resetAllButton:SetPoint('TOP', MainPanel, 'TOP', 0, -40)
-    resetAllButton:SetText(L['恢复全部默认设置'])
-    resetAllButton:SetSize(math.max(200, math.ceil(resetAllButton:GetFontString():GetStringWidth()) + 40), 22)
-    resetAllButton:SetScript('OnClick', function()
-        UI:CallMessageDialog(L['所有设置恢复默认，最近搜索、最近创建和面板位置一起清掉，黑/白名单和最近玩友保留。点确定后界面会重载，不能撤销。'],
-            function(accepted)
-                if accepted then
-                    Profile:ResetAllAndReload()
-                end
-            end)
-    end)
-
-    local searchBox = UI:CreateNativeSearchBox(self)
-    searchBox:SetSize(220, 26)
-    searchBox:SetPoint('TOPRIGHT', MainPanel, 'TOPRIGHT', -20, -38)
-    searchBox:HookScript('OnTextChanged', function()
-        self.nativeSearchText = searchBox:GetQuery()
-        self:SearchNativeOptions()
-    end)
-    self.nativeSearchBox = searchBox
-    self:BuildNativeSearchIndex()
-
-    local footnote = self:CreateFontString(nil, 'ARTWORK', 'GameFontDisableSmall')
-    footnote:SetPoint('BOTTOMRIGHT', -8, -24)
-    footnote:SetJustifyH('RIGHT')
-    footnote:SetTextColor(1, 1, 1, 1)
-    if footnote.SetDrawLayer then
-        footnote:SetDrawLayer('OVERLAY')
-    end
-    footnote:SetText(RELOAD_MARK:sub(2) .. ' ' .. L['改动后需要重载界面'])
-
-    self:HookScript('OnShow', function()
-        self:RenderNativeCategory(self.nativeCategory)
-    end)
-    self:HookScript('OnHide', function()
-        self:CancelNativeSearch()
-    end)
-end
-
 
 
 function SettingPanel:OnEnable()

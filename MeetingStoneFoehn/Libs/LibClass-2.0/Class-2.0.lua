@@ -10,6 +10,7 @@ Class._Classes = Class._Classes or {}
 
 Class.Object = Class.Object or {}
 
+---- Lua APIS
 
 local assert, error, pcall, type = assert, error, pcall, type
 local wipe, pairs, rawget, rawset = wipe, pairs, rawget, rawset
@@ -18,9 +19,13 @@ local tconcat, loadstring, xpcall = table.concat, loadstring, xpcall
 local geterrorhandler = geterrorhandler
 local format, wipe, select = string.format, wipe, select
 
+---- WOW APIS
 
 local CreateFrame = CreateFrame
 
+--[[
+	 xpcall safecall implementation
+]]
 local xpcall = xpcall
 
 local function errorhandler(err)
@@ -39,6 +44,9 @@ local function safereturn(success, ...)
     end
 end
 
+-----------------------------
+--                     Object
+-----------------------------
 
 local Object = wipe(Class.Object)
 
@@ -155,6 +163,9 @@ function Object:SuperCall(method, ...)
     end
 end
 
+-----------------------------
+--                      Class
+-----------------------------
 
 local function DefaultConstructor(object, parent)
     if Class:IsWidget(parent) and object:GetParent() ~= parent then
@@ -307,6 +318,9 @@ function Class:IsUIClass(value)
     return _Meta.__ui
 end
 
+-----------------------------
+--                    Library
+-----------------------------
 
 local _Classes = setmetatable(Class._Classes, {
     __index = function(t, k)

@@ -1,9 +1,83 @@
+--[[
+	覧覧覧覧覧覧覧覧 Rev 09 覧・	- Fixed GetChecked() now returning a boolean instead of nil/1
+	覧・16.07.23 覧・Rev 10 覧・7.0.3/Legion 覧・
+	- Changed SetTexture(r,g,b,a) -> SetColorTexture(r,g,b,a)
+	覧・18.08.12 覧・Rev 11 覧・8.0/BfA 覧・
+	- Added native LSM support to the dropdown
+	- The building of the options page is now done internally, instead of in the client addon.
+	- Some code restructure.
+	覧・20.10.31 覧・Rev 12 覧・9.0.1/Shadowlands 覧・
+	- CreateFrame() now uses the "BackdropTemplate"
+	21.12.22 Rev 13 9.1.5/Shadowlands #frozn45
+	- fixed selecting of "None" for backdrop/border texture and saving this settings.
+	22.01.03 Rev 14 9.1.5/Shadowlands #frozn45
+	- added a scroll frame to show a scroll bar if needed
+	- minor adjustments of some elements
+	22.03.30 Rev 15 9.2.0/Shadowlands #frozn45
+	- added a header element
+	22.10.30 Rev 16 10.0.0/Dragonflight #frozn45
+	- replaced inheritsFrame "OptionsSliderTemplate" with "UISliderTemplateWithLabels" for slider
+	22.11.20 Rev 17 10.0.2/Dragonflight #frozn45
+	- left align text of check button and dropdown
+	23.01.23 Rev 18 10.0.2/Dragonflight #frozn45
+	- added library LibFroznFunctions-1.0
+	- removed extended funtion SetFromHexColorMarkup() from color object
+	- adjusted x offsets of Slider, CheckButton, ColorButton, DropDown and TextEdit
+	- added a TextOnly element
+	23.03.07 Rev 19 10.0.5/Dragonflight #frozn45
+	- put option in new line also if last x offset has been lower than the current x offset
+	23.08.28 Rev 20 10.1.5/Dragonflight #frozn45
+	- added a tooltip for Slider
+	23.10.15 Rev 21 10.1.7/Dragonflight #frozn45
+	- added a tooltip for DropDown and menu items
+	24.01.22 Rev 22 10.2.5/Dragonflight #frozn45
+	- considered that the color picker frame has been reworked with df 10.2.5
+	- switched using LibFroznFunctions.isWoWFlavor.* to LibFroznFunctions.hasWoWFlavor.*
+	24.02.14 Rev 23 10.2.5/Dragonflight #frozn45
+	- improved positioning and size of all elements
+	24.04.27 Rev 24 10.2.6/Dragonflight #frozn45
+	- don't change value of slider on mouse wheel
+	24.05.07 Rev 25 10.2.6/Dragonflight #frozn45
+	- added an "enabled" property for all objects
+	- added a tooltip for TextEdit and TextOnly
+	24.05.20 Rev 26 10.2.7/Dragonflight #frozn45
+	- made shure that evaluating the "enabled" property always returns a boolean value
+	- considered empty options for BuildOptionsPage()
+	24.05.26 Rev 27 10.2.7/Dragonflight #frozn45
+	- only set config value by TextEdit if text has changed
+	24.07.25 Rev 28 11.0.0/Dragonflight #frozn45
+	- fixed processing of OnEnter/OnLeave events for dropdown and slider
+	- aligned text of slider, color picker, TextEdit horizontally to left
+	- no build category page on OnTextChanged of TextEdit
+	24.08.18 Rev 29 11.0.2/The War Within #frozn45
+	- added an "hidden" property for all objects
+	24.10.01 Rev 30 11.0.2/The War Within #frozn45
+	- classic era: added a workaround for blizzard bug in classic era 1.15.4: the UISliderTemplateWithLabels template defined in "SliderTemplates.xml" is missing.
+	24.10.29 Rev 31 11.0.2/The War Within #frozn45
+	- classic era: removed the workaround for blizzard bug in classic era 1.15.4: the UISliderTemplateWithLabels template defined in "SliderTemplates.xml" is missing. fixed with WoW build 1.15.4.56857.
+	25.05.18 Rev 32 11.1.5/The War Within #frozn45
+	- replaced newlines in header of tooltip with a space for all option types
+	25.08.13 Rev 33 11.1.5/The War Within #frozn45
+	- added attributes "get" and "set" for any element to pass an individual getter/setter instead of "var".
+	- consider different text color on drop down for "Select value..." text.
+	- added a button for the TextEdit element to save the changes
+	- added the possibility to set the TextOnly element by var or getter
+	- added a Button element
+	25.12.13 Rev 34 11.1.7/The War Within #frozn45
+	- added an optional "disabled" key for dropdown menu list entry
+	26.07.15 Rev 35 12.0.7/Midnight #frozn45
+	- fixed positioning of Header and TextOnly element
+	26.11.11 Rev 36 12.1.5/Midnight #frozn45
+	- moved sound assets from path to FileDataID
+--]]
 
-local REVISION = 35; 
+-- create new library
+local REVISION = 36; -- bump on changes
 if (type(AzOptionsFactory) == "table") and (AzOptionsFactory.vers >= REVISION) then
 	return;
 end
 
+-- reuse and update obsolete version, or create new
 AzOptionsFactory = AzOptionsFactory or {};
 local azof = AzOptionsFactory;
 
@@ -15,17 +89,24 @@ azof.objects = {};
 
 local PARENT_MOD_NAME = "TipTac";
 
+-- get libs
 local LibFroznFunctions = LibStub:GetLibrary("LibFroznFunctions-1.0");
 
+--------------------------------------------------------------------------------------------------------
+--                                          Helper Functions                                          --
+--------------------------------------------------------------------------------------------------------
 
 local ReturnZeroMeta = { __index = function() return 0; end };
 
+-- Generate Unique Object Name
 local function GenerateObjectName(type)
 	azof.objectNameCount[type] = (azof.objectNameCount[type] or 0) + 1;
 	return "AzOptionsFactory"..type..azof.objectNameCount[type];
 end
 
+-- Gets an existing object or creates a new one if needed
 function azof:GetObject(type)
+	-- verify the object type is valid
 	local obj = self.objects[type];
 	if (not obj) then
 		local TipTac = _G[PARENT_MOD_NAME];
@@ -33,9 +114,11 @@ function azof:GetObject(type)
 		return;
 	end
 
+	-- increase ref count for this object type
 	local index = (self.objectUse[type] + 1);
 	self.objectUse[type] = index;
 
+	-- return an existing instance currently not in use, or create a new instance
 	if (not self.instances[type]) then
 		self.instances[type] = {};
 	end
@@ -51,6 +134,7 @@ function azof:GetObject(type)
 	end
 end
 
+-- Resets the object use and hides all objects
 function azof:ResetObjectUse()
 	wipe(self.objectUse);
 	for _, types in next, self.instances do
@@ -60,6 +144,7 @@ function azof:ResetObjectUse()
 	end
 end
 
+-- Creates New Factory Instance -- The UNUSED parameter is a remnant from when it needed the cfg table
 function azof:New(owner,GetConfigValue,SetConfigValue)
 	local instance = {
 		owner = owner,
@@ -84,6 +169,7 @@ function azof:New(owner,GetConfigValue,SetConfigValue)
 	return setmetatable(instance,azof);
 end
 
+-- builds options page
 function azof:BuildOptionsPage(options,anchor,left,top,restrictToken)
 	self.isBuildingOptions = true;
 	self:ResetObjectUse();
@@ -112,6 +198,7 @@ function azof:BuildOptionsPage(options,anchor,left,top,restrictToken)
 				obj.class.Init(obj,option,self:GetConfigValue(option.var));
 			end
 
+			-- Anchor the frame
 			obj:ClearAllPoints();
 
 			local xOffset = (option.x or 0);
@@ -139,6 +226,7 @@ function azof:BuildOptionsPage(options,anchor,left,top,restrictToken)
 				lastTop = yFinal - self.objects[option.type].yOffset;
 			end
 
+			-- Show
 			obj:Show();
 		end
 	end
@@ -146,6 +234,7 @@ function azof:BuildOptionsPage(options,anchor,left,top,restrictToken)
 	self.isBuildingOptions = nil;
 end
 
+-- Gets an option by var
 function azof:GetOptionByVar(var)
 	for type, instancesOfType in next, self.instances do
 		local maxIndexPerType = self.objectUse[type];
@@ -164,7 +253,11 @@ function azof:GetOptionByVar(var)
 	end
 end
 
+--------------------------------------------------------------------------------------------------------
+--                                            Slider Frame                                            --
+--------------------------------------------------------------------------------------------------------
 
+-- tooltip
 local function SliderEdit_OnEnter(self)
 	local cfgValue = self.factory:GetConfigValue(self.option.var);
 	local enabled = (not self.option.enabled) or (not not self.option.enabled(self.factory, self, option, cfgValue));
@@ -199,28 +292,33 @@ local function SliderEdit_OnLeave(self)
 	GameTooltip:Hide();
 end
 
+-- EditBox Enter Pressed
 local function SliderEdit_OnEnterPressed(self)
 	self:GetParent().slider:SetValue(self:GetNumber());
 end
 
+-- Slider Value Changed
 local function Slider_OnValueChanged(self)
 	local parent = self:GetParent();
 	parent.edit:SetNumber(self:GetValue());
 	parent.factory:SetConfigValue(parent.option.var,self:GetValue(), true);
 end
 
+-- OnMouseWheel
 local function Slider_OnMouseWheel(self,delta)
 	self:SetValue(self:GetValue() + self:GetParent().option.step * delta);
 end
 
+-- New Slider (dimensions: 301x32, visible dimension: 301x29, visible padding: 3/0/0/0)
 azof.objects.Slider = {
-	xOffset = 10, 
-	yOffset = 2, 
-	height = 32, 
-	extraPaddingTop = 5, 
+	xOffset = 10, -- 10px final visible xOffset - 0px visible padding left = 10px
+	yOffset = 2, -- 5px final visible yOffset + 0px extra padding top - 3px visible padding top = 2px
+	height = 32, -- 29px visible dimension height + 3px visible padding top + 0px extra padding bottom = 32px
+	extraPaddingTop = 5, -- 5px final visible yOffset + 0px extra padding top = 5px
 	Init = function(self,option,cfgValue)
 		self.slider:SetMinMaxValues(option.min,option.max);
 		self.slider:SetValueStep(option.step);
+		--self.slider:SetStepsPerPage(0);
 		self.slider:SetValue(cfgValue);
 		self.edit:SetNumber(cfgValue);
 		self.low:SetText(option.min);
@@ -274,6 +372,7 @@ azof.objects.Slider = {
 		f.slider:SetPoint("TOPLEFT",f.edit,"TOPRIGHT",5,-3);
 		f.slider:SetPoint("BOTTOMRIGHT",0,-2);
 		f.slider:SetScript("OnValueChanged",Slider_OnValueChanged);
+		-- f.slider:SetScript("OnMouseWheel",Slider_OnMouseWheel);
 		f.slider:EnableMouseWheel(true);
 		f.slider:SetObeyStepOnDrag(true);
 		
@@ -299,7 +398,11 @@ azof.objects.Slider = {
 	end,
 };
 
+--------------------------------------------------------------------------------------------------------
+--                                               Header                                               --
+--------------------------------------------------------------------------------------------------------
 
+-- tooltip
 local function Header_OnEnter(self)
 	local cfgValue = self.factory:GetConfigValue(self.option.var);
 	local enabled = (not self.option.enabled) or (not not self.option.enabled(self.factory, self, option, cfgValue));
@@ -326,11 +429,12 @@ local function Header_OnLeave(self)
 	GameTooltip:Hide();
 end
 
+-- New Header (dimensions: 301x18, visible dimension: 301x10, visible padding: 5/3/3/3)
 azof.objects.Header = {
-	xOffset = 10, 
-	yOffset = 12, 
-	height = 20, 
-	extraPaddingTop = 15, 
+	xOffset = 10, -- 10px final visible xOffset - 0px visible padding left = 10px
+	yOffset = 12, -- 5px final visible yOffset + 10px extra padding top - 5px visible padding top + 2px safety buffer for font scaling issues = 12px
+	height = 20, -- 10px visible dimension height + 5px visible padding top + 5px extra padding bottom = 20px
+	extraPaddingTop = 15, -- 5px final visible yOffset + 10px extra padding top = 15px
 	Init = function(self, option, cfgValue)
 		local enabled = (not option.enabled) or (not not option.enabled(self.factory, self, option, cfgValue));
 		if (enabled) then
@@ -344,7 +448,7 @@ azof.objects.Header = {
 		f:SetSize(301, 18);
 		
 		f.text = f:CreateFontString("ARTWORK", nil, "GameFontNormalSmall");
-		f.text:SetPoint("TOP"); 
+		f.text:SetPoint("TOP"); -- vertically centered to Header (without text shadow and near to bottom in case of odd number of pixels)
 		f.text:SetPoint("BOTTOM");
 		f.text:SetJustifyH("CENTER");
 
@@ -352,14 +456,14 @@ azof.objects.Header = {
 		f.leftH:SetHeight(8);
 		f.leftH:SetPoint("RIGHT", f.text, "LEFT", -5, 0);
 		f.leftH:SetPoint("LEFT", 3, 0);
-		f.leftH:SetTexture(137057); 
+		f.leftH:SetTexture(137057); -- Interface\\Tooltips\\UI-Tooltip-Border
 		f.leftH:SetTexCoord(0.81, 0.94, 0.5, 1);
 
 		f.rightH = f:CreateTexture(nil, "BACKGROUND");
 		f.rightH:SetHeight(8);
 		f.rightH:SetPoint("RIGHT", -3, 0);
 		f.rightH:SetPoint("LEFT", f.text, "RIGHT", 5, 0);
-		f.rightH:SetTexture(137057); 
+		f.rightH:SetTexture(137057); -- Interface\\Tooltips\\UI-Tooltip-Border
 		f.rightH:SetTexCoord(0.81, 0.94, 0.5, 1);
 		
 		f:SetScript("OnEnter", Header_OnEnter);
@@ -369,6 +473,9 @@ azof.objects.Header = {
 	end,
 };
 
+--------------------------------------------------------------------------------------------------------
+--                                            Check Button                                            --
+--------------------------------------------------------------------------------------------------------
 
 local function CheckButton_OnEnter(self)
 	self.text:SetTextColor(1,1,1);
@@ -386,14 +493,15 @@ local function CheckButton_OnLeave(self)
 end
 
 local function CheckButton_OnClick(self)
-	self.factory:SetConfigValue(self.option.var,self:GetChecked() and true or false);	
+	self.factory:SetConfigValue(self.option.var,self:GetChecked() and true or false);	-- WoD patch made GetChecked() return bool instead of 1/nil
 end
 
+-- New CheckButton (dimensions: 26x26, visible dimension: 20x17, visible padding: 4/3/5/3, visible padding right for text: 4)
 azof.objects.Check = {
-	xOffset = 7, 
-	yOffset = 1, 
-	height = 21, 
-	extraPaddingTop = 5, 
+	xOffset = 7, -- 10px final visible xOffset - 3px visible padding left = 7px
+	yOffset = 1, -- 5px final visible yOffset + 0px extra padding top - 4px visible padding top = 1px
+	height = 21, -- 17px visible dimension height + 4px visible padding top + 0px extra padding bottom = 21px
+	extraPaddingTop = 5, -- 5px final visible yOffset + 0px extra padding top = 5px
 	Init = function(self, option, cfgValue)
 		self:SetHitRectInsets(0, self.text:GetWidth() * -1, 0, 0);
 		self:SetChecked(cfgValue);
@@ -419,19 +527,24 @@ azof.objects.Check = {
 		f:SetCheckedTexture("Interface\\Buttons\\UI-CheckBox-Check");
 
 		f.text = f:CreateFontString("ARTWORK",nil,"GameFontNormalSmall");
-		f.text:SetPoint("LEFT",f,"RIGHT",0,1); 
+		f.text:SetPoint("LEFT",f,"RIGHT",0,1); -- vertically centered to CheckButton (without text shadow and near to bottom in case of odd number of pixels) and 5px final visible padding to CheckButton - 4px visible padding right for text = 1px
 		f.text:SetJustifyH("LEFT");
 
 		return f;
 	end,
 };
 
+--------------------------------------------------------------------------------------------------------
+--                                            Color Button                                            --
+--------------------------------------------------------------------------------------------------------
 
+-- we use this table to keep a state of the color picker instance that is active
 local cpfState = {
 	prevColor = CreateColor(),
 };
 local CPF = ColorPickerFrame;
 
+-- Color Picker Function -- if "prevVal" is valid, then its called as cancel function
 local function ColorButton_ColorPickerFunc(prevVal)
 	local r, g, b, a;
 	if (prevVal) then
@@ -441,16 +554,19 @@ local function ColorButton_ColorPickerFunc(prevVal)
 		a = LibFroznFunctions:GetColorAlphaFromColorPicker();
 	end
 
+	-- Update frame only if its still showing this option. This can fail if the category page was changed.
+	-- With our "cpfState" table, we can still keep track of the correct option though
 	if (cpfState.frame.option == cpfState.option) then
 		cpfState.frame.texture:SetVertexColor(r,g,b,a);
 		cpfState.frame.color:SetRGBA(r,g,b,a);
 	end
 
+	-- Update color setting
 	cpfState.isSettingConfigValue = true;
 	
 	if (cpfState.option.subType == 2) then
 		local hexColorMarkup = format("|c%.2x%.2x%.2x%.2x",a * 255,r * 255,g * 255,b * 255);
-		cpfState.factory:SetConfigValue(cpfState.option.var,hexColorMarkup);		
+		cpfState.factory:SetConfigValue(cpfState.option.var,hexColorMarkup);		-- color:GenerateHexColorMarkup()
 	else
 		cpfState.newColor[1] = r;
 		cpfState.newColor[2] = g;
@@ -462,24 +578,30 @@ local function ColorButton_ColorPickerFunc(prevVal)
 	cpfState.isSettingConfigValue = false;
 end
 
+-- OnClick
 local function ColorButton_OnClick(self,button)
+	-- if color picker is already open, cancel it
 	if (CPF:IsShown()) and (type(CPF.cancelFunc) == "function") then
 		CPF.cancelFunc(CPF.previousValues);
 	end
 
+	-- get color and back them up in case of cancel
 	local r, g, b, a = self.color:GetRGBA();
 	cpfState.prevColor:SetRGBA(r,g,b,a);
 
+	-- we must create a new table here to avoid overwriting old table
 	if (self.option.subType ~= 2) then
 		cpfState.newColor = {};
 	end
 
 	local opacity = (a or 1);
 
+	-- keep a state of the active references needed for this color pick
 	cpfState.frame = self;
 	cpfState.option = self.option;
 	cpfState.factory = self.factory;
 
+	-- init and display the color picker
 	LibFroznFunctions:SetupColorPickerAndShow({
 		swatchFunc = ColorButton_ColorPickerFunc,
 		hasOpacity = true,
@@ -494,6 +616,7 @@ local function ColorButton_OnClick(self,button)
 	CPF.previousValues = cpfState.prevColor;
 end
 
+-- OnEnter
 local function ColorButton_OnEnter(self)
 	self.text:SetTextColor(1,1,1);
 	self.border:SetVertexColor(1,1,0);
@@ -505,19 +628,22 @@ local function ColorButton_OnEnter(self)
 	end
 end
 
+-- OnLeave
 local function ColorButton_OnLeave(self)
 	self.text:SetTextColor(1,0.82,0);
 	self.border:SetVertexColor(1,1,1);
 	GameTooltip:Hide();
 end
 
+-- New ColorButton (dimensions: 19x19, visible dimension: 19x19, visible padding: 0/0/0/0, visible padding right for text: 0)
 azof.objects.Color = {
-	xOffset = 10, 
-	yOffset = 5, 
-	height = 19, 
-	extraPaddingTop = 5, 
+	xOffset = 10, -- 10px final visible xOffset - 0px visible padding left = 10px
+	yOffset = 5, -- 5px final visible yOffset + 0px extra padding top - 0px visible padding top = 5px
+	height = 19, -- 19px visible dimension height + 0px visible padding top + 0px extra padding bottom = 19px
+	extraPaddingTop = 5, -- 5px final visible yOffset + 0px extra padding top = 5px
 	Init = function(self,option,cfgValue)
 		self:SetHitRectInsets(-2,self.text:GetWidth() * -1 - 2, -2, -2);
+		-- if color picker is open, cancel and hide it
 		if (CPF:IsShown()) and (type(CPF.cancelFunc) == "function") and (not cpfState.isSettingConfigValue) then
 			CPF.cancelFunc(CPF.previousValues);
 			CPF:Hide();
@@ -564,7 +690,7 @@ azof.objects.Color = {
 		f.border:SetColorTexture(1,1,1,1);
 
 		f.text = f:CreateFontString(nil,"ARTWORK","GameFontNormalSmall");
-		f.text:SetPoint("LEFT",f,"RIGHT",5,0); 
+		f.text:SetPoint("LEFT",f,"RIGHT",5,0); -- vertically centered to ColorButton (without text shadow and near to bottom in case of odd number of pixels) and 5px final visible padding to ColorButton - 0px visible padding right for text = 5px
 		f.text:SetJustifyH("LEFT");
 		
 		f.color = CreateColor();
@@ -573,7 +699,11 @@ azof.objects.Color = {
 	end,
 };
 
+--------------------------------------------------------------------------------------------------------
+--                                           DropDown Frame                                           --
+--------------------------------------------------------------------------------------------------------
 
+-- tooltip
 local function DropDown_OnEnter(self)
 	local cfgValue = self.factory:GetConfigValue(self.option.var);
 	local enabled = (not self.option.enabled) or (not not self.option.enabled(self.factory, self, option, cfgValue));
@@ -608,6 +738,7 @@ local function DropDown_OnLeave(self)
 	GameTooltip:Hide();
 end
 
+-- default init
 local function Default_SelectValue(dropDown,entry,index)
 	dropDown.factory:SetConfigValue(dropDown.option.var,entry.value);
 end
@@ -628,6 +759,7 @@ local function Default_Init(dropDown,list)
 	end
 end
 
+-- Lib Shared Media
 local LSM = LibStub and LibStub:GetLibrary("LibSharedMedia-3.0",1);
 
 azof.LibSharedMediaSubstitute = {
@@ -639,6 +771,7 @@ azof.LibSharedMediaSubstitute = {
 	},
 	background = {
 		["Solid"] = "Interface\\Buttons\\WHITE8X8",
+		--["Blizzard Chat Background"] = "Interface\\ChatFrame\\ChatFrameBackground", -- this is the same as Solid
 		["Blizzard Tooltip"] = "Interface\\Tooltips\\UI-Tooltip-Background",
 		["Blizzard Parchment"] = "Interface\\AchievementFrame\\UI-Achievement-Parchment-Horizontal",
 		["Blizzard Parchment 2"] = "Interface\\AchievementFrame\\UI-GuildAchievement-Parchment-Horizontal",
@@ -655,26 +788,27 @@ azof.LibSharedMediaSubstitute = {
 		["Blizzard Character Skills Bar"] = "Interface\\PaperDollInfoFrame\\UI-Character-Skills-Bar",
 	},
 	sound = {
-		["Bell"] = "Sound\\Doodad\\BellTollHorde.ogg",
-		["Murmur"] = "Sound\\Creature\\Murmur\\MurmurWoundA.ogg",
-		["Alarm Warning 1"] = "Sound\\Interface\\AlarmClockWarning1.ogg",
-		["Alarm Warning 3"] = "Sound\\Interface\\AlarmClockWarning3.ogg",
-		["Raid Warning"] = "Sound\\Interface\\RaidWarning.ogg",
-		["Ready Check 1"] = "Sound\\Interface\\levelup2.ogg",
-		["Ready Check 2"] = "Sound\\Interface\\ReadyCheck.ogg",
-		["Takeoff"] = "Sound\\Universal\\FM_Takeoff.ogg",
-		["Map Ping"] = "Sound\\Interface\\MapPing.ogg",
-		["Auction Close"] = "Sound\\Interface\\AuctionWindowClose.ogg",
-		["Auction Open"] = "Sound\\Interface\\AuctionWindowOpen.ogg",
-		["Gnome Exploration"] = "Sound\\Interface\\GnomeExploration.ogg",
-		["Flag Capture Horde"] = "Sound\\Interface\\PVPFlagCapturedHordeMono.ogg",
-		["Flag Capture Alliance"] = "Sound\\Interface\\PVPFlagCapturedAllianceMono.ogg",
-		["Flag Taken Alliance"] = "Sound\\Interface\\PVPFlagTakenAllianceMono.ogg",
-		["Flag Taken Horde"] = "Sound\\Interface\\PVPFlagTakenHordeMono.ogg",
-		["PvP Warning"] = "Sound\\Interface\\PVPWARNING.ogg",
-		["PvP Warning Alliance"] = "Sound\\Interface\\PVPWarningAllianceMono.ogg",
-		["PvP Warning Horde"] = "Sound\\Interface\\PVPWarningHordeMono.ogg",
-		["LFG Denied"] = SOUNDKIT.LFG_DENIED,
+		["Bell"] = 565853,                   -- "Sound\\Doodad\\BellTollHorde.ogg",               FileDataID 565853
+		["Murmur"] = 595130,                 -- "Sound\\Creature\\Murmur\\MurmurWoundA.ogg",      FileDataID 595130
+		["Alarm Warning 1"] = 567436,        -- "Sound\\Interface\\AlarmClockWarning1.ogg",       FileDataID 567436
+		["Alarm Warning 2"] = 567399,        -- "Sound\\Interface\\AlarmClockWarning2.ogg",       FileDataID 567399
+		["Alarm Warning 3"] = 567458,        -- "Sound\\Interface\\AlarmClockWarning3.ogg",       FileDataID 567458
+		["Raid Warning"] = 567397,           -- "Sound\\Interface\\RaidWarning.ogg",              FileDataID 567397
+		["Ready Check 1"] = 567478,          -- "Sound\\Interface\\levelup2.ogg",                 FileDataID 567478
+		["Ready Check 2"] = 567409,          -- "Sound\\Interface\\ReadyCheck.ogg",               FileDataID 567409
+		["Takeoff"] = 569838,                -- "Sound\\Universal\\FM_Takeoff.ogg",               FileDataID 569838
+		["Map Ping"] = 567416,               -- "Sound\\Interface\\MapPing.ogg",                  FileDataID 567416
+		["Auction Close"] = 567499,          -- "Sound\\Interface\\AuctionWindowClose.ogg",       FileDataID 567499
+		["Auction Open"] = 567482,           -- "Sound\\Interface\\AuctionWindowOpen.ogg",        FileDataID 567482
+		["Gnome Exploration"] = 567449,      -- "Sound\\Interface\\GnomeExploration.ogg",         FileDataID 567449
+		["Flag Capture Horde"] = 567423,     -- "Sound\\Interface\\PVPFlagCapturedHordeMono.ogg", FileDataID 567423
+		["Flag Capture Alliance"] = 567434,  -- "Sound\\Interface\\PVPFlagCapturedmono.ogg",      FileDataID 567434
+		["Flag Taken Alliance"] = 567427,    -- "Sound\\Interface\\PVPFlagTakenHordeMono.ogg",    FileDataID 567427
+		["Flag Taken Horde"] = 567466,       -- "Sound\\Interface\\PVPFlagTakenMono.ogg",         FileDataID 567466
+		["PvP Warning"] = 567488,            -- "Sound\\Interface\\PVPWARNING.ogg",               FileDataID 567488
+		["PvP Warning Alliance"] = 567505,   -- "Sound\\Interface\\PVPWarningAllianceMono.ogg",   FileDataID 567505
+		["PvP Warning Horde"] = 567446,      -- "Sound\\Interface\\PVPWarningHordeMono.ogg",      FileDataID 567446
+		["LFG Denied"] = 567420,             -- "Sound\\Interface\\LFG_Denied",                   FileDataID 567420
 	},
 };
 
@@ -684,15 +818,13 @@ if (LSM) then
 		LSM:Register("statusbar",name,path);
 	end
 	for name, path in next, azof.LibSharedMediaSubstitute.sound do
-		if (type(path) ~= "string" or C_UIFileAsset.IsKnownFile(path)) then
-			LSM:Register("sound",name,path);
-		end
+		LSM:Register("sound",name,path);
 	end
 end
 
 local function SharedMediaLib_SelectValue(dropDown,entry,index)
 	if (dropDown.option.media == "sound") then
-		(type(entry.value) == "string" and PlaySoundFile or PlaySound)(entry.value);
+		(C_UIFileAsset.IsKnownFile(entry.value) and PlaySoundFile or PlaySound)(entry.value);
 	end
 	Default_SelectValue(dropDown,entry,index);
 end
@@ -729,11 +861,12 @@ local function SharedMediaLib_Init(dropDown,list)
 	table.sort(list,function(a,b) return a.text < b.text end);
 end
 
+-- New DropDown (dimensions: 301x24, visible dimension: 301x24, visible padding: 0/0/0/0)
 azof.objects.DropDown = {
-	xOffset = 131, 
-	yOffset = 5, 
-	height = 24, 
-	extraPaddingTop = 5, 
+	xOffset = 131, -- 10px final visible xOffset + (301px max visible dimension - 180px DropDown box) = 131px
+	yOffset = 5, -- 5px final visible yOffset + 0px extra padding top - 0px visible padding top = 5px
+	height = 24, -- 24px visible dimension height + 0px visible padding top + 0px extra padding bottom = 24px
+	extraPaddingTop = 5, -- 5px final visible yOffset + 0px extra padding top = 5px
 	Init = function(self,option,cfgValue)
 		self.initFunc = (option.init or option.media and SharedMediaLib_Init or Default_Init);
 		local enabled = (not option.enabled) or (not not option.enabled(self.factory, self, option, cfgValue));
@@ -756,7 +889,7 @@ azof.objects.DropDown = {
 	CreateNew = function(self)
 		local f = AzDropDown:CreateDropDown(self.owner,180,nil,nil,true);
 		f.text = f:CreateFontString(nil,"ARTWORK","GameFontNormalSmall");
-		f.text:SetPoint("LEFT",-301 + f:GetWidth(),0); 
+		f.text:SetPoint("LEFT",-301 + f:GetWidth(),0); -- vertically centered to DropDown (without text shadow and near to bottom in case of odd number of pixels)
 		f.text:SetJustifyH("LEFT");
 		
 		f:SetHitRectInsets(-301 + f:GetWidth(),0,0,0);
@@ -775,6 +908,9 @@ azof.objects.DropDown = {
 	end,
 };
 
+--------------------------------------------------------------------------------------------------------
+--                                             Text Edit                                              --
+--------------------------------------------------------------------------------------------------------
 
 local function TextEdit_OnEnter(self)
 	local cfgValue = self.factory:GetConfigValue(self.option.var);
@@ -801,6 +937,7 @@ local function TextEdit_OnLeave(self)
 	GameTooltip:Hide();
 end
 
+-- OnTextChange
 local function TextEdit_OnTextChanged(self)
 	local oldText = self.factory:GetConfigValue(self.option.var);
 	local newText = self:GetText():gsub("||","|");
@@ -812,6 +949,7 @@ local function TextEdit_OnTextChanged(self)
 	end
 end
 
+-- Button OnClick
 local function TextEdit_Button_OnClick(self)
 	local parent = self:GetParent();
 	
@@ -827,11 +965,12 @@ local function TextEdit_Button_OnClick(self)
 	self:Hide();
 end
 
+-- New TextEdit (dimensions: 301x24, visible dimension: 301x24, visible padding: 0/0/0/0)
 azof.objects.Text = {
-	xOffset = 131, 
-	yOffset = 5, 
-	height = 24, 
-	extraPaddingTop = 5, 
+	xOffset = 131, -- 10px final visible xOffset + (301px max visible dimension - 180px TextEdit box) = 131px
+	yOffset = 5, -- 5px final visible yOffset + 0px extra padding top - 0px visible padding top = 5px
+	height = 24, -- 24px visible dimension height + 0px visible padding top + 0px extra padding bottom = 24px
+	extraPaddingTop = 5, -- 5px final visible yOffset + 0px extra padding top = 5px
 	backdrop = {
 		bgFile = "Interface\\Buttons\\WHITE8X8",
 		edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
@@ -851,7 +990,7 @@ azof.objects.Text = {
 		end
 	end,
 	CreateNew = function(self)
-		local f = CreateFrame("EditBox",nil,self.owner,BackdropTemplateMixin and "BackdropTemplate");	
+		local f = CreateFrame("EditBox",nil,self.owner,BackdropTemplateMixin and "BackdropTemplate");	-- 9.0.1: Using BackdropTemplate
 		f:SetSize(180,24);
 		f:SetScript("OnTextChanged", TextEdit_OnTextChanged);
 		f:SetScript("OnEnterPressed", function(self)
@@ -883,13 +1022,16 @@ azof.objects.Text = {
 		f.button:Hide();
 
 		f.text = f:CreateFontString(nil,"ARTWORK","GameFontNormalSmall");
-		f.text:SetPoint("LEFT",-121,0); 
+		f.text:SetPoint("LEFT",-121,0); -- vertically centered to TextEdit (without text shadow and near to bottom in case of odd number of pixels)
 		f.text:SetJustifyH("LEFT");
 		
 		return f;
 	end,
 };
 
+--------------------------------------------------------------------------------------------------------
+--                                             Text Only                                              --
+--------------------------------------------------------------------------------------------------------
 
 local function TextOnly_OnEnter(self)
 	local cfgValue = self.factory:GetConfigValue(self.option.var);
@@ -917,11 +1059,12 @@ local function TextOnly_OnLeave(self)
 	GameTooltip:Hide();
 end
 
+-- New TextOnly (dimensions: 301x18, visible dimension: 301x10, visible padding: 5/0/3/0)
 azof.objects.TextOnly = {
-	xOffset = 10, 
-	yOffset = 2, 
-	height = 15, 
-	extraPaddingTop = 5, 
+	xOffset = 10, -- 10px final visible xOffset - 0px visible padding left = 10px
+	yOffset = 2, -- 5px final visible yOffset + 0px extra padding top - 5px visible padding top + 2px safety buffer for font scaling issues = 2px
+	height = 15, -- 10px visible dimension height + 5px visible padding top + 0px extra padding bottom = 15px
+	extraPaddingTop = 5, -- 5px final visible yOffset + 0px extra padding top = 5px
 	Init = function(self, option, cfgValue)
 		if (cfgValue) then
 			self.text:SetText(cfgValue);
@@ -940,7 +1083,7 @@ azof.objects.TextOnly = {
 		f:SetScript("OnLeave", TextOnly_OnLeave);
 
 		f.text = f:CreateFontString("ARTWORK", nil, "GameFontNormalSmall");
-		f.text:SetPoint("LEFT"); 
+		f.text:SetPoint("LEFT"); -- vertically centered to TextOnly (without text shadow and near to bottom in case of odd number of pixels)
 		f.text:SetPoint("RIGHT");
 		f.text:SetJustifyH("LEFT");
 
@@ -948,6 +1091,9 @@ azof.objects.TextOnly = {
 	end,
 };
 
+--------------------------------------------------------------------------------------------------------
+--                                               Button                                               --
+--------------------------------------------------------------------------------------------------------
 
 local function Button_OnEnter(self)
 	local cfgValue = self.factory:GetConfigValue(self.option.var);
@@ -976,11 +1122,12 @@ local function Button_OnClick(self)
 	self.option.click(self, option);
 end
 
+-- New Button (dimensions: <width>x20, visible dimension: <width-2>x18, visible padding: 1/1/1/1)
 azof.objects.Button = {
-	xOffset = 9, 
-	yOffset = 4, 
-	height = 19, 
-	extraPaddingTop = 5, 
+	xOffset = 9, -- 10px final visible xOffset - 1px visible padding left = 9px
+	yOffset = 4, -- 5px final visible yOffset + 0px extra padding top - 1px visible padding top = 4px
+	height = 19, -- 18px visible dimension height + 1px visible padding top + 0px extra padding bottom = 19px
+	extraPaddingTop = 5, -- 5px final visible yOffset + 0px extra padding top = 5px
 	Init = function(self, option, cfgValue)
 		self:SetSize(option.width, self:GetHeight());
 		local enabled = (not option.enabled) or (not not option.enabled(self.factory, self, option, cfgValue));

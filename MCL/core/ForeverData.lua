@@ -1,3 +1,28 @@
+--------------------------------------------------------
+-- Mount data for World of Warcraft: Forever
+--------------------------------------------------------
+-- Loaded by MCL_Forever.toc in place of core/data.lua.  Forever's mount
+-- table is its own: of the 144 mounts in the client, 99 are shared with
+-- retail and 45 exist only here, and the two sets do not share a
+-- collection -- a mount earned in Forever does not appear on retail.
+-- Generated from wago.tools Mount.db2 for build 1.60.1.70862.
+--
+-- Every entry is keyed by "m<mountJournalID>".  Forever's Mount.db2
+-- carries no SourceText_lang at all and most rows report SourceTypeEnum
+-- -1, so there is no source data in the client to read; the journal ID is
+-- also the one key MCL resolves without an item or spell lookup, which
+-- matters on a client this addon has not been able to test against.
+--
+-- Sources come from warcraft.wiki.gg, which days after launch documents
+-- only a fraction of them.  Anything Blizzard has not revealed sits in
+-- the Unconfirmed section rather than being guessed at from the mount's
+-- name.
+--
+-- Sections are flat and named for how a mount is obtained.  Forever has
+-- one expansion and will only ever have one, so nothing here sets
+-- isExpansion: an expansion grid of one icon is not a grouping, and the
+-- nav draws labelled rows instead.
+--------------------------------------------------------
 local _, MCLcore = ...;
 
 MCLcore.sectionNames = {}
@@ -23,7 +48,7 @@ MCLcore.mountList[1] = {
 		},
 		NightElf = {
 			name = "Night Elf",
-			mounts = {"m26", "m31", "m32", "m34", "m85", "m87", "m107"},
+			mounts = {"m26", "m31", "m32", "m34", "m2995", "m85", "m87", "m107"},
 			mountID = {}
 		},
 		Skyborne = {
@@ -48,12 +73,12 @@ MCLcore.mountList[2] = {
 		},
 		Tauren = {
 			name = "Tauren",
-			mounts = {"m70", "m71", "m72", "m101", "m102", "m103"},
+			mounts = {"m70", "m71", "m72", "m3037", "m101", "m102", "m103"},
 			mountID = {}
 		},
 		Undead = {
 			name = "Undead",
-			mounts = {"m28", "m65", "m66", "m67", "m68", "m100"},
+			mounts = {"m28", "m65", "m66", "m67", "m3038", "m68", "m100"},
 			mountID = {}
 		},
 		Skyborne = {
@@ -89,16 +114,6 @@ MCLcore.mountList[4] = {
 	}
 }
 MCLcore.mountList[5] = {
-	name = "Quest",
-	categories = {
-		Quest = {
-			name = "Quest",
-			mounts = {"m2995", "m3037", "m3038"},
-			mountID = {}
-		},
-	}
-}
-MCLcore.mountList[6] = {
 	name = "PVP",
 	categories = {
 		PvPRewards = {
@@ -108,7 +123,7 @@ MCLcore.mountList[6] = {
 		},
 	}
 }
-MCLcore.mountList[7] = {
+MCLcore.mountList[6] = {
 	name = "Class",
 	categories = {
 		Paladin = {
@@ -123,7 +138,7 @@ MCLcore.mountList[7] = {
 		},
 	}
 }
-MCLcore.mountList[8] = {
+MCLcore.mountList[7] = {
 	name = "Rewards",
 	categories = {
 		Legacy = {
@@ -138,7 +153,7 @@ MCLcore.mountList[8] = {
 		},
 	}
 }
-MCLcore.mountList[9] = {
+MCLcore.mountList[8] = {
 	name = "Unconfirmed",
 	categories = {
 		SkeletalHorses = {
@@ -179,55 +194,51 @@ MCLcore.sectionNames[4] = {
 	isExpansion = false,
 }
 MCLcore.sectionNames[5] = {
-	name = "Quest",
-	mounts = MCLcore.mountList[5],
-	icon = "Interface\\AddOns\\MCL\\icons\\mists.blp",
-	isExpansion = false,
-}
-MCLcore.sectionNames[6] = {
 	name = "PVP",
-	mounts = MCLcore.mountList[6],
+	mounts = MCLcore.mountList[5],
 	icon = "Interface\\AddOns\\MCL\\icons\\pvp.blp",
 	isExpansion = false,
 }
-MCLcore.sectionNames[7] = {
+MCLcore.sectionNames[6] = {
 	name = "Class",
-	mounts = MCLcore.mountList[7],
+	mounts = MCLcore.mountList[6],
 	icon = "Interface\\AddOns\\MCL\\icons\\sl.blp",
 	isExpansion = false,
 }
-MCLcore.sectionNames[8] = {
+MCLcore.sectionNames[7] = {
 	name = "Rewards",
-	mounts = MCLcore.mountList[8],
+	mounts = MCLcore.mountList[7],
 	icon = "Interface\\AddOns\\MCL\\icons\\other.blp",
 	isExpansion = false,
 }
-MCLcore.sectionNames[9] = {
+MCLcore.sectionNames[8] = {
 	name = "Unconfirmed",
-	mounts = MCLcore.mountList[9],
+	mounts = MCLcore.mountList[8],
 	icon = "Interface\\AddOns\\MCL\\icons\\unobtainable.blp",
 	isExpansion = false,
 }
-MCLcore.sectionNames[10] = {
+MCLcore.sectionNames[9] = {
 	name = "Pinned",
 	mounts = {MCL_PINNED},
 	icon = "Interface\\AddOns\\MCL\\icons\\pin.blp",
 	isExpansion = false,
 }
-MCLcore.sectionNames[11] = {
+MCLcore.sectionNames[10] = {
 	name = "Hidden",
 	mounts = {MCL_HIDDEN},
 	icon = "Interface\\AddOns\\MCL\\icons\\unobtainable.blp",
 	isExpansion = false,
 	hiddenFromOverview = true,
 }
-MCLcore.sectionNames[12] = {
+MCLcore.sectionNames[11] = {
 	name = "Overview",
 	mounts = {},
 	icon = "Interface\\AddOns\\MCL\\icons\\mcl.blp",
 	isExpansion = false,
 }
 
+-- No regional mount restrictions are known for Forever.  main.lua indexes
+-- this table by region, so it has to exist even when it is empty.
 MCLcore.regionalFilter = {}
 
 MCLcore.mountNotes = {
@@ -265,3 +276,44 @@ MCLcore.mountNotes = {
 	["m3130"] = "From the Skyborne Epic Pack, the limited-time Warcraft Forever Collection, or the Forever Collector's Edition. Requires level 40 and Apprentice Riding.",
 }
 
+-- Rows present in the Forever client but deliberately not listed:
+--   42    White Mechanostrider                   pre-1.4 epic mount, trade-in only
+--   45    Nightsaber                             pre-1.4 epic mount, trade-in only
+--   46    Frostsaber                             pre-1.4 epic mount, trade-in only
+--   50    Red Wolf                               pre-1.4 epic mount, trade-in only
+--   51    Arctic Wolf                            pre-1.4 epic mount, trade-in only
+--   52    Palomino Stallion                      pre-1.4 epic mount, trade-in only
+--   53    White Stallion                         pre-1.4 epic mount, trade-in only
+--   54    Mottled Red Raptor                     pre-1.4 epic mount, trade-in only
+--   56    Ivory Raptor                           pre-1.4 epic mount, trade-in only
+--   62    Icy Blue Mechanostrider                pre-1.4 epic mount, trade-in only
+--   63    Frost Ram                              pre-1.4 epic mount, trade-in only
+--   64    Black Ram                              pre-1.4 epic mount, trade-in only
+--   73    Green Kodo                             pre-1.4 epic mount, trade-in only
+--   74    Teal Kodo                              pre-1.4 epic mount, trade-in only
+--   116   Summon Black Qiraji Battle Tank        retail marks it Legacy; the player tank, journal 122, is not in Forever
+--   121   Summon Black Qiraji Battle Tank        retail marks it Legacy; the player tank, journal 122, is not in Forever
+--   125   Riding Turtle                          Trading Card Game redemption (Landro Longshot); Forever has no TCG
+--   2971  Translocation                          not a mount
+--   3112  [PH] Purple Prideclaw                  [PH] placeholder name
+--   3113  [PH] Brown Prideclaw                   [PH] placeholder name
+--   3114  [PH] White Blue Prideclaw              [PH] placeholder name
+--   3126  Black Druid Moose Mount                druid forms, not collectible mounts
+--   3127  White Druid Moose Mount                druid forms, not collectible mounts
+--   3128  Green Druid Moose Mount                druid forms, not collectible mounts
+--   3129  Gray Druid Moose Mount                 druid forms, not collectible mounts
+--   2864  Golden Sabercat                        not shipped: its item is not in this build yet
+--   2978  Swift Hyjal Stag                       not shipped: its item is not in this build yet
+--   3090  Caravan Kodo                           not shipped: its item is not in this build yet
+--   3115  Black Warden Saber Mount               not shipped: its item is not in this build yet
+--   3116  Brown Warden Saber Mount               not shipped: its item is not in this build yet
+--   3117  Gray Warden Saber Mount                not shipped: its item is not in this build yet
+--   3118  White Warden Saber Mount               not shipped: its item is not in this build yet
+--   3120  Black Devilsaur Mount                  not shipped: its item is not in this build yet
+--   3121  Blue Devilsaur Mount                   not shipped: its item is not in this build yet
+--   3122  Green Devilsaur Mount                  not shipped: its item is not in this build yet
+--   3123  Purple Devilsaur Mount                 not shipped: its item is not in this build yet
+--   3124  White Devilsaur Mount                  not shipped: its item is not in this build yet
+--   3167  Verdant Sea Turtle                     not in the mount journal (/mcl audit, 2026-11-08)
+--   3168  Crimson Rooster                        not in the mount journal (/mcl audit, 2026-11-08)
+--   3169  Spectral Wolf Pack                     not in the mount journal (/mcl audit, 2026-11-08)

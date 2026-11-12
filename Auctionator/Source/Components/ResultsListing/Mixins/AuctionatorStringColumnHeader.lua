@@ -37,6 +37,7 @@ function AuctionatorStringColumnHeaderTemplateMixin:DoSort()
   PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
 end
 
+-- Implementing mouse events for sorting
 function AuctionatorStringColumnHeaderTemplateMixin:OnClick(button, ...)
   if button == "LeftButton" then
     if IsShiftKeyDown() then
@@ -48,11 +49,14 @@ function AuctionatorStringColumnHeaderTemplateMixin:OnClick(button, ...)
 end
 
 function AuctionatorStringColumnHeaderTemplateMixin:OnMouseUp(button, ...)
+  -- Registered to the mouse handler so that the dropdown still shows even when
+  -- the headers are disabled
   if button == "RightButton" then
     self.customiseFunction()
   end
 end
 
+-- Implementing mouse events for tooltip
 function AuctionatorStringColumnHeaderTemplateMixin:OnEnter()
   if self.tooltipText then
     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")

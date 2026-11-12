@@ -1,3 +1,4 @@
+---@class addonTableBaganator
 local addonTable = select(2, ...)
 
 local function GetNameFromLink(itemLink)
@@ -26,7 +27,9 @@ local function RegisterHighlightSimilarItems(self)
   end, self)
 end
 
+-- Supplied by Syndicator
 local LibBattlePetTooltipLine = LibStub("LibBattlePetTooltipLine-1-0", true)
+-- Used to ease adding to battle pet tooltip which doesn't have AddDoubleLine
 local function AddDoubleLine(tooltip, left, right, ...)
   if tooltip.AddDoubleLine then
     tooltip:AddDoubleLine(left, right, ...)
@@ -348,6 +351,7 @@ function BaganatorCachedBagLayoutMixin:ShowBags(bagData, source, indexes, indexe
     local bagIndex = tIndexOf(indexes, bagID)
     if bagIndex ~= nil and bagData[bagIndex] and indexesToUse[bagIndex] then
       local bag = self.buttonsByBag[bagID]
+      -- bag may be nil due to past caching error (now fixed)
       if bag ~= nil then
         for index, slotInfo in ipairs(bagData[bagIndex]) do
           local button = bag[index]
@@ -827,6 +831,8 @@ function BaganatorLiveCategoryLayoutMixin:DeallocateUnusedButtons(cacheList)
     if not used[key] or used[key] < #list then
       for index = #list, 1, -1 do
         local button = list[index]
+        -- We match by bag and slot to avoid redrawing (and breaking clicks) on
+        -- existing items
         if matchingSlots[key] == nil or button.BGR.itemCount ~= matchingSlots[key][button:GetParent():GetID() .. "_" .. button:GetID()] then
           if not button.isDummy then
             self.buttonPool:Release(button)
